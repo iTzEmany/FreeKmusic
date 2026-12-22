@@ -382,6 +382,24 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('side panel Testo on a stream without its row: a skeleton, no search on the negative id', (t) async {
+    final (h, _, preparer, ref) = await _open(t, panel: const SidePanelView(panel: SidePanel.lyrics));
+    final gate = preparer.gates['youtube:v1'] = Completer<void>();
+    unawaited(ref().read(playerControllerProvider).playOnline(_r));
+    await _wait(t);
+    expect(find.byType(StreamCardsWait), findsOneWidget);
+    expect(find.byType(LyricsPanel), findsNothing);
+    expect(find.text('Cerca testo'), findsNothing);
+
+    gate.complete();
+    await _wait(t);
+    expect(find.byType(StreamCardsWait), findsNothing);
+    expect(t.widget<LyricsPanel>(find.byType(LyricsPanel)).track.id, greaterThan(0));
+
+    await t.pumpWidget(const SizedBox());
+    await h.dispose(t);
+  });
+
   testWidgets('a radio on air: no «in arrivo» placeholder, no text or credits panel, only the queue', (t) async {
     t.view.physicalSize = const Size(1400, 1000);
     t.view.devicePixelRatio = 1;

@@ -80,6 +80,7 @@ class _CuriosityTextState extends ConsumerState<CuriosityText> {
     final translator = ref.read(lyricsTranslatorProvider);
     if (translator == null) return;
     final l = context.l10n;
+    final source = widget.text;
     setState(() => _busy = true);
     var ok = false;
     try {
@@ -88,14 +89,15 @@ class _CuriosityTextState extends ConsumerState<CuriosityText> {
         return;
       }
       // Paragraphs one by one: the model keeps the sense of each.
-      final parts = widget.text.split('\n');
+      final parts = source.split('\n');
       final out = await translateKeepingLayout(
         translator,
         parts,
         from: from,
         to: to,
       );
-      if (mounted) setState(() => _translated = out.join('\n'));
+      // A new search may have replaced the text meanwhile.
+      if (mounted && widget.text == source) setState(() => _translated = out.join('\n'));
       ok = true;
     } on Object catch (e, st) {
       AppLog.e('curiosity translation failed', e, st);
@@ -200,27 +202,33 @@ class _CuriosityTextState extends ConsumerState<CuriosityText> {
             );
           },
         ),
-        Row(
-          children: [
-            Expanded(
-              child: Text(switch (Uri.tryParse(widget.url ?? '')?.host) {
-                final h? when h.endsWith('discogs.com') =>
-                  l.curiositySourceDiscogs,
-                final h? when h.endsWith('youtube.com') => l.sourceYoutubeMusic,
-                _ => l.sourceWikipedia,
-              }, style: theme.labelSmall?.copyWith(color: cc.textMuted)),
-            ),
-            if (widget.url != null)
-              TextButton(
-                style: curiosityButtonStyle,
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: widget.url!));
-                  if (!context.mounted) return;
-                  showMsg(context, l.copied);
-                },
-                child: Text(l.copyLink),
+        // The button is capped so that at large text its label wraps instead of overflowing.
+        LayoutBuilder(
+          builder: (_, box) => Row(
+            children: [
+              Expanded(
+                child: Text(switch (Uri.tryParse(widget.url ?? '')?.host) {
+                  final h? when h.endsWith('discogs.com') =>
+                    l.curiositySourceDiscogs,
+                  final h? when h.endsWith('youtube.com') => l.sourceYoutubeMusic,
+                  _ => l.sourceWikipedia,
+                }, style: theme.labelSmall?.copyWith(color: cc.textMuted)),
               ),
-          ],
+              if (widget.url != null)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * 2 / 3),
+                  child: TextButton(
+                    style: curiosityButtonStyle,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: widget.url!));
+                      if (!context.mounted) return;
+                      showMsg(context, l.copied);
+                    },
+                    child: Text(l.copyLink),
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
     );

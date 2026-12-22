@@ -7,6 +7,7 @@ import '../../providers/player_streams.dart' show currentShadowRowProvider, curr
 import '../screens/lyrics/lyrics_menu.dart';
 import '../screens/lyrics/lyrics_panel.dart';
 import '../screens/now_playing/now_playing_cards.dart';
+import '../screens/now_playing/panel_ids.dart';
 import '../screens/now_playing/queue_sheet.dart';
 import '../theme/tokens.dart';
 import '../widgets/empty_state.dart';
@@ -42,11 +43,10 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
     final info = track != null && track.queueId.isOnline
         ? ref.watch(currentShadowRowProvider)
         : track;
-    // The lyrics page reads a streamed track on its shadow row too.
-    final lyricsTrack = widget.panel == SidePanel.lyrics
-        ? ref.watch(currentShadowRowProvider) ??
-              ref.watch(liveCurrentTrackProvider).value
-        : null;
+    // Lyrics are searched and saved on a real row only: never on a stream's negative id.
+    final lyricsTrack = widget.panel == SidePanel.lyrics ? info : null;
+    final radio = track != null &&
+        ref.watch(onlineEntriesProvider)?.isRadioId(QueueId(track.id)) == true;
     final title = switch (widget.panel) {
       SidePanel.queue => l.queue,
       SidePanel.lyrics => l.lyrics,
@@ -58,15 +58,15 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
         scrollController: _scroll,
         showTitle: false,
       ),
-      SidePanel.lyrics => lyricsTrack == null
-          ? EmptyState(icon: Icons.lyrics_rounded, message: l.nothingPlaying)
-          : LyricsPanel(track: lyricsTrack, embedded: true),
+      SidePanel.lyrics => lyricsTrack != null && !radio
+          ? LyricsPanel(track: lyricsTrack, embedded: true)
+          : track == null || radio
+          ? EmptyState(icon: Icons.lyrics_rounded, message: radio ? l.panelRadioEmpty : l.nothingPlaying)
+          : StreamCardsWait(key: ValueKey(track.id), trackId: track.id, panel: PlayerPanel.lyrics),
       SidePanel.info =>
         info == null
             // A streamed track waits for its row (D-350); nothing for a radio or no track.
-            ? track == null ||
-                      ref.watch(onlineEntriesProvider)?.isRadioId(QueueId(track.id)) ==
-                          true
+            ? track == null || radio
                   ? const SizedBox.shrink()
                   : ListView(
                       padding: const EdgeInsets.all(CcDims.gap12),
@@ -102,7 +102,7 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
-                  if (lyricsTrack != null) LyricsMenuButton(track: lyricsTrack),
+                  if (lyricsTrack != null && !radio) LyricsMenuButton(track: lyricsTrack),
                   IconButton(
                     tooltip: l.close,
                     icon: const Icon(Icons.close_rounded),

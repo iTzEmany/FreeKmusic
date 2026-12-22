@@ -1,6 +1,13 @@
 import 'dart:async';
 
+import 'package:codecore/services/net/web_client.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/artist_info_repository.dart';
+import 'package:codecore/providers/cache_for.dart';
+import 'package:codecore/providers/database_providers.dart' show artistInfoProvider;
+import 'package:codecore/providers/translation_providers.dart';
+import 'package:codecore/services/lyrics/lyrics_translator.dart';
+import 'package:codecore/ui/screens/now_playing/now_playing_curiosity.dart';
 import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/providers/player_streams.dart' show ShadowWait, shadowWaitProvider;
 import 'package:codecore/services/online/catalog/curiosity_finder.dart';
@@ -9,10 +16,12 @@ import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart' show NpC
 import 'package:codecore/ui/screens/now_playing/panel_ids.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 
 class _Finder extends Fake implements CuriosityFinder {
   _Finder(this.answer);
@@ -30,13 +39,22 @@ class _Finder extends Fake implements CuriosityFinder {
   }) => answer();
 }
 
-Future<void> _settle(WidgetTester t) async {
-  for (var i = 0; i < 10; i++) {
-    await t.runAsync(pumpEventQueue);
-    await t.pump();
+Future<void> _see(WidgetTester t, Finder f) => pumpUntil(t, () => f.evaluate().isNotEmpty, reason: '$f');
+
+/// Gates the translation until the test lets it go.
+class _Translator extends Fake implements LyricsTranslator {
+  final gate = Completer<void>();
+  var done = false;
+
+  @override
+  Future<bool> isModelReady(String lang) async => true;
+
+  @override
+  Future<List<String>> translateLines(List<String> lines, {required String from, required String to}) async {
+    await gate.future;
+    done = true;
+    return [for (final l in lines) '[$to] $l'];
   }
-  await t.pump(const Duration(milliseconds: 300));
-  await t.pump(const Duration(milliseconds: 300));
 }
 
 void main() {
@@ -49,6 +67,8 @@ void main() {
     Widget? top,
     double textScale = 1,
     Size size = const Size(400, 1200),
+    String? bio,
+    ValueNotifier<bool>? shown,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
@@ -58,6 +78,10 @@ void main() {
       artist: const Value('Band'),
       curiosities: Value(song == null ? null : '$song\nhttps://it.wikipedia.org/wiki/Song'),
     )));
+    if (bio != null) {
+      await t.runAsync(() => ArtistInfoRepository(h.db)
+          .save('Band', body: bio, source: Uri.parse('https://it.wikipedia.org/wiki/Band'), lang: 'it'));
+    }
     final track = (await t.runAsync(() => h.db.select(h.db.tracks).getSingle()))!;
     await h.pump(
       t,
@@ -67,7 +91,12 @@ void main() {
             data: Theme.of(context).copyWith(visualDensity: VisualDensity.compact),
             child: MediaQuery(
               data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-              child: CuriosityPanel(track: track, top: top),
+              child: shown == null
+                  ? CuriosityPanel(track: track, top: top)
+                  : ValueListenableBuilder(
+                      valueListenable: shown,
+                      builder: (_, v, _) => v ? CuriosityPanel(track: track, top: top) : const SizedBox.shrink(),
+                    ),
             ),
           ),
         ),
@@ -76,12 +105,15 @@ void main() {
         curiosityFinderProvider.overrideWithValue(_Finder(answer ?? () async => const CuriosityPair())),
       ],
     );
-    await _settle(t);
+    // The panel's reads are done: the artist's bio has answered.
+    final container = ProviderScope.containerOf(t.element(find.byType(MaterialApp)));
+    await pumpUntil(t, () => container.read(artistInfoProvider('Band')).hasValue, reason: 'bio read');
+    await t.pump();
   }
 
   Future<void> search(WidgetTester t) async {
     await t.tap(find.text('Cerca curiosità'));
-    await _settle(t);
+    await t.pump();
   }
 
   testWidgets('never searched, with the proposal on top', (t) async {
@@ -97,14 +129,14 @@ void main() {
     await search(t);
     expect(find.text('Cerco curiosità…'), findsOneWidget);
     gate.complete(const CuriosityPair());
-    await _settle(t);
+    await _see(t, find.text('Nessuna curiosità trovata'));
     await h.dispose(t);
   });
 
   testWidgets('nothing found', (t) async {
     await open(t);
     await search(t);
-    expect(find.text('Nessuna curiosità trovata'), findsOneWidget);
+    await _see(t, find.text('Nessuna curiosità trovata'));
     expect(find.text('Cerca ancora'), findsOneWidget);
     await h.dispose(t);
   });
@@ -112,7 +144,7 @@ void main() {
   testWidgets('a search that throws shows the error, not an endless spinner', (t) async {
     await open(t, answer: () async => throw StateError('boom'));
     await search(t);
-    expect(find.text('Servizio non disponibile'), findsOneWidget);
+    await _see(t, find.text('Servizio non disponibile'));
     expect(find.text('Cerco curiosità…'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     await h.dispose(t);
@@ -121,7 +153,7 @@ void main() {
   testWidgets('a failed refresh keeps the saved text, with the error above it', (t) async {
     await open(t, song: 'Testo salvato', answer: () async => throw StateError('boom'));
     await t.tap(find.text('Aggiorna'));
-    await _settle(t);
+    await _see(t, find.text('Servizio non disponibile'));
     expect(
       t.getTopLeft(find.text('Servizio non disponibile')).dy,
       lessThan(t.getTopLeft(find.text('Testo salvato')).dy),
@@ -141,8 +173,112 @@ void main() {
     }
     final folded = t.getSize(find.text(text)).height;
     await t.tap(find.text('Mostra tutto'));
-    await _settle(t);
+    await t.pumpAndSettle();
     expect(t.getSize(find.text(text)).height, greaterThan(folded));
+    await h.dispose(t);
+  });
+
+  for (final (name, error) in [('failed', StateError('x') as Object), ('refused', const RateLimitedException(429))]) {
+    testWidgets('a source that $name shows «Servizio non disponibile», not «nothing found»', (t) async {
+      await open(t, answer: () async => CuriosityPair(songError: error));
+      await search(t);
+      await _see(t, find.text('Servizio non disponibile'));
+      expect(find.text('Nessuna curiosità trovata'), findsNothing);
+      await h.dispose(t);
+    });
+  }
+
+  testWidgets('only the artist is known: the bio is shown, not «never searched»', (t) async {
+    await open(t, bio: 'Una band.');
+    await _see(t, find.text('Una band.'));
+    expect(find.text('Curiosità non ancora cercate'), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('a retry hides the error while it runs', (t) async {
+    var gate = Completer<CuriosityPair>();
+    await open(t, answer: () => gate.future);
+    await search(t);
+    gate.completeError(StateError('boom'));
+    await _see(t, find.text('Riprova'));
+    gate = Completer<CuriosityPair>();
+    await t.tap(find.text('Riprova'));
+    await t.pump();
+    expect(find.text('Servizio non disponibile'), findsNothing);
+    expect(find.text('Cerco curiosità…'), findsOneWidget);
+    gate.complete(const CuriosityPair());
+    await _see(t, find.text('Nessuna curiosità trovata'));
+    await h.dispose(t);
+  });
+
+  testWidgets('a search outlives a panel closed for more than the cache time, and is not repeated', (t) async {
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    final gate = Completer<CuriosityPair>();
+    var calls = 0;
+    await open(t, shown: shown, answer: () {
+      calls++;
+      return gate.future;
+    });
+    await search(t);
+    await pumpUntil(t, () => calls == 1, reason: 'asked');
+    shown.value = false;
+    await t.pump();
+    await t.pump(kFamilyCache + const Duration(seconds: 1));
+    shown.value = true;
+    await t.pump();
+    expect(find.text('Cerco curiosità…'), findsOneWidget);
+    gate.complete(const CuriosityPair());
+    await _see(t, find.text('Nessuna curiosità trovata'));
+    expect(calls, 1);
+    await h.dispose(t);
+  });
+
+  testWidgets('a short tab change keeps how the search went', (t) async {
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await open(t, shown: shown);
+    await search(t);
+    await _see(t, find.text('Nessuna curiosità trovata'));
+    shown.value = false;
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    shown.value = true;
+    await t.pump();
+    expect(find.text('Nessuna curiosità trovata'), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('a translation that ends after new text arrived is dropped', (t) async {
+    final translator = _Translator();
+    final text = ValueNotifier('Old words');
+    addTearDown(text.dispose);
+    final h = await Harness.create(t, tracks: 0);
+    await h.pump(
+      t,
+      Scaffold(
+        body: ValueListenableBuilder(
+          valueListenable: text,
+          builder: (_, v, _) => CuriosityText(heading: const Text('h'), text: v, lang: 'en'),
+        ),
+      ),
+      extraOverrides: [lyricsTranslatorProvider.overrideWithValue(translator)],
+    );
+    await t.tap(find.byKey(const ValueKey('curiosity-translate')));
+    await t.pump();
+    text.value = 'New words';
+    await t.pump();
+    translator.gate.complete();
+    await pumpUntil(t, () => translator.done && find.byType(CircularProgressIndicator).evaluate().isEmpty, reason: 'translated');
+    expect(find.text('New words'), findsOneWidget);
+    expect(find.text('[it] Old words'), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('200 % at 320 dp: the source row does not overflow', (t) async {
+    await open(t, song: 'Testo salvato', textScale: 2, size: const Size(320, 3000));
+    await _see(t, find.text('Testo salvato'));
+    expect(t.takeException(), isNull);
     await h.dispose(t);
   });
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/providers/cache_for.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/providers/online_providers.dart';
@@ -24,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 
 class _Finder extends Fake implements CuriosityFinder {
   @override
@@ -93,6 +95,7 @@ void main() {
     DateTime? noneAt,
     double textScale = 1,
     Stream<TrackCreditsData> Function()? read,
+    ValueNotifier<bool>? shown,
   }) async {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1;
@@ -125,7 +128,12 @@ void main() {
             data: Theme.of(context).copyWith(visualDensity: VisualDensity.compact),
             child: MediaQuery(
               data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-              child: CreditsPanel(track: track),
+              child: shown == null
+                  ? CreditsPanel(track: track)
+                  : ValueListenableBuilder(
+                      valueListenable: shown,
+                      builder: (_, v, _) => v ? CreditsPanel(track: track) : const SizedBox.shrink(),
+                    ),
             ),
           ),
         ),
@@ -284,6 +292,81 @@ void main() {
     expect(find.text('Impossibile aggiornare i crediti'), findsOneWidget);
     expect(find.textContaining('I crediti già salvati'), findsOneWidget);
     expect(find.text('Person 1'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  Future<void> see(WidgetTester tester, Finder f) => pumpUntil(tester, () => f.evaluate().isNotEmpty, reason: '$f');
+
+  testWidgets('a refresh outlives a tab change: not repeated, and its failure is shown', (tester) async {
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    final gate = Completer<PartOutcome>();
+    await open(tester, credits: 1, setting: true, shown: shown, onAsk: (_) => gate.future);
+    await tester.tap(find.text('Aggiorna'));
+    await tester.pump();
+    shown.value = false;
+    await tester.pump();
+    shown.value = true;
+    await see(tester, find.byType(CircularProgressIndicator));
+    await tester.tap(find.text('Aggiorna'), warnIfMissed: false);
+    await tester.pump();
+    expect(_service.asked, 1);
+    shown.value = false;
+    await tester.pump();
+    gate.complete(PartOutcome.failed);
+    await tester.pump();
+    shown.value = true;
+    await see(tester, find.text('Impossibile aggiornare i crediti'));
+    expect(_service.asked, 1);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a refresh is still running after a panel closed for more than the cache time', (tester) async {
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    final gate = Completer<PartOutcome>();
+    await open(tester, credits: 1, setting: true, shown: shown, onAsk: (_) => gate.future);
+    await tester.tap(find.text('Aggiorna'));
+    await tester.pump();
+    shown.value = false;
+    await tester.pump();
+    await tester.pump(kFamilyCache + const Duration(seconds: 1));
+    shown.value = true;
+    await see(tester, find.byType(CircularProgressIndicator));
+    expect(_service.asked, 1);
+    gate.complete(PartOutcome.failed);
+    await see(tester, find.text('Impossibile aggiornare i crediti'));
+    await h.dispose(tester);
+  });
+
+  testWidgets('no credits yet: a refresh shows loading; refused shows the error; «Riprova» hides it', (tester) async {
+    var gate = Completer<PartOutcome>();
+    await open(tester, setting: true, onAsk: (_) => gate.future);
+    await tester.tap(find.text('Aggiorna'));
+    await tester.pump();
+    expect(find.text('Aggiorno i crediti…'), findsOneWidget);
+    gate.complete(PartOutcome.limited);
+    await see(tester, find.text('Impossibile aggiornare i crediti'));
+    gate = Completer<PartOutcome>();
+    await tester.tap(find.text('Riprova'));
+    await tester.pump();
+    expect(find.text('Impossibile aggiornare i crediti'), findsNothing);
+    expect(find.text('Aggiorno i crediti…'), findsOneWidget);
+    gate.complete(PartOutcome.found);
+    await see(tester, find.text('Nessun credito per questo brano'));
+    await h.dispose(tester);
+  });
+
+  testWidgets('credits that cannot be read: the error, and «Riprova» reads again', (tester) async {
+    var broken = true;
+    await open(tester, read: () => broken
+        ? Stream.error(StateError('db'))
+        : Stream.value((credits: const <TrackCredit>[], details: null)));
+    await see(tester, find.text('Impossibile aggiornare i crediti'));
+    expect(find.text('Aggiorno i crediti…'), findsNothing);
+    broken = false;
+    await tester.tap(find.text('Riprova'));
+    await see(tester, find.text('Nessun credito per questo brano'));
     await h.dispose(tester);
   });
 

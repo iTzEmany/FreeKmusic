@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
+import 'package:codecore/data/repositories/lyrics_repository.dart';
+import 'package:codecore/providers/cache_for.dart';
+import 'package:codecore/providers/karaoke_providers.dart' show instrumentalProvider;
 import 'package:codecore/providers/lyrics_search_provider.dart';
 import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/services/online/catalog/lrclib_client.dart' show LyricsResult;
@@ -141,14 +144,6 @@ void main() {
 
     Future<void> see(WidgetTester tester, Finder f) => pumpUntil(tester, () => f.evaluate().isNotEmpty, reason: '$f');
 
-    /// Lets real and fake async work go on, to prove that nothing comes of it.
-    Future<void> settle(WidgetTester tester) async {
-      for (var i = 0; i < 10; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
-        await tester.pump();
-      }
-    }
-
     /// Taps «Cerca testo» with the search held until the returned gate completes.
     Future<Completer<void>> start(WidgetTester tester, FakeChain chain) async {
       final gate = Completer<void>();
@@ -198,12 +193,20 @@ void main() {
 
     testWidgets('«Annulla» drops the late result', (tester) async {
       final (h, chain) = await open(tester);
-      final gate = await start(tester, chain);
+      final gate = Completer<void>();
+      chain.during = () => gate.future;
+      // Started here, not by the button: its future tells when the late result has been handled.
+      final track = (await rows(tester, h)).single;
+      final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      var over = false;
+      unawaited(container.read(lyricsSearchProvider(1).notifier).search(track).then((_) => over = true));
+      await see(tester, find.text('Annulla'));
+      await pumpUntil(tester, () => chain.calls == 1, reason: 'search asked');
       await tester.tap(find.text('Annulla'));
       await tester.pump();
       expect(find.text('Cerca testo'), findsOneWidget);
       gate.complete();
-      await settle(tester);
+      await pumpUntil(tester, () => over, reason: 'late result handled');
       expect((await rows(tester, h)).single.lyricsPlain, isNull);
       await h.dispose(tester);
     });
@@ -252,6 +255,76 @@ void main() {
       gate.complete();
       await pumpUntil(tester, () => !searching(tester), reason: 'search over');
       expect((await rows(tester, h)).single.lyricsPlain, 'mine');
+      await h.dispose(tester);
+    });
+
+    testWidgets('a synced text written while searching is kept', (tester) async {
+      final (h, chain) = await open(tester);
+      final gate = await start(tester, chain);
+      await tester.runAsync(
+        () => h.db.update(h.db.tracks).write(const TracksCompanion(lyricsSynced: Value('[00:01.00]mine'))),
+      );
+      gate.complete();
+      await pumpUntil(tester, () => !searching(tester), reason: 'search over');
+      final row = (await rows(tester, h)).single;
+      expect((row.lyricsSynced, row.lyricsPlain), ('[00:01.00]mine', null));
+      await h.dispose(tester);
+    });
+
+    testWidgets('a chain that throws ends in «Riprova», not in an endless spinner', (tester) async {
+      final (h, chain) = await open(tester);
+      chain.during = () async => throw StateError('boom');
+      await tester.tap(find.text('Cerca testo'));
+      await see(tester, find.text('Servizio non disponibile'));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a found text clears the instrumental flag', (tester) async {
+      final (h, chain) = await open(tester);
+      await tester.runAsync(() => LyricsRepository(h.db).setInstrumental(1, true));
+      ProviderScope.containerOf(tester.element(find.byType(MaterialApp))).invalidate(instrumentalProvider);
+      await see(tester, find.text('Brano strumentale'));
+      await tester.tap(find.text('Cerca testo'));
+      await see(tester, find.text('la la'));
+      final enrich = await tester.runAsync(() => CreditsRepository(h.db).enrichOf(1));
+      expect(enrich?.instrumental, isFalse);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a text written and deleted after a search finding nothing leaves the empty state', (tester) async {
+      final (h, chain) = await open(tester);
+      chain.result = null;
+      await tester.tap(find.text('Cerca testo'));
+      await see(tester, find.text('Testo non trovato'));
+      Future<void> write(String? text) =>
+          tester.runAsync(() => h.db.update(h.db.tracks).write(TracksCompanion(lyricsPlain: Value(text))));
+      await write('mine');
+      await see(tester, find.text('mine'));
+      await write(null);
+      await see(tester, find.text('Cerca testo'));
+      expect(find.text('Testo non trovato'), findsNothing);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a search with the panel closed for more than the cache time is still saved', (tester) async {
+      final shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      final (h, chain) = await open(
+        tester,
+        child: ValueListenableBuilder(
+          valueListenable: shown,
+          builder: (_, v, _) => v ? const LyricsPanelHost() : const SizedBox.shrink(),
+        ),
+      );
+      final gate = await start(tester, chain);
+      shown.value = false;
+      await tester.pump();
+      await tester.pump(kFamilyCache + const Duration(seconds: 1));
+      expect(searching(tester), isTrue);
+      gate.complete();
+      await pumpUntil(tester, () => !searching(tester), reason: 'search over');
+      expect((await rows(tester, h)).single.lyricsPlain, 'la la');
       await h.dispose(tester);
     });
 

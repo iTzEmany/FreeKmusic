@@ -102,6 +102,19 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     }
   }
 
+  /// The row has a text: an old «failed» or «not found» must not come back
+  /// if it is deleted again.
+  void _dropStaleSearch() {
+    final t = widget.track;
+    if (t.lyricsPlain == null && t.lyricsSynced == null) return;
+    final search = lyricsSearchProvider(t.id);
+    final s = ref.watch(search);
+    if (s != LyricsSearch.failed && s != LyricsSearch.notFound) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(search.notifier).cancel();
+    });
+  }
+
   Widget _plainPair(
     String line,
     String? rom,
@@ -137,6 +150,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
       if (p != null && (life == null || life == AppLifecycleState.resumed)) _onPosition(p);
     });
     _ensureParsed(track.lyricsSynced);
+    _dropStaleSearch();
     final tr = ref.watch(lyricsTranslationProvider);
     final translated = tr != null && tr.trackId == track.id ? tr : null;
     final rom =
