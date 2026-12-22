@@ -8,6 +8,7 @@ class StreamCardsWait extends ConsumerStatefulWidget {
     super.key,
     required this.trackId,
     this.infoOnly = false,
+    this.panel,
   });
 
   static const wait = Duration(seconds: 20);
@@ -15,6 +16,9 @@ class StreamCardsWait extends ConsumerStatefulWidget {
   /// The queue id of the streamed track (negative).
   final int trackId;
   final bool infoOnly;
+
+  /// Set: only that panel's skeleton or unavailable state, as a panel body.
+  final PlayerPanel? panel;
 
   @override
   ConsumerState<StreamCardsWait> createState() => _StreamCardsWaitState();
@@ -68,7 +72,14 @@ class _StreamCardsWaitState extends ConsumerState<StreamCardsWait> {
         : _skeleton(context);
   }
 
-  Widget _unavailable(AppLocalizations l, TextTheme t) => NpCard(
+  Widget _unavailable(AppLocalizations l, TextTheme t) => widget.panel != null
+      ? PanelState.error(
+          title: l.streamCardsUnavailable,
+          message: l.streamCardsUnavailableBody,
+          retryLabel: l.retry,
+          onRetry: _retry,
+        )
+      : NpCard(
     title: l.streamCardsUnavailable,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,6 +89,7 @@ class _StreamCardsWaitState extends ConsumerState<StreamCardsWait> {
           style: t.bodyMedium?.copyWith(color: context.cc.textMuted),
         ),
         TextButton.icon(
+          style: curiosityButtonStyle,
           onPressed: _retry,
           icon: const Icon(Icons.refresh),
           label: Text(l.retry),
@@ -86,7 +98,19 @@ class _StreamCardsWaitState extends ConsumerState<StreamCardsWait> {
     ),
   );
 
+  Widget _panelSkeleton(PlayerPanel panel) => SingleChildScrollView(
+    padding: const EdgeInsets.all(CcDims.margin),
+    child: switch (panel) {
+      PlayerPanel.lyrics => const Skeleton.card(lines: 8, onCard: false),
+      PlayerPanel.curiosity => const Skeleton.card(lines: 12, onCard: false),
+      PlayerPanel.credits => const Skeleton.card(lines: 4, roles: true, onCard: false),
+      PlayerPanel.queue => const Skeleton.card(lines: 4, roles: true, onCard: false),
+    },
+  );
+
   Widget _skeleton(BuildContext context) {
+    final panel = widget.panel;
+    if (panel != null) return _panelSkeleton(panel);
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
     final body = _lineOf(context, t.bodyLarge);

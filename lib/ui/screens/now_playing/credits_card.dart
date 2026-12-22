@@ -1,18 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/app_log.dart';
 import '../../../data/db/app_database.dart' show Track;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/credits_providers.dart';
-import '../../../providers/online_providers.dart';
 import '../../../providers/settings_providers.dart';
-import '../../../data/repositories/enrich_parts.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/credits_section.dart';
 import '../../widgets/show_msg.dart';
+import 'credits_panel.dart' show refreshCredits;
 
-/// «Crediti e dettagli» of the playing track, with the refresh button (when the
+/// Old player card, until the panels replace it: «Crediti e dettagli» of the playing track, with the refresh button (when the
 /// setting is on). Nothing at all when there is nothing to show or to ask for.
 class CreditsCard extends ConsumerStatefulWidget {
   const CreditsCard({super.key, required this.track});
@@ -30,21 +28,10 @@ class _CreditsCardState extends ConsumerState<CreditsCard> {
     final t = widget.track;
     final l = context.l10n;
     setState(() => _busy = true);
-    var failed = false;
-    try {
-      final out = await ref.read(enrichEngineProvider).completeOne(t.id, {
-        EnrichPart.credits,
-        EnrichPart.curio, // the switch is for the automatic search only
-      }, force: true);
-      final o = out[EnrichPart.credits];
-      failed = o == PartOutcome.failed || o == PartOutcome.limited;
-    } on Object catch (e, st) {
-      AppLog.w('credits refresh failed', e, st);
-      failed = true;
-    }
+    final ok = await refreshCredits(ref, t.id);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (failed) showMsg(context, l.creditsRefreshFailed);
+    if (!ok) showMsg(context, l.creditsRefreshFailed);
   }
 
   @override

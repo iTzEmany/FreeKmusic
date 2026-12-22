@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
@@ -14,21 +13,22 @@ import '../../../providers/database_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show ShadowWait, audioHandlerProvider, currentTrackProvider, positionProvider, queueProvider, shadowWaitProvider;
 import '../../../providers/settings_providers.dart';
-import '../../../providers/translation_providers.dart';
 import '../../../core/text/lrc_parser.dart';
-import '../../../services/lyrics/lyrics_translator.dart';
 import '../../../services/online/search/query_cleaner.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/panel_shell.dart';
 import '../../widgets/skeleton.dart';
+import 'panel_ids.dart';
 import '../lyrics/lyrics_screen.dart';
 import '../../../services/lyrics/lyrics_shown.dart' show lyricsAsShown;
-import '../lyrics/lyrics_translate_flow.dart';
+import 'now_playing_curiosity.dart';
 import 'proposal_card.dart' show CoverLine;
 import 'queue_sheet.dart';
 import '../../widgets/track_art.dart';
 import '../../widgets/show_msg.dart';
 
-part 'now_playing_curiosity.dart';
+export 'now_playing_curiosity.dart' show wikiLangOf;
+
 part 'stream_cards_wait.dart';
 
 /// The titled rounded card of the player (the Jam reuses it for its text cards).
@@ -209,15 +209,11 @@ class InfoCard extends ConsumerStatefulWidget {
 class _InfoCardState extends ConsumerState<InfoCard> {
   Future<void> _fetch() async {
     final l = context.l10n;
-    final out = await ref
-        .read(curiosityProvider(widget.track.id).notifier)
-        .fetch(widget.track);
+    final out = await fetchCuriosity(context, ref, widget.track);
     if (!mounted) return;
-    if (out.limited || out.failed || out.nothing) {
-      showMsg(
-        context,
-        out.limited || out.failed ? l.serviceUnavailable : l.noResults,
-      );
+    final down = out == null || out.limited || out.failed;
+    if (down || out.nothing) {
+      showMsg(context, down ? l.serviceUnavailable : l.noResults);
     }
   }
 
@@ -248,6 +244,7 @@ class _InfoCardState extends ConsumerState<InfoCard> {
             loading
                 ? spinner
                 : OutlinedButton(
+                    style: curiosityButtonStyle,
                     onPressed: _fetch,
                     child: Text(l.searchCuriosity),
                   ),
@@ -258,6 +255,10 @@ class _InfoCardState extends ConsumerState<InfoCard> {
     final muted = Theme.of(context).textTheme.bodyMedium
         ?.copyWith(color: cc.textMuted);
     final idx = raw?.lastIndexOf('\n') ?? -1;
+    Widget heading(String text) => Text(
+      text,
+      style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cc.accentSoft),
+    );
     return NpCard(
       title: l.fieldCuriosity,
       child: Column(
@@ -265,8 +266,8 @@ class _InfoCardState extends ConsumerState<InfoCard> {
         children: [
           CoverLine(trackId: t.id),
           if (raw != null)
-            _CuriosityText(
-              heading: l.curiositySong,
+            CuriosityText(
+              heading: heading(l.curiositySong),
               text: idx > 0 ? raw.substring(0, idx) : raw,
               url: idx > 0 ? raw.substring(idx + 1) : null,
               lang: wikiLangOf(idx > 0 ? raw.substring(idx + 1) : null),
@@ -281,8 +282,8 @@ class _InfoCardState extends ConsumerState<InfoCard> {
             ),
           const SizedBox(height: CcDims.gap16),
           if (artistInfo != null)
-            _CuriosityText(
-              heading: l.curiosityArtist,
+            CuriosityText(
+              heading: heading(l.curiosityArtist),
               text: artistInfo.body,
               url: artistInfo.sourceUrl,
               lang: artistInfo.lang,
@@ -305,7 +306,7 @@ class _InfoCardState extends ConsumerState<InfoCard> {
                     padding: const EdgeInsets.all(CcDims.gap8),
                     child: spinner,
                   )
-                : TextButton(onPressed: _fetch, child: Text(l.retry)),
+                : TextButton(style: curiosityButtonStyle, onPressed: _fetch, child: Text(l.retry)),
           ),
         ],
       ),
@@ -313,14 +314,6 @@ class _InfoCardState extends ConsumerState<InfoCard> {
   }
 }
 
-/// `it` for `https://it.wikipedia.org/wiki/…`; null when it cannot be told.
-String? wikiLangOf(String? url) {
-  final host = url == null ? null : Uri.tryParse(url.trim())?.host;
-  final m = host == null
-      ? null
-      : RegExp(r'^([a-z-]+)\.wikipedia\.org$').firstMatch(host);
-  return m?.group(1);
-}
 class UpNextCard extends ConsumerWidget {
   const UpNextCard({super.key});
 

@@ -8,16 +8,23 @@ import '../../services/online/enrich/credit_roles.dart';
 import '../../core/online/credits.dart';
 import '../theme/tokens.dart';
 import 'artist_link_open.dart';
+import 'panel_shell.dart';
 
 const _maxRows = 8;
 
 /// Details and credits of a track: presentation only (the data comes from the
 /// caller). Every name opens the artist page, like `ArtistLinks`.
 class CreditsSection extends ConsumerStatefulWidget {
-  const CreditsSection(this.credits, this.details, {super.key});
+  const CreditsSection(this.credits, this.details, {super.key, this.panel = false});
 
   final List<TrackCredit> credits;
   final TrackDetails? details;
+
+  /// The credits panel's look: label/value details, people under headings.
+  final bool panel;
+
+  /// People after merging the roles of each.
+  static int peopleCount(List<TrackCredit> credits) => _rows(credits).length;
 
   /// Whether there is anything to show.
   static bool hasContent(List<TrackCredit> credits, TrackDetails? details) =>
@@ -64,6 +71,20 @@ List<String> detailLines(AppLocalizations? l, TrackDetails d) {
   ].where((s) => s.isNotEmpty).toList();
 }
 
+/// The details as label/value pairs; a null label is a value on its own.
+List<(String?, String)> _detailPairs(AppLocalizations l, TrackDetails d) => [
+  if (d.bpm != null) (l.creditsBpm, '${d.bpm!.round()}'),
+  if (d.label?.isNotEmpty ?? false) (l.creditsLabel, d.label!),
+  if (d.copyright?.isNotEmpty ?? false) (null, d.copyright!),
+  if (d.digitalReleaseDate != null) (l.creditsDigitalRelease, '${d.digitalReleaseDate}'),
+  if (d.physicalReleaseDate != null) (l.creditsPhysicalRelease, '${d.physicalReleaseDate}'),
+  // The record type as `detailLines` words it.
+  for (final s in detailLines(l, TrackDetails(recordType: d.recordType))) (null, s),
+  if (d.rank != null) (l.creditsRank, '${d.rank}'),
+  if (d.albumFans != null) (l.creditsAlbumFans, '${d.albumFans}'),
+  if (d.explicit == true) (null, l.creditsExplicit),
+];
+
 /// One person, all the roles they have.
 typedef _Row = ({String name, List<String> roles, CreditGroup group});
 
@@ -89,6 +110,8 @@ List<_Row> _rows(List<TrackCredit> credits) {
 class _CreditsSectionState extends ConsumerState<CreditsSection> {
   bool _all = false;
 
+  void _showAll() => setState(() => _all = true);
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -97,6 +120,7 @@ class _CreditsSectionState extends ConsumerState<CreditsSection> {
         ?.copyWith(color: cc.textMuted);
     final rows = _rows(widget.credits);
     final shown = _all ? rows : rows.take(_maxRows).toList();
+    if (widget.panel) return _panelBody(context, rows, shown);
     final lines = widget.details == null
         ? const <String>[]
         : detailLines(l, widget.details!);
@@ -122,8 +146,54 @@ class _CreditsSectionState extends ConsumerState<CreditsSection> {
         ],
         if (rows.length > _maxRows && !_all)
           TextButton(
-            onPressed: () => setState(() => _all = true),
+            onPressed: _showAll,
             child: Text(l.creditsShowAll),
+          ),
+      ],
+    );
+  }
+}
+
+extension on _CreditsSectionState {
+  Widget _panelBody(BuildContext context, List<_Row> rows, List<_Row> shown) {
+    final l = context.l10n;
+    final theme = Theme.of(context).textTheme;
+    final details = widget.details;
+    CreditGroup? last;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: CcDims.gap4,
+      children: [
+        if (details != null)
+          for (final (label, value) in _detailPairs(l, details))
+            MergeSemantics(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: CcDims.gap12,
+                children: [
+                  if (label != null)
+                    Text(label, style: theme.bodyMedium?.copyWith(color: context.cc.textMuted)),
+                  Text(value, style: theme.bodyMedium),
+                ],
+              ),
+            ),
+        if (rows.isNotEmpty) PanelSection(title: l.creditsPeople, trailing: '${rows.length}'),
+        for (final r in shown) ...[
+          if (r.group != last) PanelSubhead(creditGroupTitle(l, last = r.group)),
+          _NameRow(r),
+        ],
+        if (rows.length > shown.length)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              style: const ButtonStyle(
+                minimumSize: WidgetStatePropertyAll(Size.square(CcDims.gap48)),
+                visualDensity: VisualDensity.standard,
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              onPressed: _showAll,
+              child: Text(l.onlineShowAllCount(rows.length)),
+            ),
           ),
       ],
     );

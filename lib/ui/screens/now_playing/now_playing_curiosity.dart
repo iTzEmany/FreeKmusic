@@ -1,35 +1,77 @@
-part of 'now_playing_cards.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_log.dart';
+import '../../../data/db/app_database.dart' show Track;
+import '../../../l10n/l10n_ext.dart';
+import '../../../providers/curiosity_provider.dart';
+import '../../../providers/settings_providers.dart';
+import '../../../providers/translation_providers.dart';
+import '../../../services/lyrics/lyrics_translator.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/show_msg.dart';
+import '../lyrics/lyrics_translate_flow.dart';
+
+/// Buttons of the card and of the panel: 48x48 even with the desktop's compact density.
+const curiosityButtonStyle = ButtonStyle(
+  minimumSize: WidgetStatePropertyAll(Size.square(CcDims.gap48)),
+  visualDensity: VisualDensity.standard,
+  tapTargetSize: MaterialTapTargetSize.padded,
+);
+
+/// The search; null when it threw (logged), with the provider out of «loading».
+Future<CuriosityOutcome?> fetchCuriosity(BuildContext context, WidgetRef ref, Track t) async {
+  try {
+    return await ref.read(curiosityProvider(t.id).notifier).fetch(t);
+  } on Object catch (e, st) {
+    AppLog.e('curiosity search failed', e, st);
+    // The notifier stays loading after a throw: start it over.
+    if (context.mounted) ref.invalidate(curiosityProvider(t.id));
+    return null;
+  }
+}
+
+/// `it` for `https://it.wikipedia.org/wiki/…`; null when it cannot be told.
+String? wikiLangOf(String? url) {
+  final host = url == null ? null : Uri.tryParse(url.trim())?.host;
+  final m = host == null
+      ? null
+      : RegExp(r'^([a-z-]+)\.wikipedia\.org$').firstMatch(host);
+  return m?.group(1);
+}
 
 /// One block of trivia: a heading, the text (a few lines, all of it on a tap or
 /// on «Mostra tutto») and where it comes from. When it is in another language
 /// than the app's and the phone can translate, «Traduci» shows it translated.
-class _CuriosityText extends ConsumerStatefulWidget {
-  const _CuriosityText({
+class CuriosityText extends ConsumerStatefulWidget {
+  const CuriosityText({
+    super.key,
     required this.heading,
     required this.text,
     this.url,
     this.lang,
   });
 
-  final String heading, text;
+  final Widget heading;
+  final String text;
   final String? url;
 
   /// Language of [text] (Wikipedia's code), if known.
   final String? lang;
 
   @override
-  ConsumerState<_CuriosityText> createState() => _CuriosityTextState();
+  ConsumerState<CuriosityText> createState() => _CuriosityTextState();
 }
 
-class _CuriosityTextState extends ConsumerState<_CuriosityText> {
+class _CuriosityTextState extends ConsumerState<CuriosityText> {
   static const _collapsedLines = 5;
   bool _open = false;
   bool _busy = false;
   String? _translated;
 
   @override
-  void didUpdateWidget(_CuriosityText old) {
+  void didUpdateWidget(CuriosityText old) {
     super.didUpdateWidget(old);
     if (old.text != widget.text) {
       _translated = null; // a new search brought other text
@@ -85,10 +127,7 @@ class _CuriosityTextState extends ConsumerState<_CuriosityText> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          widget.heading,
-          style: theme.labelLarge?.copyWith(color: cc.accentSoft),
-        ),
+        widget.heading,
         const SizedBox(height: CcDims.gap4),
         LayoutBuilder(
           builder: (context, box) {
@@ -97,6 +136,7 @@ class _CuriosityTextState extends ConsumerState<_CuriosityText> {
               text: TextSpan(text: shown, style: style),
               maxLines: _collapsedLines,
               textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
             )..layout(maxWidth: box.maxWidth);
             final longer = painter.didExceedMaxLines;
             painter.dispose();
@@ -122,6 +162,7 @@ class _CuriosityTextState extends ConsumerState<_CuriosityText> {
                   children: [
                     if (longer)
                       TextButton(
+                        style: curiosityButtonStyle,
                         onPressed: () => setState(() => _open = !_open),
                         child: Text(_open ? l.showLess : l.showMore),
                       ),
@@ -139,6 +180,7 @@ class _CuriosityTextState extends ConsumerState<_CuriosityText> {
                             )
                           : TextButton.icon(
                               key: const ValueKey('curiosity-translate'),
+                              style: curiosityButtonStyle,
                               onPressed: _translated == null
                                   ? () => _translate(from, appLang)
                                   : () => setState(() => _translated = null),
@@ -172,6 +214,7 @@ class _CuriosityTextState extends ConsumerState<_CuriosityText> {
             ),
             if (widget.url != null)
               TextButton(
+                style: curiosityButtonStyle,
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: widget.url!));
                   if (!context.mounted) return;
@@ -185,5 +228,3 @@ class _CuriosityTextState extends ConsumerState<_CuriosityText> {
     );
   }
 }
-
-/// The next three tracks of the queue and a shortcut to the full queue.

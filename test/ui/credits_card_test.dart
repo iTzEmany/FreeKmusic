@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -12,7 +13,9 @@ import 'package:codecore/services/online/enrich/enrich_engine.dart';
 import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/ui/screens/library/artist_screen.dart';
-import 'package:codecore/ui/screens/now_playing/credits_card.dart';
+import 'package:codecore/ui/screens/now_playing/credits_panel.dart';
+import 'package:codecore/providers/credits_providers.dart';
+import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/credits_section.dart';
@@ -88,6 +91,8 @@ void main() {
     bool setting = false,
     Future<PartOutcome> Function(CreditsRepository)? onAsk,
     DateTime? noneAt,
+    double textScale = 1,
+    Stream<TrackCreditsData> Function()? read,
   }) async {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1;
@@ -115,25 +120,59 @@ void main() {
     await h.pump(
       tester,
       Scaffold(
-        body: SingleChildScrollView(child: CreditsCard(track: track)),
+        body: Builder(
+          builder: (context) => Theme(
+            data: Theme.of(context).copyWith(visualDensity: VisualDensity.compact),
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: CreditsPanel(track: track),
+            ),
+          ),
+        ),
       ),
       extraOverrides: [
         enrichEngineProvider.overrideWithValue(_service),
         curiosityFinderProvider.overrideWithValue(_Finder()),
+        if (read != null) trackCreditsProvider.overrideWith((ref, id) => read()),
       ],
     );
     await _settle(tester);
   }
 
-  testWidgets('12 credits: 8 rows and «Mostra tutto», then all 12', (
+  testWidgets('12 people: 8 rows and «Mostra tutti (12)», then all 12', (
     tester,
   ) async {
     await open(tester, credits: 12);
-    expect(find.textContaining('Person '), findsNWidgets(8));
-    await tester.tap(find.text('Mostra tutto'));
+    expect(find.textContaining(RegExp(r'Person \d')), findsNWidgets(8));
+    expect(find.text('12 persone'), findsOneWidget);
+    await tester.tap(find.text('Mostra tutti (12)'));
     await tester.pump();
-    expect(find.textContaining('Person '), findsNWidgets(12));
-    expect(find.text('Mostra tutto'), findsNothing);
+    expect(find.textContaining(RegExp(r'Person \d'), skipOffstage: false), findsNWidgets(12));
+    expect(find.text('Mostra tutti (12)'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('loading: a state and skeleton rows, never blank', (tester) async {
+    final never = StreamController<TrackCreditsData>();
+    await open(tester, read: () => never.stream);
+    expect(find.text('Aggiorno i crediti…'), findsOneWidget);
+    expect(find.byType(Skeleton), findsOneWidget);
+    await h.dispose(tester);
+    unawaited(never.close());
+  });
+
+  testWidgets('200 % at 360 dp: no overflow, every button at least 48x48', (tester) async {
+    await open(tester, credits: 12, setting: true, textScale: 2, details: const TrackDetails(
+      bpm: 120, label: 'Some Very Long Record Label Name Inc', copyright: '(c) 2020 a long holder', explicit: true,
+    ));
+    tester.view.physicalSize = const Size(360, 3000);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    for (final b in [find.byType(TextButton), find.byType(OutlinedButton)]) {
+      expect(b, findsOneWidget);
+      expect(tester.getSize(b).width, greaterThanOrEqualTo(48));
+      expect(tester.getSize(b).height, greaterThanOrEqualTo(48));
+    }
     await h.dispose(tester);
   });
 
@@ -180,14 +219,16 @@ void main() {
       details: const TrackDetails(label: 'Big Label', explicit: true),
     );
     expect(find.textContaining('BPM'), findsNothing);
-    expect(find.textContaining('Big Label'), findsOneWidget);
+    expect(find.text('Etichetta'), findsOneWidget);
+    expect(find.text('Big Label'), findsOneWidget);
     expect(find.text('Esplicito'), findsOneWidget);
     await h.dispose(tester);
   });
 
-  testWidgets('nothing to show and no refresh: no card', (tester) async {
+  testWidgets('nothing to show: says so, and no «Aggiorna» without the setting', (tester) async {
     await open(tester);
-    expect(find.text('Crediti e dettagli'), findsNothing);
+    expect(find.text('Nessun credito per questo brano'), findsOneWidget);
+    expect(find.text('Aggiorna'), findsNothing);
     await h.dispose(tester);
   });
 
@@ -231,7 +272,7 @@ void main() {
     },
   );
 
-  testWidgets('refresh that fails: message, old credits stay', (tester) async {
+  testWidgets('refresh that fails: error state, old credits stay', (tester) async {
     await open(
       tester,
       credits: 2,
@@ -241,6 +282,7 @@ void main() {
     await tester.tap(find.text('Aggiorna'));
     await _settle(tester);
     expect(find.text('Impossibile aggiornare i crediti'), findsOneWidget);
+    expect(find.textContaining('I crediti già salvati'), findsOneWidget);
     expect(find.text('Person 1'), findsOneWidget);
     await h.dispose(tester);
   });
