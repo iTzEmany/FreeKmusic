@@ -5656,5 +5656,40 @@
   "sharedFileUnreadable": "Diese Datei kann nicht gelesen werden",
   "sharedFileEmpty": "Die Datei enthält keine Titel",
   "translateSaved": "Gespeicherte Übersetzung",
-  "translateAgain": "Erneut übersetzen"
+  "translateAgain": "Erneut übersetzen",
+  "panelsLabel": "Bereiche",
+  "lyricsEdgeHint": "Zum Öffnen tippen oder nach oben ziehen",
+  "lyricsSynced": "Synchronisiert",
+  "lyricsNotSynced": "Nicht synchronisiert",
+  "lyricsNotSyncedNote": "Dieser Songtext ist nicht synchronisiert: Scrolle beim Hören selbst.",
+  "lyricsEmptyTitle": "Kein Songtext für diesen Titel",
+  "lyricsEmptyHelp": "Du kannst ihn online suchen oder selbst schreiben.",
+  "lyricsSearching": "Songtext wird gesucht…",
+  "lyricsSearchingHelp": "Meist dauert das nur ein paar Sekunden.",
+  "panelServiceDown": "Dienst nicht verfügbar",
+  "lyricsSearchFailedHelp": "Der Songtext kann gerade nicht gesucht werden. Prüfe die Verbindung und versuche es erneut.",
+  "instrumentalHelp": "Hier gibt es nichts zu singen.",
+  "lyricsWriteAnyway": "Trotzdem einen Songtext schreiben",
+  "curiosityNever": "Wissenswertes noch nicht gesucht",
+  "curiosityNeverHelp": "Sucht eine Geschichte über den Titel und wer ihn geschrieben hat.",
+  "curiositySearching": "Wissenswertes wird gesucht…",
+  "curiosityNone": "Nichts Wissenswertes gefunden",
+  "curiosityNoneHelp": "Weder zum Lied noch zum Künstler wurde etwas gefunden.",
+  "curiosityFailedHelp": "Die Quellen sind nicht erreichbar. Versuche es gleich noch einmal.",
+  "searchAgain": "Erneut suchen",
+  "creditsLoading": "Credits werden aktualisiert…",
+  "creditsEmpty": "Keine Credits zu diesem Titel",
+  "creditsKeptHelp": "Die gespeicherten Credits bleiben hier. Versuche es erneut, wenn du online bist.",
+  "creditsPeople": "Personen",
+  "creditsPeopleCount": "{count, plural, one{1 Person} other{{count} Personen}}",
+  "@creditsPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueFollowing": "Außerdem folgen",
+  "queueEmptyHelp": "Füge Titel aus der Bibliothek oder einem Album hinzu.",
+  "panelRadioEmpty": "Live-Radio hat weder Songtext noch Wissenswertes oder Credits."
 }

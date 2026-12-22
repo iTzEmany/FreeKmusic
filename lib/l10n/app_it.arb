@@ -6711,5 +6711,40 @@
   "sharedFileUnreadable": "Non riesco a leggere questo file",
   "sharedFileEmpty": "Il file non contiene brani",
   "translateSaved": "Traduzione salvata",
-  "translateAgain": "Traduci di nuovo"
+  "translateAgain": "Traduci di nuovo",
+  "panelsLabel": "Pannelli",
+  "lyricsEdgeHint": "Tocca o trascina in su per aprire",
+  "lyricsSynced": "Sincronizzato",
+  "lyricsNotSynced": "Senza sincronia",
+  "lyricsNotSyncedNote": "Questo testo non è sincronizzato: scorri tu mentre ascolti.",
+  "lyricsEmptyTitle": "Nessun testo per questo brano",
+  "lyricsEmptyHelp": "Puoi cercarlo online o scriverlo tu.",
+  "lyricsSearching": "Cerco il testo…",
+  "lyricsSearchingHelp": "Di solito basta qualche secondo.",
+  "panelServiceDown": "Servizio non disponibile",
+  "lyricsSearchFailedHelp": "Non riesco a cercare il testo adesso. Controlla la connessione e riprova.",
+  "instrumentalHelp": "Non c’è nulla da cantare qui.",
+  "lyricsWriteAnyway": "Scrivi comunque un testo",
+  "curiosityNever": "Curiosità non ancora cercate",
+  "curiosityNeverHelp": "Cerco una storia sul brano e su chi l’ha scritto.",
+  "curiositySearching": "Cerco curiosità…",
+  "curiosityNone": "Nessuna curiosità trovata",
+  "curiosityNoneHelp": "Non ho trovato nulla né sul brano né sull’artista.",
+  "curiosityFailedHelp": "Non riesco a raggiungere le fonti. Riprova tra poco.",
+  "searchAgain": "Cerca ancora",
+  "creditsLoading": "Aggiorno i crediti…",
+  "creditsEmpty": "Nessun credito per questo brano",
+  "creditsKeptHelp": "I crediti già salvati restano qui. Riprova quando c’è rete.",
+  "creditsPeople": "Persone",
+  "creditsPeopleCount": "{count, plural, one{1 persona} other{{count} persone}}",
+  "@creditsPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueFollowing": "Seguono",
+  "queueEmptyHelp": "Aggiungi brani dalla libreria o da un album.",
+  "panelRadioEmpty": "La radio in diretta non ha testo, curiosità o crediti."
 }

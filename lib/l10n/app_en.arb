@@ -5659,5 +5659,40 @@
   "sharedFileUnreadable": "This file cannot be read",
   "sharedFileEmpty": "The file has no tracks",
   "translateSaved": "Saved translation",
-  "translateAgain": "Translate again"
+  "translateAgain": "Translate again",
+  "panelsLabel": "Panels",
+  "lyricsEdgeHint": "Tap or drag up to open",
+  "lyricsSynced": "Synced",
+  "lyricsNotSynced": "Not synced",
+  "lyricsNotSyncedNote": "These lyrics are not synced: scroll them yourself while you listen.",
+  "lyricsEmptyTitle": "No lyrics for this track",
+  "lyricsEmptyHelp": "You can search for them online or write them yourself.",
+  "lyricsSearching": "Looking for the lyrics…",
+  "lyricsSearchingHelp": "It usually takes a few seconds.",
+  "panelServiceDown": "Service unavailable",
+  "lyricsSearchFailedHelp": "The lyrics cannot be searched right now. Check your connection and try again.",
+  "instrumentalHelp": "There is nothing to sing here.",
+  "lyricsWriteAnyway": "Write lyrics anyway",
+  "curiosityNever": "Trivia not searched yet",
+  "curiosityNeverHelp": "Look for a story about the track and who wrote it.",
+  "curiositySearching": "Looking for trivia…",
+  "curiosityNone": "No trivia found",
+  "curiosityNoneHelp": "Nothing was found about the track or the artist.",
+  "curiosityFailedHelp": "The sources cannot be reached. Try again shortly.",
+  "searchAgain": "Search again",
+  "creditsLoading": "Updating the credits…",
+  "creditsEmpty": "No credits for this track",
+  "creditsKeptHelp": "The saved credits stay here. Try again when you are online.",
+  "creditsPeople": "People",
+  "creditsPeopleCount": "{count, plural, one{1 person} other{{count} people}}",
+  "@creditsPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueFollowing": "Up after",
+  "queueEmptyHelp": "Add tracks from the library or from an album.",
+  "panelRadioEmpty": "Live radio has no lyrics, trivia or credits."
 }

@@ -10546,4 +10546,105 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get translateAgain => 'Erneut übersetzen';
+
+  @override
+  String get panelsLabel => 'Bereiche';
+
+  @override
+  String get lyricsEdgeHint => 'Zum Öffnen tippen oder nach oben ziehen';
+
+  @override
+  String get lyricsSynced => 'Synchronisiert';
+
+  @override
+  String get lyricsNotSynced => 'Nicht synchronisiert';
+
+  @override
+  String get lyricsNotSyncedNote =>
+      'Dieser Songtext ist nicht synchronisiert: Scrolle beim Hören selbst.';
+
+  @override
+  String get lyricsEmptyTitle => 'Kein Songtext für diesen Titel';
+
+  @override
+  String get lyricsEmptyHelp =>
+      'Du kannst ihn online suchen oder selbst schreiben.';
+
+  @override
+  String get lyricsSearching => 'Songtext wird gesucht…';
+
+  @override
+  String get lyricsSearchingHelp => 'Meist dauert das nur ein paar Sekunden.';
+
+  @override
+  String get panelServiceDown => 'Dienst nicht verfügbar';
+
+  @override
+  String get lyricsSearchFailedHelp =>
+      'Der Songtext kann gerade nicht gesucht werden. Prüfe die Verbindung und versuche es erneut.';
+
+  @override
+  String get instrumentalHelp => 'Hier gibt es nichts zu singen.';
+
+  @override
+  String get lyricsWriteAnyway => 'Trotzdem einen Songtext schreiben';
+
+  @override
+  String get curiosityNever => 'Wissenswertes noch nicht gesucht';
+
+  @override
+  String get curiosityNeverHelp =>
+      'Sucht eine Geschichte über den Titel und wer ihn geschrieben hat.';
+
+  @override
+  String get curiositySearching => 'Wissenswertes wird gesucht…';
+
+  @override
+  String get curiosityNone => 'Nichts Wissenswertes gefunden';
+
+  @override
+  String get curiosityNoneHelp =>
+      'Weder zum Lied noch zum Künstler wurde etwas gefunden.';
+
+  @override
+  String get curiosityFailedHelp =>
+      'Die Quellen sind nicht erreichbar. Versuche es gleich noch einmal.';
+
+  @override
+  String get searchAgain => 'Erneut suchen';
+
+  @override
+  String get creditsLoading => 'Credits werden aktualisiert…';
+
+  @override
+  String get creditsEmpty => 'Keine Credits zu diesem Titel';
+
+  @override
+  String get creditsKeptHelp =>
+      'Die gespeicherten Credits bleiben hier. Versuche es erneut, wenn du online bist.';
+
+  @override
+  String get creditsPeople => 'Personen';
+
+  @override
+  String creditsPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen',
+      one: '1 Person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueFollowing => 'Außerdem folgen';
+
+  @override
+  String get queueEmptyHelp =>
+      'Füge Titel aus der Bibliothek oder einem Album hinzu.';
+
+  @override
+  String get panelRadioEmpty =>
+      'Live-Radio hat weder Songtext noch Wissenswertes oder Credits.';
 }

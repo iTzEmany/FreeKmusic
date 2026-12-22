@@ -10703,4 +10703,107 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get translateAgain => 'Traduire à nouveau';
+
+  @override
+  String get panelsLabel => 'Panneaux';
+
+  @override
+  String get lyricsEdgeHint =>
+      'Touchez ou faites glisser vers le haut pour ouvrir';
+
+  @override
+  String get lyricsSynced => 'Synchronisées';
+
+  @override
+  String get lyricsNotSynced => 'Non synchronisées';
+
+  @override
+  String get lyricsNotSyncedNote =>
+      'Ces paroles ne sont pas synchronisées : faites-les défiler pendant l’écoute.';
+
+  @override
+  String get lyricsEmptyTitle => 'Aucune parole pour ce titre';
+
+  @override
+  String get lyricsEmptyHelp =>
+      'Vous pouvez les chercher en ligne ou les écrire.';
+
+  @override
+  String get lyricsSearching => 'Recherche des paroles…';
+
+  @override
+  String get lyricsSearchingHelp => 'Quelques secondes suffisent en général.';
+
+  @override
+  String get panelServiceDown => 'Service indisponible';
+
+  @override
+  String get lyricsSearchFailedHelp =>
+      'Impossible de chercher les paroles pour le moment. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get instrumentalHelp => 'Il n’y a rien à chanter ici.';
+
+  @override
+  String get lyricsWriteAnyway => 'Écrire quand même des paroles';
+
+  @override
+  String get curiosityNever => 'Anecdotes pas encore recherchées';
+
+  @override
+  String get curiosityNeverHelp =>
+      'Cherche une histoire sur le morceau et son auteur.';
+
+  @override
+  String get curiositySearching => 'Recherche d’anecdotes…';
+
+  @override
+  String get curiosityNone => 'Aucune anecdote trouvée';
+
+  @override
+  String get curiosityNoneHelp =>
+      'Rien n’a été trouvé sur le morceau ni sur l’artiste.';
+
+  @override
+  String get curiosityFailedHelp =>
+      'Les sources sont injoignables. Réessayez dans un instant.';
+
+  @override
+  String get searchAgain => 'Chercher à nouveau';
+
+  @override
+  String get creditsLoading => 'Mise à jour des crédits…';
+
+  @override
+  String get creditsEmpty => 'Aucun crédit pour ce titre';
+
+  @override
+  String get creditsKeptHelp =>
+      'Les crédits enregistrés restent ici. Réessayez quand le réseau revient.';
+
+  @override
+  String get creditsPeople => 'Personnes';
+
+  @override
+  String creditsPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes',
+      one: '1 personne',
+      zero: '0 personne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueFollowing => 'Ensuite';
+
+  @override
+  String get queueEmptyHelp =>
+      'Ajoutez des titres depuis la bibliothèque ou un album.';
+
+  @override
+  String get panelRadioEmpty =>
+      'La radio en direct n’a ni paroles, ni anecdotes, ni crédits.';
 }

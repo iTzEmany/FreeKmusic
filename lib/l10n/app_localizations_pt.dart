@@ -10663,4 +10663,105 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get translateAgain => 'Traduzir de novo';
+
+  @override
+  String get panelsLabel => 'Painéis';
+
+  @override
+  String get lyricsEdgeHint => 'Toque ou arraste para cima para abrir';
+
+  @override
+  String get lyricsSynced => 'Sincronizada';
+
+  @override
+  String get lyricsNotSynced => 'Sem sincronização';
+
+  @override
+  String get lyricsNotSyncedNote =>
+      'Esta letra não está sincronizada: deslize-a enquanto ouve.';
+
+  @override
+  String get lyricsEmptyTitle => 'Sem letra para esta faixa';
+
+  @override
+  String get lyricsEmptyHelp => 'Pode procurá-la online ou escrevê-la.';
+
+  @override
+  String get lyricsSearching => 'A procurar a letra…';
+
+  @override
+  String get lyricsSearchingHelp => 'Normalmente bastam alguns segundos.';
+
+  @override
+  String get panelServiceDown => 'Serviço indisponível';
+
+  @override
+  String get lyricsSearchFailedHelp =>
+      'Não é possível procurar a letra agora. Verifique a ligação e tente novamente.';
+
+  @override
+  String get instrumentalHelp => 'Não há nada para cantar aqui.';
+
+  @override
+  String get lyricsWriteAnyway => 'Escrever uma letra mesmo assim';
+
+  @override
+  String get curiosityNever => 'Curiosidades ainda não procuradas';
+
+  @override
+  String get curiosityNeverHelp =>
+      'Procura uma história sobre a música e quem a escreveu.';
+
+  @override
+  String get curiositySearching => 'A procurar curiosidades…';
+
+  @override
+  String get curiosityNone => 'Nenhuma curiosidade encontrada';
+
+  @override
+  String get curiosityNoneHelp =>
+      'Não foi encontrado nada sobre a música nem sobre o artista.';
+
+  @override
+  String get curiosityFailedHelp =>
+      'Não é possível aceder às fontes. Tente novamente daqui a pouco.';
+
+  @override
+  String get searchAgain => 'Procurar novamente';
+
+  @override
+  String get creditsLoading => 'A atualizar os créditos…';
+
+  @override
+  String get creditsEmpty => 'Sem créditos para esta faixa';
+
+  @override
+  String get creditsKeptHelp =>
+      'Os créditos guardados continuam aqui. Tente novamente quando houver rede.';
+
+  @override
+  String get creditsPeople => 'Pessoas';
+
+  @override
+  String creditsPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pessoas',
+      one: '1 pessoa',
+      zero: '0 pessoas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueFollowing => 'A seguir';
+
+  @override
+  String get queueEmptyHelp =>
+      'Adicione faixas a partir da biblioteca ou de um álbum.';
+
+  @override
+  String get panelRadioEmpty =>
+      'A rádio em direto não tem letra, curiosidades nem créditos.';
 }

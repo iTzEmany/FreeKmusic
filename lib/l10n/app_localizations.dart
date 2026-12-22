@@ -16070,6 +16070,174 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Traduci di nuovo'**
   String get translateAgain;
+
+  /// No description provided for @panelsLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Pannelli'**
+  String get panelsLabel;
+
+  /// No description provided for @lyricsEdgeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca o trascina in su per aprire'**
+  String get lyricsEdgeHint;
+
+  /// No description provided for @lyricsSynced.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzato'**
+  String get lyricsSynced;
+
+  /// No description provided for @lyricsNotSynced.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza sincronia'**
+  String get lyricsNotSynced;
+
+  /// No description provided for @lyricsNotSyncedNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo testo non è sincronizzato: scorri tu mentre ascolti.'**
+  String get lyricsNotSyncedNote;
+
+  /// No description provided for @lyricsEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun testo per questo brano'**
+  String get lyricsEmptyTitle;
+
+  /// No description provided for @lyricsEmptyHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi cercarlo online o scriverlo tu.'**
+  String get lyricsEmptyHelp;
+
+  /// No description provided for @lyricsSearching.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco il testo…'**
+  String get lyricsSearching;
+
+  /// No description provided for @lyricsSearchingHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Di solito basta qualche secondo.'**
+  String get lyricsSearchingHelp;
+
+  /// No description provided for @panelServiceDown.
+  ///
+  /// In it, this message translates to:
+  /// **'Servizio non disponibile'**
+  String get panelServiceDown;
+
+  /// No description provided for @lyricsSearchFailedHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a cercare il testo adesso. Controlla la connessione e riprova.'**
+  String get lyricsSearchFailedHelp;
+
+  /// No description provided for @instrumentalHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c’è nulla da cantare qui.'**
+  String get instrumentalHelp;
+
+  /// No description provided for @lyricsWriteAnyway.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi comunque un testo'**
+  String get lyricsWriteAnyway;
+
+  /// No description provided for @curiosityNever.
+  ///
+  /// In it, this message translates to:
+  /// **'Curiosità non ancora cercate'**
+  String get curiosityNever;
+
+  /// No description provided for @curiosityNeverHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco una storia sul brano e su chi l’ha scritto.'**
+  String get curiosityNeverHelp;
+
+  /// No description provided for @curiositySearching.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco curiosità…'**
+  String get curiositySearching;
+
+  /// No description provided for @curiosityNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna curiosità trovata'**
+  String get curiosityNone;
+
+  /// No description provided for @curiosityNoneHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ho trovato nulla né sul brano né sull’artista.'**
+  String get curiosityNoneHelp;
+
+  /// No description provided for @curiosityFailedHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a raggiungere le fonti. Riprova tra poco.'**
+  String get curiosityFailedHelp;
+
+  /// No description provided for @searchAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca ancora'**
+  String get searchAgain;
+
+  /// No description provided for @creditsLoading.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorno i crediti…'**
+  String get creditsLoading;
+
+  /// No description provided for @creditsEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun credito per questo brano'**
+  String get creditsEmpty;
+
+  /// No description provided for @creditsKeptHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'I crediti già salvati restano qui. Riprova quando c’è rete.'**
+  String get creditsKeptHelp;
+
+  /// No description provided for @creditsPeople.
+  ///
+  /// In it, this message translates to:
+  /// **'Persone'**
+  String get creditsPeople;
+
+  /// No description provided for @creditsPeopleCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 persona} other{{count} persone}}'**
+  String creditsPeopleCount(int count);
+
+  /// No description provided for @queueFollowing.
+  ///
+  /// In it, this message translates to:
+  /// **'Seguono'**
+  String get queueFollowing;
+
+  /// No description provided for @queueEmptyHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi brani dalla libreria o da un album.'**
+  String get queueEmptyHelp;
+
+  /// No description provided for @panelRadioEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'La radio in diretta non ha testo, curiosità o crediti.'**
+  String get panelRadioEmpty;
 }
 
 class _AppLocalizationsDelegate

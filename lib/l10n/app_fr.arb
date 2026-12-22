@@ -5866,5 +5866,40 @@
   "sharedFileUnreadable": "Ce fichier est illisible",
   "sharedFileEmpty": "Le fichier ne contient aucun titre",
   "translateSaved": "Traduction enregistrée",
-  "translateAgain": "Traduire à nouveau"
+  "translateAgain": "Traduire à nouveau",
+  "panelsLabel": "Panneaux",
+  "lyricsEdgeHint": "Touchez ou faites glisser vers le haut pour ouvrir",
+  "lyricsSynced": "Synchronisées",
+  "lyricsNotSynced": "Non synchronisées",
+  "lyricsNotSyncedNote": "Ces paroles ne sont pas synchronisées : faites-les défiler pendant l’écoute.",
+  "lyricsEmptyTitle": "Aucune parole pour ce titre",
+  "lyricsEmptyHelp": "Vous pouvez les chercher en ligne ou les écrire.",
+  "lyricsSearching": "Recherche des paroles…",
+  "lyricsSearchingHelp": "Quelques secondes suffisent en général.",
+  "panelServiceDown": "Service indisponible",
+  "lyricsSearchFailedHelp": "Impossible de chercher les paroles pour le moment. Vérifiez la connexion et réessayez.",
+  "instrumentalHelp": "Il n’y a rien à chanter ici.",
+  "lyricsWriteAnyway": "Écrire quand même des paroles",
+  "curiosityNever": "Anecdotes pas encore recherchées",
+  "curiosityNeverHelp": "Cherche une histoire sur le morceau et son auteur.",
+  "curiositySearching": "Recherche d’anecdotes…",
+  "curiosityNone": "Aucune anecdote trouvée",
+  "curiosityNoneHelp": "Rien n’a été trouvé sur le morceau ni sur l’artiste.",
+  "curiosityFailedHelp": "Les sources sont injoignables. Réessayez dans un instant.",
+  "searchAgain": "Chercher à nouveau",
+  "creditsLoading": "Mise à jour des crédits…",
+  "creditsEmpty": "Aucun crédit pour ce titre",
+  "creditsKeptHelp": "Les crédits enregistrés restent ici. Réessayez quand le réseau revient.",
+  "creditsPeople": "Personnes",
+  "creditsPeopleCount": "{count, plural, =0{0 personne} one{1 personne} other{{count} personnes}}",
+  "@creditsPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueFollowing": "Ensuite",
+  "queueEmptyHelp": "Ajoutez des titres depuis la bibliothèque ou un album.",
+  "panelRadioEmpty": "La radio en direct n’a ni paroles, ni anecdotes, ni crédits."
 }

@@ -5656,5 +5656,40 @@
   "sharedFileUnreadable": "No se puede leer este archivo",
   "sharedFileEmpty": "El archivo no tiene canciones",
   "translateSaved": "Traducción guardada",
-  "translateAgain": "Traducir de nuevo"
+  "translateAgain": "Traducir de nuevo",
+  "panelsLabel": "Paneles",
+  "lyricsEdgeHint": "Toca o arrastra hacia arriba para abrir",
+  "lyricsSynced": "Sincronizada",
+  "lyricsNotSynced": "Sin sincronizar",
+  "lyricsNotSyncedNote": "Esta letra no está sincronizada: desplázala tú mientras escuchas.",
+  "lyricsEmptyTitle": "No hay letra para esta canción",
+  "lyricsEmptyHelp": "Puedes buscarla en internet o escribirla tú.",
+  "lyricsSearching": "Buscando la letra…",
+  "lyricsSearchingHelp": "Suele tardar unos segundos.",
+  "panelServiceDown": "Servicio no disponible",
+  "lyricsSearchFailedHelp": "No se puede buscar la letra ahora. Comprueba la conexión e inténtalo de nuevo.",
+  "instrumentalHelp": "Aquí no hay nada que cantar.",
+  "lyricsWriteAnyway": "Escribir una letra igualmente",
+  "curiosityNever": "Curiosidades aún sin buscar",
+  "curiosityNeverHelp": "Busca una historia sobre la canción y quién la escribió.",
+  "curiositySearching": "Buscando curiosidades…",
+  "curiosityNone": "No se encontraron curiosidades",
+  "curiosityNoneHelp": "No se encontró nada sobre la canción ni sobre el artista.",
+  "curiosityFailedHelp": "No se puede acceder a las fuentes. Inténtalo dentro de un momento.",
+  "searchAgain": "Buscar de nuevo",
+  "creditsLoading": "Actualizando los créditos…",
+  "creditsEmpty": "No hay créditos para esta canción",
+  "creditsKeptHelp": "Los créditos guardados siguen aquí. Inténtalo cuando haya red.",
+  "creditsPeople": "Personas",
+  "creditsPeopleCount": "{count, plural, one{1 persona} other{{count} personas}}",
+  "@creditsPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueFollowing": "A continuación",
+  "queueEmptyHelp": "Añade canciones desde la biblioteca o desde un álbum.",
+  "panelRadioEmpty": "La radio en directo no tiene letra, curiosidades ni créditos."
 }

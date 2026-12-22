@@ -5866,5 +5866,40 @@
   "sharedFileUnreadable": "Não é possível ler este ficheiro",
   "sharedFileEmpty": "O ficheiro não tem faixas",
   "translateSaved": "Tradução guardada",
-  "translateAgain": "Traduzir de novo"
+  "translateAgain": "Traduzir de novo",
+  "panelsLabel": "Painéis",
+  "lyricsEdgeHint": "Toque ou arraste para cima para abrir",
+  "lyricsSynced": "Sincronizada",
+  "lyricsNotSynced": "Sem sincronização",
+  "lyricsNotSyncedNote": "Esta letra não está sincronizada: deslize-a enquanto ouve.",
+  "lyricsEmptyTitle": "Sem letra para esta faixa",
+  "lyricsEmptyHelp": "Pode procurá-la online ou escrevê-la.",
+  "lyricsSearching": "A procurar a letra…",
+  "lyricsSearchingHelp": "Normalmente bastam alguns segundos.",
+  "panelServiceDown": "Serviço indisponível",
+  "lyricsSearchFailedHelp": "Não é possível procurar a letra agora. Verifique a ligação e tente novamente.",
+  "instrumentalHelp": "Não há nada para cantar aqui.",
+  "lyricsWriteAnyway": "Escrever uma letra mesmo assim",
+  "curiosityNever": "Curiosidades ainda não procuradas",
+  "curiosityNeverHelp": "Procura uma história sobre a música e quem a escreveu.",
+  "curiositySearching": "A procurar curiosidades…",
+  "curiosityNone": "Nenhuma curiosidade encontrada",
+  "curiosityNoneHelp": "Não foi encontrado nada sobre a música nem sobre o artista.",
+  "curiosityFailedHelp": "Não é possível aceder às fontes. Tente novamente daqui a pouco.",
+  "searchAgain": "Procurar novamente",
+  "creditsLoading": "A atualizar os créditos…",
+  "creditsEmpty": "Sem créditos para esta faixa",
+  "creditsKeptHelp": "Os créditos guardados continuam aqui. Tente novamente quando houver rede.",
+  "creditsPeople": "Pessoas",
+  "creditsPeopleCount": "{count, plural, =0{0 pessoas} one{1 pessoa} other{{count} pessoas}}",
+  "@creditsPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueFollowing": "A seguir",
+  "queueEmptyHelp": "Adicione faixas a partir da biblioteca ou de um álbum.",
+  "panelRadioEmpty": "A rádio em direto não tem letra, curiosidades nem créditos."
 }
