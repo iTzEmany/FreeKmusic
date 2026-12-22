@@ -4,9 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/track_ops.dart';
+import '../../../providers/lyrics_search_provider.dart';
 import '../../../providers/karaoke_providers.dart';
-import '../../../providers/online_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show positionProvider;
 import '../../../providers/romanization_providers.dart';
@@ -14,18 +13,15 @@ import '../../../providers/settings_providers.dart';
 import '../../../providers/translation_providers.dart';
 import '../../../services/lyrics/lyrics_shown.dart';
 import '../../../services/lyrics/romanization_resolver.dart';
-import '../../../services/karaoke_video/karaoke_video.dart' show isKaraokeVideo;
-import '../../../services/online/net/http_client.dart';
 import '../../../core/text/lrc_parser.dart';
-import '../../../services/online/catalog/lrclib_client.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/show_msg.dart';
+import '../../widgets/panel_shell.dart';
 import '../../widgets/karaoke_sheet.dart';
 import 'lyrics_editor.dart';
 
 /// Synchronised lyrics that scroll by themselves (variable-height rows, the
-/// current one near the upper third), or the plain text, or a search button.
-/// Used by the Lyrics page and the desktop side panel.
+/// current one near the upper third), or the plain text, or the search states.
+/// The body of the «Testo» panel and of the desktop side panel.
 class LyricsView extends ConsumerStatefulWidget {
   const LyricsView({super.key, required this.track});
 
@@ -41,7 +37,6 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
   String? _parsedFor;
   final _index = ValueNotifier<int>(-1);
   final _scroll = ScrollController();
-  bool _searching = false;
 
   void _ensureParsed(String? synced) {
     if (synced == _parsedFor) return;
@@ -129,43 +124,6 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     );
   }
 
-  Future<void> _search(Track t) async {
-    final l = context.l10n;
-    setState(() => _searching = true);
-    LyricsResult? found;
-    var unavailable = false;
-    try {
-      final r = await ref.read(lyricsChainProvider).find(t, ignoreDuration: isKaraokeVideo(t));
-      found = r.lyrics;
-      unavailable = r.failed;
-      if (r.instrumental) {
-        await setInstrumentalFlag(ref, t, true);
-        return;
-      }
-    } on RateLimitedException {
-      unavailable = true;
-    } finally {
-      if (mounted) setState(() => _searching = false);
-    }
-    if (!mounted) return;
-    if (found == null) {
-      showMsg(context, unavailable ? l.serviceUnavailable : l.lyricsNotFound);
-      return;
-    }
-    final result = found;
-    // A text the user found clears a wrong instrumental flag (D-700).
-    await setInstrumentalFlag(ref, t, false);
-    // The user asked for this text: the automatic searches never replace it.
-    await ref
-        .read(trackOpsProvider)
-        .setLyrics(
-          t.id,
-          plain: result.plain,
-          synced: result.synced,
-          byUser: true,
-        );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -230,7 +188,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         children: [
           notice == null
               ? const SizedBox.shrink()
-              : _RomanizationNotice(notice),
+              : _Notice(notice),
           if (ref.watch(karaokePillPercentProvider) != null &&
               !ref.watch(karaokeBypassProvider))
             const _KaraokePill(),
@@ -246,7 +204,8 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (notice != null) _RomanizationNotice(notice),
+            _Notice(l.lyricsNotSyncedNote),
+            if (notice != null) _Notice(notice),
             if (romLines.isNotEmpty)
               // Pairs of line and transliteration, still selectable (F-126).
               SelectionArea(
@@ -285,37 +244,60 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         ),
       );
     }
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            // The flag only informs: «Cerca testo» and «Scrivi» stay open (D-700).
-            ref.watch(instrumentalProvider(track)).value == true ? l.instrumentalTrack : l.noLyrics,
-            style: theme.bodyLarge?.copyWith(color: cc.textMuted),
-          ),
-          const SizedBox(height: CcDims.gap12),
-          _searching
-              ? const SizedBox(
-                  width: 120,
-                  child: LinearProgressIndicator(minHeight: 2),
-                )
-              : FilledButton(
-                  onPressed: () => _search(track),
-                  child: Text(l.searchLyrics),
-                ),
-          if (!_searching)
-            Semantics(
-              label: l.lyricsWriteA11y,
-              excludeSemantics: true,
-              child: TextButton(
-                onPressed: () => openLyricsEditor(context, widget.track),
-                child: Text(l.lyricsWrite),
-              ),
-            ),
-        ],
-      ),
-    );
+    return _NoLyrics(track: track, onWrite: () => openLyricsEditor(context, widget.track));
+  }
+}
+
+/// No text: nothing yet, searching, failed, not found or instrumental.
+class _NoLyrics extends ConsumerWidget {
+  const _NoLyrics({required this.track, required this.onWrite});
+
+  final Track track;
+  final VoidCallback onWrite;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final state = ref.watch(lyricsSearchProvider(track.id));
+    final notifier = ref.read(lyricsSearchProvider(track.id).notifier);
+    void search() => notifier.search(track);
+    switch (state) {
+      case LyricsSearch.searching:
+        return PanelState.loading(
+          title: l.lyricsSearching,
+          message: l.lyricsSearchingHelp,
+          actionLabel: l.cancel,
+          onAction: notifier.cancel,
+        );
+      case LyricsSearch.failed:
+        return PanelState.error(
+          title: l.panelServiceDown,
+          message: l.lyricsSearchFailedHelp,
+          retryLabel: l.retry,
+          onRetry: search,
+        );
+      case LyricsSearch.notFound:
+        return PanelState.empty(
+          icon: Icons.search_off_rounded,
+          title: l.lyricsNotFound,
+          actionLabel: l.searchAgain,
+          onAction: search,
+          secondaryLabel: l.lyricsWrite,
+          onSecondary: onWrite,
+        );
+      case LyricsSearch.idle:
+        // The flag only informs: «Cerca testo» and «Scrivi» stay open (D-700).
+        final instrumental = ref.watch(instrumentalProvider(track)).value == true;
+        return PanelState.empty(
+          icon: instrumental ? Icons.music_note_rounded : Icons.lyrics_rounded,
+          title: instrumental ? l.instrumentalTrack : l.lyricsEmptyTitle,
+          message: instrumental ? l.instrumentalHelp : l.lyricsEmptyHelp,
+          actionLabel: l.searchLyrics,
+          onAction: search,
+          secondaryLabel: instrumental ? l.lyricsWriteAnyway : l.lyricsWrite,
+          onSecondary: onWrite,
+        );
+    }
   }
 }
 
@@ -423,9 +405,9 @@ class _LyricRowState extends State<_LyricRow> {
       widget.romanization == null ? child : MergeSemantics(child: child);
 }
 
-/// «Traslitterazione non disponibile» / «Scarico il dizionario cinese…».
-class _RomanizationNotice extends StatelessWidget {
-  const _RomanizationNotice(this.text);
+/// «Senza sincronia», «Traslitterazione non disponibile», «Scarico il dizionario cinese…».
+class _Notice extends StatelessWidget {
+  const _Notice(this.text);
 
   final String text;
 

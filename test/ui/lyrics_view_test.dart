@@ -5,12 +5,12 @@ import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/providers/romanization_ops.dart';
 import 'package:codecore/providers/translation_providers.dart';
 import 'package:codecore/services/lyrics/romanization_resolver.dart';
-import 'package:codecore/ui/screens/lyrics/lyrics_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/lyrics_panel_host.dart';
 
 const _jaSynced = '[00:01.00]夜の街\n[00:05.00]君の声';
 
@@ -84,7 +84,7 @@ void main() {
     h.romanization = state;
     await h.pump(
       tester,
-      const LyricsScreen(),
+      const LyricsPanelHost(),
       extraOverrides: [
         if (karaoke) karaokePillPercentProvider.overrideWithValue(20),
         if (bypass) karaokeBypassProvider.overrideWithValue(true),

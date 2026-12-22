@@ -48,6 +48,8 @@ class LyricsMenuButton extends ConsumerWidget {
     );
     return IconButton(
       tooltip: l.moreActions,
+      // 48 dp also with the compact density of the desktop.
+      visualDensity: VisualDensity.standard,
       icon: Icon(CatalogAction.more.icon),
       onPressed: () => showCcActionSheet<void>(
         context: context,

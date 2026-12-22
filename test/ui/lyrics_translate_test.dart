@@ -6,12 +6,12 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/translation_providers.dart';
 import 'package:codecore/services/lyrics/lyrics_translator.dart';
-import 'package:codecore/ui/screens/lyrics/lyrics_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/lyrics_panel_host.dart';
 
 class FakeTranslator implements LyricsTranslator {
   FakeTranslator({Set<String>? ready}) : ready = ready ?? {'en', 'it'};
@@ -123,7 +123,7 @@ void main() {
       final rows = await h.db.select(h.db.tracks).get();
       await h.handler.playQueue([QueueId(rows.single.id)], 0);
     });
-    await h.pump(tester, const LyricsScreen());
+    await h.pump(tester, const LyricsPanelHost());
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byIcon(Icons.g_translate_rounded), findsNothing);
     await h.dispose(tester);
@@ -146,7 +146,7 @@ void main() {
     });
     await h.pump(
       tester,
-      const LyricsScreen(),
+      const LyricsPanelHost(),
       extraOverrides: [
         lyricsTranslatorProvider.overrideWithValue(fake),
         translationCacheProvider.overrideWithValue(freshCache()),
@@ -184,7 +184,7 @@ void main() {
     });
     await h.pump(
       tester,
-      const LyricsScreen(),
+      const LyricsPanelHost(),
       extraOverrides: [
         lyricsTranslatorProvider.overrideWithValue(fake),
         translationCacheProvider.overrideWithValue(freshCache()),
@@ -225,7 +225,7 @@ void main() {
     });
     await h.pump(
       tester,
-      const LyricsScreen(),
+      const LyricsPanelHost(),
       extraOverrides: [
         lyricsTranslatorProvider.overrideWithValue(fake),
         translationCacheProvider.overrideWithValue(cache),
@@ -294,7 +294,7 @@ void main() {
       Scaffold(
         body: Builder(
           builder: (c) => TextButton(
-            onPressed: () => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => const LyricsScreen())),
+            onPressed: () => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => const LyricsPanelHost())),
             child: const Text('open'),
           ),
         ),
@@ -346,7 +346,7 @@ void main() {
   testWidgets('a message of something else is not removed when the page closes', (tester) async {
     final (h, _) = await twoTracks(tester, _MemCache());
     await tapTranslate(tester);
-    ScaffoldMessenger.of(tester.element(find.byType(LyricsScreen)))
+    ScaffoldMessenger.of(tester.element(find.byType(LyricsPanelHost)))
       ..clearSnackBars()
       ..showSnackBar(const SnackBar(content: Text('other'), duration: Duration(hours: 1)));
     await tester.pump(const Duration(milliseconds: 400));

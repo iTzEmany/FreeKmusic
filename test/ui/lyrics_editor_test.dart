@@ -2,7 +2,6 @@ import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
-import 'package:codecore/ui/screens/lyrics/lyrics_screen.dart';
 import 'package:codecore/ui/shell/side_panel.dart';
 import 'package:codecore/providers/nav_providers.dart' show SidePanel;
 import 'package:drift/drift.dart' show Value;
@@ -10,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/lyrics_panel_host.dart';
 
 const _lrc = '[00:01.00]Hello\n[00:05.00]World';
 
@@ -41,7 +41,7 @@ void main() {
     await tester.runAsync(
       () => TrackMarksRepository(h.db).setMarks(unsynced, TrackMark.lyricsUnsynced, true),
     );
-    await h.pump(tester, const LyricsScreen());
+    await h.pump(tester, const LyricsPanelHost());
     await tester.pump(const Duration(milliseconds: 200));
     return h;
   }
