@@ -309,12 +309,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         ),
                       );
                     }
-                    // The lyrics edge peeks under the player (F-710, F-1573); below 560 dp it is reached by scrolling.
-                    // Never shorter than the controls need (landscape, small screens): then the page scrolls.
-                    final height = math.max(
-                      c.maxHeight - (edge && c.maxHeight >= 560 ? _edgeVisible : 0),
-                      _minPlayerHeight(context),
-                    );
+                    // The lyrics edge peeks under the player (F-710, F-1573): the cover gives up its
+                    // 26 dp. Where the controls do not fit, the edge is wholly below the fold and the
+                    // page, never shorter than they need (landscape, small screens), scrolls.
+                    final minH = _minPlayerHeight(context);
+                    final peek = edge && c.maxHeight >= minH;
+                    final height = peek ? c.maxHeight - _edgeVisible : math.max(c.maxHeight, minH);
                     return CustomScrollView(
                       slivers: [
                         SliverToBoxAdapter(

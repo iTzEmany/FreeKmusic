@@ -235,4 +235,35 @@ void main() {
     }
     await h.dispose(tester);
   });
+
+  testWidgets('the reorder handle of a streamed row is 48x48, grabbable at its edge', (tester) async {
+    final h = await Harness.create(tester, tracks: 1);
+    final online = OnlineEntries();
+    final id = online.register(const YtResult(id: 'v3', title: 'Dragged', channel: 'Chan', duration: null));
+    var started = -1;
+    await h.pump(
+      tester,
+      Scaffold(
+        body: ReorderableListView(
+          buildDefaultDragHandles: false,
+          onReorderStart: (i) => started = i,
+          onReorderItem: (_, _) {},
+          children: [
+            OnlineQueueRow(key: const ValueKey(0), track: online.trackOf(id)!, onTap: () {}, reorderIndex: 0),
+          ],
+        ),
+      ),
+      extraOverrides: [onlineEntriesProvider.overrideWithValue(online)],
+    );
+    final grip = find.byType(ReorderableDragStartListener);
+    expect(tester.getSize(grip), const Size(48, 48));
+    final g = await tester.startGesture(tester.getTopLeft(grip) + const Offset(2, 2));
+    await tester.pump(const Duration(milliseconds: 100));
+    await g.moveBy(const Offset(0, 40));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(started, 0);
+    await g.up();
+    await tester.pumpAndSettle();
+    await h.dispose(tester);
+  });
 }

@@ -147,11 +147,17 @@ class OnlineQueueRow extends ConsumerWidget {
               icon: Icon(CatalogAction.more.icon, color: cc.textMuted),
             ),
             if (i != null)
-              Semantics(
-                label: l.queueReorderHandle,
+              // As a library queue row (track_row/tail.dart): 48x48 to grab, not a stop of its own.
+              ExcludeSemantics(
                 child: ReorderableDragStartListener(
                   index: i,
-                  child: Icon(Icons.drag_handle_rounded, color: cc.textMuted),
+                  child: ColoredBox(
+                    color: Colors.transparent,
+                    child: SizedBox.square(
+                      dimension: CcDims.gap48,
+                      child: Icon(Icons.drag_handle_rounded, color: cc.textMuted),
+                    ),
+                  ),
                 ),
               ),
           ],

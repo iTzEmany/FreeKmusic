@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n_ext.dart';
 import '../theme/tokens.dart';
 
+/// Below this height the panel goes compact: a short window has no room for the full chrome.
+const kCompactPanelHeight = 420.0;
+
 /// One tab of the [PanelShell] bottom bar.
 class PanelTab {
   const PanelTab({required this.icon, required this.label});
@@ -33,11 +36,20 @@ class PanelShell extends StatelessWidget {
   final VoidCallback? onClose;
   final bool docked;
 
+  /// Whether the shell around [context] is short: pages drop what is not essential.
+  static bool compactOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PanelScope>()?.compact ?? false;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => _frame(context, compact: c.maxHeight < kCompactPanelHeight),
+  );
+
+  Widget _frame(BuildContext context, {required bool compact}) {
     return Column(
       children: [
-        if (!docked)
+        // Compact: the header alone drags the sheet.
+        if (!docked && !compact)
           ExcludeSemantics(
             // A transparent box is hit-testable, so the whole strip drags the sheet.
             child: ColoredBox(
@@ -59,19 +71,23 @@ class PanelShell extends StatelessWidget {
             ),
           ),
         Expanded(
-          child: _PanelScope(docked: docked, onClose: onClose, child: child),
+          // Keyed: the page keeps its state when the handle comes or goes.
+          key: const ValueKey('panel-page'),
+          child: _PanelScope(docked: docked, onClose: onClose, compact: compact, child: child),
         ),
-        if (tabs.isNotEmpty) _tabBar(context),
+        if (tabs.isNotEmpty) _tabBar(context, compact),
       ],
     );
   }
 
-  Widget _tabBar(BuildContext context) => DecoratedBox(
+  Widget _tabBar(BuildContext context, bool compact) => DecoratedBox(
     decoration: BoxDecoration(border: Border(top: BorderSide(color: context.cc.separator))),
     child: SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(CcDims.gap10, CcDims.gap8, CcDims.gap10, CcDims.gap12),
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: CcDims.gap10, vertical: CcDims.gap4)
+            : const EdgeInsets.fromLTRB(CcDims.gap10, CcDims.gap8, CcDims.gap10, CcDims.gap12),
         child: Semantics(
           container: true,
           explicitChildNodes: true,
@@ -80,7 +96,9 @@ class PanelShell extends StatelessWidget {
             spacing: CcDims.gap4,
             children: [
               for (final (i, tab) in tabs.indexed)
-                Expanded(child: _Tab(tab, selected: i == selected, onTap: () => onTab?.call(i))),
+                Expanded(
+                  child: _Tab(tab, selected: i == selected, compact: compact, onTap: () => onTab?.call(i)),
+                ),
             ],
           ),
         ),
@@ -90,26 +108,33 @@ class PanelShell extends StatelessWidget {
 }
 
 class _PanelScope extends InheritedWidget {
-  const _PanelScope({required this.docked, required this.onClose, required super.child});
+  const _PanelScope({required this.docked, required this.onClose, required this.compact, required super.child});
 
-  final bool docked;
+  final bool docked, compact;
   final VoidCallback? onClose;
 
   @override
-  bool updateShouldNotify(_PanelScope old) => docked != old.docked || onClose != old.onClose;
+  bool updateShouldNotify(_PanelScope old) => docked != old.docked || onClose != old.onClose || compact != old.compact;
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab(this.tab, {required this.selected, required this.onTap});
+  const _Tab(this.tab, {required this.selected, required this.compact, required this.onTap});
 
   final PanelTab tab;
-  final bool selected;
+  final bool selected, compact;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final cc = context.cc;
     final radius = BorderRadius.circular(CcDims.rSheet);
+    final icon = Icon(tab.icon, size: 20, color: selected ? cc.accent : cc.textMuted);
+    final label = Text(
+      tab.label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: selected ? cc.text : cc.textMuted),
+    );
     return MergeSemantics(
       child: Semantics(
         button: true,
@@ -122,25 +147,21 @@ class _Tab extends StatelessWidget {
             onTap: onTap,
             borderRadius: radius,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
+              constraints: BoxConstraints(minHeight: compact ? CcDims.gap48 : 56),
               child: Padding(
                 padding: const EdgeInsets.all(CcDims.gap2),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: CcDims.gap2,
-                  children: [
-                    Icon(tab.icon, size: 20, color: selected ? cc.accent : cc.textMuted),
-                    Text(
-                      tab.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: selected ? cc.text : cc.textMuted,
+                child: compact
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: CcDims.gap4,
+                        children: [icon, Flexible(child: label)],
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: CcDims.gap2,
+                        children: [icon, label],
                       ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),
@@ -161,6 +182,9 @@ class PanelPage extends StatelessWidget {
     required this.body,
   });
 
+  /// The body slot, for layout tests.
+  static const bodyKey = ValueKey('panel-body');
+
   final String? title;
   final String? subtitle;
   final List<Widget> actions;
@@ -168,17 +192,21 @@ class PanelPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Compact: title, actions and «Chiudi» in one row, no subtitle.
+    final oneRow = title != null && PanelShell.compactOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title != null)
+        if (oneRow)
+          _compactHeader(context, title!)
+        else if (title != null)
           _header(context, title!)
         else if (subtitle != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: CcDims.gap20, vertical: CcDims.gap8),
             child: Text(subtitle!, style: Theme.of(context).textTheme.bodySmall),
           ),
-        if (actions.isNotEmpty)
+        if (!oneRow && actions.isNotEmpty)
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: CcDims.gap48),
             child: Padding(
@@ -190,14 +218,65 @@ class PanelPage extends StatelessWidget {
               ),
             ),
           ),
-        Expanded(child: body),
+        Expanded(key: bodyKey, child: body),
       ],
     );
   }
 
+  Widget _titleText(BuildContext context, String title, {required int maxLines}) => Semantics(
+    header: true,
+    child: Text(
+      title,
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+        fontWeight: FontWeight.w800,
+        fontVariations: const [FontVariation.weight(800)],
+      ),
+    ),
+  );
+
+  Widget? _closeButton(BuildContext context) {
+    final onClose = context.dependOnInheritedWidgetOfExactType<_PanelScope>()?.onClose;
+    if (onClose == null) return null;
+    return IconButton(
+      onPressed: onClose,
+      tooltip: context.l10n.close,
+      visualDensity: VisualDensity.standard,
+      icon: const Icon(Icons.close_rounded),
+    );
+  }
+
+  Widget _compactHeader(BuildContext context, String title) => ColoredBox(
+    color: Colors.transparent,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: CcDims.gap48),
+      child: Padding(
+        padding: const EdgeInsets.only(left: CcDims.gap20, right: CcDims.gap6),
+        child: LayoutBuilder(
+          builder: (context, c) => Row(
+            spacing: CcDims.gap8,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: c.maxWidth * 0.4),
+                child: _titleText(context, title, maxLines: 1),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(spacing: CcDims.gap4, children: actions),
+                ),
+              ),
+              ?_closeButton(context),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
   Widget _header(BuildContext context, String title) {
     final theme = Theme.of(context).textTheme;
-    final onClose = context.dependOnInheritedWidgetOfExactType<_PanelScope>()?.onClose;
     // Transparent but hit-testable: dragging the header drags the sheet.
     return ColoredBox(
       color: Colors.transparent,
@@ -212,29 +291,12 @@ class PanelPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          fontVariations: const [FontVariation.weight(800)],
-                        ),
-                      ),
-                    ),
+                    _titleText(context, title, maxLines: 2),
                     if (subtitle != null) Text(subtitle!, style: theme.bodySmall),
                   ],
                 ),
               ),
-              if (onClose != null)
-                IconButton(
-                  onPressed: onClose,
-                  tooltip: context.l10n.close,
-                  visualDensity: VisualDensity.standard,
-                  icon: const Icon(Icons.close_rounded),
-                ),
+              ?_closeButton(context),
             ],
           ),
         ),

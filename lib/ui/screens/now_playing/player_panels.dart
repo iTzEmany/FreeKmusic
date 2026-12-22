@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/db/app_database.dart' show Track;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_streams.dart' show currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider;
 import '../../../data/repositories/track_kinds.dart';
@@ -60,7 +61,6 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
   }
 
   Widget _page() {
-    final l = context.l10n;
     final panel = widget.panel;
     final track = ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value;
     final radio = track != null && radioOfTrack(ref, track) != null;
@@ -69,13 +69,17 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
         ? null
         : (track.queueId.isOnline ? ref.watch(currentShadowRowProvider) : track);
     final queue = panel == PlayerPanel.queue ? QueueSheet(scrollController: _queueScroll) : null;
-    if (track != null && !radio && row == null) {
-      if (panel != PlayerPanel.queue) _waitPanel = panel;
-      // Stays mounted under the queue: a tab change must not restart its wait.
-      return Stack(
-        fit: StackFit.expand,
-        children: [
+    final waiting = track != null && !radio && row == null;
+    if (waiting && queue == null) _waitPanel = panel;
+    // One structure in every state, the queue in its own keyed slot: it is never
+    // remounted (scroll and drag survive) when a stream starts or gets its row.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (waiting)
+          // Stays mounted under the queue: a tab change must not restart its wait.
           Offstage(
+            key: const ValueKey('wait'),
             offstage: queue != null,
             child: TickerMode(
               enabled: queue == null,
@@ -84,13 +88,17 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
                 body: StreamCardsWait(key: ValueKey(track.id), trackId: track.id, panel: _waitPanel),
               ),
             ),
-          ),
-          ?queue,
-        ],
-      );
-    }
-    if (queue != null) return queue;
+          )
+        else if (queue == null)
+          _trackPage(panel, track, row, radio),
+        if (queue != null) KeyedSubtree(key: const ValueKey('queue'), child: queue),
+      ],
+    );
+  }
+
+  Widget _trackPage(PlayerPanel panel, Track? track, Track? row, bool radio) {
     if (row == null) {
+      final l = context.l10n;
       final (icon, title) = _tab(panel);
       return PanelPage(
         title: title,

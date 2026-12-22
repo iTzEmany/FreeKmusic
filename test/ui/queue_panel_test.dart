@@ -2,6 +2,7 @@ import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/stream_providers.dart' show queueOfflineOutProvider;
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
+import 'package:audio_service/audio_service.dart' show AudioServiceShuffleMode;
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,6 +115,42 @@ void main() {
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -500));
     await tester.pump(const Duration(milliseconds: 300));
     expect(tester.takeException(), isNull);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the total counts the trimmed length', (tester) async {
+    final (h, ids) = await _open(tester);
+    await tester.runAsync(() => (h.db.update(h.db.tracks)..where((t) => t.id.equals(ids[1])))
+        .write(const TracksCompanion(trimStartMs: Value(60000), trimEndMs: Value(120000))));
+    await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
+    await h.handler.playQueue([for (final i in ids) QueueId(i)], 0);
+    await _settle(tester);
+    expect(find.text('3 brani, 7 min'), findsOneWidget); // 60 + 2 x 185 s
+    await h.dispose(tester);
+  });
+
+  testWidgets('shuffle tags what follows «Casuale»', (tester) async {
+    final (h, _) = await _open(tester);
+    expect(find.text('Casuale'), findsNothing);
+    await tester.runAsync(() => h.handler.setShuffleMode(AudioServiceShuffleMode.all));
+    await _settle(tester);
+    expect(find.text('Casuale'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('nothing upcoming: no «Svuota», no «0 brani»', (tester) async {
+    final (h, _) = await _open(tester, tracks: 1);
+    expect(find.text('Svuota'), findsNothing);
+    expect(find.textContaining('0 brani'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('without its title (desktop side panel) the queue says «Coda» nowhere', (tester) async {
+    final (h, _) = await _open(tester);
+    expect(find.text('Coda'), findsOneWidget);
+    await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController(), showTitle: false)));
+    await _settle(tester);
+    expect(find.text('Coda'), findsNothing);
     await h.dispose(tester);
   });
 }

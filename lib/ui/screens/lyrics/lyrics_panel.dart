@@ -55,31 +55,33 @@ class LyricsPanel extends ConsumerWidget {
       ],
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap4),
-            child: Row(
-              spacing: CcDims.gap12,
-              children: [
-                CoverImage(coverKey: track.coverKey, size: 40),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodyLarge),
-                      Text(
-                        track.artist ?? l.unknownArtist,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.bodyMedium,
-                      ),
-                    ],
+          // A short panel keeps the text only.
+          if (!PanelShell.compactOf(context))
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap4),
+              child: Row(
+                spacing: CcDims.gap12,
+                children: [
+                  CoverImage(coverKey: track.coverKey, size: 40),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodyLarge),
+                        Text(
+                          track.artist ?? l.unknownArtist,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.bodyMedium,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const KaraokeButton(),
-              ],
+                  const KaraokeButton(),
+                ],
+              ),
             ),
-          ),
-          Expanded(child: LyricsView(track: track)),
+          Expanded(key: const ValueKey('lyrics-view'), child: LyricsView(track: track)),
         ],
       ),
     );
