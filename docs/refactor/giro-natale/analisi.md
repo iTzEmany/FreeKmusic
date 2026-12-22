@@ -320,3 +320,21 @@ Dal `test-strategist` del 2026-12-19. Regole anti-instabilità: cartella tempora
 | Analisi barre | ≤ 12 s a brano da 4 min sul Redmi, UI senza frame persi (thread di ponte), 1 analisi alla volta | misura dedicata nel test Rust/Dart `spectrum_bench` (da scrivere) + `perf_device.py … --only "In riproduzione"` durante l'analisi |
 | Dimensione barre | ≤ 60 kB a brano da 4 min (24×10, 8 bit), tetto cache 150 MB, 1000 brani ≤ 60 MB | `flutter test test/services/spectrum` (assert sulla dimensione del `.bin`) |
 | Schermate/performance dati | invariate | `flutter test test/data/performance_stats_test.dart test/data/stats_snapshot_characterization_test.dart` |
+
+## Esito
+Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). La fase 248 è sul ramo locale `feat/248-player-panels`, non ancora unita; la prova sul Redmi è ancora da fare.
+
+| F-NN | Fase | Stato | Note |
+|---|---|---|---|
+| F-1573 | 248 | fatto | bordo di 26 dp; assente quando l'altezza non basta (sotto 560 dp a scala 1), D-1168 |
+| F-1574 | 248 | fatto | tetto della copertina al 42 % dell'altezza |
+| F-1575 | 248 | fatto | maniglia e suggerimento per lettore di schermo; tocco o trascinamento in su; nessuna animazione d'invito |
+| F-1576 | 248 | fatto | `PanelShell` per i quattro pannelli, foglio sul telefono e colonna sul desktop (D-1167) |
+| F-1577 | 248 | fatto | due livelli di titolo (`PanelSection`, `PanelSubhead`) con `header: true` |
+| F-1578 | 248 | fatto | lo spazio fra gli elementi lo mette il contenitore |
+| F-1579 | 248 | fatto | «Mostra tutto» misura con la scala del testo |
+| F-1580 | 248 | fatto | maniglia di riordino 48×48; azioni dei pannelli ≥ 48 dp |
+| F-1581 | 248 | fatto | un solo stile di testata; conteggio e durata come riga di sotto, «Svuota» fra le azioni |
+| F-1582 | 248 | fatto | «Cerca testo» a un tocco, con ricerca, errore e risultato nel pannello (D-1170) |
+| F-1583 | 248 | fatto | tocco sulla riga della coda = salto; la scheda «Prossimi» non c'è più |
+| F-1584 | 248 | fatto | stati di caricamento, vuoto ed errore dei crediti; un aggiornamento fallito lascia i dati |
