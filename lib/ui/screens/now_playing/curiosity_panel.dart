@@ -13,44 +13,24 @@ import 'proposal_card.dart' show CoverLine;
 
 /// «Curiosità» panel: [top] (the player's proposal), then the saved trivia about
 /// the song and the artist, or why there is none. Searches only on a tap.
-class CuriosityPanel extends ConsumerStatefulWidget {
+class CuriosityPanel extends ConsumerWidget {
   const CuriosityPanel({super.key, required this.track, this.top});
 
   final Track track;
   final Widget? top;
 
   @override
-  ConsumerState<CuriosityPanel> createState() => _CuriosityPanelState();
-}
-
-class _CuriosityPanelState extends ConsumerState<CuriosityPanel> {
-  bool _threw = false;
-
-  @override
-  void didUpdateWidget(CuriosityPanel old) {
-    super.didUpdateWidget(old);
-    if (old.track.id != widget.track.id) _threw = false;
-  }
-
-  Future<void> _fetch() async {
-    final id = widget.track.id;
-    setState(() => _threw = false);
-    final out = await fetchCuriosity(context, ref, widget.track);
-    if (!mounted || id != widget.track.id) return;
-    if (out == null) setState(() => _threw = true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final t = widget.track;
+    final t = track;
+    void fetch() => fetchCuriosity(context, ref, t);
     final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.cc.textMuted);
     final artist = cleanSearchQuery(t.title, t.artist ?? '').artist;
     final info = ref.watch(artistInfoProvider(artist)).value;
     final search = ref.watch(curiosityProvider(t.id));
     final loading = search.isLoading;
     final outcome = search.value;
-    final failed = !loading && (_threw || (outcome != null && (outcome.failed || outcome.limited)));
+    final failed = !loading && (search.hasError || (outcome != null && (outcome.failed || outcome.limited)));
     final raw = t.curiosities;
     final idx = raw?.lastIndexOf('\n') ?? -1;
     final url = idx > 0 ? raw!.substring(idx + 1) : null;
@@ -59,7 +39,7 @@ class _CuriosityPanelState extends ConsumerState<CuriosityPanel> {
       title: l.panelServiceDown,
       message: l.curiosityFailedHelp,
       retryLabel: l.retry,
-      onRetry: _fetch,
+      onRetry: fetch,
     );
     return PanelPage(
       title: l.fieldCuriosity,
@@ -68,17 +48,15 @@ class _CuriosityPanelState extends ConsumerState<CuriosityPanel> {
           icon: Icons.refresh_rounded,
           label: l.creditsRefresh,
           busy: loading,
-          onPressed: _fetch,
+          onPressed: fetch,
         ),
       ],
       body: ListView(
         padding: const EdgeInsets.only(bottom: CcDims.gap16),
         children: [
-          if (widget.top != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap12),
-              child: widget.top,
-            ),
+          if (top != null)
+            // The proposal brings its own bottom gap, and none when there is no proposal.
+            Padding(padding: const EdgeInsets.symmetric(horizontal: CcDims.margin), child: top),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
             child: CoverLine(trackId: t.id),
@@ -93,7 +71,7 @@ class _CuriosityPanelState extends ConsumerState<CuriosityPanel> {
                 title: l.curiosityNever,
                 message: l.curiosityNeverHelp,
                 actionLabel: l.searchCuriosity,
-                onAction: _fetch,
+                onAction: fetch,
               )
             else
               PanelState.empty(
@@ -101,7 +79,7 @@ class _CuriosityPanelState extends ConsumerState<CuriosityPanel> {
                 title: l.curiosityNone,
                 message: l.curiosityNoneHelp,
                 actionLabel: l.searchAgain,
-                onAction: _fetch,
+                onAction: fetch,
               ),
           if (saved)
             Padding(

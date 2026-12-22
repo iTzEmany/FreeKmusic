@@ -74,7 +74,6 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
                         StreamCardsWait(
                           key: ValueKey(track.id),
                           trackId: track.id,
-                          infoOnly: true,
                         ),
                       ],
                     )

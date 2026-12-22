@@ -1133,12 +1133,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchCuriosity => 'Rechercher des anecdotes';
 
   @override
-  String get upNext => 'À suivre';
-
-  @override
-  String get openQueue => 'Ouvrir la file d’attente';
-
-  @override
   String get copyLink => 'Copier le lien';
 
   @override
@@ -6861,9 +6855,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lyricsWrite => 'Écrire ou coller';
 
   @override
-  String get lyricsWriteA11y => 'Écrire ou coller les paroles';
-
-  @override
   String get lyricsEdit => 'Modifier les paroles';
 
   @override
@@ -7294,9 +7285,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get queueUpNext => 'Ensuite dans la file';
 
   @override
-  String get queueThen => 'Puis';
-
-  @override
   String get downloadedNoPlaylist => 'Téléchargés hors playlist';
 
   @override
@@ -7337,18 +7325,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pauseOnZeroVolumeHelp =>
       'En remontant le volume, la musique reprend, seulement si cette fonction l’a mise en pause.';
-
-  @override
-  String queueCountShuffle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count titres, Aléatoire',
-      one: '1 titre, Aléatoire',
-      zero: '0 titres, Aléatoire',
-    );
-    return '$_temp0';
-  }
 
   @override
   String queueBlockPosition(int n, int total) {

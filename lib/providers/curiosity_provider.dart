@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart' show Track;
 import '../services/online/catalog/curiosity_service.dart';
+import 'cache_for.dart';
 import 'online_providers.dart';
 import 'settings_providers.dart';
 
@@ -15,15 +16,28 @@ class CuriosityNotifier extends AsyncNotifier<CuriosityOutcome?> {
   final int trackId;
 
   @override
-  CuriosityOutcome? build() => null;
+  CuriosityOutcome? build() {
+    ref.cacheFor(kFamilyCache);
+    return null;
+  }
 
+  /// A throw ends as an error state and reaches the caller, which logs it.
   Future<CuriosityOutcome> fetch(Track t) async {
+    // Alive while fetching, listened or not: a tab change keeps the search.
+    final link = ref.keepAlive();
     state = const AsyncLoading();
-    final out = await ref
-        .read(curiosityServiceProvider)
-        .fetch(t, ref.read(settingsProvider).language);
-    state = AsyncData(out);
-    return out;
+    try {
+      final out = await ref
+          .read(curiosityServiceProvider)
+          .fetch(t, ref.read(settingsProvider).language);
+      if (ref.mounted) state = AsyncData(out);
+      return out;
+    } on Object catch (e, st) {
+      if (ref.mounted) state = AsyncError(e, st);
+      rethrow;
+    } finally {
+      link.close();
+    }
   }
 }
 

@@ -26,7 +26,6 @@ import '../../widgets/speed_button.dart';
 import '../devices/continue_ui.dart';
 import '../devices/devices_sheet.dart';
 import '../../widgets/karaoke_sheet.dart';
-import 'queue_sheet.dart';
 import '../../widgets/shuffle_button.dart';
 
 /// «Elapsed · bar · total» (tap the total for the rest), the quality tag and
@@ -269,13 +268,14 @@ class NpBottomRow extends ConsumerWidget {
   const NpBottomRow({
     super.key,
     this.onDevices,
-    this.onQueue,
+    required this.onQueue,
     this.devicesLabel,
     this.volume = true,
     this.karaoke = true,
   });
 
-  final VoidCallback? onDevices, onQueue;
+  final VoidCallback? onDevices;
+  final VoidCallback onQueue;
   final String? devicesLabel;
 
   /// The desktop volume row; the Jam hides it (its volume is in the outputs sheet).
@@ -328,7 +328,7 @@ class NpBottomRow extends ConsumerWidget {
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
                   ),
-                  onPressed: onQueue ?? () => showQueueSheet(context),
+                  onPressed: onQueue,
                   icon: Icon(
                     CatalogAction.queuePanel.icon,
                     size: 20,

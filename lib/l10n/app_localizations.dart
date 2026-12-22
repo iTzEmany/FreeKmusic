@@ -1957,18 +1957,6 @@ abstract class AppLocalizations {
   /// **'Cerca curiosità'**
   String get searchCuriosity;
 
-  /// No description provided for @upNext.
-  ///
-  /// In it, this message translates to:
-  /// **'Prossimi'**
-  String get upNext;
-
-  /// No description provided for @openQueue.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri coda'**
-  String get openQueue;
-
   /// No description provided for @copyLink.
   ///
   /// In it, this message translates to:
@@ -10768,12 +10756,6 @@ abstract class AppLocalizations {
   /// **'Scrivi o incolla'**
   String get lyricsWrite;
 
-  /// No description provided for @lyricsWriteA11y.
-  ///
-  /// In it, this message translates to:
-  /// **'Scrivi o incolla il testo'**
-  String get lyricsWriteA11y;
-
   /// No description provided for @lyricsEdit.
   ///
   /// In it, this message translates to:
@@ -11428,12 +11410,6 @@ abstract class AppLocalizations {
   /// **'Prossimi in coda'**
   String get queueUpNext;
 
-  /// No description provided for @queueThen.
-  ///
-  /// In it, this message translates to:
-  /// **'Poi'**
-  String get queueThen;
-
   /// No description provided for @downloadedNoPlaylist.
   ///
   /// In it, this message translates to:
@@ -11505,12 +11481,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Alzando di nuovo il volume la musica riparte da sola, solo se l’ha fermata questa funzione.'**
   String get pauseOnZeroVolumeHelp;
-
-  /// Count at the end of the queue's «Poi» / «Prossimi» header while shuffle is on.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano, Casuale} other{{count} brani, Casuale}}'**
-  String queueCountShuffle(int count);
 
   /// Spoken for a row of the queue block: its place among the entries added by the user.
   ///

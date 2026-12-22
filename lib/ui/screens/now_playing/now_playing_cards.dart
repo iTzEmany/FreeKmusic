@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,20 +10,14 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/curiosity_provider.dart';
 import '../../../providers/database_providers.dart';
 import '../../../providers/player_providers.dart';
-import '../../../providers/player_streams.dart' show ShadowWait, audioHandlerProvider, currentTrackProvider, positionProvider, queueProvider, shadowWaitProvider;
-import '../../../providers/settings_providers.dart';
-import '../../../core/text/lrc_parser.dart';
+import '../../../providers/player_streams.dart' show ShadowWait, shadowWaitProvider;
 import '../../../services/online/search/query_cleaner.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/panel_shell.dart';
 import '../../widgets/skeleton.dart';
 import 'panel_ids.dart';
-import '../lyrics/lyrics_screen.dart';
-import '../../../services/lyrics/lyrics_shown.dart' show lyricsAsShown;
 import 'now_playing_curiosity.dart';
 import 'proposal_card.dart' show CoverLine;
-import 'queue_sheet.dart';
-import '../../widgets/track_art.dart';
 import '../../widgets/show_msg.dart';
 
 export 'now_playing_curiosity.dart' show wikiLangOf;
@@ -65,131 +58,6 @@ class NpCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-void _openLyrics(BuildContext context) => Navigator.of(
-  context,
-  rootNavigator: true,
-).push(MaterialPageRoute<void>(builder: (_) => const LyricsScreen()));
-
-/// Five lines around the current one; tap opens the full lyrics.
-class LyricsCard extends ConsumerWidget {
-  const LyricsCard({super.key, required this.track});
-
-  final Track track;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    final shown = lyricsAsShown(track, ref.watch(unsyncedLyricsProvider));
-    final synced = shown.lyricsSynced;
-    final lines = synced == null ? const <LrcLine>[] : parseLrc(synced);
-    Widget body;
-    if (lines.isNotEmpty) {
-      body = _SyncedLines(lines: lines);
-    } else if (shown.lyricsPlain != null) {
-      body = Text(
-        shown.lyricsPlain!,
-        maxLines: 5,
-        overflow: TextOverflow.ellipsis,
-        strutStyle: _lyricsStrut(theme),
-        style: _lyricsStyle(theme),
-      );
-    } else {
-      // Wrap, not Row: long locales at large text put the button under the note.
-      body = Wrap(
-        spacing: CcDims.gap12,
-        runSpacing: CcDims.gap8,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            l.noLyrics,
-            style: theme.bodyMedium?.copyWith(color: cc.textMuted),
-          ),
-          OutlinedButton(
-            onPressed: () => _openLyrics(context),
-            child: Text(l.searchLyrics),
-          ),
-        ],
-      );
-    }
-    return NpCard(
-      title: l.lyrics,
-      onTap: () => _openLyrics(context),
-      // Fixed 5-line body: the cards below never jump (F-58, D-161).
-      child: SizedBox(
-        height: _lyricsRowHeight(context) * 5,
-        child: Align(alignment: Alignment.topLeft, child: body),
-      ),
-    );
-  }
-}
-
-const _lyricsLineHeight = 1.5;
-
-/// One line (strut height) plus 2 dp of air above and below.
-double _lyricsRowHeight(BuildContext context) =>
-    MediaQuery.textScalerOf(context)
-            .scale(_lyricsFontSize(Theme.of(context).textTheme)) *
-        _lyricsLineHeight +
-    4;
-
-double _lyricsFontSize(TextTheme t) => t.bodyLarge?.fontSize ?? 16;
-
-TextStyle? _lyricsStyle(TextTheme t) =>
-    t.bodyLarge?.copyWith(height: _lyricsLineHeight);
-
-// Forced strut: every line is exactly as tall, whatever glyph (note) it holds.
-StrutStyle _lyricsStrut(TextTheme t) => StrutStyle(
-  fontSize: _lyricsFontSize(t),
-  height: _lyricsLineHeight,
-  forceStrutHeight: true,
-);
-
-class _SyncedLines extends ConsumerWidget {
-  const _SyncedLines({required this.lines});
-
-  final List<LrcLine> lines;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cc = context.cc;
-    // Only rebuilds when the current line changes, not on every tick.
-    final index = ref.watch(
-      positionProvider.select(
-        (p) => currentLrcIndex(lines, p.value ?? Duration.zero),
-      ),
-    );
-    final center = index < 0 ? 0 : index;
-    // Near the end the window moves back instead of getting shorter.
-    final from = (center - 2).clamp(0, math.max(0, lines.length - 5)).toInt();
-    final to = (from + 5).clamp(0, lines.length);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = from; i < to; i++)
-          SizedBox(
-            height: _lyricsRowHeight(context),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                lines[i].text.isEmpty ? '♪' : lines[i].text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                strutStyle: _lyricsStrut(Theme.of(context).textTheme),
-                style: _lyricsStyle(Theme.of(context).textTheme)?.copyWith(
-                  fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
-                  color: i == index ? cc.text : cc.textMuted,
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }
@@ -314,72 +182,6 @@ class _InfoCardState extends ConsumerState<InfoCard> {
   }
 }
 
-class UpNextCard extends ConsumerWidget {
-  const UpNextCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    final queue = ref.watch(queueProvider).value ?? const <Track>[];
-    ref.watch(currentTrackProvider.select((t) => t.value?.id));
-    final at = ref.read(audioHandlerProvider).currentIndex;
-    final next = at < 0 ? const <Track>[] : queue.skip(at + 1).take(3).toList();
-    return NpCard(
-      title: l.upNext,
-      onTap: () => showQueueSheet(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (next.isEmpty)
-            Text(
-              l.emptyQueue,
-              style: theme.bodyMedium?.copyWith(color: cc.textMuted),
-            ),
-          for (final t in next)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
-              child: Row(
-                children: [
-                  TrackArt(track: t, size: 40),
-                  const SizedBox(width: CcDims.gap12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          t.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.bodyLarge,
-                        ),
-                        Text(
-                          t.artist ?? l.unknownArtist,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.bodyMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: CcDims.gap4),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => showQueueSheet(context),
-              child: Text(l.openQueue),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Height of one line of [style] at the user's text scale.
 double _lineOf(BuildContext context, TextStyle? style) {
   final p = TextPainter(
@@ -391,6 +193,3 @@ double _lineOf(BuildContext context, TextStyle? style) {
   p.dispose();
   return h;
 }
-
-/// Height of the «Aggiorna» button row of `CreditsCard` (a 48 dp tap target).
-const creditsRefreshHeight = 48.0;

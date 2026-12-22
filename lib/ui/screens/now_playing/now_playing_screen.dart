@@ -16,7 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/radio/radio_station.dart' show RadioStation;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
-import '../../../providers/player_streams.dart' show PlayContext, currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider, onlineEntriesProvider, playContextProvider, streamLoadingProvider;
+import '../../../providers/player_streams.dart' show PlayContext, currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider, playContextProvider, streamLoadingProvider;
 import '../../../providers/karaoke_video_providers.dart';
 import '../../../services/karaoke_video/karaoke_video.dart' show isKaraokeVideo;
 import '../../../core/online/yt_types.dart' show YtResult;
@@ -26,7 +26,7 @@ import '../../widgets/karaoke_video_view.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/track_art.dart';
 import 'suggested_info.dart';
-import 'queue_sheet.dart' show showQueueSheet;
+import 'player_panels.dart';
 import '../../widgets/show_msg.dart';
 import '../../../providers/radio_providers.dart' show onAirProvider;
 import '../../widgets/radio_now.dart';
@@ -34,9 +34,6 @@ import '../../widgets/favorite_actions.dart';
 import '../../widgets/mini_player.dart' show coverHeroTagFor;
 import '../../widgets/dislike_sheet.dart' show showDislikeSheet;
 import '../../widgets/track_actions.dart';
-import 'now_playing_cards.dart';
-import 'credits_card.dart';
-import 'proposal_card.dart';
 import 'now_playing_controls.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/ring_progress.dart';
@@ -54,7 +51,9 @@ const _wideBreakpoint = 900.0;
 const _desktopBreakpoint = 840.0;
 const _closeDistance = 120.0;
 const _closeVelocity = 700.0;
-const _cardsPlaceholderHeight = 480.0;
+// The lyrics edge: what shows of it, and the room the player leaves above for its 48 dp target.
+const _edgeVisible = 26.0;
+const _edgeReserve = 22.0;
 
 /// «In riproduzione da»: the name of where the queue came from.
 String? playContextName(AppLocalizations l, PlayContext? c) {
@@ -119,7 +118,7 @@ Future<void> playFromSearchNotice(
         ? SnackBarAction(
             label: l.searchSeeQueue,
             onPressed: () {
-              if (root.mounted) unawaited(showQueueSheet(root));
+              if (root.mounted) unawaited(showPlayerPanels(root, PlayerPanel.queue));
             },
           )
         : null,
@@ -177,8 +176,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   // The close drag moves only the Transform: no rebuild per pointer move.
   final _dy = ValueNotifier<double>(0);
   bool _dragging = false;
-  // Cards are built once the open transition is over (flat placeholder before).
+  // The docked panels are built once the open transition is over.
   bool _cardsReady = false;
+  // Tab of the docked panels (wide window).
+  PlayerPanel _panel = PlayerPanel.lyrics;
   Animation<double>? _routeAnim;
 
   void _onDragEnd(DragEndDetails d) {
@@ -216,44 +217,13 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     super.dispose();
   }
 
-  List<Widget> _cards(bool online, Track track) {
-    if (!_cardsReady) return const [SizedBox(height: _cardsPlaceholderHeight)];
-    // A streamed track gets the cards of its shadow row (real id); a radio none.
-    final radio =
-        online && ref.watch(onlineEntriesProvider)?.isRadioId(QueueId(track.id)) == true;
-    final row = track.queueId.isOnline
-        ? ref.watch(currentShadowRowProvider)
-        : track;
-    final wait = !radio && row == null;
-    return [
-      RiseIn(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (wait)
-              StreamCardsWait(key: ValueKey(track.id), trackId: track.id),
-            if (row != null) ...[
-              LyricsCard(track: row),
-              const SizedBox(height: CcDims.gap12),
-              if (!online) ProposalCard(track: row),
-              InfoCard(track: row),
-              const SizedBox(height: CcDims.gap12),
-              CreditsCard(track: row, key: ValueKey(row.id)),
-            ],
-            const UpNextCard(),
-          ],
-        ),
-      ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final track =
         ref.watch(liveCurrentTrackProvider).value ??
         ref.watch(currentTrackProvider).value;
     final cc = context.cc;
-    final online = track != null && track.trackKind == TrackKind.online;
+    final radio = track != null && radioOfTrack(ref, track) != null;
     final width = MediaQuery.sizeOf(context).width;
     final bigDesktop = (widget.desktop ?? isDesktop) && width >= _desktopBreakpoint;
     final wide = bigDesktop || width >= _wideBreakpoint;
@@ -276,8 +246,13 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               ? _Empty(onClose: () => Navigator.of(context).maybePop())
               : LayoutBuilder(
                   builder: (context, c) {
+                    final edge = !wide && !radio;
                     final player = _Player(
                       track: track,
+                      edge: edge,
+                      onQueue: wide
+                          ? () => setState(() => _panel = PlayerPanel.queue)
+                          : () => showPlayerPanels(context, PlayerPanel.queue),
                       desktop: widget.desktop ?? isDesktop,
                       linearBar: bigDesktop,
                       onDragUpdate: (d) {
@@ -312,12 +287,21 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                 ),
                                 child: SizedBox(
                                   width: bigDesktop && width >= 1100 ? 520 : 400,
-                                  child: ListView(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: CcDims.gap16,
-                                    ),
-                                    children: _cards(online, track),
-                                  ),
+                                  child: !_cardsReady
+                                      ? null
+                                      : Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: CcDims.gap16),
+                                          child: Material(
+                                            color: cc.surface1,
+                                            borderRadius: BorderRadius.circular(CcDims.rPanel),
+                                            clipBehavior: Clip.antiAlias,
+                                            child: PlayerPanels(
+                                              panel: _panel,
+                                              docked: true,
+                                              onPanel: (p) => setState(() => _panel = p),
+                                            ),
+                                          ),
+                                        ),
                                 ),
                               ),
                             ],
@@ -325,30 +309,26 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         ),
                       );
                     }
+                    // The lyrics edge peeks under the player (F-710, F-1573); below 560 dp it is reached by scrolling.
+                    // Never shorter than the controls need (landscape, small screens): then the page scrolls.
+                    final height = math.max(
+                      c.maxHeight - (edge && c.maxHeight >= 560 ? _edgeVisible : 0),
+                      _minPlayerHeight(context),
+                    );
                     return CustomScrollView(
                       slivers: [
                         SliverToBoxAdapter(
-                          // The player stops short so the «Testo» card peeks at the bottom (F-710):
-                          // the cover, which takes the leftover height, shrinks in proportion.
-                          child: SizedBox(
-                            // Never shorter than the controls need (landscape, small screens): then the page scrolls.
-                            height: math.max(
-                              c.maxHeight - _lyricsPeek(c.maxHeight),
-                              _minPlayerHeight(context),
-                            ),
-                            child: player,
-                          ),
-                        ),
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(
-                            CcDims.margin,
-                            0,
-                            CcDims.margin,
-                            CcDims.gap24,
-                          ),
-                          sliver: SliverList.list(
-                            children: _cards(online, track),
-                          ),
+                          child: !edge
+                              ? SizedBox(height: height, child: player)
+                              : SizedBox(
+                                  height: height + _edgeVisible,
+                                  child: Stack(
+                                    children: [
+                                      Positioned(top: 0, left: 0, right: 0, height: height, child: player),
+                                      const Positioned(left: 0, right: 0, bottom: 0, child: _LyricsEdge()),
+                                    ],
+                                  ),
+                                ),
                         ),
                       ],
                     );
@@ -368,12 +348,71 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   }
 }
 
-/// Height of the next card left visible under the first screen; none on a very short screen.
-double _lyricsPeek(double height) => height < 560 ? 0 : (height * 0.14).clamp(88.0, 132.0);
-
 /// What header, title, seek row, controls and bottom row need, plus the desktop volume row and an 80 dp cover.
 double _minPlayerHeight(BuildContext context) =>
     460 + 100 * MediaQuery.textScalerOf(context).scale(1);
+
+/// The top of the «Testo» sheet showing under the player: a tap or a drag up opens it.
+class _LyricsEdge extends StatefulWidget {
+  const _LyricsEdge();
+
+  @override
+  State<_LyricsEdge> createState() => _LyricsEdgeState();
+}
+
+class _LyricsEdgeState extends State<_LyricsEdge> {
+  double _moved = 0;
+
+  void _open() => showPlayerPanels(context, PlayerPanel.lyrics);
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cc = context.cc;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        label: l.lyricsEditorTitle,
+        hint: l.lyricsEdgeHint,
+        child: GestureDetector(
+          onVerticalDragStart: (_) => _moved = 0,
+          onVerticalDragUpdate: (d) => _moved += d.delta.dy,
+          onVerticalDragEnd: (d) {
+            if (_moved < 0 || (d.primaryVelocity ?? 0) < 0) _open();
+          },
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: _open,
+              child: SizedBox(
+                height: _edgeVisible + _edgeReserve,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(CcDims.gap8, _edgeReserve, CcDims.gap8, 0),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: cc.surface1,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(CcDims.rSheet)),
+                    ),
+                    child: Center(
+                      child: Container(
+                        width: CcDims.gap32,
+                        height: CcDims.gap4,
+                        decoration: BoxDecoration(
+                          color: cc.textMuted,
+                          borderRadius: BorderRadius.circular(CcDims.rBar),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _Empty extends StatelessWidget {
   const _Empty({required this.onClose});

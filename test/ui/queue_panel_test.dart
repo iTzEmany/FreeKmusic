@@ -10,7 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 
 Future<void> _settle(WidgetTester tester) async {
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+  for (var i = 0; i < 10; i++) {
+    await tester.runAsync(pumpEventQueue);
+    await tester.pump();
+  }
   await tester.pump(const Duration(milliseconds: 300));
   await tester.pump(const Duration(milliseconds: 300));
 }

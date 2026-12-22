@@ -606,8 +606,6 @@
   "allTracks": "Tutti i brani",
   "trackInfo": "Dettagli",
   "searchCuriosity": "Cerca curiosità",
-  "upNext": "Prossimi",
-  "openQueue": "Apri coda",
   "copyLink": "Copia link",
   "moreActions": "Altre azioni",
   "sleepChipEnd": "fine brano",
@@ -4306,7 +4304,6 @@
   "podcastKeepDownloads": "Tieni",
   "podcastDeleteDownloads": "Elimina",
   "lyricsWrite": "Scrivi o incolla",
-  "lyricsWriteA11y": "Scrivi o incolla il testo",
   "lyricsEdit": "Modifica testo",
   "lyricsDelete": "Elimina testo",
   "lyricsSyncSwitch": "Testo sincronizzato",
@@ -4433,7 +4430,6 @@
   "aboutCedictBody": "CC-CEDICT, dizionario cinese di MDBG usato per la traslitterazione. Licenza CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ Fonte: https://www.mdbg.net/chinese/dictionary?page=cedict",
   "editorDiscardBody": "Le modifiche non sono state salvate.",
   "queueUpNext": "Prossimi in coda",
-  "queueThen": "Poi",
   "downloadedNoPlaylist": "Scaricati senza playlist",
   "downloadedNoPlaylistEmpty": "Tutti i brani scaricati stanno già in una playlist",
   "pauseOnZeroVolume": "Metti in pausa quando il volume è a zero",
@@ -4453,15 +4449,6 @@
     }
   },
   "pauseOnZeroVolumeHelp": "Alzando di nuovo il volume la musica riparte da sola, solo se l’ha fermata questa funzione.",
-  "queueCountShuffle": "{count, plural, one{1 brano, Casuale} other{{count} brani, Casuale}}",
-  "@queueCountShuffle": {
-    "description": "Count at the end of the queue's «Poi» / «Prossimi» header while shuffle is on.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "queueBlockPosition": "Posizione {n} di {total}",
   "@queueBlockPosition": {
     "description": "Spoken for a row of the queue block: its place among the entries added by the user.",

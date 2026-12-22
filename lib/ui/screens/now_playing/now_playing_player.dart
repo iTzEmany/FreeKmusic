@@ -4,6 +4,8 @@ part of 'now_playing_screen.dart';
 class _Player extends ConsumerWidget {
   const _Player({
     required this.track,
+    required this.edge,
+    required this.onQueue,
     required this.desktop,
     required this.linearBar,
     required this.onDragUpdate,
@@ -11,6 +13,9 @@ class _Player extends ConsumerWidget {
   });
 
   final Track track;
+  /// The lyrics edge sits under the player: leave it the room of its target.
+  final bool edge;
+  final VoidCallback onQueue;
   final bool desktop;
   /// Desktop window: no ring; the linear bar is the one slider.
   final bool linearBar;
@@ -55,8 +60,8 @@ class _Player extends ConsumerWidget {
             NpSeekRow(track: track, accessible: true),
           const SizedBox(height: CcDims.gap8),
           NpControls(live: radio != null),
-          NpBottomRow(karaoke: radio == null),
-          const SizedBox(height: CcDims.gap8),
+          NpBottomRow(karaoke: radio == null, onQueue: onQueue),
+          SizedBox(height: edge ? _edgeReserve : CcDims.gap8),
         ],
       ),
     );
@@ -214,8 +219,8 @@ class _PlayerCover extends ConsumerWidget {
         },
         child: LayoutBuilder(
           builder: (_, c) {
-            // The phone cover is a share of the screen height, so the «Testo» card peeks on tall phones too (F-710).
-            final cap = linearBar ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.36);
+            // The phone cover is a share of the screen height (F-710, F-1575).
+            final cap = linearBar ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.42);
             final s = c.biggest.shortestSide.clamp(80.0, math.max(80.0, cap)).toDouble();
             const stroke = 12.0;
             final inner = RingProgress.innerSize(s, stroke: stroke);

@@ -1,13 +1,12 @@
 part of 'now_playing_cards.dart';
 
-/// A streamed track's cards before its data row exists: skeletons with the
-/// shape and height of the real ones (no jump on arrival); after 20 s a single
-/// «Non disponibile» card with Riprova (F-52). [infoOnly] is the side panel's.
+/// A streamed track's data before its row exists: a skeleton, after 20 s a
+/// «Non disponibile» with Riprova (F-52). The desktop side panel draws it as the
+/// curiosity card (same height, no jump on arrival).
 class StreamCardsWait extends ConsumerStatefulWidget {
   const StreamCardsWait({
     super.key,
     required this.trackId,
-    this.infoOnly = false,
     this.panel,
   });
 
@@ -15,7 +14,6 @@ class StreamCardsWait extends ConsumerStatefulWidget {
 
   /// The queue id of the streamed track (negative).
   final int trackId;
-  final bool infoOnly;
 
   /// Set: only that panel's skeleton or unavailable state, as a panel body.
   final PlayerPanel? panel;
@@ -121,54 +119,21 @@ class _StreamCardsWaitState extends ConsumerState<StreamCardsWait> {
       Skeleton.card(lines: 5, lineHeight: body),
       const SizedBox(height: 96),
     ];
-    final info = NpCard(
-      title: l.fieldCuriosity,
-      child: Column(
-        children: [
-          ...block,
-          const SizedBox(height: CcDims.gap16),
-          ...block,
-          const SizedBox(height: 52),
-        ],
-      ),
-    );
     return Semantics(
       label: l.loadingContent,
       liveRegion: true,
       child: ExcludeSemantics(
-        child: widget.infoOnly
-            ? info
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  NpCard(
-                    title: l.lyrics,
-                    child: Skeleton.card(
-                      lines: 5,
-                      lineHeight: _lyricsRowHeight(context),
-                    ),
-                  ),
-                  const SizedBox(height: CcDims.gap12),
-                  info,
-                  const SizedBox(height: CcDims.gap12),
-                  NpCard(
-                    title: l.creditsTitle,
-                    child: Column(
-                      children: [
-                        // The group heading of the real rows.
-                        SizedBox(height: 16 + _lineOf(context, t.labelLarge)),
-                        const Skeleton.card(lines: 3, roles: true),
-                        // The real card's «Aggiorna» button: no jump on arrival.
-                        if (ref.watch(
-                          settingsProvider.select((s) => s.creditsDetails),
-                        ))
-                          const SizedBox(height: creditsRefreshHeight),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: CcDims.gap12),
-                ],
-              ),
+        child: NpCard(
+          title: l.fieldCuriosity,
+          child: Column(
+            children: [
+              ...block,
+              const SizedBox(height: CcDims.gap16),
+              ...block,
+              const SizedBox(height: 52),
+            ],
+          ),
+        ),
       ),
     );
   }

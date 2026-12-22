@@ -445,8 +445,6 @@
   "allTracks": "Todas las canciones",
   "trackInfo": "Detalles",
   "searchCuriosity": "Buscar curiosidades",
-  "upNext": "A continuación",
-  "openQueue": "Abrir cola",
   "copyLink": "Copiar enlace",
   "moreActions": "Más acciones",
   "sleepChipEnd": "fin de la canción",
@@ -3412,7 +3410,6 @@
   "podcastKeepDownloads": "Conservar",
   "podcastDeleteDownloads": "Eliminar",
   "lyricsWrite": "Escribir o pegar",
-  "lyricsWriteA11y": "Escribir o pegar la letra",
   "lyricsEdit": "Editar letra",
   "lyricsDelete": "Eliminar letra",
   "lyricsSyncSwitch": "Letra sincronizada",
@@ -3539,7 +3536,6 @@
   "aboutCedictBody": "CC-CEDICT, el diccionario chino de MDBG usado para la transliteración. Licencia CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ Fuente: https://www.mdbg.net/chinese/dictionary?page=cedict",
   "editorDiscardBody": "Los cambios no se han guardado.",
   "queueUpNext": "A continuación en la cola",
-  "queueThen": "Después",
   "downloadedNoPlaylist": "Descargadas sin lista",
   "downloadedNoPlaylistEmpty": "Todas las canciones descargadas ya están en una lista",
   "pauseOnZeroVolume": "Pausar cuando el volumen está a cero",
@@ -3559,7 +3555,6 @@
       }
     }
   },
-  "queueCountShuffle": "{count, plural, one{1 canción, Aleatorio} other{{count} canciones, Aleatorio}}",
   "queueBlockPosition": "Posición {n} de {total}",
   "queueReorderHandle": "Arrastra para reordenar",
   "resultsCount": "{count, plural, one{1 resultado} other{{count} resultados}}",

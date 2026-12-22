@@ -21,6 +21,7 @@ Future<T?> showCcSheet<T>({
   bool? showDragHandle,
   BoxConstraints? constraints,
   String? barrierLabel,
+  ShapeBorder? shape,
 }) {
   final d = ccDuration(context, CcMotion.sheet);
   // Wide desktop windows get a centred dialog as tall as its content (F-103): same
@@ -54,6 +55,7 @@ Future<T?> showCcSheet<T>({
     builder: builder,
     isScrollControlled: isScrollControlled,
     showDragHandle: showDragHandle,
+    shape: shape,
     // Always the root route: its barrier covers the dock (phone) and the sidebar, side
     // panel and player bar (wide), so a sheet is never drawn under them.
     useRootNavigator: true,

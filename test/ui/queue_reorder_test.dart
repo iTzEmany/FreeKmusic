@@ -1,5 +1,6 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/ui/screens/now_playing/player_panels.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -304,7 +305,7 @@ void main() {
         data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
         child: Consumer(
           builder: (context, ref, _) =>
-              TextButton(onPressed: () => showQueueSheet(context), child: const Text('open')),
+              TextButton(onPressed: () => showPlayerPanels(context, PlayerPanel.queue), child: const Text('open')),
         ),
       ),
     );

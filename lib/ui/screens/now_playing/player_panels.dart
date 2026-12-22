@@ -1,0 +1,168 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/l10n_ext.dart';
+import '../../../providers/player_streams.dart' show currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider;
+import '../../../data/repositories/track_kinds.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/action_catalog.dart';
+import '../../widgets/cc_sheet.dart';
+import '../../widgets/panel_shell.dart';
+import '../../widgets/radio_now.dart';
+import '../../widgets/track_kind.dart';
+import '../lyrics/lyrics_panel.dart';
+import 'credits_panel.dart';
+import 'curiosity_panel.dart';
+import 'now_playing_cards.dart' show StreamCardsWait;
+import 'panel_ids.dart';
+import 'proposal_card.dart';
+import 'queue_sheet.dart';
+
+export 'panel_ids.dart';
+
+/// Player left visible above the open sheet.
+const _playerAbove = 36.0;
+
+/// The four panels of the playing track in one [PanelShell]: the sheet of the
+/// phone, or [docked] beside the player on a wide window.
+class PlayerPanels extends ConsumerStatefulWidget {
+  const PlayerPanels({super.key, required this.panel, required this.onPanel, this.docked = false, this.onClose});
+
+  final PlayerPanel panel;
+  final ValueChanged<PlayerPanel> onPanel;
+  final bool docked;
+  final VoidCallback? onClose;
+
+  @override
+  ConsumerState<PlayerPanels> createState() => _PlayerPanelsState();
+}
+
+class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
+  final _queueScroll = ScrollController();
+
+  /// The panel the hidden stream wait draws while the queue is on top.
+  PlayerPanel _waitPanel = PlayerPanel.lyrics;
+
+  @override
+  void dispose() {
+    _queueScroll.dispose();
+    super.dispose();
+  }
+
+  (IconData, String) _tab(PlayerPanel p) {
+    final l = context.l10n;
+    return switch (p) {
+      PlayerPanel.lyrics => (Icons.lyrics_rounded, l.lyrics),
+      PlayerPanel.curiosity => (Icons.lightbulb_outline_rounded, l.fieldCuriosity),
+      PlayerPanel.credits => (Icons.groups_rounded, l.enrichPartCredits),
+      PlayerPanel.queue => (CatalogAction.queuePanel.icon, l.queue),
+    };
+  }
+
+  Widget _page() {
+    final l = context.l10n;
+    final panel = widget.panel;
+    final track = ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value;
+    final radio = track != null && radioOfTrack(ref, track) != null;
+    // A streamed track is read and saved on its shadow row (real id).
+    final row = track == null || radio
+        ? null
+        : (track.queueId.isOnline ? ref.watch(currentShadowRowProvider) : track);
+    final queue = panel == PlayerPanel.queue ? QueueSheet(scrollController: _queueScroll) : null;
+    if (track != null && !radio && row == null) {
+      if (panel != PlayerPanel.queue) _waitPanel = panel;
+      // Stays mounted under the queue: a tab change must not restart its wait.
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Offstage(
+            offstage: queue != null,
+            child: TickerMode(
+              enabled: queue == null,
+              child: PanelPage(
+                title: _tab(_waitPanel).$2,
+                body: StreamCardsWait(key: ValueKey(track.id), trackId: track.id, panel: _waitPanel),
+              ),
+            ),
+          ),
+          ?queue,
+        ],
+      );
+    }
+    if (queue != null) return queue;
+    if (row == null) {
+      final (icon, title) = _tab(panel);
+      return PanelPage(
+        title: title,
+        body: PanelState.empty(icon: icon, title: radio ? l.panelRadioEmpty : l.nothingPlaying),
+      );
+    }
+    final key = ValueKey((panel, row.id));
+    return switch (panel) {
+      PlayerPanel.lyrics => LyricsPanel(key: key, track: row),
+      PlayerPanel.curiosity => CuriosityPanel(
+        key: key,
+        track: row,
+        top: track!.trackKind == TrackKind.online ? null : ProposalCard(track: row),
+      ),
+      PlayerPanel.credits || PlayerPanel.queue => CreditsPanel(key: key, track: row),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) => PanelShell(
+    docked: widget.docked,
+    onClose: widget.onClose,
+    selected: widget.panel.index,
+    onTab: (i) => widget.onPanel(PlayerPanel.values[i]),
+    tabs: [
+      for (final p in PlayerPanel.values) PanelTab(icon: _tab(p).$1, label: _tab(p).$2),
+    ],
+    child: _page(),
+  );
+}
+
+/// Opens the panels as a sheet (a dialog on a wide desktop window) on [initial].
+/// Header or handle drag, a tap outside, «Chiudi» and Back close it.
+Future<void> showPlayerPanels(BuildContext context, PlayerPanel initial) => showCcSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: false,
+  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(CcDims.rPanel))),
+  builder: (_) => _PanelsSheet(initial),
+);
+
+class _PanelsSheet extends StatefulWidget {
+  const _PanelsSheet(this.initial);
+
+  final PlayerPanel initial;
+
+  @override
+  State<_PanelsSheet> createState() => _PanelsSheetState();
+}
+
+class _PanelsSheetState extends State<_PanelsSheet> {
+  late var _panel = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    // The route removes the top padding: the status bar is read from the view.
+    final top = MediaQueryData.fromView(View.of(context)).viewPadding.top;
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height - top - _playerAbove,
+      // Own messenger: the root one sits under the sheet, so «Annulla» would
+      // only show once it closes.
+      child: ScaffoldMessenger(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: PlayerPanels(
+            panel: _panel,
+            onPanel: (p) => setState(() => _panel = p),
+            docked: ccSheetIsDialog(context),
+            onClose: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ),
+    );
+  }
+}

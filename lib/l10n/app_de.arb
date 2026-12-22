@@ -445,8 +445,6 @@
   "allTracks": "Alle Titel",
   "trackInfo": "Details",
   "searchCuriosity": "Wissenswertes suchen",
-  "upNext": "Als Nächstes",
-  "openQueue": "Warteschlange öffnen",
   "copyLink": "Link kopieren",
   "moreActions": "Weitere Aktionen",
   "sleepChipEnd": "Titelende",
@@ -3412,7 +3410,6 @@
   "podcastKeepDownloads": "Behalten",
   "podcastDeleteDownloads": "Löschen",
   "lyricsWrite": "Schreiben oder einfügen",
-  "lyricsWriteA11y": "Songtext schreiben oder einfügen",
   "lyricsEdit": "Songtext bearbeiten",
   "lyricsDelete": "Songtext löschen",
   "lyricsSyncSwitch": "Synchronisierter Songtext",
@@ -3539,7 +3536,6 @@
   "aboutCedictBody": "CC-CEDICT, das chinesische Wörterbuch von MDBG für die Transliteration. Lizenz CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ Quelle: https://www.mdbg.net/chinese/dictionary?page=cedict",
   "editorDiscardBody": "Deine Änderungen wurden nicht gespeichert.",
   "queueUpNext": "Als Nächstes in der Warteschlange",
-  "queueThen": "Danach",
   "downloadedNoPlaylist": "Heruntergeladen, ohne Playlist",
   "downloadedNoPlaylistEmpty": "Jeder heruntergeladene Titel ist schon in einer Playlist",
   "pauseOnZeroVolume": "Pausieren, wenn die Lautstärke auf null ist",
@@ -3559,7 +3555,6 @@
       }
     }
   },
-  "queueCountShuffle": "{count, plural, one{1 Titel, Zufall} other{{count} Titel, Zufall}}",
   "queueBlockPosition": "Position {n} von {total}",
   "queueReorderHandle": "Zum Sortieren ziehen",
   "resultsCount": "{count, plural, one{1 Ergebnis} other{{count} Ergebnisse}}",

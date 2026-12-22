@@ -31,7 +31,10 @@ class _Finder extends Fake implements CuriosityFinder {
 }
 
 Future<void> _settle(WidgetTester t) async {
-  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+  for (var i = 0; i < 10; i++) {
+    await t.runAsync(pumpEventQueue);
+    await t.pump();
+  }
   await t.pump(const Duration(milliseconds: 300));
   await t.pump(const Duration(milliseconds: 300));
 }

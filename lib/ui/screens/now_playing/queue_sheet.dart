@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import '../../widgets/cc_sheet.dart';
-
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,25 +24,6 @@ import '../../../data/repositories/track_kinds.dart';
 import '../../../data/repositories/track_trim.dart' show playedDurationMs;
 
 part 'queue_headers.dart';
-
-/// The queue as a draggable modal sheet (Now Playing, desktop bar).
-Future<void> showQueueSheet(BuildContext context) => showCcSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  // Own messenger: the root one sits under the sheet, so «Annulla» would
-  // only show once it closes.
-  builder: (_) => DraggableScrollableSheet(
-    expand: false,
-    initialChildSize: 0.7,
-    maxChildSize: 0.95,
-    builder: (_, sc) => ScaffoldMessenger(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: QueueSheet(scrollController: sc),
-      ),
-    ),
-  ),
-);
 
 /// «Coda»: the playing track and what comes next (already played tracks are
 /// hidden). Rows reorder with the handle and dismiss with a swipe + undo.

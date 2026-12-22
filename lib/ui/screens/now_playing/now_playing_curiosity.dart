@@ -26,8 +26,6 @@ Future<CuriosityOutcome?> fetchCuriosity(BuildContext context, WidgetRef ref, Tr
     return await ref.read(curiosityProvider(t.id).notifier).fetch(t);
   } on Object catch (e, st) {
     AppLog.e('curiosity search failed', e, st);
-    // The notifier stays loading after a throw: start it over.
-    if (context.mounted) ref.invalidate(curiosityProvider(t.id));
     return null;
   }
 }

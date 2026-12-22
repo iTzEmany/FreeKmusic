@@ -5,9 +5,9 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/player_streams.dart' show durationProvider, positionProvider;
 import 'package:codecore/ui/screens/library/artist_screen.dart';
-import 'package:codecore/ui/screens/lyrics/lyrics_screen.dart';
+import 'package:codecore/ui/screens/lyrics/lyrics_panel.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
-import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart';
+import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/context_menu.dart' show MenuAction;
 import 'package:codecore/ui/widgets/motion.dart';
@@ -54,7 +54,7 @@ class _SeekSpy implements PlayerController {
 }
 
 void main() {
-  testWidgets('now playing: context, heart in the title row, cards', (
+  testWidgets('now playing: context, heart in the title row', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(400, 900);
@@ -66,7 +66,6 @@ void main() {
     await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
     await h.pump(tester, const NowPlayingScreen());
     expect(find.text('Song 0'), findsOneWidget);
-    // The peeking cards below repeat the artist.
     expect(find.text('Artist'), findsWidgets);
     expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
     expect(find.byIcon(Icons.queue_music_rounded), findsOneWidget);
@@ -164,7 +163,7 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(find.byType(Switch), findsOneWidget);
-    expect(find.byType(LyricsScreen), findsNothing);
+    expect(find.byType(LyricsPanel), findsNothing);
     // The barrier read «Rete» (Flutter's Italian scrimLabel): it says «Chiudi».
     expect(find.bySemanticsLabel('Rete'), findsNothing);
     expect(find.bySemanticsLabel('Chiudi'), findsWidgets);
@@ -424,9 +423,6 @@ void main() {
         AnimationStatus.completed,
         reason: 'the route settled in one frame',
       );
-      await tester.dragFrom(const Offset(200, 840), const Offset(0, -700));
-      await tester.pump();
-      expect(find.byType(UpNextCard), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(SpinWhilePlaying),
@@ -457,9 +453,6 @@ void main() {
     expect(rrect.height, lessThan(900));
     expect(rrect.top, greaterThan(300), reason: 'still near the dock');
     await _settle(tester);
-    // Settled: the cards are built once, the first one peeking at the bottom.
-    expect(find.byType(UpNextCard), findsOneWidget);
-    expect(find.byType(LyricsCard), findsOneWidget);
     expect(find.byType(NowPlayingScreen), findsOneWidget);
     await h.dispose(tester);
   });
@@ -524,8 +517,9 @@ void main() {
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
     await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
     await h.pump(tester, const NowPlayingScreen(desktop: true));
-    final button = tester.getRect(find.byTooltip('Altre azioni'));
-    await tester.tap(find.byTooltip('Altre azioni'));
+    // The player's comes first; the docked lyrics panel has its own.
+    final button = tester.getRect(find.byTooltip('Altre azioni').first);
+    await tester.tap(find.byTooltip('Altre azioni').first);
     await _settle(tester);
     expect(find.byType(PopupMenuItem<MenuAction>), findsWidgets);
     expect(find.byType(BottomSheet), findsNothing);
@@ -605,7 +599,7 @@ void main() {
     },
   );
 
-  testWidgets('wide layout: player and cards form one centred group', (
+  testWidgets('wide layout: player and panels form one centred group', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1600, 900);
@@ -617,9 +611,9 @@ void main() {
       () => h.handler.playQueue([for (final i in rows!.map((t) => t.id).toList()) QueueId(i)], 0),
     );
     await h.pump(tester, const NowPlayingScreen());
-    final cards = tester.getRect(find.byType(UpNextCard));
+    final cards = tester.getRect(find.byType(PanelShell));
     final slider = tester.getRect(find.byType(NpSeekRow));
-    // Cards end as far from the right edge as the player starts from the left.
+    // The panels end as far from the right edge as the player starts from the left.
     expect(slider.left, closeTo(1600 - cards.right, 1));
     await h.dispose(tester);
   });
@@ -636,67 +630,6 @@ void main() {
     await h.dispose(tester);
     // Linux: the desktop theme shrink-wraps the mute button.
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
-
-  group('LyricsCard today', () {
-    testWidgets('the bold line follows the position; the window slides', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(400, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final h = await Harness.create(tester, tracks: 1);
-      final track = await tester.runAsync(() async {
-        await h.db
-            .update(h.db.tracks)
-            .write(
-              TracksCompanion(
-                lyricsSynced: Value(
-                  [
-                    for (var i = 0; i < 8; i++)
-                      '[0${i * 10 ~/ 60}:${(i * 10 % 60).toString().padLeft(2, '0')}.00]Line $i',
-                  ].join('\n'),
-                ),
-              ),
-            );
-        return (await h.db.select(h.db.tracks).get()).single;
-      });
-      final pos = StreamController<Duration>();
-      addTearDown(pos.close);
-      await h.pump(
-        tester,
-        Scaffold(body: LyricsCard(track: track!)),
-        extraOverrides: [positionProvider.overrideWith((_) => pos.stream)],
-      );
-      FontWeight? weightOf(String t) =>
-          tester.widget<Text>(find.text(t)).style?.fontWeight;
-
-      pos.add(const Duration(seconds: 31));
-      await tester.pump();
-      await tester.pump();
-      // Current line 3: window is lines 1..5.
-      expect(weightOf('Line 3'), FontWeight.w700);
-      expect(weightOf('Line 2'), FontWeight.w500);
-      expect(find.text('Line 0'), findsNothing);
-      expect(find.text('Line 6'), findsNothing);
-
-      pos.add(const Duration(seconds: 51));
-      await tester.pump();
-      await tester.pump();
-      expect(weightOf('Line 5'), FontWeight.w700);
-      expect(weightOf('Line 3'), FontWeight.w500);
-      expect(find.text('Line 1'), findsNothing);
-
-      // Last lines: the window steps back and keeps 5 lines (F-58, D-161).
-      pos.add(const Duration(seconds: 71));
-      await tester.pump();
-      await tester.pump();
-      expect(weightOf('Line 7'), FontWeight.w700);
-      expect(find.text('Line 2'), findsNothing);
-      expect(find.text('Line 3'), findsOneWidget);
-      expect(find.text('Line 5'), findsOneWidget);
-      await h.dispose(tester);
-    });
-  });
 
   testWidgets('the big heart favourites the song and «Annulla» puts it back', (
     tester,
