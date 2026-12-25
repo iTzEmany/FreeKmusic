@@ -152,7 +152,7 @@ Aggiungerne uno è una scelta da documentare (regola: nessun pacchetto nuovo sen
 | `media_kit_libs_linux`, `media_kit_libs_android_video`, `media_kit_libs_windows_video`, `media_kit_libs_macos_video` | Librerie native libmpv per piattaforma. |
 | `audio_service` | Notifica e tasti multimediali su Android (fork in `third_party/`). |
 | `audio_metadata_reader` | Lettura dei tag dai file. |
-| `metadata_god` | Scrittura dei tag e impronte/ID dei brani (fork in `third_party/`; la scrittura passa solo da `SafeTagWriter`). |
+| `metadata_god` | Scrittura dei tag, impronte/ID dei brani e analisi delle barre di frequenza (fork in `third_party/`; la scrittura passa solo da `SafeTagWriter`). |
 | `file_picker`, `desktop_drop` | Scelta di file e cartelle; trascinamento di file su desktop. |
 | `permission_handler` | Permessi Android (audio, notifiche). |
 | `shared_preferences` | Impostazioni semplici. |

@@ -322,7 +322,7 @@ Dal `test-strategist` del 2026-12-19. Regole anti-instabilità: cartella tempora
 | Schermate/performance dati | invariate | `flutter test test/data/performance_stats_test.dart test/data/stats_snapshot_characterization_test.dart` |
 
 ## Esito
-Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). La fase 248 è sul ramo locale `feat/248-player-panels`, non ancora unita; la prova sul Redmi è ancora da fare.
+Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). La fase 248 è sul ramo locale `feat/248-player-panels`, non ancora unita; la prova sul Redmi è ancora da fare. La fase 249 è sul ramo `feat/249-spectrum-bars`, non ancora unita; le misure sul Redmi (249.5) sono da fare.
 
 | F-NN | Fase | Stato | Note |
 |---|---|---|---|
@@ -338,3 +338,10 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). L
 | F-1582 | 248 | fatto | «Cerca testo» a un tocco, con ricerca, errore e risultato nel pannello (D-1170) |
 | F-1583 | 248 | fatto | tocco sulla riga della coda = salto; la scheda «Prossimi» non c'è più |
 | F-1584 | 248 | fatto | stati di caricamento, vuoto ed errore dei crediti; un aggiornamento fallito lascia i dati |
+| F-1585 | 249 | fatto | analisi salvata e barre nel player; interruttore «Barre», spento di serie |
+| F-1586 | 249 | fatto | Opus e WebM senza barre |
+| F-1587 | 249 | fatto | funzione Rust `spectrum` con FFT a mano, una analisi alla volta |
+| F-1588 | 249 | fatto | 24 bande × 10 quadri/s in `spectra/`, tetto 150 MiB |
+| F-1589 | 249 | fatto | niente barre senza file; indice che tiene conto del taglio; 48 raggi sulla copertina quadrata |
+| F-1659 | 249 | fatto | analisi al primo ascolto; ticker fermo a schermo spento, in background e sotto un foglio |
+

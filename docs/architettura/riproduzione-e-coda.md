@@ -22,6 +22,7 @@ Lo stack audio, la coda (`PlayQueue`) con il blocco dell'utente, shuffle e ripet
 | Desktop | `mpris_controls`, `mpris_mapping` (Linux), `smtc_controls` (Windows), `system_media_controls` |
 | Uscite audio | `speaker_monitor`, `bluetooth_outputs`, `output_route`, `equalizer` |
 | Anteprima | `preview_player.dart` (`PreviewPlayer`, 20 s, backend separato) |
+| Barre di frequenza | `third_party/metadata_god/rust/src/api/spectrum.rs` (analisi), `services/spectrum/` (`SpectrumService`, `SpectrumCache`, `spectrum_codec`), `providers/spectrum_providers.dart`; disegno in [interfaccia e design](ui-e-design.md) |
 | Jam | `remote_transport.dart` (`RemoteTransport`, `RemoteStatus`) |
 | Streaming | `services/stream/` (`stream_preparer`, `stream_promoter`, `stream_key`, `stream_cache`, `stream_enrich_trigger`) |
 | Shuffle+ e simili | `services/shuffle_plus/` (`ShufflePlusController`, `RadioFill`, `RadioGate`, `SimilarQueue`, `SuggestionPool`, `SuggestionGate`, `SuggestionLog`, `DislikeStore`, `SeedIndex`, `SeedResolver`, `genre_mix`, `plus_allowed`, `insertion_plan`) |
@@ -170,6 +171,14 @@ Gli id di coda sono `QueueId` (`core/audio/queue_id.dart`; negativo = voce onlin
 - Nessun effetto durante un Jam (`hasRemote`).
 - La pausa decisa dall'app si dimentica al cambio uscita, a fine timer, a un play dell'utente o al cambio brano.
 
+### Barre di frequenza (fase 249)
+
+- **Interruttore** «Barre» (`playerBars`, Impostazioni › Aspetto, accanto a «Ruota la copertina»): spento di serie, sincronizzato come `spinCover`. Spento, non si analizza niente.
+- **Quando parte l'analisi**: al primo ascolto, anche a player chiuso (`spectrumWarmupProvider`, D-1095), o quando il player mostra un brano che non l'ha (anche in pausa); mai per tutta la libreria. Solo file locali di `listenKinds`, con un formato che `Fingerprinter.supports` accetta (niente Opus e WebM, niente streaming) e al massimo 30 minuti.
+- **Una alla volta**: `SpectrumService` ne esegue una e ne tiene una sola in attesa; una richiesta nuova prende il posto di quella in attesa, quella in corso finisce. Se fallisce, il brano non si riprova nella stessa sessione.
+- **Analisi** (`spectrum.rs`, sul thread del ponte): decodifica symphonia in mono, FFT scritta a mano su finestre di 2048 campioni con Hann, 24 bande logaritmiche 40 Hz–16 kHz, 10 quadri al secondo. Ogni quadro è il massimo di ogni banda su tutto il suo intervallo; i livelli coprono 60 dB sotto il 95º percentile del brano. Il limite di 30 minuti si conta anche sui campioni decodificati.
+- **Cache**: `spectra/` nella cartella cache del sistema, un file `<idBrano>-<dimensione>-<mtime>.bin` (intestazione `FKSP` versione 1, poi un byte per banda per quadro), scrittura atomica. Tetto 150 MiB (esce il meno usato di recente); al primo uso si tolgono i file dei brani non più in libreria. Un file illeggibile si ricalcola; se la scrittura fallisce l'analisi resta in memoria per la sessione. «Svuota cache» la cancella (`AppDataKind.spectra`).
+
 ### Riprese e persistenza
 
 - `PlaybackPersistence` (fase 247, D-1161): due timer. Un cambio di sola posizione arma il salvataggio a 15 s; un cambio di coda, brano o modalità lo porta a 2 s (se il timer lento è armato lo si accorcia). Pausa, fine riproduzione e `dispose` (se c'è una scrittura in attesa) salvano subito con `flush`, che ferma entrambi i timer e legge lo stato al momento della scrittura. Formato e chiave invariati. Con un'uscita forzata durante l'ascolto si perdono al più 15 s di posizione; `savedQueue` scarta gli id online; salva `lastQueueUser`; `restore(applyPlus)`. All'avvio `restore` poi `start` (dopo il primo frame).
@@ -212,6 +221,8 @@ Gli episodi sono `kind = 1`. Soglie: `kEpisodeEdge` 10 s, `kEpisodeHeardAt` 0.95
 
 ## Trappole
 - **Pannelli del player (fase 248)**: `StreamCardsWait` e `QueueSheet` restano in un posto fisso fra un cambio di scheda e l'altro; rimontata, l'attesa dello stream riparte e la coda perde lo scorrimento. Provare a 800×360; le altre trappole sono in [interfaccia e design](ui-e-design.md).
+- **Barre, cache fuori dai backup (fase 249)**: `spectra/` non entra in backup, sincronizzazione ed esportazione; si rifà dal file.
+- **Barre, analisi solo in primo piano**: con l'app `hidden`, `paused` o `detached` non ne parte una nuova (quella in corso finisce); quella in attesa parte al ritorno. `inactive` (finestra desktop senza focus, schermo diviso) conta come primo piano (`spectrumForeground`).
 - **Nomi di `EqPreset` permanenti** (fase 237): rinominarne uno fa perdere la scelta salvata; aggiungere valori è sicuro.
 - **Daylist e `recent`** (fase 231): `DaylistStore.clear()` cancella anche lo storico delle ultime daylist (lo usa Memoria); `clear(keepRecent: true)` lo lascia.
 
