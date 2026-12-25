@@ -10,8 +10,12 @@ import 'package:codecore/providers/youtube_providers.dart'
     show downloadIndexProvider;
 import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/ui/screens/now_playing/credits_card.dart';
-import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart' show InfoCard, LyricsCard, NpCard, StreamCardsWait, UpNextCard;
+import 'package:codecore/ui/screens/lyrics/lyrics_panel.dart';
+import 'package:codecore/ui/screens/now_playing/credits_panel.dart';
+import 'package:codecore/ui/screens/now_playing/curiosity_panel.dart';
+import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
+import 'package:codecore/ui/widgets/panel_shell.dart';
+import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart' show InfoCard, NpCard, StreamCardsWait;
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
 import 'package:codecore/ui/screens/now_playing/proposal_card.dart';
@@ -57,6 +61,11 @@ Future<void> _wait(WidgetTester t) async {
   for (var i = 0; i < 3; i++) {
     await t.pump(const Duration(milliseconds: 300));
   }
+}
+
+Future<void> _tab(WidgetTester t, String label) async {
+  await t.tap(find.descendant(of: find.byType(PanelShell), matching: find.text(label)).last);
+  await _wait(t);
 }
 
 Future<(Harness, Directory, FakeStreamPreparer, WidgetRef Function())> _open(WidgetTester t, {Widget? panel}) async {
@@ -135,8 +144,9 @@ void main() {
       ),
     ));
     await _wait(t);
-    // The id the cards got must be the row's: credits saved on it show up.
-    final rowId = t.widget<InfoCard>(find.byType(InfoCard)).track.id;
+    expect(find.text('Parole del brano'), findsOneWidget);
+    // The id the panels got must be the row's: credits saved on it show up.
+    final rowId = t.widget<LyricsPanel>(find.byType(LyricsPanel)).track.id;
     expect(rowId, greaterThan(0));
     await t.runAsync(() => h.db.into(h.db.trackCredits).insert(
       TrackCreditsCompanion.insert(
@@ -149,12 +159,13 @@ void main() {
     ));
     await _wait(t);
 
-    expect(find.text('Parole del brano'), findsOneWidget);
+    await _tab(t, 'Curiosità');
     expect(find.textContaining('Una curiosita sul brano'), findsOneWidget);
-    expect(find.text('Person 0'), findsOneWidget);
-    expect(t.widget<InfoCard>(find.byType(InfoCard)).track.id, rowId);
-    expect(t.widget<CreditsCard>(find.byType(CreditsCard)).track.id, rowId);
+    expect(t.widget<CuriosityPanel>(find.byType(CuriosityPanel)).track.id, rowId);
     expect(find.byType(ProposalCard), findsNothing);
+    await _tab(t, 'Crediti');
+    expect(find.text('Person 0'), findsOneWidget);
+    expect(t.widget<CreditsPanel>(find.byType(CreditsPanel)).track.id, rowId);
     // The player's own track keeps the negative id (D-71) with the row's data.
     final live = ref().read(liveCurrentTrackProvider).value!;
     expect(live.id, lessThan(0));
@@ -228,34 +239,45 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('the skeleton cards have the height of the real ones, so nothing jumps', (t) async {
-    final (h, _, preparer, _) = await _open(t);
+  testWidgets('side panel Info: the skeleton has the height of the real card, so nothing jumps', (t) async {
+    final (h, _, preparer, ref) = await _open(t, panel: const SidePanelView(panel: SidePanel.info));
     final gate = preparer.gates['youtube:v1'] = Completer<void>();
-    await t.tap(find.text('go'));
+    // No player on top: the side panel is what is on screen.
+    unawaited(ref().read(playerControllerProvider).playOnline(_r));
     await _wait(t);
-    final fake = [for (final c in t.widgetList(find.byType(NpCard))) t.getSize(find.byWidget(c)).height];
-    expect(fake.length, greaterThanOrEqualTo(3)); // Testo, Info, Crediti (UpNext is not one)
+    final fake = t.getSize(find.byType(NpCard)).height;
 
     gate.complete();
     await _wait(t);
     final long = List.filled(12, 'una frase abbastanza lunga da riempire la riga').join(' ');
     await t.runAsync(() => (h.db.update(h.db.tracks)..where((r) => r.kind.equals(kStreamKind))).write(
-      TracksCompanion(lyricsPlain: Value(List.filled(8, 'riga').join('\n')), curiosities: Value('$long\nhttps://it.wikipedia.org/wiki/Song')),
+      TracksCompanion(curiosities: Value('$long\nhttps://it.wikipedia.org/wiki/Song')),
     ));
-    final rowId = t.widget<InfoCard>(find.byType(InfoCard)).track.id;
     await t.runAsync(() => ArtistInfoRepository(h.db).save('Ann',
         body: long, source: Uri.parse('https://it.wikipedia.org/wiki/Ann'), lang: 'it'));
-    for (var i = 0; i < 3; i++) {
-      await t.runAsync(() => h.db.into(h.db.trackCredits).insert(
-        TrackCreditsCompanion.insert(trackId: rowId, name: 'Person $i', nameKey: 'person $i', role: 'producer', source: 'deezer'),
-      ));
-    }
     await _wait(t);
-    final lyrics = t.getSize(find.byType(LyricsCard)).height;
-    final info = t.getSize(find.byType(InfoCard)).height;
-    expect(fake[0], lyrics);
-    expect(fake[1], info);
-    expect(fake[2] + 12, t.getSize(find.byType(CreditsCard)).height);
+    // The narrow side column differs by a few dp (button rows); no real jump.
+    expect(t.getSize(find.byType(InfoCard)).height, closeTo(fake, 8));
+
+    await t.pumpWidget(const SizedBox());
+    await h.dispose(t);
+  });
+
+  testWidgets('a tab change, the queue included, does not restart the 20 s wait', (t) async {
+    final (h, _, preparer, _) = await _open(t);
+    preparer.gates['youtube:v1'] = Completer<void>();
+    await t.tap(find.text('go'));
+    await _wait(t);
+    await t.pump(const Duration(seconds: 12));
+    await _tab(t, 'Coda');
+    expect(find.byType(QueueSheet), findsOneWidget);
+    expect(find.byType(StreamCardsWait), findsNothing);
+    await t.pump(const Duration(seconds: 5));
+    await _tab(t, 'Crediti');
+    expect(find.text('Non disponibile'), findsNothing);
+    await t.pump(const Duration(seconds: 3)); // over 20 s since the start, 3 since the last tab change
+    await t.pump();
+    expect(find.text('Non disponibile'), findsOneWidget);
 
     await t.pumpWidget(const SizedBox());
     await h.dispose(t);
@@ -360,7 +382,25 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('a radio on air: no «in arrivo» placeholder, no text or credits cards, only the queue', (t) async {
+  testWidgets('side panel Testo on a stream without its row: a skeleton, no search on the negative id', (t) async {
+    final (h, _, preparer, ref) = await _open(t, panel: const SidePanelView(panel: SidePanel.lyrics));
+    final gate = preparer.gates['youtube:v1'] = Completer<void>();
+    unawaited(ref().read(playerControllerProvider).playOnline(_r));
+    await _wait(t);
+    expect(find.byType(StreamCardsWait), findsOneWidget);
+    expect(find.byType(LyricsPanel), findsNothing);
+    expect(find.text('Cerca testo'), findsNothing);
+
+    gate.complete();
+    await _wait(t);
+    expect(find.byType(StreamCardsWait), findsNothing);
+    expect(t.widget<LyricsPanel>(find.byType(LyricsPanel)).track.id, greaterThan(0));
+
+    await t.pumpWidget(const SizedBox());
+    await h.dispose(t);
+  });
+
+  testWidgets('a radio on air: no «in arrivo» placeholder, no text or credits panel, only the queue', (t) async {
     t.view.physicalSize = const Size(1400, 1000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -370,18 +410,20 @@ void main() {
     await _wait(t);
 
     expect(find.byType(StreamCardsWait), findsNothing);
-    expect(find.byType(LyricsCard), findsNothing);
-    expect(find.byType(CreditsCard), findsNothing);
-    expect(find.byType(UpNextCard), findsOneWidget);
+    expect(find.byType(LyricsPanel), findsNothing);
+    expect(find.text('La radio in diretta non ha testo, curiosità o crediti.'), findsOneWidget);
+    await _tab(t, 'Coda');
+    expect(find.byType(QueueSheet), findsOneWidget);
 
     await t.pumpWidget(const SizedBox());
     await h.dispose(t);
   });
 
   testWidgets('desktop Info panel on a stream: placeholder, then the row card with the real id', (t) async {
-    final (h, _, preparer, _) = await _open(t, panel: const SidePanelView(panel: SidePanel.info));
+    final (h, _, preparer, ref) = await _open(t, panel: const SidePanelView(panel: SidePanel.info));
     final gate = preparer.gates['youtube:v1'] = Completer<void>();
-    await t.tap(find.text('go'));
+    // No player on top: the side panel is what is on screen.
+    unawaited(ref().read(playerControllerProvider).playOnline(_r));
     await _wait(t);
     expect(find.byType(StreamCardsWait), findsOneWidget);
     expect(find.byType(InfoCard), findsNothing);

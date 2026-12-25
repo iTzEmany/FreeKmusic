@@ -1,7 +1,4 @@
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
-import 'package:codecore/ui/screens/now_playing/credits_card.dart';
-import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart'
-    show NpCard, StreamCardsWait, creditsRefreshHeight;
 import 'package:codecore/core/theme/custom_theme.dart';
 import 'package:codecore/ui/widgets/blurred_chrome.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,40 +84,4 @@ void main() {
     });
   });
 
-  testWidgets(
-    'the credits skeleton grows by the refresh button when the setting is on',
-    (t) async {
-      Future<double> skeletonHeight(bool on) async {
-        final h = await _open(
-          t,
-          (_) async => const StreamCardsWait(trackId: -1),
-          credits: on,
-        );
-        final card = find.ancestor(
-          of: find.text('Crediti e dettagli'),
-          matching: find.byType(NpCard),
-        );
-        final height = t.getSize(card).height;
-        await h.dispose(t);
-        return height;
-      }
-
-      final off = await skeletonHeight(false);
-      final on = await skeletonHeight(true);
-      expect(on - off, creditsRefreshHeight);
-
-      // The real card's button takes exactly that much.
-      final h = await _open(
-        t,
-        (h) async =>
-            CreditsCard(track: await h.db.select(h.db.tracks).getSingle()),
-        credits: true,
-      );
-      expect(
-        t.getSize(find.byType(OutlinedButton)).height,
-        creditsRefreshHeight,
-      );
-      await h.dispose(t);
-    },
-  );
 }

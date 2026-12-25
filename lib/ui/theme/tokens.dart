@@ -24,6 +24,7 @@ abstract final class CcDims {
   static const rGrid = 8.0; // grid covers, tiles, menus, snackbars
   static const rCard = 12.0; // mini-player, cards
   static const rSheet = 16.0; // top edge of sheets and dialogs
+  static const rPanel = 24.0; // the player panels, sheet or docked
   static const margin = 16.0;
 
 

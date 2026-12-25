@@ -38,6 +38,7 @@ final Map<String, (CreditGroup, _Label)> _roles = {
   for (final r in ['programming', 'programmer'])
     r: (CreditGroup.production, (l) => l.creditRoleProgramming),
   'drumprogrammer': (CreditGroup.production, (l) => l.creditRoleDrumProgrammer),
+  'artist': (CreditGroup.other, (l) => l.creditRoleArtist),
   'musicpublisher': (CreditGroup.other, (l) => l.creditRoleMusicPublisher),
 };
 

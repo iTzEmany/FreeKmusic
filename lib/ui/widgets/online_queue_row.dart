@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
 import '../../l10n/l10n_ext.dart';
-import '../../providers/player_streams.dart' show audioHandlerProvider, currentTrackProvider, onlineEntriesProvider;
+import '../../providers/player_streams.dart' show audioHandlerProvider, currentTrackProvider, isPlayingProvider, onlineEntriesProvider;
 import '../theme/app_theme.dart' show ccIconDensity;
 import '../theme/tokens.dart';
 import 'ring_progress.dart' show NowPlayingDot;
+import 'equalizer_bars.dart';
 import 'track_actions.dart';
 import 'radio_now.dart';
 import 'track_art.dart';
@@ -46,9 +47,17 @@ class OnlineQueueRow extends ConsumerWidget {
     required this.onTap,
     this.reorderIndex,
     this.current,
+    this.equalizer = false,
+    this.number,
   });
 
   final bool? current;
+
+  /// The queue's playing row: equalizer bars over the cover.
+  final bool equalizer;
+
+  /// Place in the queue's block, between cover and title.
+  final int? number;
   final Track track;
   final VoidCallback onTap;
   final int? reorderIndex;
@@ -79,7 +88,14 @@ class OnlineQueueRow extends ConsumerWidget {
               alignment: Alignment.center,
               children: [
                 TrackArt(track: track, size: 48),
-                if (isCurrent)
+                if (isCurrent && equalizer)
+                  Semantics(
+                    label: l.nowPlaying,
+                    child: IgnorePointer(
+                      child: EqualizerBars(playing: ref.watch(isPlayingProvider).value ?? false),
+                    ),
+                  )
+                else if (isCurrent)
                   Container(
                     width: 48,
                     height: 48,
@@ -93,6 +109,7 @@ class OnlineQueueRow extends ConsumerWidget {
               ],
             ),
             const SizedBox(width: CcDims.gap12),
+            if (number != null) QueueNumber(number!),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -102,7 +119,7 @@ class OnlineQueueRow extends ConsumerWidget {
                     track.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.bodyLarge,
+                    style: isCurrent && equalizer ? theme.bodyLarge?.copyWith(color: cc.accent) : theme.bodyLarge,
                   ),
                   const SizedBox(height: CcDims.gap2),
                   // One label for the marker and the artist: a separate ', '
@@ -147,11 +164,17 @@ class OnlineQueueRow extends ConsumerWidget {
               icon: Icon(CatalogAction.more.icon, color: cc.textMuted),
             ),
             if (i != null)
-              Semantics(
-                label: l.queueReorderHandle,
+              // As a library queue row (track_row/tail.dart): 48x48 to grab, not a stop of its own.
+              ExcludeSemantics(
                 child: ReorderableDragStartListener(
                   index: i,
-                  child: Icon(Icons.drag_handle_rounded, color: cc.textMuted),
+                  child: ColoredBox(
+                    color: Colors.transparent,
+                    child: SizedBox.square(
+                      dimension: CcDims.gap48,
+                      child: Icon(Icons.drag_handle_rounded, color: cc.textMuted),
+                    ),
+                  ),
                 ),
               ),
           ],
@@ -159,4 +182,27 @@ class OnlineQueueRow extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The place of a block row, between its cover and its title (the row's own
+/// wrapper speaks it).
+class QueueNumber extends StatelessWidget {
+  const QueueNumber(this.number, {super.key});
+
+  final int number;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(end: CcDims.gap12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: CcDims.gap24),
+        child: Text(
+          '$number',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: context.cc.accentSoft),
+        ),
+      ),
+    ),
+  );
 }

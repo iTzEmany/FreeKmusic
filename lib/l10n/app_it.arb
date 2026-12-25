@@ -606,8 +606,6 @@
   "allTracks": "Tutti i brani",
   "trackInfo": "Dettagli",
   "searchCuriosity": "Cerca curiosità",
-  "upNext": "Prossimi",
-  "openQueue": "Apri coda",
   "copyLink": "Copia link",
   "moreActions": "Altre azioni",
   "sleepChipEnd": "fine brano",
@@ -2853,7 +2851,7 @@
   "shufflePlusBlockRadio": "Non disponibile con la radio",
   "shufflePlusNoticeRateLimited": "YouTube chiede di rallentare: i suggeriti sono in pausa per 15 minuti",
   "shufflePlusNoticeTooManyErrors": "Troppi errori di riproduzione: i suggeriti sono spenti fino al riavvio",
-  "suggestionsRecentTitle": "Suggeriti di recente",
+  "suggestionsRecentTitle": "Suggeriti recenti",
   "suggestionsRecentEmpty": "Nessun suggerito per ora. Compaiono qui quando usi Casuale+.",
   "suggestionsClear": "Svuota registro",
   "suggestionsClearBody": "Dimentica i suggeriti e i «Non mi piace»: potranno tornare.",
@@ -3374,7 +3372,7 @@
   "creditsRefresh": "Aggiorna",
   "creditsAppearsAs": "Compare come",
   "creditsInCredits": "Nei crediti",
-  "creditsRefreshFailed": "Impossibile aggiornare i crediti",
+  "creditsRefreshFailed": "Aggiornamento non riuscito",
   "creditsBpm": "BPM",
   "creditsLabel": "Etichetta",
   "creditsDigitalRelease": "Uscita digitale",
@@ -4305,8 +4303,7 @@
   },
   "podcastKeepDownloads": "Tieni",
   "podcastDeleteDownloads": "Elimina",
-  "lyricsWrite": "Scrivi o incolla",
-  "lyricsWriteA11y": "Scrivi o incolla il testo",
+  "lyricsWrite": "Scrivi",
   "lyricsEdit": "Modifica testo",
   "lyricsDelete": "Elimina testo",
   "lyricsSyncSwitch": "Testo sincronizzato",
@@ -4433,7 +4430,6 @@
   "aboutCedictBody": "CC-CEDICT, dizionario cinese di MDBG usato per la traslitterazione. Licenza CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ Fonte: https://www.mdbg.net/chinese/dictionary?page=cedict",
   "editorDiscardBody": "Le modifiche non sono state salvate.",
   "queueUpNext": "Prossimi in coda",
-  "queueThen": "Poi",
   "downloadedNoPlaylist": "Scaricati senza playlist",
   "downloadedNoPlaylistEmpty": "Tutti i brani scaricati stanno già in una playlist",
   "pauseOnZeroVolume": "Metti in pausa quando il volume è a zero",
@@ -4453,15 +4449,6 @@
     }
   },
   "pauseOnZeroVolumeHelp": "Alzando di nuovo il volume la musica riparte da sola, solo se l’ha fermata questa funzione.",
-  "queueCountShuffle": "{count, plural, one{1 brano, Casuale} other{{count} brani, Casuale}}",
-  "@queueCountShuffle": {
-    "description": "Count at the end of the queue's «Poi» / «Prossimi» header while shuffle is on.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "queueBlockPosition": "Posizione {n} di {total}",
   "@queueBlockPosition": {
     "description": "Spoken for a row of the queue block: its place among the entries added by the user.",
@@ -4650,10 +4637,13 @@
   },
   "onboardingStorageDeviceHint": "«Aggiungi» scarica il file: resta sul dispositivo e suona anche senza rete.",
   "onboardingStorageStreamHint": "«Aggiungi» salva il brano nella libreria senza file: si ascolta in streaming e occupa poco spazio.",
-  "queueOfflineBanner": "Senza rete: {count, plural, one{1 brano disponibile} other{{count} brani disponibili}}",
+  "queueOfflineBanner": "Senza rete: {count, plural, one{1 brano su {total} disponibile} other{{count} brani su {total} disponibili}}",
   "@queueOfflineBanner": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }
@@ -6711,5 +6701,46 @@
   "sharedFileUnreadable": "Non riesco a leggere questo file",
   "sharedFileEmpty": "Il file non contiene brani",
   "translateSaved": "Traduzione salvata",
-  "translateAgain": "Traduci di nuovo"
+  "translateAgain": "Traduci di nuovo",
+  "panelsLabel": "Pannelli",
+  "lyricsEdgeHint": "Tocca o trascina in su per aprire",
+  "lyricsSynced": "Sincronizzato",
+  "lyricsNotSynced": "Senza sincronia",
+  "lyricsNotSyncedNote": "Questo testo non è sincronizzato: scorri tu mentre ascolti.",
+  "lyricsEmptyTitle": "Nessun testo per questo brano",
+  "lyricsEmptyHelp": "Puoi cercarlo online o scriverlo tu.",
+  "lyricsSearching": "Cerco il testo…",
+  "lyricsSearchingHelp": "Di solito basta qualche secondo.",
+  "panelServiceDown": "Servizio non disponibile",
+  "lyricsSearchFailedHelp": "Non riesco a cercare il testo adesso. Controlla la connessione e riprova.",
+  "instrumentalHelp": "Non c’è nulla da cantare qui.",
+  "lyricsWriteAnyway": "Scrivi comunque un testo",
+  "curiosityNever": "Curiosità non ancora cercate",
+  "curiosityNeverHelp": "Cerco una storia sul brano e su chi l’ha scritto.",
+  "curiositySearching": "Cerco curiosità…",
+  "curiosityNone": "Nessuna curiosità trovata",
+  "curiosityNoneHelp": "Non ho trovato nulla né sul brano né sull’artista.",
+  "curiosityFailedHelp": "Non riesco a raggiungere le fonti. Riprova tra poco.",
+  "searchAgain": "Cerca ancora",
+  "creditsLoading": "Aggiorno i crediti…",
+  "creditsEmpty": "Nessun credito per questo brano",
+  "creditsKeptHelp": "I crediti già salvati restano qui. Riprova quando c’è rete.",
+  "creditsPeople": "Persone",
+  "creditsPeopleCount": "{count, plural, one{1 persona} other{{count} persone}}",
+  "@creditsPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueFollowing": "Seguono",
+  "queueEmptyHelp": "Aggiungi brani dalla libreria o da un album.",
+  "panelRadioEmpty": "La radio in diretta non ha testo, curiosità o crediti.",
+  "lyricsMoreActions": "Altro sul testo",
+  "lyricsMore": "Altro",
+  "creditRoleArtist": "Artista",
+  "creditsType": "Tipo",
+  "creditsCopyright": "Copyright",
+  "creditsContent": "Contenuto"
 }

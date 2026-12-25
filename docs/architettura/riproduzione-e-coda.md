@@ -60,12 +60,12 @@ Regole del blocco:
 
 - I1: le chiavi del blocco stanno in `_pos+1 .. _pos+userAhead`, nell'ordine di `_user`.
 - I2: il brano corrente non è mai nel blocco.
-- `insertAt` non entra mai nel blocco: un indice dentro il blocco finisce subito dopo. `move` verso l'interno o subito dopo il blocco ci entra, altrove ne esce. Lo shuffle rimescola solo il resto: `_settle` rimette il blocco subito dopo il corrente. `previous` e `jumpTo` lasciano il blocco subito dopo il nuovo corrente (D-493, D-494). La scheda coda titola «Prossimi in coda» e «Poi» (D-495).
+- `insertAt` non entra mai nel blocco: un indice dentro il blocco finisce subito dopo. `move` verso l'interno o subito dopo il blocco ci entra, altrove ne esce. Lo shuffle rimescola solo il resto: `_settle` rimette il blocco subito dopo il corrente. `previous` e `jumpTo` lasciano il blocco subito dopo il nuovo corrente (D-493, D-494). La scheda «Coda» titola «Prossimi in coda» e «Seguono», o «Prossimi» quando non c’è un blocco (D-495, D-1171).
 - `_settle` ripristina entrambe dopo ogni operazione; `invariantError` è controllato da un test a operazioni casuali.
 - `playQueue` mantiene il blocco (D-488); `playStations` lo azzera (D-496). Un brano del blocco già suonato diventa normale (D-492). `enqueue` inserisce in `_pos+1+userAhead`: dopo il corrente e dietro le aggiunte precedenti, in ordine di arrivo (D-487).
 
 ### Svuota e Annulla (fase 187.5, F-711, D-865)
-«Svuota» nel foglio della coda toglie tutto ciò che c'è dopo il brano che suona (blocco utente incluso). Compare lo snackbar «Coda svuotata» con «Annulla»: ripristina la coda com'era e tiene i brani aggiunti dopo lo svuotamento. Il conteggio dei brani si mostra una volta sola; una riga identica a quella sopra è marcata «Ripetuto: stesso brano della riga sopra» (fase 187.5, F-1424). Codice: `queue_sheet.dart`, test `test/ui/queue_clear_characterization_test.dart`.
+«Svuota», azione della scheda «Coda» dei pannelli del player (`showPlayerPanels`; vedi [interfaccia e design](ui-e-design.md), «Player e pannelli»), toglie tutto ciò che c'è dopo il brano che suona (blocco utente incluso). Compare lo snackbar «Coda svuotata» con «Annulla»: ripristina la coda com'era e tiene i brani aggiunti dopo lo svuotamento. Il conteggio dei brani si mostra una volta sola; una riga identica a quella sopra è marcata «Ripetuto: stesso brano della riga sopra» (fase 187.5, F-1424). Codice: `queue_sheet.dart` e `queue_headers.dart` (sezioni «In riproduzione», «Prossimi in coda» numerati, «Seguono», «Simili a…»; la testata porta conteggio e durata, D-1171; il tocco su una riga salta a quel brano), test `test/ui/queue_clear_characterization_test.dart`.
 
 ### Shuffle e ripetizione
 
@@ -211,6 +211,7 @@ Gli episodi sono `kind = 1`. Soglie: `kEpisodeEdge` 10 s, `kEpisodeHeardAt` 0.95
 - **Nuovo servizio in background**: provider tenuto vivo da `CodecoreApp`.
 
 ## Trappole
+- **Pannelli del player (fase 248)**: `StreamCardsWait` e `QueueSheet` restano in un posto fisso fra un cambio di scheda e l'altro; rimontata, l'attesa dello stream riparte e la coda perde lo scorrimento. Provare a 800×360; le altre trappole sono in [interfaccia e design](ui-e-design.md).
 - **Nomi di `EqPreset` permanenti** (fase 237): rinominarne uno fa perdere la scelta salvata; aggiungere valori è sicuro.
 - **Daylist e `recent`** (fase 231): `DaylistStore.clear()` cancella anche lo storico delle ultime daylist (lo usa Memoria); `clear(keepRecent: true)` lo lascia.
 

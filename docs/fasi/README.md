@@ -4,8 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 247 | Anello di «Riprendi», meno lavoro in background |
-| 248 | Player: bordo del testo e quattro pannelli nuovi |
 | 249 | Barre di frequenza |
 | 250 | Jam: stesso player di quello normale |
 | 251 | Jam: casuale, ripeti, cuore, cronologia, equalizzatore, traduzione, timer |

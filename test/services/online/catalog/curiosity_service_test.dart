@@ -74,6 +74,15 @@ void main() {
     expect((await db.select(db.artistInfos).get()).single.body, 'bio');
   });
 
+  test('an unreachable service is a failure: no «none» mark, the saved text stays', () async {
+    await run(CuriosityPair(song: _c('song')));
+    const down = WebUnavailableException('https://it.wikipedia.org/w/api.php');
+    final out = await run(const CuriosityPair(songError: down, artistError: down));
+    expect([out.failed, out.foundEmpty], [true, false]);
+    final t = await (db.select(db.tracks)..where((x) => x.id.equals(track.id))).getSingle();
+    expect(t.curiosities, startsWith('song\n'));
+  });
+
   test('found empty is told apart from a refusal or an error', () async {
     expect((await run(const CuriosityPair())).foundEmpty, isTrue);
     final limited = await run(

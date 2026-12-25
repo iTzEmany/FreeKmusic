@@ -23,6 +23,7 @@ import '../../core/text/format_utils.dart';
 import 'progress_frame.dart';
 import 'ring_progress.dart' show NowPlayingDot;
 import 'online_queue_row.dart';
+import 'equalizer_bars.dart';
 import 'preview_cover.dart';
 import 'track_actions.dart';
 import 'track_drag.dart';
@@ -53,8 +54,7 @@ enum TrackRowVariant {
 
 /// Whether a row [maxWidth] wide shows its columns (the table layout).
 bool trackRowWide(BuildContext context, double maxWidth) =>
-    MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint &&
-    maxWidth >= 520;
+    MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint && maxWidth >= 520;
 
 /// The only track row of the app. Fixed height: pair it with `itemExtent`
 /// from `trackRowExtentOf`.
@@ -83,7 +83,11 @@ class TrackRow extends StatefulWidget {
     this.albumAsSubtitle = false,
     this.inLibrary = false,
     this.artistColumn = false,
+    this.equalizer = false,
   });
+
+  /// The queue's playing row: equalizer bars over the cover, no progress frame and no divider.
+  final bool equalizer;
 
   final Track track;
   final VoidCallback onTap;
@@ -117,7 +121,8 @@ class TrackRow extends StatefulWidget {
   /// Right click on desktop; receives the global pointer position.
   final void Function(Offset position)? onSecondaryTap;
 
-  /// 1-based position shown in the wide «#» column (track number if null).
+  /// 1-based position shown in the wide «#» column (track number if null); in
+  /// the queue variant also between cover and title of a narrow row (the block).
   final int? index;
 
   /// Album variant: the artist is hidden when it equals this one.
@@ -209,7 +214,8 @@ class _TrackRowState extends State<TrackRow> {
                   position: widget.selectedPosition,
                   size: 40,
                 )
-              : widget.isCurrent
+              // With the bars on the cover, the number stays.
+              : widget.isCurrent && !(widget.equalizer && widget.variant != TrackRowVariant.album)
               ? Center(child: const NowPlayingDot())
               : Center(
                   child: Text(
@@ -219,8 +225,8 @@ class _TrackRowState extends State<TrackRow> {
                 ),
         ),
         if (widget.variant != TrackRowVariant.album) ...[
-          // The dot already sits in the number column.
-          _leading(context, cover, dot: false),
+          // Without the bars the dot already sits in the number column.
+          _leading(context, cover, dot: widget.equalizer),
           const SizedBox(width: CcDims.gap12),
         ],
         Expanded(flex: 5, child: titleBlock),
@@ -262,6 +268,7 @@ class _TrackRowState extends State<TrackRow> {
       children: [
         _leading(context, cover),
         const SizedBox(width: CcDims.gap12),
+        if (widget.variant == TrackRowVariant.queue && widget.index != null) QueueNumber(widget.index!),
         Expanded(child: titleBlock),
         _trimMark(context),
         if (widget.variant == TrackRowVariant.album)
@@ -348,7 +355,8 @@ class _TrackRowState extends State<TrackRow> {
                   child: Stack(
                     fit: StackFit.passthrough,
                     children: [
-                      // «Quaderno» row: 1 dp hairline in surface2 from the text on.
+                      // «Quaderno» row: 1 dp hairline in surface2 from the text on; none in the queue.
+                      if (widget.variant != TrackRowVariant.queue && !widget.equalizer)
                       Positioned(
                         left:
                             CcDims.margin +

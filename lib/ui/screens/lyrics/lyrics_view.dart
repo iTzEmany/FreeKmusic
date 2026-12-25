@@ -4,9 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/track_ops.dart';
+import '../../../providers/lyrics_search_provider.dart';
 import '../../../providers/karaoke_providers.dart';
-import '../../../providers/online_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show positionProvider;
 import '../../../providers/romanization_providers.dart';
@@ -14,18 +13,15 @@ import '../../../providers/settings_providers.dart';
 import '../../../providers/translation_providers.dart';
 import '../../../services/lyrics/lyrics_shown.dart';
 import '../../../services/lyrics/romanization_resolver.dart';
-import '../../../services/karaoke_video/karaoke_video.dart' show isKaraokeVideo;
-import '../../../services/online/net/http_client.dart';
 import '../../../core/text/lrc_parser.dart';
-import '../../../services/online/catalog/lrclib_client.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/show_msg.dart';
+import '../../widgets/panel_shell.dart';
 import '../../widgets/karaoke_sheet.dart';
 import 'lyrics_editor.dart';
 
 /// Synchronised lyrics that scroll by themselves (variable-height rows, the
-/// current one near the upper third), or the plain text, or a search button.
-/// Used by the Lyrics page and the desktop side panel.
+/// current one near the upper third), or the plain text, or the search states.
+/// The body of the «Testo» panel and of the desktop side panel.
 class LyricsView extends ConsumerStatefulWidget {
   const LyricsView({super.key, required this.track});
 
@@ -41,7 +37,6 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
   String? _parsedFor;
   final _index = ValueNotifier<int>(-1);
   final _scroll = ScrollController();
-  bool _searching = false;
 
   void _ensureParsed(String? synced) {
     if (synced == _parsedFor) return;
@@ -49,6 +44,16 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     _lines = synced == null ? const [] : parseLrc(synced);
     _keys = [for (var i = 0; i < _lines.length; i++) GlobalKey()];
     _index.value = -1;
+    // Paused: no new event will come, so the held position sets the line.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _follow(ref.read(positionProvider).value);
+    });
+  }
+
+  /// Only while the app is in the foreground.
+  void _follow(Duration? pos) {
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (pos != null && (life == null || life == AppLifecycleState.resumed)) _onPosition(pos);
   }
 
   @override
@@ -68,6 +73,8 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
       if (!mounted || i >= _keys.length) return;
       _reveal(i, 0);
     });
+    // From a post-frame callback, rows that keep their look schedule no frame.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   /// Centres line [i]. A row not built yet is reached by a scroll to an offset
@@ -107,63 +114,37 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     }
   }
 
-  Widget _plainPair(
-    String line,
-    String? rom,
-    TextStyle? big,
-    TextStyle? small,
-  ) {
+  /// The row has a text: an old «failed» or «not found» must not come back
+  /// if it is deleted again.
+  void _dropStaleSearch() {
+    final t = widget.track;
+    if (t.lyricsPlain == null && t.lyricsSynced == null) return;
+    final search = lyricsSearchProvider(t.id);
+    final s = ref.watch(search);
+    if (s != LyricsSearch.failed && s != LyricsSearch.notFound) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(search.notifier).cancel();
+    });
+  }
+
+  /// A plain line with its transliteration and translation below it.
+  Widget _plainPair(int i, String line, String? rom, String? translation, TextStyle? big, TextStyle? small) {
     if (line.trim().isEmpty) return const SizedBox(height: CcDims.gap16);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
-      // One announcement per pair: the line, then its transliteration.
+      // One announcement per group: the line, then what goes with it.
       child: MergeSemantics(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(line, style: big),
-            if (rom != null) Text(rom, style: small),
+            Text(line, style: big, textAlign: TextAlign.center),
+            if (rom != null) Text(rom, style: small?.copyWith(fontStyle: FontStyle.italic), textAlign: TextAlign.center),
+            if (translation != null && translation != line)
+              Text(translation, key: ValueKey('translated-plain-$i'), style: small, textAlign: TextAlign.center),
           ],
         ),
       ),
     );
-  }
-
-  Future<void> _search(Track t) async {
-    final l = context.l10n;
-    setState(() => _searching = true);
-    LyricsResult? found;
-    var unavailable = false;
-    try {
-      final r = await ref.read(lyricsChainProvider).find(t, ignoreDuration: isKaraokeVideo(t));
-      found = r.lyrics;
-      unavailable = r.failed;
-      if (r.instrumental) {
-        await setInstrumentalFlag(ref, t, true);
-        return;
-      }
-    } on RateLimitedException {
-      unavailable = true;
-    } finally {
-      if (mounted) setState(() => _searching = false);
-    }
-    if (!mounted) return;
-    if (found == null) {
-      showMsg(context, unavailable ? l.serviceUnavailable : l.lyricsNotFound);
-      return;
-    }
-    final result = found;
-    // A text the user found clears a wrong instrumental flag (D-700).
-    await setInstrumentalFlag(ref, t, false);
-    // The user asked for this text: the automatic searches never replace it.
-    await ref
-        .read(trackOpsProvider)
-        .setLyrics(
-          t.id,
-          plain: result.plain,
-          synced: result.synced,
-          byUser: true,
-        );
   }
 
   @override
@@ -173,12 +154,9 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     final theme = Theme.of(context).textTheme;
     final unsynced = ref.watch(unsyncedLyricsProvider);
     final track = lyricsAsShown(widget.track, unsynced);
-    ref.listen(positionProvider, (_, next) {
-      final p = next.value;
-      final life = WidgetsBinding.instance.lifecycleState;
-      if (p != null && (life == null || life == AppLifecycleState.resumed)) _onPosition(p);
-    });
+    ref.listen(positionProvider, (_, next) => _follow(next.value));
     _ensureParsed(track.lyricsSynced);
+    _dropStaleSearch();
     final tr = ref.watch(lyricsTranslationProvider);
     final translated = tr != null && tr.trackId == track.id ? tr : null;
     final rom =
@@ -202,12 +180,8 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
       final ctrl = ref.read(playerControllerProvider);
       final list = ListView.builder(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(
-          CcDims.margin,
-          CcDims.gap24,
-          CcDims.margin,
-          200,
-        ),
+        // The rows pad themselves by 12: the text stays 18 dp from the edge.
+        padding: const EdgeInsets.fromLTRB(CcDims.gap6, CcDims.gap24, CcDims.gap6, 200),
         itemCount: _lines.length,
         itemBuilder: (_, i) => _LyricRow(
           key: _keys[i],
@@ -230,7 +204,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         children: [
           notice == null
               ? const SizedBox.shrink()
-              : _RomanizationNotice(notice),
+              : _Notice(notice),
           if (ref.watch(karaokePillPercentProvider) != null &&
               !ref.watch(karaokeBypassProvider))
             const _KaraokePill(),
@@ -241,22 +215,30 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     final plain = track.lyricsPlain;
     if (plain != null) {
       final big = theme.titleLarge?.copyWith(fontWeight: FontWeight.w500);
+      final lines = plainLines(plain);
+      final below = translated != null && !translated.synced ? translated.lines : null;
+      // Line by line when they match; a different split goes in one block under the text.
+      final aligned = below != null && below.length == lines.length;
       return SingleChildScrollView(
         padding: const EdgeInsets.all(CcDims.margin),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (notice != null) _RomanizationNotice(notice),
-            if (romLines.isNotEmpty)
-              // Pairs of line and transliteration, still selectable (F-126).
+            _Notice(l.lyricsNotSyncedNote, inset: false),
+            if (notice != null) _Notice(notice, inset: false),
+            const SizedBox(height: CcDims.gap8),
+            if (romLines.isNotEmpty || aligned)
+              // Lines with what goes below them, still selectable (F-126).
               SelectionArea(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final (i, line) in plainLines(plain).indexed)
+                    for (final (i, line) in lines.indexed)
                       _plainPair(
+                        i,
                         line,
                         i < romLines.length ? romLines[i] : null,
+                        aligned ? below[i] : null,
                         big,
                         theme.titleMedium?.copyWith(color: cc.textMuted),
                       ),
@@ -264,20 +246,22 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
                 ),
               )
             else
-              SelectableText(plain, style: big),
+              SelectableText(plain, style: big, textAlign: TextAlign.center),
             if (unsynced.contains(track.id) &&
                 widget.track.lyricsSynced != null) ...[
               const SizedBox(height: CcDims.gap16),
               Text(
                 l.lyricsSyncedKept,
+                textAlign: TextAlign.center,
                 style: theme.bodySmall?.copyWith(color: cc.textMuted),
               ),
             ],
-            if (translated != null && !translated.synced) ...[
+            if (below != null && !aligned) ...[
               const Divider(height: 32),
               SelectableText(
-                translated.lines.join('\n'),
+                below.join('\n'),
                 key: const ValueKey('translated-plain'),
+                textAlign: TextAlign.center,
                 style: theme.titleMedium?.copyWith(color: cc.textMuted),
               ),
             ],
@@ -285,42 +269,70 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         ),
       );
     }
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            // The flag only informs: «Cerca testo» and «Scrivi» stay open (D-700).
-            ref.watch(instrumentalProvider(track)).value == true ? l.instrumentalTrack : l.noLyrics,
-            style: theme.bodyLarge?.copyWith(color: cc.textMuted),
-          ),
-          const SizedBox(height: CcDims.gap12),
-          _searching
-              ? const SizedBox(
-                  width: 120,
-                  child: LinearProgressIndicator(minHeight: 2),
-                )
-              : FilledButton(
-                  onPressed: () => _search(track),
-                  child: Text(l.searchLyrics),
-                ),
-          if (!_searching)
-            Semantics(
-              label: l.lyricsWriteA11y,
-              excludeSemantics: true,
-              child: TextButton(
-                onPressed: () => openLyricsEditor(context, widget.track),
-                child: Text(l.lyricsWrite),
-              ),
-            ),
-        ],
-      ),
-    );
+    return _NoLyrics(track: track, onWrite: () => openLyricsEditor(context, widget.track));
   }
 }
 
-/// One synced line: only the old and the new current row repaint on a change;
-/// the colour fades instead of an Opacity layer.
+/// No text: nothing yet, searching, failed, not found or instrumental.
+class _NoLyrics extends ConsumerWidget {
+  const _NoLyrics({required this.track, required this.onWrite});
+
+  final Track track;
+  final VoidCallback onWrite;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final state = ref.watch(lyricsSearchProvider(track.id));
+    final notifier = ref.read(lyricsSearchProvider(track.id).notifier);
+    void search() => notifier.search(track);
+    switch (state) {
+      case LyricsSearch.searching:
+        return PanelState.loading(
+          title: l.lyricsSearching,
+          message: l.lyricsSearchingHelp,
+          actionLabel: l.cancel,
+          onAction: notifier.cancel,
+        );
+      case LyricsSearch.failed:
+        return PanelState.error(
+          title: l.panelServiceDown,
+          message: l.lyricsSearchFailedHelp,
+          retryLabel: l.retry,
+          onRetry: search,
+        );
+      case LyricsSearch.notFound:
+        return PanelState.empty(
+          icon: Icons.search_off_rounded,
+          title: l.lyricsNotFound,
+          actionLabel: l.searchAgain,
+          actionIcon: Icons.refresh_rounded,
+          actionOutlined: true,
+          onAction: search,
+          secondaryLabel: l.lyricsWrite,
+          secondaryIcon: Icons.edit_rounded,
+          onSecondary: onWrite,
+        );
+      case LyricsSearch.idle:
+        // The flag only informs: «Cerca testo» and «Scrivi» stay open (D-700).
+        final instrumental = ref.watch(instrumentalProvider(track)).value == true;
+        return PanelState.empty(
+          icon: instrumental ? Icons.music_note_rounded : Icons.lyrics_rounded,
+          title: instrumental ? l.instrumentalTrack : l.lyricsEmptyTitle,
+          message: instrumental ? l.instrumentalHelp : l.lyricsEmptyHelp,
+          actionLabel: l.searchLyrics,
+          actionIcon: Icons.search_rounded,
+          secondaryIcon: Icons.edit_rounded,
+          onAction: search,
+          secondaryLabel: instrumental ? l.lyricsWriteAnyway : l.lyricsWrite,
+          onSecondary: onWrite,
+        );
+    }
+  }
+}
+
+/// One synced line, centred; the current one sits on a rounded box. Only the old and the
+/// new current row repaint on a change; the colours fade instead of an Opacity layer.
 class _LyricRow extends StatefulWidget {
   const _LyricRow({
     super.key,
@@ -343,15 +355,11 @@ class _LyricRow extends StatefulWidget {
 }
 
 class _LyricRowState extends State<_LyricRow> {
-  late double _alpha = _alphaFor(widget.current.value);
-
-  double _alphaFor(int cur) => cur < 0
-      ? 0.55
-      : (widget.index == cur ? 1.0 : (widget.index < cur ? 0.55 : 0.35));
+  late bool _current = widget.current.value == widget.index;
 
   void _changed() {
-    final a = _alphaFor(widget.current.value);
-    if (a != _alpha) setState(() => _alpha = a);
+    final current = widget.current.value == widget.index;
+    if (current != _current) setState(() => _current = current);
   }
 
   @override
@@ -369,52 +377,60 @@ class _LyricRowState extends State<_LyricRow> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    final big = theme.titleLarge;
-    final small = theme.titleMedium?.copyWith(color: context.cc.textMuted);
-    final roman = small?.copyWith(
-      fontWeight: FontWeight.w500,
-      // The current row takes the accent (alpha 1 only on that row).
-      color: _alpha == 1.0 ? context.cc.accentSoft : small.color,
-    );
-    Color? fade(TextStyle? s, double a) =>
-        s?.color?.withValues(alpha: a * (s.color?.a ?? 1));
-    return InkWell(
-      onTap: widget.onTap,
-      borderRadius: BorderRadius.circular(CcDims.rGrid),
-      // A one-line row is 44 dp: the tap area reaches 48 without moving the text (D-877).
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: _alpha),
-          duration: ccDuration(context, CcMotion.enter),
-          builder: (_, a, _) => _merge(
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.text, style: big?.copyWith(color: fade(big, a))),
-                if (widget.romanization != null)
-                  Text(
-                    widget.romanization!,
-                    key: ValueKey('romanized-${widget.index}'),
-                    style: roman?.copyWith(color: fade(roman, a)),
+    final cc = context.cc;
+    final radius = BorderRadius.circular(CcDims.rCard);
+    TextStyle? weighted(TextStyle? s, int w) =>
+        s?.copyWith(fontWeight: FontWeight.values[w ~/ 100 - 1], fontVariations: [FontVariation.weight(w.toDouble())]);
+    final big = weighted(theme.titleLarge, _current ? 800 : 600);
+    final small = weighted(theme.titleMedium, 500);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: _current ? 1 : 0),
+      duration: ccDuration(context, CcMotion.enter),
+      builder: (_, t, _) {
+        final color = Color.lerp(cc.textMuted, cc.text, t);
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: CcDims.gap2),
+          child: Material(
+            color: cc.surface2.withValues(alpha: t),
+            borderRadius: radius,
+            child: InkWell(
+              onTap: widget.onTap,
+              borderRadius: radius,
+              // A one-line row reaches 48 dp without moving the text (D-877).
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                child: Align(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12, vertical: CcDims.gap8),
+                    child: _merge(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(widget.text, textAlign: TextAlign.center, style: big?.copyWith(color: color)),
+                          if (widget.romanization != null)
+                            Text(
+                              widget.romanization!,
+                              key: ValueKey('romanized-${widget.index}'),
+                              textAlign: TextAlign.center,
+                              style: small?.copyWith(color: color, fontStyle: FontStyle.italic),
+                            ),
+                          if (widget.translation != null)
+                            Text(
+                              widget.translation!,
+                              key: ValueKey('translated-${widget.index}'),
+                              textAlign: TextAlign.center,
+                              style: small?.copyWith(color: Color.lerp(cc.textMuted, cc.accentSoft, t)),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                if (widget.translation != null)
-                  Text(
-                    widget.translation!,
-                    key: ValueKey('translated-${widget.index}'),
-                    style: small?.copyWith(color: fade(small, a)),
-                  ),
-              ],
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -423,11 +439,14 @@ class _LyricRowState extends State<_LyricRow> {
       widget.romanization == null ? child : MergeSemantics(child: child);
 }
 
-/// «Traslitterazione non disponibile» / «Scarico il dizionario cinese…».
-class _RomanizationNotice extends StatelessWidget {
-  const _RomanizationNotice(this.text);
+/// «Senza sincronia», «Traslitterazione non disponibile», «Scarico il dizionario cinese…».
+class _Notice extends StatelessWidget {
+  const _Notice(this.text, {this.inset = true});
 
   final String text;
+
+  /// False where the scroll view already pads the sides.
+  final bool inset;
 
   @override
   Widget build(BuildContext context) {
@@ -435,23 +454,14 @@ class _RomanizationNotice extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(
-          CcDims.margin,
-          CcDims.gap8,
-          CcDims.margin,
-          0,
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: CcDims.gap12,
-          vertical: CcDims.gap8,
-        ),
-        decoration: BoxDecoration(
-          color: cc.surface1,
-          borderRadius: BorderRadius.circular(CcDims.rGrid),
-        ),
+        margin: EdgeInsets.fromLTRB(inset ? CcDims.margin : 0, CcDims.gap8, inset ? CcDims.margin : 0, 0),
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12, vertical: CcDims.gap10),
+        // The page colour: a filled box on the sheet's surface.
+        decoration: BoxDecoration(color: cc.bg, borderRadius: BorderRadius.circular(CcDims.rCard)),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.info_outline_rounded, size: 18, color: cc.textMuted),
+            Icon(Icons.info_outline_rounded, size: 20, color: cc.textMuted),
             const SizedBox(width: CcDims.gap8),
             Expanded(
               child: Text(

@@ -13,9 +13,11 @@ import '../theme/tokens.dart';
 import 'cc_sheet.dart';
 
 /// The microphone of «In riproduzione»: only on Android and outside a Jam (D-620, D-623);
-/// opens [showKaraokeSheet].
+/// opens [showKaraokeSheet]. [labelled] is the chip with the name, on the song row of «Testo».
 class KaraokeButton extends ConsumerWidget {
-  const KaraokeButton({super.key});
+  const KaraokeButton({super.key, this.labelled = false});
+
+  final bool labelled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,6 +30,7 @@ class KaraokeButton extends ConsumerWidget {
         !ref.watch(karaokeBypassProvider);
     final name = context.l10n.karaoke;
     final cc = context.cc;
+    final icon = on ? Icons.mic_rounded : Icons.mic_none_rounded;
     // One node: the state is toggled, the name stays «Karaoke».
     return Semantics(
       button: true,
@@ -35,16 +38,27 @@ class KaraokeButton extends ConsumerWidget {
       toggled: on,
       label: name,
       onTap: () => showKaraokeSheet(context),
-      child: IconButton(
-        // Next to the sleep chip; a phone keeps the 48 dp target (D-877).
-        visualDensity: isDesktop ? VisualDensity.compact : VisualDensity.standard,
-        tooltip: name,
-        onPressed: () => showKaraokeSheet(context),
-        icon: Icon(
-          on ? Icons.mic_rounded : Icons.mic_none_rounded,
-          color: on ? cc.accent : cc.textMuted,
-        ),
-      ),
+      child: labelled
+          ? TextButton.icon(
+              style: TextButton.styleFrom(
+                backgroundColor: cc.surface2,
+                foregroundColor: cc.text,
+                minimumSize: const Size.square(CcDims.gap48),
+                padding: const EdgeInsets.symmetric(horizontal: CcDims.gap16),
+                visualDensity: VisualDensity.standard,
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              onPressed: () => showKaraokeSheet(context),
+              icon: Icon(icon, size: 18, color: on ? cc.accent : cc.text),
+              label: Text(name),
+            )
+          : IconButton(
+              // Next to the sleep chip; a phone keeps the 48 dp target (D-877).
+              visualDensity: isDesktop ? VisualDensity.compact : VisualDensity.standard,
+              tooltip: name,
+              onPressed: () => showKaraokeSheet(context),
+              icon: Icon(icon, color: on ? cc.accent : cc.textMuted),
+            ),
     );
   }
 }

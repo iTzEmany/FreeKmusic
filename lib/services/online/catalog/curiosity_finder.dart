@@ -70,7 +70,13 @@ class CuriosityFinder {
     CancelToken? cancel,
   }) async {
     final langs = lang == 'en' ? ['en'] : [lang, 'en'];
-    final ({Map<String, String>? song, Map<String, String>? artist, String? recordingId}) ids;
+    final ({
+      Map<String, String>? song,
+      Map<String, String>? artist,
+      String? recordingId,
+      Object? songError,
+      Object? artistError,
+    }) ids;
     try {
       ids = await _identify(title, artist, langs, cancel, isrc, durationMs);
     } on MusicBrainzUnavailable catch (e) {
@@ -78,36 +84,22 @@ class CuriosityFinder {
       return CuriosityPair(songError: e, artistError: artist.isNotEmpty ? e : null);
     }
 
-    Object? songError, artistError;
-    Curiosity? song, art;
-    try {
-      // A page named by MusicBrainz is trusted only if it speaks of the song.
-      final key = matchKey(
-        coreTitle(title.split(RegExp(r'\s+[-–—]\s+')).first),
-      );
-      song =
+    // A page named by MusicBrainz is trusted only if it speaks of the song.
+    final key = matchKey(coreTitle(title.split(RegExp(r'\s+[-–—]\s+')).first));
+    final (song, songError) = await _firstOf(ids.songError, [
+      () async =>
           await _byLinks(ids.song, langs, cancel, mustMention: key) ??
-          await wikipedia.findSong(title, artist, lang, cancel: cancel) ??
-          await _discogsNotes(ids.recordingId, cancel);
-    } on DioException catch (e) {
-      if (CancelToken.isCancel(e)) rethrow;
-      songError = e;
-    } on Object catch (e) {
-      songError = e;
-    }
-    if (artist.isNotEmpty) {
-      try {
-        art =
-            await _byLinks(ids.artist, langs, cancel) ??
-            await wikipedia.findArtist(artist, lang, cancel: cancel) ??
-            await _ytmDescription(artist, cancel);
-      } on DioException catch (e) {
-        if (CancelToken.isCancel(e)) rethrow;
-        artistError = e;
-      } on Object catch (e) {
-        artistError = e;
-      }
-    }
+          await wikipedia.findSong(title, artist, lang, cancel: cancel),
+      () => _discogsNotes(ids.recordingId, cancel),
+    ]);
+    final (art, artistError) = artist.isEmpty
+        ? (null, null)
+        : await _firstOf(ids.artistError, [
+            () async =>
+                await _byLinks(ids.artist, langs, cancel) ??
+                await wikipedia.findArtist(artist, lang, cancel: cancel),
+            () => _ytmDescription(artist, cancel),
+          ]);
     return CuriosityPair(
       song: song,
       artist: art,
@@ -115,6 +107,26 @@ class CuriosityFinder {
       artistError: artistError,
       recordingId: ids.recordingId,
     );
+  }
+
+  /// What the first of [sources] finds. One that fails does not stop the next;
+  /// its error (or [error]) is reported only when nothing is found at all; a
+  /// refusal wins over any other error.
+  Future<(Curiosity?, Object?)> _firstOf(
+    Object? error,
+    List<Future<Curiosity?> Function()> sources,
+  ) async {
+    var failure = error;
+    for (final source in sources) {
+      try {
+        final found = await source();
+        if (found != null) return (found, null);
+      } on Object catch (e) {
+        if (e is DioException && CancelToken.isCancel(e)) rethrow;
+        if (failure == null || (e is RateLimitedException && failure is! RateLimitedException)) failure = e;
+      }
+    }
+    return (null, failure);
   }
 
   /// The notes of the album's Discogs master, as a curiosity about the album.
@@ -146,12 +158,16 @@ class CuriosityFinder {
   }
 
   /// The page titles MusicBrainz and Wikidata name for the song and the
-  /// artist; empty maps when they cannot say. Never throws: it is a shortcut.
+  /// artist; empty maps when they cannot say. It is a shortcut: it throws only
+  /// for MusicBrainz resting (or a cancel); a Wikidata failure comes back as the
+  /// error of the parts it had a page to ask for.
   Future<
     ({
       Map<String, String>? song,
       Map<String, String>? artist,
       String? recordingId,
+      Object? songError,
+      Object? artistError,
     })
   >
   _identify(
@@ -200,20 +216,30 @@ class CuriosityFinder {
       }
       final wanted = [?songQ, ?artistQ];
       if (wanted.isEmpty) {
-        return (song: null, artist: null, recordingId: recordingId);
+        return (song: null, artist: null, recordingId: recordingId, songError: null, artistError: null);
       }
-      final links = await wikidata.sitelinks(wanted, langs, cancel: cancel);
+      var links = const <String, Map<String, String>>{};
+      Object? down;
+      try {
+        links = await wikidata.sitelinks(wanted, langs, cancel: cancel);
+      } on Object catch (e, st) {
+        if (e is DioException && CancelToken.isCancel(e)) rethrow;
+        AppLog.w('wikidata lookup failed, falling back to names', e, st);
+        down = e;
+      }
       return (
         song: songQ == null ? null : links[songQ],
         artist: artistQ == null ? null : links[artistQ],
         recordingId: recordingId,
+        songError: songQ == null ? null : down,
+        artistError: artistQ == null ? null : down,
       );
     } on MusicBrainzUnavailable {
       rethrow;
     } on Object catch (e, st) {
       if (e is DioException && CancelToken.isCancel(e)) rethrow;
       AppLog.w('musicbrainz lookup failed, falling back to names', e, st);
-      return (song: null, artist: null, recordingId: null);
+      return (song: null, artist: null, recordingId: null, songError: null, artistError: null);
     }
   }
 

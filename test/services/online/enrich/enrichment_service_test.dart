@@ -46,6 +46,14 @@ class _Web implements WebClient {
       [1, 2, 3];
 }
 
+class _NoWikipedia extends _Web {
+  @override
+  Future<Object?> getJson(String url, {Map<String, String>? query, CancelToken? cancel, bool strict = false}) {
+    if (url.contains('wikipedia.org')) throw WebUnavailableException(url);
+    return super.getJson(url, query: query, cancel: cancel, strict: strict);
+  }
+}
+
 void main() {
   late AppDatabase db;
   late TrackRepository repo;
@@ -104,6 +112,25 @@ void main() {
     final again = await repo.getById(t.id);
     expect(again!.album, isNull);
     expect(again.enrichStatus, 0);
+  });
+
+  test('Wikipedia unreachable leaves the proposal without a curiosity, as before', () async {
+    final web = _NoWikipedia();
+    final down = enrichStack(
+      db: db,
+      tracks: repo,
+      covers: CoverStore(Directory(p.join(tmp.path, 'd'))),
+      itunes: ItunesClient(web),
+      lrclib: LrclibClient(web),
+      wikipedia: WikipediaClient(web),
+      web: web,
+      language: () => 'it',
+      limiter: RateLimiter(minGap: Duration.zero),
+    ).svc;
+    final prop = await down.propose(await add('/a.mp3', 'Song'));
+    expect(prop.curiosity, isNull);
+    expect(prop.limited, isFalse);
+    expect(prop.meta, isNotNull);
   });
 
   test('apply respects userEdited', () async {

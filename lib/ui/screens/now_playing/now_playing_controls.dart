@@ -10,6 +10,7 @@ import '../../../data/db/app_database.dart';
 import '../../../l10n/app_localizations.dart' show AppLocalizations;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/jam_providers.dart';
+import '../../../providers/karaoke_providers.dart' show karaokeButtonVisibleProvider;
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show durationProvider, isPlayingProvider, repeatProvider, streamLoadingProvider;
 import '../../../providers/sleep_timer_provider.dart';
@@ -26,7 +27,6 @@ import '../../widgets/speed_button.dart';
 import '../devices/continue_ui.dart';
 import '../devices/devices_sheet.dart';
 import '../../widgets/karaoke_sheet.dart';
-import 'queue_sheet.dart';
 import '../../widgets/shuffle_button.dart';
 
 /// «Elapsed · bar · total» (tap the total for the rest), the quality tag and
@@ -269,13 +269,14 @@ class NpBottomRow extends ConsumerWidget {
   const NpBottomRow({
     super.key,
     this.onDevices,
-    this.onQueue,
+    required this.onQueue,
     this.devicesLabel,
     this.volume = true,
     this.karaoke = true,
   });
 
-  final VoidCallback? onDevices, onQueue;
+  final VoidCallback? onDevices;
+  final VoidCallback onQueue;
   final String? devicesLabel;
 
   /// The desktop volume row; the Jam hides it (its volume is in the outputs sheet).
@@ -289,57 +290,58 @@ class NpBottomRow extends ConsumerWidget {
     final l = context.l10n;
     final cc = context.cc;
     final jam = ref.watch(jamProvider).active;
+    // With the mic there are four items, spread evenly; else (Jam too) equal side slots keep the chip centred.
+    final spread = karaoke && ref.watch(karaokeButtonVisibleProvider);
+    Widget side(AlignmentGeometry alignment, Widget child) => spread
+        ? Flexible(child: child)
+        : Expanded(child: Align(alignment: alignment, child: child));
     return Column(
       children: [
         const ResumeHereButton(),
         if (isDesktop && volume) const _VolumeRow(),
         Row(
+          mainAxisAlignment: spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
           children: [
-            // Equal side slots keep the sleep chip at the exact centre.
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  // Tight padding: «Dispositivi» fits next to the mic and sleep pair at 360 dp.
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
-                  ),
-                  onPressed: onDevices ?? () => DevicesSheet.show(context),
-                  icon: Icon(
-                    Icons.devices_rounded,
-                    size: 20,
-                    color: jam ? cc.accent : cc.textMuted,
-                  ),
-                  label: Text(
-                    devicesLabel ?? (jam ? l.devicesJamShort : l.devicesTitle),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: jam ? cc.accent : cc.textMuted),
-                  ),
+            side(
+              AlignmentDirectional.centerStart,
+              TextButton.icon(
+                // Tight padding: «Dispositivi» fits next to the mic and sleep pair at 360 dp.
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
+                ),
+                onPressed: onDevices ?? () => DevicesSheet.show(context),
+                icon: Icon(
+                  Icons.devices_rounded,
+                  size: 20,
+                  color: jam ? cc.accent : cc.textMuted,
+                ),
+                label: Text(
+                  devicesLabel ?? (jam ? l.devicesJamShort : l.devicesTitle),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: jam ? cc.accent : cc.textMuted),
                 ),
               ),
             ),
             if (karaoke) const KaraokeButton(),
             const SleepChip(),
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
-                  ),
-                  onPressed: onQueue ?? () => showQueueSheet(context),
-                  icon: Icon(
-                    CatalogAction.queuePanel.icon,
-                    size: 20,
-                    color: cc.textMuted,
-                  ),
-                  label: Text(
-                    l.queue,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: cc.textMuted),
-                  ),
+            side(
+              AlignmentDirectional.centerEnd,
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
+                ),
+                onPressed: onQueue,
+                icon: Icon(
+                  CatalogAction.queuePanel.icon,
+                  size: 20,
+                  color: cc.textMuted,
+                ),
+                label: Text(
+                  l.queue,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: cc.textMuted),
                 ),
               ),
             ),

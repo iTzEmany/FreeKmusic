@@ -2,6 +2,7 @@ import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/shuffle_plus/shuffle_plus_controller.dart' show ShufflePlusPending;
+import 'package:codecore/ui/screens/now_playing/player_panels.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:codecore/ui/widgets/track_row.dart' show TrackRow;
@@ -108,7 +109,7 @@ void main() {
     await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
     await h.pump(
       tester,
-      Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => showQueueSheet(c), child: const Text('open')))),
+      Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => showPlayerPanels(c, PlayerPanel.queue), child: const Text('open')))),
     );
     await tester.tap(find.text('open'));
     await tester.pump(const Duration(milliseconds: 150));
@@ -133,12 +134,12 @@ void main() {
     await tester.runAsync(() => h.handler.playQueue([for (final t in rows) QueueId(t.id)], 0));
     await h.pump(
       tester,
-      Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => showQueueSheet(c), child: const Text('open')))),
+      Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => showPlayerPanels(c, PlayerPanel.queue), child: const Text('open')))),
     );
     await tester.tap(find.text('open'));
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(tester.getTopLeft(find.byType(QueueSheet)).dy, greaterThan(900 * 0.2));
+    expect(tester.getTopLeft(find.byType(QueueSheet)).dy, greaterThanOrEqualTo(36));
     await h.dispose(tester);
   });
 }

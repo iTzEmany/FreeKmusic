@@ -3,7 +3,7 @@
 import 'dart:math';
 
 import 'package:codecore/core/audio/queue_id.dart';
-import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart';
+import 'package:codecore/ui/screens/lyrics/lyrics_panel.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/ui/theme/tokens.dart';
@@ -58,17 +58,17 @@ void main() {
       return h;
     }
 
-    final lyricsTitle = find.descendant(of: find.byType(LyricsCard), matching: find.text('Testo'));
+    final edge = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_LyricsEdge');
 
     for (final scale in [1.0, 1.3, 2.0]) {
-      testWidgets('phone 360x706, text x$scale: Testo card peeks, no overflow', (tester) async {
+      testWidgets('phone 360x706, text x$scale: the lyrics edge peeks, no overflow', (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final h = await open(tester);
         expect(tester.takeException(), isNull);
         if (scale == 1.0) {
-          expect(lyricsTitle, findsOneWidget);
-          expect(tester.getTopLeft(lyricsTitle).dy, lessThan(706));
+          expect(edge, findsOneWidget);
+          expect(tester.getBottomLeft(edge).dy, 706);
         }
         await h.dispose(tester);
       });
@@ -93,7 +93,8 @@ void main() {
 
     testWidgets('desktop 1000x700: Testo is visible beside the player', (tester) async {
       final h = await open(tester, size: const Size(1000, 700));
-      expect(tester.getTopLeft(lyricsTitle).dy, lessThan(700));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.getTopLeft(find.byType(LyricsPanel)).dy, lessThan(700));
       await h.dispose(tester);
     });
 

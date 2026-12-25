@@ -7,6 +7,7 @@ const _langs = ['it', 'en', 'de', 'es', 'fr', 'pt'];
 
 /// Keys that are status or token labels, not messages: no action fits.
 const _labels = {
+  'creditsRefreshFailed': 'title of an error state that has its help line and «Riprova»',
   'offerFailed': 'status chip of a transfer offer',
   'importStatusFailed': 'status chip of an import row',
   'tokenError': 'name of the error colour in the theme editor',

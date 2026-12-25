@@ -13,6 +13,7 @@ import 'package:codecore/ui/screens/devices/devices_sheet.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_view.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/screens/tags/tags_sheet.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,9 +76,12 @@ Future<void> _at(WidgetTester tester, Harness h, int seconds) async {
   await tester.pump();
 }
 
-// The row colour fades (200 ms), so the alpha of the text colour is the highlight.
-double _opacity(WidgetTester tester, String line) =>
-    tester.widget<Text>(find.text(line)).style!.color!.a;
+// The row colour fades (200 ms) from muted (0) to the text colour (1): that is the highlight.
+double _highlight(WidgetTester tester, String line) {
+  final cc = tester.element(find.text(line)).cc;
+  final c = tester.widget<Text>(find.text(line)).style!.color!;
+  return (c.r - cc.textMuted.r) / (cc.text.r - cc.textMuted.r);
+}
 
 /// Lets the 200 ms colour fade finish.
 Future<void> _fade(WidgetTester tester) => tester.pump(const Duration(milliseconds: 250));
@@ -144,15 +148,14 @@ Future<Harness> _pumpTagsSheet(WidgetTester tester, int tags) async {
 
 void main() {
   group('synced lyrics', () {
-    testWidgets('the line of the position is the bright one, earlier ones are dimmer, later dimmest',
-        (tester) async {
+    testWidgets('only the line of the position is the bright one', (tester) async {
       final h = await _pumpLyrics(tester);
-      expect(_opacity(tester, 'Line 00'), 0.55, reason: 'before the first timestamp nothing is current');
+      expect(_highlight(tester, 'Line 00'), 0, reason: 'before the first timestamp nothing is current');
       await _at(tester, h, 52); // Line 09 starts at 50 s
       await _fade(tester);
-      expect(_opacity(tester, 'Line 09'), 1.0);
-      expect(_opacity(tester, 'Line 08'), 0.55);
-      expect(_opacity(tester, 'Line 10'), 0.35);
+      expect(_highlight(tester, 'Line 09'), closeTo(1, 0.01));
+      expect(_highlight(tester, 'Line 08'), 0);
+      expect(_highlight(tester, 'Line 10'), 0);
       await h.dispose(tester);
     });
 
@@ -200,17 +203,17 @@ void main() {
       await _fade(tester);
       await _at(tester, h, 57); // Line 10, built and in view
       await tester.pump(const Duration(milliseconds: 100));
-      expect(_opacity(tester, 'Line 10'), inExclusiveRange(0.35, 1.0));
+      expect(_highlight(tester, 'Line 10'), inExclusiveRange(0.0, 1.0));
       await _fade(tester);
-      expect(_opacity(tester, 'Line 10'), 1.0);
-      expect(_opacity(tester, 'Line 09'), 0.55);
+      expect(_highlight(tester, 'Line 10'), closeTo(1, 0.01));
+      expect(_highlight(tester, 'Line 09'), 0);
       await h.dispose(tester);
     });
 
     testWidgets('with reduced animations the highlight switches at once', (tester) async {
       final h = await _pumpLyrics(tester, noAnimations: true);
       await _at(tester, h, 52);
-      expect(_opacity(tester, 'Line 09'), 1.0);
+      expect(_highlight(tester, 'Line 09'), closeTo(1, 0.01));
       await h.dispose(tester);
     });
 

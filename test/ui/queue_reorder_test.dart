@@ -1,7 +1,8 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/player_providers.dart';
+import 'package:codecore/ui/screens/now_playing/player_panels.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
-import 'package:codecore/ui/widgets/empty_state.dart';
+import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,7 +89,7 @@ void main() {
     await _settle(tester);
     expect(h.handler.userAhead, 1);
     expect(find.text('Prossimi in coda'), findsOneWidget);
-    expect(find.text('Poi'), findsOneWidget);
+    expect(find.text('Seguono'), findsOneWidget);
     expect(find.text('Prossimi'), findsNothing);
 
     // Drag the first entry after the block down: indices still right.
@@ -123,7 +124,7 @@ void main() {
     await _settle(tester);
     expect(find.textContaining('5 brani', findRichText: true), findsOneWidget, reason: 'sheet header: everything after the current');
     expect(find.text('2 brani'), findsOneWidget, reason: 'block');
-    expect(find.text('3 brani'), findsOneWidget, reason: '«Poi»');
+    expect(find.text('3 brani'), findsOneWidget, reason: '«Seguono»');
     expect(find.text('1'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Posizione 2 di 2')), findsOneWidget);
@@ -177,8 +178,8 @@ void main() {
 
   for (final similar in [false, true]) {
     testWidgets(similar
-        ? 'with the similar-songs header, it sits above the first entry after the block instead of «Poi»'
-        : '«Poi» sits above the first entry after the block', (tester) async {
+        ? 'with the similar-songs header, it sits above the first entry after the block instead of «Seguono»'
+        : '«Seguono» sits above the first entry after the block', (tester) async {
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -192,9 +193,9 @@ void main() {
           ]);
       h.handler.addToQueue(QueueId(ids[4]));
       await _settle(tester);
-      final header = find.text(similar ? 'Simili a «Seed»' : 'Poi');
+      final header = find.text(similar ? 'Simili a «Seed»' : 'Seguono');
       expect(header, findsOneWidget);
-      expect(find.text('Poi'), similar ? findsNothing : findsOneWidget);
+      expect(find.text('Seguono'), similar ? findsNothing : findsOneWidget);
       final y = tester.getTopLeft(header).dy;
       expect(tester.getTopLeft(find.text('Song 4')).dy, lessThan(y));
       expect(tester.getTopLeft(find.text('Song 1')).dy, greaterThan(y));
@@ -202,7 +203,7 @@ void main() {
     });
   }
 
-  testWidgets('dragging an entry of the block (with «Poi» above the next) drops where expected', (tester) async {
+  testWidgets('dragging an entry of the block (with «Seguono» above the next) drops where expected', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -213,7 +214,7 @@ void main() {
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
     h.handler.addToQueue(QueueId(ids[4]));
     await _settle(tester);
-    expect(find.text('Poi'), findsOneWidget);
+    expect(find.text('Seguono'), findsOneWidget);
 
     final before = h.handler.queueIds;
     final g = await tester.startGesture(tester.getCenter(find.byIcon(Icons.drag_handle_rounded).at(0)));
@@ -230,7 +231,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('a row from after «Poi» dropped between two block entries lands there', (tester) async {
+  testWidgets('a row from after «Seguono» dropped between two block entries lands there', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -245,7 +246,7 @@ void main() {
     await _settle(tester);
     expect(h.handler.userAhead, 4);
     final before = h.handler.queueIds; // [cur, b1..b4, r1..r4]
-    // The first row after «Poi» goes between block entries 1 and 2.
+    // The first row after «Seguono» goes between block entries 1 and 2.
     final handles = find.byIcon(Icons.drag_handle_rounded);
     final from = tester.getCenter(handles.at(4));
     final g = await tester.startGesture(from);
@@ -304,7 +305,7 @@ void main() {
         data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
         child: Consumer(
           builder: (context, ref, _) =>
-              TextButton(onPressed: () => showQueueSheet(context), child: const Text('open')),
+              TextButton(onPressed: () => showPlayerPanels(context, PlayerPanel.queue), child: const Text('open')),
         ),
       ),
     );
@@ -320,8 +321,9 @@ void main() {
     final h = await Harness.create(tester);
     await h.pump(tester, Scaffold(body: QueueSheet(scrollController: ScrollController())));
     await _settle(tester);
-    expect(find.byType(EmptyState), findsOneWidget);
+    expect(find.byType(PanelState), findsOneWidget);
     expect(find.text('La coda è vuota'), findsOneWidget);
+    expect(find.text('Aggiungi brani dalla libreria o da un album.'), findsOneWidget);
     await h.dispose(tester);
   });
 

@@ -2,7 +2,6 @@ import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/credits_repository.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
-import 'package:codecore/ui/screens/lyrics/lyrics_screen.dart';
 import 'package:codecore/ui/shell/side_panel.dart';
 import 'package:codecore/providers/nav_providers.dart' show SidePanel;
 import 'package:drift/drift.dart' show Value;
@@ -10,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/lyrics_panel_host.dart';
 
 const _lrc = '[00:01.00]Hello\n[00:05.00]World';
 
@@ -41,7 +41,7 @@ void main() {
     await tester.runAsync(
       () => TrackMarksRepository(h.db).setMarks(unsynced, TrackMark.lyricsUnsynced, true),
     );
-    await h.pump(tester, const LyricsScreen());
+    await h.pump(tester, const LyricsPanelHost());
     await tester.pump(const Duration(milliseconds: 200));
     return h;
   }
@@ -57,7 +57,7 @@ void main() {
   ))!;
 
   Future<void> menu(WidgetTester tester, String item) async {
-    await tester.tap(find.byTooltip('Altre azioni').first);
+    await tester.tap(find.byTooltip('Altro sul testo').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text(item));
     await tester.pump();
@@ -68,7 +68,7 @@ void main() {
     'typing timed lines saves them as synced and as the user\'s own',
     (tester) async {
       final h = await open(tester);
-      await tester.tap(find.text('Scrivi o incolla'));
+      await tester.tap(find.text('Scrivi'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), _lrc);
       await tester.pump();
@@ -90,7 +90,7 @@ void main() {
     tester,
   ) async {
     final h = await open(tester);
-    await tester.tap(find.text('Scrivi o incolla'));
+    await tester.tap(find.text('Scrivi'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('lyrics-save')));
     await tester.pump();
@@ -109,7 +109,7 @@ void main() {
 
   testWidgets('Annulla leaves the track untouched', (tester) async {
     final h = await open(tester);
-    await tester.tap(find.text('Scrivi o incolla'));
+    await tester.tap(find.text('Scrivi'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'never saved');
     await tester.pump();
@@ -172,7 +172,7 @@ void main() {
 
   testWidgets('no sync switch for a plain text', (tester) async {
     final h = await open(tester, plain: 'Hello');
-    await tester.tap(find.byTooltip('Altre azioni').first);
+    await tester.tap(find.byTooltip('Altro sul testo').first);
     await tester.pumpAndSettle();
     expect(find.text('Testo sincronizzato'), findsNothing);
     expect(find.text('Elimina testo'), findsOneWidget);
@@ -257,7 +257,7 @@ void main() {
       const Scaffold(body: SidePanelView(panel: SidePanel.lyrics)),
     );
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.byTooltip('Altre azioni').first);
+    await tester.tap(find.byTooltip('Altro sul testo').first);
     await tester.pumpAndSettle();
     expect(find.text('Modifica testo'), findsOneWidget);
     await h.dispose(tester);

@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import '../../widgets/cc_sheet.dart';
-
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,33 +15,15 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/dismiss_background.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/section_header.dart';
+import '../../widgets/panel_shell.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/track_row.dart';
+import '../stats/stats_screen.dart' show formatListened;
 import 'suggestions_screen.dart';
 import '../../../data/repositories/track_kinds.dart';
+import '../../../data/repositories/track_trim.dart' show playedDurationMs;
 
 part 'queue_headers.dart';
-
-/// The queue as a draggable modal sheet (Now Playing, desktop bar).
-Future<void> showQueueSheet(BuildContext context) => showCcSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  // Own messenger: the root one sits under the sheet, so «Annulla» would
-  // only show once it closes.
-  builder: (_) => DraggableScrollableSheet(
-    expand: false,
-    initialChildSize: 0.7,
-    maxChildSize: 0.95,
-    builder: (_, sc) => ScaffoldMessenger(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: QueueSheet(scrollController: sc),
-      ),
-    ),
-  ),
-);
 
 /// «Coda»: the playing track and what comes next (already played tracks are
 /// hidden). Rows reorder with the handle and dismiss with a swipe + undo.
@@ -204,6 +184,8 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
               variant: TrackRowVariant.queue,
               current: false, // the playing entry is the header's, not a row
               reorderIndex: i,
+              // The block's rows are numbered 1, 2, 3.
+              index: i < block ? i + 1 : null,
               inLibrary: similar && !t.queueId.isOnline,
               onTap: () => ctrl.jumpToQueueIndex(first + i),
             ),
@@ -211,46 +193,9 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
         ),
       ),
     );
-    final inBlock = i < block;
-    // The block is one box (mockup `blkbox`): number 1, 2, 3 before each row.
-    final shown = !inBlock
+    final shown = i >= block
         ? row
-        : Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: cc.surface2,
-                borderRadius: i == block - 1
-                    ? const BorderRadius.vertical(
-                        bottom: Radius.circular(CcDims.rCard),
-                      )
-                    : null,
-              ),
-              child: Padding(
-                padding: EdgeInsets.only(bottom: i == block - 1 ? CcDims.gap4 : 0),
-                child: Semantics(
-                  label: l.queueBlockPosition(i + 1, block),
-                  child: Row(
-                    children: [
-                      ExcludeSemantics(
-                        child: SizedBox(
-                          width: 28,
-                          child: Center(
-                            child: Text(
-                              '${i + 1}',
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(color: cc.accentSoft),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(child: row),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
+        : Semantics(label: l.queueBlockPosition(i + 1, block), child: row);
     // Always a Column, so the item keeps its type when a block appears.
     return Column(
       key: ValueKey(keys[i]),
@@ -311,9 +256,6 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final ref = this.ref;
-    final scrollController = widget.scrollController;
-    final showTitle = widget.showTitle;
     final l = context.l10n;
     // Rebuild only when the list really changed, not on every queue event.
     final queue = ref.watch(
@@ -326,10 +268,12 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
     final pending = ref.watch(shufflePlusPendingProvider);
     final similar = ref.watch(similarSeedProvider);
     final shuffled = ref.watch(shuffleProvider).value ?? false;
-    final ctrl = ref.read(playerControllerProvider);
     final offlineOut = ref.watch(queueOfflineOutProvider).value;
     if (queue.isEmpty) {
-      return EmptyState(icon: Icons.queue_music_rounded, message: l.emptyQueue);
+      return _page(
+        hasUpcoming: false,
+        body: PanelState.empty(icon: Icons.queue_music_rounded, title: l.emptyQueue, message: l.queueEmptyHelp),
+      );
     }
     final handler = ref.read(audioHandlerProvider);
     final at = handler.currentIndex;
@@ -342,111 +286,161 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
     final upcoming = shown.tracks;
     final keys = shown.keys;
 
-    // «Svuota» (D-865): everything after the current track goes; the undo
-    // puts the exact queue back while that track still plays.
-    void clearNext() {
-      final before = ctrl.clearUpcoming();
-      if (before == null) return;
-      showUndoSnack(context, l.queueCleared, () => ctrl.restoreQueue(before));
-    }
-
     final similarHeader = similar == null
         ? null
-        : _SimilarHeader(
-            title: similar.title,
-            loading: similar.loading,
-            total: upcoming.length,
-            owned: upcoming.where((t) => !t.queueId.isOnline).length,
+        : _QueueSection(
+            l.queueSimilarTo(similar.title),
+            tag: l.queueSimilarTag,
+            trailing: similar.loading
+                ? l.queueSimilarSearching
+                : l.queueSimilarCount(upcoming.length, upcoming.where((t) => !t.queueId.isOnline).length),
           );
+    final tag = shuffled ? l.shuffle : null;
     // With a block, the second header sits above the first entry after it.
-    final rest = upcoming.length - block;
-    final restCount = shuffled ? l.queueCountShuffle(rest) : l.tracksCount(rest);
     final afterBlock = block > 0 && block < upcoming.length
-        ? similarHeader ?? SectionHeader(l.queueThen, count: restCount)
+        ? similarHeader ?? _QueueSection(l.queueFollowing, tag: tag, trailing: l.tracksCount(upcoming.length - block))
         : null;
+    final rowHeight = trackRowExtentOf(context, false);
+    final durationMs = upcoming.fold<int>(0, (sum, t) => sum + playedDurationMs(t));
+    final count = l.tracksCount(upcoming.length);
 
-    return Column(
-      children: [
-        _QueueTitleRow(
-          showTitle: showTitle,
-          hasUpcoming: upcoming.isNotEmpty,
-          count: upcoming.isEmpty ? null : l.tracksCount(upcoming.length),
-          onClear: clearNext,
-        ),
-        if (offlineOut != null) QueueOfflineBanner(count: upcoming.where((t) => !offlineOut.contains(t.id)).length),
-        Expanded(
-          child: ReorderableListView.builder(
-            scrollController: scrollController,
-            buildDefaultDragHandles: false,
-            proxyDecorator: (child, _, anim) =>
-                ccDragProxy(context, _InProxy(child: child), anim),
-            header: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (current != null) ...[
-                  SectionHeader(l.queueNowPlaying),
-                  SizedBox(
-                    height: trackRowExtentOf(context, false),
-                    child: LiveTrackRow(
-                      track: current,
-                      onTap: ctrl.togglePlayPause,
-                    ),
-                  ),
-                ],
-                if (block > 0 && upcoming.isNotEmpty)
-                  _BlockHeader(count: l.tracksCount(block))
-                else if (similar != null)
-                  similarHeader!
-                else if (upcoming.isNotEmpty)
-                  // The title row already says how many (once, not twice).
-                  SectionHeader(l.queueNext, count: shuffled ? restCount : null),
-              ],
+    return _page(
+      hasUpcoming: upcoming.isNotEmpty,
+      subtitle: upcoming.isEmpty
+          ? null
+          : durationMs == 0
+          ? count
+          : l.tracksAndDuration(count, formatListened(l, durationMs)),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (offlineOut != null)
+            QueueOfflineBanner(
+              count: upcoming.where((t) => !offlineOut.contains(t.id)).length,
+              total: upcoming.length,
             ),
-            // Rows for the suggestions Shuffle+ is still choosing.
-            footer: pending.incoming > 0
-                ? Skeleton.list(
-                    rows: pending.incoming,
-                    rowHeight: trackRowExtentOf(context, false),
-                    label: l.shufflePlusChoosing(pending.incoming),
-                  )
-                : similar?.loading ?? false
-                ? Skeleton.list(
-                    rows: 4,
-                    rowHeight: trackRowExtentOf(context, false),
-                    label: l.queueSimilarSearching,
-                  )
-                : null,
-            itemCount: upcoming.length,
-            onReorderStart: (i) => setState(() {
-              _endTimer?.cancel();
-              _dragStart = i;
-              _dragSnapshot = liveUp;
-              _dragging = true;
-            }),
-            // A drop that moves nothing never calls onReorderItem: fall back
-            // to a timer longer than the drop animation.
-            onReorderEnd: (i) {
-              // Flutter counts the dragged row itself: its own slot is start or start + 1.
-              if (i == _dragStart || i == _dragStart + 1) {
-                _endTimer = Timer(CcTiming.dropSettle, _endDrag);
-              }
-            },
-            onReorderItem: _onDrop,
-            itemBuilder: (_, i) => _queueItem(
-              i,
-              upcoming,
-              keys,
-              first,
-              queue.length,
-              {...pending.enriching, ...?offlineOut},
-              similar != null,
-              i == block ? afterBlock : null,
-              block,
-              current?.id,
+          Expanded(
+            child: ReorderableListView.builder(
+              scrollController: widget.scrollController,
+              buildDefaultDragHandles: false,
+              proxyDecorator: (child, _, anim) =>
+                  ccDragProxy(context, _InProxy(child: child), anim),
+              header: _listHeader(
+                current: current,
+                block: block,
+                hasUpcoming: upcoming.isNotEmpty,
+                similarHeader: similarHeader,
+                tag: tag,
+              ),
+              // Rows for the suggestions Shuffle+ is still choosing.
+              footer: pending.incoming > 0
+                  ? Skeleton.list(
+                      rows: pending.incoming,
+                      rowHeight: rowHeight,
+                      label: l.shufflePlusChoosing(pending.incoming),
+                    )
+                  : similar?.loading ?? false
+                  ? Skeleton.list(
+                      rows: 4,
+                      rowHeight: rowHeight,
+                      label: l.queueSimilarSearching,
+                    )
+                  : null,
+              itemCount: upcoming.length,
+              onReorderStart: (i) => setState(() {
+                _endTimer?.cancel();
+                _dragStart = i;
+                _dragSnapshot = liveUp;
+                _dragging = true;
+              }),
+              // A drop that moves nothing never calls onReorderItem: fall back
+              // to a timer longer than the drop animation.
+              onReorderEnd: (i) {
+                // Flutter counts the dragged row itself: its own slot is start or start + 1.
+                if (i == _dragStart || i == _dragStart + 1) {
+                  _endTimer = Timer(CcTiming.dropSettle, _endDrag);
+                }
+              },
+              onReorderItem: _onDrop,
+              itemBuilder: (_, i) => _queueItem(
+                i,
+                upcoming,
+                keys,
+                first,
+                queue.length,
+                {...pending.enriching, ...?offlineOut},
+                similar != null,
+                i == block ? afterBlock : null,
+                block,
+                current?.id,
+              ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Above the reorderable rows: the playing track and the first section's heading.
+  Widget _listHeader({
+    required Track? current,
+    required int block,
+    required bool hasUpcoming,
+    required Widget? similarHeader,
+    required String? tag,
+  }) {
+    final l = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (current != null) ...[
+          _QueueSection(l.queueNowPlaying),
+          SizedBox(
+            height: trackRowExtentOf(context, false),
+            child: LiveTrackRow(
+              track: current,
+              equalizer: true,
+              onTap: ref.read(playerControllerProvider).togglePlayPause,
+            ),
+          ),
+        ],
+        if (block > 0 && hasUpcoming)
+          _QueueSection(l.queueUpNext, trailing: l.tracksCount(block))
+        else if (similarHeader != null)
+          similarHeader
+        else if (hasUpcoming)
+          _QueueSection(l.queueNext, tag: tag),
+      ],
+    );
+  }
+
+  /// The panel around the list: «Coda», what is left and the two actions.
+  Widget _page({required bool hasUpcoming, String? subtitle, required Widget body}) {
+    final l = context.l10n;
+    final ctrl = ref.read(playerControllerProvider);
+    return PanelPage(
+      title: widget.showTitle ? l.queue : null,
+      subtitle: subtitle,
+      actions: [
+        if (hasUpcoming)
+          PanelAction(
+            icon: Icons.clear_all_rounded,
+            label: l.queueClear,
+            // «Svuota» (D-865): everything after the current track goes; the undo
+            // puts the exact queue back while that track still plays.
+            onPressed: () {
+              final before = ctrl.clearUpcoming();
+              if (before == null) return;
+              showUndoSnack(context, l.queueCleared, () => ctrl.restoreQueue(before));
+            },
+          ),
+        PanelAction(
+          icon: Icons.history_rounded,
+          label: l.suggestionsRecentTitle,
+          onPressed: () => openSuggestions(context),
         ),
       ],
+      body: body,
     );
   }
 }

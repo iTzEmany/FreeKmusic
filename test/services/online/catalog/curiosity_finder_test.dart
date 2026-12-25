@@ -6,12 +6,12 @@ import 'package:codecore/services/online/catalog/discogs_client.dart';
 import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/online/catalog/musicbrainz_client.dart';
 import 'package:codecore/services/online/catalog/wikipedia_client.dart';
-import 'package:dio/dio.dart' show CancelToken;
+import 'package:dio/dio.dart' show CancelToken, DioException, RequestOptions;
 import 'package:flutter_test/flutter_test.dart';
 
 /// All three services behind one fake: it answers by address and records the calls.
 class _World implements WebClient {
-  _World({this.mb = true, this.mbRecordings = const [], this.work, this.artistQ, this.songQ, this.sitelinks = const {}, this.pages = const {}, this.wikipediaLimited = false, this.discogsNotes, this.mbDown = false});
+  _World({this.mb = true, this.mbRecordings = const [], this.work, this.artistQ, this.songQ, this.sitelinks = const {}, this.pages = const {}, this.wikipediaLimited = false, this.discogsNotes, this.mbDown = false, this.wikipediaDown, this.wikidataDown = false, this.downLang, this.cancelled = false});
 
   final bool mb, mbDown;
   final List<Map<String, Object?>> mbRecordings;
@@ -19,6 +19,17 @@ class _World implements WebClient {
   final Map<String, Map<String, String>> sitelinks; // Q -> lang -> title
   final Map<String, String> pages; // 'lang:Title' -> extract
   final bool wikipediaLimited;
+
+  /// Wikipedia does not answer: the status of the bad answer, 0 with no network.
+  /// As `DioWebClient`: null unless the call is strict.
+  final int? wikipediaDown;
+  final bool wikidataDown;
+
+  /// The one Wikipedia language that does not answer.
+  final String? downLang;
+
+  /// Every Wikipedia call ends as cancelled by the user.
+  final bool cancelled;
 
   /// Notes of the Discogs master 26600 (the album the recording is on); null = no link.
   final String? discogsNotes;
@@ -54,6 +65,10 @@ class _World implements WebClient {
     }
     if (host == 'api.discogs.com') return {'notes': discogsNotes};
     if (host == 'www.wikidata.org') {
+      if (wikidataDown) {
+        if (strict) throw WebUnavailableException(url, 503);
+        return null;
+      }
       final ids = (q['ids'] ?? '').split('|');
       return {
         'entities': {
@@ -64,6 +79,12 @@ class _World implements WebClient {
     }
     if (host.endsWith('wikipedia.org')) {
       if (wikipediaLimited) throw const RateLimitedException(429);
+      if (cancelled) throw DioException.requestCancelled(requestOptions: RequestOptions(path: url), reason: null);
+      if (downLang != null && host.startsWith('$downLang.')) throw WebUnavailableException(url);
+      if (wikipediaDown case final status?) {
+        if (strict) throw WebUnavailableException(url, status == 0 ? null : status);
+        return null;
+      }
       final lang = host.split('.').first;
       final titles = (q['titles'] ?? '').split('|');
       return {
@@ -100,8 +121,87 @@ CuriosityFinder _finder(_World w, {List<Duration>? pauses, YtmArtistDescription?
       ytmArtist: ytm,
     );
 
+void _unavailableTests() {
+  group('unreachable is not «nothing found»', () {
+    for (final (name, status) in [('no network', 0), ('a 503', 503)]) {
+      test('$name: every Wikipedia lookup throws, both parts carry the error', () async {
+        final w = _World(wikipediaDown: status);
+        final wiki = WikipediaClient(w);
+        final down = throwsA(isA<WebUnavailableException>());
+        await expectLater(wiki.findSong('Dirty Work', 'Steely Dan', 'it'), down);
+        await expectLater(wiki.find('Dirty Work', 'Steely Dan', 'it'), down);
+        await expectLater(wiki.findArtist('Steely Dan', 'it'), down);
+        await expectLater(wiki.exact('it', 'Steely Dan'), down);
+        final r = await _finder(w).find('Dirty Work', 'Steely Dan', 'it');
+        expect(r.songError, isA<WebUnavailableException>());
+        expect(r.artistError, isA<WebUnavailableException>());
+      });
+    }
+
+    test('Wikipedia down, another source finds: the text wins, no error', () async {
+      final w = _World(
+        wikipediaDown: 503,
+        mbRecordings: [_rec('r1', 'Viva la Vida', 'Coldplay', 'a1')],
+        discogsNotes: 'Initially released in early 2008 as a ten track album, later re-issued as a special edition. ' * 2,
+      );
+      final r = await _finder(w, ytm: (_, _) async => (text: 'A band from London. ' * 8, source: Uri.parse('https://music.youtube.com/x'), lang: 'en'))
+          .find('Viva la Vida', 'Coldplay', 'it');
+      expect([r.song, r.artist], everyElement(isNotNull));
+      expect([r.songError, r.artistError], [null, null]);
+    });
+
+    test('Wikidata down and nothing found by name: the parts it had a page for are errors', () async {
+      final w = _World(wikidataDown: true, mbRecordings: [_rec('r1', 'Mother', 'Pink Floyd', 'a1')], artistQ: 'Q2');
+      await expectLater(WikidataClient(w).sitelinks(['Q2'], ['it']), throwsA(isA<WebUnavailableException>()));
+      final r = await _finder(w).find('Mother', 'Pink Floyd', 'it');
+      expect(r.artistError, isA<WebUnavailableException>());
+      expect(r.songError, isNull, reason: 'MusicBrainz named no page of the song');
+    });
+
+    test('Wikidata down but the name finds the page: no error', () async {
+      final w = _World(
+        wikidataDown: true,
+        mbRecordings: [_rec('r1', 'Mother', 'Pink Floyd', 'a1')],
+        artistQ: 'Q2',
+        pages: {'it:Pink Floyd': 'I Pink Floyd sono stati un gruppo musicale,$_long'},
+      );
+      final r = await _finder(w).find('Mother', 'Pink Floyd', 'it');
+      expect(r.artist, isNotNull);
+      expect(r.artistError, isNull);
+    });
+
+    test('one language does not answer: the next one is still asked', () async {
+      final w = _World(downLang: 'it', pages: {'en:Steely Dan': 'Steely Dan is a band,$_long'});
+      final c = await WikipediaClient(w).findArtist('Steely Dan', 'it');
+      expect(c!.lang, 'en');
+    });
+
+    for (final (name, w, error) in [
+      ('a refusal', _World(wikipediaLimited: true), isA<RateLimitedException>()),
+      ('a cancel', _World(cancelled: true), isA<DioException>()),
+    ]) {
+      test('$name stops at the first request', () async {
+        await expectLater(WikipediaClient(w).findArtist('Steely Dan', 'it'), throwsA(error));
+        expect(w.calls, hasLength(1));
+      });
+    }
+
+    test('a later refusal wins over an earlier error', () async {
+      final w = _World(wikidataDown: true, wikipediaLimited: true, mbRecordings: [_rec('r1', 'Mother', 'Pink Floyd', 'a1')], artistQ: 'Q2');
+      final r = await _finder(w).find('Mother', 'Pink Floyd', 'it');
+      expect(r.artistError, isA<RateLimitedException>());
+    });
+
+    test('every source answers and has nothing: no error', () async {
+      final r = await _finder(_World()).find('Dirty Work', 'Steely Dan', 'it');
+      expect([r.song, r.artist, r.songError, r.artistError], everyElement(isNull));
+    });
+  });
+}
+
 void main() {
   _ytmQuietTests();
+  _unavailableTests();
   test('by identity: the exact pages MusicBrainz and Wikidata name, in the app language', () async {
     final w = _World(
       mbRecordings: [_rec('r1', 'Dirty Work', 'Steely Dan', 'a1')],

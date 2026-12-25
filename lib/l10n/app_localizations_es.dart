@@ -1122,12 +1122,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchCuriosity => 'Buscar curiosidades';
 
   @override
-  String get upNext => 'A continuación';
-
-  @override
-  String get openQueue => 'Abrir cola';
-
-  @override
   String get copyLink => 'Copiar enlace';
 
   @override
@@ -5358,7 +5352,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get creditsInCredits => 'En los créditos';
 
   @override
-  String get creditsRefreshFailed => 'No se pudieron actualizar los créditos';
+  String get creditsRefreshFailed => 'Error al actualizar';
 
   @override
   String get creditsBpm => 'BPM';
@@ -6769,10 +6763,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get podcastDeleteDownloads => 'Eliminar';
 
   @override
-  String get lyricsWrite => 'Escribir o pegar';
-
-  @override
-  String get lyricsWriteA11y => 'Escribir o pegar la letra';
+  String get lyricsWrite => 'Escribir';
 
   @override
   String get lyricsEdit => 'Editar letra';
@@ -7198,9 +7189,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get queueUpNext => 'A continuación en la cola';
 
   @override
-  String get queueThen => 'Después';
-
-  @override
   String get downloadedNoPlaylist => 'Descargadas sin lista';
 
   @override
@@ -7240,17 +7228,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pauseOnZeroVolumeHelp =>
       'Al subir de nuevo el volumen la música continúa, solo si la pausó esta función.';
-
-  @override
-  String queueCountShuffle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count canciones, Aleatorio',
-      one: '1 canción, Aleatorio',
-    );
-    return '$_temp0';
-  }
 
   @override
   String queueBlockPosition(int n, int total) {
@@ -7487,12 +7464,12 @@ class AppLocalizationsEs extends AppLocalizations {
       '«Añadir» guarda la canción en la biblioteca sin archivo: se escucha en streaming y ocupa poco espacio.';
 
   @override
-  String queueOfflineBanner(int count) {
+  String queueOfflineBanner(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count canciones disponibles',
-      one: '1 canción disponible',
+      other: '$count canciones de $total disponibles',
+      one: '1 canción de $total disponible',
     );
     return 'Sin red: $_temp0';
   }
@@ -10530,4 +10507,122 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get translateAgain => 'Traducir de nuevo';
+
+  @override
+  String get panelsLabel => 'Paneles';
+
+  @override
+  String get lyricsEdgeHint => 'Toca o arrastra hacia arriba para abrir';
+
+  @override
+  String get lyricsSynced => 'Sincronizada';
+
+  @override
+  String get lyricsNotSynced => 'Sin sincronizar';
+
+  @override
+  String get lyricsNotSyncedNote =>
+      'Esta letra no está sincronizada: desplázala tú mientras escuchas.';
+
+  @override
+  String get lyricsEmptyTitle => 'No hay letra para esta canción';
+
+  @override
+  String get lyricsEmptyHelp => 'Puedes buscarla en internet o escribirla tú.';
+
+  @override
+  String get lyricsSearching => 'Buscando la letra…';
+
+  @override
+  String get lyricsSearchingHelp => 'Suele tardar unos segundos.';
+
+  @override
+  String get panelServiceDown => 'Servicio no disponible';
+
+  @override
+  String get lyricsSearchFailedHelp =>
+      'No se puede buscar la letra ahora. Comprueba la conexión e inténtalo de nuevo.';
+
+  @override
+  String get instrumentalHelp => 'Aquí no hay nada que cantar.';
+
+  @override
+  String get lyricsWriteAnyway => 'Escribir una letra igualmente';
+
+  @override
+  String get curiosityNever => 'Curiosidades aún sin buscar';
+
+  @override
+  String get curiosityNeverHelp =>
+      'Busca una historia sobre la canción y quién la escribió.';
+
+  @override
+  String get curiositySearching => 'Buscando curiosidades…';
+
+  @override
+  String get curiosityNone => 'No se encontraron curiosidades';
+
+  @override
+  String get curiosityNoneHelp =>
+      'No se encontró nada sobre la canción ni sobre el artista.';
+
+  @override
+  String get curiosityFailedHelp =>
+      'No se puede acceder a las fuentes. Inténtalo dentro de un momento.';
+
+  @override
+  String get searchAgain => 'Buscar de nuevo';
+
+  @override
+  String get creditsLoading => 'Actualizando los créditos…';
+
+  @override
+  String get creditsEmpty => 'No hay créditos para esta canción';
+
+  @override
+  String get creditsKeptHelp =>
+      'Los créditos guardados siguen aquí. Inténtalo cuando haya red.';
+
+  @override
+  String get creditsPeople => 'Personas';
+
+  @override
+  String creditsPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueFollowing => 'A continuación';
+
+  @override
+  String get queueEmptyHelp =>
+      'Añade canciones desde la biblioteca o desde un álbum.';
+
+  @override
+  String get panelRadioEmpty =>
+      'La radio en directo no tiene letra, curiosidades ni créditos.';
+
+  @override
+  String get lyricsMoreActions => 'Más sobre la letra';
+
+  @override
+  String get lyricsMore => 'Más';
+
+  @override
+  String get creditRoleArtist => 'Artista';
+
+  @override
+  String get creditsType => 'Tipo';
+
+  @override
+  String get creditsCopyright => 'Copyright';
+
+  @override
+  String get creditsContent => 'Contenido';
 }

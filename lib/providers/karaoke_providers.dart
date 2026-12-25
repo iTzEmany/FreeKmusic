@@ -59,7 +59,7 @@ Future<bool> isInstrumentalTrack(
 }
 
 /// Sets or clears the instrumental flag of [t]; an online entry without a shadow row has none to set.
-Future<void> setInstrumentalFlag(WidgetRef ref, Track t, bool value) async {
+Future<void> setInstrumentalFlag(Ref ref, Track t, bool value) async {
   final id = t.queueId.isOnline ? ref.read(onlineEntriesProvider)?.entryOf(QueueId(t.id))?.trackId : t.id;
   if (id != null) await ref.read(lyricsRepositoryProvider).setInstrumental(id, value);
   ref.invalidate(instrumentalProvider(t));

@@ -1117,12 +1117,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchCuriosity => 'Look up trivia';
 
   @override
-  String get upNext => 'Up next';
-
-  @override
-  String get openQueue => 'Open queue';
-
-  @override
   String get copyLink => 'Copy link';
 
   @override
@@ -5328,7 +5322,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditsInCredits => 'In the credits';
 
   @override
-  String get creditsRefreshFailed => 'Could not refresh the credits';
+  String get creditsRefreshFailed => 'Update failed';
 
   @override
   String get creditsBpm => 'BPM';
@@ -6731,10 +6725,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get podcastDeleteDownloads => 'Delete';
 
   @override
-  String get lyricsWrite => 'Write or paste';
-
-  @override
-  String get lyricsWriteA11y => 'Write or paste the lyrics';
+  String get lyricsWrite => 'Write';
 
   @override
   String get lyricsEdit => 'Edit lyrics';
@@ -7155,9 +7146,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queueUpNext => 'Up next in queue';
 
   @override
-  String get queueThen => 'Then';
-
-  @override
   String get downloadedNoPlaylist => 'Downloaded, not in a playlist';
 
   @override
@@ -7197,17 +7185,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pauseOnZeroVolumeHelp =>
       'Raising the volume again resumes the music, only if this feature paused it.';
-
-  @override
-  String queueCountShuffle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tracks, Shuffle',
-      one: '1 track, Shuffle',
-    );
-    return '$_temp0';
-  }
 
   @override
   String queueBlockPosition(int n, int total) {
@@ -7442,12 +7419,12 @@ class AppLocalizationsEn extends AppLocalizations {
       '“Add” saves the track to the library without a file: it plays in streaming and takes little space.';
 
   @override
-  String queueOfflineBanner(int count) {
+  String queueOfflineBanner(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks available',
-      one: '1 track available',
+      other: '$count of $total tracks available',
+      one: '1 of $total tracks available',
     );
     return 'Offline: $_temp0';
   }
@@ -10464,4 +10441,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translateAgain => 'Translate again';
+
+  @override
+  String get panelsLabel => 'Panels';
+
+  @override
+  String get lyricsEdgeHint => 'Tap or drag up to open';
+
+  @override
+  String get lyricsSynced => 'Synced';
+
+  @override
+  String get lyricsNotSynced => 'Not synced';
+
+  @override
+  String get lyricsNotSyncedNote =>
+      'These lyrics are not synced: scroll them yourself while you listen.';
+
+  @override
+  String get lyricsEmptyTitle => 'No lyrics for this track';
+
+  @override
+  String get lyricsEmptyHelp =>
+      'You can search for them online or write them yourself.';
+
+  @override
+  String get lyricsSearching => 'Looking for the lyrics…';
+
+  @override
+  String get lyricsSearchingHelp => 'It usually takes a few seconds.';
+
+  @override
+  String get panelServiceDown => 'Service unavailable';
+
+  @override
+  String get lyricsSearchFailedHelp =>
+      'The lyrics cannot be searched right now. Check your connection and try again.';
+
+  @override
+  String get instrumentalHelp => 'There is nothing to sing here.';
+
+  @override
+  String get lyricsWriteAnyway => 'Write lyrics anyway';
+
+  @override
+  String get curiosityNever => 'Trivia not searched yet';
+
+  @override
+  String get curiosityNeverHelp =>
+      'Look for a story about the track and who wrote it.';
+
+  @override
+  String get curiositySearching => 'Looking for trivia…';
+
+  @override
+  String get curiosityNone => 'No trivia found';
+
+  @override
+  String get curiosityNoneHelp =>
+      'Nothing was found about the track or the artist.';
+
+  @override
+  String get curiosityFailedHelp =>
+      'The sources cannot be reached. Try again shortly.';
+
+  @override
+  String get searchAgain => 'Search again';
+
+  @override
+  String get creditsLoading => 'Updating the credits…';
+
+  @override
+  String get creditsEmpty => 'No credits for this track';
+
+  @override
+  String get creditsKeptHelp =>
+      'The saved credits stay here. Try again when you are online.';
+
+  @override
+  String get creditsPeople => 'People';
+
+  @override
+  String creditsPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueFollowing => 'Up after';
+
+  @override
+  String get queueEmptyHelp => 'Add tracks from the library or from an album.';
+
+  @override
+  String get panelRadioEmpty => 'Live radio has no lyrics, trivia or credits.';
+
+  @override
+  String get lyricsMoreActions => 'More lyrics actions';
+
+  @override
+  String get lyricsMore => 'More';
+
+  @override
+  String get creditRoleArtist => 'Artist';
+
+  @override
+  String get creditsType => 'Type';
+
+  @override
+  String get creditsCopyright => 'Copyright';
+
+  @override
+  String get creditsContent => 'Content';
 }
