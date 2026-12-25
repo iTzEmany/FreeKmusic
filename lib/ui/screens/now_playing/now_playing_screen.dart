@@ -36,6 +36,8 @@ import '../../widgets/mini_player.dart' show coverHeroTagFor;
 import '../../widgets/dislike_sheet.dart' show showDislikeSheet;
 import '../../widgets/track_actions.dart';
 import 'now_playing_controls.dart';
+import 'np_source.dart';
+import 'np_source_local.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/ring_progress.dart';
 import '../../theme/theme_providers.dart';
@@ -164,7 +166,10 @@ Future<void> _playAndOpen(BuildContext context, Future<void> playing) {
 }
 
 class NowPlayingScreen extends ConsumerStatefulWidget {
-  const NowPlayingScreen({super.key, this.desktop});
+  const NowPlayingScreen({super.key, this.desktop, @visibleForTesting this.source});
+
+  /// Replaces the local source (tests).
+  final NpSource? source;
 
   /// Overrides the platform check for the top bar (tests); null = the platform.
   final bool? desktop;
@@ -249,6 +254,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                   builder: (context, c) {
                     final edge = !wide && !radio;
                     final player = _Player(
+                      source: widget.source,
                       track: track,
                       edge: edge,
                       onQueue: wide

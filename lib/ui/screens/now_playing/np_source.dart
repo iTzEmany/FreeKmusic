@@ -1,0 +1,31 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A control of the player that not every source has; a missing one is not drawn.
+enum NpCap { speed, heart, shuffleRepeat, sleepTimer, resumeHere, karaokeMic, bars, volume }
+
+/// What the player's widgets read and command: the local queue or the Jam.
+/// The getters take a [WidgetRef] so each widget watches only what it draws.
+abstract class NpSource {
+  const NpSource();
+
+  Set<NpCap> get caps;
+
+  /// The source's clock; null: the seek row follows the local player itself.
+  ValueListenable<Duration>? get position;
+  Duration duration(WidgetRef ref);
+  bool playing(WidgetRef ref);
+  bool loading(WidgetRef ref);
+
+  /// Null disables the button.
+  VoidCallback? previous(BuildContext context, WidgetRef ref);
+  VoidCallback? playPause(BuildContext context, WidgetRef ref);
+  VoidCallback? next(BuildContext context, WidgetRef ref);
+  void seek(WidgetRef ref, Duration to);
+
+  /// The bottom row's left button.
+  String devicesLabel(BuildContext context, {required bool jam});
+  /// Null: the devices sheet.
+  VoidCallback? openDevices(BuildContext context);
+}

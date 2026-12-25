@@ -1,0 +1,51 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/l10n_ext.dart';
+import '../../../providers/player_providers.dart';
+import '../../../providers/player_streams.dart' show durationProvider, isPlayingProvider, streamLoadingProvider;
+import 'np_source.dart';
+
+/// This device's own queue. [radio]: no shuffle, repeat or karaoke.
+class LocalNpSource extends NpSource {
+  const LocalNpSource({this.radio = false});
+
+  final bool radio;
+
+  @override
+  Set<NpCap> get caps => radio
+      ? const {NpCap.speed, NpCap.heart, NpCap.sleepTimer, NpCap.resumeHere, NpCap.bars, NpCap.volume}
+      : const {...NpCap.values};
+
+  @override
+  ValueListenable<Duration>? get position => null;
+
+  @override
+  Duration duration(WidgetRef ref) => ref.watch(durationProvider).value ?? Duration.zero;
+
+  @override
+  bool playing(WidgetRef ref) => ref.watch(isPlayingProvider).value ?? false;
+
+  @override
+  bool loading(WidgetRef ref) => ref.watch(streamLoadingProvider).value ?? false;
+
+  @override
+  VoidCallback previous(BuildContext context, WidgetRef ref) => ref.read(playerControllerProvider).previous;
+
+  @override
+  VoidCallback playPause(BuildContext context, WidgetRef ref) => ref.read(playerControllerProvider).togglePlayPause;
+
+  @override
+  VoidCallback next(BuildContext context, WidgetRef ref) => ref.read(playerControllerProvider).next;
+
+  @override
+  void seek(WidgetRef ref, Duration to) => ref.read(playerControllerProvider).seek(to);
+
+  @override
+  String devicesLabel(BuildContext context, {required bool jam}) =>
+      jam ? context.l10n.devicesJamShort : context.l10n.devicesTitle;
+
+  @override
+  VoidCallback? openDevices(BuildContext context) => null;
+}
