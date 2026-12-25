@@ -42,6 +42,9 @@ class RemoteJamGuest implements JamGuestLink {
   final List<BrokerEntry> brokers;
   final DateTime Function() _now;
 
+  /// The REQUEST went out: the host's time to answer starts here.
+  void Function()? onSent;
+
   /// Time left to the LEAVE to go out before the bridge is stopped.
   final Duration leaveGrace;
   final List<Duration> bridgeWaits;
@@ -132,7 +135,10 @@ class RemoteJamGuest implements JamGuestLink {
         codeKeys = await protocol.deriveCode(invite.code!);
         final found = await _lookupCode(codeKeys);
         if (_stopped) return JamJoinOutcome.cancelled;
-        if (found == null) return JamJoinOutcome.codeInvalid;
+        if (found == null) {
+          AppLog.w('remote jam: code not found');
+          return JamJoinOutcome.codeInvalid;
+        }
         final (info, on) = found;
         if (info.gone ||
             info.expMs + codeSlackMs < _now().millisecondsSinceEpoch) {
@@ -207,13 +213,16 @@ class RemoteJamGuest implements JamGuestLink {
       final link = linkFactory();
       final got = Completer<Uint8List?>();
       final sub = link.messages.listen((m) {
-        if (m.topic != topic || got.isCompleted) return;
+        if (m.topic != topic || got.isCompleted || protocol.isLobbyWake(m.payload)) return;
         final k = protocol.parseLobby(m.payload, fpH: fpH);
         if (k != null) got.complete(k);
       });
       try {
         await link.connect(b);
-        link.subscribe(topic);
+        link
+          ..subscribe(topic)
+          // After the subscription, so the answer cannot be missed.
+          ..publish(topic, protocol.lobbyWake());
         final k = await _within(got, lobbyWait);
         if (k != null) return k;
       } on Object catch (e, st) {
@@ -296,6 +305,7 @@ class RemoteJamGuest implements JamGuestLink {
       if (!_requestSent) {
         _requestSent = _bridge!.publish(_requestTopic!, _requestBytes!);
         if (_requestSent) {
+          onSent?.call();
           final c = _accept!;
           _deadlines.add((
             at: _now().add(requestWait),
