@@ -26,7 +26,7 @@ export 'panel_ids.dart';
 /// Player left visible above the open sheet.
 const _playerAbove = 36.0;
 
-/// [child] themed on the cover tint of the player; untouched while the page has none.
+/// [child] themed on the colour of the player page; untouched when the page has the theme's own.
 class PlayerTint extends ConsumerWidget {
   const PlayerTint({super.key, required this.child});
 
@@ -35,10 +35,7 @@ class PlayerTint extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final key = (ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value)?.coverKey;
-    final tinted =
-        key != null &&
-        ref.watch(themeBackgroundProvider).coverBackdrop &&
-        ref.watch(coverTintProvider(key)).value != null;
+    final tinted = ref.watch(themeBackgroundProvider).coverBackdrop;
     return Theme(
       data: panelTheme(Theme.of(context), tinted ? resolvedHeroTint(context, ref, key) : null),
       child: child,
