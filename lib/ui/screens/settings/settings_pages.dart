@@ -5,13 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../l10n/l10n_ext.dart';
 import '../../../providers/jam_gate_providers.dart';
-import '../../shell/shell_keys.dart' show ShortcutGroup, shortcutGroupText;
-import '../../shell/shortcuts_overlay.dart' show shortcutRows;
 import '../../theme/tokens.dart';
+export 'registry/setting_key.dart' show SettingsPage;
 export 'settings_group.dart' show SettingsGroup, languageName;
-import 'daylist_settings.dart';
+import 'registry/setting_key.dart';
 import 'settings_group.dart';
 import 'settings_pages/advanced_page.dart';
 import 'settings_pages/appearance_page.dart';
@@ -20,19 +18,9 @@ import 'settings_pages/library_page.dart';
 import 'settings_pages/network_page.dart';
 import 'settings_pages/online_page.dart';
 import 'settings_pages/playback_page.dart';
+import 'daylist_settings.dart';
+import 'shortcuts_tiles.dart';
 
-
-enum SettingsPage {
-  appearance,
-  playback,
-  library,
-  daylist,
-  online,
-  network,
-  backup,
-  advanced,
-  shortcuts, // desktop only
-}
 
 /// The pages shown in the index on this platform (D-720: shortcuts only on
 /// desktop). Daylist has no entry of its own: its groups are in «Online»
@@ -86,7 +74,7 @@ class SettingsPageView extends ConsumerWidget {
   }
 
   Widget _body(BuildContext context, WidgetRef ref) {
-    final groups = switch (page) {
+    final List<Widget> groups = switch (page) {
       SettingsPage.appearance => appearanceGroups(context, ref),
       SettingsPage.playback => playbackGroups(context, ref),
       SettingsPage.library => libraryGroups(context, ref),
@@ -95,13 +83,7 @@ class SettingsPageView extends ConsumerWidget {
       SettingsPage.network => networkGroups(context, ref),
       SettingsPage.backup => backupGroups(context, ref),
       SettingsPage.advanced => advancedGroups(context, ref),
-      SettingsPage.shortcuts => [
-        for (final g in ShortcutGroup.values)
-          SettingsGroup(
-            title: shortcutGroupText(context.l10n, g),
-            children: shortcutRows(context, g),
-          ),
-      ],
+      SettingsPage.shortcuts => [setting('S1', const ShortcutsTiles())],
     };
     // A page with a single group needs no group title.
     final single = groups.length == 1;
@@ -109,7 +91,7 @@ class SettingsPageView extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: CcDims.gap24).withDock(context),
       children: [
         for (final g in groups)
-          single ? SettingsGroup(children: g.children) : g,
+          single && g is SettingsGroup ? SettingsGroup(children: g.children) : g,
       ],
     );
     if (!isDesktop) {
@@ -143,8 +125,7 @@ class SettingsPageView extends ConsumerWidget {
   }
 }
 
-List<SettingsGroup> _daylist() => const [
-  SettingsGroup(children: [DaylistSlotsTiles()]),
-  SettingsGroup(children: [DaylistExtraTiles()]),
+List<SettingsGroup> _daylist() => [
+  SettingsGroup(children: [setting('O20', const DaylistSlotsTiles())]),
+  SettingsGroup(children: [setting('O21', const DaylistMoodTile()), setting('O22', const DaylistResetTile())]),
 ];
-

@@ -11,7 +11,7 @@ Codice: `lib/ui/screens/settings/settings_pages.dart` (`SettingsPage :25`, `visi
 Regole: file ≤ 600 righe e `build` ≤ 150 (le pagine si dividono per pagina); errori con `AppLog`; testi nelle 6 lingue con `scripts/arb_add.py` (poi `flutter gen-l10n`, e togli le chiavi non più usate: `python3 scripts/arb_unused.py`); contrasto ≥ 4,5:1 su ogni tema; bersagli ≥ 48 dp; testo al 200 %; **nessuna chiave di `AppSettings` o delle preferenze rinominata**; ogni voce in una sola pagina; ogni voce raggiungibile in ≤ 2 passi dall'indice.
 
 ## Task
-- [ ] 256.1 Registro delle voci (F-1622)
+- [x] 256.1 Registro delle voci (F-1622)
   - File: nuovi `lib/ui/screens/settings/registry/settings_registry.dart` (`SettingsEntry{id, page, section, advanced?, title, platform (tutti/Android/computer), full, builder}`, `SettingsAdvanced` con AV1…AV9, `SettingsContext{android, desktop, full}` passato dal chiamante: nei test si inietta, nell'app viene da `isDesktop`/`kEnableYoutube`) e `entries_<pagina>.dart` (9 file), `test/ui/settings_registry_test.dart`.
   - Passi: 1) una voce = una riga visibile, con l'`id` della tabella di `impostazioni.md` e la chiave del widget `setting-<id>`; 2) un tile che oggi porta più righe (`shuffle_plus_tiles`, `mobile_data_tiles`, `offline_tiles`, `advanced_section`, `download_settings_tiles`) si divide in un widget per voce, stessa logica e stessi provider; 3) le 3 note di Casuale+ (R5, R7, R8) diventano il sottotitolo di R6; 4) `visibleEntries(page, advanced, ctx)` filtra per piattaforma e flavor.
   - Comando mirato: `flutter test test/ui/settings_registry_test.dart` + `flutter analyze`
@@ -66,3 +66,5 @@ Regole: file ≤ 600 righe e `build` ≤ 150 (le pagine si dividono per pagina);
 Aprire le Impostazioni sul Redmi (telefono) e controllare che ogni voce che usi sia dove te l'aspetti, Memoria e Registro comprese; scegliere la qualità dei download e provare un download di prova.
 
 ## Note di deviazione
+
+- 256.1: R5, R7, R8 stanno nella voce R6 (la riga a schermo non cambia, il sottotitolo unico è di 256.2); A13 «Barre» è in AV1; O21/O22 usano `SettingsAdvanced.avd`; le pagine non importano il registro (ciclo di import).

@@ -7,12 +7,14 @@ import 'package:path/path.dart' as p;
 
 import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
+import 'registry/setting_key.dart';
 import '../../../providers/backup_ops.dart';
 import '../../../services/backup/backup_service.dart';
 import '../../../services/backup/restore_service.dart';
 import '../../../services/export/save_file.dart';
 import '../../widgets/confirm.dart';
 import '../import/import_flow.dart';
+import '../move/move_screens.dart';
 import '../playlists/export_dialog.dart';
 import 'merge_report_dialog.dart';
 import 'restore_dialog.dart';
@@ -20,45 +22,82 @@ import '../../widgets/show_msg.dart';
 import '../../theme/tokens.dart';
 
 /// «Crea backup» and «Ripristina da backup».
-List<Widget> backupTiles(BuildContext context, WidgetRef ref) {
-  final l = context.l10n;
-  return [
-    ListTile(
-      leading: const Icon(Icons.backup_outlined),
-      title: Text(l.backupCreate),
-      subtitle: Text(l.backupCreateHint),
-      onTap: () => _create(context, ref),
-    ),
-    ListTile(
-      leading: const Icon(Icons.settings_backup_restore_rounded),
-      title: Text(l.backupRestore),
-      subtitle: Text(l.backupRestoreHint),
-      onTap: () => _restore(context, ref),
-    ),
-    Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.gap16, 0, CcDims.gap16, CcDims.gap8),
-      child: Text(l.backupContents, style: Theme.of(context).textTheme.bodySmall),
-    ),
-  ];
-}
+List<Widget> backupTiles(BuildContext context, WidgetRef ref) => [
+  setting('B2', const BackupCreateTile()),
+  setting('B3', const BackupRestoreTile()),
+  Padding(
+    padding: const EdgeInsets.fromLTRB(CcDims.gap16, 0, CcDims.gap16, CcDims.gap8),
+    child: Text(context.l10n.backupContents, style: Theme.of(context).textTheme.bodySmall),
+  ),
+];
 
 /// «Esporta/Importa playlist»: their own group, apart from the backup paragraph (F-1422).
-List<Widget> playlistFileTiles(BuildContext context, WidgetRef ref) {
-  final l = context.l10n;
-  return [
-    ListTile(
-      leading: const Icon(Icons.library_music_outlined),
-      title: Text(l.backupExportPlaylists),
-      subtitle: Text(l.backupExportPlaylistsHint),
-      onTap: () => exportAllPlaylistsFlow(context, ref),
+List<Widget> playlistFileTiles(BuildContext context, WidgetRef ref) => [
+  setting('B4', const PlaylistExportTile()),
+  setting('B5', const PlaylistImportTile()),
+];
+
+class BackupCreateTile extends ConsumerWidget {
+  const BackupCreateTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
+    leading: const Icon(Icons.backup_outlined),
+    title: Text(context.l10n.backupCreate),
+    subtitle: Text(context.l10n.backupCreateHint),
+    onTap: () => _create(context, ref),
+  );
+}
+
+class BackupRestoreTile extends ConsumerWidget {
+  const BackupRestoreTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
+    leading: const Icon(Icons.settings_backup_restore_rounded),
+    title: Text(context.l10n.backupRestore),
+    subtitle: Text(context.l10n.backupRestoreHint),
+    onTap: () => _restore(context, ref),
+  );
+}
+
+class PlaylistExportTile extends ConsumerWidget {
+  const PlaylistExportTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
+    leading: const Icon(Icons.library_music_outlined),
+    title: Text(context.l10n.backupExportPlaylists),
+    subtitle: Text(context.l10n.backupExportPlaylistsHint),
+    onTap: () => exportAllPlaylistsFlow(context, ref),
+  );
+}
+
+class PlaylistImportTile extends ConsumerWidget {
+  const PlaylistImportTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
+    leading: const Icon(Icons.upload_file_rounded),
+    title: Text(context.l10n.backupImportPlaylists),
+    subtitle: Text(context.l10n.backupImportPlaylistsHint),
+    onTap: () => startCsvImport(context, ref),
+  );
+}
+
+/// «Trasloco»: opens the move to another device.
+class MoveTile extends StatelessWidget {
+  const MoveTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: const Icon(Icons.swap_horiz_rounded),
+    title: Text(context.l10n.moveSection),
+    subtitle: Text(context.l10n.moveSectionHint),
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const MoveRolesScreen()),
     ),
-    ListTile(
-      leading: const Icon(Icons.upload_file_rounded),
-      title: Text(l.backupImportPlaylists),
-      subtitle: Text(l.backupImportPlaylistsHint),
-      onTap: () => startCsvImport(context, ref),
-    ),
-  ];
+  );
 }
 
 Future<void> _create(BuildContext context, WidgetRef ref) async {

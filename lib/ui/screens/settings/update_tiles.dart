@@ -8,33 +8,53 @@ import '../../widgets/show_msg.dart' show CcSnackContent;
 import 'update_page.dart';
 import 'whats_new_page.dart';
 
-/// «Controlla aggiornamenti» and «Controlla all'avvio». Nothing while no
-/// release repository is configured.
-List<Widget> updateTiles(BuildContext context, WidgetRef ref) {
-  if (ref.watch(releaseRepoProvider).isEmpty) return const [];
-  final l = context.l10n;
-  return [
-    ListTile(
+// The three rows are empty while no release repository is configured.
+
+class UpdateCheckTile extends ConsumerWidget {
+  const UpdateCheckTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(releaseRepoProvider).isEmpty) return const SizedBox.shrink();
+    return ListTile(
       leading: const Icon(Icons.system_update_alt_rounded),
-      title: Text(l.updateCheck),
-      subtitle: Text(l.updateCheckHint),
+      title: Text(context.l10n.updateCheck),
+      subtitle: Text(context.l10n.updateCheckHint),
       onTap: () => showUpdate(context),
-    ),
-    ListTile(
+    );
+  }
+}
+
+class WhatsNewTile extends ConsumerWidget {
+  const WhatsNewTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(releaseRepoProvider).isEmpty) return const SizedBox.shrink();
+    return ListTile(
       leading: const Icon(Icons.new_releases_outlined),
-      title: Text(l.whatsNewTile),
+      title: Text(context.l10n.whatsNewTile),
       onTap: () async {
         final info = await ref.read(whatsNewProvider).notes();
         if (context.mounted) await showWhatsNew(context, info);
       },
-    ),
-    SwitchListTile(
-      title: Text(l.updateOnStart),
-      subtitle: Text(l.updateOnStartHint),
+    );
+  }
+}
+
+class UpdateOnStartTile extends ConsumerWidget {
+  const UpdateOnStartTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(releaseRepoProvider).isEmpty) return const SizedBox.shrink();
+    return SwitchListTile(
+      title: Text(context.l10n.updateOnStart),
+      subtitle: Text(context.l10n.updateOnStartHint),
       value: ref.watch(checkUpdatesOnStartProvider),
       onChanged: ref.read(checkUpdatesOnStartProvider.notifier).set,
-    ),
-  ];
+    );
+  }
 }
 
 /// The start-up notice: «Aggiorna» opens the update page on the release found.

@@ -13,6 +13,7 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/show_msg.dart';
 import '../jam/ble_permission.dart';
+import 'registry/setting_key.dart';
 import 'settings_group.dart';
 
 /// «Jam a distanza»: the list of brokers (add, remove, reorder, restore, test), R-122.
@@ -111,24 +112,9 @@ class _JamRemoteSettingsState extends ConsumerState<JamRemoteSettings> {
             ListTile(leading: const Icon(Icons.add), title: Text(l.jamBrokerAdd), onTap: _add),
           ]),
           if (ref.watch(jamBleAvailableProvider))
-            SettingsGroup(children: [
-            SwitchListTile(
-              title: Text(l.jamNearbyScanTitle),
-              subtitle: Text(l.jamNearbyScanHint),
-              value: ref.watch(jamNearbyScanProvider),
-              // On: the permission sheet again if it is missing (a refusal turned it off).
-              onChanged: (v) => v
-                  ? askBlePermission(context, ref, force: true)
-                  : ref.read(jamNearbyScanProvider.notifier).set(false),
-            ),
-          ]),
+            SettingsGroup(children: [setting('N10', const JamNearbyScanTile())]),
           SettingsGroup(title: l.jamFriendsTitle, children: [
-            SwitchListTile(
-              title: Text(l.jamAutoAcceptFriends),
-              subtitle: Text(l.jamAutoAcceptFriendsHint),
-              value: ref.watch(jamAutoAcceptFriendsProvider),
-              onChanged: ref.read(jamAutoAcceptFriendsProvider.notifier).set,
-            ),
+            setting('N11', const JamAutoAcceptTile()),
             // The list lives in a ChangeNotifier: rebuild on it.
             ListenableBuilder(
               listenable: friends,
@@ -154,6 +140,38 @@ class _JamRemoteSettingsState extends ConsumerState<JamRemoteSettings> {
       ),
     );
   }
+}
+
+/// Only where Bluetooth LE is there.
+class JamNearbyScanTile extends ConsumerWidget {
+  const JamNearbyScanTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(jamBleAvailableProvider)) return const SizedBox.shrink();
+    final l = context.l10n;
+    return SwitchListTile(
+      title: Text(l.jamNearbyScanTitle),
+      subtitle: Text(l.jamNearbyScanHint),
+      value: ref.watch(jamNearbyScanProvider),
+      // On: the permission sheet again if it is missing (a refusal turned it off).
+      onChanged: (v) => v
+          ? askBlePermission(context, ref, force: true)
+          : ref.read(jamNearbyScanProvider.notifier).set(false),
+    );
+  }
+}
+
+class JamAutoAcceptTile extends ConsumerWidget {
+  const JamAutoAcceptTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
+    title: Text(context.l10n.jamAutoAcceptFriends),
+    subtitle: Text(context.l10n.jamAutoAcceptFriendsHint),
+    value: ref.watch(jamAutoAcceptFriendsProvider),
+    onChanged: ref.read(jamAutoAcceptFriendsProvider.notifier).set,
+  );
 }
 
 class _AddBrokerSheet extends ConsumerStatefulWidget {

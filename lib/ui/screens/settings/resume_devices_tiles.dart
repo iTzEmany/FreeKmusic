@@ -2,14 +2,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
+import 'registry/setting_key.dart';
 import '../../../providers/resume_on_connect_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../services/audio/bluetooth_outputs.dart';
 import '../../widgets/show_msg.dart';
 
-/// «Riprendi quando si collega» (R-339): one switch per Bluetooth device, saved by address.
-class ResumeDevicesTiles extends ConsumerWidget {
+/// «Riprendi quando si collega» (R-339) and «Riprendi da solo» (R-341).
+class ResumeDevicesTiles extends StatelessWidget {
   const ResumeDevicesTiles({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      setting('R15', const ResumeDeviceListTile()),
+      setting('R16', const ResumeAutoTile()),
+    ],
+  );
+}
+
+/// One switch per Bluetooth device, saved by address.
+class ResumeDeviceListTile extends ConsumerWidget {
+  const ResumeDeviceListTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,18 +57,6 @@ class ResumeDevicesTiles extends ConsumerWidget {
       }
     }
 
-    // «Riprendi da solo»: the system association of every chosen device (R-341).
-    Future<void> setAuto(bool on) async {
-      for (final a in chosen) {
-        if (on) {
-          await companionAssociate(a);
-        } else {
-          await companionDisassociate(a);
-        }
-      }
-      ref.invalidate(companionAssociationsProvider);
-    }
-
     return Column(
       children: [
         ListTile(dense: true, title: Text(l.resumeHint)),
@@ -86,15 +88,38 @@ class ResumeDevicesTiles extends ConsumerWidget {
               onChanged: (v) => set(o.address, v),
             ),
           ),
-        if (assoc != null && chosen.isNotEmpty)
-          SwitchListTile(
-            secondary: const Icon(Icons.play_circle_outline_rounded),
-            title: Text(l.resumeAuto),
-            subtitle: Text(l.resumeAutoHint),
-            value: chosen.every(assoc.contains),
-            onChanged: setAuto,
-          ),
       ],
+    );
+  }
+}
+
+/// The system association of every chosen device; nothing while none is chosen.
+class ResumeAutoTile extends ConsumerWidget {
+  const ResumeAutoTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final chosen = ref.watch(settingsProvider.select((s) => s.resumeDevices));
+    final assoc = ref.watch(companionAssociationsProvider).value;
+    if (assoc == null || chosen.isEmpty) return const SizedBox.shrink();
+    Future<void> setAuto(bool on) async {
+      for (final a in chosen) {
+        if (on) {
+          await companionAssociate(a);
+        } else {
+          await companionDisassociate(a);
+        }
+      }
+      ref.invalidate(companionAssociationsProvider);
+    }
+
+    return SwitchListTile(
+      secondary: const Icon(Icons.play_circle_outline_rounded),
+      title: Text(l.resumeAuto),
+      subtitle: Text(l.resumeAutoHint),
+      value: chosen.every(assoc.contains),
+      onChanged: setAuto,
     );
   }
 }

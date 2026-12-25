@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/platform.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
+import 'registry/setting_key.dart';
 import '../../../providers/import_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/youtube_providers.dart';
@@ -106,64 +107,91 @@ Future<void> _pickFormat(
 }
 
 /// Rows of the «Download» group in the settings.
-class DownloadSettingsTiles extends ConsumerWidget {
+class DownloadSettingsTiles extends StatelessWidget {
   const DownloadSettingsTiles({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      setting('O15', const YtDlpTile()),
+      setting('O16', const DownloadParallelTile()),
+      setting('O17', const DownloadFormatTile()),
+      setting('O19', const SearchCacheTile()),
+      setting('O18', const DownloadRateTile()),
+    ],
+  );
+}
+
+class DownloadParallelTile extends ConsumerWidget {
+  const DownloadParallelTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final n = ref.watch(settingsProvider.select((s) => s.downloadParallel));
+    return ListTile(
+      leading: const Icon(Icons.stacked_line_chart),
+      title: Text(l.downloadParallel),
+      subtitle: Text(l.downloadParallelHint),
+      trailing: Text('$n'),
+      onTap: () async {
+        final v = await showChoiceDialog<int>(
+          context,
+          title: l.downloadParallel,
+          options: [for (final v in const [1, 2, 3]) (value: v, label: '$v')],
+          current: n,
+        );
+        if (v != null) {
+          ref.read(settingsProvider.notifier).update((c) => c.copyWith(downloadParallel: v));
+        }
+      },
+    );
+  }
+}
+
+class DownloadFormatTile extends ConsumerWidget {
+  const DownloadFormatTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final format = ref.watch(settingsProvider.select((s) => s.downloadFormat));
+    return ListTile(
+      leading: const Icon(Icons.high_quality_outlined),
+      title: Text(l.downloadFormat),
+      subtitle: Text(downloadFormatLabel(l, format)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => _pickFormat(context, ref, format),
+    );
+  }
+}
+
+class DownloadRateTile extends ConsumerWidget {
+  const DownloadRateTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final rate = ref.watch(
       settingsProvider.select((s) => s.downloadRateLimitKBps),
     );
-    return Column(
-      children: [
-        const _YtDlpTile(),
-        ListTile(
-          leading: const Icon(Icons.stacked_line_chart),
-          title: Text(l.downloadParallel),
-          subtitle: Text(l.downloadParallelHint),
-          trailing: Text('$n'),
-          onTap: () async {
-            final v = await showChoiceDialog<int>(
-              context,
-              title: l.downloadParallel,
-              options: [for (final v in const [1, 2, 3]) (value: v, label: '$v')],
-              current: n,
-            );
-            if (v != null) {
-              ref.read(settingsProvider.notifier).update((c) => c.copyWith(downloadParallel: v));
-            }
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.high_quality_outlined),
-          title: Text(l.downloadFormat),
-          subtitle: Text(downloadFormatLabel(l, format)),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _pickFormat(context, ref, format),
-        ),
-        const _SearchCacheTile(),
-        ListTile(
-          leading: const Icon(Icons.speed),
-          title: Text(l.downloadRateLimit),
-          trailing: Text(_rateLabel(l, _rateChoices.contains(rate) ? rate : 0)),
-          onTap: () async {
-            final v = await showChoiceDialog<int>(
-              context,
-              title: l.downloadRateLimit,
-              options: [for (final v in _rateChoices) (value: v, label: _rateLabel(l, v))],
-              current: _rateChoices.contains(rate) ? rate : 0,
-            );
-            if (v != null) {
-              ref
-                  .read(settingsProvider.notifier)
-                  .update((c) => c.copyWith(downloadRateLimitKBps: v));
-            }
-          },
-        ),
-      ],
+    return ListTile(
+      leading: const Icon(Icons.speed),
+      title: Text(l.downloadRateLimit),
+      trailing: Text(_rateLabel(l, _rateChoices.contains(rate) ? rate : 0)),
+      onTap: () async {
+        final v = await showChoiceDialog<int>(
+          context,
+          title: l.downloadRateLimit,
+          options: [for (final v in _rateChoices) (value: v, label: _rateLabel(l, v))],
+          current: _rateChoices.contains(rate) ? rate : 0,
+        );
+        if (v != null) {
+          ref
+              .read(settingsProvider.notifier)
+              .update((c) => c.copyWith(downloadRateLimitKBps: v));
+        }
+      },
     );
   }
 }
@@ -176,8 +204,8 @@ String _rateLabel(AppLocalizations l, int kb) => kb == 0
     ? l.downloadRateMb(kb ~/ 1000)
     : l.downloadRateKb(kb);
 
-class _SearchCacheTile extends ConsumerWidget {
-  const _SearchCacheTile();
+class SearchCacheTile extends ConsumerWidget {
+  const SearchCacheTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -198,8 +226,8 @@ class _SearchCacheTile extends ConsumerWidget {
   }
 }
 
-class _YtDlpTile extends ConsumerWidget {
-  const _YtDlpTile();
+class YtDlpTile extends ConsumerWidget {
+  const YtDlpTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
