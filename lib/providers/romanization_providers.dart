@@ -10,6 +10,7 @@ import '../services/lyrics/lyrics_shown.dart';
 import '../services/lyrics/romanization_cache.dart';
 import '../services/lyrics/romanization_resolver.dart';
 import '../services/lyrics/script_detect.dart';
+import 'cache_for.dart';
 import 'chinese_dictionary_providers.dart';
 import 'database_providers.dart' show trackRepositoryProvider;
 import 'import_providers.dart' show importedTrackProvider;
@@ -130,6 +131,7 @@ final sharedRomanizationProvider = StreamProvider.autoDispose
     .family<RomanizationState, SharedRomanizationKey>(
       retry: (_, _) => null,
       (ref, k) {
+        ref.cacheFor(kFamilyCache);
         final s = ref.watch(settingsProvider.select((s) => (s.romanization, s.autoLyrics)));
         return _resolve(
           ref,

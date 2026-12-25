@@ -100,7 +100,19 @@ class JamOutput {
   }
 
   /// Full volume again only once this phone is silent, so a fade does not end in a blast.
-  void releaseGainWhenSilent() => _releaseGain = true;
+  void releaseGainWhenSilent() {
+    _releaseGain = true;
+    // Already silent: no later state may come to release it. Behind any apply in flight.
+    _chain = _chain.then((_) => _releaseIfSilent()).catchError((Object e, StackTrace st) {
+      AppLog.w('jam output: volume not restored', e, st);
+    });
+  }
+
+  Future<void> _releaseIfSilent() async {
+    final s = _state;
+    if (!_releaseGain || _disposed) return;
+    if (s == null || !s.playing || s.ended || !s.outputs.contains(deviceId)) await setGain(1);
+  }
 
   bool get isOutput => _loadedId != null;
   int? get loadedItemId => _loadedId;
@@ -118,7 +130,7 @@ class JamOutput {
   Future<void> apply(JamState s) {
     _chain = _chain.then((_) async {
       await _apply(s);
-      if (_releaseGain && (!s.playing || s.ended || !s.outputs.contains(deviceId))) await setGain(1);
+      await _releaseIfSilent();
     }).catchError((Object e, StackTrace st) {
       AppLog.w('jam output: apply failed', e, st);
     });

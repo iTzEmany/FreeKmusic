@@ -4,8 +4,7 @@ import '../db/app_database.dart';
 import 'track_kinds.dart';
 
 /// The listening history (`plays`): one row per listen that counted as played.
-/// The Jam does not record anything here: it plays through its own backend,
-/// not through the audio handler.
+/// The Jam, on its own backend, writes its listens through `JamListenRecorder`.
 class PlayHistoryRepository {
   PlayHistoryRepository(this._db);
 

@@ -15,6 +15,8 @@ part of 'jam_player.dart';
 /// Our own track: the player's toggle. A YouTube track of somebody else that is not in the
 /// library yet is saved as a streamed row first.
 Future<void> toggleJamHeart(BuildContext context, WidgetRef ref, JamItem item) async {
+  // Left open over a removed item, the menu would act without knowing its row.
+  if (!(ref.read(jamProvider).jam?.items.any((i) => i.id == item.id) ?? false)) return;
   final busy = ref.read(jamHeartBusyProvider);
   if (!busy.add(item.id)) return;
   try {

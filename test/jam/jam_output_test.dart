@@ -68,6 +68,19 @@ void main() {
     await out.dispose();
   });
 
+  for (final (name, state) in [('paused', st(playing: false)), ('no longer an output', st(output: 'peer'))]) {
+    test('the gain comes back at once when this phone is already silent: $name', () async {
+      await out.apply(st());
+      await out.setGain(0.5);
+      await out.apply(state);
+      await pumpEventQueue();
+      out.releaseGainWhenSilent();
+      await pumpEventQueue();
+      expect(backend.volumes.last, 1.0);
+      await out.dispose();
+    });
+  }
+
   test('single output with a Jam clock seeks by the host clock, not the local one (R-94)',
       () async {
     var local = 100000; // this phone's clock; the host's is 2 s ahead

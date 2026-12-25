@@ -5,6 +5,7 @@ import '../core/platform.dart';
 import '../services/lyrics/lyrics_translator.dart';
 import '../services/lyrics/lyrics_translator_mlkit.dart';
 import 'jam_providers.dart';
+import 'settings_providers.dart';
 import 'translation_cache_providers.dart';
 
 /// The on-device translator, or null where there is none (everything but
@@ -62,6 +63,10 @@ class LyricsTranslationNotifier extends Notifier<LyricsTranslation?> {
     });
   }
 
+  /// Our own row of a Jam item. Not when the library shows its text unsynced: the Jam's timed
+  /// form must not replace the saved plain one.
+  int? _jamRow(int? id, bool synced) => synced && id != null && ref.read(unsyncedLyricsProvider).contains(id) ? null : id;
+
   /// The Jam still plays [itemId].
   bool _jamPlays(int itemId) {
     final s = ref.read(jamProvider);
@@ -84,7 +89,7 @@ class LyricsTranslationNotifier extends Notifier<LyricsTranslation?> {
     final translator = ref.read(lyricsTranslatorProvider);
     if (translator == null) return false;
     final cache = ref.read(translationCacheProvider);
-    final saveAs = jam ? cacheId : trackId;
+    final saveAs = jam ? _jamRow(cacheId, synced) : trackId;
     if (jam) _watchJam();
     try {
       final out = await translateKeepingLayout(
@@ -127,7 +132,7 @@ class LyricsTranslationNotifier extends Notifier<LyricsTranslation?> {
     int? cacheId,
   }) async {
     if (ref.read(lyricsTranslatorProvider) == null) return false;
-    final saveAs = jam ? cacheId : trackId;
+    final saveAs = jam ? _jamRow(cacheId, synced) : trackId;
     if (jam) _watchJam();
     if (saveAs == null) {
       final kept = _jamMemory[(trackId, to)];

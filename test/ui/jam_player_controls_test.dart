@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/services/jam/jam_clock.dart';
 import 'package:codecore/services/jam/jam_guest.dart';
@@ -13,7 +15,7 @@ import '../support/app_harness.dart';
 /// Only answers the time probe: [alive] false is a dead link or an ended session.
 class _Link extends JamGuest {
   _Link(this.alive) : super(local: JamHost(deviceId: 'peer', deviceName: 'PC'));
-  final bool alive;
+  bool alive;
 
   @override
   Future<JamTimeSample?> probeHostTime(int Function() localNow) async => alive ? (t0: 0, hostMs: 0, t1: 0) : null;
@@ -26,10 +28,15 @@ class _Jam extends JamController {
   final JamError? answer;
   final bool alive;
   final sent = <JamCommand>[];
-  late final _link = _Link(alive);
+  late final link = _Link(alive);
+
+  /// Set: the answer comes when the test completes it.
+  Completer<JamError?>? held;
+
+  void put(JamUiState s) => state = s;
 
   @override
-  JamGuestLink? get guestLink => _link;
+  JamGuestLink? get guestLink => link;
 
   @override
   JamUiState build() => initial;
@@ -37,7 +44,7 @@ class _Jam extends JamController {
   @override
   Future<JamError?> send(JamCommand cmd) async {
     sent.add(cmd);
-    return answer;
+    return held == null ? answer : held!.future;
   }
 }
 
@@ -147,4 +154,31 @@ void main() {
       await _close(tester, h);
     });
   }
+
+  testWidgets('remote: the link was down when the command left and is back when it gives up: the button stays', (tester) async {
+    final jam = _Jam(_jam(remote: true), alive: false)..held = Completer<JamError?>();
+    final h = await _open(tester, jam);
+    await tester.tap(find.byTooltip('Casuale'));
+    await tester.pump();
+    jam.link.alive = true;
+    jam.held!.complete(JamError.notFound);
+    await _answer(tester);
+    expect(find.byTooltip('Casuale'), findsOneWidget);
+    expect(find.text(_gone), findsNothing);
+    await _close(tester, h);
+  });
+
+  testWidgets('remote: the result was lost but the command worked: the button stays', (tester) async {
+    final jam = _Jam(_jam(remote: true))..held = Completer<JamError?>();
+    final h = await _open(tester, jam);
+    await tester.tap(find.byTooltip('Ripeti: spenta'));
+    await tester.pump();
+    jam.put(_jam(remote: true, rep: JamRepeat.all));
+    await tester.pump();
+    jam.held!.complete(JamError.notFound);
+    await _answer(tester);
+    expect(find.byTooltip('Ripeti: tutto'), findsOneWidget);
+    expect(find.text(_gone), findsNothing);
+    await _close(tester, h);
+  });
 }

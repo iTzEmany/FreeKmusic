@@ -108,7 +108,8 @@ class JamHeader extends ConsumerWidget {
               label: l.equalizer,
               onTap: () => ShellNav.openOnTop<void>(context, ref, const EqualizerScreen()),
             ),
-          if (heart != null)
+          // No row and no reason to give: nothing to offer.
+          if (heart != null && (heart.enabled || heart.offNote != null))
             CcAction(
               icon: (heart.row?.isFavorite ?? false) ? Icons.favorite_rounded : Icons.favorite_border_rounded,
               label: (heart.row?.isFavorite ?? false) ? l.removeFromFavorites : l.bulkAddToFavorites,

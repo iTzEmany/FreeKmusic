@@ -11,6 +11,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/database_providers.dart' show databaseProvider, trackRepositoryProvider;
+import 'package:codecore/providers/jam_media.dart';
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/library_providers.dart' show libraryQueriesProvider;
 import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider;
@@ -23,6 +24,7 @@ import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/services/jam/jam_models.dart';
+import 'package:codecore/services/jam/jam_part_feeder.dart' show jamPartKeys;
 import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -44,6 +46,8 @@ class _Jam extends JamController {
     return const JamUiState();
   }
 }
+
+final _refProvider = Provider<Ref>((ref) => ref);
 
 class _Hub extends ShareHubNotifier {
   @override
@@ -126,6 +130,54 @@ void main() {
       await waitUntil(() async => await plays(ids[1]) == 1, reason: 'the Jam listen is counted');
       expect(await plays(ids[0]), 0);
       await jam.debugFinish();
+    });
+  });
+
+  testWidgets('a listen carried into the Jam and back counts once', (tester) async {
+    await tester.runAsync(() async {
+      await handler.playQueue([QueueId(ids[0])], 0);
+      backend.stateC.add(BackendState.playing);
+      await pumpEventQueue();
+      await handler.seek(const Duration(seconds: 40));
+      backend.posC.add(const Duration(seconds: 40));
+      await waitUntil(() async => await plays(ids[0]) == 1, reason: 'counted by the local player');
+
+      final jam = c.read(jamProvider.notifier);
+      final key = jamPartKeys([ids[0]]).single;
+      final item = JamItem(id: 1, ownerDeviceId: 'h', title: 'Song 0', ext: 'mp3', ref: '${ids[0]}', durationMs: 190000, partKey: key);
+      final state = JamState(version: 2, hostDeviceId: 'h', outputDeviceId: 'h', items: [item], currentIndex: 0, positionMs: 40000); // paused: no real clock in the position
+      await jam.debugBegin(JamRole.host, state, seed: [ids[0]]);
+      final b = jamBackends.single;
+      await waitUntil(() => b.loaded.isNotEmpty, reason: 'the Jam loaded its track');
+      await pumpEventQueue();
+      b.stateC.add(BackendState.playing);
+      for (var s = 40; s <= 90; s += 2) {
+        b.posC.add(Duration(seconds: s));
+      }
+      await pumpEventQueue(times: 100);
+      jam.debugState(state.copyWith(version: 3, positionMs: 90000));
+      await jam.debugFinish();
+      await pumpEventQueue(times: 100);
+      expect(await plays(ids[0]), 1, reason: 'not counted again by the Jam');
+      // The local player resumes that track where the Jam left it.
+      expect(handler.playbackState.value.position, const Duration(seconds: 90), reason: 'resumed where the Jam left it');
+      await handler.play();
+      backend.stateC.add(BackendState.playing);
+      await pumpEventQueue();
+      backend.posC.add(const Duration(seconds: 95));
+      await pumpEventQueue(times: 100);
+      expect(await plays(ids[0]), 1);
+    });
+  });
+
+  testWidgets('somebody else\'s YouTube track gets a shadow row, once', (tester) async {
+    await tester.runAsync(() async {
+      final ref = c.read(_refProvider);
+      final media = JamMedia(() => ref, () => 'h', () => const JamUiState(), () => null, () => null);
+      const item = JamItem(id: 1, ownerDeviceId: 'm', title: 'Dal tubo', ext: 'm4a', ref: 'yt:youtube:abc', videoId: 'abc');
+      final row = (await media.listenRow(item))!;
+      expect((row.title, row.playCount, row.saved), ('Dal tubo', 0, false));
+      expect((await media.listenRow(item))!.id, row.id);
     });
   });
 }

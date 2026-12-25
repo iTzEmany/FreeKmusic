@@ -65,6 +65,10 @@ class _LibraryTab extends NavIndexNotifier {
 }
 
 class _FakeJam extends JamController {
+  // This phone is the output: the sleep timer chip shows.
+  @override
+  String get ownId => 'host';
+
   @override
   JamUiState build() => const JamUiState(
         phase: JamPhase.active,

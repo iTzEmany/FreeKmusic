@@ -42,7 +42,10 @@ class JamListenRecorder {
   final _subs = <StreamSubscription<Object?>>[];
   ListenTracker? _tracker;
   JamItem? _item;
-  var _repeat = JamRepeat.off;
+  int _at = 0; // positionAt of the last state
+
+  /// The row whose current listen already counted (set when the Jam goes on with a local one).
+  int? heard;
   var _mine = false;
   var _playing = false;
   var _counted = false;
@@ -55,12 +58,23 @@ class JamListenRecorder {
     if (s.current?.id != _item?.id) {
       _close();
       _counted = false;
+      if (_item != null) heard = null;
     } else if (_mine && !mine) {
-      _close();
+      _hold();
+    } else if (!mine && s.positionMs == 0 && s.positionAt != _at) {
+      _restart(); // a new round went by while this phone was not playing
     }
     _item = s.current;
     _mine = mine;
-    _repeat = s.rep;
+    _at = s.positionAt;
+  }
+
+  /// Not playing here any more: the time so far is saved, the listen waits for a return.
+  void _hold() {
+    _last = Duration.zero;
+    _tracker
+      ?..flush()
+      ..enterTrack(keepListen: true);
   }
 
   void _close() {
@@ -72,6 +86,7 @@ class JamListenRecorder {
   void _restart() {
     _close();
     _counted = false;
+    heard = null;
   }
 
   void _onBackend(BackendState s) {
@@ -84,7 +99,7 @@ class JamListenRecorder {
     if (item == null || !_mine || loadedItemId() != item.id) return;
     final length = item.durationMs;
     // A new round this phone did not complete itself (another output ended it first).
-    if (_repeat != JamRepeat.off && length > 0 && _last.inMilliseconds >= length - 3000 && p.inMilliseconds < 3000) {
+    if (length > 0 && _last.inMilliseconds >= length - 3000 && p.inMilliseconds < 3000) {
       _restart();
     }
     _last = p;
@@ -109,8 +124,11 @@ class JamListenRecorder {
     if (!recordHistory()) return;
     try {
       final track = await row(item);
-      if (track == null || !listenKinds.contains(track.kind)) return;
-      if (turn == _turn) _tracker?.begin(track, track.id);
+      // Closed while looked up: neither the play count nor the history row.
+      if (turn != _turn || track == null || !listenKinds.contains(track.kind)) return;
+      if (track.id == heard) return; // counted by the local player already
+      heard = track.id;
+      _tracker?.begin(track, track.id);
       await registerPlay(track.id);
     } on Object catch (e, st) {
       AppLog.w('jam: could not record the listen', e, st);

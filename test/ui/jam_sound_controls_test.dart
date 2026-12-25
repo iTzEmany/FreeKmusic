@@ -51,6 +51,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     final c = ProviderScope.containerOf(tester.element(find.byType(JamScreen)));
     c.listen(equalizerProvider, (_, _) {});
+    c.listen(equalizerApplierProvider, (_, _) {});
+    await tester.pump();
+    expect(jam.eq.gainCalls, isNotEmpty); // the curve went to the Jam's player
 
     Future<void> menu() async {
       await tester.tap(find.byTooltip('Altre azioni'));

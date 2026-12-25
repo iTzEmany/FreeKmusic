@@ -16,6 +16,10 @@ class _Jam extends JamController {
   JamUiState build() => initial;
 
   void play(int index) => state = _state(index);
+
+  void drop(int id) => state = state.copyWith(
+    jam: state.jam!.copyWith(items: [for (final i in _items) if (i.id != id) i], currentIndex: 0),
+  );
 }
 
 /// This device has no id in tests: '' is «ours», «m» is Marco.
@@ -116,10 +120,31 @@ void main() {
     );
     expect(find.byTooltip(_remove), findsNothing);
     expect(tester.widget<IconButton>(find.ancestor(of: find.byTooltip('file di Marco'), matching: find.byType(IconButton))).onPressed, isNull);
+    expect(find.text('file di Marco'), findsOneWidget); // readable without a long press
     await tester.tap(find.byTooltip('Altre azioni'));
     await _settle(tester);
     final row = find.widgetWithText(ListTile, 'file di Marco');
     expect(tester.widget<ListTile>(row).enabled, isFalse);
+    await _close(tester, h);
+  });
+
+  testWidgets('our own file gone from the library: no heart row in the menu that does nothing', (tester) async {
+    final (h, _) = await _open(tester, 0, seed: (h) => h.db.delete(h.db.tracks).go());
+    await tester.tap(find.byTooltip('Altre azioni'));
+    await _settle(tester);
+    expect(find.widgetWithText(ListTile, _add), findsNothing);
+    await _close(tester, h);
+  });
+
+  testWidgets('the item left the queue with the menu open: the menu row does nothing', (tester) async {
+    final (h, jam) = await _open(tester, 1);
+    await tester.tap(find.byTooltip('Altre azioni'));
+    await _settle(tester);
+    jam.drop(2);
+    await _settle(tester);
+    await tester.tap(find.widgetWithText(ListTile, _add));
+    await _settle(tester);
+    expect((await _rows(tester, h)).where((t) => t.title == 'Dal tubo'), isEmpty);
     await _close(tester, h);
   });
 }

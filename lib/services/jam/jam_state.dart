@@ -328,7 +328,7 @@ JamResult _advance(JamState s, int nowMs, JamResult Function(JamState) commit,
   var n = ended && s.rep == JamRepeat.one ? s.currentIndex : s.currentIndex + 1;
   if (n >= s.items.length && s.rep == JamRepeat.all) n = 0;
   // Same item again: a second output reporting the same end must not restart it twice.
-  if (ended && n == s.currentIndex && !_nearEnd(s, nowMs)) return JamResult.ok(s);
+  if (ended && n == s.currentIndex && _justStarted(s, nowMs)) return JamResult.ok(s);
   if (n >= s.items.length) {
     // Queue finished: stop on the last item, rewound.
     return commit(s.copyWith(playing: false, positionMs: 0, positionAt: nowMs));
@@ -339,11 +339,11 @@ JamResult _advance(JamState s, int nowMs, JamResult Function(JamState) commit,
       positionAt: s.synced ? nowMs + jamStartLeadMs : nowMs));
 }
 
-/// The current track is about over on the Jam clock. The margin covers a wrong
-/// duration tag; unknown duration: past the first seconds.
-bool _nearEnd(JamState s, int nowMs) {
+/// Too close to the (re)start to be another end. Only that: a file can be much
+/// shorter than its duration tag.
+bool _justStarted(JamState s, int nowMs) {
   final d = s.current!.durationMs;
-  return s.positionAtTime(nowMs) >= (d > 0 ? max(d - 10000, d ~/ 2) : 3000);
+  return s.positionAtTime(nowMs) < (d > 0 ? min(10000, d ~/ 2) : 3000);
 }
 
 /// «Previous» as in the player (D-160): past 3 s, or on the first item, back

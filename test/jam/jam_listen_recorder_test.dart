@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/play_context_kind.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
@@ -15,12 +17,13 @@ import '../support/wait_until.dart';
 const _song = JamItem(id: 1, ownerDeviceId: 'me', title: 'A', ext: 'mp3', durationMs: 200000);
 const _short = JamItem(id: 2, ownerDeviceId: 'me', title: 'B', ext: 'mp3', durationMs: 20000);
 
-JamState _state({JamItem item = _song, List<String> outputs = const ['me'], JamRepeat rep = JamRepeat.off, int version = 1}) =>
+JamState _state({JamItem item = _song, List<String> outputs = const ['me'], JamRepeat rep = JamRepeat.off, int version = 1, int positionAt = 0}) =>
     JamState(
       version: version,
       items: [item],
       currentIndex: 0,
       playing: true,
+      positionAt: positionAt,
       hostDeviceId: 'me',
       outputDeviceId: outputs.first,
       outputDeviceIds: outputs.length > 1 ? outputs : const [],
@@ -36,6 +39,7 @@ void main() {
   var loaded = 1;
   var history = true;
   Track? row;
+  Future<Track?>? rows;
 
   Future<List<Play>> plays() => db.select(db.plays).get();
 
@@ -49,12 +53,13 @@ void main() {
     counted.clear();
     loaded = 1;
     history = true;
+    rows = null;
     backend = FakeBackend();
     recorder = JamListenRecorder(
       deviceId: 'me',
       backend: backend,
       loadedItemId: () => loaded,
-      row: (_) async => row,
+      row: (_) async => rows == null ? row : await rows,
       history: () => PlayHistoryRepository(db),
       registerPlay: (t) async => counted.add(t),
       recordHistory: () => history,
@@ -166,6 +171,48 @@ void main() {
     recorder.update(_state());
     await play(81, 130);
     expect(counted, [id]);
-    await waitUntil(() async => (await plays()).singleOrNull?.msPlayed == 40000, reason: 'only what played here');
+    await recorder.dispose();
+    await waitUntil(() async => (await plays()).singleOrNull?.msPlayed == 89000, reason: 'what played here, both times');
+  });
+
+  test('repeat one: a lap that started while away counts on the way back', () async {
+    recorder.update(_state(rep: JamRepeat.one));
+    await play(0, 40);
+    recorder.update(_state(outputs: ['peer'], rep: JamRepeat.one));
+    recorder.update(_state(outputs: ['peer'], rep: JamRepeat.one, positionAt: 5000)); // the next lap
+    recorder.update(_state(rep: JamRepeat.one, positionAt: 5000));
+    await play(0, 40);
+    expect(counted, [id, id]);
+  });
+
+  test('the other output ended the queue first: playing it again is a new listen', () async {
+    recorder.update(_state(outputs: ['me', 'peer']));
+    await play(0, 40);
+    await play(198, 199);
+    await play(0, 40);
+    expect(counted, [id, id]);
+  });
+
+  test('a listen carried over from the local player is not counted again, the next round is', () async {
+    recorder.heard = id;
+    recorder.update(_state(rep: JamRepeat.one));
+    await play(60, 120);
+    expect(counted, isEmpty);
+    expect(await plays(), isEmpty);
+    backend.stateC.add(BackendState.completed);
+    await drain();
+    await play(0, 40);
+    expect(counted, [id]);
+  });
+
+  test('a lookup that ends after the listen closed records nothing', () async {
+    final lookup = Completer<Track?>();
+    rows = lookup.future;
+    recorder.update(_state());
+    await play(0, 40);
+    recorder.update(_state(item: _short)); // the track changed meanwhile
+    lookup.complete(row);
+    await drain();
+    expect(counted, isEmpty);
   });
 }

@@ -154,6 +154,8 @@ class JamTitleRow extends ConsumerWidget {
               ),
             ],
           ),
+          if (jamHeartOf(context, ref, it, ref.watch(jamItemRowProvider(it.id))).offNote case final note?)
+            Text(note, style: theme.bodySmall?.copyWith(color: cc.textMuted)),
         ],
       ],
     );

@@ -4,6 +4,14 @@ import 'package:codecore/providers/translation_cache_providers.dart';
 import 'package:codecore/services/lyrics/translation_cache.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
+import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/online_providers.dart';
+import 'package:codecore/providers/chinese_dictionary_providers.dart';
+import 'package:codecore/providers/romanization_providers.dart';
+import 'package:codecore/services/lyrics/romanization_cache.dart';
+import 'package:codecore/services/online/catalog/netease_lyrics_client.dart';
+import 'package:codecore/data/settings/app_settings.dart';
+import 'package:dio/dio.dart';
 import 'package:codecore/providers/translation_providers.dart';
 import 'package:codecore/data/sync/track_meta.dart';
 import 'package:codecore/providers/jam_providers.dart';
@@ -86,7 +94,7 @@ JamUiState _playing(int id) => JamUiState(
   jam: JamState(
     version: id,
     items: const [
-      JamItem(id: 7, ownerDeviceId: 'm', title: 'Loro', ext: 'mp3'),
+      JamItem(id: 7, ownerDeviceId: 'm', title: 'Loro', ext: 'mp3', durationMs: 100000),
       JamItem(id: 8, ownerDeviceId: 'm', title: 'Altro', ext: 'mp3'),
     ],
     currentIndex: id == 7 ? 0 : 1,
@@ -95,12 +103,46 @@ JamUiState _playing(int id) => JamUiState(
   ),
 );
 
+class _CjkJam extends _Jam {
+  @override
+  Future<TrackMeta> fetchMeta(JamItem item) async => const TrackMeta(title: 'Loro', artist: 'Band', lyricsSynced: '[00:01.00]你好');
+}
+
+class _Settings extends SettingsNotifier {
+  @override
+  AppSettings build() => super.build().copyWith(autoLyrics: true, romanization: false);
+}
+
+class _Netease implements NeteaseLyricsClient {
+  @override
+  Future<String?> romanized({required String title, required String artist, required int? durationSec, CancelToken? cancel}) async =>
+      '[00:01.00]ni hao';
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _CountingRomanizations extends RomanizationCache {
+  _CountingRomanizations() : super(file: () async => throw StateError('memory only'));
+  int calls = 0;
+
+  @override
+  Future<CachedRomanization?> get(int trackId, {String? key}) async {
+    calls++;
+    return null;
+  }
+
+  @override
+  Future<void> put(int trackId, String? lrc, {String? key}) async => calls++;
+}
+
 void _jamGroup() {
   (ProviderContainer, _Jam, _MemCache, FakeTranslator) container() {
     final cache = _MemCache(), fake = FakeTranslator();
     final c = ProviderContainer(overrides: [
       lyricsTranslatorProvider.overrideWithValue(fake),
       translationCacheProvider.overrideWithValue(cache),
+      unsyncedLyricsProvider.overrideWithBuild((ref, n) => {42}),
       translationModelsProvider.overrideWithBuild((ref, n) async => const []),
       jamProvider.overrideWith(_Jam.new),
     ]);
@@ -133,6 +175,26 @@ void _jamGroup() {
     expect(await saved(c), isFalse);
   });
 
+  test('ours, unsynced in the library: the Jam\'s timed text does not replace the saved plain one', () async {
+    final (c, _, cache, _) = container();
+    cache.saved['42|it'] = const CachedTranslation(synced: false, lines: ['SAVED']);
+    await c.read(lyricsTranslationProvider.notifier).translate(trackId: 7, jam: true, cacheId: 42, synced: true, lines: ['Hello'], from: 'en', to: 'it');
+    expect(cache.saved['42|it']!.lines, ['SAVED']);
+    expect(c.read(lyricsTranslationProvider)!.lines, ['[it] Hello']);
+  });
+
+  test('somebody else\'s are freed when the Jam ends, even if a new one starts before anybody looks', () async {
+    final (c, jam, _, _) = container();
+    final panel = c.listen(lyricsTranslationProvider, (_, _) {});
+    await translate(c);
+    panel.close(); // the panel is closed: nothing watches the translation
+    await c.pump();
+    jam.stop();
+    jam.play(7);
+    await c.pump();
+    expect(await saved(c), isFalse);
+  });
+
   test('ours: saved under the library id', () async {
     final (c, _, cache, _) = container();
     await translate(c, cacheId: 42);
@@ -148,6 +210,37 @@ void _jamGroup() {
       expect(c.read(lyricsTranslationProvider), isNull);
     });
   }
+
+  testWidgets('the Jam lyrics panel transliterates somebody else\'s text, nothing on disk', (tester) async {
+    tester.view.physicalSize = const Size(1300, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    final disk = _CountingRomanizations();
+    await h.pump(tester, const JamScreen(), extraOverrides: [
+      neteaseLyricsClientProvider.overrideWithValue(_Netease()),
+      romanizationCacheProvider.overrideWithValue(disk),
+      cedictPathProvider.overrideWith((ref) async => 'no-dictionary'),
+      settingsProvider.overrideWith(_Settings.new),
+      jamProvider.overrideWith(_CjkJam.new),
+    ]);
+    Future<void> settle() async {
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    await settle();
+    await tester.tap(find.text('Testo'));
+    await settle();
+    expect(find.text('ni hao'), findsNothing);
+    await tester.tap(find.byIcon(Icons.abc_rounded));
+    await settle();
+    expect(find.text('ni hao'), findsOneWidget);
+    expect(disk.calls, 0);
+    await tester.pumpWidget(const SizedBox());
+    await h.dispose(tester);
+  });
 
   testWidgets('the Jam lyrics panel translates somebody else\'s text', (tester) async {
     tester.view.physicalSize = const Size(1300, 900);

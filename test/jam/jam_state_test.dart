@@ -993,8 +993,10 @@ void shuffleRepeatTests() {
     expect(again, same(s));
     // «next» still moves on.
     expect(ok(s, const JamCommand.next(), guest, now: 102000).currentIndex, 1);
-    // A report from the middle of the track is not its end.
-    expect(ended(s, now: 150000), same(s));
+    // Right after the restart it is a second report, not another end.
+    expect(ended(s, now: 105000), same(s));
+    // A file shorter than its tag ends early and still restarts.
+    expect(ended(s, now: 161000).positionAt, 161000);
   });
 
   test('one, synced outputs: the second report within the start lead is ignored', () {

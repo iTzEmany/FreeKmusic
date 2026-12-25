@@ -79,7 +79,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   StreamSubscription<JamRequest>? _reqSub;
   Timer? _alive;
   var _syncLogs = 0;
-  var _failures = 0;
+  int? _carried; // the local listen already counted that the Jam goes on with
 
   /// Our part of «Coda insieme» (R-99): fed into the Jam while the mode is `together`.
   late final _part = JamPart(
@@ -261,7 +261,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
 
   /// The guest's own queue (or a host's shuffle mode) from before the Jam.
   late final _local = JamLocalQueue(() => ref, () => _part.unplayed(state.jam),
-      hostPlayed: () => _part.hostPlayed(_host?.state ?? state.jam, jamNowMs()));
+      hostPlayed: () => _part.hostPlayed(_host?.state ?? state.jam, jamNowMs()), countedRow: () => listenedRow);
 
   @visibleForTesting
   Future<void> debugFinish({bool lost = false}) => _finish(lost: lost);
@@ -272,6 +272,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   /// [seed]: the host's starting queue (library ids), the part its feeder holds.
   Future<void> _begin(JamRole role, JamState s, {List<int> seed = const []}) async {
     _seenNames.clear();
+    _carried = role == JamRole.host ? carriedListen(ref.read(audioHandlerProvider), seed.firstOrNull) : null;
     await (role == JamRole.guest ? _local.save() : _local.saveMode(seed));
     // Lost or ended while saving: _finish already tore everything down.
     if (state.phase == JamPhase.ended) return;
@@ -310,7 +311,6 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
     await cache.clear();
     if (state.phase == JamPhase.ended) return;
     _media.cache = cache;
-    _failures = 0;
     final clock = _clock = _makeClock(role);
     final backend = ref.read(jamBackendFactoryProvider)();
     final sound =
@@ -331,9 +331,9 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
               );
             }
           }
-          ..onTrackEnded = reportTrackEnded
-          ..onItemFailed = _onItemFailed;
-    startSound(sound, row: _media.listenRow, now: () => now());
+          ..onTrackEnded = itemPlayed
+          ..onItemFailed = itemFailed;
+    startSound(sound, row: _media.listenRow, now: () => now(), carried: _carried);
     _host?.resolveFile = _media.localFile;
     _host?.resolveMeta = _media.localMeta;
     _host?.resolveCover = _media.localCover;
@@ -400,23 +400,6 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
     _local.refreshAside();
   }
 
-  void _onItemFailed(int id) {
-    _failures++;
-    if (_failures > 3) {
-      send(const JamCommand.pause());
-      return;
-    }
-    final s = state.jam;
-    if (s?.rep != JamRepeat.one) {
-      send(JamCommand.trackEnded(id)); // skip to the next one
-      return;
-    }
-    // «Ripeti uno» would ignore that report: jump past it (once, by id).
-    if (s!.current?.id != id) return;
-    final next = s.items.elementAtOrNull(s.currentIndex + 1);
-    send(next == null ? const JamCommand.pause() : JamCommand.jump(next.id));
-  }
-
   late final _media = JamMedia(() => ref, () => _ownId, () => state, () => _host, () => _guest?.files);
 
   Future<Uint8List?> fetchCover(JamItem item) => _media.fetchCover(item);
@@ -428,6 +411,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   @override
   Future<JamError?> send(JamCommand cmd) async {
     if (!state.active) return JamError.ended;
+    noteUserSound(cmd);
     // Removing our own fed track takes it out of our part for good (R-100): before the
     // new state reaches the feeder, which would see it as lost.
     final key = _part.ownPartKey(state.jam, cmd);
