@@ -44,6 +44,16 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     _lines = synced == null ? const [] : parseLrc(synced);
     _keys = [for (var i = 0; i < _lines.length; i++) GlobalKey()];
     _index.value = -1;
+    // Paused: no new event will come, so the held position sets the line.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _follow(ref.read(positionProvider).value);
+    });
+  }
+
+  /// Only while the app is in the foreground.
+  void _follow(Duration? pos) {
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (pos != null && (life == null || life == AppLifecycleState.resumed)) _onPosition(pos);
   }
 
   @override
@@ -63,6 +73,8 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
       if (!mounted || i >= _keys.length) return;
       _reveal(i, 0);
     });
+    // From a post-frame callback, rows that keep their look schedule no frame.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   /// Centres line [i]. A row not built yet is reached by a scroll to an offset
@@ -144,11 +156,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     final theme = Theme.of(context).textTheme;
     final unsynced = ref.watch(unsyncedLyricsProvider);
     final track = lyricsAsShown(widget.track, unsynced);
-    ref.listen(positionProvider, (_, next) {
-      final p = next.value;
-      final life = WidgetsBinding.instance.lifecycleState;
-      if (p != null && (life == null || life == AppLifecycleState.resumed)) _onPosition(p);
-    });
+    ref.listen(positionProvider, (_, next) => _follow(next.value));
     _ensureParsed(track.lyricsSynced);
     _dropStaleSearch();
     final tr = ref.watch(lyricsTranslationProvider);

@@ -20,6 +20,7 @@ import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/credits_section.dart';
+import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,6 +158,26 @@ void main() {
     await tester.pump();
     expect(find.textContaining(RegExp(r'Person \d'), skipOffstage: false), findsNWidgets(12));
     expect(find.text('Mostra tutti (12)'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a role heading has more air above than two people have between them', (tester) async {
+    h = await Harness.create(tester, tracks: 0);
+    await h.pump(
+      tester,
+      Scaffold(
+        body: CreditsSection([
+          TrackCredit('Ann', 'composer', 'deezer'),
+          TrackCredit('Bob', 'composer', 'deezer'),
+          TrackCredit('Cid', 'producer', 'deezer'),
+        ], null, panel: true),
+      ),
+    );
+    Rect text(String s) => tester.getRect(find.text(s));
+    final roles = find.text('Compositore');
+    final between = text('Bob').top - tester.getRect(roles.first).bottom;
+    final above = tester.getRect(find.byType(PanelSubhead).last).top - tester.getRect(roles.last).bottom;
+    expect(above, greaterThan(between + 4));
     await h.dispose(tester);
   });
 

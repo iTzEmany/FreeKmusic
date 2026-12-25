@@ -6733,5 +6733,6 @@
   },
   "queueFollowing": "Seguono",
   "queueEmptyHelp": "Aggiungi brani dalla libreria o da un album.",
-  "panelRadioEmpty": "La radio in diretta non ha testo, curiosità o crediti."
+  "panelRadioEmpty": "La radio in diretta non ha testo, curiosità o crediti.",
+  "lyricsMoreActions": "Altro sul testo"
 }

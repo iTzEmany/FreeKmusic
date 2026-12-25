@@ -5896,5 +5896,6 @@
   },
   "queueFollowing": "Ensuite",
   "queueEmptyHelp": "Ajoutez des titres depuis la bibliothèque ou un album.",
-  "panelRadioEmpty": "La radio en direct n’a ni paroles, ni anecdotes, ni crédits."
+  "panelRadioEmpty": "La radio en direct n’a ni paroles, ni anecdotes, ni crédits.",
+  "lyricsMoreActions": "Plus sur les paroles"
 }

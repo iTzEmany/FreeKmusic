@@ -173,7 +173,7 @@ class _Tab extends StatelessWidget {
 
 /// One panel: header, action bar and a body that scrolls by itself (and pads itself).
 /// With a null [title] (desktop side panel) there is no heading and no «Chiudi».
-class PanelPage extends StatelessWidget {
+class PanelPage extends StatefulWidget {
   const PanelPage({
     super.key,
     this.title,
@@ -191,6 +191,25 @@ class PanelPage extends StatelessWidget {
   final Widget body;
 
   @override
+  State<PanelPage> createState() => _PanelPageState();
+}
+
+class _PanelPageState extends State<PanelPage> {
+  // The actions move between the header and their own line on a rotation: their State goes with them.
+  final _actionsKey = GlobalKey();
+
+  String? get title => widget.title;
+  String? get subtitle => widget.subtitle;
+  List<Widget> get actions => widget.actions;
+
+  Widget _actions() => Wrap(
+    key: _actionsKey,
+    spacing: CcDims.gap4,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: actions,
+  );
+
+  @override
   Widget build(BuildContext context) {
     // Compact: title, actions and «Chiudi» in one row, no subtitle.
     final oneRow = title != null && PanelShell.compactOf(context);
@@ -203,22 +222,19 @@ class PanelPage extends StatelessWidget {
           _header(context, title!)
         else if (subtitle != null)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.gap20, vertical: CcDims.gap8),
+            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap8),
             child: Text(subtitle!, style: Theme.of(context).textTheme.bodySmall),
           ),
         if (!oneRow && actions.isNotEmpty)
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: CcDims.gap48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: CcDims.gap10),
-              child: Wrap(
-                spacing: CcDims.gap4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: actions,
-              ),
+              // 4 + the button's own 12: the first icon sits on the 16 dp edge.
+              padding: const EdgeInsets.symmetric(horizontal: CcDims.gap4),
+              child: _actions(),
             ),
           ),
-        Expanded(key: bodyKey, child: body),
+        Expanded(key: PanelPage.bodyKey, child: widget.body),
       ],
     );
   }
@@ -252,7 +268,7 @@ class PanelPage extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: CcDims.gap48),
       child: Padding(
-        padding: const EdgeInsets.only(left: CcDims.gap20, right: CcDims.gap6),
+        padding: const EdgeInsets.only(left: CcDims.margin, right: CcDims.gap6),
         child: LayoutBuilder(
           builder: (context, c) => Row(
             spacing: CcDims.gap8,
@@ -264,7 +280,8 @@ class PanelPage extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Row(spacing: CcDims.gap4, children: actions),
+                  // Unbounded width here: the Wrap stays on one line.
+                  child: _actions(),
                 ),
               ),
               ?_closeButton(context),
@@ -283,7 +300,7 @@ class PanelPage extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
-          padding: const EdgeInsets.only(left: CcDims.gap20, right: CcDims.gap6),
+          padding: const EdgeInsets.only(left: CcDims.margin, right: CcDims.gap6),
           child: Row(
             children: [
               Expanded(
@@ -292,7 +309,8 @@ class PanelPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _titleText(context, title, maxLines: 2),
-                    if (subtitle != null) Text(subtitle!, style: theme.bodySmall),
+                    // The line is kept when empty: every title sits at the same height.
+                    Text(subtitle ?? '', style: theme.bodySmall),
                   ],
                 ),
               ),

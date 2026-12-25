@@ -10782,4 +10782,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get panelRadioEmpty =>
       'La radio en direct n’a ni paroles, ni anecdotes, ni crédits.';
+
+  @override
+  String get lyricsMoreActions => 'Plus sur les paroles';
 }

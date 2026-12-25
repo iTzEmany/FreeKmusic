@@ -6,6 +6,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/translation_providers.dart';
 import 'package:codecore/services/lyrics/lyrics_translator.dart';
+import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -167,6 +168,35 @@ void main() {
     await tester.tap(find.byIcon(Icons.translate_rounded));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('[it] Hello'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a rotation with the source dialog open still applies the translation', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 1);
+    await tester.runAsync(() async {
+      await h.db.update(h.db.tracks).write(const TracksCompanion(lyricsPlain: Value('Hello')));
+      await h.handler.playQueue([QueueId((await h.db.select(h.db.tracks).get()).single.id)], 0);
+    });
+    await h.pump(
+      tester,
+      const PanelShell(child: LyricsPanelHost()),
+      extraOverrides: [
+        lyricsTranslatorProvider.overrideWithValue(FakeTranslator()),
+        translationCacheProvider.overrideWithValue(freshCache()),
+      ],
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byIcon(Icons.g_translate_rounded));
+    await tester.pump(const Duration(milliseconds: 300));
+    tester.view.physicalSize = const Size(800, 360);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.widgetWithText(FilledButton, 'Traduci'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('[it] Hello'), findsOneWidget);
     await h.dispose(tester);
   });
 

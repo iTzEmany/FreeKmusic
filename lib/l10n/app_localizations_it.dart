@@ -10579,4 +10579,7 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get panelRadioEmpty =>
       'La radio in diretta non ha testo, curiosità o crediti.';
+
+  @override
+  String get lyricsMoreActions => 'Altro sul testo';
 }

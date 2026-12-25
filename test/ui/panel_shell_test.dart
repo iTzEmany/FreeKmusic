@@ -54,7 +54,54 @@ PanelShell _shell({bool docked = false, VoidCallback? onClose, ValueChanged<int>
 
 final _handle = find.byWidgetPredicate((w) => w is Container && w.constraints?.maxWidth == 40);
 
+class _Stateful extends StatefulWidget {
+  const _Stateful();
+
+  @override
+  State<_Stateful> createState() => _StatefulState();
+}
+
+class _StatefulState extends State<_Stateful> {
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(dimension: 48);
+}
+
 void main() {
+  testWidgets('actions keep their State across the compact flip, both ways', (t) async {
+    await _pump(t, const PanelShell(child: PanelPage(title: 'Testo', actions: [_Stateful()], body: SizedBox())));
+    t.view.physicalSize = const Size(360, 800);
+    await t.pump();
+    final state = t.state(find.byType(_Stateful));
+    for (final size in const [Size(800, 360), Size(360, 800)]) {
+      t.view.physicalSize = size;
+      await t.pump();
+      expect(t.state(find.byType(_Stateful)), same(state), reason: '$size');
+    }
+  });
+
+  testWidgets('title, first action and close edge: 16 dp; same title height with or without subtitle', (t) async {
+    Future<Offset> title(String? subtitle) async {
+      await _pump(
+        t,
+        PanelShell(
+          onClose: () {},
+          child: PanelPage(
+            title: 'Coda',
+            subtitle: subtitle,
+            actions: const [PanelAction(icon: Icons.refresh_rounded, label: 'Aggiorna')],
+            body: const SizedBox(),
+          ),
+        ),
+      );
+      return t.getTopLeft(find.text('Coda'));
+    }
+
+    final withSubtitle = await title('7 brani');
+    expect(withSubtitle.dx, 16);
+    expect(t.getTopLeft(find.byIcon(Icons.refresh_rounded)).dx, 16);
+    expect(await title(null), withSubtitle);
+  });
+
   testWidgets('header, selected tab, 48 dp targets, tab and close callbacks', (t) async {
     final semantics = t.ensureSemantics();
     var closed = 0;

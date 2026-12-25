@@ -5689,5 +5689,6 @@
   },
   "queueFollowing": "Up after",
   "queueEmptyHelp": "Add tracks from the library or from an album.",
-  "panelRadioEmpty": "Live radio has no lyrics, trivia or credits."
+  "panelRadioEmpty": "Live radio has no lyrics, trivia or credits.",
+  "lyricsMoreActions": "More lyrics actions"
 }

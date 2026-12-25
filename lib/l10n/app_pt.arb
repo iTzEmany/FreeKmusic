@@ -5896,5 +5896,6 @@
   },
   "queueFollowing": "A seguir",
   "queueEmptyHelp": "Adicione faixas a partir da biblioteca ou de um álbum.",
-  "panelRadioEmpty": "A rádio em direto não tem letra, curiosidades nem créditos."
+  "panelRadioEmpty": "A rádio em direto não tem letra, curiosidades nem créditos.",
+  "lyricsMoreActions": "Mais sobre a letra"
 }

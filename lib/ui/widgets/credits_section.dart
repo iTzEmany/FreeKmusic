@@ -179,7 +179,12 @@ extension on _CreditsSectionState {
             ),
         if (rows.isNotEmpty) PanelSection(title: l.creditsPeople, trailing: '${rows.length}'),
         for (final r in shown) ...[
-          if (r.group != last) PanelSubhead(creditGroupTitle(l, last = r.group)),
+          if (r.group != last)
+            // More air above a role than between two people.
+            Padding(
+              padding: const EdgeInsets.only(top: CcDims.gap16),
+              child: PanelSubhead(creditGroupTitle(l, last = r.group)),
+            ),
           _NameRow(r),
         ],
         if (rows.length > shown.length)

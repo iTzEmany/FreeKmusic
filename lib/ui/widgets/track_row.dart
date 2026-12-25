@@ -53,8 +53,18 @@ enum TrackRowVariant {
 
 /// Whether a row [maxWidth] wide shows its columns (the table layout).
 bool trackRowWide(BuildContext context, double maxWidth) =>
-    MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint &&
-    maxWidth >= 520;
+    context.dependOnInheritedWidgetOfExactType<TrackRowForm>()?.wide ??
+    (MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint && maxWidth >= 520);
+
+/// Set by a list that narrows some of its rows (a number beside them): they keep the others' form.
+class TrackRowForm extends InheritedWidget {
+  const TrackRowForm({super.key, required this.wide, required super.child});
+
+  final bool wide;
+
+  @override
+  bool updateShouldNotify(TrackRowForm old) => wide != old.wide;
+}
 
 /// The only track row of the app. Fixed height: pair it with `itemExtent`
 /// from `trackRowExtentOf`.

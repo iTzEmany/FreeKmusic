@@ -1,5 +1,7 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/karaoke_providers.dart';
+import 'package:codecore/providers/player_streams.dart' show positionProvider;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/providers/romanization_ops.dart';
@@ -100,7 +102,7 @@ void main() {
   }
 
   Future<void> openMenu(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Altre azioni').first);
+    await tester.tap(find.byTooltip('Altro sul testo').first);
     await tester.pumpAndSettle();
   }
 
@@ -129,6 +131,55 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
     expect(alphas(), contains(1.0));
+    await h.dispose(tester);
+  });
+
+  // Paused: no new position event comes, the held one must do.
+  testWidgets('a panel opened while paused highlights and reveals the current line', (tester) async {
+    tester.view.physicalSize = const Size(500, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 1);
+    await tester.runAsync(() async {
+      final synced = [for (var i = 0; i < 40; i++) '[00:${i.toString().padLeft(2, '0')}.00]line $i'].join('\n');
+      await h.db.update(h.db.tracks).write(TracksCompanion(lyricsSynced: Value(synced)));
+      await h.handler.playQueue([QueueId((await h.db.select(h.db.tracks).get()).single.id)], 0);
+    });
+    final open = ValueNotifier(false);
+    addTearDown(open.dispose);
+    await h.pump(
+      tester,
+      Consumer(
+        builder: (_, ref, _) {
+          ref.watch(positionProvider); // the player already listens
+          return ValueListenableBuilder(
+            valueListenable: open,
+            builder: (_, on, _) => on ? const LyricsPanelHost() : const SizedBox(),
+          );
+        },
+      ),
+    );
+    h.backend.posC.add(const Duration(seconds: 30));
+    await tester.pump(const Duration(milliseconds: 100));
+    open.value = true;
+    await tester.pumpAndSettle();
+    final current = find.text('line 30');
+    expect(current.hitTestable(), findsOneWidget);
+    expect(tester.widget<Text>(current).style!.color!.a, 1.0);
+    await h.dispose(tester);
+  });
+
+  testWidgets('lyrics found while paused highlight the current line', (tester) async {
+    final h = await open(tester);
+    h.backend.posC.add(const Duration(seconds: 6));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => h.db.update(h.db.tracks).write(const TracksCompanion(lyricsSynced: Value(_jaSynced))));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(pumpEventQueue);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.text('君の声')).style!.color!.a, 1.0);
     await h.dispose(tester);
   });
 

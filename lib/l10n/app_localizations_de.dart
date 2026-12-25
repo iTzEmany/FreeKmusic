@@ -10624,4 +10624,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get panelRadioEmpty =>
       'Live-Radio hat weder Songtext noch Wissenswertes oder Credits.';
+
+  @override
+  String get lyricsMoreActions => 'Mehr zum Songtext';
 }

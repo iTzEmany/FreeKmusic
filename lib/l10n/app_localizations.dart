@@ -16208,6 +16208,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La radio in diretta non ha testo, curiosità o crediti.'**
   String get panelRadioEmpty;
+
+  /// No description provided for @lyricsMoreActions.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro sul testo'**
+  String get lyricsMoreActions;
 }
 
 class _AppLocalizationsDelegate

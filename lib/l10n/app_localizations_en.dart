@@ -10540,4 +10540,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panelRadioEmpty => 'Live radio has no lyrics, trivia or credits.';
+
+  @override
+  String get lyricsMoreActions => 'More lyrics actions';
 }

@@ -2,6 +2,7 @@ import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/stream_providers.dart' show queueOfflineOutProvider;
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
+import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:audio_service/audio_service.dart' show AudioServiceShuffleMode;
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/db/app_database.dart';
@@ -28,6 +29,8 @@ Future<(Harness, List<int>)> _open(
   Size size = const Size(400, 900),
   double textScale = 1,
   bool offline = false,
+  double? width,
+  String? album,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -38,6 +41,7 @@ Future<(Harness, List<int>)> _open(
     for (final i in unknown) {
       await (h.db.update(h.db.tracks)..where((t) => t.id.equals(ids[i]))).write(const TracksCompanion(durationMs: Value(0)));
     }
+    if (album != null) await h.db.update(h.db.tracks).write(TracksCompanion(album: Value(album)));
     await h.handler.playQueue([for (final i in ids.take(tracks - block)) QueueId(i)], 0);
     return ids;
   }))!;
@@ -46,7 +50,12 @@ Future<(Harness, List<int>)> _open(
   }
   await h.pump(
     tester,
-    Scaffold(body: QueueSheet(scrollController: ScrollController())),
+    Scaffold(
+      body: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(width: width, child: QueueSheet(scrollController: ScrollController())),
+      ),
+    ),
     textScale: textScale,
     extraOverrides: [if (offline) queueOfflineOutProvider.overrideWith((ref) async => <int>{})],
   );
@@ -97,6 +106,16 @@ void main() {
       expect(find.text(n), findsOneWidget);
     }
     sem.dispose();
+    await h.dispose(tester);
+  });
+
+  testWidgets('at 520 dp numbered and plain rows have the same columns', (tester) async {
+    final (h, _) = await _open(tester, tracks: 5, block: 2, size: const Size(900, 900), width: 520, album: 'Disco');
+    final rows = find.byType(TrackRow);
+    expect(rows, findsNWidgets(5));
+    for (var i = 0; i < 5; i++) {
+      expect(find.descendant(of: rows.at(i), matching: find.text('Disco')), findsOneWidget, reason: 'row $i');
+    }
     await h.dispose(tester);
   });
 

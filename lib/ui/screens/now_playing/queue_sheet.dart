@@ -194,25 +194,31 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
     // The block's rows are numbered 1, 2, 3.
     final shown = i >= block
         ? row
-        : Semantics(
-            label: l.queueBlockPosition(i + 1, block),
-            child: Row(
-              children: [
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: CcDims.gap8),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minWidth: 24),
-                      child: Text(
-                        '${i + 1}',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cc.accentSoft),
+        // The number narrows the row: the full width still decides its form.
+        : LayoutBuilder(
+            builder: (context, c) => TrackRowForm(
+              wide: trackRowWide(context, c.maxWidth),
+              child: Semantics(
+                label: l.queueBlockPosition(i + 1, block),
+                child: Row(
+                  children: [
+                    ExcludeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: CcDims.gap8),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minWidth: 24),
+                          child: Text(
+                            '${i + 1}',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cc.accentSoft),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    Expanded(child: row),
+                  ],
                 ),
-                Expanded(child: row),
-              ],
+              ),
             ),
           );
     // Always a Column, so the item keeps its type when a block appears.

@@ -47,7 +47,7 @@ class LyricsMenuButton extends ConsumerWidget {
       manualRomanizationProvider.select((m) => m.containsKey(track.id)),
     );
     return IconButton(
-      tooltip: l.moreActions,
+      tooltip: l.lyricsMoreActions,
       // 48 dp also with the compact density of the desktop.
       visualDensity: VisualDensity.standard,
       icon: Icon(CatalogAction.more.icon),

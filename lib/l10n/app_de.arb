@@ -5686,5 +5686,6 @@
   },
   "queueFollowing": "Außerdem folgen",
   "queueEmptyHelp": "Füge Titel aus der Bibliothek oder einem Album hinzu.",
-  "panelRadioEmpty": "Live-Radio hat weder Songtext noch Wissenswertes oder Credits."
+  "panelRadioEmpty": "Live-Radio hat weder Songtext noch Wissenswertes oder Credits.",
+  "lyricsMoreActions": "Mehr zum Songtext"
 }
