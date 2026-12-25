@@ -395,7 +395,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  // «Svuota» stays a TextButton with no tooltip, disabled at 0 bytes (now in the fixed final slot).
+  // «Svuota» stays a TextButton with no tooltip, disabled at 0 bytes (under the size since phase 254).
   testWidgets('«Svuota» has no tooltip and is disabled at 0 bytes', (tester) async {
     await open(tester, disk: memoryDisk, screen: ProviderScope(overrides: [streamCacheUsedProvider.overrideWith((ref) async => 0)], child: const MemoryScreen()));
     Finder button(String title) => find.descendant(
@@ -408,6 +408,32 @@ void main() {
     expect(tester.widget<TextButton>(button('Cache generale')).onPressed, isNotNull);
     expect(find.descendant(of: find.byType(WeightRow), matching: find.byType(Tooltip)), findsNothing);
     expect(find.descendant(of: empty, matching: find.text('Svuota')), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  // cambiato nella fase 254: the action sits under the size, which always ends on the same edge.
+  testWidgets('sizes share the right edge on cache, app data and folder rows; actions are 48 dp', (tester) async {
+    await open(tester, disk: memoryDisk, extraSeed: (db) async {
+      final f = await db.into(db.folders).insert(FoldersCompanion.insert(path: '/m/Rock', addedAt: 1));
+      await (db.update(db.tracks)..where((t) => t.title.equals('Heavy 0'))).write(TracksCompanion(folderId: Value(f)));
+    });
+    await tester.tap(find.text('Cartelle'));
+    await tester.pump(const Duration(milliseconds: 400));
+    double edge(String title) {
+      final row = find.ancestor(of: find.text(title), matching: find.byType(WeightRow));
+      final size = find.descendant(of: row, matching: find.textContaining(RegExp(r'\d (B|KB|MB|GB)$')));
+      return tester.getTopRight(size.first).dx;
+    }
+
+    final cache = edge('Cache generale');
+    expect(edge('Libreria'), cache);
+    expect(edge('/m/Rock'), cache);
+    for (final b in find.byWidgetPredicate((w) => w is TextButton || w is IconButton).evaluate()) {
+      if (find.ancestor(of: find.byWidget(b.widget), matching: find.byType(WeightRow)).evaluate().isEmpty) continue;
+      final s = tester.getSize(find.byWidget(b.widget));
+      expect(s.width, greaterThanOrEqualTo(48));
+      expect(s.height, greaterThanOrEqualTo(48));
+    }
     await h.dispose(tester);
   });
 

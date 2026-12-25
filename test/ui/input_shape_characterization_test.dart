@@ -1,4 +1,4 @@
-// Flipped by F-1602 (fase 254): text boxes get one shape (radius 12); today the theme is a pill and six fields override it.
+// F-1602/F-1603 (fase 254): text boxes are radius 12 with a border in every state; only the searches are pills.
 import 'package:codecore/providers/issue_providers.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_editor.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_romanization_editor.dart';
@@ -7,6 +7,7 @@ import 'package:codecore/ui/screens/share/receive_tab.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/ui/widgets/search_input_decoration.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,49 +32,68 @@ void main() {
     addTearDown(t.view.reset);
   }
 
-  test('the theme draws every field as a pill (radius 999), also when focused', () {
+  test('the theme boxes every field at radius 12, in every state', () {
     final it = buildThemeFromColors(CcColors.notte, false).inputDecorationTheme;
-    expect([_radius(it.border), _radius(it.enabledBorder), _radius(it.focusedBorder)], [999, 999, 999]);
-    expect(it.border!.borderSide, BorderSide.none);
+    final all = [
+      it.border,
+      it.enabledBorder,
+      it.focusedBorder,
+      it.errorBorder,
+      it.focusedErrorBorder,
+      it.disabledBorder,
+    ];
+    expect(all.map(_radius), everyElement(CcDims.rCard));
+    expect(all.map((b) => b!.borderSide.width), [1, 1, 2, 2, 2, 1]);
+    expect(it.enabledBorder!.borderSide.color, CcColors.notte.textFaint);
+    expect(it.focusedBorder!.borderSide.color, CcColors.notte.accent);
+    expect(it.errorBorder!.borderSide.color, CcColors.notte.error);
   });
 
-  testWidgets('a field without override takes the theme pill', (t) async {
+  testWidgets('a field without override takes the theme box', (t) async {
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: TextField()));
-    expect(_fieldRadii(t), [999], reason: 'no own border: the theme one applies');
+    expect(_fieldRadii(t), [CcDims.rCard]);
     await h.dispose(t);
   });
 
-  testWidgets('override 1-2: the report-issue screen title and description use OutlineInputBorder() (radius 4)', (t) async {
+  testWidgets('a search field is a pill, at rest and focused', (t) async {
+    final h = await Harness.create(t);
+    late InputDecoration d;
+    await h.pump(t, Scaffold(body: Builder(builder: (c) {
+      d = searchInputDecoration(c, hint: 'x');
+      return TextField(decoration: d);
+    })));
+    expect([d.border, d.enabledBorder, d.focusedBorder].map(_radius), everyElement(CcDims.rPill));
+    expect(_fieldRadii(t), [CcDims.rPill]);
+    await h.dispose(t);
+  });
+
+  testWidgets('the report-issue screen fields follow the theme', (t) async {
     phone(t);
     final h = await Harness.create(t);
     await h.pump(t, const ReportIssueScreen(), extraOverrides: [
       issueTechInfoProvider.overrideWith((ref) async => throw StateError('no tech info')),
     ]);
-    final r = _fieldRadii(t);
-    expect(r.where((x) => x == 4), hasLength(2), reason: '$r');
+    expect(_fieldRadii(t), [CcDims.rCard, CcDims.rCard]);
     await h.dispose(t);
   });
 
-  testWidgets('override 3-4: the receive tab address and PIN use OutlineInputBorder() (radius 4)', (t) async {
+  testWidgets('the receive tab address and PIN follow the theme', (t) async {
     phone(t);
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: ReceiveTab()));
-    final r = _fieldRadii(t);
-    expect(r.where((x) => x == 4), hasLength(2), reason: '$r');
+    expect(_fieldRadii(t), [CcDims.rCard, CcDims.rCard]);
     await h.dispose(t);
   });
 
-  testWidgets('override 5-6: the lyrics editor and the romanization editor use CcDims.rCard (12)', (t) async {
+  testWidgets('the lyrics editor and the romanization editor follow the theme', (t) async {
     phone(t);
     final h = await Harness.create(t, tracks: 1);
     final track = (await t.runAsync(() => h.db.select(h.db.tracks).get()))!.single;
     await h.pump(t, LyricsEditorScreen(track: track));
-    final lyrics = t.widget<InputDecorator>(find.byType(InputDecorator).first).decoration;
-    expect(_radius(lyrics.border), CcDims.rCard, reason: 'lyrics editor');
+    expect(_fieldRadii(t), [CcDims.rCard], reason: 'lyrics editor');
     await h.pump(t, RomanizationEditorScreen(trackId: track.id, initial: 'a'));
-    final roman = t.widget<InputDecorator>(find.byType(InputDecorator).first).decoration;
-    expect(_radius(roman.border), CcDims.rCard, reason: 'romanization editor');
+    expect(_fieldRadii(t), [CcDims.rCard], reason: 'romanization editor');
     await h.dispose(t);
   });
 }

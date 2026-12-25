@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/tokens.dart';
 import '../../l10n/l10n_ext.dart';
 
 /// Asks how many seconds to skip at the start and cut at the end, the same for every selected track (R-394).
@@ -54,6 +55,7 @@ class _BulkTrimDialogState extends State<_BulkTrimDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _field(_start, l.bulkTrimSkipStart),
+          const SizedBox(height: CcDims.gap12),
           _field(_end, l.bulkTrimCutEnd, last: true),
           Text(l.bulkTrimNote, style: Theme.of(context).textTheme.bodySmall),
         ],

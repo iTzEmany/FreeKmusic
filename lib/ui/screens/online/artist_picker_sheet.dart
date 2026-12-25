@@ -21,6 +21,7 @@ import 'artist_page_screen.dart';
 import 'artist_page_sections.dart' show thumbAt;
 import '../../widgets/show_msg.dart';
 import '../../../core/artist_key.dart';
+import '../../widgets/search_input_decoration.dart';
 
 /// Looks the artist [name] up among YouTube Music's artists: a single exact
 /// name is the answer, otherwise the first few are offered in a sheet. Null
@@ -210,10 +211,7 @@ class _MergePickerSheetState extends State<MergePickerSheet> {
                   key: const ValueKey('merge-search'),
                   controller: _ctrl,
                   textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    hintText: l.artistMergeWith,
-                  ),
+                  decoration: searchInputDecoration(context, hint: l.artistMergeWith),
                   onSubmitted: (_) => setState(() {
                     _found = _run();
                   }),

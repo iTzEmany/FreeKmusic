@@ -106,6 +106,11 @@ ThemeData buildThemeFromColors(
         : null,
   );
   const pill = StadiumBorder();
+  OutlineInputBorder field(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(CcDims.rCard),
+        borderSide: BorderSide(color: color, width: width),
+      );
   RoundedRectangleBorder top(double r) => RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(r)),
   );
@@ -171,26 +176,29 @@ ThemeData buildThemeFromColors(
       constraints: const BoxConstraints(minWidth: 280, maxWidth: 480),
     ),
     inputDecorationTheme: InputDecorationTheme(
+      // Filled only to give a disabled box its surface1 ground.
       filled: true,
-      fillColor: c.surface2,
+      fillColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.disabled)
+            ? c.surface1
+            : Colors.transparent,
+      ),
       isDense: true,
-      // 48 dp touch target (F-1425): the dense field alone is 47 dp.
-      constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+      constraints: const BoxConstraints(minHeight: 56),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: CcDims.gap16,
         vertical: CcDims.gap12,
       ),
-      border: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(999)),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(999)),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-        borderSide: BorderSide(color: c.accent, width: 1.5),
+      border: field(c.textFaint),
+      enabledBorder: field(c.textFaint),
+      disabledBorder: field(c.textFaint),
+      focusedBorder: field(c.accent, 2),
+      errorBorder: field(c.error, 2),
+      focusedErrorBorder: field(c.error, 2),
+      errorStyle: text.bodySmall?.copyWith(
+        color: c.error,
+        fontWeight: FontWeight.w600,
+        fontVariations: const [FontVariation.weight(600)],
       ),
       hintStyle: text.bodyLarge?.copyWith(
         color: c.textMuted,

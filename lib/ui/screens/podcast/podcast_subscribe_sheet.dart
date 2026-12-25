@@ -12,6 +12,7 @@ import 'podcast_texts.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../../widgets/show_msg.dart';
 import '../../../core/app_log.dart';
+import '../../widgets/search_input_decoration.dart';
 
 /// «Aggiungi podcast»: paste a feed address, or search the public directory by
 /// name and pick a result. Nothing is fetched until the user asks.
@@ -140,10 +141,7 @@ class _PodcastSubscribeSheetState extends ConsumerState<PodcastSubscribeSheet> {
             key: const ValueKey('podcast-search'),
             controller: _term,
             textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search_rounded),
-              hintText: l.podcastSearchHint,
-            ),
+            decoration: searchInputDecoration(context, hint: l.podcastSearchHint),
             onSubmitted: (_) => _busy ? null : _search(),
           ),
           if (_busy)

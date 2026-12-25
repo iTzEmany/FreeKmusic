@@ -12,6 +12,7 @@ import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/tag_write_ui.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/search_input_decoration.dart';
 
 /// «Unisci con…» on an album: pick the albums to fold into [main], name the
 /// result (title and artist), and every track goes to that one album with the
@@ -121,6 +122,7 @@ class _AlbumMergeDialogState extends ConsumerState<_AlbumMergeDialog> {
               decoration: InputDecoration(labelText: l.albumFieldTitle),
               onChanged: (_) => setState(() {}),
             ),
+            const SizedBox(height: CcDims.gap12),
             TextField(
               key: const ValueKey('merge-artist'),
               controller: _artist,
@@ -128,13 +130,11 @@ class _AlbumMergeDialogState extends ConsumerState<_AlbumMergeDialog> {
               onChanged: (_) => setState(() {}),
             ),
             const AlsoInFileTile(),
+            const SizedBox(height: CcDims.gap8),
             TextField(
               key: const ValueKey('merge-search'),
               controller: _search,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded),
-                hintText: l.albumMergeSearch,
-              ),
+              decoration: searchInputDecoration(context, hint: l.albumMergeSearch),
               onChanged: (v) => setState(() => _query = v),
             ),
             Flexible(

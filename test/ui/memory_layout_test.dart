@@ -53,7 +53,7 @@ void main() {
     expect(widths[0], widths[1]);
   });
 
-  testWidgets('every row has the same final slot, with or without an action', (
+  testWidgets('every size ends on the same edge, with the action under it', (
     tester,
   ) async {
     final h = await Harness.create(tester, tracks: 1);
@@ -66,7 +66,7 @@ void main() {
             WeightRow(
               title: 'b',
               bytes: 5,
-              trailing: IconButton(icon: const Icon(Icons.folder), onPressed: () {}),
+              trailing: TextButton(onPressed: () {}, child: const Text('Svuota')),
             ),
           ],
         ),
@@ -74,9 +74,10 @@ void main() {
     );
     final sizes = find.text('5 B');
     expect(sizes, findsNWidgets(2));
+    expect(tester.getTopRight(sizes.at(0)).dx, tester.getTopRight(sizes.at(1)).dx);
     expect(
-      tester.getTopRight(sizes.at(0)).dx,
-      tester.getTopRight(sizes.at(1)).dx,
+      tester.getTopLeft(find.byType(TextButton)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(sizes.at(1)).dy),
     );
   });
 }

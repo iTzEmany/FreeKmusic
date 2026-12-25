@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/user_activity_provider.dart';
 import '../theme/tokens.dart';
+import 'search_input_decoration.dart';
 
 /// Search field with a ✕: with text it clears, empty and focused it hides the
 /// keyboard, empty and unfocused (without [onCloseEmpty]) there is no ✕.
@@ -131,6 +132,22 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
         final VoidCallback? action = hasText
             ? (widget.onClear ?? _clear)
             : widget.onCloseEmpty ?? (focused ? focusNode.unfocus : null);
+        final decoration = searchInputDecoration(
+          context,
+          hint: widget.hint,
+          // Nothing to clear and nothing to close: no ✕ at all.
+          suffix: action == null
+              ? null
+              : IconButton(
+                  tooltip: !hasText && widget.onCloseEmpty != null
+                      ? l.closeSearch
+                      : !hasText && focused
+                      ? l.closeKeyboard
+                      : l.clearSearch,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: action,
+                ),
+        );
         // The hint names the field for TalkBack; with text typed the hint is gone, so the label takes over.
         return Semantics(
           label: hasText ? widget.hint : null,
@@ -141,26 +158,15 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
             autofocus: widget.autofocus,
             onSubmitted: _submitted,
             onChanged: _changed,
-            decoration: InputDecoration(
-              hintText: widget.hint,
-              prefixIcon: const Icon(Icons.search_rounded),
-              // Nothing to clear and nothing to close: no ✕ at all.
-              suffixIcon: action == null
-                  ? null
-                  : IconButton(
-                tooltip: !hasText && widget.onCloseEmpty != null
-                    ? l.closeSearch
-                    : !hasText && focused
-                    ? l.closeKeyboard
-                    : l.clearSearch,
-                icon: const Icon(Icons.close_rounded),
-                onPressed: action,
-              ),
-              filled: bare ? false : null,
-              border: bare ? InputBorder.none : null,
-              enabledBorder: bare ? InputBorder.none : null,
-              focusedBorder: bare ? InputBorder.none : null,
-            ),
+            decoration: bare
+                ? decoration.copyWith(
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                  )
+                : decoration,
           ),
         );
       },
