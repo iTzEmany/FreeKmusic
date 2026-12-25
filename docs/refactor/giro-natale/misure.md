@@ -81,3 +81,45 @@ APK `.perf` `--profile` costruito dal ramo `feat/247-riprendi-consumo` (sha256 `
 - Shuffle+ a schermo spento: 4 brani consecutivi (cambi ogni 30 s) con sessione `playing` costante, sia normale sia con `deviceidle force-idle` (stato IDLE, poi `unforce` → ACTIVE). Limite: la libreria di prova è locale, quindi brani **in streaming non precaricati** non erano disponibili: il caso di F-1877 non è stato provato dal vivo.
 - Anello «Riprendi»: sulla Home la scheda mostra il pallino a 0 in due foto a 20 s; l'elemento in riproduzione (sorgente «Tutti i brani») non è quello della scheda, quindi il riempimento dal vivo non si è potuto vedere; l'anello del mini player sì. Foto in `~/.claude/pilot/FreeKmusic-49704a/shots/247-phone/`.
 - S4 (Jam) saltato (opzionale).
+
+## Barre (fase 249, 2026-12-25)
+Codice finale `a0f8d856` (le barre chiedono 30 fotogrammi al secondo, non uno per vsync), APK `.perf` `--profile` arm64 (sha256 `ee6c04fa8d9445a7…`), stesso Redmi, volume 0, interruttore «Barre» acceso salvo dove detto. Libreria di `scripts/perf_library.py` (3000 brani muti) più 2 brani da 4 minuti con contenuto spettrale vero (sweep, rumore, toni; MP3 e FLAC). Arricchimento acceso, come nella base, salvo S1/S2.
+
+Le righe su analisi, cache e movimento delle barre vengono dalla prima sessione (`b9e3d62c`, sha256 `b82d78506f25ab06…`, 5 brani da 4 min e 4 da 29 min): `a0f8d856` cambia solo il ritmo del ridisegno.
+
+Comandi:
+```
+python3 scripts/perf_device.py 8bbad1cd --apk <perf.apk> --no-push --playback --only "In riproduzione,Apertura player,Lettore dal dock" --label barre30-frames
+python3 scripts/perf_background.py 8bbad1cd --scenarios S3 --no-push --apk <perf.apk> --label barre30-{on,off}-{1,2}
+python3 scripts/perf_background.py 8bbad1cd --scenarios S1,S2 --no-push --no-enrich --apk <perf.apk> --label barre30-off-s12
+```
+Tempi d'analisi e byte vengono dalle righe `spectrum:` di AppLog («Esporta log»); i fotogrammi dal contatore dell'app (`perf/events.jsonl`).
+
+| Misura | Valore | Soglia | Esito |
+|---|---|---|---|
+| Analisi di un brano da 4 min (MP3, FLAC, M4A, MP3, FLAC) | 0,90 / 0,85 / 1,01 / 0,90 / 0,71 s | ≤ 12 s | ok |
+| Analisi di un brano da 29 min (4 prove, solo informazione) | 5,9–6,0 s, 418 kB | nessuna | — |
+| `.bin` di un brano da 4 min | 57 611–57 635 byte | ≤ 60 kB | ok |
+| Barre sul telefono (analisi nativa) | si muovono (due schermate a 3 s) | si muovono | ok |
+| Fotogrammi durante l'analisi (`b9e3d62c`), aprendo e chiudendo il player (4 finestre da 6 s) | 618, di cui 7 > 16,7 ms (1,1 %); build p90 ≤ 3,2 ms (max 34), raster p90 ≤ 7,2 ms | nessuno perso | **con riserva**: dentro le soglie di jank ma non zero; i 7 lenti non si possono attribuire all'analisi |
+| In riproduzione, p90 build / raster; > 16,7 ms | 2,8 / 8,7 ms; 0,0 % | ≤ 16 ms; ≤ 5,8 % | ok |
+| Lettore dal dock, p90 build / raster; > 16,7 ms | 2,8 / 8,4 ms; 0,0 % | ≤ 16 ms; ≤ 2,0 % | ok |
+| Apertura player, p90 build / raster; > 16,7 ms | 2,9 / 9,6 ms; 0,7 % | ≤ 16 ms; ≤ 2,9 % | ok |
+| S3 CPU, barre accese (2 giri) | 52,0 / 50,5 % (mediana 51,3) | ≤ 62,6 % (base +15 %) | ok |
+| S3 CPU, barre spente (2 giri, alternati) | 34,5 / 36,6 % (mediana 35,6) | ≤ 62,6 % | ok |
+| S3 PSS, accese / spente | 288, 304 / 288, 286 MB | nessuna | — |
+| Fotogrammi al secondo, player in vista, accese / spente (2 finestre da 22 s: prima del foglio e dopo lo sblocco) | 38,2, 35,7 / 24,4, 15,6 | nessuna | — |
+| Fotogrammi a schermo spento (2 × 22 s, musica in corso), accese / spente | 0, 0 / 0, 0 | 0 | ok |
+| Foglio aperto su «Coda», fotogrammi al secondo, accese / spente | 59,8, 59,8 / 59,9, 59,5 | barre ferme | non leggibile da «Coda» (vedi sotto) |
+| Foglio aperto su «Crediti», fotogrammi al secondo, accese / spente | 19,9, 20,0 / 20,3, 24,6 | barre ferme | ok |
+| S1 barre spente, CPU / PSS / mAh (2 giri, mediana) | 23,22 % / 242,1 MB / 10,65 | ≤ 26,9 % / ≤ 289,4 MB / ≤ 11,5 | ok |
+| S2 barre spente, senza arricchimento, CPU / PSS / mAh (2 giri, mediana) | 0,44 % / 218,9 MB / 0,06 | ≤ 0,55 % / ≤ 220,6 MB / ≤ 0,08 | ok (mAh: giri 0,05 e 0,07, spread 31 %, non concludente) |
+
+S1 e S2: libreria di soli 3000 brani muti, arricchimento spento anche in S1 (la soglia S1 viene da una base con arricchimento acceso: il margine di S1 non è tutto merito del codice). Servizi, allarmi e wakelock come nella base.
+
+Prima della correzione (`b9e3d62c`, 60 fotogrammi al secondo): S3 accese 53,5 / 55,2 %, spente 35,7 / 37,4 %; player in vista 59,8 fps (spente 19,3); foglio su «Testo» 22,9 (spente 17,8).
+
+- **Costo delle barre**: in S3 circa +16 punti di CPU (+44 %) rispetto alle barre spente con lo stesso APK (prima della correzione +18); il thread raster passa da ~6 % a ~14,5 %, il thread principale da ~10 % a ~18 %. La correzione abbassa i fotogrammi da 60 a 36–38 al secondo ma la CPU scende solo di circa 3 punti. La soglia è rispettata; il confronto con la base 243 non è a parità di brani (là muti, qui con contenuto vero).
+- **Resta aperto**: la riga dei fotogrammi durante l'analisi è «con riserva» (7 lenti su 618, non ripetuta sul codice finale), quindi 249.5 non è spuntata.
+- **Foglio su «Coda»**: 60 fotogrammi al secondo anche con le barre spente. La causa probabile (letta nel codice, non provata spegnendola) è l'icona animata sulla riga del brano in riproduzione (`EqualizerBars`, un `AnimationController` a ogni vsync): è fuori dalle barre e non è stata cambiata. Per questo le barre sotto il foglio si verificano su «Crediti», che è fermo: stesso ritmo con barre accese e spente.
+- Visto durante la prima scansione della prima sessione, fuori dalle barre: 272 righe `cover save failed` (`PathNotFoundException` nel rinominare il file della copertina) nel registro dell'app; non indagato.

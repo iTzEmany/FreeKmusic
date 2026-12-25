@@ -322,7 +322,7 @@ Dal `test-strategist` del 2026-12-19. Regole anti-instabilità: cartella tempora
 | Schermate/performance dati | invariate | `flutter test test/data/performance_stats_test.dart test/data/stats_snapshot_characterization_test.dart` |
 
 ## Esito
-Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). La fase 248 è sul ramo locale `feat/248-player-panels`, non ancora unita; la prova sul Redmi è ancora da fare. La fase 249 è sul ramo `feat/249-spectrum-bars`, non ancora unita; le misure sul Redmi (249.5) sono da fare.
+Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). Prove e misure sul Redmi della 248 e della 249 fatte il 25/12 ([`misure.md`](misure.md), «Barre»).
 
 | F-NN | Fase | Stato | Note |
 |---|---|---|---|

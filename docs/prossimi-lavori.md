@@ -244,4 +244,6 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - Nessun job della CI esegue `cargo test` del plugin `third_party/metadata_god`.
 - MP3 con byte spuri in coda: la durata letta dall'analisi delle barre può risultare più lunga.
 - Un WAV che dichiara 65535 canali manda in panic symphonia (solo nelle build di debug).
-
+- `cover save failed` (visto sul Redmi, 272 righe in una prima scansione, `PathNotFoundException` nel rinominare): ipotesi non provata, due brani dello stesso album salvati insieme usano lo stesso file temporaneo di `writeAtomic` (`cover_store.dart`, `saveFromBytes`) e il secondo resta senza copertina.
+- Foglio del player su «Coda»: 60 fotogrammi al secondo anche a barre spente; causa probabile l'icona animata della riga in riproduzione (`EqualizerBars`), non provata.
+- Fotogrammi lenti durante l'analisi delle barre (7 su 618): da confrontare con l'analisi spenta.
