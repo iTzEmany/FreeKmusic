@@ -34,30 +34,40 @@ Color? tintFromPixels(Uint8List rgba) {
   return Color.from(alpha: 1, red: r / w, green: g / w, blue: b / w);
 }
 
-/// Up to four colours of an RGBA buffer, most present first: pixels are
-/// grouped by hue in 30° buckets (all greys in one) and each bucket gives its
-/// average.
+/// Up to four colours of an RGBA buffer, the strongest first: pixels are
+/// grouped by hue in 30° buckets (greys, near-black and near-white in one) and
+/// each pixel counts by its colourfulness, so a dark border does not dull a
+/// vivid centre. Greys are given only by a cover with (almost) nothing else.
 List<Color> paletteFromPixels(Uint8List rgba) {
   const greys = 12;
-  final sums = List.generate(greys + 1, (_) => [0, 0, 0, 0]);
+  // Per bucket: weighted r, g, b, total weight, pixels.
+  final sums = List.generate(greys + 1, (_) => [0.0, 0.0, 0.0, 0.0, 0.0]);
   var total = 0;
   for (var i = 0; i + 3 < rgba.length; i += 4) {
     if (rgba[i + 3] < 128) continue;
     final r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
     final hsv = HSVColor.fromColor(Color.fromARGB(255, r, g, b));
     final grey = hsv.saturation < 0.2 || hsv.value < 0.15;
+    final chroma = hsv.saturation * hsv.value;
+    // Squared: many dull pixels must not outvote a few vivid ones.
+    final w = grey ? 1.0 : chroma * chroma;
     final s = sums[grey ? greys : hsv.hue ~/ 30 % greys];
-    s[0] += r;
-    s[1] += g;
-    s[2] += b;
-    s[3]++;
+    s[0] += r * w;
+    s[1] += g * w;
+    s[2] += b * w;
+    s[3] += w;
+    s[4]++;
     total++;
   }
+  final coloured = total - sums[greys][4];
   // Under 4 % is the blur between two areas, not a colour of the cover.
-  final kept = sums.where((s) => s[3] > total * 0.04).toList()..sort((a, b) => b[3].compareTo(a[3]));
+  final kept = coloured > total * 0.04
+      ? sums.take(greys).where((s) => s[4] > coloured * 0.04).toList()
+      : [if (total > 0) sums[greys]];
+  kept.sort((a, b) => b[3].compareTo(a[3]));
   final out = <Color>[];
   for (final s in kept) {
-    final r = s[0] ~/ s[3], g = s[1] ~/ s[3], b = s[2] ~/ s[3];
+    final r = (s[0] / s[3]).round(), g = (s[1] / s[3]).round(), b = (s[2] / s[3]).round();
     // A hue on the edge of a bucket falls in two: they are one colour.
     bool same(Color x) =>
         (x.r * 255 - r).abs() < 24 && (x.g * 255 - g).abs() < 24 && (x.b * 255 - b).abs() < 24;

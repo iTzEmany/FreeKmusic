@@ -39,10 +39,36 @@ void main() {
       ..._solid(250, 250, 250, n: 6),
     ]);
     final p = paletteFromPixels(four);
-    expect(p, hasLength(4));
-    expect(p.first, const Color.fromARGB(255, 220, 30, 40));
-    expect(p.last, const Color.fromARGB(255, 189, 189, 189));
+    expect(p, const [
+      Color.fromARGB(255, 220, 30, 40),
+      Color.fromARGB(255, 30, 200, 60),
+      Color.fromARGB(255, 30, 60, 220),
+    ], reason: 'greys give nothing when there are colours');
     expect(paletteFromPixels(Uint8List.fromList([1, 2, 3, 0])), isEmpty);
+  });
+
+  test('generated covers: a vivid minority wins over a dark border, a grey cover stays grey', () async {
+    Future<List<Color>> palette(Color border, Color? centre, {Color? other}) async {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)..drawColor(border, BlendMode.src);
+      if (centre != null) canvas.drawRect(const Rect.fromLTWH(7, 7, 10, 10), Paint()..color = centre);
+      if (other != null) canvas.drawRect(const Rect.fromLTWH(0, 0, 24, 12), Paint()..color = other);
+      final image = await recorder.endRecording().toImage(24, 24);
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      image.dispose();
+      return paletteFromPixels(data!.buffer.asUint8List());
+    }
+
+    const red = Color(0xFFE02030);
+    expect(await palette(const Color(0xFF1C1C1C), red), [red]);
+    // A large muted brown does not come before the vivid centre.
+    expect((await palette(const Color(0xFF5A4038), red)).first, red);
+    expect(await palette(const Color(0xFF808080), const Color(0xFF909090)), hasLength(1));
+    final grey = (await palette(const Color(0xFF808080), null)).single;
+    expect(HSVColor.fromColor(grey).saturation, 0);
+    final blackAndWhite = (await palette(const Color(0xFF000000), null, other: const Color(0xFFFFFFFF))).single;
+    expect(HSVColor.fromColor(blackAndWhite).saturation, 0);
+    expect(await palette(red, null), [red]);
   });
 
   test('two shades astride a hue bucket edge are one colour', () {

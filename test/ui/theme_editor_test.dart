@@ -7,7 +7,10 @@ import 'package:codecore/providers/custom_themes_providers.dart';
 import 'package:codecore/ui/screens/settings/theme_background_editor.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
 import 'package:codecore/ui/screens/settings/theme_preview.dart';
+import 'package:codecore/ui/screens/settings/theme_tiles.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
+import 'package:codecore/ui/theme/background_presets.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/color_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -440,6 +443,93 @@ void main() {
       await h.dispose(tester);
     });
   }
+
+  test('the suggestions are those of the mockup', () {
+    final mockup = File('docs/mockups/giro-natale/sfondi.html').readAsStringSync();
+    final list = mockup.substring(mockup.indexOf('const PRESETS=['));
+    final wanted = [
+      for (final m in RegExp(r"c:\[([^\]]*)\]").allMatches(list.substring(0, list.indexOf('];'))))
+        [for (final c in RegExp('#([0-9A-F]{6})').allMatches(m[1]!)) Color(0xFF000000 | int.parse(c[1]!, radix: 16))],
+    ];
+    expect([kPresetSunset, kPresetLagoon, kPresetForest, kPresetRaspberry, kPresetPaper, kPresetEmber], wanted);
+  });
+
+  testWidgets('the badge gives the contrast of the secondary text; «Sfondo animato» comes before «Intensità»', (tester) async {
+    await open(
+      tester,
+      theme: _theme.copyWith(
+        background: const ThemeBackground(kind: ThemeBackgroundKind.mesh, colors: [Color(0xFF101010), Color(0xFF0A1420)]),
+      ),
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('contrast-ratio'))).data,
+      matches(RegExp(r'^Testo secondario \d+,\d:1, leggibile$')),
+    );
+    expect(tester.getTopLeft(find.text('Sfondo animato')).dy, lessThan(tester.getTopLeft(find.text('Intensità')).dy));
+    await h.dispose(tester);
+  });
+
+  testWidgets('a new picture survives a rebuild of the editor and the tidying below, then is saved', (tester) async {
+    final support = tempDir();
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (_) async => support.path);
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    final src = File('${support.path}/src.png');
+    await tester.runAsync(() async {
+      final rec = ui.PictureRecorder();
+      ui.Canvas(rec).drawColor(const Color(0xFF203040), BlendMode.src);
+      final img = await rec.endRecording().toImage(8, 8);
+      src.writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+      img.dispose();
+    });
+    tester.view.physicalSize = const Size(500, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    h = await Harness.create(tester);
+    // The settings page below, remounted as a change of layout would do.
+    final tiles = ValueNotifier(0);
+    addTearDown(tiles.dispose);
+    await h.pump(
+      tester,
+      Scaffold(
+        body: ValueListenableBuilder(
+          valueListenable: tiles,
+          builder: (context, n, _) => SingleChildScrollView(
+            child: Column(children: [
+              ThemeTiles(key: ValueKey(n)),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => ThemeEditorScreen(initial: _theme, pickImage: () async => src),
+                )),
+                child: const Text('open'),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    final c = ProviderScope.containerOf(tester.element(find.text('open')));
+    await tester.tap(find.text('open'));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('bg-kind-image')));
+    await _settle(tester);
+    await tester.tap(find.text('Scegli immagine…'));
+    final dir = Directory('${support.path}/theme');
+    List<File> pictures() => dir.existsSync() ? dir.listSync().whereType<File>().toList() : [];
+    await _until(tester, () => pictures().isNotEmpty && find.byType(CircularProgressIndicator).evaluate().isEmpty);
+    tester.view.physicalSize = const Size(900, 4200);
+    tiles.value = 1;
+    // Time for the tidying to run, if it does.
+    for (var i = 0; i < 4; i++) {
+      await _settle(tester);
+    }
+    expect(pictures(), hasLength(1));
+    await tester.tap(saveButton());
+    await _settle(tester);
+    final path = c.read(customThemesProvider).byId('sea')!.background.imagePath!;
+    expect(File(path).existsSync(), isTrue);
+    await h.dispose(tester);
+  });
 
   testWidgets('every kind and both versions change the preview', (tester) async {
     await open(tester);

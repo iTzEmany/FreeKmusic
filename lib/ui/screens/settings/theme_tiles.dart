@@ -43,6 +43,8 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
   }
 
   Future<void> _prune() async {
+    // Remounted under an open editor: its picture is in no saved theme yet.
+    if (!mounted || !(ModalRoute.isCurrentOf(context) ?? true)) return;
     try {
       final keep = {
         for (final t in ref.read(customThemesProvider).items)

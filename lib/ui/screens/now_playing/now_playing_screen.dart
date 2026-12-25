@@ -41,6 +41,7 @@ import 'np_source_local.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/ring_progress.dart';
 import '../../theme/theme_providers.dart';
+import '../../theme/theme_background.dart' show ThemeBackdrop;
 import '../../theme/colored_background.dart' show CoversBackground;
 import '../../theme/cover_tint.dart';
 import '../../widgets/marquee_text.dart';
@@ -243,7 +244,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final scaffold = CoversBackground(active: tinted, child: Scaffold(
       backgroundColor: tinted
           ? resolvedHeroTint(context, ref, track?.coverKey)
-          : background.isCustom && _settled
+          : background.isCustom
           ? Colors.transparent
           : cc.bg,
       body: SafeArea(
@@ -336,13 +337,22 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         ),
       ),
     ));
-    if (!(widget.desktop ?? isDesktop)) return scaffold;
+    // While the route fades a see-through player would show the pages below: it
+    // paints the app's background itself meanwhile.
+    final page = Stack(
+      fit: StackFit.expand,
+      children: [
+        !tinted && background.isCustom && !_settled ? const ThemeBackdrop() : const SizedBox.shrink(),
+        scaffold,
+      ],
+    );
+    if (!(widget.desktop ?? isDesktop)) return page;
     // Desktop: Esc closes the full-screen player, like the arrow.
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop(),
       },
-      child: Focus(autofocus: true, child: scaffold),
+      child: Focus(autofocus: true, child: page),
     );
   }
 }

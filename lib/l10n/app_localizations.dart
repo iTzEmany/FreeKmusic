@@ -16563,18 +16563,6 @@ abstract class AppLocalizations {
   /// **'Si ferma con le animazioni ridotte'**
   String get bgAnimatedHint;
 
-  /// No description provided for @bgDarkened.
-  ///
-  /// In it, this message translates to:
-  /// **'Colore scurito per la leggibilità'**
-  String get bgDarkened;
-
-  /// No description provided for @bgLightened.
-  ///
-  /// In it, this message translates to:
-  /// **'Colore schiarito per la leggibilità'**
-  String get bgLightened;
-
   /// No description provided for @themeColorAdapted.
   ///
   /// In it, this message translates to:
@@ -16604,6 +16592,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun colore da adattare'**
   String get bgNoneAdapted;
+
+  /// No description provided for @bgRatio.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo secondario {ratio}:1, leggibile'**
+  String bgRatio(String ratio);
+
+  /// No description provided for @bgRatioDarkened.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo secondario {ratio}:1, leggibile, colori scuriti'**
+  String bgRatioDarkened(String ratio);
+
+  /// No description provided for @bgRatioLightened.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo secondario {ratio}:1, leggibile, colori schiariti'**
+  String bgRatioLightened(String ratio);
 }
 
 class _AppLocalizationsDelegate

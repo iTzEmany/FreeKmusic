@@ -66,6 +66,13 @@ class _CoversBackgroundState extends State<CoversBackground> {
   Widget build(BuildContext context) => widget.child;
 }
 
+/// What the [ColoredBackground] at [key] shows, once more: the same pictures
+/// moved by the same controller. Null when none is mounted there.
+Widget? coloredMirrorOf(GlobalKey key) => switch (key.currentState) {
+  final _ColoredBackgroundState s => ClipRect(child: s._picturesNow()),
+  _ => null,
+};
+
 /// The pictures of a coloured background (or of a picture held within the
 /// legibility limit): made once per look, moved and faded by one controller.
 class ColoredBackground extends StatefulWidget {
@@ -285,6 +292,14 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
     _drawing = false;
   }
 
+  Widget _picturesNow() => _Pictures(
+    key: ValueKey(_generation),
+    images: _images,
+    margin: _margin,
+    motion: _motion,
+    fill: widget.background.kind != ThemeBackgroundKind.image,
+  );
+
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
@@ -298,13 +313,7 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
               // A new cover fades in; a changed theme just changes.
               duration: cover ? ccDuration(context, CcMotion.page) : Duration.zero,
               layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
-              child: _Pictures(
-                key: ValueKey(_generation),
-                images: _images,
-                margin: _margin,
-                motion: _motion,
-                fill: widget.background.kind != ThemeBackgroundKind.image,
-              ),
+              child: _picturesNow(),
             );
           },
         ),

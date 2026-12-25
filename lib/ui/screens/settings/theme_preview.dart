@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/background_contrast.dart';
@@ -236,6 +238,22 @@ class _BadgeState extends State<_Badge> {
     );
   }
 
+  /// The secondary text on the point of the painted background it reads worst on.
+  String _ratioLine(BuildContext context, List<Color> cover, bool adapted) {
+    final l = context.l10n;
+    final c = widget.colors, b = widget.background;
+    final colors = b.kind == ThemeBackgroundKind.cover && b.variant == 1
+        ? [worstColored(c.textMuted, c.text, c.bg)]
+        : [...safeBackgroundColors(b, c, cover: cover), c.bg];
+    var ratio = colors.map((x) => contrastRatio(c.textMuted, x)).reduce(math.min);
+    // Under dark text a blend can be darker than every colour in it.
+    if (c.isLight) ratio = math.min(ratio, (darkestBlend(colors) + 0.05) / (c.textMuted.computeLuminance() + 0.05));
+    // Rounded down: never more than it is.
+    final shown = NumberFormat('0.0', l.localeName).format((ratio * 10).floor() / 10);
+    if (!adapted) return l.bgRatio(shown);
+    return c.isLight ? l.bgRatioLightened(shown) : l.bgRatioDarkened(shown);
+  }
+
   Widget _sign(BuildContext context, List<Color> cover) {
     final l = context.l10n;
     final c = widget.colors, b = widget.background;
@@ -250,7 +268,7 @@ class _BadgeState extends State<_Badge> {
     final source = b.kind == ThemeBackgroundKind.cover ? cover : b.colors;
     final blurredCover = b.kind == ThemeBackgroundKind.cover && b.variant == 1;
     final adapted = b.isColored && !blurredCover && !listEquals(safeBackgroundColors(b.copyWith(intensity: 1), c, cover: cover), source);
-    if (!low && !adapted) return const SizedBox.shrink();
+    if (!low && !b.isColored) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: CcDims.gap12),
       child: DecoratedBox(
@@ -270,10 +288,10 @@ class _BadgeState extends State<_Badge> {
                   key: const ValueKey('low-contrast-warning'),
                   style: TextStyle(color: c.text),
                 ),
-              if (adapted)
+              if (b.isColored && !low)
                 Text(
-                  c.isLight ? l.bgLightened : l.bgDarkened,
-                  key: const ValueKey('colour-adapted'),
+                  _ratioLine(context, cover, adapted),
+                  key: ValueKey(adapted ? 'colour-adapted' : 'contrast-ratio'),
                   style: TextStyle(color: c.text),
                 ),
             ],

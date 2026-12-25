@@ -11,6 +11,7 @@ import '../../providers/player_streams.dart' show currentTrackProvider, liveCurr
 import '../widgets/cover_image.dart';
 import 'colored_background.dart';
 import 'cover_tint.dart';
+import 'tokens.dart';
 
 /// The gradient of [b] from the theme's background to its end colour, or null
 /// when [b] is not a gradient.
@@ -56,6 +57,9 @@ class _AppBackgroundState extends State<AppBackground> {
   /// (dragging the slider), the plain colour before the first.
   String? _blurred;
   int _request = 0;
+
+  /// The coloured layer, for [ThemeBackdrop] to show the same one.
+  final _painted = GlobalKey();
 
   @override
   void initState() {
@@ -105,10 +109,11 @@ class _AppBackgroundState extends State<AppBackground> {
       ),
       ThemeBackgroundKind.image => _picture(background),
       ThemeBackgroundKind.mesh || ThemeBackgroundKind.blobs || ThemeBackgroundKind.waves => ColoredBackground(
+        key: _painted,
         colors: widget.colors,
         background: background,
       ),
-      ThemeBackgroundKind.cover => _CoverLayer(colors: widget.colors, background: background),
+      ThemeBackgroundKind.cover => _CoverLayer(painted: _painted, colors: widget.colors, background: background),
     };
   }
 
@@ -116,7 +121,7 @@ class _AppBackgroundState extends State<AppBackground> {
     final path = background.blur.round() > 0 ? _blurred : background.imagePath;
     // A new picture is shown from a copy held within the legibility limit.
     if (background.clamped) {
-      return ColoredBackground(colors: widget.colors, background: background, picture: path);
+      return ColoredBackground(key: _painted, colors: widget.colors, background: background, picture: path);
     }
     if (path == null) return const SizedBox.shrink();
     return Stack(
@@ -137,10 +142,33 @@ class _AppBackgroundState extends State<AppBackground> {
   }
 }
 
+/// The app's own background once more, opaque and in the same phase of its
+/// animation, for a see-through page that must hide what is below while it
+/// opens or closes. Plain `bg` without an [AppBackground] above.
+class ThemeBackdrop extends StatelessWidget {
+  const ThemeBackdrop({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.findAncestorStateOfType<_AppBackgroundState>();
+    if (app == null) return ColoredBox(color: context.cc.bg);
+    return RepaintBoundary(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: app.widget.colors.bg),
+          coloredMirrorOf(app._painted) ?? app._layer(context),
+        ],
+      ),
+    );
+  }
+}
+
 /// The background made from the cover of the track playing; plain without one.
 class _CoverLayer extends ConsumerWidget {
-  const _CoverLayer({required this.colors, required this.background});
+  const _CoverLayer({required this.painted, required this.colors, required this.background});
 
+  final GlobalKey painted;
   final CcColors colors;
   final ThemeBackground background;
 
@@ -149,10 +177,11 @@ class _CoverLayer extends ConsumerWidget {
     final key = (ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value)?.coverKey;
     if (background.variant == 1) {
       final file = key == null ? null : ref.watch(coverThumbProvider(key));
-      return ColoredBackground(colors: colors, background: background, picture: file?.path);
+      return ColoredBackground(key: painted, colors: colors, background: background, picture: file?.path);
     }
     final palette = key == null ? const <Color>[] : ref.watch(coverPaletteProvider(key)).value;
     return ColoredBackground(
+      key: painted,
       colors: colors,
       background: background,
       cover: palette ?? const [],

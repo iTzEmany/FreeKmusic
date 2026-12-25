@@ -125,6 +125,13 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
           onOpen: _openSwatch,
           onChanged: (c) => widget.onChanged(_b.copyWith(colors: c)),
         ),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l.bgAnimated),
+        subtitle: Text(l.bgAnimatedHint),
+        value: _b.animated,
+        onChanged: (v) => widget.onChanged(_b.copyWith(animated: v)),
+      ),
       _SliderRow(
         label: l.bgIntensity,
         value: _b.intensity,
@@ -136,13 +143,6 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
       ),
       Text(l.bgIntensityHint, style: Theme.of(context).textTheme.bodySmall),
       if (_b.kind != ThemeBackgroundKind.cover) BackgroundAdapted(colors: widget.colors, background: _b),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(l.bgAnimated),
-        subtitle: Text(l.bgAnimatedHint),
-        value: _b.animated,
-        onChanged: (v) => widget.onChanged(_b.copyWith(animated: v)),
-      ),
     ];
   }
 

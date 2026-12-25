@@ -6033,11 +6033,33 @@
   "bgIntensity": "Intensidade",
   "bgAnimated": "Fundo animado",
   "bgAnimatedHint": "Para com as animações reduzidas",
-  "bgDarkened": "Cor escurecida para facilitar a leitura",
-  "bgLightened": "Cor clareada para facilitar a leitura",
   "themeColorAdapted": "adaptada para leitura",
   "themeFaintAsMuted": "em fundos coloridos é igual ao texto secundário",
   "bgIntensityHint": "Mais baixa: cores mais próximas do tema. O texto continua legível em qualquer valor.",
   "bgAdapted": "Adaptadas para ler bem",
-  "bgNoneAdapted": "Nenhuma cor a adaptar"
+  "bgNoneAdapted": "Nenhuma cor a adaptar",
+  "bgRatio": "Texto secundário {ratio}:1, legível",
+  "@bgRatio": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "bgRatioDarkened": "Texto secundário {ratio}:1, legível, cores escurecidas",
+  "@bgRatioDarkened": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "bgRatioLightened": "Texto secundário {ratio}:1, legível, cores clareadas",
+  "@bgRatioLightened": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  }
 }

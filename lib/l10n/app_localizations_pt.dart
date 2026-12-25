@@ -10951,12 +10951,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bgAnimatedHint => 'Para com as animações reduzidas';
 
   @override
-  String get bgDarkened => 'Cor escurecida para facilitar a leitura';
-
-  @override
-  String get bgLightened => 'Cor clareada para facilitar a leitura';
-
-  @override
   String get themeColorAdapted => 'adaptada para leitura';
 
   @override
@@ -10972,4 +10966,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bgNoneAdapted => 'Nenhuma cor a adaptar';
+
+  @override
+  String bgRatio(String ratio) {
+    return 'Texto secundário $ratio:1, legível';
+  }
+
+  @override
+  String bgRatioDarkened(String ratio) {
+    return 'Texto secundário $ratio:1, legível, cores escurecidas';
+  }
+
+  @override
+  String bgRatioLightened(String ratio) {
+    return 'Texto secundário $ratio:1, legível, cores clareadas';
+  }
 }
