@@ -25,7 +25,7 @@ import '../library/album_detail_screen.dart';
 import '../library/favorites_screen.dart';
 import '../library/library_shortcuts.dart';
 import '../playlists/playlist_detail_screen.dart';
-import '../stats/stats_screen.dart' show StatsScreen, formatListened;
+import '../stats/stats_screen.dart' show StatsScreen;
 import 'folder_labels.dart';
 import 'memory_app_data.dart';
 import 'memory_ring.dart';

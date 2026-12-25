@@ -24,6 +24,17 @@ String formatDuration(int ms) {
   return '$m:$ss';
 }
 
+/// Listening time: «3 h 20 min», or «45 min» under an hour.
+String formatListened(AppLocalizations l, int ms) {
+  final minutes = (ms / 60000).round();
+  if (minutes < 60) return l.durationMinutes(minutes);
+  return l.statsHoursMinutes(minutes ~/ 60, minutes % 60);
+}
+
+/// «52 ascolti, 1 h 4 min»: how every ranking says how much something was heard.
+String playsAndTime(AppLocalizations l, int plays, int ms) =>
+    '${l.statsPlays(plays)}, ${formatListened(l, ms)}';
+
 /// «circa 18 min», «circa 2 h 10 min», «meno di 1 min».
 String etaLabel(AppLocalizations l, Duration d) {
   final minutes = (d.inSeconds / 60).round();

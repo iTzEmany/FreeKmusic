@@ -4,6 +4,7 @@ import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/history_providers.dart';
 import 'package:codecore/ui/screens/home/highlights_top.dart';
+import 'package:codecore/ui/widgets/ranking/ranking_row.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,7 +64,7 @@ void main() {
     expect(find.text('6'), findsOneWidget);
     expect(find.text('ascolti'), findsNWidgets(2));
     expect(find.text('ascolto'), findsOneWidget);
-    expect(tester.getSize(find.byType(InkWell).first).height, greaterThanOrEqualTo(56));
+    expect(tester.getSize(find.byType(RankingRow).first).height, greaterThanOrEqualTo(56));
     expect(find.bySemanticsLabel(RegExp(r'^1, Song 3, .*, 6 ascolti$')), findsOneWidget);
     expect(tester.getSize(find.bySemanticsLabel(RegExp(r'^2, Song 1')).first).height, greaterThanOrEqualTo(48));
     final ids = [for (final t in ['Song 3', 'Song 1', 'Song 0']) await idOf(tester, h, t)];

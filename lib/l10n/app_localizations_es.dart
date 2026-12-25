@@ -2762,11 +2762,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statsFirstListen => 'Primera reproducción';
 
   @override
-  String statsFirstValue(String title, String date) {
-    return '$title, $date';
-  }
-
-  @override
   String get statsYourMonth => 'Tu mes';
 
   @override
@@ -9926,16 +9921,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get daylistRegenerate => 'Regenerar';
 
   @override
-  String highlightsDeltaMore(String time) {
-    return '$time más que el mes pasado';
-  }
-
-  @override
-  String highlightsDeltaLess(String time) {
-    return '$time menos que el mes pasado';
-  }
-
-  @override
   String highlightsMonthSemantics(String time) {
     return 'Este mes has escuchado $time';
   }
@@ -9943,24 +9928,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String highlightsMonthSemanticsDelta(String time, String delta) {
     return 'Este mes has escuchado $time, $delta';
-  }
-
-  @override
-  String highlightsTopSemantics(
-    int rank,
-    String title,
-    String artist,
-    String plays,
-  ) {
-    return '$rank, $title, $artist, $plays';
-  }
-
-  @override
-  String get highlightsArtistsMonth => 'Artistas del mes';
-
-  @override
-  String highlightsArtistSemantics(String name, String plays) {
-    return '$name, $plays';
   }
 
   @override
@@ -10847,5 +10814,101 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String bgRatioLightened(String ratio) {
     return 'Texto secundario $ratio:1, legible, colores aclarados';
+  }
+
+  @override
+  String get statsArtistOfMonth => 'Artista del mes';
+
+  @override
+  String get statsArtistOfYear => 'Artista del año';
+
+  @override
+  String get statsShowAll => 'Ver todo';
+
+  @override
+  String get statsShowAllArtists => 'Ver todos los artistas';
+
+  @override
+  String get statsShowAllTracks => 'Ver todas las canciones';
+
+  @override
+  String get statsShowAllAlbums => 'Ver todos los álbumes';
+
+  @override
+  String get statsPlayedTracks => 'Canciones escuchadas';
+
+  @override
+  String get statsFewNote =>
+      'Con menos de 10 reproducciones solo se ven el tiempo y las canciones. Artistas, álbumes y horas aparecen a partir de 10 reproducciones.';
+
+  @override
+  String get statsEmptyHelp => 'Escucha una canción y vuelve aquí.';
+
+  @override
+  String get statsTableToggle => 'Ver los datos como tabla';
+
+  @override
+  String get statsBarPrevious => 'Valor anterior';
+
+  @override
+  String get statsBarNext => 'Valor siguiente';
+
+  @override
+  String get statsLongestDay => 'Día más largo';
+
+  @override
+  String get statsLongestMonth => 'Mes más largo';
+
+  @override
+  String get statsHoursTitle => 'A qué hora escuchas';
+
+  @override
+  String statsPeakHour(String range, String plays) {
+    return '$range, $plays, más que en cualquier otra hora';
+  }
+
+  @override
+  String statsRangeDays(String from, String to, String month) {
+    return '$from–$to de $month';
+  }
+
+  @override
+  String statsRangeMonths(String from, String to, String year) {
+    return '$from–$to de $year';
+  }
+
+  @override
+  String statsComparedTo(String range, String time) {
+    return 'respecto a $range ($time)';
+  }
+
+  @override
+  String statsSameAs(String range, String time) {
+    return 'El mismo tiempo que $range ($time)';
+  }
+
+  @override
+  String statsDeltaMore(String time) {
+    return '$time más';
+  }
+
+  @override
+  String statsDeltaLess(String time) {
+    return '$time menos';
+  }
+
+  @override
+  String statsScaleHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String statsToday(String day) {
+    return '$day (hoy)';
+  }
+
+  @override
+  String statsComparedToRange(String range) {
+    return 'respecto a $range';
   }
 }

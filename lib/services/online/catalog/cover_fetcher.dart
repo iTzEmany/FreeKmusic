@@ -12,9 +12,6 @@ import '../../../data/repositories/cover_rows_repository.dart';
 
 bool _never() => false;
 
-/// A header and nothing else is no picture: the smallest real JPEG or PNG is bigger.
-const _minPicture = 100;
-
 /// What [CoverFetcher.fetch] came to. [sourceHasNoFile]: the source answered
 /// «no such cover» (not a network error); [failed]: a network or save error.
 enum CoverResult { saved, albumHasCover, sourceHasNoFile, failed }
@@ -66,12 +63,7 @@ class CoverFetcher {
   /// Until this time the host is resting after a 403/429: [fetchStreamCover] asks for nothing.
   DateTime? _restUntil;
 
-  /// Pictures only from the hosts the app's own sources give (YouTube, YouTube Music, SoundCloud).
-  static bool pictureHost(Uri u) {
-    final h = u.host;
-    bool under(String s) => h.length > s.length + 1 && h.endsWith('.$s') && !h.startsWith('.');
-    return u.scheme == 'https' && (h == 'i.ytimg.com' || under('googleusercontent.com') || under('ggpht.com') || under('sndcdn.com'));
-  }
+  static const pictureHost = isPictureHost;
 
   /// The key a thumbnail of [albumKey] is saved under: never the album's real cover key, so a thumbnail
   /// is never taken for the real cover (`coverKeyFor(albumKey)` is always a real cover).
@@ -104,14 +96,13 @@ class CoverFetcher {
     if (have != null) return have;
     try {
       final bytes = await web.getBytes(googleThumbAt(url, 544), maxBytes: CoverStore.maxBytes, cancel: cancel);
-      final png = bytes != null && bytes.length > _minPicture && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47;
-      final jpeg = bytes != null && bytes.length > _minPicture && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
-      if (bytes == null || !(png || jpeg)) return null;
+      final mime = bytes == null ? null : pictureMime(bytes);
+      if (mime == null) return null;
       final album = await albumKeyNow();
       if (album == null) return null;
       final now2 = _shown(album); // the real cover may have come meanwhile; never go back to the small one
       if (now2 != null) return now2;
-      final key = await covers.saveFromBytes('thumb|$album', bytes, png ? 'image/png' : 'image/jpeg');
+      final key = await covers.saveFromBytes('thumb|$album', bytes!, mime);
       return key == null ? null : (key: key, real: false);
     } on RateLimitedException catch (e) {
       _restUntil = _now().add(DeezerClient.cooldown);

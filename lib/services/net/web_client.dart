@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import '../../core/app_log.dart';
+import '../../core/online/google_thumb.dart';
 import 'http_factory.dart';
 import 'request_budget.dart';
 import 'retry_policy.dart';
@@ -116,13 +117,28 @@ class DioWebClient implements WebClient {
       {int maxBytes = 5 * 1024 * 1024, CancelToken? cancel}) async {
     final uri = Uri.tryParse(url);
     if (uri == null || uri.scheme != 'https') return null;
+    // The transfer stops as soon as it passes the cap, not after the whole body is in memory.
+    final abort = CancelToken();
+    var tooBig = false;
+    cancel?.whenCancel.then((e) => abort.cancel(e.error)).ignore();
     try {
       final res = await _dio.get<List<int>>(url,
-          cancelToken: cancel,
+          cancelToken: abort,
+          onReceiveProgress: (received, _) {
+            if (received <= maxBytes || tooBig) return;
+            tooBig = true;
+            abort.cancel();
+          },
           options: Options(responseType: ResponseType.bytes));
       _checkRateLimit(res.statusCode);
       final data = res.data;
-      if (res.realUri.scheme != 'https') return null; // a redirect to plain http is no answer
+      // A redirect to plain http, or any hop off the picture hosts, is no answer.
+      var end = uri;
+      for (final hop in res.redirects) {
+        end = end.resolveUri(hop.location); // a relative one starts from the hop before
+        if (isPictureHost(uri) && !isPictureHost(end)) return null;
+      }
+      if (end.scheme != 'https') return null;
       if (res.statusCode == 404 || res.statusCode == 410 || (data != null && data.length > maxBytes)) {
         return null;
       }
@@ -135,6 +151,7 @@ class DioWebClient implements WebClient {
       }
       return data;
     } on DioException catch (e, st) {
+      if (tooBig) return null;
       if (CancelToken.isCancel(e)) rethrow;
       AppLog.w('GET bytes failed: $url', e, st);
       rethrow; // the network is down: not the same as «no such file»

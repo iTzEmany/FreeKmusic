@@ -46,8 +46,25 @@ abstract final class CcDims {
   static const gap20 = 20.0;
   static const gap48 = 48.0;
   static const highlightBars = 72.0; // day bars of the Home month
-  static const highlightFace = 64.0; // artist faces of the Home highlights
-  static const highlightFaceFirst = 72.0; // the top artist, a little larger
+
+  /// Ranking rows and hero of the statistics (fase 255).
+  static const rankImage = 48.0;
+  static const rankImageLead = 72.0;
+  static const rankImageSmall = 40.0;
+  static const rankNumber = 22.0;
+  static const rankBar = 3.0;
+  static const rankRow = 60.0;
+  static const rankRowSmall = 56.0;
+  static const rankRowLead = 96.0;
+  static const rankValues = 64.0;
+  static const heroHeight = 272.0;
+  static const heroHeightSmall = 132.0;
+  static const heroHeightWide = 400.0;
+  static const statsBars = 128.0; // the plot and stubs, the axis text goes below
+  static const statsGridAlpha = 0.14; // the scale lines behind them
+  static const statsFactLabel = 112.0;
+  /// Body width from which the statistics take two columns (times the text scale).
+  static const statsTwoColumns = 720.0;
 
   /// Space between two blocks (24 dp phone, 32 px desktop); each block puts
   /// half of it above and half below, so the gap is the same on both sides.
@@ -81,6 +98,16 @@ abstract final class CcDims {
   /// itself and is wider, and grids and shelves hold more.
   static const xlBreakpoint = 1200.0;
   static const sidePanelWidthXl = 360.0;
+}
+
+/// Text over a picture: the same light on a dark scrim in every theme.
+abstract final class CcOnPicture {
+  static final text = CcColors.notte.text;
+  static final onText = CcColors.notte.onAccent;
+  static final scrim = CcColors.notte.bg.withValues(alpha: 0.65);
+
+  /// Lighter, for the low Home picture; still 4.5:1 for [text] over white.
+  static final scrimLight = CcColors.notte.bg.withValues(alpha: 0.6);
 }
 
 /// The one motion scale (D-23): press 120, enter 180, sheet 250, page/hero 320

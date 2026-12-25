@@ -4525,12 +4525,6 @@ abstract class AppLocalizations {
   /// **'Primo ascolto'**
   String get statsFirstListen;
 
-  /// No description provided for @statsFirstValue.
-  ///
-  /// In it, this message translates to:
-  /// **'{title}, {date}'**
-  String statsFirstValue(String title, String date);
-
   /// No description provided for @statsYourMonth.
   ///
   /// In it, this message translates to:
@@ -15268,18 +15262,6 @@ abstract class AppLocalizations {
   /// **'Rigenera'**
   String get daylistRegenerate;
 
-  /// No description provided for @highlightsDeltaMore.
-  ///
-  /// In it, this message translates to:
-  /// **'{time} in più del mese scorso'**
-  String highlightsDeltaMore(String time);
-
-  /// No description provided for @highlightsDeltaLess.
-  ///
-  /// In it, this message translates to:
-  /// **'{time} in meno del mese scorso'**
-  String highlightsDeltaLess(String time);
-
   /// No description provided for @highlightsMonthSemantics.
   ///
   /// In it, this message translates to:
@@ -15291,29 +15273,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Questo mese hai ascoltato {time}, {delta}'**
   String highlightsMonthSemanticsDelta(String time, String delta);
-
-  /// No description provided for @highlightsTopSemantics.
-  ///
-  /// In it, this message translates to:
-  /// **'{rank}, {title}, {artist}, {plays}'**
-  String highlightsTopSemantics(
-    int rank,
-    String title,
-    String artist,
-    String plays,
-  );
-
-  /// No description provided for @highlightsArtistsMonth.
-  ///
-  /// In it, this message translates to:
-  /// **'Artisti del mese'**
-  String get highlightsArtistsMonth;
-
-  /// No description provided for @highlightsArtistSemantics.
-  ///
-  /// In it, this message translates to:
-  /// **'{name}, {plays}'**
-  String highlightsArtistSemantics(String name, String plays);
 
   /// No description provided for @excludeFromStats.
   ///
@@ -16610,6 +16569,156 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Testo secondario {ratio}:1, leggibile, colori schiariti'**
   String bgRatioLightened(String ratio);
+
+  /// No description provided for @statsArtistOfMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Artista del mese'**
+  String get statsArtistOfMonth;
+
+  /// No description provided for @statsArtistOfYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Artista dell’anno'**
+  String get statsArtistOfYear;
+
+  /// No description provided for @statsShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti'**
+  String get statsShowAll;
+
+  /// No description provided for @statsShowAllArtists.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti gli artisti'**
+  String get statsShowAllArtists;
+
+  /// No description provided for @statsShowAllTracks.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti i brani'**
+  String get statsShowAllTracks;
+
+  /// No description provided for @statsShowAllAlbums.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti gli album'**
+  String get statsShowAllAlbums;
+
+  /// No description provided for @statsPlayedTracks.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani ascoltati'**
+  String get statsPlayedTracks;
+
+  /// No description provided for @statsFewNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Con meno di 10 ascolti si vedono solo il tempo e i brani. Artisti, album e ore compaiono da 10 ascolti in su.'**
+  String get statsFewNote;
+
+  /// No description provided for @statsEmptyHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta un brano e torna qui.'**
+  String get statsEmptyHelp;
+
+  /// No description provided for @statsTableToggle.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi i dati come tabella'**
+  String get statsTableToggle;
+
+  /// No description provided for @statsBarPrevious.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore precedente'**
+  String get statsBarPrevious;
+
+  /// No description provided for @statsBarNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore successivo'**
+  String get statsBarNext;
+
+  /// No description provided for @statsLongestDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno più lungo'**
+  String get statsLongestDay;
+
+  /// No description provided for @statsLongestMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Mese più lungo'**
+  String get statsLongestMonth;
+
+  /// No description provided for @statsHoursTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'A che ora ascolti'**
+  String get statsHoursTitle;
+
+  /// No description provided for @statsPeakHour.
+  ///
+  /// In it, this message translates to:
+  /// **'{range}, {plays}, più di ogni altra ora'**
+  String statsPeakHour(String range, String plays);
+
+  /// No description provided for @statsRangeDays.
+  ///
+  /// In it, this message translates to:
+  /// **'{from}–{to} {month}'**
+  String statsRangeDays(String from, String to, String month);
+
+  /// No description provided for @statsRangeMonths.
+  ///
+  /// In it, this message translates to:
+  /// **'{from}–{to} {year}'**
+  String statsRangeMonths(String from, String to, String year);
+
+  /// No description provided for @statsComparedTo.
+  ///
+  /// In it, this message translates to:
+  /// **'rispetto a {range} ({time})'**
+  String statsComparedTo(String range, String time);
+
+  /// No description provided for @statsSameAs.
+  ///
+  /// In it, this message translates to:
+  /// **'Stesso tempo di {range} ({time})'**
+  String statsSameAs(String range, String time);
+
+  /// No description provided for @statsDeltaMore.
+  ///
+  /// In it, this message translates to:
+  /// **'{time} in più'**
+  String statsDeltaMore(String time);
+
+  /// No description provided for @statsDeltaLess.
+  ///
+  /// In it, this message translates to:
+  /// **'{time} in meno'**
+  String statsDeltaLess(String time);
+
+  /// No description provided for @statsScaleHours.
+  ///
+  /// In it, this message translates to:
+  /// **'{hours} h'**
+  String statsScaleHours(int hours);
+
+  /// No description provided for @statsToday.
+  ///
+  /// In it, this message translates to:
+  /// **'{day} (oggi)'**
+  String statsToday(String day);
+
+  /// No description provided for @statsComparedToRange.
+  ///
+  /// In it, this message translates to:
+  /// **'rispetto a {range}'**
+  String statsComparedToRange(String range);
 }
 
 class _AppLocalizationsDelegate

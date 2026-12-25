@@ -1491,17 +1491,6 @@
   "statsTopAlbums": "Álbuns mais ouvidos",
   "statsFavouriteHour": "Hora preferida",
   "statsFirstListen": "Primeira reprodução",
-  "statsFirstValue": "{title}, {date}",
-  "@statsFirstValue": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "statsYourMonth": "O seu mês",
   "ruleWarning": "Não percebo «{term}»: procuro-o como texto.",
   "@ruleWarning": {
@@ -5425,22 +5414,6 @@
   "daylistSavedOpen": "Abrir",
   "daylistSaveFailed": "Não foi possível salvar a playlist. Tente novamente.",
   "daylistRegenerate": "Regenerar",
-  "highlightsDeltaMore": "mais {time} do que no mês passado",
-  "@highlightsDeltaMore": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "highlightsDeltaLess": "menos {time} do que no mês passado",
-  "@highlightsDeltaLess": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "highlightsMonthSemantics": "Este mês ouviu {time}",
   "@highlightsMonthSemantics": {
     "placeholders": {
@@ -5456,35 +5429,6 @@
         "type": "String"
       },
       "delta": {
-        "type": "String"
-      }
-    }
-  },
-  "highlightsTopSemantics": "{rank}, {title}, {artist}, {plays}",
-  "@highlightsTopSemantics": {
-    "placeholders": {
-      "rank": {
-        "type": "int"
-      },
-      "title": {
-        "type": "String"
-      },
-      "artist": {
-        "type": "String"
-      },
-      "plays": {
-        "type": "String"
-      }
-    }
-  },
-  "highlightsArtistsMonth": "Artistas do mês",
-  "highlightsArtistSemantics": "{name}, {plays}",
-  "@highlightsArtistSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "plays": {
         "type": "String"
       }
     }
@@ -6058,6 +6002,122 @@
   "@bgRatioLightened": {
     "placeholders": {
       "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "statsArtistOfMonth": "Artista do mês",
+  "statsArtistOfYear": "Artista do ano",
+  "statsShowAll": "Mostrar tudo",
+  "statsShowAllArtists": "Mostrar todos os artistas",
+  "statsShowAllTracks": "Mostrar todas as faixas",
+  "statsShowAllAlbums": "Mostrar todos os álbuns",
+  "statsPlayedTracks": "Faixas ouvidas",
+  "statsFewNote": "Com menos de 10 reproduções aparecem apenas o tempo e as faixas. Artistas, álbuns e horas surgem a partir de 10 reproduções.",
+  "statsEmptyHelp": "Ouve uma faixa e volta aqui.",
+  "statsTableToggle": "Ver os dados em tabela",
+  "statsBarPrevious": "Valor anterior",
+  "statsBarNext": "Valor seguinte",
+  "statsLongestDay": "Dia mais longo",
+  "statsLongestMonth": "Mês mais longo",
+  "statsHoursTitle": "A que horas ouves",
+  "statsPeakHour": "{range}, {plays}, mais do que em qualquer outra hora",
+  "@statsPeakHour": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "plays": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRangeDays": "{from}–{to} de {month}",
+  "@statsRangeDays": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRangeMonths": "{from}–{to} de {year}",
+  "@statsRangeMonths": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsComparedTo": "em relação a {range} ({time})",
+  "@statsComparedTo": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSameAs": "O mesmo tempo que {range} ({time})",
+  "@statsSameAs": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDeltaMore": "{time} a mais",
+  "@statsDeltaMore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDeltaLess": "{time} a menos",
+  "@statsDeltaLess": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsScaleHours": "{hours} h",
+  "@statsScaleHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "statsToday": "{day} (hoje)",
+  "@statsToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsComparedToRange": "em relação a {range}",
+  "@statsComparedToRange": {
+    "placeholders": {
+      "range": {
         "type": "String"
       }
     }

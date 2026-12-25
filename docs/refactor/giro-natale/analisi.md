@@ -371,4 +371,11 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1595 | 253 | fatto | con la tinta spenta il player mostra lo sfondo del tema, anche mentre si apre e si chiude |
 | F-1596 | 253 | fatto | regole riscritte in `ui-e-design.md` e nelle decisioni D-08, D-21, D-23, D-54 |
 | F-1597 | 253 | fatto | editor con tipi, stili, 3-4 colori, sei tavolozze, animazione, intensità e colori adattati |
+| F-1608 | 255 | fatto | pagina «Il podio»: foto grande, tempo, confronto, barre con tabella, fatti, ore |
+| F-1609 | 255 | fatto | foto degli artisti da YouTube Music, scaricate una volta e tenute sul dispositivo |
+| F-1610 | 255 | fatto | in Highlights e Statistiche vince l’immagine scelta a mano |
+| F-1611 | 255 | fatto | righe e riquadri si toccano; «Mostra tutti» con 10 righe |
+| F-1612 | 255 | fatto | un nodo per riga, titoli di sezione come intestazioni, pulsanti sulle barre |
+| F-1613 | 255 | fatto | ore, brani diversi, confronto e giorno più lungo, senza cambiare i numeri di prima |
+| F-1614 | 255 | fatto | Highlights e Statistiche con gli stessi componenti |
 

@@ -112,9 +112,7 @@ class YtmCatalog {
   /// opened before is found by name in the cache, so its saved page opens.
   Future<List<YtmArtistRef>> searchArtists(String query, String hl, {CancelToken? cancel}) async {
     try {
-      return await client.searchMusic(query, parseArtistSearch,
-          params: artistsFilter,
-          hl: hl, mask: artistsMask, isEmpty: (r) => r.isEmpty, cancel: cancel);
+      return await searchArtistsLive(query, hl, cancel: cancel);
     } on YtException {
       final saved = await _cachedArtist(query);
       if (saved == null) rethrow;
@@ -122,6 +120,11 @@ class YtmCatalog {
       return [saved];
     }
   }
+
+  /// The search alone, no offline answer: a 429 or a failure reaches the caller.
+  Future<List<YtmArtistRef>> searchArtistsLive(String query, String hl, {CancelToken? cancel}) =>
+      client.searchMusic(query, parseArtistSearch,
+          params: artistsFilter, hl: hl, mask: artistsMask, isEmpty: (r) => r.isEmpty, cancel: cancel);
 
   /// Albums, singles and EPs matching [query], best first. Not cached.
   Future<List<YtmAlbumHit>> searchAlbums(String query, String hl, {CancelToken? cancel}) =>

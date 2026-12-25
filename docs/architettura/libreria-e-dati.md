@@ -121,6 +121,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - `cover_source`: 0 automatica, 1 album a mano, 2 brano a mano.
 - **Brani in streaming salvati (fase 246, D-1160)**: `saveStream`/`ingestStream` scaricano la miniatura (`CoverFetcher`, fuori dalla transazione) e la salvano sotto la chiave `thumb|<albumKey>` con `hasCover` falso: la chiave vera dell'album resta libera per la copertina grande dell'arricchimento. Il backup porta `hasCover` (scritto solo se vero; i vecchi backup lo leggono falso, la copertina può essere ricercata dall'arricchimento). `translation_cache.json` (traduzioni salvate) sta in cartella dati, fuori dal backup (D-1159).
 - Immagine dell'artista scelta a mano: `CoverOps.setArtistCover`, riga di `artist_infos` con chiave `image:<artistKey>` (esclusa da biografie e Memoria); nel backup come `artistImages` di `user_data.json` (D-566).
+- **Foto degli artisti (fase 255)**: `services/covers/artist_photo_service.dart`, provider in `artist_photo_providers.dart` (nullo nella lite). Ordine mostrato: immagine a mano, foto scaricata, copertina, iniziali. La foto è il file `coverKeyFor('artistphoto:<chiave>')` nelle copertine, col nome che inizia per `artistphoto-`: nessuna riga nel database, e il backup la salta dal nome (anche se l’artista non c’è più). Fonte: indirizzo già noto; se manca o non risponde (403, 404) una sola ricerca dal vivo (`searchArtistsLive`, mai le pagine salvate, così un 429 arriva al servizio) di un profilo unico con quel nome intero («Earth, Wind & Fire» non prende la foto di «Earth»; chiave vuota, come «!!!», o due seguiti omonimi: nessun indirizzo noto); 544 px, 4 MB, solo dagli host delle immagini a ogni passaggio di un reindirizzamento. Un 403 sull’immagine vale «nessuna foto», un 429 la pausa. Stato in `artist_photos.json` (solo «nessuna foto», ricontrollata dopo 30 giorni, e la pausa di 24 h dopo un 429, che resta al riavvio e a un orologio spostato indietro, mai oltre 24 h da adesso). Limiti: solo gli artisti mostrati (10 per visita), uno alla volta; serve `autoEnrich` e la rete dell’arricchimento; uscire dalla pagina svuota la sua coda.
 - Ogni scrittura che cambia `album_key` passa da `settleMovedCover`.
 
 ### Scansione
@@ -237,7 +238,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 
 Dalle vecchie trappole (archivio `../storico/gotchas.md`):
 
-- `lower()` di SQLite è solo ASCII, quello di Dart no: confrontare con `lower(trim(?))` su entrambi i lati.
+- `lower()` di SQLite è solo ASCII, quello di Dart no: confrontare con `lower(trim(?))` su entrambi i lati. Anche `trim()` di SQLite toglie solo gli spazi: per le chiavi delle statistiche c'è `_artistKeySql` (i caratteri di `trim()` di Dart).
 - Gli artisti della libreria sono raggruppati per credito completo (`creditedArtists`, D-95).
 - `CoverStore.saveFromBytes` salva sotto `sha1(key)`: non aspettarsi `manual:` nel DB.
 - Mai passare file grandi come `Uint8List` su un MethodChannel: usare `saveFileAt` (canale `codecore/save`).

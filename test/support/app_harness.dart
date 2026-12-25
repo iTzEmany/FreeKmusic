@@ -1,3 +1,4 @@
+import 'package:codecore/providers/artist_photo_providers.dart' show artistPhotoServiceProvider;
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
 import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/providers/romanization_providers.dart';
@@ -116,6 +117,8 @@ class Harness {
         ),
         // The hostname differs between machines and CI runners (golden phone_150 settings).
         systemDeviceNameProvider.overrideWithValue('Test PC'),
+        // No photo downloads nor their state file.
+        artistPhotoServiceProvider.overrideWithValue(null),
         // Never the real InnerTube catalog.
         // Opening «Controllo libreria» runs a second opinion and hashes same-size files: never online, never a real file.
         secondOpinionJobProvider.overrideWith(NoSecondOpinion.new),

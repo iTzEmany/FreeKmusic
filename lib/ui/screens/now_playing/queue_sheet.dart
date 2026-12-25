@@ -18,7 +18,7 @@ import '../../widgets/dismiss_background.dart';
 import '../../widgets/panel_shell.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/track_row.dart';
-import '../stats/stats_screen.dart' show formatListened;
+import '../../../core/text/format_utils.dart';
 import 'suggestions_screen.dart';
 import '../../../data/repositories/track_kinds.dart';
 import '../../../data/repositories/track_trim.dart' show playedDurationMs;
