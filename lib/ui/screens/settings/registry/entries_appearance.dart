@@ -1,3 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../theme/app_theme.dart';
+import '../../../../providers/custom_themes_providers.dart';
+import '../../../../providers/settings_providers.dart';
 import '../appearance_tiles.dart';
 import '../icon_follow_tile.dart';
 import '../theme_tiles.dart';
@@ -86,7 +90,7 @@ final appearanceEntries = [
     section: SettingsSection.myThemes,
     advanced: SettingsAdvanced.av1,
     title: (l) => l.themeNew,
-    builder: (_) => const NewThemeSwatch(),
+    builder: (_) => const NewThemeTile(),
   ),
   SettingsEntry(
     id: 'A3',
@@ -94,6 +98,10 @@ final appearanceEntries = [
     section: SettingsSection.myThemes,
     advanced: SettingsAdvanced.av1,
     title: (l) => l.themeEditorTitle,
+    shown: (ref) {
+      final id = customThemeIdOf(ref.watch(settingsProvider.select((s) => s.theme)));
+      return id != null && ref.watch(customThemesProvider).byId(id) != null;
+    },
     builder: (_) => const ThemeActionsTile(),
   ),
   SettingsEntry(

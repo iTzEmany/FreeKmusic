@@ -1,12 +1,12 @@
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/ui/screens/settings/download_settings_tiles.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/settings_groups.dart';
 
 void main() {
   testWidgets(

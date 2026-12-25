@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../providers/settings_providers.dart';
 import '../advanced_section.dart';
 import '../cleanup_tiles.dart';
 import '../library_tiles.dart';
@@ -143,6 +145,7 @@ final libraryEntries = [
     section: SettingsSection.offline,
     advanced: SettingsAdvanced.av4,
     title: (l) => l.offlineSection,
+    shown: (ref) => ref.watch(settingsProvider.select((s) => s.offlineAuto)),
     builder: (_) => const OfflineListsTile(),
   ),
   SettingsEntry(
@@ -151,6 +154,7 @@ final libraryEntries = [
     section: SettingsSection.offline,
     advanced: SettingsAdvanced.av4,
     title: (l) => l.offlineCapTitle,
+    shown: (ref) => ref.watch(settingsProvider.select((s) => s.offlineAuto)),
     builder: (_) => const OfflineCapTile(),
   ),
   SettingsEntry(
@@ -159,6 +163,7 @@ final libraryEntries = [
     section: SettingsSection.offline,
     advanced: SettingsAdvanced.av4,
     title: (l) => l.offlineDownloadNow,
+    shown: (ref) => ref.watch(settingsProvider.select((s) => s.offlineAuto)),
     builder: (_) => const OfflineNowTile(),
   ),
   SettingsEntry(

@@ -16,17 +16,17 @@ Regole: file ≤ 600 righe e `build` ≤ 150 (le pagine si dividono per pagina);
   - Passi: 1) una voce = una riga visibile, con l'`id` della tabella di `impostazioni.md` e la chiave del widget `setting-<id>`; 2) un tile che oggi porta più righe (`shuffle_plus_tiles`, `mobile_data_tiles`, `offline_tiles`, `advanced_section`, `download_settings_tiles`) si divide in un widget per voce, stessa logica e stessi provider; 3) le 3 note di Casuale+ (R5, R7, R8) diventano il sottotitolo di R6; 4) `visibleEntries(page, advanced, ctx)` filtra per piattaforma e flavor.
   - Comando mirato: `flutter test test/ui/settings_registry_test.dart` + `flutter analyze`
   - Fatto quando: id unici; nessuna schermata AV con più di 8 voci visibili; sommando tutte le piattaforme e i flavor le voci tornano ai conti di `impostazioni.md` (105 righe = 47 essenziali + 51 avanzate + 7 «da unire», che diventano 3 fusioni).
-- [ ] 256.2 Aspetto, Riproduzione, Backup, Informazioni, Scorciatoie, AV1 e AV2 (F-1630, F-1631, F-1635, F-1636)
+- [x] 256.2 Aspetto, Riproduzione, Backup, Informazioni, Scorciatoie, AV1 e AV2 (F-1630, F-1631, F-1635, F-1636)
   - File: `appearance_page.dart`, `playback_page.dart`, `backup_page.dart`, `advanced_page.dart` (diventa `about_page.dart`; `SettingsPage.advanced` → `about`, con grep che nessun valore salvato usi il nome), `settings_pages.dart`, `test/ui/settings_pages_snapshot_test.dart` (da ribaltare), `test/ui/advanced_settings_test.dart`.
   - Passi: 1) le pagine si costruiscono dal registro; I1 passa a Riproduzione e le soglie d'import I2-I4 a AV3; 2) F-1630: «Copertina che ruota» spenta, con sottotitolo «Spenta da Animazioni ridotte», quando `reducedMotion` è acceso; 3) F-1631: sottotitoli del mockup per A9, A10, R12, R6 (Casuale+ in una riga con cursore, stato e consumo stimato nel sottotitolo); 4) F-1635: i due «Ripristina» restano separati: I4 «Valori predefiniti dell'importazione» (AV3), I5 «Rimetti velocità, ritardo e karaoke come all'inizio» (AV2); 5) F-1636: equalizzatore senza motore = riga spenta con `eqUnavailableDesktop`; karaoke senza servizio e «Icona a tema» con launcher che non la supporta = riga spenta con il motivo; sul sistema sbagliato la voce non compare.
   - Comando mirato: `flutter test test/ui/settings_pages_snapshot_test.dart test/ui/settings_index_test.dart test/ui/advanced_settings_test.dart test/data/settings_roundtrip_test.dart` + `flutter analyze`
   - Fatto quando: lo snapshot (pagina › sezione › titolo, Android e computer) coincide con l'albero di `impostazioni.md`; nessuna riga persa.
-- [ ] 256.3 Libreria, Online, Daylist, AV3, AV4, AV6, AV7, AV8 (F-1625, F-1626, F-1629, F-1634)
+- [x] 256.3 Libreria, Online, Daylist, AV3, AV4, AV6, AV7, AV8 (F-1625, F-1626, F-1629, F-1634)
   - File: `library_page.dart`, `online_page.dart`, `settings_pages.dart` (`_daylist`), `settings_summaries.dart`, test come sopra.
   - Passi: 1) Online mostra solo O1, O3, O4, O2, O13, O14; il resto in AV6 (dati online), AV7 (nuove uscite e podcast), AV8 (download da YouTube, solo full); 2) Daylist = pagina propria nell'indice (O20) con O21/O22 in «Altre opzioni»; si toglie il doppione da Online e il riepilogo `daylistSummaryPage` si vede; 3) F-1629: nessuna unione, solo i nomi nuovi; 4) la barra «Altre opzioni» compare solo se la schermata ha almeno una voce visibile.
   - Comando mirato: `flutter test test/ui/settings_pages_snapshot_test.dart test/ui/release_settings_tiles_test.dart test/ui/settings_index_test.dart` + `flutter analyze`
   - Fatto quando: snapshot allineato; Daylist e le sue due voci raggiungibili da indice e dal pulsante della schermata Daylist.
-- [ ] 256.4 Rete e dispositivi, AV5, AV9 (F-1628)
+- [x] 256.4 Rete e dispositivi, AV5, AV9 (F-1628)
   - File: `network_page.dart`, `mobile_data_tiles.dart`, `test/providers/mobile_data_keys_test.dart`, `test/ui/settings_network_test.dart`.
   - Passi: con «Usa i dati mobili» **acceso** la schermata AV5 mostra solo la nota «Le eccezioni non servono ora: usi già i dati mobili per tutto» e il pulsante «Spegni i dati mobili»; con l'interruttore **spento** le 4 eccezioni sono attive e si leggono «Anche con i dati mobili» (titoli del mockup); `onChanged: s.mobileData ? null` sparisce; nessuna chiave cambia.
   - Comando mirato: `flutter test test/providers/mobile_data_keys_test.dart test/ui/settings_network_test.dart test/ui/settings_pages_snapshot_test.dart` + `flutter analyze`
@@ -68,3 +68,8 @@ Aprire le Impostazioni sul Redmi (telefono) e controllare che ogni voce che usi 
 ## Note di deviazione
 
 - 256.1: R5, R7, R8 stanno nella voce R6 (la riga a schermo non cambia, il sottotitolo unico è di 256.2); A13 «Barre» è in AV1; O21/O22 usano `SettingsAdvanced.avd`; le pagine non importano il registro (ciclo di import).
+- 256.2-256.4: niente `about_page.dart` né file di pagina: `settings_pages/` è sparita, `SettingsPageView` costruisce pagine e schermate avanzate dal registro; i gruppi di widget usati solo dai test (`OfflineTiles`, `ThemeTiles`, …) stanno in `test/support/settings_groups.dart`.
+- Una riga «Altre opzioni» per schermata avanzata con qualcosa sul dispositivo (col nome della schermata se sono più d'una), così ogni voce resta a 2 passi. AV5 resta apribile con i dati mobili accesi (mostra la nota).
+- Titoli di pannello solo dove la riga da sola non basta: cuffie, nuove uscite, eccezioni, dispositivi fidati. Testo nuovo di Informazioni: «Informazioni e aiuto».
+- F-1636: l'equalizzatore senza motore è spento solo sul computer (il motivo parla del computer); su Android senza motore resta nascosto.
+- N10 e N11 sono solo in AV9 (tolti da «Jam a distanza»); il collegamento dalla Cronologia apre AV2.

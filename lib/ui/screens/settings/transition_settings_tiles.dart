@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../core/audio/audio_prefs.dart' show TransitionMode;
 import '../../widgets/segmented_blocks.dart';
@@ -20,20 +19,6 @@ const _icons = {
   TransitionMode.gapless: Icons.link_rounded,
   TransitionMode.crossfade: Icons.blur_linear_rounded,
 };
-
-/// «Passaggio tra i brani»: normal, gapless or crossfade, and its options.
-class TransitionSettingsTiles extends StatelessWidget {
-  const TransitionSettingsTiles({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      setting('R2', const TransitionModeTile()),
-      setting('R3', const CrossfadeLengthTile()),
-      setting('R4', const CrossfadePlainInAlbumTile()),
-    ],
-  );
-}
 
 class TransitionModeTile extends ConsumerWidget {
   const TransitionModeTile({super.key});

@@ -7,13 +7,13 @@ import 'package:codecore/services/online/ytdlp/download_queue.dart' show Downloa
 import 'package:codecore/services/online/catalog/external_collection.dart';
 import 'package:codecore/services/online/search/shared_text.dart';
 import 'package:codecore/core/online/yt_types.dart';
-import 'package:codecore/ui/screens/settings/download_settings_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
+import '../support/settings_groups.dart';
 
 class _Matcher implements CollectionMatcher {
   @override

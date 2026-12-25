@@ -9,7 +9,6 @@ import 'package:codecore/services/tags/tag_backups.dart';
 import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:codecore/ui/screens/cleanup/tag_backups_screen.dart';
-import 'package:codecore/ui/screens/settings/tag_write_tiles.dart';
 import 'package:codecore/ui/screens/track_edit_dialog.dart';
 import 'package:codecore/ui/widgets/tag_write_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/menu_support.dart';
+import '../support/settings_groups.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
@@ -33,7 +33,7 @@ class _Tiles extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      Scaffold(body: ListView(children: tagWriteTiles(context, ref)));
+      Scaffold(body: ListView(children: tagWriteTiles));
 }
 
 void main() {

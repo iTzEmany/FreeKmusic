@@ -1,9 +1,9 @@
-import 'package:codecore/ui/screens/settings/release_settings_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/releases_support.dart';
+import '../support/settings_groups.dart';
 
 void main() {
   testWidgets('the switches write the options; «Controlla solo su Wi‑Fi» moved to Settings > Network (185.2)', (tester) async {

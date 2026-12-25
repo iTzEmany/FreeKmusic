@@ -2,18 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/tag_backup_providers.dart';
 import '../cleanup/tag_backups_screen.dart';
 import '../../widgets/confirm.dart';
-
-/// «Write edits into the files» (with its warning) and «Tag backups».
-List<Widget> tagWriteTiles(BuildContext context, WidgetRef ref) => [
-  setting('L16', const WriteTagsTile()),
-  setting('L17', const WriteTagsAfterDownloadTile()),
-  setting('L18', const TagBackupsTile()),
-];
 
 class WriteTagsTile extends ConsumerWidget {
   const WriteTagsTile({super.key});

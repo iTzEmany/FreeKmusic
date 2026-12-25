@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/platform.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/equalizer_providers.dart';
 import '../../../providers/karaoke_providers.dart' show separationServiceProvider;
@@ -9,17 +10,21 @@ import '../../shell/shell_nav.dart';
 import 'dislikes_screen.dart';
 import 'equalizer_screen.dart';
 
-/// Only where there is an audio engine with an equalizer.
+/// Off, with the reason, on a computer without an engine with an equalizer.
 class EqualizerTile extends ConsumerWidget {
   const EqualizerTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(equalizerProvider) == null) return const SizedBox.shrink();
+    final missing = ref.watch(equalizerProvider) == null;
+    // The reason given is the computer's: a phone without an engine has no row, as before.
+    if (missing && !isDesktop) return const SizedBox.shrink();
     return ListTile(
       leading: const Icon(Icons.equalizer_rounded),
       title: Text(context.l10n.equalizer),
+      subtitle: missing ? Text(context.l10n.eqUnavailableDesktop) : null,
       trailing: const Icon(Icons.chevron_right),
+      enabled: !missing,
       onTap: () => ShellNav.open<void>(context, const EqualizerScreen()),
     );
   }
@@ -39,21 +44,24 @@ class DislikesTile extends StatelessWidget {
   );
 }
 
-/// Only where the separation service exists.
+/// Off, with the reason, where the separation service does not exist.
 class KaraokeTile extends ConsumerWidget {
   const KaraokeTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(separationServiceProvider) == null) return const SizedBox.shrink();
+    final missing = ref.watch(separationServiceProvider) == null;
+    final on = ref.watch(settingsProvider.select((s) => s.showKaraoke));
     return SwitchListTile(
       key: const ValueKey('show-karaoke'),
       title: Text(context.l10n.showKaraoke),
-      subtitle: Text(context.l10n.showKaraokeHint),
-      value: ref.watch(settingsProvider.select((s) => s.showKaraoke)),
-      onChanged: (v) => ref
-          .read(settingsProvider.notifier)
-          .update((c) => c.copyWith(showKaraoke: v, karaokeOn: v && c.karaokeOn)),
+      subtitle: Text(missing ? context.l10n.karaokeUnavailable : context.l10n.showKaraokeHint),
+      value: !missing && on,
+      onChanged: missing
+          ? null
+          : (v) => ref
+              .read(settingsProvider.notifier)
+              .update((c) => c.copyWith(showKaraoke: v, karaokeOn: v && c.karaokeOn)),
     );
   }
 }
@@ -77,6 +85,7 @@ class ShowUndoTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
     key: const ValueKey('show-undo'),
     title: Text(context.l10n.syncSettingUndo),
+    subtitle: Text(context.l10n.showUndoHint),
     value: ref.watch(settingsProvider.select((s) => s.showUndoSnackbar)),
     onChanged: (v) => ref.read(settingsProvider.notifier).update((c) => c.copyWith(showUndoSnackbar: v)),
   );

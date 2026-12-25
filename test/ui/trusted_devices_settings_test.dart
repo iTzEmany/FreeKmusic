@@ -71,7 +71,7 @@ Future<void> _pairOne(
   await tester.runAsync(() => h.store.writeTrustedDevicesRaw(devices.encode()));
   await h.pump(
     tester,
-    const Scaffold(body: SettingsScreen(initial: SettingsPage.network)),
+    const Scaffold(body: SettingsPageView(SettingsPage.network, advanced: SettingsAdvanced.av9)),
     extraOverrides: [shareHubProvider.overrideWith(_Hub.new)],
   );
   await tester.ensureVisible(find.text('PC di Marco'));
@@ -85,7 +85,7 @@ void main() {
     final h = await Harness.create(tester);
     await h.pump(
       tester,
-      const Scaffold(body: SettingsScreen(initial: SettingsPage.network)),
+      const Scaffold(body: SettingsPageView(SettingsPage.network, advanced: SettingsAdvanced.av9)),
     );
     expect(
       find.text('Rete locale'),
@@ -114,7 +114,7 @@ void main() {
       );
       await h.pump(
         tester,
-        const Scaffold(body: SettingsScreen(initial: SettingsPage.network)),
+        const Scaffold(body: SettingsPageView(SettingsPage.network, advanced: SettingsAdvanced.av9)),
       );
 
       expect(find.text('Dispositivi fidati'), findsOneWidget);
@@ -241,7 +241,7 @@ void main() {
       );
       await h.pump(
         tester,
-        const Scaffold(body: SettingsScreen(initial: SettingsPage.network)),
+        const Scaffold(body: SettingsPageView(SettingsPage.network, advanced: SettingsAdvanced.av9)),
       );
       final subs = find.textContaining(', abbinato il');
       expect(subs, findsNWidgets(6));
@@ -298,7 +298,7 @@ void main() {
       await tester.runAsync(() => h.store.writeTrustedDevicesRaw(devices.encode()));
       await h.pump(
         tester,
-        const Scaffold(body: SettingsScreen(initial: SettingsPage.network)),
+        const Scaffold(body: SettingsPageView(SettingsPage.network, advanced: SettingsAdvanced.av9)),
       );
       final tile = find.text('Rimuovi i vecchi «MI A3» (1)');
       await tester.ensureVisible(tile);

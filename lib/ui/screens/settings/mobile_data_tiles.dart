@@ -3,36 +3,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/settings/settings_store.dart';
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../providers/settings_providers.dart';
-import 'settings_group.dart';
 import '../../theme/tokens.dart';
 
-/// Settings > Network: the one «Usa i dati mobili» switch and, under it, the per-feature «Anche con i dati mobili»
-/// exceptions (D-863, D-888). The exceptions only work with the main switch off, so with it on they are greyed out.
-List<SettingsGroup> mobileDataGroups(BuildContext context, WidgetRef ref) {
-  final l = context.l10n;
-  final on = ref.watch(settingsProvider).mobileData;
-  return [
-    SettingsGroup(title: l.mobileDataSection, children: [setting('N1', const MobileDataTile())]),
-    SettingsGroup(
-      title: l.mobileDataExceptions,
-      children: [
-        setting('N2', const MobileDataExceptionTile(MobileDataException.prefetch)),
-        setting('N3', const MobileDataExceptionTile(MobileDataException.enrich)),
-        setting('N4', const MobileDataExceptionTile(MobileDataException.suggestions)),
-        setting('N5', const MobileDataExceptionTile(MobileDataException.releases)),
-        Padding(
-          padding: const EdgeInsets.all(CcDims.gap16),
-          child: Text(
-            on ? l.mobileDataNoteLocked : l.mobileDataNoteFree,
-            style: Theme.of(context).textTheme.bodySmall,
+/// AV5 with «Usa i dati mobili» on (F-1628): the exceptions have nothing to say, only the way to turn it off.
+class MobileDataNotNeeded extends ConsumerWidget {
+  const MobileDataNotNeeded({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.all(CcDims.gap16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.mobileDataNotNeeded),
+          const SizedBox(height: CcDims.gap12),
+          FilledButton(
+            key: const ValueKey('mobile-data-turn-off'),
+            onPressed: () => _set(ref, (c) => c.copyWith(mobileData: false)),
+            child: Text(l.mobileDataTurnOff),
           ),
-        ),
-      ],
-    ),
-  ];
+        ],
+      ),
+    );
+  }
 }
 
 Future<void> _set(WidgetRef ref, AppSettings Function(AppSettings) f) async {
@@ -99,7 +96,7 @@ class MobileDataExceptionTile extends ConsumerWidget {
       title: Text(title),
       subtitle: Text(hint),
       value: value,
-      onChanged: s.mobileData ? null : (v) => _set(ref, (c) => write(c, v)),
+      onChanged: (v) => _set(ref, (c) => write(c, v)),
     );
   }
 }

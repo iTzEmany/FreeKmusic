@@ -2,21 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/releases_providers.dart';
-
-/// Settings → «Nuove uscite»: the most listened artists, and the notification (Android and computer). Mobile data lives in Settings > Network (D-863).
-class ReleaseSettingsTiles extends StatelessWidget {
-  const ReleaseSettingsTiles({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      setting('O9', const ReleaseTopArtistsTile()),
-      setting('O10', const ReleaseNotifyTile()),
-    ],
-  );
-}
 
 class ReleaseTopArtistsTile extends ConsumerWidget {
   const ReleaseTopArtistsTile({super.key});

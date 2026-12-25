@@ -2,19 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/duplicate_providers.dart';
 import '../../../providers/library_check_providers.dart' show libraryCheckSummaryIfAny;
 import '../library/library_check_screen.dart';
 import '../cleanup/hidden_tracks_screen.dart';
-import 'tag_write_tiles.dart';
-
-/// The «Pulizia libreria» entries of Settings: library check, hidden tracks and writing tags into files.
-List<Widget> cleanupTiles(BuildContext context, WidgetRef ref) => [
-  setting('L14', const LibraryCheckTile()),
-  setting('L15', const HiddenTracksTile()),
-  ...tagWriteTiles(context, ref),
-];
 
 class LibraryCheckTile extends ConsumerWidget {
   const LibraryCheckTile({super.key});

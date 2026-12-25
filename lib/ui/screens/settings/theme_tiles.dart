@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_log.dart';
 import '../../../core/paths.dart';
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/settings_providers.dart';
 import '../../theme/theme_providers.dart';
 import '../../../providers/custom_themes_providers.dart';
@@ -25,22 +24,6 @@ import '../../widgets/show_msg.dart';
 
 /// The largest theme file taken in: a theme is a few hundred bytes.
 const _maxThemeFileBytes = 256 * 1024;
-
-/// «Tema» and «Colore di accento» of Impostazioni → Aspetto: the built-in
-/// themes, the user's own, and what can be done with them.
-class ThemeTiles extends StatelessWidget {
-  const ThemeTiles({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      setting('A1', const ThemeChoiceTile()),
-      setting('A3', const ThemeActionsTile()),
-      setting('A4', const ThemeImportTile()),
-      setting('A5', const AccentTile()),
-    ],
-  );
-}
 
 void _select(WidgetRef ref, String value) =>
     ref.read(settingsProvider.notifier).update((s) => s.copyWith(theme: value));
@@ -127,7 +110,6 @@ class _ThemeChoiceTileState extends ConsumerState<ThemeChoiceTile> {
                 selected: active?.id == t.id,
                 onTap: () => _select(ref, customThemeSettingValue(t.id)),
               )),
-            _gap(setting('A2', const NewThemeSwatch())),
           ],
         ),
       ),
@@ -135,17 +117,15 @@ class _ThemeChoiceTileState extends ConsumerState<ThemeChoiceTile> {
   }
 }
 
-/// The «+» swatch that starts a custom theme.
-class NewThemeSwatch extends ConsumerWidget {
-  const NewThemeSwatch({super.key});
+/// The row that starts a custom theme.
+class NewThemeTile extends ConsumerWidget {
+  const NewThemeTile({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ThemeSwatch(
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
     key: const ValueKey('theme-new'),
-    label: context.l10n.themeNew,
-    colors: context.cc,
-    selected: false,
-    mark: Icons.add_rounded,
+    leading: const Icon(Icons.add_rounded),
+    title: Text(context.l10n.themeNew),
     onTap: () => _new(context, ref),
   );
 }

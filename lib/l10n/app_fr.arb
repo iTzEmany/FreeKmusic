@@ -162,7 +162,6 @@
   "fieldGenre": "Genre",
   "restoreFromFile": "Restaurer depuis les tags du fichier",
   "titleRequired": "Le titre ne peut pas être vide",
-  "settingsAppearance": "Apparence",
   "settingsTheme": "Thème",
   "themeNotte": "Nuit violette",
   "themeOled": "Noir pur",
@@ -173,7 +172,6 @@
   "settingsCompact": "Mode compact",
   "settingsReducedMotion": "Animations réduites",
   "settingsLanguage": "Langue",
-  "settingsLibrary": "Bibliothèque",
   "rescanNow": "Réanalyser maintenant",
   "coverCacheCleared": "Cache des pochettes vidé",
   "settingsOnline": "En ligne",
@@ -183,7 +181,7 @@
   "settingsPageOnline": "En ligne et téléchargements",
   "settingsPageNetwork": "Réseau et appareils",
   "settingsPageBackup": "Sauvegarde",
-  "settingsPageAdvanced": "Avancé et infos",
+  "settingsPageAdvanced": "Informations et aide",
   "summaryLibrary": "{folders, plural, =0{0 dossier} one{1 dossier} other{{folders} dossiers}}, {tracks, plural, =0{0 titre} one{1 titre} other{{tracks} titres}}",
   "summaryTrusted": "{count, plural, =1{1 appareil de confiance} other{{count} appareils de confiance}}",
   "summaryNormalizeOn": "normalisation activée",
@@ -194,7 +192,6 @@
   "autoEnrichHint": "Recherche en ligne les métadonnées et les pochettes des nouveaux titres",
   "autoLyrics": "Paroles automatiques",
   "autoLyricsHint": "Télécharge les paroles depuis LRCLIB pour les nouveaux titres",
-  "settingsAbout": "À propos",
   "appVersion": "Version {version}",
   "@appVersion": {
     "placeholders": {
@@ -368,7 +365,6 @@
   "repeatModeOne": "Répéter : titre",
   "back": "Retour",
   "seekPosition": "Position dans le morceau",
-  "settingsPlayback": "Lecture",
   "normalizeVolume": "Normaliser le volume",
   "normalizeVolumeHint": "Utilise le ReplayGain des fichiers pour atténuer les titres trop forts",
   "nearbyDevices": "Appareils à proximité",
@@ -752,7 +748,6 @@
       }
     }
   },
-  "settingsLocalNetwork": "Réseau local",
   "removeAll": "Tout retirer",
   "csvImportMenu": "Importer depuis Exportify (CSV)",
   "csvImportIntroTitle": "Importer une playlist",
@@ -926,7 +921,7 @@
   "exportSaved": "Playlist exportée",
   "exportEmpty": "La playlist est vide",
   "exportFailed": "Impossible d’exporter la playlist",
-  "ytErrToolOutdated": "yt-dlp est trop ancien : mettez-le à jour (Paramètres, En ligne et téléchargements, Mettre à jour) et réessayez",
+  "ytErrToolOutdated": "yt-dlp est trop ancien : mettez-le à jour (Paramètres, En ligne et téléchargements, Téléchargements depuis YouTube, Mettre à jour) et réessayez",
   "ytDlpOutdatedBanner": "yt-dlp {version} est trop ancien : les téléchargements pourraient ne pas fonctionner",
   "@ytDlpOutdatedBanner": {
     "placeholders": {
@@ -935,7 +930,6 @@
       }
     }
   },
-  "settingsDownloads": "Téléchargements",
   "ytDlpVersion": "yt-dlp {version}",
   "@ytDlpVersion": {
     "placeholders": {
@@ -1065,7 +1059,7 @@
   "importSureThresholdHint": "Au-dessus de ce score, un titre importé est téléchargé sans demander",
   "importReviewThreshold": "À vérifier à partir de",
   "importReviewThresholdHint": "Entre ce score et le score sûr, le titre va dans « À vérifier » ; en dessous, dans « Introuvables »",
-  "importThresholdsReset": "Rétablir les valeurs par défaut",
+  "importThresholdsReset": "Valeurs par défaut de l’importation",
   "csvImportEstimateHours": "Durée estimée : environ {hours} h {minutes} min",
   "@csvImportEstimateHours": {
     "placeholders": {
@@ -1445,7 +1439,7 @@
   "historyToday": "Aujourd’hui",
   "historyYesterday": "Hier",
   "historyEmpty": "Ce que vous écoutez apparaîtra ici.",
-  "historyOff": "L’historique est désactivé : activez-le dans Paramètres, Lecture.",
+  "historyOff": "L’historique est désactivé : activez-le dans Paramètres, Lecture, Plus d’options.",
   "historyClear": "Vider l’historique",
   "historyClearTitle": "Vider l’historique ?",
   "historyClearBody": "Seule la liste des écoutes est vidée : les compteurs, les favoris et les playlists restent tels quels.",
@@ -1573,7 +1567,6 @@
     }
   },
   "tagNoneToRemove": "Les titres choisis n’ont pas d’étiquettes.",
-  "cleanupSection": "Nettoyage de la bibliothèque",
   "duplicatesTitle": "Doublons",
   "duplicatesExactBadge": "Identiques",
   "duplicatesProbableBadge": "Probables",
@@ -3830,7 +3823,6 @@
   "chartGridTitle": "Top 20 par genre",
   "chartCountryTitle": "Pays des classements",
   "chartCountryAuto": "Automatique (région de l’appareil)",
-  "storageGroupTitle": "Mémoire et streaming",
   "storageWhere": "Où tu gardes ta musique",
   "storageModeDevice": "Sur l’appareil",
   "storageModeStream": "En streaming",
@@ -5307,23 +5299,20 @@
   "offlineAutoAsk": "Activer Hors ligne automatique ?",
   "offlineAutoAskBody": "Il est désactivé : les titres gérés ne seront pas téléchargés tant que vous ne l’activez pas. Valable pour toutes les listes gérées.",
   "offlineAutoAskYes": "Activer",
-  "mobileDataSection": "Données mobiles",
   "mobileDataTitle": "Utiliser les données mobiles",
   "mobileDataOnHint": "Activé : tout peut utiliser les données mobiles.",
-  "mobileDataOffHint": "Désactivé : tout attend le Wi‑Fi, sauf les fonctions choisies ci-dessous.",
+  "mobileDataOffHint": "Désactivé : tout attend le Wi‑Fi, sauf les exceptions choisies dans « Plus d’options ».",
   "mobileDataExceptions": "Aussi avec les données mobiles",
-  "mobileDataPrefetch": "Précharger",
+  "mobileDataPrefetch": "Précharger les titres de la file",
   "mobileDataPrefetchHint": "Jusqu’à 3 titres d’avance",
-  "mobileDataEnrich": "Enrichir les données",
+  "mobileDataEnrich": "Compléter les données aussi en données mobiles",
   "mobileDataEnrichHint": "Pochettes, paroles et tags depuis le réseau",
-  "mobileDataSuggestions": "Suggestions, Aléatoire+, Daylist",
+  "mobileDataSuggestions": "Suggestions, Aléatoire+ et Daylist",
   "mobileDataSuggestionsHint": "Propositions téléchargées depuis le réseau",
   "mobileDataReleases": "Nouveautés",
   "mobileDataReleasesHint": "Vérification des nouveautés des artistes",
-  "mobileDataNoteLocked": "Désactivés : avec « Utiliser les données mobiles » activé, tout les utilise déjà. Éteignez l’interrupteur principal pour les activer.",
   "mobileDataNoteFree": "Seulement avec « Utiliser les données mobiles » désactivé : chaque fonction choisie utilise les données même hors Wi‑Fi.",
   "mobileDataWhyWaiting": "Préchargement, enrichissement, suggestions et nouveautés ne démarrent pas avec les données mobiles : ils attendent le Wi‑Fi.",
-  "shufflePlusMobileData": "Données mobiles",
   "shufflePlusMobileDataHint": "Réglés dans Réseau et appareils › Données mobiles",
   "offlineManagedOn": "Gérés par l’app, activé",
   "offlineMenuOn": "Hors ligne, activé",
@@ -5341,9 +5330,8 @@
   "settingsGroupMusic": "Musique",
   "settingsGroupOnline": "En ligne et réseau",
   "settingsGroupData": "Données et infos",
-  "backupGroupTitle": "Sauvegarder et restaurer",
   "autoBackupChooseFolder": "Choisis où l’enregistrer",
-  "rememberedValuesReset": "Réinitialiser les valeurs mémorisées",
+  "rememberedValuesReset": "Remettre vitesse, décalage et karaoké comme au début",
   "rememberedValuesHint": "La vitesse de lecture, la latence du Jam et le niveau du karaoké reviennent à leur valeur de départ.",
   "rememberedValuesDone": "Valeurs réinitialisées",
   "searchOnlineRow": "Rechercher en ligne : {query}",
@@ -6246,5 +6234,39 @@
     }
   },
   "jamRequestCancelled": "Demande annulée",
-  "jamLooking": "Recherche de la Jam…"
+  "jamLooking": "Recherche de la Jam…",
+  "settingsMoreOptions": "Plus d’options",
+  "settingsMoreTitle": "{page} : plus d’options",
+  "@settingsMoreTitle": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMoreCount": "{count, plural, one{1 réglage : {names}} other{{count} réglages : {names}}}",
+  "@settingsMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAvFiles": "Gestion des fichiers et importation",
+  "settingsAvExceptions": "Données mobiles : exceptions",
+  "settingsAvSongData": "Données des titres en ligne",
+  "settingsAvReleases": "Nouveautés et podcasts",
+  "settingsAvDownloader": "Téléchargements depuis YouTube",
+  "settingsAvConnections": "Connexions avancées",
+  "mobileDataNotNeeded": "Les exceptions sont inutiles pour le moment : vous utilisez déjà les données mobiles pour tout",
+  "mobileDataTurnOff": "Désactiver les données mobiles",
+  "settingsCompactHint": "Lignes sans sous-titre",
+  "settingsReducedMotionHint": "Arrête les effets et les animations",
+  "settingsSpinCoverReduced": "Désactivée par Animations réduites",
+  "showUndoHint": "Pour rétablir ce que vous venez de modifier",
+  "karaokeUnavailable": "Le karaoké n’est pas disponible sur cet appareil",
+  "iconFollowUnavailable": "L’écran d’accueil de ce téléphone ne le permet pas"
 }

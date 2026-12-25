@@ -10,7 +10,7 @@ import 'settings_summaries.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
 
-export 'settings_pages.dart' show SettingsPage, SettingsPageView, SettingsGroup, settingsPageTitle;
+export 'settings_pages.dart' show SettingsAdvanced, SettingsPage, SettingsPageView, SettingsGroup, settingsPageTitle;
 
 /// Settings as an index of pages. Phone: the index, each entry opens its
 /// page. Desktop: index on the left, the page on the right.

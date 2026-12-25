@@ -8,6 +8,7 @@ final shortcutsEntries = [
     section: SettingsSection.keyboard,
     platform: SettingsPlatform.desktop,
     title: (l) => l.settingsPageShortcuts,
+    ownGroups: true,
     builder: (_) => const ShortcutsTiles(),
   ),
 ];

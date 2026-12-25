@@ -1,3 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/audio/audio_prefs.dart' show TransitionMode;
+import '../../../../providers/settings_providers.dart';
 import '../about_tiles.dart';
 import '../advanced_section.dart';
 import '../playback_tiles.dart';
@@ -73,6 +76,7 @@ final playbackEntries = [
     section: SettingsSection.transition,
     advanced: SettingsAdvanced.av2,
     title: (l) => l.crossfadePlainInAlbum,
+    shown: (ref) => ref.watch(settingsProvider.select((s) => s.transition)) == TransitionMode.crossfade,
     builder: (_) => const CrossfadePlainInAlbumTile(),
   ),
   SettingsEntry(

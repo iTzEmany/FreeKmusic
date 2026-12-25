@@ -1,13 +1,13 @@
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/custom_themes_providers.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
-import 'package:codecore/ui/screens/settings/theme_tiles.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/settings_groups.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));

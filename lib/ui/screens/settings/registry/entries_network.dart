@@ -1,3 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../providers/jam_gate_providers.dart';
+import '../../../../providers/share_providers.dart';
+import '../../../../providers/jam_nearby_providers.dart' show jamBleAvailableProvider;
+import '../../../../providers/settings_providers.dart';
 import '../jam_gate_tiles.dart';
 import '../jam_remote_settings.dart';
 import '../mobile_data_tiles.dart';
@@ -42,6 +47,7 @@ final networkEntries = [
     advanced: SettingsAdvanced.av5,
     platform: SettingsPlatform.android,
     title: (l) => l.mobileDataPrefetch,
+    shown: (ref) => !ref.watch(settingsProvider.select((s) => s.mobileData)),
     builder: (_) => const MobileDataExceptionTile(MobileDataException.prefetch),
   ),
   SettingsEntry(
@@ -51,6 +57,7 @@ final networkEntries = [
     advanced: SettingsAdvanced.av5,
     platform: SettingsPlatform.android,
     title: (l) => l.mobileDataEnrich,
+    shown: (ref) => !ref.watch(settingsProvider.select((s) => s.mobileData)),
     builder: (_) => const MobileDataExceptionTile(MobileDataException.enrich),
   ),
   SettingsEntry(
@@ -60,6 +67,7 @@ final networkEntries = [
     advanced: SettingsAdvanced.av5,
     platform: SettingsPlatform.android,
     title: (l) => l.mobileDataSuggestions,
+    shown: (ref) => !ref.watch(settingsProvider.select((s) => s.mobileData)),
     builder: (_) => const MobileDataExceptionTile(MobileDataException.suggestions),
   ),
   SettingsEntry(
@@ -69,6 +77,7 @@ final networkEntries = [
     advanced: SettingsAdvanced.av5,
     platform: SettingsPlatform.android,
     title: (l) => l.mobileDataReleases,
+    shown: (ref) => !ref.watch(settingsProvider.select((s) => s.mobileData)),
     builder: (_) => const MobileDataExceptionTile(MobileDataException.releases),
   ),
   SettingsEntry(
@@ -93,6 +102,7 @@ final networkEntries = [
     section: SettingsSection.jam,
     advanced: SettingsAdvanced.av9,
     title: (l) => l.jamNearbyScanTitle,
+    shown: (ref) => ref.watch(jamBleAvailableProvider),
     builder: (_) => const JamNearbyScanTile(),
   ),
   SettingsEntry(
@@ -117,6 +127,7 @@ final networkEntries = [
     section: SettingsSection.devices,
     advanced: SettingsAdvanced.av9,
     title: (l) => l.trustedSection,
+    shown: (ref) => ref.watch(trustedDevicesProvider).all.isNotEmpty,
     builder: (_) => const TrustedDevicesTiles(),
   ),
   SettingsEntry(
@@ -125,6 +136,11 @@ final networkEntries = [
     section: SettingsSection.devices,
     advanced: SettingsAdvanced.av9,
     title: (l) => l.jamBlockedTitle,
+    shown: (ref) {
+      final gate = ref.watch(jamGateProvider);
+      return gate.blocked.isNotEmpty || gate.suspended.isNotEmpty;
+    },
+    ownGroups: true,
     builder: (_) => const JamGateTiles(),
   ),
   SettingsEntry(

@@ -6,7 +6,7 @@ import '../../../providers/settings_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart';
 import '../../widgets/shuffle_plus_text.dart';
 
-/// «Casuale+»: how to turn it on (a note), how often, a pointer to the mobile data setting, and what it is doing now. Used
+/// «Casuale+» in one row: how often, what it is doing now, the data it uses and how to turn it on. Used
 /// in Settings > Playback and in the sheet of the shuffle button.
 class ShufflePlusTiles extends ConsumerWidget {
   const ShufflePlusTiles({super.key});
@@ -24,15 +24,13 @@ class ShufflePlusTiles extends ConsumerWidget {
         : block == null
             ? l.shufflePlusActive
             : shufflePlusBlockText(l, block);
-    return Column(
-      children: [
-        ListTile(
-          leading: const Icon(Icons.shuffle_on_outlined),
-          title: Text(l.shufflePlusNote),
-        ),
-        ListTile(
-          title: Text(l.shufflePlusEvery(s.shufflePlusEvery)),
-          subtitle: Slider(
+    return ListTile(
+      leading: const Icon(Icons.shuffle_on_outlined),
+      title: Text(l.shufflePlusEvery(s.shufflePlusEvery)),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Slider(
             min: 3,
             max: 10,
             divisions: 7,
@@ -41,18 +39,12 @@ class ShufflePlusTiles extends ConsumerWidget {
             semanticFormatterCallback: (v) => '${v.round()}',
             onChanged: (v) => notifier.update((c) => c.copyWith(shufflePlusEvery: v.round())),
           ),
-        ),
-        ListTile(
-          key: const ValueKey('shuffle-plus-mobile-data'),
-          title: Text(l.shufflePlusMobileData),
-          subtitle: Text(l.shufflePlusMobileDataHint),
-        ),
-        ListTile(
-          dense: true,
-          title: Text(status, key: const ValueKey('shuffle-plus-status')),
-          subtitle: Text(l.shufflePlusData),
-        ),
-      ],
+          Text(status, key: const ValueKey('shuffle-plus-status')),
+          Text(l.shufflePlusData),
+          Text(l.shufflePlusNote),
+          Text(l.shufflePlusMobileDataHint, key: const ValueKey('shuffle-plus-mobile-data')),
+        ],
+      ),
     );
   }
 }

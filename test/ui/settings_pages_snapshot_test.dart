@@ -1,11 +1,19 @@
-// Flipped by F-1627 (fase 256): the settings tree is rebuilt (D-Impostazioni); the lists below are rewritten then.
+// The tree of the settings (fase 256, D-Impostazioni, `impostazioni.md`): page[/screen] › section › title.
+import 'dart:io';
+
 import 'package:codecore/core/app_info.dart' show kAppVersion;
 import 'package:codecore/core/platform.dart' show debugIsAndroidOverride, debugIsDesktopOverride;
+import 'package:codecore/l10n/l10n_for.dart';
 import 'package:codecore/providers/chinese_dictionary_providers.dart' show cedictPathProvider;
+import 'package:codecore/providers/jam_gate_providers.dart';
+import 'package:codecore/providers/jam_nearby_providers.dart' show jamBleAvailableProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/stream_providers.dart' show streamCacheProvider;
+import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;
 import 'package:codecore/services/stream/stream_cache.dart';
-import 'package:codecore/ui/screens/settings/settings_pages.dart';
+import 'package:codecore/ui/screens/settings/registry/settings_registry.dart';
+import 'package:codecore/ui/screens/settings/settings_pages.dart' show visibleSettingsPages;
+import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,280 +22,263 @@ import 'package:material_ui/material_ui.dart';
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
 
-/// page › group › title of every ListTile / SwitchListTile of a settings page, in screen order.
-List<String> _rows(WidgetTester t, SettingsPage page) {
-  final out = <String>[];
-  for (final e in find.descendant(of: find.byType(SettingsPageView), matching: find.byType(ListTile)).evaluate()) {
-    String group = '-';
-    e.visitAncestorElements((a) {
-      if (a.widget is SettingsGroup) {
-        group = (a.widget as SettingsGroup).title ?? '-';
-        return false;
-      }
-      return true;
+const _contexts = {
+  'android full': SettingsContext(android: true, desktop: false, full: true),
+  'android lite': SettingsContext(android: true, desktop: false, full: false),
+  'desktop full': SettingsContext(android: false, desktop: true, full: true),
+  'desktop lite': SettingsContext(android: false, desktop: true, full: false),
+};
+
+const _androidOnly = {'A7', 'R15', 'R16', 'R10', 'L1', 'N1', 'N2', 'N3', 'N4', 'N5', 'N16'};
+const _desktopOnly = {'I1', 'S1'};
+const _fullOnly = {'L5', 'O11', 'O9', 'O10', 'O15', 'O16', 'O17', 'O18', 'O19'};
+
+String _screen(SettingsEntry e) => e.advanced == null ? e.page.name : '${e.page.name}/${e.advanced!.name}';
+
+List<String> _tree(SettingsContext ctx) {
+  final l = l10nFor('it');
+  return [
+    for (final page in SettingsPage.values)
+      for (final a in [null, ...SettingsAdvanced.values])
+        for (final e in visibleEntries(page, a, ctx)) '${e.id} ${_screen(e)} › ${e.section.name} › ${e.title(l)}',
+  ];
+}
+
+String _idOf(Element e) => (e.widget.key! as ValueKey<String>).value.substring('setting-'.length);
+
+/// The ids of the rows on screen, top to bottom; every row belongs to an entry.
+List<String> _ids(WidgetTester t) {
+  final view = find.byType(SettingsPageView).last;
+  for (final row in find.descendant(of: view, matching: find.byType(ListTile)).evaluate()) {
+    var owned = false;
+    row.visitAncestorElements((a) {
+      final k = a.widget.key;
+      owned = k is ValueKey<String> && k.value.startsWith('setting-');
+      return !owned;
     });
-    final title = (e.widget as ListTile).title;
-    out.add('${page.name} › $group › ${title is Text ? (title.data ?? title.textSpan?.toPlainText() ?? '?') : '?'}');
+    final key = row.widget.key;
+    expect(owned || (key is ValueKey<String> && key.value.startsWith('settings-more-')), isTrue,
+        reason: '${(row.widget as ListTile).title}');
   }
-  return out;
-}
-
-/// The permission plugin answers «granted» (1): no real platform channel in tests.
-void _grantPermissions(WidgetTester t) {
-  const ch = MethodChannel('flutter.baseflow.com/permissions/methods');
-  t.binding.defaultBinaryMessenger.setMockMethodCallHandler(ch, (c) async => c.method == 'checkPermissionStatus' ? 1 : null);
-  addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(ch, null));
-}
-
-Future<List<String>> _snapshot(WidgetTester t, {required bool desktop}) async {
-  _grantPermissions(t);
-  debugIsDesktopOverride = desktop;
-  debugIsAndroidOverride = !desktop;
-  addTearDown(() {
-    debugIsDesktopOverride = null;
-    debugIsAndroidOverride = null;
-  });
-  t.view.physicalSize = Size(desktop ? 1280 : 400, 9000);
-  t.view.devicePixelRatio = 1;
-  addTearDown(t.view.reset);
-  final cedict = tempFile('cedict.gz').path;
-  final all = <String>[];
-  for (final page in visibleSettingsPages) {
-    final h = await Harness.create(t);
-    await h.pump(t, Scaffold(body: SettingsPageView(page)), extraOverrides: [
-      cedictPathProvider.overrideWith((_) => cedict),
-      streamCacheProvider.overrideWithValue(StreamCache(tempDir('fkm_snap_cache_'))),
-    ]);
-    await t.pumpAndSettle();
-    all.addAll(_rows(t, page));
-    await h.dispose(t);
-  }
-  return all;
+  return [
+    for (final e in find
+        .descendant(
+            of: view,
+            matching: find.byWidgetPredicate(
+                (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('setting-')))
+        .evaluate())
+      _idOf(e),
+  ];
 }
 
 void main() {
-  testWidgets('phone: every settings row, page › group › title', (t) async {
-    final rows = await _snapshot(t, desktop: false);
-    expect(rows, _phone);
-  });
-
-  testWidgets('desktop: every settings row, page › group › title', (t) async {
-    final rows = await _snapshot(t, desktop: true);
-    expect(rows, _desktop);
-  });
-
-  testWidgets('mobile data: with the main switch on, the 4 exceptions are grey (no handler) and their switches stay on', (t) async {
-    _grantPermissions(t);
-    debugIsDesktopOverride = false;
-    debugIsAndroidOverride = true;
-    addTearDown(() {
-      debugIsDesktopOverride = null;
-      debugIsAndroidOverride = null;
+  for (final MapEntry(key: name, value: ctx) in _contexts.entries) {
+    test('the tree: $name', () {
+      final expected = [
+        for (final row in _android)
+          if ((ctx.android || !_androidOnly.contains(row.split(' ').first)) &&
+              (ctx.full || !_fullOnly.contains(row.split(' ').first)))
+            row,
+      ];
+      final got = _tree(ctx);
+      expect([for (final r in got) if (!_desktopOnly.contains(r.split(' ').first)) r], expected);
+      expect([for (final r in got) r.split(' ').first].where(_desktopOnly.contains), ctx.desktop ? ['I1', 'S1'] : isEmpty);
     });
-    t.view.physicalSize = const Size(400, 4000);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    final h = await Harness.create(t);
-    await h.pump(t, const Scaffold(body: SettingsPageView(SettingsPage.network)));
-    ProviderScope.containerOf(t.element(find.byType(SettingsPageView)))
-        .read(settingsProvider.notifier)
-        .update((s) => s.copyWith(mobileData: true, mobileDataPrefetch: true, mobileDataEnrich: true, mobileDataSuggestions: true, mobileDataReleases: true));
-    await t.pumpAndSettle();
-    for (final k in ['prefetch', 'enrich', 'suggestions', 'releases']) {
-      final tile = t.widget<SwitchListTile>(find.byKey(ValueKey('mobile-data-$k')));
-      expect(tile.onChanged, isNull, reason: k);
-      expect(tile.value, isTrue, reason: k);
+  }
+
+  test('each entry is where the table of impostazioni.md puts it', () {
+    const pages = {
+      'Aspetto': 'appearance',
+      'Riproduzione': 'playback',
+      'Libreria': 'library',
+      'Online e download': 'online',
+      'Daylist (pagina propria)': 'daylist',
+      'Rete e dispositivi': 'network',
+      'Backup': 'backup',
+      'Informazioni e aiuto': 'about',
+      'Scorciatoie (PC)': 'shortcuts',
+    };
+    final table = <String, String>{};
+    for (final line in File('docs/refactor/giro-natale/impostazioni.md').readAsLinesSync()) {
+      final cells = line.split('|').map((c) => c.trim()).toList();
+      if (cells.length < 9 || !RegExp(r'^[A-Z]\d+$').hasMatch(cells[1])) continue;
+      final proposed = cells[7];
+      final av = RegExp(r'^AV(\d)').firstMatch(proposed)?.group(1);
+      table[cells[1]] = av != null ? 'av$av' : (proposed == 'Daylist' ? 'avd' : pages[proposed]!);
     }
-    expect(t.widget<SwitchListTile>(find.byKey(const ValueKey('mobile-data'))).onChanged, isNotNull);
-    await h.dispose(t);
+    // R5, R7, R8 are the subtitle of R6; A13 (player bars) is newer than the table.
+    table.removeWhere((id, _) => const {'R5', 'R7', 'R8'}.contains(id));
+    table['A13'] = 'av1';
+    expect({for (final e in settingsEntries) e.id: e.advanced?.name ?? e.page.name}, table);
   });
+
+  for (final desktop in [false, true]) {
+    testWidgets('from the index every row is on one screen, at most 2 steps away (${desktop ? 'desktop' : 'phone'})',
+        (t) async {
+      const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
+      // «Denied», so that the permission row shows.
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (c) async => c.method == 'checkPermissionStatus' ? 0 : null);
+      addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+      debugIsDesktopOverride = desktop;
+      debugIsAndroidOverride = !desktop;
+      addTearDown(() {
+        debugIsDesktopOverride = null;
+        debugIsAndroidOverride = null;
+      });
+      t.view.physicalSize = Size(desktop ? 1280 : 400, 9000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final cedict = tempFile('cedict.gz').path;
+      final h = await Harness.create(t);
+      await h.pump(t, const Scaffold(body: SettingsScreen()), extraOverrides: [
+        cedictPathProvider.overrideWith((_) => cedict),
+        streamCacheProvider.overrideWithValue(StreamCache(tempDir('fkm_snap_cache_'))),
+        jamBleAvailableProvider.overrideWithValue(true),
+      ]);
+      final c = ProviderScope.containerOf(t.element(find.byType(SettingsScreen)));
+      // The rows that only show with their switch on, or with something to list.
+      c.read(settingsProvider.notifier).update((s) => s.copyWith(offlineAuto: true, transition: TransitionMode.crossfade));
+      c.read(jamGateProvider).block('abcdefgh', 'Mario Blocked');
+      await t.pumpAndSettle();
+
+      final seen = <String>[];
+      final l = l10nFor('it');
+      for (final page in visibleSettingsPages) {
+        final entry = find.widgetWithText(ListTile, settingsPageTitle(l, page)).first;
+        await t.tap(entry);
+        await t.pumpAndSettle();
+        seen.addAll(_ids(t));
+        final more = [
+          for (final a in SettingsAdvanced.values)
+            if (a.page == page && find.byKey(ValueKey('settings-more-${a.name}')).evaluate().isNotEmpty) a,
+        ];
+        for (final a in more) {
+          await t.tap(find.byKey(ValueKey('settings-more-${a.name}')));
+          await t.pumpAndSettle();
+          seen.addAll(_ids(t));
+          Navigator.of(t.element(find.byType(SettingsPageView).last)).pop();
+          await t.pumpAndSettle();
+        }
+        if (!desktop) {
+          Navigator.of(t.element(find.byType(SettingsPageView).last)).pop();
+          await t.pumpAndSettle();
+        }
+      }
+
+      // Hidden here: no release repository, no paired device, no custom theme, no Bluetooth association.
+      const nothingToShow = {'A3', 'N14', 'R16'};
+      final ctx = SettingsContext(android: !desktop, desktop: desktop, full: true);
+      final expected = [
+        for (final e in settingsEntries)
+          if (e.visibleIn(ctx) && !nothingToShow.contains(e.id)) e.id,
+      ];
+      expect(seen.toSet(), hasLength(seen.length), reason: 'an entry on two screens');
+      expect(seen.toSet().difference(nothingToShow), expected.toSet());
+      await h.dispose(t);
+    });
+  }
 }
 
-const _phone = <String>[
-  'appearance › Aspetto › Tema',
-  'appearance › Aspetto › Importa tema',
-  'appearance › Aspetto › Colore d’accento',
-  'appearance › Aspetto › Dock e intestazioni sfocati',
-  'appearance › Aspetto › Icona a tema',
-  'appearance › Aspetto › Dimensione testo',
-  'appearance › Aspetto › Modalità compatta',
-  'appearance › Aspetto › Animazioni ridotte',
-  'appearance › Aspetto › Copertina che ruota',
-  'appearance › Aspetto › Barre',
-  'appearance › Lingua › Italiano',
-  'playback › Riproduzione › Passaggio tra i brani',
-  'playback › Riproduzione › Si attiva dal pulsante shuffle (terzo tocco). Non disponibile per album in streaming, Jam e radio',
-  'playback › Riproduzione › Un suggerito ogni 4 brani',
-  'playback › Riproduzione › Dati mobili',
-  'playback › Riproduzione › Spento: la casuale resta normale.',
-  'playback › Riproduzione › Non mi piace',
-  'playback › Riproduzione › Mostra il karaoke',
-  'playback › Riproduzione › Registra la cronologia di ascolto',
-  'playback › Riproduzione › Messaggio con «Annulla»',
-  'playback › Riproduzione › Normalizza volume',
-  'playback › Riproduzione › Metti in pausa quando il volume è a zero',
-  'playback › Riprendi quando si collega › La coda riparte da dove era quando si collega il dispositivo scelto',
-  'playback › Riprendi quando si collega › Serve il permesso Bluetooth per vedere i dispositivi',
-  'library › Libreria › Aggiungi cartella',
-  'library › Libreria › Riscansiona ora',
-  'library › Memoria e streaming › Dove tieni la musica',
-  'library › Memoria e streaming › Spazio per lo streaming',
-  'library › Memoria e streaming › Offline automatico',
-  'library › Memoria e streaming › Offline: 0 B',
-  'library › Memoria e streaming › Qualità streaming',
-  'library › Memoria e streaming › Libera spazio',
-  'library › Pulizia libreria › Controllo libreria',
-  'library › Pulizia libreria › Brani nascosti',
-  'library › Pulizia libreria › Scrivi le modifiche nei file',
-  'library › Pulizia libreria › Scrivi i tag nei file scaricati',
-  'library › Pulizia libreria › Backup dei tag',
-  'online › Online › Arricchisci tutta la libreria',
-  'online › Online › Paese delle classifiche',
-  'online › Online › Arricchimento automatico',
-  'online › Online › Testi automatici',
-  'online › Online › Curiosità automatiche',
-  'online › Online › Metadati da Deezer',
-  'online › Online › Riconosci dal suono (AcoustID)',
-  'online › Online › Crediti e dettagli',
-  'online › Nuove uscite › Segui in automatico i più ascoltati',
-  'online › Nuove uscite › Notifiche delle nuove uscite',
-  'online › Nuove uscite › Artisti uniti',
-  'online › - › Aggiorna i podcast in background',
-  'online › Download › Qualità download',
-  'online › Download › yt-dlp …',
-  'online › Download › Download contemporanei',
-  'online › Download › Formato dei download',
-  'online › Download › Svuota cache ricerche',
-  'online › Download › Limite di velocità',
-  'online › Daylist › Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne generi e umori.',
-  'online › - › Genere e umore',
-  'online › - › Ripristina i valori di serie',
-  'online › - › Modelli e dizionari',
-  'network › Dati mobili › Usa i dati mobili',
-  'network › Anche con i dati mobili › Pre-carica',
-  'network › Anche con i dati mobili › Arricchisci i dati',
-  'network › Anche con i dati mobili › Suggeriti, Casuale+, Daylist',
-  'network › Anche con i dati mobili › Nuove uscite',
-  'network › Rete locale › Dispositivi',
-  'network › Rete locale › Collegamento manuale',
-  'network › Rete locale › Suggerisci di continuare qui',
-  'network › Rete locale › Jam a distanza',
-  'network › Rete locale › Impronta di questo dispositivo',
-  'network › Rete locale › Nome dispositivo',
-  'network › Jam sulla cassa › Jam sulla cassa',
-  'backup › Salva e ripristina › Backup automatico',
-  'backup › Salva e ripristina › Crea backup',
-  'backup › Salva e ripristina › Ripristina da backup',
-  'backup › - › Esporta playlist',
-  'backup › - › Importa playlist',
-  'backup › - › Trasloco',
-  'advanced › Avanzate › Abbinamento sicuro da, 80%',
-  'advanced › Avanzate › Da verificare da, 55%',
-  'advanced › Avanzate › Ripristina i valori predefiniti',
-  'advanced › Avanzate › Ripristina i valori ricordati',
-  'advanced › Informazioni › Versione $kAppVersion',
-  'advanced › Informazioni › Licenze',
-  'advanced › Informazioni › CC-CEDICT',
-  'advanced › Informazioni › Controlla aggiornamenti',
-  'advanced › Informazioni › Novità della versione',
-  'advanced › Informazioni › Controlla all’avvio',
-  'advanced › Informazioni › Esporta log',
-  'advanced › Informazioni › Segnala un problema',
-];
-
-const _desktop = <String>[
-  'appearance › Aspetto › Tema',
-  'appearance › Aspetto › Importa tema',
-  'appearance › Aspetto › Colore d’accento',
-  'appearance › Aspetto › Dock e intestazioni sfocati',
-  'appearance › Aspetto › Dimensione testo',
-  'appearance › Aspetto › Modalità compatta',
-  'appearance › Aspetto › Animazioni ridotte',
-  'appearance › Aspetto › Copertina che ruota',
-  'appearance › Aspetto › Barre',
-  'appearance › Lingua › Italiano',
-  'playback › - › Passaggio tra i brani',
-  'playback › - › Si attiva dal pulsante shuffle (terzo tocco). Non disponibile per album in streaming, Jam e radio',
-  'playback › - › Un suggerito ogni 4 brani',
-  'playback › - › Dati mobili',
-  'playback › - › Spento: la casuale resta normale.',
-  'playback › - › Non mi piace',
-  'playback › - › Registra la cronologia di ascolto',
-  'playback › - › Messaggio con «Annulla»',
-  'playback › - › Normalizza volume',
-  'playback › - › Metti in pausa quando il volume è a zero',
-  'library › Libreria › Aggiungi cartella',
-  'library › Libreria › Riscansiona ora',
-  'library › Memoria e streaming › Dove tieni la musica',
-  'library › Memoria e streaming › Spazio per lo streaming',
-  'library › Memoria e streaming › Offline automatico',
-  'library › Memoria e streaming › Offline: 0 B',
-  'library › Memoria e streaming › Qualità streaming',
-  'library › Memoria e streaming › Libera spazio',
-  'library › Pulizia libreria › Controllo libreria',
-  'library › Pulizia libreria › Brani nascosti',
-  'library › Pulizia libreria › Scrivi le modifiche nei file',
-  'library › Pulizia libreria › Scrivi i tag nei file scaricati',
-  'library › Pulizia libreria › Backup dei tag',
-  'online › Online › Arricchisci tutta la libreria',
-  'online › Online › Paese delle classifiche',
-  'online › Online › Arricchimento automatico',
-  'online › Online › Testi automatici',
-  'online › Online › Curiosità automatiche',
-  'online › Online › Metadati da Deezer',
-  'online › Online › Riconosci dal suono (AcoustID)',
-  'online › Online › Crediti e dettagli',
-  'online › Nuove uscite › Segui in automatico i più ascoltati',
-  'online › Nuove uscite › Notifiche delle nuove uscite',
-  'online › Nuove uscite › Artisti uniti',
-  'online › - › Aggiorna i podcast in background',
-  'online › Download › Cartella dei download',
-  'online › Download › Qualità download',
-  'online › Download › yt-dlp …',
-  'online › Download › Download contemporanei',
-  'online › Download › Formato dei download',
-  'online › Download › Svuota cache ricerche',
-  'online › Download › Limite di velocità',
-  'online › Daylist › Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne generi e umori.',
-  'online › - › Genere e umore',
-  'online › - › Ripristina i valori di serie',
-  'online › - › Modelli e dizionari',
-  'network › - › Dispositivi',
-  'network › - › Collegamento manuale',
-  'network › - › Suggerisci di continuare qui',
-  'network › - › Jam a distanza',
-  'network › - › Impronta di questo dispositivo',
-  'network › - › Nome dispositivo',
-  'backup › Salva e ripristina › Backup automatico',
-  'backup › Salva e ripristina › Crea backup',
-  'backup › Salva e ripristina › Ripristina da backup',
-  'backup › - › Esporta playlist',
-  'backup › - › Importa playlist',
-  'backup › - › Trasloco',
-  'advanced › - › Chiudi nella barra di sistema',
-  'advanced › Avanzate › Abbinamento sicuro da, 80%',
-  'advanced › Avanzate › Da verificare da, 55%',
-  'advanced › Avanzate › Ripristina i valori predefiniti',
-  'advanced › Avanzate › Ripristina i valori ricordati',
-  'advanced › Informazioni › Versione $kAppVersion',
-  'advanced › Informazioni › Licenze',
-  'advanced › Informazioni › CC-CEDICT',
-  'advanced › Informazioni › Controlla aggiornamenti',
-  'advanced › Informazioni › Novità della versione',
-  'advanced › Informazioni › Controlla all’avvio',
-  'advanced › Informazioni › Esporta log',
-  'advanced › Informazioni › Segnala un problema',
-  'shortcuts › Riproduzione › Riproduci o metti in pausa',
-  'shortcuts › Riproduzione › Brano precedente',
-  'shortcuts › Riproduzione › Brano successivo',
-  'shortcuts › Riproduzione › Volume più basso',
-  'shortcuts › Riproduzione › Volume più alto',
-  'shortcuts › Navigazione › Indietro',
-  'shortcuts › Navigazione › Avanti',
-  'shortcuts › Navigazione › Ricarica la pagina',
-  'shortcuts › Navigazione › Apri le impostazioni',
-  'shortcuts › Cerca › Vai a Cerca',
-  'shortcuts › Cerca › Cerca e incolla un link',
-  'shortcuts › Applicazione › Mostra l’elenco delle scorciatoie',
-  'shortcuts › Applicazione › Chiudi FreeKmusic',
+final _android = <String>[
+  'A1 appearance › themeColors › Tema',
+  'A5 appearance › themeColors › Colore d’accento',
+  'A8 appearance › textLanguage › Dimensione testo',
+  'A12 appearance › textLanguage › Lingua',
+  'A10 appearance › motion › Animazioni ridotte',
+  'A6 appearance/av1 › barsIcon › Dock e intestazioni sfocati',
+  'A7 appearance/av1 › barsIcon › Icona a tema',
+  'A9 appearance/av1 › lists › Modalità compatta',
+  'A11 appearance/av1 › lists › Copertina che ruota',
+  'A13 appearance/av1 › lists › Barre',
+  'A2 appearance/av1 › myThemes › Nuovo tema',
+  'A3 appearance/av1 › myThemes › Tema personalizzato',
+  'A4 appearance/av1 › myThemes › Importa tema',
+  'R1 playback › sound › Equalizzatore',
+  'R13 playback › sound › Normalizza volume',
+  'R2 playback › transition › Passaggio tra i brani',
+  'R3 playback › transition › Dissolvenza',
+  'R15 playback › headphones › Riprendi quando si collega',
+  'R16 playback › headphones › Riprendi da solo',
+  'R10 playback › player › Mostra il karaoke',
+  'R4 playback/av2 › transition › Non sfumare nello stesso album',
+  'R6 playback/av2 › shufflePlus › Casuale+',
+  'R9 playback/av2 › excluded › Non mi piace',
+  'R11 playback/av2 › history › Registra la cronologia di ascolto',
+  'R12 playback/av2 › history › Messaggio con «Annulla»',
+  'R14 playback/av2 › volume › Metti in pausa quando il volume è a zero',
+  'I5 playback/av2 › volume › Rimetti velocità, ritardo e karaoke come all’inizio',
+  'L1 library › folders › Senza il permesso di leggere l’audio, FreeKmusic non vede la tua musica.',
+  'L2 library › folders › Cartelle musicali',
+  'L3 library › folders › Aggiungi cartella',
+  'L4 library › folders › Riscansiona ora',
+  'L5 library › streaming › Dove tieni la musica',
+  'L6 library › streaming › Spazio per lo streaming',
+  'L12 library › streaming › Qualità streaming',
+  'L13 library › spaceChecks › Libera spazio',
+  'L14 library › spaceChecks › Controllo libreria',
+  'L15 library/av3 › files › Brani nascosti',
+  'L16 library/av3 › files › Scrivi le modifiche nei file',
+  'L17 library/av3 › files › Scrivi i tag nei file scaricati',
+  'L18 library/av3 › files › Backup dei tag',
+  'I2 library/av3 › importing › Abbinamento sicuro da',
+  'I3 library/av3 › importing › Da verificare da',
+  'I4 library/av3 › importing › Valori predefiniti dell’importazione',
+  'L7 library/av4 › offline › Offline automatico',
+  'L8 library/av4 › offline › Offline',
+  'L9 library/av4 › offline › Spazio per l’Offline',
+  'L10 library/av4 › offline › Scarica ora',
+  'L11 library/av4 › offline › Offline',
+  'O20 daylist › daylistSlots › Daylist',
+  'O21 daylist/avd › daylistMore › Genere e umore',
+  'O22 daylist/avd › daylistMore › Ripristina i valori di serie',
+  'O1 online › songData › Arricchisci tutta la libreria',
+  'O3 online › songData › Arricchimento automatico',
+  'O4 online › songData › Testi automatici',
+  'O2 online › charts › Paese delle classifiche',
+  'O13 online › download › Cartella dei download',
+  'O14 online › download › Qualità download',
+  'O5 online/av6 › onlineData › Curiosità automatiche',
+  'O6 online/av6 › onlineData › Metadati da Deezer',
+  'O7 online/av6 › onlineData › Riconosci dal suono (AcoustID)',
+  'O8 online/av6 › onlineData › Crediti e dettagli',
+  'O11 online/av6 › onlineData › Artisti uniti',
+  'O23 online/av6 › onlineData › Modelli e dizionari',
+  'O9 online/av7 › newReleases › Segui in automatico i più ascoltati',
+  'O10 online/av7 › newReleases › Notifiche delle nuove uscite',
+  'O12 online/av7 › podcast › Aggiorna i podcast in background',
+  'O15 online/av8 › downloader › yt-dlp',
+  'O16 online/av8 › downloader › Download contemporanei',
+  'O17 online/av8 › downloader › Formato dei download',
+  'O18 online/av8 › downloader › Limite di velocità',
+  'O19 online/av8 › downloader › Svuota cache ricerche',
+  'N1 network › mobileData › Usa i dati mobili',
+  'N6 network › otherDevices › Dispositivi',
+  'N8 network › otherDevices › Suggerisci di continuare qui',
+  'N13 network › otherDevices › Nome dispositivo',
+  'N2 network/av5 › exceptions › Pre-carica i brani in coda',
+  'N3 network/av5 › exceptions › Completa i dati anche con i dati mobili',
+  'N4 network/av5 › exceptions › Suggeriti, Casuale+ e Daylist',
+  'N5 network/av5 › exceptions › Nuove uscite',
+  'N7 network/av9 › connection › Collegamento manuale',
+  'N9 network/av9 › connection › Jam a distanza',
+  'N10 network/av9 › jam › Cerca Jam vicine',
+  'N11 network/av9 › jam › Accetta gli amici senza chiedere',
+  'N12 network/av9 › thisDevice › Impronta di questo dispositivo',
+  'N14 network/av9 › devices › Dispositivi fidati',
+  'N15 network/av9 › devices › Dispositivi bloccati',
+  'N16 network/av9 › devices › Jam sulla cassa',
+  'B1 backup › backupCopy › Backup automatico',
+  'B2 backup › backupCopy › Crea backup',
+  'B3 backup › backupCopy › Ripristina da backup',
+  'B4 backup › playlists › Esporta playlist',
+  'B5 backup › playlists › Importa playlist',
+  'B6 backup › otherDevice › Trasloco',
+  'I6 about › version › Versione $kAppVersion',
+  'I10 about › version › Novità della versione',
+  'I9 about › version › Controlla aggiornamenti',
+  'I11 about › version › Controlla all’avvio',
+  'I7 about › version › Licenze',
+  'I8 about › version › CC-CEDICT',
+  'I12 about › help › Esporta log',
+  'I13 about › help › Segnala un problema',
 ];

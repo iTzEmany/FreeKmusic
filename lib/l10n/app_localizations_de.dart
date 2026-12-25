@@ -365,9 +365,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleRequired => 'Der Titel darf nicht leer sein';
 
   @override
-  String get settingsAppearance => 'Darstellung';
-
-  @override
   String get settingsTheme => 'Design';
 
   @override
@@ -398,9 +395,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLanguage => 'Sprache';
 
   @override
-  String get settingsLibrary => 'Bibliothek';
-
-  @override
   String get rescanNow => 'Jetzt neu scannen';
 
   @override
@@ -428,7 +422,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsPageBackup => 'Backup';
 
   @override
-  String get settingsPageAdvanced => 'Erweitert und Info';
+  String get settingsPageAdvanced => 'Info und Hilfe';
 
   @override
   String summaryLibrary(int folders, int tracks) {
@@ -484,9 +478,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get autoLyricsHint => 'Songtexte von LRCLIB für neue Titel laden';
-
-  @override
-  String get settingsAbout => 'Informationen';
 
   @override
   String appVersion(String version) {
@@ -802,9 +793,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get seekPosition => 'Position im Titel';
-
-  @override
-  String get settingsPlayback => 'Wiedergabe';
 
   @override
   String get normalizeVolume => 'Lautstärke normalisieren';
@@ -1521,9 +1509,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settingsLocalNetwork => 'Lokales Netzwerk';
-
-  @override
   String get removeAll => 'Alle entfernen';
 
   @override
@@ -1741,15 +1726,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ytErrToolOutdated =>
-      'yt-dlp ist zu alt: aktualisiere es (Einstellungen, Online und Downloads, Aktualisieren) und versuche es erneut';
+      'yt-dlp ist zu alt: aktualisiere es (Einstellungen, Online und Downloads, Downloads von YouTube, Aktualisieren) und versuche es erneut';
 
   @override
   String ytDlpOutdatedBanner(String version) {
     return 'yt-dlp $version ist zu alt: Downloads funktionieren möglicherweise nicht';
   }
-
-  @override
-  String get settingsDownloads => 'Downloads';
 
   @override
   String ytDlpVersion(String version) {
@@ -1951,7 +1933,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zwischen dieser und der sicheren Punktzahl landet der Titel in «Zu prüfen», darunter in «Nicht gefunden»';
 
   @override
-  String get importThresholdsReset => 'Standardwerte wiederherstellen';
+  String get importThresholdsReset => 'Standardwerte für den Import';
 
   @override
   String csvImportEstimateHours(int hours, int minutes) {
@@ -2677,7 +2659,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get historyOff =>
-      'Der Verlauf ist aus: Schalte ihn unter Einstellungen, Wiedergabe ein.';
+      'Der Verlauf ist aus: Schalte ihn unter Einstellungen, Wiedergabe, Weitere Optionen ein.';
 
   @override
   String get historyClear => 'Verlauf leeren';
@@ -2896,9 +2878,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tagNoneToRemove => 'Die gewählten Titel haben keine Labels.';
-
-  @override
-  String get cleanupSection => 'Mediathek aufräumen';
 
   @override
   String get duplicatesTitle => 'Duplikate';
@@ -7393,9 +7372,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chartCountryAuto => 'Automatisch (Region des Geräts)';
 
   @override
-  String get storageGroupTitle => 'Speicher und Streaming';
-
-  @override
   String get storageWhere => 'Wo du deine Musik aufbewahrst';
 
   @override
@@ -9649,9 +9625,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get offlineAutoAskYes => 'Einschalten';
 
   @override
-  String get mobileDataSection => 'Mobile Daten';
-
-  @override
   String get mobileDataTitle => 'Mobile Daten verwenden';
 
   @override
@@ -9659,25 +9632,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mobileDataOffHint =>
-      'Aus: alles wartet auf WLAN, außer den unten gewählten Funktionen.';
+      'Aus: alles wartet auf WLAN, außer den unter «Weitere Optionen» gewählten Ausnahmen.';
 
   @override
   String get mobileDataExceptions => 'Auch mit mobilen Daten';
 
   @override
-  String get mobileDataPrefetch => 'Vorladen';
+  String get mobileDataPrefetch => 'Titel in der Warteschlange vorladen';
 
   @override
   String get mobileDataPrefetchHint => 'Bis zu 3 Titel im Voraus';
 
   @override
-  String get mobileDataEnrich => 'Daten anreichern';
+  String get mobileDataEnrich => 'Daten auch über Mobilfunk ergänzen';
 
   @override
   String get mobileDataEnrichHint => 'Cover, Texte und Tags aus dem Netz';
 
   @override
-  String get mobileDataSuggestions => 'Vorschläge, Zufall+, Daylist';
+  String get mobileDataSuggestions => 'Vorschläge, Zufall+ und Daylist';
 
   @override
   String get mobileDataSuggestionsHint => 'Vorschläge, die aus dem Netz laden';
@@ -9689,19 +9662,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mobileDataReleasesHint => 'Prüfung auf neue Titel der Künstler';
 
   @override
-  String get mobileDataNoteLocked =>
-      'Deaktiviert: Bei eingeschaltetem «Mobile Daten verwenden» nutzt alles sie schon. Zum Aktivieren den Hauptschalter ausschalten.';
-
-  @override
   String get mobileDataNoteFree =>
       'Nur bei ausgeschaltetem «Mobile Daten verwenden»: jede gewählte Funktion nutzt Daten auch ohne WLAN.';
 
   @override
   String get mobileDataWhyWaiting =>
       'Vorladen, Anreichern, Vorschläge und Neuerscheinungen starten nicht mit mobilen Daten: sie warten auf WLAN.';
-
-  @override
-  String get shufflePlusMobileData => 'Mobile Daten';
 
   @override
   String get shufflePlusMobileDataHint =>
@@ -9758,13 +9724,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsGroupData => 'Daten und Infos';
 
   @override
-  String get backupGroupTitle => 'Sichern und wiederherstellen';
-
-  @override
   String get autoBackupChooseFolder => 'Speicherort wählen';
 
   @override
-  String get rememberedValuesReset => 'Gemerkte Werte zurücksetzen';
+  String get rememberedValuesReset =>
+      'Tempo, Verzögerung und Karaoke zurücksetzen';
 
   @override
   String get rememberedValuesHint =>
@@ -11079,4 +11043,69 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jamLooking => 'Jam wird gesucht…';
+
+  @override
+  String get settingsMoreOptions => 'Weitere Optionen';
+
+  @override
+  String settingsMoreTitle(String page) {
+    return '$page: weitere Optionen';
+  }
+
+  @override
+  String settingsMoreCount(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einstellungen: $names',
+      one: '1 Einstellung: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAvFiles => 'Dateiverwaltung und Import';
+
+  @override
+  String get settingsAvExceptions => 'Mobile Daten: Ausnahmen';
+
+  @override
+  String get settingsAvSongData => 'Titeldaten aus dem Netz';
+
+  @override
+  String get settingsAvReleases => 'Neuerscheinungen und Podcasts';
+
+  @override
+  String get settingsAvDownloader => 'Downloads von YouTube';
+
+  @override
+  String get settingsAvConnections => 'Erweiterte Verbindungen';
+
+  @override
+  String get mobileDataNotNeeded =>
+      'Die Ausnahmen sind jetzt nicht nötig: Du nutzt mobile Daten bereits für alles';
+
+  @override
+  String get mobileDataTurnOff => 'Mobile Daten ausschalten';
+
+  @override
+  String get settingsCompactHint => 'Zeilen ohne Untertitel';
+
+  @override
+  String get settingsReducedMotionHint => 'Stoppt Effekte und Animationen';
+
+  @override
+  String get settingsSpinCoverReduced =>
+      'Durch «Reduzierte Animationen» ausgeschaltet';
+
+  @override
+  String get showUndoHint => 'Um das gerade Geänderte zurückzuholen';
+
+  @override
+  String get karaokeUnavailable =>
+      'Karaoke ist auf diesem Gerät nicht verfügbar';
+
+  @override
+  String get iconFollowUnavailable =>
+      'Der Startbildschirm dieses Telefons erlaubt das nicht';
 }

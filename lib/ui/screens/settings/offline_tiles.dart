@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_log.dart';
 import '../../../data/settings/settings_store.dart' show AppSettings, OfflineList;
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/offline_providers.dart';
 import '../../../providers/offline_ui_providers.dart';
 import '../../../providers/settings_providers.dart';
@@ -14,22 +13,6 @@ import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 
 const _minMb = 256, _maxMb = 32768, _stepMb = 256;
-
-/// «Offline automatico» (D-790): the switch, the lists, the cap, «Scarica ora» and the «Offline · N GB» row with «Svuota».
-class OfflineTiles extends StatelessWidget {
-  const OfflineTiles({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      setting('L7', const OfflineAutoTile()),
-      setting('L8', const OfflineListsTile()),
-      setting('L9', const OfflineCapTile()),
-      setting('L10', const OfflineNowTile()),
-      setting('L11', const OfflineUsageTile()),
-    ],
-  );
-}
 
 void _update(WidgetRef ref, AppSettings Function(AppSettings) f) => ref.read(settingsProvider.notifier).update(f);
 

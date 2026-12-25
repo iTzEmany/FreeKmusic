@@ -5,22 +5,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../data/settings/settings_store.dart' show AppSettings;
 import '../../../providers/settings_providers.dart';
 import '../../../data/library/track_matcher.dart';
-import 'registry/setting_key.dart';
 import '../../widgets/show_msg.dart';
-
-/// Rows of the «Avanzate» group: how sure a CSV match must be.
-class AdvancedSettingsTiles extends StatelessWidget {
-  const AdvancedSettingsTiles({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      setting('I2', const ImportThresholdTile(sure: true)),
-      setting('I3', const ImportThresholdTile(sure: false)),
-      setting('I4', const ImportThresholdsResetTile()),
-    ],
-  );
-}
 
 void _setThresholds(WidgetRef ref, double sure, double review) {
   ref.read(settingsProvider.notifier).update(

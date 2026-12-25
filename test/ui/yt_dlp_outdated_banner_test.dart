@@ -2,11 +2,11 @@ import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/ui/widgets/yt_dlp_outdated_banner.dart';
 import 'package:codecore/providers/yt_dlp_update_providers.dart';
 import 'package:codecore/services/online/ytdlp/yt_dlp_updater.dart';
-import 'package:codecore/ui/screens/settings/download_settings_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/settings_groups.dart';
 
 void main() {
   Future<void> show(WidgetTester tester, String version) async {

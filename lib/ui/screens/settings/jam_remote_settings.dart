@@ -13,7 +13,6 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/show_msg.dart';
 import '../jam/ble_permission.dart';
-import 'registry/setting_key.dart';
 import 'settings_group.dart';
 
 /// «Jam a distanza»: the list of brokers (add, remove, reorder, restore, test), R-122.
@@ -111,10 +110,7 @@ class _JamRemoteSettingsState extends ConsumerState<JamRemoteSettings> {
               ),
             ListTile(leading: const Icon(Icons.add), title: Text(l.jamBrokerAdd), onTap: _add),
           ]),
-          if (ref.watch(jamBleAvailableProvider))
-            SettingsGroup(children: [setting('N10', const JamNearbyScanTile())]),
           SettingsGroup(title: l.jamFriendsTitle, children: [
-            setting('N11', const JamAutoAcceptTile()),
             // The list lives in a ChangeNotifier: rebuild on it.
             ListenableBuilder(
               listenable: friends,

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants.dart';
 import '../../../../core/platform.dart';
@@ -96,6 +97,8 @@ class SettingsEntry {
     this.advanced,
     this.platform = SettingsPlatform.all,
     this.full = false,
+    this.shown,
+    this.ownGroups = false,
   });
 
   final String id;
@@ -111,6 +114,12 @@ class SettingsEntry {
   final bool full;
   final WidgetBuilder builder;
 
+  /// False while the row has nothing to show: «Altre opzioni» must not count it.
+  final bool Function(WidgetRef ref)? shown;
+
+  /// The widget brings its own groups: the page does not put it inside a panel.
+  final bool ownGroups;
+
   Widget get widget => setting(id, Builder(builder: builder));
 
   bool visibleIn(SettingsContext ctx) =>
@@ -121,3 +130,12 @@ class SettingsEntry {
         SettingsPlatform.desktop => ctx.desktop,
       };
 }
+
+/// The registry, filled at the app root: a screen that imported it would pull every tile into the
+/// import cycle of the ratchet.
+final settingsEntriesProvider = Provider<List<SettingsEntry>>(
+  (ref) => throw UnimplementedError('override settingsEntriesProvider with settingsEntries'),
+);
+
+/// What the settings are built for; tests override it to build the lite flavor.
+final settingsContextProvider = Provider<SettingsContext>((ref) => SettingsContext.current());

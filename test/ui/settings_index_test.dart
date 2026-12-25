@@ -1,5 +1,9 @@
-import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
-import 'package:codecore/providers/chinese_dictionary_providers.dart' show cedictPathProvider;
+import 'package:codecore/ui/screens/settings/playback_tiles.dart';
+import 'package:codecore/ui/screens/settings/icon_follow_tile.dart';
+import 'package:codecore/providers/karaoke_providers.dart';
+import 'package:codecore/providers/equalizer_providers.dart';
+import 'package:codecore/providers/app_icon_providers.dart';
+import 'package:codecore/core/platform.dart' show debugIsAndroidOverride, debugIsDesktopOverride;
 import 'package:codecore/providers/jam_gate_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
@@ -15,16 +19,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
-import '../support/temp_dir.dart';
 
 const _titles = [
   'Aspetto e lingua',
   'Riproduzione',
   'Libreria',
   'Online e download',
+  'Daylist',
   'Rete e dispositivi',
   'Backup',
-  'Avanzate e info',
+  'Informazioni e aiuto',
 ];
 
 void _size(WidgetTester t, double w, double h) {
@@ -41,14 +45,14 @@ ProviderContainer _container(WidgetTester t) =>
     ProviderScope.containerOf(t.element(find.byType(SettingsScreen)));
 
 void main() {
-  testWidgets('desktop: Avanzate e info holds the import thresholds and the About group', (t) async {
+  testWidgets('desktop: Informazioni e aiuto holds the About rows only, no import thresholds', (t) async {
     _size(t, 1280, 1600);
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: SettingsScreen()));
-    await t.tap(find.text('Avanzate e info'));
+    await t.tap(find.text('Informazioni e aiuto'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Ripristina i valori predefiniti'), findsOneWidget);
-    expect(find.text('Informazioni'), findsOneWidget);
+    expect(find.text('Licenze'), findsOneWidget);
+    expect(find.textContaining('importazione'), findsNothing);
     await h.dispose(t);
   });
 
@@ -56,7 +60,7 @@ void main() {
     _size(t, 1280, 1600);
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: SettingsScreen()));
-    await t.tap(find.text('Avanzate e info'));
+    await t.tap(find.text('Riproduzione'));
     await t.pumpAndSettle();
     final tile = find.byKey(const ValueKey('close-to-tray'));
     expect(t.widget<SwitchListTile>(tile).onChanged, isNull, reason: 'no tray in tests');
@@ -64,7 +68,7 @@ void main() {
 
     final h2 = await Harness.create(t);
     await h2.pump(t, const Scaffold(body: SettingsScreen()), extraOverrides: [trayAvailableProvider.overrideWithValue(true)]);
-    await t.tap(find.text('Avanzate e info'));
+    await t.tap(find.text('Riproduzione'));
     await t.pumpAndSettle();
     final before = h2.store.readSettings().closeToTray; // on by default on Windows
     await t.tap(tile);
@@ -73,7 +77,7 @@ void main() {
     await h2.dispose(t);
   });
 
-  testWidgets('phone index shows 7 entries with summaries', (t) async {
+  testWidgets('phone index shows 8 entries with summaries', (t) async {
     _size(t, 400, 800);
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: SettingsScreen()));
@@ -89,7 +93,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('the index has titled groups, no Daylist or Statistiche entry, and every row is tappable above the dock', (t) async {
+  testWidgets('the index has titled groups, Daylist among them, no Statistiche entry, and every row is tappable above the dock', (t) async {
     _size(t, 400, 800);
     final h = await Harness.create(t);
     await h.pump(
@@ -103,11 +107,11 @@ void main() {
       expect(find.text(g), findsOneWidget, reason: g);
     }
     expect(find.text('Statistiche'), findsNothing);
-    expect(find.text('Daylist'), findsNothing);
+    expect(find.text('Daylist'), findsOneWidget);
     // Scrolled to the end the last row ends above the dock (800 - 120) and is as tall as any other.
     await t.drag(find.byType(ListView), const Offset(0, -2000));
     await t.pumpAndSettle();
-    final last = find.text('Avanzate e info');
+    final last = find.text('Informazioni e aiuto');
     expect(t.getBottomLeft(find.ancestor(of: last, matching: find.byType(ListTile))).dy, lessThanOrEqualTo(680));
     expect(t.getSize(find.ancestor(of: last, matching: find.byType(ListTile))).height, greaterThanOrEqualTo(48));
     await t.tap(last);
@@ -116,19 +120,17 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('downloads are in one page: Online has location, quality, format, parallel and rate; Library has none', (t) async {
+  testWidgets('downloads: Online has location and quality, the rest is in «Download da YouTube»; Library has none', (t) async {
     _size(t, 400, 3000);
-    final cedict = tempFile('cedict.gz').path;
     final h = await Harness.create(t);
-    await h.pump(
-      t,
-      const Scaffold(body: SettingsScreen(initial: SettingsPage.online)),
-      extraOverrides: [cedictPathProvider.overrideWith((_) => cedict)],
-    );
-    expect(find.text('Download'), findsOneWidget);
+    await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.online)));
     expect(find.text('Qualità download'), findsOneWidget);
+    expect(find.text('Download contemporanei'), findsNothing);
+    expect(find.text('Fasce del giorno'), findsNothing);
+    await t.tap(find.byKey(const ValueKey('settings-more-av8')));
+    await t.pumpAndSettle();
+    expect(find.text('Download da YouTube'), findsOneWidget);
     expect(find.text('Download contemporanei'), findsOneWidget);
-    expect(find.text('Daylist'), findsOneWidget, reason: 'F-611: the Daylist slots are in Online');
     await h.dispose(t);
 
     final h2 = await Harness.create(t);
@@ -138,26 +140,56 @@ void main() {
     await h2.dispose(t);
   });
 
-  testWidgets('Riproduzione has the «Annulla» switch; Avanzate resets the remembered values', (t) async {
-    _size(t, 400, 2000);
+  testWidgets('«Altre opzioni» counts and names only what is there now', (t) async {
+    _size(t, 400, 3000);
     final h = await Harness.create(t);
-    await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.playback)));
-    final sw = find.byKey(const ValueKey('show-undo'));
-    expect(t.widget<SwitchListTile>(sw).value, isTrue);
-    await t.tap(sw);
+    await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.library)));
+    Text subtitle() => t.widget<ListTile>(find.byKey(const ValueKey('settings-more-av4'))).subtitle! as Text;
+    expect(subtitle().data, startsWith('2 impostazioni: '), reason: 'offline off: switch and space used');
+    ProviderScope.containerOf(t.element(find.byType(SettingsScreen)))
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(offlineAuto: true));
     await t.pumpAndSettle();
-    expect(h.store.readSettings().showUndoSnackbar, isFalse);
+    expect(subtitle().data, startsWith('5 impostazioni: '));
     await h.dispose(t);
+  });
 
-    final h2 = await Harness.create(t);
-    await h2.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.advanced)));
-    _container(t).read(settingsProvider.notifier).update((s) => s.copyWith(playbackSpeed: 1.5, jamLatencyMs: -500, karaokeLevel: 0.9));
+  testWidgets('F-1630: with reduced motion the spinning cover is off and says why; the saved value stays', (t) async {
+    _size(t, 400, 1600);
+    final h = await Harness.create(t);
+    await h.pump(t, const Scaffold(body: SettingsPageView(SettingsPage.appearance, advanced: SettingsAdvanced.av1)));
+    final notifier = ProviderScope.containerOf(t.element(find.byType(SettingsPageView))).read(settingsProvider.notifier);
+    notifier.update((s) => s.copyWith(spinCover: true, reducedMotion: true));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('reset-remembered')));
-    await t.pumpAndSettle();
-    final s = h2.store.readSettings();
-    expect((s.playbackSpeed, s.jamLatencyMs, s.karaokeLevel), (1.0, 0, 0.2));
-    await h2.dispose(t);
+    final tile = t.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Copertina che ruota'));
+    expect((tile.value, tile.onChanged), (false, null));
+    expect(find.text('Spenta da Animazioni ridotte'), findsOneWidget);
+    expect(h.store.readSettings().spinCover, isTrue);
+    await h.dispose(t);
+  });
+
+  testWidgets('F-1636: on a computer without an engine the equalizer row is off and says why', (t) async {
+    _size(t, 1280, 1600);
+    final h = await Harness.create(t);
+    await h.pump(t, const Scaffold(body: SettingsPageView(SettingsPage.playback)),
+        extraOverrides: [equalizerProvider.overrideWithValue(null)]);
+    expect(t.widget<ListTile>(find.widgetWithText(ListTile, 'Equalizzatore')).enabled, isFalse);
+    expect(find.text('L’equalizzatore non è disponibile sul computer.'), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('F-1636: a launcher that cannot change the icon, and no separation service, leave the rows off with the reason', (t) async {
+    _size(t, 400, 1600);
+    debugIsDesktopOverride = false;
+    final h = await Harness.create(t);
+    await h.pump(t, const Scaffold(body: Column(children: [IconFollowTile(), KaraokeTile()])), extraOverrides: [
+      appIconSupportedProvider.overrideWithValue(false),
+      separationServiceProvider.overrideWithValue(null),
+    ]);
+    expect(t.widgetList<SwitchListTile>(find.byType(SwitchListTile)).map((w) => w.onChanged), [null, null]);
+    expect(find.textContaining('non lo permette'), findsOneWidget);
+    expect(find.textContaining('karaoke non è disponibile'), findsOneWidget);
+    await h.dispose(t);
   });
 
   testWidgets('entry opens its page with no group title', (t) async {
@@ -167,31 +199,32 @@ void main() {
     await t.tap(find.text('Riproduzione'));
     await t.pumpAndSettle();
     expect(find.byType(SettingsPageView), findsOneWidget);
-    expect(find.text('Registra la cronologia di ascolto'), findsOneWidget);
+    expect(find.text('Registra la cronologia di ascolto'), findsNothing, reason: 'in «Altre opzioni»');
     expect(find.text('Normalizza volume'), findsOneWidget);
-    // One group: the title is only in the app bar.
+    // No panel title repeats the page: the title is only in the app bar.
     expect(find.text('Riproduzione'), findsOneWidget);
     await h.dispose(t);
   });
 
   testWidgets(
-    'network page without trusted devices: the mobile data and local network groups (titled since 185.2), no trusted devices, summary is the device name',
+    'network page without trusted devices: no trusted devices, summary is the device name',
     (t) async {
       _size(t, 400, 1200);
+      debugIsAndroidOverride = true;
+      addTearDown(() => debugIsAndroidOverride = null);
       final h = await Harness.create(t);
       await h.pump(t, const Scaffold(body: SettingsScreen()));
       final name = _container(t).read(deviceNameProvider);
       expect(find.text(name), findsOneWidget);
       await t.tap(find.text('Rete e dispositivi'));
       await t.pumpAndSettle();
-      expect(find.text('Dati mobili'), findsOneWidget);
-      expect(find.text('Rete locale'), findsOneWidget);
+      expect(find.text('Usa i dati mobili'), findsOneWidget);
       expect(find.text('Dispositivi fidati'), findsNothing);
       await h.dispose(t);
     },
   );
 
-  testWidgets('network page: unblocking removes the entry without reopening', (
+  testWidgets('network: unblocking removes the entry without reopening', (
     t,
   ) async {
     _size(t, 400, 3000); // the mobile data group (185.2) pushes the blocked devices down
@@ -199,6 +232,8 @@ void main() {
     await h.pump(t, const Scaffold(body: SettingsScreen()));
     _container(t).read(jamGateProvider).block('abcdefgh', 'Mario Blocked');
     await t.tap(find.text('Rete e dispositivi'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('settings-more-av9')));
     await t.pumpAndSettle();
     expect(find.text('Mario Blocked'), findsOneWidget);
     await t.tap(find.text('Sblocca'));
@@ -230,7 +265,7 @@ void main() {
     expect(find.text('Crea backup'), findsOneWidget);
     expect(find.text('Ripristina da backup'), findsOneWidget);
     expect(find.text('Backup automatico'), findsOneWidget, reason: 'F-1018: moved here from Libreria');
-    expect(find.text('Salva e ripristina'), findsOneWidget);
+    expect(find.textContaining('Il backup contiene'), findsOneWidget);
     expect(find.text('Trasloco'), findsOneWidget, reason: 'the row only, no repeated group title');
     await h.dispose(t);
   });
@@ -257,18 +292,6 @@ void main() {
         .update((q) => q.copyWith(text: 'zzz-no-match'));
     await t.pumpAndSettle();
     expect(find.textContaining('3 brani'), findsOneWidget);
-    await h.dispose(t);
-  });
-
-  testWidgets('a page with several groups keeps their titles', (t) async {
-    _size(t, 400, 1200);
-    final h = await Harness.create(t);
-    await h.pump(
-      t,
-      const Scaffold(body: SettingsScreen(initial: SettingsPage.appearance)),
-    );
-    expect(find.text('Aspetto'), findsOneWidget);
-    expect(find.text('Lingua'), findsOneWidget);
     await h.dispose(t);
   });
 
@@ -302,7 +325,7 @@ void main() {
     final summary = find.textContaining('Un tema dal nome');
     expect(summary, findsOneWidget);
     expect(t.widget<Text>(summary).maxLines, 1);
-    expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(7)); // the 7 pages
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(8)); // the 8 pages
     await h.dispose(t);
   });
 
@@ -389,7 +412,7 @@ void main() {
       const Scaffold(body: SettingsScreen(initial: SettingsPage.appearance)),
     );
     expect(find.text('Dimensione testo'), findsOneWidget);
-    expect(find.text('Dock e intestazioni sfocati'), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-more-av1')), findsOneWidget);
     await h.pump(t, const Scaffold(body: SettingsScreen()));
     expect(find.text('Scorciatoie'), findsNothing);
     await h.dispose(t);

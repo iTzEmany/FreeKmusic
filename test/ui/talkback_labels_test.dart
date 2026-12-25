@@ -8,9 +8,6 @@ import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/ui/screens/activity/offline_section.dart';
 import 'package:codecore/ui/screens/devices/continue_ui.dart';
-import 'package:codecore/ui/screens/settings/advanced_section.dart';
-import 'package:codecore/ui/screens/settings/offline_tiles.dart';
-import 'package:codecore/ui/screens/settings/resume_devices_tiles.dart';
 import 'package:codecore/ui/widgets/offline_choice.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/home/cover_fan.dart';
@@ -50,6 +47,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/settings_groups.dart';
 
 void main() {
   late SemanticsHandle handle;

@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/backup/backup_service.dart';
-import 'package:codecore/ui/screens/settings/resume_devices_tiles.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/app_harness.dart';
+import '../support/settings_groups.dart';
 
 void main() {
   const channel = MethodChannel('codecore/audio');

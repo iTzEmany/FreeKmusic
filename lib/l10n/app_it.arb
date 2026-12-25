@@ -162,7 +162,6 @@
   "fieldGenre": "Genere",
   "restoreFromFile": "Ripristina dai tag del file",
   "titleRequired": "Il titolo non può essere vuoto",
-  "settingsAppearance": "Aspetto",
   "settingsTheme": "Tema",
   "themeNotte": "Notte viola",
   "themeOled": "Nero puro",
@@ -173,7 +172,6 @@
   "settingsCompact": "Modalità compatta",
   "settingsReducedMotion": "Animazioni ridotte",
   "settingsLanguage": "Lingua",
-  "settingsLibrary": "Libreria",
   "rescanNow": "Riscansiona ora",
   "coverCacheCleared": "Cache copertine svuotata",
   "settingsOnline": "Online",
@@ -183,7 +181,7 @@
   "settingsPageOnline": "Online e download",
   "settingsPageNetwork": "Rete e dispositivi",
   "settingsPageBackup": "Backup",
-  "settingsPageAdvanced": "Avanzate e info",
+  "settingsPageAdvanced": "Informazioni e aiuto",
   "summaryLibrary": "{folders, plural, =1{1 cartella} other{{folders} cartelle}}, {tracks, plural, =1{1 brano} other{{tracks} brani}}",
   "@summaryLibrary": {
     "placeholders": {
@@ -218,7 +216,6 @@
   "autoEnrichHint": "Cerca metadati e copertine online per i brani nuovi",
   "autoLyrics": "Testi automatici",
   "autoLyricsHint": "Scarica i testi da LRCLIB per i brani nuovi",
-  "settingsAbout": "Informazioni",
   "appVersion": "Versione {version}",
   "@appVersion": {
     "placeholders": {
@@ -392,7 +389,6 @@
   "repeatModeOne": "Ripeti: brano",
   "back": "Indietro",
   "seekPosition": "Posizione nel brano",
-  "settingsPlayback": "Riproduzione",
   "normalizeVolume": "Normalizza volume",
   "normalizeVolumeHint": "Usa il ReplayGain dei file per ridurre i brani troppo forti",
   "nearbyDevices": "Dispositivi vicini",
@@ -923,7 +919,6 @@
       }
     }
   },
-  "settingsLocalNetwork": "Rete locale",
   "removeAll": "Rimuovi tutti",
   "csvImportMenu": "Importa da Exportify (CSV)",
   "csvImportIntroTitle": "Importa una playlist",
@@ -1097,7 +1092,7 @@
   "exportSaved": "Playlist esportata",
   "exportEmpty": "La playlist è vuota",
   "exportFailed": "Impossibile esportare la playlist",
-  "ytErrToolOutdated": "yt-dlp è troppo vecchio: aggiornalo (Impostazioni, Online e download, Aggiorna) e riprova",
+  "ytErrToolOutdated": "yt-dlp è troppo vecchio: aggiornalo (Impostazioni, Online e download, Download da YouTube, Aggiorna) e riprova",
   "ytDlpOutdatedBanner": "yt-dlp {version} è troppo vecchio: i download potrebbero non funzionare",
   "@ytDlpOutdatedBanner": {
     "placeholders": {
@@ -1106,7 +1101,6 @@
       }
     }
   },
-  "settingsDownloads": "Download",
   "ytDlpVersion": "yt-dlp {version}",
   "ytDlpUnknownVersion": "yt-dlp non trovato",
   "ytDlpUpdate": "Aggiorna",
@@ -1236,7 +1230,7 @@
   "importSureThresholdHint": "Sopra questo punteggio un brano dell’importazione si scarica senza chiedere",
   "importReviewThreshold": "Da verificare da",
   "importReviewThresholdHint": "Tra questo punteggio e quello sicuro il brano finisce in «Da verificare»; sotto, in «Non trovati»",
-  "importThresholdsReset": "Ripristina i valori predefiniti",
+  "importThresholdsReset": "Valori predefiniti dell’importazione",
   "csvImportEstimateHours": "Tempo stimato: circa {hours} h {minutes} min",
   "csvImportBlocks": "Importa a blocchi da {size}",
   "csvImportBigWarning": "Sono {n} brani da scaricare: ci vorranno ore. A blocchi, uno dopo l’altro, l’ordine della playlist resta giusto e puoi fermarti tra un blocco e l’altro.",
@@ -1640,7 +1634,7 @@
   "historyToday": "Oggi",
   "historyYesterday": "Ieri",
   "historyEmpty": "Qui comparirà quello che ascolti.",
-  "historyOff": "La cronologia è spenta: attivala in Impostazioni, Riproduzione.",
+  "historyOff": "La cronologia è spenta: attivala in Impostazioni, Riproduzione, Altre opzioni.",
   "historyClear": "Svuota cronologia",
   "historyClearTitle": "Svuotare la cronologia?",
   "historyClearBody": "Si svuota solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.",
@@ -1768,7 +1762,6 @@
     }
   },
   "tagNoneToRemove": "I brani scelti non hanno etichette.",
-  "cleanupSection": "Pulizia libreria",
   "duplicatesTitle": "Duplicati",
   "duplicatesExactBadge": "Identici",
   "duplicatesProbableBadge": "Probabili",
@@ -4584,7 +4577,6 @@
   "chartGridTitle": "Top 20 per genere",
   "chartCountryTitle": "Paese delle classifiche",
   "chartCountryAuto": "Automatico (regione del dispositivo)",
-  "storageGroupTitle": "Memoria e streaming",
   "storageWhere": "Dove tieni la musica",
   "storageModeDevice": "Sul dispositivo",
   "storageModeStream": "In streaming",
@@ -6147,23 +6139,20 @@
   "offlineAutoAsk": "Accendere Offline automatico?",
   "offlineAutoAskBody": "È spento: i brani gestiti da soli non verranno scaricati finché non lo accendi. Vale per tutte le playlist gestite.",
   "offlineAutoAskYes": "Accendi",
-  "mobileDataSection": "Dati mobili",
   "mobileDataTitle": "Usa i dati mobili",
   "mobileDataOnHint": "Acceso: tutto può usare i dati mobili.",
-  "mobileDataOffHint": "Spento: tutto aspetta il Wi‑Fi, tranne le funzioni scelte qui sotto.",
+  "mobileDataOffHint": "Spento: tutto aspetta il Wi‑Fi, tranne le eccezioni scelte in «Altre opzioni».",
   "mobileDataExceptions": "Anche con i dati mobili",
-  "mobileDataPrefetch": "Pre-carica",
+  "mobileDataPrefetch": "Pre-carica i brani in coda",
   "mobileDataPrefetchHint": "Fino a 3 brani in anticipo",
-  "mobileDataEnrich": "Arricchisci i dati",
+  "mobileDataEnrich": "Completa i dati anche con i dati mobili",
   "mobileDataEnrichHint": "Copertine, testi e tag dalla rete",
-  "mobileDataSuggestions": "Suggeriti, Casuale+, Daylist",
+  "mobileDataSuggestions": "Suggeriti, Casuale+ e Daylist",
   "mobileDataSuggestionsHint": "Proposte che scaricano dalla rete",
   "mobileDataReleases": "Nuove uscite",
   "mobileDataReleasesHint": "Controllo delle uscite degli artisti",
-  "mobileDataNoteLocked": "Disattivati: con «Usa i dati mobili» acceso tutto li usa già. Si attivano spegnendo l’interruttore principale.",
   "mobileDataNoteFree": "Attivi solo con «Usa i dati mobili» spento: ogni funzione scelta usa i dati anche fuori dal Wi‑Fi.",
   "mobileDataWhyWaiting": "Pre-carica, arricchimento, suggeriti e nuove uscite non partono con i dati mobili: aspettano il Wi‑Fi.",
-  "shufflePlusMobileData": "Dati mobili",
   "shufflePlusMobileDataHint": "Impostati in Rete e dispositivi › Dati mobili",
   "offlineManagedOn": "Gestiti da soli, attivo",
   "offlineMenuOn": "Offline, attivo",
@@ -6181,9 +6170,8 @@
   "settingsGroupMusic": "Musica",
   "settingsGroupOnline": "Online e rete",
   "settingsGroupData": "Dati e informazioni",
-  "backupGroupTitle": "Salva e ripristina",
   "autoBackupChooseFolder": "Scegli dove salvarlo",
-  "rememberedValuesReset": "Ripristina i valori ricordati",
+  "rememberedValuesReset": "Rimetti velocità, ritardo e karaoke come all’inizio",
   "rememberedValuesHint": "Velocità di riproduzione, latenza della Jam e livello del karaoke tornano al valore iniziale.",
   "rememberedValuesDone": "Valori ripristinati",
   "searchOnlineRow": "Cerca online: {query}",
@@ -7086,5 +7074,39 @@
     }
   },
   "jamRequestCancelled": "Richiesta annullata",
-  "jamLooking": "Cerco la Jam…"
+  "jamLooking": "Cerco la Jam…",
+  "settingsMoreOptions": "Altre opzioni",
+  "settingsMoreTitle": "{page}: altre opzioni",
+  "@settingsMoreTitle": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMoreCount": "{count, plural, one{1 impostazione: {names}} other{{count} impostazioni: {names}}}",
+  "@settingsMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAvFiles": "Gestione file e importazione",
+  "settingsAvExceptions": "Dati mobili: eccezioni",
+  "settingsAvSongData": "Dati dei brani online",
+  "settingsAvReleases": "Nuove uscite e podcast",
+  "settingsAvDownloader": "Download da YouTube",
+  "settingsAvConnections": "Collegamenti avanzati",
+  "mobileDataNotNeeded": "Le eccezioni non servono ora: usi già i dati mobili per tutto",
+  "mobileDataTurnOff": "Spegni i dati mobili",
+  "settingsCompactHint": "Righe senza sottotitolo",
+  "settingsReducedMotionHint": "Ferma effetti e animazioni",
+  "settingsSpinCoverReduced": "Spenta da Animazioni ridotte",
+  "showUndoHint": "Per rimettere a posto quello che hai appena cambiato",
+  "karaokeUnavailable": "Il karaoke non è disponibile su questo dispositivo",
+  "iconFollowUnavailable": "La schermata Home di questo telefono non lo permette"
 }

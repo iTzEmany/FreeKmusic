@@ -148,7 +148,6 @@
   "fieldGenre": "Genre",
   "restoreFromFile": "Restore from file tags",
   "titleRequired": "Title cannot be empty",
-  "settingsAppearance": "Appearance",
   "settingsTheme": "Theme",
   "themeNotte": "Purple night",
   "themeOled": "Pure black",
@@ -159,7 +158,6 @@
   "settingsCompact": "Compact mode",
   "settingsReducedMotion": "Reduce animations",
   "settingsLanguage": "Language",
-  "settingsLibrary": "Library",
   "rescanNow": "Rescan now",
   "coverCacheCleared": "Cover cache cleared",
   "settingsOnline": "Online",
@@ -169,7 +167,7 @@
   "settingsPageOnline": "Online and downloads",
   "settingsPageNetwork": "Network and devices",
   "settingsPageBackup": "Backup",
-  "settingsPageAdvanced": "Advanced and about",
+  "settingsPageAdvanced": "About and help",
   "summaryLibrary": "{folders, plural, =1{1 folder} other{{folders} folders}}, {tracks, plural, =1{1 track} other{{tracks} tracks}}",
   "summaryTrusted": "{count, plural, =1{1 trusted device} other{{count} trusted devices}}",
   "summaryNormalizeOn": "normalization on",
@@ -180,7 +178,6 @@
   "autoEnrichHint": "Look up metadata and covers online for new tracks",
   "autoLyrics": "Automatic lyrics",
   "autoLyricsHint": "Download lyrics from LRCLIB for new tracks",
-  "settingsAbout": "About",
   "appVersion": "Version {version}",
   "licenses": "Licenses",
   "aboutLicenseGpl": "License: GNU GPLv3",
@@ -275,7 +272,6 @@
   "repeatModeOne": "Repeat: track",
   "back": "Back",
   "seekPosition": "Position in the track",
-  "settingsPlayback": "Playback",
   "normalizeVolume": "Normalize volume",
   "normalizeVolumeHint": "Uses files’ ReplayGain to lower tracks that are too loud",
   "nearbyDevices": "Nearby devices",
@@ -618,7 +614,6 @@
       }
     }
   },
-  "settingsLocalNetwork": "Local network",
   "removeAll": "Remove all",
   "csvImportMenu": "Import from Exportify (CSV)",
   "csvImportIntroTitle": "Import a playlist",
@@ -792,7 +787,7 @@
   "exportSaved": "Playlist exported",
   "exportEmpty": "The playlist is empty",
   "exportFailed": "Couldn’t export the playlist",
-  "ytErrToolOutdated": "yt-dlp is too old: update it (Settings, Online and downloads, Update) and try again",
+  "ytErrToolOutdated": "yt-dlp is too old: update it (Settings, Online and downloads, Downloads from YouTube, Update) and try again",
   "ytDlpOutdatedBanner": "yt-dlp {version} is too old: downloads may not work",
   "@ytDlpOutdatedBanner": {
     "placeholders": {
@@ -801,7 +796,6 @@
       }
     }
   },
-  "settingsDownloads": "Downloads",
   "ytDlpVersion": "yt-dlp {version}",
   "ytDlpUnknownVersion": "yt-dlp not found",
   "ytDlpUpdate": "Update",
@@ -931,7 +925,7 @@
   "importSureThresholdHint": "Above this score an imported track is downloaded without asking",
   "importReviewThreshold": "To review from",
   "importReviewThresholdHint": "Between this score and the sure one the track goes to «To review»; below it, to «Not found»",
-  "importThresholdsReset": "Restore defaults",
+  "importThresholdsReset": "Default import values",
   "csvImportEstimateHours": "Estimated time: about {hours} h {minutes} min",
   "csvImportBlocks": "Import in blocks of {size}",
   "csvImportBigWarning": "{n} tracks to download: it will take hours. In blocks, one after the other, the playlist order stays right and you can stop between blocks.",
@@ -1311,7 +1305,7 @@
   "historyToday": "Today",
   "historyYesterday": "Yesterday",
   "historyEmpty": "What you listen to will show up here.",
-  "historyOff": "History is off: turn it on in Settings, Playback.",
+  "historyOff": "History is off: turn it on in Settings, Playback, More options.",
   "historyClear": "Clear history",
   "historyClearTitle": "Clear the history?",
   "historyClearBody": "Only the list of listens is deleted: play counts, favorites and playlists stay as they are.",
@@ -1439,7 +1433,6 @@
     }
   },
   "tagNoneToRemove": "The chosen tracks have no tags.",
-  "cleanupSection": "Library cleanup",
   "duplicatesTitle": "Duplicates",
   "duplicatesExactBadge": "Identical",
   "duplicatesProbableBadge": "Probable",
@@ -3620,7 +3613,6 @@
   "chartGridTitle": "Top 20 by genre",
   "chartCountryTitle": "Chart country",
   "chartCountryAuto": "Automatic (device region)",
-  "storageGroupTitle": "Memory and streaming",
   "storageWhere": "Where you keep your music",
   "storageModeDevice": "On the device",
   "storageModeStream": "Streaming",
@@ -5097,23 +5089,20 @@
   "offlineAutoAsk": "Turn on Automatic offline?",
   "offlineAutoAskBody": "It is off: tracks managed by the app will not be downloaded until you turn it on. It applies to all managed playlists.",
   "offlineAutoAskYes": "Turn on",
-  "mobileDataSection": "Mobile data",
   "mobileDataTitle": "Use mobile data",
   "mobileDataOnHint": "On: everything may use mobile data.",
-  "mobileDataOffHint": "Off: everything waits for Wi‑Fi, except the features chosen below.",
+  "mobileDataOffHint": "Off: everything waits for Wi‑Fi, except the exceptions chosen in “More options”.",
   "mobileDataExceptions": "Also on mobile data",
-  "mobileDataPrefetch": "Pre-load",
+  "mobileDataPrefetch": "Preload the queued tracks",
   "mobileDataPrefetchHint": "Up to 3 tracks ahead",
-  "mobileDataEnrich": "Enrich the data",
+  "mobileDataEnrich": "Complete the data on mobile data too",
   "mobileDataEnrichHint": "Covers, lyrics and tags from the web",
-  "mobileDataSuggestions": "Suggestions, Shuffle+, Daylist",
+  "mobileDataSuggestions": "Suggestions, Shuffle+ and Daylist",
   "mobileDataSuggestionsHint": "Proposals that download from the web",
   "mobileDataReleases": "New releases",
   "mobileDataReleasesHint": "Check for artists’ new releases",
-  "mobileDataNoteLocked": "Disabled: with «Use mobile data» on, everything already uses them. Turn the main switch off to enable these.",
   "mobileDataNoteFree": "Only with «Use mobile data» off: each chosen feature uses data even away from Wi‑Fi.",
   "mobileDataWhyWaiting": "Pre-loading, enrichment, suggestions and new releases do not start on mobile data: they wait for Wi‑Fi.",
-  "shufflePlusMobileData": "Mobile data",
   "shufflePlusMobileDataHint": "Set in Network and devices › Mobile data",
   "offlineManagedOn": "Managed by the app, on",
   "offlineMenuOn": "Offline, on",
@@ -5131,9 +5120,8 @@
   "settingsGroupMusic": "Music",
   "settingsGroupOnline": "Online and network",
   "settingsGroupData": "Data and info",
-  "backupGroupTitle": "Save and restore",
   "autoBackupChooseFolder": "Choose where to save it",
-  "rememberedValuesReset": "Reset remembered values",
+  "rememberedValuesReset": "Set speed, delay and karaoke back to the start",
   "rememberedValuesHint": "Playback speed, Jam latency and karaoke level go back to their starting value.",
   "rememberedValuesDone": "Values reset",
   "searchOnlineRow": "Search online: {query}",
@@ -6039,5 +6027,39 @@
     }
   },
   "jamRequestCancelled": "Request cancelled",
-  "jamLooking": "Looking for the Jam…"
+  "jamLooking": "Looking for the Jam…",
+  "settingsMoreOptions": "More options",
+  "settingsMoreTitle": "{page}: more options",
+  "@settingsMoreTitle": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMoreCount": "{count, plural, one{1 setting: {names}} other{{count} settings: {names}}}",
+  "@settingsMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAvFiles": "File handling and import",
+  "settingsAvExceptions": "Mobile data: exceptions",
+  "settingsAvSongData": "Online track data",
+  "settingsAvReleases": "New releases and podcasts",
+  "settingsAvDownloader": "Downloads from YouTube",
+  "settingsAvConnections": "Advanced connections",
+  "mobileDataNotNeeded": "The exceptions are not needed now: you already use mobile data for everything",
+  "mobileDataTurnOff": "Turn off mobile data",
+  "settingsCompactHint": "Rows without a subtitle",
+  "settingsReducedMotionHint": "Stops effects and animations",
+  "settingsSpinCoverReduced": "Turned off by Reduced motion",
+  "showUndoHint": "To put back what you have just changed",
+  "karaokeUnavailable": "Karaoke is not available on this device",
+  "iconFollowUnavailable": "This phone’s home screen does not allow it"
 }

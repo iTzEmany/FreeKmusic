@@ -1,12 +1,12 @@
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;
-import 'package:codecore/ui/screens/settings/transition_settings_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/settings_groups.dart';
 
 void main() {
   testWidgets('the section shows the three modes and only a crossfade has options',

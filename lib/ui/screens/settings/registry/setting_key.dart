@@ -13,6 +13,6 @@ enum SettingsPage {
   online,
   network,
   backup,
-  advanced,
+  about,
   shortcuts, // desktop only
 }

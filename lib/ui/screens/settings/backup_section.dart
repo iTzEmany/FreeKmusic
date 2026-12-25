@@ -7,7 +7,6 @@ import 'package:path/path.dart' as p;
 
 import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/backup_ops.dart';
 import '../../../services/backup/backup_service.dart';
 import '../../../services/backup/restore_service.dart';
@@ -20,22 +19,6 @@ import 'merge_report_dialog.dart';
 import 'restore_dialog.dart';
 import '../../widgets/show_msg.dart';
 import '../../theme/tokens.dart';
-
-/// «Crea backup» and «Ripristina da backup».
-List<Widget> backupTiles(BuildContext context, WidgetRef ref) => [
-  setting('B2', const BackupCreateTile()),
-  setting('B3', const BackupRestoreTile()),
-  Padding(
-    padding: const EdgeInsets.fromLTRB(CcDims.gap16, 0, CcDims.gap16, CcDims.gap8),
-    child: Text(context.l10n.backupContents, style: Theme.of(context).textTheme.bodySmall),
-  ),
-];
-
-/// «Esporta/Importa playlist»: their own group, apart from the backup paragraph (F-1422).
-List<Widget> playlistFileTiles(BuildContext context, WidgetRef ref) => [
-  setting('B4', const PlaylistExportTile()),
-  setting('B5', const PlaylistImportTile()),
-];
 
 class BackupCreateTile extends ConsumerWidget {
   const BackupCreateTile({super.key});

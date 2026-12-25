@@ -2,24 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/resume_on_connect_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../services/audio/bluetooth_outputs.dart';
 import '../../widgets/show_msg.dart';
-
-/// «Riprendi quando si collega» (R-339) and «Riprendi da solo» (R-341).
-class ResumeDevicesTiles extends StatelessWidget {
-  const ResumeDevicesTiles({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      setting('R15', const ResumeDeviceListTile()),
-      setting('R16', const ResumeAutoTile()),
-    ],
-  );
-}
 
 /// One switch per Bluetooth device, saved by address.
 class ResumeDeviceListTile extends ConsumerWidget {

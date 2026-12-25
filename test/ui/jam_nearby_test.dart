@@ -401,7 +401,7 @@ void main() {
     });
 
     testWidgets('the settings hide the search switch where there is no Bluetooth beacon', (t) async {
-      final h = await open(t, const JamRemoteSettings(), ble: true, extra: [jamBleAvailableProvider.overrideWithValue(false)]);
+      final h = await open(t, const Scaffold(body: JamNearbyScanTile()), ble: true, extra: [jamBleAvailableProvider.overrideWithValue(false)]);
       expect(find.text('Cerca Jam vicine'), findsNothing);
       await h.dispose(t);
     });
@@ -410,8 +410,8 @@ void main() {
       beacon
         ..perms = const JamBeaconPermissions()
         ..grantOnRequest = const JamBeaconPermissions(scan: true, advertise: true);
-      final h = await open(t, const JamRemoteSettings());
-      final c = ProviderScope.containerOf(t.element(find.byType(JamRemoteSettings)));
+      final h = await open(t, const Scaffold(body: JamNearbyScanTile()));
+      final c = ProviderScope.containerOf(t.element(find.byType(JamNearbyScanTile)));
       await t.tap(find.text('Cerca Jam vicine'));
       await settle(t);
       expect(c.read(jamNearbyScanProvider), isFalse);

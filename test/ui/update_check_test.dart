@@ -60,7 +60,7 @@ void main() {
     final h = await Harness.create(tester);
     await h.pump(
       tester,
-      const Scaffold(body: SettingsScreen(initial: SettingsPage.advanced)),
+      const Scaffold(body: SettingsScreen(initial: SettingsPage.about)),
       extraOverrides: [releaseRepoProvider.overrideWithValue('')],
     );
     expect(find.text('Controlla aggiornamenti'), findsNothing);
@@ -75,7 +75,7 @@ void main() {
     final web = _Web('v9.0.0');
     await h.pump(
       tester,
-      const Scaffold(body: SettingsScreen(initial: SettingsPage.advanced)),
+      const Scaffold(body: SettingsScreen(initial: SettingsPage.about)),
       extraOverrides: [releaseRepoProvider.overrideWithValue('me/codecore'), webClientProvider.overrideWithValue(web)],
     );
     expect(web.calls, 0, reason: 'nothing is asked until the user asks');
@@ -100,7 +100,7 @@ void main() {
     final h = await Harness.create(tester);
     await h.pump(
       tester,
-      const Scaffold(body: SettingsScreen(initial: SettingsPage.advanced)),
+      const Scaffold(body: SettingsScreen(initial: SettingsPage.about)),
       extraOverrides: [
         releaseRepoProvider.overrideWithValue('me/codecore'),
         webClientProvider.overrideWithValue(_Web('v9.0.0')),
@@ -126,7 +126,7 @@ void main() {
       final h = await Harness.create(tester);
       await h.pump(
         tester,
-        const Scaffold(body: SettingsScreen(initial: SettingsPage.advanced)),
+        const Scaffold(body: SettingsScreen(initial: SettingsPage.about)),
         extraOverrides: [
           releaseRepoProvider.overrideWithValue('me/codecore'),
           webClientProvider.overrideWithValue(web),

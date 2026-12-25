@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/platform.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
-import 'registry/setting_key.dart';
 import '../../../providers/import_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/youtube_providers.dart';
@@ -104,22 +103,6 @@ Future<void> _pickFormat(
   ref
       .read(settingsProvider.notifier)
       .update((c) => c.copyWith(downloadFormat: picked));
-}
-
-/// Rows of the «Download» group in the settings.
-class DownloadSettingsTiles extends StatelessWidget {
-  const DownloadSettingsTiles({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      setting('O15', const YtDlpTile()),
-      setting('O16', const DownloadParallelTile()),
-      setting('O17', const DownloadFormatTile()),
-      setting('O19', const SearchCacheTile()),
-      setting('O18', const DownloadRateTile()),
-    ],
-  );
 }
 
 class DownloadParallelTile extends ConsumerWidget {

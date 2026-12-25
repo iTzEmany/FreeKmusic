@@ -26,8 +26,10 @@ void main() {
       size(t, desktop);
       final h = await Harness.create(t);
       await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.appearance)));
-      expect(find.byKey(const ValueKey('blurred-chrome')), findsOneWidget);
       expect(find.text('Dimensione testo'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('settings-more-av1')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('blurred-chrome')), findsOneWidget);
       await h.dispose(t);
     });
   }

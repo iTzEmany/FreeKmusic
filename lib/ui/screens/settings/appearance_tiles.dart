@@ -10,20 +10,27 @@ import '../../widgets/segmented_blocks.dart';
 import 'settings_group.dart';
 
 class _Switch extends ConsumerWidget {
-  const _Switch({super.key, required this.title, this.hint, required this.value, required this.write});
+  const _Switch({super.key, required this.title, this.hint, required this.value, required this.write, this.offReason});
 
   final String title;
   final String? hint;
+
+  /// Not null: the row is off for this reason; the saved value stays.
+  final String? offReason;
   final bool Function(AppSettings) value;
   final AppSettings Function(AppSettings, bool) write;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
-    title: Text(title),
-    subtitle: hint == null ? null : Text(hint!),
-    value: ref.watch(settingsProvider.select(value)),
-    onChanged: (v) => ref.read(settingsProvider.notifier).update((c) => write(c, v)),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(settingsProvider.select(value));
+    final sub = offReason ?? hint;
+    return SwitchListTile(
+      title: Text(title),
+      subtitle: sub == null ? null : Text(sub),
+      value: offReason == null && on,
+      onChanged: offReason == null ? (v) => ref.read(settingsProvider.notifier).update((c) => write(c, v)) : null,
+    );
+  }
 }
 
 class BlurredChromeTile extends StatelessWidget {
@@ -45,6 +52,7 @@ class CompactModeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Switch(
     title: context.l10n.settingsCompact,
+    hint: context.l10n.settingsCompactHint,
     value: (s) => s.compactMode,
     write: (c, v) => c.copyWith(compactMode: v),
   );
@@ -56,18 +64,20 @@ class ReducedMotionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Switch(
     title: context.l10n.settingsReducedMotion,
+    hint: context.l10n.settingsReducedMotionHint,
     value: (s) => s.reducedMotion,
     write: (c, v) => c.copyWith(reducedMotion: v),
   );
 }
 
-class SpinCoverTile extends StatelessWidget {
+class SpinCoverTile extends ConsumerWidget {
   const SpinCoverTile({super.key});
 
   @override
-  Widget build(BuildContext context) => _Switch(
+  Widget build(BuildContext context, WidgetRef ref) => _Switch(
     title: context.l10n.settingsSpinCover,
     hint: context.l10n.settingsSpinCoverHint,
+    offReason: ref.watch(settingsProvider.select((s) => s.reducedMotion)) ? context.l10n.settingsSpinCoverReduced : null,
     value: (s) => s.spinCover,
     write: (c, v) => c.copyWith(spinCover: v),
   );

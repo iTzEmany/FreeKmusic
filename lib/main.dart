@@ -95,6 +95,7 @@ import 'services/perf/perf_probe.dart';
 import 'ui/screens/database_error_app.dart';
 import 'data/repositories/stream_row_repository.dart';
 import 'data/repositories/track_write_repository.dart';
+import 'ui/screens/settings/registry/settings_registry.dart';
 
 Future<void> main(List<String> args) async {
   final sinceMain = Stopwatch()..start();
@@ -387,6 +388,7 @@ Future<void> main(List<String> args) async {
       offlineRepositoryProvider.overrideWithValue(offline),
       radioRepositoryProvider.overrideWithValue(radioRepo),
       settingsStoreProvider.overrideWithValue(settingsStore),
+      settingsEntriesProvider.overrideWithValue(settingsEntries),
       audioHandlerProvider.overrideWithValue(handler),
       radioClientProvider.overrideWithValue(radioClient),
       ytDlpServiceProvider.overrideWithValue(ytDlp),

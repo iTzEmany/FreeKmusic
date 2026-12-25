@@ -67,7 +67,7 @@ String settingsSummary(BuildContext context, WidgetRef ref, SettingsPage p) {
       return n == 0 ? ref.watch(deviceNameProvider) : l.summaryTrusted(n);
     case SettingsPage.backup:
       return l.summaryBackup;
-    case SettingsPage.advanced:
+    case SettingsPage.about:
       return l.appVersion(kAppVersion);
     case SettingsPage.shortcuts:
       return '';

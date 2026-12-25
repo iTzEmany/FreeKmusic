@@ -364,9 +364,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get titleRequired => 'Il titolo non può essere vuoto';
 
   @override
-  String get settingsAppearance => 'Aspetto';
-
-  @override
   String get settingsTheme => 'Tema';
 
   @override
@@ -397,9 +394,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsLanguage => 'Lingua';
 
   @override
-  String get settingsLibrary => 'Libreria';
-
-  @override
   String get rescanNow => 'Riscansiona ora';
 
   @override
@@ -427,7 +421,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsPageBackup => 'Backup';
 
   @override
-  String get settingsPageAdvanced => 'Avanzate e info';
+  String get settingsPageAdvanced => 'Informazioni e aiuto';
 
   @override
   String summaryLibrary(int folders, int tracks) {
@@ -483,9 +477,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get autoLyricsHint => 'Scarica i testi da LRCLIB per i brani nuovi';
-
-  @override
-  String get settingsAbout => 'Informazioni';
 
   @override
   String appVersion(String version) {
@@ -800,9 +791,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get seekPosition => 'Posizione nel brano';
-
-  @override
-  String get settingsPlayback => 'Riproduzione';
 
   @override
   String get normalizeVolume => 'Normalizza volume';
@@ -1518,9 +1506,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get settingsLocalNetwork => 'Rete locale';
-
-  @override
   String get removeAll => 'Rimuovi tutti';
 
   @override
@@ -1737,15 +1722,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ytErrToolOutdated =>
-      'yt-dlp è troppo vecchio: aggiornalo (Impostazioni, Online e download, Aggiorna) e riprova';
+      'yt-dlp è troppo vecchio: aggiornalo (Impostazioni, Online e download, Download da YouTube, Aggiorna) e riprova';
 
   @override
   String ytDlpOutdatedBanner(String version) {
     return 'yt-dlp $version è troppo vecchio: i download potrebbero non funzionare';
   }
-
-  @override
-  String get settingsDownloads => 'Download';
 
   @override
   String ytDlpVersion(String version) {
@@ -1946,7 +1928,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Tra questo punteggio e quello sicuro il brano finisce in «Da verificare»; sotto, in «Non trovati»';
 
   @override
-  String get importThresholdsReset => 'Ripristina i valori predefiniti';
+  String get importThresholdsReset => 'Valori predefiniti dell’importazione';
 
   @override
   String csvImportEstimateHours(int hours, int minutes) {
@@ -2669,7 +2651,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get historyOff =>
-      'La cronologia è spenta: attivala in Impostazioni, Riproduzione.';
+      'La cronologia è spenta: attivala in Impostazioni, Riproduzione, Altre opzioni.';
 
   @override
   String get historyClear => 'Svuota cronologia';
@@ -2887,9 +2869,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tagNoneToRemove => 'I brani scelti non hanno etichette.';
-
-  @override
-  String get cleanupSection => 'Pulizia libreria';
 
   @override
   String get duplicatesTitle => 'Duplicati';
@@ -7359,9 +7338,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chartCountryAuto => 'Automatico (regione del dispositivo)';
 
   @override
-  String get storageGroupTitle => 'Memoria e streaming';
-
-  @override
   String get storageWhere => 'Dove tieni la musica';
 
   @override
@@ -9609,9 +9585,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get offlineAutoAskYes => 'Accendi';
 
   @override
-  String get mobileDataSection => 'Dati mobili';
-
-  @override
   String get mobileDataTitle => 'Usa i dati mobili';
 
   @override
@@ -9619,25 +9592,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mobileDataOffHint =>
-      'Spento: tutto aspetta il Wi‑Fi, tranne le funzioni scelte qui sotto.';
+      'Spento: tutto aspetta il Wi‑Fi, tranne le eccezioni scelte in «Altre opzioni».';
 
   @override
   String get mobileDataExceptions => 'Anche con i dati mobili';
 
   @override
-  String get mobileDataPrefetch => 'Pre-carica';
+  String get mobileDataPrefetch => 'Pre-carica i brani in coda';
 
   @override
   String get mobileDataPrefetchHint => 'Fino a 3 brani in anticipo';
 
   @override
-  String get mobileDataEnrich => 'Arricchisci i dati';
+  String get mobileDataEnrich => 'Completa i dati anche con i dati mobili';
 
   @override
   String get mobileDataEnrichHint => 'Copertine, testi e tag dalla rete';
 
   @override
-  String get mobileDataSuggestions => 'Suggeriti, Casuale+, Daylist';
+  String get mobileDataSuggestions => 'Suggeriti, Casuale+ e Daylist';
 
   @override
   String get mobileDataSuggestionsHint => 'Proposte che scaricano dalla rete';
@@ -9649,19 +9622,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mobileDataReleasesHint => 'Controllo delle uscite degli artisti';
 
   @override
-  String get mobileDataNoteLocked =>
-      'Disattivati: con «Usa i dati mobili» acceso tutto li usa già. Si attivano spegnendo l’interruttore principale.';
-
-  @override
   String get mobileDataNoteFree =>
       'Attivi solo con «Usa i dati mobili» spento: ogni funzione scelta usa i dati anche fuori dal Wi‑Fi.';
 
   @override
   String get mobileDataWhyWaiting =>
       'Pre-carica, arricchimento, suggeriti e nuove uscite non partono con i dati mobili: aspettano il Wi‑Fi.';
-
-  @override
-  String get shufflePlusMobileData => 'Dati mobili';
 
   @override
   String get shufflePlusMobileDataHint =>
@@ -9718,13 +9684,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsGroupData => 'Dati e informazioni';
 
   @override
-  String get backupGroupTitle => 'Salva e ripristina';
-
-  @override
   String get autoBackupChooseFolder => 'Scegli dove salvarlo';
 
   @override
-  String get rememberedValuesReset => 'Ripristina i valori ricordati';
+  String get rememberedValuesReset =>
+      'Rimetti velocità, ritardo e karaoke come all’inizio';
 
   @override
   String get rememberedValuesHint =>
@@ -11034,4 +10998,69 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get jamLooking => 'Cerco la Jam…';
+
+  @override
+  String get settingsMoreOptions => 'Altre opzioni';
+
+  @override
+  String settingsMoreTitle(String page) {
+    return '$page: altre opzioni';
+  }
+
+  @override
+  String settingsMoreCount(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count impostazioni: $names',
+      one: '1 impostazione: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAvFiles => 'Gestione file e importazione';
+
+  @override
+  String get settingsAvExceptions => 'Dati mobili: eccezioni';
+
+  @override
+  String get settingsAvSongData => 'Dati dei brani online';
+
+  @override
+  String get settingsAvReleases => 'Nuove uscite e podcast';
+
+  @override
+  String get settingsAvDownloader => 'Download da YouTube';
+
+  @override
+  String get settingsAvConnections => 'Collegamenti avanzati';
+
+  @override
+  String get mobileDataNotNeeded =>
+      'Le eccezioni non servono ora: usi già i dati mobili per tutto';
+
+  @override
+  String get mobileDataTurnOff => 'Spegni i dati mobili';
+
+  @override
+  String get settingsCompactHint => 'Righe senza sottotitolo';
+
+  @override
+  String get settingsReducedMotionHint => 'Ferma effetti e animazioni';
+
+  @override
+  String get settingsSpinCoverReduced => 'Spenta da Animazioni ridotte';
+
+  @override
+  String get showUndoHint =>
+      'Per rimettere a posto quello che hai appena cambiato';
+
+  @override
+  String get karaokeUnavailable =>
+      'Il karaoke non è disponibile su questo dispositivo';
+
+  @override
+  String get iconFollowUnavailable =>
+      'La schermata Home di questo telefono non lo permette';
 }

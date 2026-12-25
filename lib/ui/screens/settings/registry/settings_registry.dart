@@ -1,4 +1,4 @@
-import 'entries_advanced.dart';
+import 'entries_about.dart';
 import 'entries_appearance.dart';
 import 'entries_backup.dart';
 import 'entries_daylist.dart';
@@ -11,8 +11,8 @@ import 'settings_entry.dart';
 
 export 'settings_entry.dart';
 
-/// Every row of the settings, in the order of the pages and of their sections. No screen imports
-/// this yet: one that does pulls the registry into the big import cycle (test/architecture ratchet).
+/// Every row of the settings, in the order of the pages and of their sections. Screens read it
+/// through [settingsEntriesProvider], never by importing this file.
 final List<SettingsEntry> settingsEntries = [
   ...appearanceEntries,
   ...playbackEntries,
@@ -21,7 +21,7 @@ final List<SettingsEntry> settingsEntries = [
   ...daylistEntries,
   ...networkEntries,
   ...backupEntries,
-  ...advancedEntries,
+  ...aboutEntries,
   ...shortcutsEntries,
 ];
 
