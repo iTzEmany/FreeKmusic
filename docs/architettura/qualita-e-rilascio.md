@@ -84,7 +84,7 @@ Ogni fork ha un `MODIFICHE.md` con la riga `Base: \`<pacchetto>\` <versione>`, l
 - Il comparatore (`tolerant_comparator.dart`) accetta fino allo 0,5% di pixel diversi.
 - Taglie (`ShotSize` in `test_shots/support/shot_harness.dart`): `phone` 360×800 e `desktop` 1280×800 sono quelle di `ShotSize.values`, su cui girano i golden storici; `desktop1000/1440/1920` (altezza 900) servono solo a `desktop_widths_golden_test.dart` (rete del refactor desktop, fase 150: 9 schermate × 3 larghezze più 6 `phone360_*`).
 - Si rigenerano con `--update-goldens` solo per un cambio visivo voluto (D-20) e solo per il file che fallisce. Poi si annullano con `git checkout` i PNG cambiati senza motivo.
-- Gli errori finiscono in `test/goldens/failures`: la CI li carica come artefatto. In locale va ripulita con `pulizia.sh`.
+- Gli errori finiscono in `test/goldens/failures`: la CI li carica come artefatto (uno per shard, `golden-failures-N`). In locale va ripulita con `pulizia.sh`.
 - Su Linux senza schermo: `HOME=<scratch>/home env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -a -s "-screen 0 1280x800x24" <comando>`.
 
 ### Test live
@@ -93,10 +93,12 @@ I test in `test/live/*` parlano con servizi veri e partono solo con `CODECORE_LI
 
 ### `ci.yml`
 
-- `scope` decide cosa gira: `docs` (solo documenti, `.claude`, `.githooks`: `scripts/*` NON è documentazione, F-520) e `suite` (falso per solo-documenti e per i push su `master`, F-501). `check` e `test-windows` partono insieme dopo `scope` (pochi secondi).
-- `check` ("Analyze and test") è il check obbligatorio di `master` (nome invariato). Se la PR cambia solo documenti, salta la toolchain. Sul push a `master` fa solo i controlli leggeri (`build_runner`, `gen-l10n`, link, versione, `flutter analyze`): la suite e le prove JVM sono già girate nella PR. Su PR e tag controlla che `build_runner` e `gen-l10n` non producano differenze, lancia `check_docs_links.py` e `check_perf_labels.py`, poi `flutter analyze` e `flutter test`. Carica `test/goldens/failures` se i golden falliscono.
+- `scope` decide cosa gira: `docs` (solo documenti, `.claude`, `.githooks`: `scripts/*` NON è documentazione, F-520) e `suite` (falso per solo-documenti e per i push su `master`, F-501). `static`, `test` e `test-windows` partono insieme dopo `scope` (pochi secondi).
+- `check` ("Analyze and test") è il check obbligatorio di `master` (nome invariato): non esegue niente, somma `scope`, `static` e `test`. Gira con `if: always()` ed è rosso se una parte fallisce, è annullata o è saltata senza motivo (`test` può esserlo solo con `suite` falso).
+- `static` ("Analyze and guards"), una volta sola: `build_runner` e `gen-l10n` senza differenze, `check_docs_links.py`, `check_version.py`, `check_perf_labels.py`, i test node, `flutter analyze` e le prove JVM Android. Se la PR cambia solo documenti salta la toolchain; sul push a `master` fa solo i controlli leggeri, perché suite e prove JVM sono già girate nella PR.
+- `test` ("Test (Linux, shard N)"): la suite `flutter test` divisa su 3 runner. `scripts/test_shard.sh` prende i `test/**/*_test.dart` in ordine e li assegna a rotazione (così `test/ui` si spalma sui tre); `--check 3` in `static` prova che ogni file sta in uno e un solo shard. Non si usa `--total-shards` di Flutter: taglia dentro ogni file, quindi ogni runner li compilerebbe tutti. Tutti ripristinano le stesse cache, salva solo il primo. Ogni shard carica i suoi `golden-failures-N` se i golden falliscono.
 - `test-windows` gira in parallelo a `check` (F-500: in serie la PR durava ~60 min), su PR, tag e avvio a mano, non sul push a `master`; la compilazione Windows su `master` la fa `nightly.yml` (e apre l'issue se è rossa). `integration-linux` aspetta `check` e gira sulle stesse condizioni.
-- Durata: obiettivo PR verde ≤ 45 min (check ≤ 30). Misura dopo la fase in `docs/storico/refactor/audit-completo/misure.md`.
+- Durata: obiettivo PR verde ≤ 45 min (ogni shard ≤ 15). Misura dopo la fase in `docs/storico/refactor/audit-completo/misure.md`.
 - `build-android`, `build-linux`, `build-windows` girano solo su tag o avvio a mano.
 - `integration-android.yml` (workflow a parte, non obbligatorio): ogni lunedì, sulle PR che toccano `integration_test/**`, `lib/main.dart` o il workflow, e a mano; emulatore API 34 e `scripts/integration.sh`.
 - `build-apple` ("macOS / iOS (trial)") gira solo a mano, con `continue-on-error`: `flutter build macos --debug` e `flutter build ios --debug --no-codesign`. Serve a tenere compilabili i due runner, non produce una release.
