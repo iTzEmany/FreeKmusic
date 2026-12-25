@@ -195,6 +195,9 @@ ThemeData buildThemeFromColors(
       focusedBorder: field(c.accent, 2),
       errorBorder: field(c.error, 2),
       focusedErrorBorder: field(c.error, 2),
+      // Narrow boxes (two per row) would cut the message.
+      errorMaxLines: 6,
+      helperMaxLines: 6,
       errorStyle: text.bodySmall?.copyWith(
         color: c.error,
         fontWeight: FontWeight.w600,

@@ -8,6 +8,7 @@ import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/search_input_decoration.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,5 +96,18 @@ void main() {
     await h.pump(t, RomanizationEditorScreen(trackId: track.id, initial: 'a'));
     expect(_fieldRadii(t), [CcDims.rCard], reason: 'romanization editor');
     await h.dispose(t);
+  });
+
+  testWidgets('a long error in a narrow field is read whole', (t) async {
+    const error = 'Écrivez le temps sous la forme m:ss, par exemple 3:50';
+    await t.pumpWidget(MaterialApp(
+      theme: buildThemeFromColors(CcColors.notte, false),
+      home: const Scaffold(
+        body: SizedBox(width: 170, child: TextField(decoration: InputDecoration(labelText: 'Inizio', errorText: error))),
+      ),
+    ));
+    await t.pumpAndSettle();
+    final text = t.renderObject<RenderParagraph>(find.descendant(of: find.text(error), matching: find.byType(RichText)));
+    expect(text.didExceedMaxLines, isFalse);
   });
 }
