@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
-import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/translation_providers.dart';
@@ -15,29 +14,29 @@ import '../../theme/tokens.dart';
 String _lastSource = 'en';
 
 /// Lines to translate: the timed ones when present, else the plain text.
-({bool synced, List<String> lines})? lyricsLinesOf(Track t) {
-  final synced = t.lyricsSynced;
+({bool synced, List<String> lines})? lyricsLinesOf(String? synced, String? plain) {
   if (synced != null) {
     final parsed = parseLrc(synced);
     if (parsed.isNotEmpty) {
       return (synced: true, lines: [for (final e in parsed) e.text]);
     }
   }
-  final plain = t.lyricsPlain;
   if (plain == null || plain.trim().isEmpty) return null;
   return (synced: false, lines: plain.split('\n'));
 }
 
 /// Pick the lyrics language, download the missing models (asking first) and
 /// translate. Needs a translator: callers check the provider is not null.
-/// [isCurrent] says the page still shows [track] (checked after every wait: a
+/// [isCurrent] says the page still shows [target] (checked after every wait: a
 /// changed track or a closed page ends the flow quietly); [onSavedMessage]
 /// gets the controller of the «saved» message so the page can remove it;
 /// [again] runs the flow again without the saved one (the message action).
 Future<void> runTranslateFlow(
   BuildContext context,
   WidgetRef ref,
-  Track track, {
+  TranslationTarget target, {
+  required String? synced,
+  required String? plain,
   required bool Function() isCurrent,
   required void Function(ScaffoldFeatureController<SnackBar, SnackBarClosedReason>) onSavedMessage,
   required VoidCallback again,
@@ -45,21 +44,23 @@ Future<void> runTranslateFlow(
 }) async {
   if (!context.mounted || !isCurrent()) return;
   final translator = ref.read(lyricsTranslatorProvider);
-  final data = lyricsLinesOf(track);
+  final data = lyricsLinesOf(synced, plain);
   if (translator == null || data == null) return;
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
-  final target = ref.read(settingsProvider).language;
+  final language = ref.read(settingsProvider).language;
   // A translation saved for this very text shows at once; the message offers
   // asking again (the source language may have been the wrong one).
   if (!skipSaved &&
       await ref
           .read(lyricsTranslationProvider.notifier)
           .showSaved(
-            trackId: track.id,
+            trackId: target.id,
+            jam: target.jam,
+            cacheId: target.cacheId,
             lines: data.lines,
             synced: data.synced,
-            to: target,
+            to: language,
             stillWanted: () => context.mounted && isCurrent(),
           )) {
     onSavedMessage(
@@ -80,27 +81,29 @@ Future<void> runTranslateFlow(
   if (!context.mounted || !isCurrent()) return;
   final from = await showDialog<String>(
     context: context,
-    builder: (_) => _SourceDialog(initial: _lastSource, target: target),
+    builder: (_) => _SourceDialog(initial: _lastSource, target: language),
   );
   if (from == null || !context.mounted || !isCurrent()) return;
   _lastSource = from;
-  if (from == target) {
+  if (from == language) {
     showMsgOn(messenger, l.translateSameLanguage);
     return;
   }
   var ok = true;
   try {
-    if (!await ensureTranslationModels(context, translator, [from, target])) {
+    if (!await ensureTranslationModels(context, translator, [from, language])) {
       return;
     }
     ok = await ref
         .read(lyricsTranslationProvider.notifier)
         .translate(
-          trackId: track.id,
+          trackId: target.id,
+          jam: target.jam,
+          cacheId: target.cacheId,
           synced: data.synced,
           lines: data.lines,
           from: from,
-          to: target,
+          to: language,
         );
   } on Object catch (e, st) {
     AppLog.e('translate flow failed', e, st);

@@ -217,7 +217,7 @@ unawaited lib/providers/jam_local_queue.dart 1
 unawaited lib/providers/jam_media.dart 4
 unawaited lib/providers/jam_nearby_providers.dart 5
 unawaited lib/providers/jam_adds.dart 1
-unawaited lib/providers/jam_providers.dart 4
+unawaited lib/providers/jam_providers.dart 3
 unawaited lib/providers/jam_remote_providers.dart 3
 unawaited lib/providers/karaoke_providers.dart 17
 unawaited lib/providers/karaoke_video_cache_providers.dart 3

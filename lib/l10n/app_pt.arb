@@ -5982,5 +5982,14 @@
   },
   "jamShuffleTogether": "Aleatório: desligado na «Fila conjunta»",
   "jamTogetherModesNote": "«Fila conjunta»: as vezes seguem a ordem, por isso o aleatório está desligado e «Repetir» vale só para uma faixa.",
-  "jamHostTooOld": "O anfitrião tem um app antigo: botão removido"
+  "jamHostTooOld": "O anfitrião tem um app antigo: botão removido",
+  "jamSleepNote": "Só o seu telemóvel para.",
+  "jamHeartFileOf": "ficheiro de {name}",
+  "@jamHeartFileOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

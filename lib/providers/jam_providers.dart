@@ -42,6 +42,7 @@ import 'jam_caps.dart';
 import 'jam_media.dart';
 import 'jam_requests.dart';
 import 'jam_speaker.dart';
+import 'jam_sound.dart';
 import 'jam_ui_models.dart';
 import 'jam_part.dart';
 import 'youtube_providers.dart' show downloadIndexProvider;
@@ -53,7 +54,7 @@ export 'jam_ui_models.dart';
 
 /// Creates the backend used for Jam playback (overridden in tests).
 final jamBackendFactoryProvider = Provider<AudioBackend Function()>(
-  (ref) => () => JustAudioBackend(),
+  (ref) => () => JustAudioBackend(withEqualizer: true), // Android only, the backend checks
 );
 
 final jamCacheDirProvider = FutureProvider<Directory>(
@@ -62,7 +63,7 @@ final jamCacheDirProvider = FutureProvider<Directory>(
 
 /// Orchestrates one Jam: protocol (host or guest), playback and cache.
 
-class JamController extends Notifier<JamUiState> with JamCaps {
+class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   JamGuestLink? _guest;
   @override
   JamGuestLink? get guestLink => _guest;
@@ -71,7 +72,6 @@ class JamController extends Notifier<JamUiState> with JamCaps {
 
   @visibleForTesting
   JamGuest Function(JamHost) guestFactory = (h) => JamGuest(local: h);
-  JamOutput? _output;
   JamClock? _clock;
   JamTransport? _transport;
   CodecoreAudioHandler? _attachedTo;
@@ -109,14 +109,15 @@ class JamController extends Notifier<JamUiState> with JamCaps {
   Stream<JamRequest> get incomingRequests => _incoming.stream;
 
   // Captured in build(): `ref` must not be read while disposing.
-  late ShareHubNotifier _hub;
+  ShareHubNotifier? _hubCache;
+  ShareHubNotifier get _hub => _hubCache ??= ref.read<ShareHubNotifier>(shareHubProvider.notifier);
 
   @override
   JamUiState build() {
     ref.onDispose(_dispose);
     listenSelf((_, _) => _speaker.notify());
     _speaker.pending = false;
-    final hub = _hub = ref.read(shareHubProvider.notifier);
+    final hub = _hubCache = ref.read<ShareHubNotifier>(shareHubProvider.notifier);
     // The hub gets its Jam after it starts: let SpeakerJam retry an open it could not do.
     ref.listen(shareHubProvider.select((s) => s.active), (_, _) => _speaker.notify());
     _reqSub = hub.newJamRequests.listen(_incoming.add);
@@ -138,7 +139,9 @@ class JamController extends Notifier<JamUiState> with JamCaps {
     await _adds.close();
   }
 
-  String get _ownId => _hub.deviceId ?? '';
+  @override
+  String get ownId => _hub.deviceId ?? '';
+  String get _ownId => ownId;
   JamHost? get _host => _hub.jamHost;
 
   // ---- starting ------------------------------------------------------------
@@ -310,7 +313,7 @@ class JamController extends Notifier<JamUiState> with JamCaps {
     _failures = 0;
     final clock = _clock = _makeClock(role);
     final backend = ref.read(jamBackendFactoryProvider)();
-    _output =
+    final sound =
         JamOutput(
             deviceId: _ownId,
             backend: backend,
@@ -328,10 +331,9 @@ class JamController extends Notifier<JamUiState> with JamCaps {
               );
             }
           }
-          ..onTrackEnded = (id) {
-            send(JamCommand.trackEnded(id));
-          }
+          ..onTrackEnded = reportTrackEnded
           ..onItemFailed = _onItemFailed;
+    startSound(sound, row: _media.listenRow, now: () => now());
     _host?.resolveFile = _media.localFile;
     _host?.resolveMeta = _media.localMeta;
     _host?.resolveCover = _media.localCover;
@@ -370,15 +372,6 @@ class JamController extends Notifier<JamUiState> with JamCaps {
     return c;
   }
 
-  /// Latency compensation changed in the settings.
-  void setLatencyMs(int ms) {
-    final v = ms.clamp(-500, 1000);
-    ref
-        .read(settingsProvider.notifier)
-        .update((s) => s.copyWith(jamLatencyMs: v));
-    _output?.latencyMs = v;
-  }
-
   // ---- state & playback ----------------------------------------------------
 
   List<String> _unreachableIds() =>
@@ -397,7 +390,7 @@ class JamController extends Notifier<JamUiState> with JamCaps {
       unawaited(_finish());
       return;
     }
-    unawaited(_output?.apply(s));
+    applySound(s);
     _media.precache(s);
     _media.syncPins(s);
     _adds.seen(s.items);
@@ -475,23 +468,6 @@ class JamController extends Notifier<JamUiState> with JamCaps {
 
   bool addOnline(YtResult r) => _adds.addOnline(r);
 
-  Future<void> setOutput(String deviceId) =>
-      send(JamCommand.setOutput(deviceId));
-
-  /// Turns [deviceId] on or off as an output (at least one stays on).
-  Future<void> toggleOutput(String deviceId) {
-    final now = state.jam?.outputs ?? const <String>[];
-    final next = now.contains(deviceId)
-        ? now.where((d) => d != deviceId).toList()
-        : [...now, deviceId];
-    if (next.isEmpty) return Future.value();
-    return send(
-      next.length == 1
-          ? JamCommand.setOutput(next.first)
-          : JamCommand.setOutputs(next),
-    );
-  }
-
   /// Host ends for both; the guest just leaves.
   Future<void> end() async {
     if (state.phase == JamPhase.idle) {
@@ -541,8 +517,7 @@ class JamController extends Notifier<JamUiState> with JamCaps {
     _part.clear();
     await _transport?.dispose();
     _transport = null;
-    await _output?.dispose();
-    _output = null;
+    await stopSound();
     _adds.endJam();
     await _media.dispose();
     _host?.resolveFile = null;
@@ -586,6 +561,12 @@ final jamTrackMetaProvider = FutureProvider.autoDispose.family<TrackMeta, int>((
 final jamProvider = NotifierProvider<JamController, JamUiState>(
   JamController.new,
 );
+
+/// A Jam is on and this phone is one of its outputs: its equalizer and sleep timer apply.
+final jamOutputHereProvider = Provider<bool>((ref) {
+  ref.watch(jamProvider);
+  return ref.read(jamProvider.notifier).playsHere;
+});
 
 /// Online tracks the Jam accepted but could not download or add.
 final jamOnlineFailuresProvider = StreamProvider<YtResult>(

@@ -396,6 +396,9 @@ class SleepChipState extends ConsumerState<SleepChip> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cc = context.cc;
+    // In a Jam the timer is this phone's: gone when it is not one of the outputs.
+    final jam = ref.watch(jamProvider.select((s) => s.active));
+    if (jam && !ref.watch(jamOutputHereProvider)) return const SizedBox.shrink();
     final timer = ref.watch(sleepTimerProvider);
     final notifier = ref.read(sleepTimerProvider.notifier);
     String? label;
@@ -418,6 +421,7 @@ class SleepChipState extends ConsumerState<SleepChip> {
           final v = await showDurationChoiceSheet(
             context,
             title: l.sleepTimer,
+            note: jam ? l.jamSleepNote : null,
             endLabel: l.sleepEndOfTrack,
             endSelected: timer.atTrackEnd,
             cancelLabel: timer.active ? l.sleepCancel : null,

@@ -10738,4 +10738,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get jamHostTooOld =>
       'Die App des Gastgebers ist älter: Taste entfernt';
+
+  @override
+  String get jamSleepNote => 'Nur dein Telefon hört auf.';
+
+  @override
+  String jamHeartFileOf(String name) {
+    return 'Datei von $name';
+  }
 }

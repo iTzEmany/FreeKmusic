@@ -15,8 +15,14 @@ Future<void> toggleFavorite(
   Track track,
 ) async {
   final r = await ref.read(trackOpsProvider).toggleFavorite(track.id);
-  if (r == null) return;
-  if (!context.mounted) return;
+  if (r != null && context.mounted) showFavoriteUndo(context, ref, r);
+}
+
+void showFavoriteUndo(
+  BuildContext context,
+  WidgetRef ref,
+  ({bool added, Future<void> Function() undo}) r,
+) {
   if (!ref.read(settingsProvider).showUndoSnackbar) return;
   final l = context.l10n;
   showUndoSnack(

@@ -10855,4 +10855,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get jamHostTooOld => 'O anfitrião tem um app antigo: botão removido';
+
+  @override
+  String get jamSleepNote => 'Só o seu telemóvel para.';
+
+  @override
+  String jamHeartFileOf(String name) {
+    return 'ficheiro de $name';
+  }
 }

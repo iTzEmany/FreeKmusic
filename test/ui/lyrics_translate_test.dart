@@ -5,6 +5,11 @@ import 'package:codecore/services/lyrics/translation_cache.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/translation_providers.dart';
+import 'package:codecore/data/sync/track_meta.dart';
+import 'package:codecore/providers/jam_providers.dart';
+import 'package:codecore/services/jam/jam_models.dart';
+import 'package:codecore/ui/screens/jam/jam_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/services/lyrics/lyrics_translator.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:drift/drift.dart' show Value;
@@ -64,7 +69,118 @@ class _MemCache extends TranslationCache {
 
 TranslationCache freshCache() => _MemCache();
 
+class _Jam extends JamController {
+  @override
+  JamUiState build() => _playing(7);
+
+  void play(int id) => state = _playing(id);
+  void stop() => state = state.copyWith(phase: JamPhase.ended);
+
+  @override
+  Future<TrackMeta> fetchMeta(JamItem item) async => const TrackMeta(title: 'Loro', lyricsPlain: 'Hello');
+}
+
+JamUiState _playing(int id) => JamUiState(
+  phase: JamPhase.active,
+  role: JamRole.guest,
+  jam: JamState(
+    version: id,
+    items: const [
+      JamItem(id: 7, ownerDeviceId: 'm', title: 'Loro', ext: 'mp3'),
+      JamItem(id: 8, ownerDeviceId: 'm', title: 'Altro', ext: 'mp3'),
+    ],
+    currentIndex: id == 7 ? 0 : 1,
+    hostDeviceId: 'm',
+    outputDeviceId: 'm',
+  ),
+);
+
+void _jamGroup() {
+  (ProviderContainer, _Jam, _MemCache, FakeTranslator) container() {
+    final cache = _MemCache(), fake = FakeTranslator();
+    final c = ProviderContainer(overrides: [
+      lyricsTranslatorProvider.overrideWithValue(fake),
+      translationCacheProvider.overrideWithValue(cache),
+      translationModelsProvider.overrideWithBuild((ref, n) async => const []),
+      jamProvider.overrideWith(_Jam.new),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(jamProvider, (_, _) {});
+    return (c, c.read(jamProvider.notifier) as _Jam, cache, fake);
+  }
+
+  Future<bool> translate(ProviderContainer c, {int? cacheId}) => c
+      .read(lyricsTranslationProvider.notifier)
+      .translate(trackId: 7, jam: true, cacheId: cacheId, synced: false, lines: ['Hello'], from: 'en', to: 'it');
+
+  Future<bool> saved(ProviderContainer c) => c
+      .read(lyricsTranslationProvider.notifier)
+      .showSaved(trackId: 7, jam: true, lines: ['Hello'], synced: false, to: 'it');
+
+  test('somebody else\'s: memory only, apart from the library ids, gone with the Jam', () async {
+    final (c, jam, cache, _) = container();
+    expect(await translate(c), isTrue);
+    expect(c.read(lyricsTranslationProvider)!.jam, isTrue);
+    expect(cache.saved, isEmpty);
+    // The library's track 7 is another one.
+    c.read(lyricsTranslationProvider.notifier).clearFor(7);
+    expect(c.read(lyricsTranslationProvider), isNotNull);
+    c.read(lyricsTranslationProvider.notifier).clear();
+    expect(await saved(c), isTrue);
+    jam.stop();
+    await c.pump();
+    expect(c.read(lyricsTranslationProvider), isNull);
+    expect(await saved(c), isFalse);
+  });
+
+  test('ours: saved under the library id', () async {
+    final (c, _, cache, _) = container();
+    await translate(c, cacheId: 42);
+    expect(cache.saved.keys, ['42|it']);
+  });
+
+  for (final (name, move) in [('the track changed', (_Jam j) => j.play(8)), ('the Jam ended', (_Jam j) => j.stop())]) {
+    test('a result arriving after $name is dropped', () async {
+      final (c, jam, _, _) = container();
+      final done = translate(c);
+      move(jam);
+      await done;
+      expect(c.read(lyricsTranslationProvider), isNull);
+    });
+  }
+
+  testWidgets('the Jam lyrics panel translates somebody else\'s text', (tester) async {
+    tester.view.physicalSize = const Size(1300, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(tester, const JamScreen(), extraOverrides: [
+      lyricsTranslatorProvider.overrideWithValue(FakeTranslator()),
+      translationCacheProvider.overrideWithValue(freshCache()),
+      jamProvider.overrideWith(_Jam.new),
+    ]);
+    Future<void> settle() async {
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    await settle();
+    await tester.tap(find.text('Testo'));
+    await settle();
+    await tester.tap(find.byIcon(Icons.g_translate_rounded));
+    await settle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Traduci'));
+    await settle();
+    expect(find.text('[it] Hello'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await h.dispose(tester);
+  });
+}
+
 void main() {
+  group('in a Jam', _jamGroup);
+
   group('translateKeepingLayout', () {
     test('blank and symbol-only lines pass through, order is kept', () async {
       final t = FakeTranslator();

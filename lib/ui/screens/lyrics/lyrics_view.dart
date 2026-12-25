@@ -25,20 +25,27 @@ import 'lyrics_editor.dart';
 /// The body of the «Testo» panel and of the desktop side panel.
 ///
 /// [LyricsView.shared] is somebody else's text (a Jam item): read only, on the
-/// caller's clock, with no search, editor, translation or transliteration.
+/// caller's clock, with no search or editor; translation and transliteration
+/// only with a [translation] target.
 class LyricsView extends ConsumerStatefulWidget {
-  const LyricsView({super.key, required Track this.track}) : meta = null, position = null, onSeek = null;
+  const LyricsView({super.key, required Track this.track}) : meta = null, position = null, onSeek = null, translation = null, romanizeAs = null;
 
   const LyricsView.shared({
     super.key,
     required TrackMeta this.meta,
     required ValueListenable<Duration> this.position,
     this.onSeek,
+    this.translation,
+    this.romanizeAs,
   }) : track = null;
 
   final Track? track;
   final TrackMeta? meta;
   final ValueListenable<Duration>? position;
+  final TranslationTarget? translation;
+
+  /// Transliteration of a shared text with no row here.
+  final SharedRomanizationKey? romanizeAs;
 
   /// A tap on a line of the shared text; null: the lines are not tappable.
   final ValueChanged<Duration>? onSeek;
@@ -197,11 +204,17 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     final synced = track == null ? shared!.lyricsSynced : track.lyricsSynced;
     final plain = track == null ? shared!.lyricsPlain : track.lyricsPlain;
     _ensureParsed(synced);
-    final tr = track == null ? null : ref.watch(lyricsTranslationProvider);
-    final translated = tr != null && tr.trackId == track!.id ? tr : null;
-    final rom = track == null
-        ? RomanizationState.off
-        : ref.watch(romanizationProvider(track.id)).value ?? RomanizationState.loading;
+    final target = track == null ? widget.translation : (id: track.id, jam: false, cacheId: track.id);
+    final tr = target == null ? null : ref.watch(lyricsTranslationProvider);
+    final translated = tr != null && tr.trackId == target!.id && tr.jam == target.jam ? tr : null;
+    // Our own row keeps its typed and saved transliteration; a text without one is resolved in memory.
+    final row = target?.cacheId;
+    final other = widget.romanizeAs;
+    final rom = row != null
+        ? ref.watch(romanizationProvider(row)).value ?? RomanizationState.loading
+        : other != null
+        ? ref.watch(sharedRomanizationProvider(other)).value ?? RomanizationState.loading
+        : RomanizationState.off;
     // Lines worked out for another text (the stream lags a frame) are not shown.
     final shownCount = _lines.isNotEmpty
         ? _lines.length

@@ -135,6 +135,7 @@ void main() {
       PlayContextKind.library, PlayContextKind.search, PlayContextKind.podcast, PlayContextKind.radio,
     ]);
     expect(PlayContextKind.daylist.index, 8);
+    expect(PlayContextKind.jam.index, 9);
   });
 
   // Meant to stay green after 108.3: a missing `lastQueueUser` key means 0

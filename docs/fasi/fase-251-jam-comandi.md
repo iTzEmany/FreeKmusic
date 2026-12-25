@@ -22,27 +22,27 @@ Regole di fase (compatibilità): `rep` è una chiave nuova facoltativa nello sta
   - Passi: 1. Capacità `shuffleRepeat` accesa nella sorgente Jam. 2. Casuale: tasto d'azione (a due stati nel player normale, qui senza «Shuffle+», bloccato in Jam da `ShufflePlusBlock.jam`); in modo «Insieme» spento e sbarrato con la ragione scritta. 3. Ripeti: spento → tutta → uno (in «Insieme» solo spento ↔ uno). 4. Primo `invalid`/400 o nessuna risposta entro il tempo dei comandi (a distanza) di `shuffle` o `repeat` = quel tasto sparisce per la sessione (`JamCaps`, in memoria), con un messaggio breve una volta sola. 5. Host nuovo con ospite vecchio: il vecchio non vede i tasti e ignora `rep`, ma l'avanzamento segue `rep` perché lo decide l'host.
   - Comando mirato: `flutter test test/ui/jam_player_controls_test.dart test/jam/jam_older_peer_characterization_test.dart test/ui/jam_screen_test.dart`
   - Fatto quando: un host simulato che risponde `invalid` (LAN) o tace (remoto) fa sparire il tasto; nessuno dei due casi lancia eccezioni.
-- [ ] 251.3 Cuore (F-1555)
+- [x] 251.3 Cuore (F-1555)
   - File: `jam_np_source.dart`, `jam_media.dart`, `favorite_actions.dart` (solo se serve un'estrazione); ARB.
   - Passi: 1. Brano proprio (`ownerDeviceId` = io, riga trovata da `_localRow`): `toggleFavorite(track)` di oggi. 2. Brano di YouTube di un altro (`item.selfFetchable`): costruisci un `YtResult` da titolo, artista, durata e id video, `saveStreamNow` (brano in streaming, `kStreamKind`) e poi preferito. 3. File che ha solo un altro: cuore spento con riga «file di {nome}» (stesso testo nel menu ⋮ e nel tooltip). 4. Nessuna tabella nuova.
   - Comando mirato: `flutter test test/ui/jam_player_controls_test.dart test/data/favorite_collections_test.dart test/jam/jam_local_file_test.dart`
   - Fatto quando: i tre casi (proprio, YouTube, altrui) sono coperti; il brano YouTube salvato compare nei Preferiti come in streaming.
-- [ ] 251.4 Cronologia degli ascolti in Jam — revisione con modello forte
+- [x] 251.4 Cronologia degli ascolti in Jam — revisione con modello forte
   - File: crea `lib/services/jam/jam_listen_recorder.dart`; `jam_providers.dart` (aggancio ≤ 10 righe); `play_context_kind.dart` (nuovo valore `jam` in fondo); `test/jam/jam_listen_characterization_test.dart`, `jam_listen_recorder_test.dart`.
   - Passi: 1. Registra solo se questo telefono è tra le uscite (`JamState.outputs`), `recordHistory` è acceso, il brano ha una riga locale (proprio o YouTube via riga ombra) e il tipo è in `listenKinds`. 2. Regola di conteggio come `playback_events.dart:277`: metà brano o 30 s di riproduzione reale (posizione dell'orologio della Jam, secondo la velocità 1), poi `registerPlay` e `ListenTracker.begin` con contesto `PlayContextKind.jam` (i vecchi lo leggono come «libreria»: `fromIndex`). 3. Mai doppio: una volta per ripartenza del brano (con `rep` uno ogni giro conta). 4. Un telefono che smette di essere uscita chiude il brano con `end()`. 5. Errori con `AppLog`.
   - Comando mirato: `flutter test test/jam/jam_listen_recorder_test.dart test/jam/jam_listen_characterization_test.dart test/services/audio/listen_tracker_test.dart test/data/stats_snapshot_characterization_test.dart`
   - Fatto quando: test con orologio finto: uscita sì/no, `recordHistory` spento, brano altrui senza riga, doppio `trackEnded`, ripeti uno; statistiche invariate per gli ascolti non Jam.
-- [ ] 251.5 Equalizzatore sul proprio telefono — revisione con modello forte
+- [x] 251.5 Equalizzatore sul proprio telefono — revisione con modello forte
   - File: `jam_providers.dart:55` (la fabbrica con `JustAudioBackend(withEqualizer: true)` solo su Android), `equalizer_providers.dart`, `jam_np_source.dart`, menu ⋮; `test/ui/jam_player_controls_test.dart`, `eq_preset_persistence_test.dart`.
   - Passi: 1. `equalizerProvider` punta al backend della Jam quando la Jam è attiva e questo telefono è uscita, altrimenti a quello del player; l'applicatore (`equalizerApplierProvider`) riapplica curva e interruttore al cambio (stesso `token` anti-corsa). 2. Voce visibile solo se questo telefono è uscita; spenta altrove, senza ripiego. 3. Nessun cambio ai nomi dei preset né alle impostazioni.
   - Comando mirato: `flutter test test/ui/jam_player_controls_test.dart test/data/eq_preset_persistence_test.dart test/jam/jam_output_test.dart`
   - Fatto quando: con uscita locale l'applicatore riceve il backend Jam, senza uscita la voce non c'è; all'uscita dalla Jam torna il backend del player.
-- [ ] 251.6 Timer di spegnimento solo sul proprio telefono — revisione con modello forte
+- [x] 251.6 Timer di spegnimento solo sul proprio telefono — revisione con modello forte
   - File: `sleep_timer_provider.dart`, `play_controls.dart:160-173` (nessun cambio al ramo Jam), `jam_np_source.dart`; `test/providers/sleep_timer_test.dart`.
   - Passi: 1. Con la Jam attiva il timer è visibile solo se questo telefono è uscita; la dissolvenza agisce sul volume del backend della Jam locale, mai sul comando `volume` condiviso. 2. Allo scadere: se restano altre uscite, questo telefono esce dall'insieme (`setOutputs` senza di sé) e il resto della Jam continua; se è l'unica uscita, la Jam va in pausa (nessun altro sentirebbe niente). «A fine brano» fa lo stesso al fine brano e non imposta più `pauseAtTrackEnd` del player locale. 3. Il testo del foglio dice «si ferma solo il tuo telefono».
   - Comando mirato: `flutter test test/providers/sleep_timer_test.dart test/jam/jam_output_test.dart test/ui/jam_player_controls_test.dart`
   - Fatto quando: test per host e ospite, con più uscite e con una sola; il player locale non si ferma e il timer non resta acceso dopo la Jam.
-- [ ] 251.7 Traduzione e traslitterazione (F-1554)
+- [x] 251.7 Traduzione e traslitterazione (F-1554)
   - File: `translation_providers.dart`, `lyrics_translate_flow.dart`, `jam_np_source.dart`; `test/ui/lyrics_translate_test.dart`.
   - Passi: 1. La chiave del risultato diventa un identificatore con spazio proprio (locale o `JamItem.id`), così i due non si scambiano. 2. Brano proprio: si salva nella cache della fase 246 (id locale). 3. Brano altrui: solo in memoria fino a fine Jam (azzerata a `JamPhase.ended`). 4. Solo Android per la traduzione (come oggi).
   - Comando mirato: `flutter test test/ui/lyrics_translate_test.dart test/providers/translation_models_test.dart test/jam/jam_remote_meta_test.dart`
@@ -61,3 +61,5 @@ Una Jam con un telefono su questa versione e uno sulla 1.9.x: provare casuale e 
 ## Note di deviazione
 - 251.1: `rep` sul filo è l'indice (1 = tutta, 2 = uno), non il nome: un test di 243 pretende che `"rep": "one"` sia ignorato.
 - 251.2: host vecchio = `invalid` (LAN) o silenzio (remoto) **e** l'host risponde ancora alla richiesta dell'ora, per non scambiare una rete caduta o una sessione chiusa.
+- 251.3: il cuore vive in `jam_heart.dart` (part del player, per il limite sui cicli di import); la riga del brano la cerca `jamItemRowProvider` (`providers/jam_heart.dart`).
+- 251.7: oltre alla traduzione, la traslitterazione dei brani altrui è calcolata in memoria (nessun file); quella dei propri è la solita della libreria.

@@ -8,6 +8,7 @@ import '../data/settings/settings_store.dart';
 import '../services/audio/equalizer.dart';
 import '../core/audio/audio_prefs.dart';
 import '../services/audio/output_route.dart';
+import 'jam_providers.dart' show jamOutputHereProvider, jamProvider;
 import 'player_streams.dart' show audioHandlerProvider;
 import 'settings_providers.dart';
 
@@ -25,9 +26,11 @@ class OutputRouteNotifier extends Notifier<OutputRoute> {
 final outputRouteProvider =
     NotifierProvider<OutputRouteNotifier, OutputRoute>(OutputRouteNotifier.new);
 
-/// The main player's equalizer; null on platforms without one.
-final equalizerProvider =
-    Provider<Equalizer?>((ref) => ref.watch(audioHandlerProvider).equalizer);
+/// The equalizer of what this phone plays: the Jam's while it is one of the outputs,
+/// else the main player's; null on platforms without one.
+final equalizerProvider = Provider<Equalizer?>((ref) => ref.watch(jamOutputHereProvider)
+    ? ref.read(jamProvider.notifier).equalizer
+    : ref.watch(audioHandlerProvider).equalizer);
 
 /// Band layout, once the platform reports it (after the first track loads).
 final equalizerBandsProvider = FutureProvider<EqBands?>(
@@ -51,6 +54,7 @@ final equalizerApplierProvider = Provider<void>((ref) {
   final eq = ref.watch(equalizerProvider);
   if (eq == null) return;
   var token = 0;
+  ref.onDispose(() => token++); // a changed equalizer drops the applies still waiting
 
   Future<void> apply() async {
     final mine = ++token;

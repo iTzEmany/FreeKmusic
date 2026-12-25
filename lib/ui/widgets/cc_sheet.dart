@@ -81,6 +81,7 @@ class CcAction<T> {
     this.selected = false,
     this.destructive = false,
     this.semanticsLabel,
+    this.disabledNote,
   });
 
   final IconData icon;
@@ -96,6 +97,9 @@ class CcAction<T> {
 
   /// What a screen reader says instead of [label] (e.g. to add the state of a switch).
   final String? semanticsLabel;
+
+  /// Why the row is off: it is greyed, says this and does not react.
+  final String? disabledNote;
 }
 
 /// Action sheet: optional [header] (or [title]/[subtitle]), [groups] of 59 dp rows
@@ -183,6 +187,8 @@ Future<T?> showCcActionSheet<T>({
                                   ? Icon(Icons.check_rounded, color: cc.accent)
                                   : null,
                               selected: a.selected,
+                              enabled: a.disabledNote == null,
+                              subtitle: a.disabledNote == null ? null : Text(a.disabledNote!),
                               onTap: () async {
                                 Navigator.of(sheet).pop(a.value);
                                 try {

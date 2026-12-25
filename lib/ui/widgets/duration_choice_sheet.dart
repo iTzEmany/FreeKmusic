@@ -11,6 +11,7 @@ Future<int?> showDurationChoiceSheet(
   String? endLabel,
   bool endSelected = false,
   String? cancelLabel,
+  String? note,
 }) {
   final l = context.l10n;
   return showCcSheet<int>(
@@ -29,6 +30,10 @@ Future<int?> showDurationChoiceSheet(
           children: [
             Text(title, style: Theme.of(sheet).textTheme.titleMedium),
             const SizedBox(height: CcDims.gap12),
+            if (note != null) ...[
+              Text(note, style: Theme.of(sheet).textTheme.bodyMedium),
+              const SizedBox(height: CcDims.gap12),
+            ],
             Wrap(
               spacing: CcDims.gap8,
               runSpacing: CcDims.gap8,

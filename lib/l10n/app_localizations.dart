@@ -16388,6 +16388,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Chi ospita ha un’app più vecchia: tasto nascosto'**
   String get jamHostTooOld;
+
+  /// No description provided for @jamSleepNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Si ferma solo il tuo telefono.'**
+  String get jamSleepNote;
+
+  /// No description provided for @jamHeartFileOf.
+  ///
+  /// In it, this message translates to:
+  /// **'file di {name}'**
+  String jamHeartFileOf(String name);
 }
 
 class _AppLocalizationsDelegate

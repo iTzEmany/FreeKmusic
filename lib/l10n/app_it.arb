@@ -6822,5 +6822,14 @@
   },
   "jamShuffleTogether": "Casuale: spento in «Coda insieme»",
   "jamTogetherModesNote": "«Coda insieme»: i turni seguono l’ordine, quindi il casuale è spento e «Ripeti» vale solo per un brano.",
-  "jamHostTooOld": "Chi ospita ha un’app più vecchia: tasto nascosto"
+  "jamHostTooOld": "Chi ospita ha un’app più vecchia: tasto nascosto",
+  "jamSleepNote": "Si ferma solo il tuo telefono.",
+  "jamHeartFileOf": "file di {name}",
+  "@jamHeartFileOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

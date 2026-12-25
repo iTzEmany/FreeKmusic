@@ -1,7 +1,8 @@
 // Flipped by F-1556 (fase 251): what the phone plays in a Jam counts as a listen.
-// Characterization test (phase 243.4): the local player counts a play (`registerPlay`) after 30 s or half
-// of a track; a Jam plays through its own backend and never calls it. Control: the same 40 s on the local
-// player count once; in the Jam (host, track playing for 40 s on the Jam output) the count does not move.
+// The local player counts a play (`registerPlay`) after 30 s or half of a track, and since 251.4 the Jam
+// does the same for what this phone plays: the count moves once, on the track the Jam played.
+import 'dart:io';
+
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -9,16 +10,20 @@ import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
-import 'package:codecore/providers/database_providers.dart' show trackRepositoryProvider;
+import 'package:codecore/providers/database_providers.dart' show databaseProvider, trackRepositoryProvider;
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/library_providers.dart' show libraryQueriesProvider;
 import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
+import 'package:codecore/providers/stream_providers.dart' show streamCacheProvider;
+import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
 import 'package:codecore/services/audio/audio_backend.dart' show BackendState;
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/play_queue.dart';
+import 'package:codecore/services/stream/stream_cache.dart';
 import 'package:codecore/services/jam/jam_models.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +35,9 @@ import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
 
 class _Jam extends JamController {
+  @override
+  String get ownId => 'h';
+
   @override
   JamUiState build() {
     super.build();
@@ -70,11 +78,14 @@ void main() {
     jamBackends.clear();
     c = ProviderContainer(overrides: [
       settingsStoreProvider.overrideWithValue(store),
+      databaseProvider.overrideWithValue(db),
+      streamCacheProvider.overrideWithValue(StreamCache(tempDir('fkm_jam_listen_'))),
       shareHubProvider.overrideWith(_Hub.new),
       jamProvider.overrideWith(_Jam.new),
       libraryQueriesProvider.overrideWithValue(LibraryQueries(db)),
       trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
       audioHandlerProvider.overrideWithValue(handler),
+      downloadIndexProvider.overrideWith((ref) async => DownloadIndex(File('${tempDir('fkm_jam_index_').path}/idx.json'))),
       jamCacheDirProvider.overrideWith((ref) => tempDir()),
       jamBackendFactoryProvider.overrideWithValue(() {
         final b = FakeBackend();
@@ -96,7 +107,7 @@ void main() {
     });
   });
 
-  testWidgets('in a Jam: 40 s on the Jam output and on the local backend count nothing', (tester) async {
+  testWidgets('in a Jam: 40 s on the Jam output count one play', (tester) async {
     await tester.runAsync(() async {
       final jam = c.read(jamProvider.notifier);
       final item = JamItem(id: 1, ownerDeviceId: 'h', title: 'Song 1', ext: 'mp3', ref: '${ids[1]}', durationMs: 190000);
@@ -105,14 +116,15 @@ void main() {
         JamState(version: 2, hostDeviceId: 'h', outputDeviceId: 'h', items: [item], currentIndex: 0, playing: true),
       );
       await pumpEventQueue();
-      for (final b in [backend, ...jamBackends]) {
-        b.stateC.add(BackendState.playing);
-        b.posC.add(const Duration(seconds: 40));
+      final b = jamBackends.single; // the Jam has its own player
+      await waitUntil(() => b.loaded.isNotEmpty, reason: 'the Jam loaded its track');
+      await pumpEventQueue();
+      b.stateC.add(BackendState.playing);
+      for (var s = 0; s <= 40; s += 2) {
+        b.posC.add(Duration(seconds: s));
       }
-      await pumpEventQueue(times: 200); // negative wait: nothing to wait for, the events just drain
-      expect(jamBackends, isNotEmpty); // the Jam has its own player
+      await waitUntil(() async => await plays(ids[1]) == 1, reason: 'the Jam listen is counted');
       expect(await plays(ids[0]), 0);
-      expect(await plays(ids[1]), 0);
       await jam.debugFinish();
     });
   });

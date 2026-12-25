@@ -10694,4 +10694,12 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get jamHostTooOld =>
       'Chi ospita ha un’app più vecchia: tasto nascosto';
+
+  @override
+  String get jamSleepNote => 'Si ferma solo il tuo telefono.';
+
+  @override
+  String jamHeartFileOf(String name) {
+    return 'file di $name';
+  }
 }

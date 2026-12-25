@@ -12,6 +12,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/translation_providers.dart';
 import '../../../services/lyrics/lyrics_shown.dart';
+import '../../../services/lyrics/script_detect.dart' show hasCjk;
 import '../../theme/tokens.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/karaoke_sheet.dart';
@@ -31,6 +32,8 @@ class LyricsPanel extends ConsumerWidget {
       cover = null,
       position = null,
       onSeek = null,
+      translation = null,
+      durationMs = 0,
       title = null,
       artist = null;
 
@@ -42,6 +45,8 @@ class LyricsPanel extends ConsumerWidget {
     this.onSeek,
     this.title,
     this.artist,
+    this.translation,
+    this.durationMs = 0,
   }) : _track = null,
        embedded = false;
 
@@ -57,6 +62,12 @@ class LyricsPanel extends ConsumerWidget {
   final Widget? cover;
   final ValueListenable<Duration>? position;
   final ValueChanged<Duration>? onSeek;
+
+  /// Where the shared text's translation is kept; null: no translation, no transliteration.
+  final TranslationTarget? translation;
+
+  /// The shared item's length, for the transliteration search.
+  final int durationMs;
 
   /// Shown when the shared meta has none.
   final String? title, artist;
@@ -124,13 +135,35 @@ class LyricsPanel extends ConsumerWidget {
       return PanelPage(
         title: l.lyrics,
         subtitle: plain == null ? null : (_isSynced(meta.lyricsSynced) ? l.lyricsSynced : l.lyricsNotSynced),
-        actions: [if (plain != null) _copy(context, plain)],
+        actions: [
+          if (plain != null && translation != null) ...[
+            if (ref.watch(lyricsTranslatorProvider) != null)
+              _TranslateButton(target: translation!, synced: meta.lyricsSynced, plain: meta.lyricsPlain),
+            if (hasCjk(plain)) _romanizeButton(context, ref),
+          ],
+          if (plain != null) _copy(context, plain),
+        ],
         body: _body(
           context,
           cover: cover!,
           title: meta.title ?? title ?? '',
           artist: meta.artist ?? artist,
-          view: LyricsView.shared(meta: meta, position: position!, onSeek: onSeek),
+          view: LyricsView.shared(
+            meta: meta,
+            position: position!,
+            onSeek: onSeek,
+            translation: translation,
+            // Our own row has its transliteration already (the typed one too).
+            romanizeAs: translation == null || translation!.cacheId != null
+                ? null
+                : (
+                    title: meta.title ?? title ?? '',
+                    artist: meta.artist ?? artist ?? '',
+                    durationSec: durationMs > 0 ? (durationMs / 1000).round() : null,
+                    plain: meta.lyricsPlain,
+                    synced: meta.lyricsSynced,
+                  ),
+          ),
         ),
       );
     }
@@ -143,7 +176,11 @@ class LyricsPanel extends ConsumerWidget {
       subtitle: plain == null ? null : (_isSynced(shown.lyricsSynced) ? l.lyricsSynced : l.lyricsNotSynced),
       actions: [
         if (plain != null && ref.watch(lyricsTranslatorProvider) != null)
-          _TranslateButton(track: shown),
+          _TranslateButton(
+            target: (id: shown.id, jam: false, cacheId: shown.id),
+            synced: shown.lyricsSynced,
+            plain: shown.lyricsPlain,
+          ),
         if (plain != null) _copy(context, plain),
         LyricsMenuButton(track: track),
       ],
@@ -159,11 +196,24 @@ class LyricsPanel extends ConsumerWidget {
   }
 }
 
+/// This device's transliteration switch, as in the local lyrics menu.
+Widget _romanizeButton(BuildContext context, WidgetRef ref) {
+  final l = context.l10n;
+  final on = ref.watch(settingsProvider.select((s) => s.romanization));
+  return PanelAction(
+    icon: Icons.abc_rounded,
+    label: l.romanization,
+    semanticsLabel: '${l.romanization}, ${on ? l.lyricsSyncStateOn : l.lyricsSyncStateOff}',
+    onPressed: () => ref.read(settingsProvider.notifier).update((s) => s.copyWith(romanization: !on)),
+  );
+}
+
 /// «Traduci» (Android only): opens the flow, or removes an active translation.
 class _TranslateButton extends ConsumerStatefulWidget {
-  const _TranslateButton({required this.track});
+  const _TranslateButton({required this.target, required this.synced, required this.plain});
 
-  final Track track;
+  final TranslationTarget target;
+  final String? synced, plain;
 
   @override
   ConsumerState<_TranslateButton> createState() => _TranslateButtonState();
@@ -177,14 +227,16 @@ class _TranslateButtonState extends ConsumerState<_TranslateButton> {
   Future<void> _run({bool skipSaved = false}) async {
     if (_busy) return;
     _busy = true;
-    final id = widget.track.id;
+    final target = widget.target;
     try {
       await runTranslateFlow(
         context,
         ref,
-        widget.track,
+        target,
+        synced: widget.synced,
+        plain: widget.plain,
         skipSaved: skipSaved,
-        isCurrent: () => mounted && widget.track.id == id,
+        isCurrent: () => mounted && widget.target.id == target.id,
         onSavedMessage: (c) {
           _msg = c;
           _messenger = ScaffoldMessenger.maybeOf(context);
@@ -214,7 +266,7 @@ class _TranslateButtonState extends ConsumerState<_TranslateButton> {
   @override
   void didUpdateWidget(_TranslateButton old) {
     super.didUpdateWidget(old);
-    if (old.track.id != widget.track.id) _closeMsg();
+    if (old.target.id != widget.target.id) _closeMsg();
   }
 
   @override
@@ -227,7 +279,7 @@ class _TranslateButtonState extends ConsumerState<_TranslateButton> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final active = ref.watch(
-      lyricsTranslationProvider.select((t) => t?.trackId == widget.track.id),
+      lyricsTranslationProvider.select((t) => t?.trackId == widget.target.id && t?.jam == widget.target.jam),
     );
     return PanelAction(
       icon: active ? Icons.translate_rounded : Icons.g_translate_rounded,
