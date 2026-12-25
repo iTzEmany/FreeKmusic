@@ -21,6 +21,7 @@ import '../services/share/pairing.dart';
 import '../services/share/pairing_client.dart';
 import '../services/share/continue_leases.dart';
 import 'hub_notices.dart';
+import 'jam_requests_open.dart';
 import 'hub_routes.dart';
 import 'hub_offers.dart';
 import 'hub_pairing.dart';
@@ -95,9 +96,6 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
 
   /// Someone asked to pair: show the PIN and their fingerprint (see `acceptPairing`).
   Stream<PairRequest> get pairRequests => _pairing.requests;
-
-  /// New Jam requests (dialog in the foreground, notification otherwise).
-  Stream<JamRequest> get newJamRequests => _notices.newJamRequests;
 
   /// Jam protocol endpoint of this device; null while the hub is stopped.
   JamHost? get jamHost => _jam;
@@ -181,6 +179,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     jam: () => _jam,
     service: () => _service,
     onJamAction: () => onJamAction,
+    openRequests: () => ref.read(jamRequestsOpenProvider.notifier).open(),
     acceptOffer: accept,
     declineOffer: decline,
   );

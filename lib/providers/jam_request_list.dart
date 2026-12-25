@@ -5,6 +5,8 @@ import 'jam_gate_providers.dart';
 import 'jam_providers.dart';
 import 'share_hub.dart';
 
+export 'jam_requests_open.dart';
+
 /// The join requests to show ([JamHost.pending] order) and how many still wait.
 typedef JamRequestList = ({List<JamRequest> requests, int waiting});
 

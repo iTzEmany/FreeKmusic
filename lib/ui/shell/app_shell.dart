@@ -31,6 +31,7 @@ import '../widgets/cc_app_bar.dart' show CcAppBar;
 import '../../providers/youtube_providers.dart' show ytDlpStatusProvider;
 import '../screens/library/library_screen.dart';
 import '../screens/memory/memory_screen.dart';
+import '../screens/jam/jam_requests_notice.dart';
 import '../screens/jam/speaker_notices.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/home/home_screen.dart';
@@ -347,7 +348,8 @@ class AppShell extends ConsumerWidget {
         ),
       );
     }
-    return content;
+    // Outermost: it survives the switch between the narrow and the wide shell.
+    return JamRequestsListener(child: content);
   }
 
   void _listen(BuildContext context, WidgetRef ref) {

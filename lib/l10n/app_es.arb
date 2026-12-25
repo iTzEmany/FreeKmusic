@@ -338,7 +338,6 @@
     }
   },
   "jamIncomingBody": "Escuchad juntos desde una cola compartida.",
-  "jamIncomingDialog": "La música suena en este dispositivo y los dos podéis añadir canciones.",
   "jamQueue": "Cola compartida",
   "jamModeHost": "Cola del anfitrión",
   "jamModeTogether": "Cola conjunta",
@@ -2961,7 +2960,6 @@
   "jamBrokerRestore": "Restaurar",
   "jamBrokerMoveUp": "Subir",
   "jamBrokerRemove": "Quitar",
-  "jamSuspend": "Suspender",
   "jamBlock": "Bloquear",
   "jamSuspendTitle": "¿Suspender por cuánto tiempo?",
   "jamUntilJamEnds": "Hasta que termine la Jam",
@@ -5911,5 +5909,131 @@
         "type": "String"
       }
     }
-  }
+  },
+  "jamNoticeJoinTitle": "{name} quiere entrar en tu Jam",
+  "@jamNoticeJoinTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamNoticeSummary": "{count, plural, one{1 solicitud para tu Jam} other{{count} solicitudes para tu Jam}}",
+  "@jamNoticeSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeDesktopTitle": "{count, plural, one{1 solicitud para entrar} other{{count} solicitudes para entrar}}",
+  "@jamNoticeDesktopTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeOpen": "Abrir las solicitudes",
+  "jamRequestsTitle": "Solicitudes para entrar",
+  "jamRequestsTitleCount": "Solicitudes para entrar ({count})",
+  "@jamRequestsTitleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsCounter": "{count, plural, one{1 solicitud para entrar} other{{count} solicitudes para entrar}}",
+  "@jamRequestsCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsJoinHint": "{count, plural, one{Quiere entrar en tu Jam.} other{Quieren entrar en tu Jam.}}",
+  "@jamRequestsJoinHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsStartHint": "{count, plural, one{Quiere empezar una Jam: la música sale de este dispositivo.} other{Quieren empezar una Jam: la música sale de este dispositivo.}}",
+  "@jamRequestsStartHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsToStart": "{count, plural, one{1 solicitud para empezar una Jam} other{{count} solicitudes para empezar una Jam}}",
+  "@jamRequestsToStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsSee": "Ver",
+  "jamRequestsEmpty": "No hay solicitudes",
+  "jamRequestLan": "Red local",
+  "jamRequestRemote": "A distancia",
+  "jamRequestLeft": "restantes",
+  "jamRequestEnding": "caduca pronto",
+  "jamRequestExpiredAt": "Caducó a las {time}",
+  "@jamRequestExpiredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestRemove": "Quitar de la lista",
+  "jamRequestMore": "Más sobre {name}",
+  "@jamRequestMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestAccept": "Aceptar a {name}",
+  "@jamRequestAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestDecline": "Rechazar a {name}",
+  "@jamRequestDecline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamAcceptAlways": "Aceptar siempre",
+  "jamDoNotDisturb": "No molestar por un rato",
+  "jamAlwaysTitle": "Entran sin preguntar",
+  "jamAlwaysRemove": "Quitar",
+  "jamAskHint": "{count, plural, one{Si acepta, entras automáticamente. Tiene 1 minuto para responder.} other{Si acepta, entras automáticamente. Tiene {count} minutos para responder.}}",
+  "@jamAskHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamAskLeft": "Caduca en {time}",
+  "@jamAskLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestCancelled": "Solicitud cancelada"
 }

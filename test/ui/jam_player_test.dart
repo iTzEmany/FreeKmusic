@@ -334,6 +334,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'abcd-2345');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
+    // «Wait a moment» stays, with «Riprova»; «Chiudi» leaves.
+    expect(find.text('Riprova'), findsOneWidget);
+    await tester.tap(find.text('Chiudi'));
+    await tester.pumpAndSettle();
     expect(find.text('sotto'), findsOneWidget);
     expect(find.byType(JamScreen), findsNothing);
     await h.dispose(tester);

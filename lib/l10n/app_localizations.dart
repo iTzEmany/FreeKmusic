@@ -1627,12 +1627,6 @@ abstract class AppLocalizations {
   /// **'Ascoltate insieme da una coda condivisa.'**
   String get jamIncomingBody;
 
-  /// No description provided for @jamIncomingDialog.
-  ///
-  /// In it, this message translates to:
-  /// **'La musica parte da questo dispositivo e potete aggiungere brani entrambi.'**
-  String get jamIncomingDialog;
-
   /// No description provided for @jamQueue.
   ///
   /// In it, this message translates to:
@@ -8829,12 +8823,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Rimuovi'**
   String get jamBrokerRemove;
-
-  /// No description provided for @jamSuspend.
-  ///
-  /// In it, this message translates to:
-  /// **'Sospendi'**
-  String get jamSuspend;
 
   /// No description provided for @jamBlock.
   ///
@@ -16719,6 +16707,174 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'rispetto a {range}'**
   String statsComparedToRange(String range);
+
+  /// No description provided for @jamNoticeJoinTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} vuole entrare nella tua Jam'**
+  String jamNoticeJoinTitle(String name);
+
+  /// No description provided for @jamNoticeSummary.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 richiesta per la tua Jam} other{{count} richieste per la tua Jam}}'**
+  String jamNoticeSummary(int count);
+
+  /// No description provided for @jamNoticeDesktopTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 richiesta per entrare} other{{count} richieste per entrare}}'**
+  String jamNoticeDesktopTitle(int count);
+
+  /// No description provided for @jamNoticeOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri le richieste'**
+  String get jamNoticeOpen;
+
+  /// No description provided for @jamRequestsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Richieste d’ingresso'**
+  String get jamRequestsTitle;
+
+  /// No description provided for @jamRequestsTitleCount.
+  ///
+  /// In it, this message translates to:
+  /// **'Richieste d’ingresso ({count})'**
+  String jamRequestsTitleCount(int count);
+
+  /// No description provided for @jamRequestsCounter.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 richiesta d’ingresso} other{{count} richieste d’ingresso}}'**
+  String jamRequestsCounter(int count);
+
+  /// No description provided for @jamRequestsJoinHint.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Vuole entrare nella tua Jam.} other{Vogliono entrare nella tua Jam.}}'**
+  String jamRequestsJoinHint(int count);
+
+  /// No description provided for @jamRequestsStartHint.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Vuole avviare una Jam: la musica parte da questo dispositivo.} other{Vogliono avviare una Jam: la musica parte da questo dispositivo.}}'**
+  String jamRequestsStartHint(int count);
+
+  /// No description provided for @jamRequestsToStart.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 richiesta per avviare una Jam} other{{count} richieste per avviare una Jam}}'**
+  String jamRequestsToStart(int count);
+
+  /// No description provided for @jamRequestsSee.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi'**
+  String get jamRequestsSee;
+
+  /// No description provided for @jamRequestsEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna richiesta'**
+  String get jamRequestsEmpty;
+
+  /// No description provided for @jamRequestLan.
+  ///
+  /// In it, this message translates to:
+  /// **'Rete locale'**
+  String get jamRequestLan;
+
+  /// No description provided for @jamRequestRemote.
+  ///
+  /// In it, this message translates to:
+  /// **'A distanza'**
+  String get jamRequestRemote;
+
+  /// No description provided for @jamRequestLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'rimasti'**
+  String get jamRequestLeft;
+
+  /// No description provided for @jamRequestEnding.
+  ///
+  /// In it, this message translates to:
+  /// **'scade a breve'**
+  String get jamRequestEnding;
+
+  /// No description provided for @jamRequestExpiredAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaduta alle {time}'**
+  String jamRequestExpiredAt(String time);
+
+  /// No description provided for @jamRequestRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi dall’elenco'**
+  String get jamRequestRemove;
+
+  /// No description provided for @jamRequestMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro su {name}'**
+  String jamRequestMore(String name);
+
+  /// No description provided for @jamRequestAccept.
+  ///
+  /// In it, this message translates to:
+  /// **'Accetta {name}'**
+  String jamRequestAccept(String name);
+
+  /// No description provided for @jamRequestDecline.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifiuta {name}'**
+  String jamRequestDecline(String name);
+
+  /// No description provided for @jamAcceptAlways.
+  ///
+  /// In it, this message translates to:
+  /// **'Accetta sempre'**
+  String get jamAcceptAlways;
+
+  /// No description provided for @jamDoNotDisturb.
+  ///
+  /// In it, this message translates to:
+  /// **'Non disturbare per un po’'**
+  String get jamDoNotDisturb;
+
+  /// No description provided for @jamAlwaysTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrano senza chiedere'**
+  String get jamAlwaysTitle;
+
+  /// No description provided for @jamAlwaysRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli'**
+  String get jamAlwaysRemove;
+
+  /// No description provided for @jamAskHint.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Se accetta, entri da solo. Ha 1 minuto per rispondere.} other{Se accetta, entri da solo. Ha {count} minuti per rispondere.}}'**
+  String jamAskHint(int count);
+
+  /// No description provided for @jamAskLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Scade tra {time}'**
+  String jamAskLeft(String time);
+
+  /// No description provided for @jamRequestCancelled.
+  ///
+  /// In it, this message translates to:
+  /// **'Richiesta annullata'**
+  String get jamRequestCancelled;
 }
 
 class _AppLocalizationsDelegate

@@ -472,7 +472,6 @@
     }
   },
   "jamIncomingBody": "Ouçam juntos a partir de uma fila partilhada.",
-  "jamIncomingDialog": "A música toca neste dispositivo e ambos podem adicionar faixas.",
   "jamQueue": "Fila partilhada",
   "jamModeHost": "Fila do anfitrião",
   "jamModeTogether": "Fila conjunta",
@@ -3206,7 +3205,6 @@
   "jamBrokerRestore": "Repor",
   "jamBrokerMoveUp": "Subir",
   "jamBrokerRemove": "Remover",
-  "jamSuspend": "Suspender",
   "jamBlock": "Bloquear",
   "jamSuspendTitle": "Suspender por quanto tempo?",
   "jamUntilJamEnds": "Até ao fim da Jam",
@@ -6121,5 +6119,131 @@
         "type": "String"
       }
     }
-  }
+  },
+  "jamNoticeJoinTitle": "{name} quer entrar na tua Jam",
+  "@jamNoticeJoinTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamNoticeSummary": "{count, plural, one{1 pedido para a tua Jam} other{{count} pedidos para a tua Jam}}",
+  "@jamNoticeSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeDesktopTitle": "{count, plural, one{1 pedido para entrar} other{{count} pedidos para entrar}}",
+  "@jamNoticeDesktopTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeOpen": "Abrir os pedidos",
+  "jamRequestsTitle": "Pedidos de entrada",
+  "jamRequestsTitleCount": "Pedidos de entrada ({count})",
+  "@jamRequestsTitleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsCounter": "{count, plural, =0{0 pedidos de entrada} one{{count} pedido de entrada} other{{count} pedidos de entrada}}",
+  "@jamRequestsCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsJoinHint": "{count, plural, one{Quer entrar na sua Jam.} other{Querem entrar na sua Jam.}}",
+  "@jamRequestsJoinHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsStartHint": "{count, plural, one{Quer iniciar uma Jam: a música toca neste dispositivo.} other{Querem iniciar uma Jam: a música toca neste dispositivo.}}",
+  "@jamRequestsStartHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsToStart": "{count, plural, =0{0 pedidos para iniciar uma Jam} one{{count} pedido para iniciar uma Jam} other{{count} pedidos para iniciar uma Jam}}",
+  "@jamRequestsToStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsSee": "Ver",
+  "jamRequestsEmpty": "Nenhum pedido",
+  "jamRequestLan": "Rede local",
+  "jamRequestRemote": "À distância",
+  "jamRequestLeft": "restantes",
+  "jamRequestEnding": "expira em breve",
+  "jamRequestExpiredAt": "Expirou às {time}",
+  "@jamRequestExpiredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestRemove": "Remover da lista",
+  "jamRequestMore": "Mais sobre {name}",
+  "@jamRequestMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestAccept": "Aceitar {name}",
+  "@jamRequestAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestDecline": "Recusar {name}",
+  "@jamRequestDecline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamAcceptAlways": "Aceitar sempre",
+  "jamDoNotDisturb": "Não incomodar por um tempo",
+  "jamAlwaysTitle": "Entram sem perguntar",
+  "jamAlwaysRemove": "Remover",
+  "jamAskHint": "{count, plural, =0{Se for aceito, você entra sozinho.} one{Se for aceito, você entra sozinho. Há {count} minuto para responder.} other{Se for aceito, você entra sozinho. Há {count} minutos para responder.}}",
+  "@jamAskHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamAskLeft": "Expira em {time}",
+  "@jamAskLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestCancelled": "Pedido cancelado"
 }

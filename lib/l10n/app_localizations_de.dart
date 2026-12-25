@@ -932,10 +932,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gemeinsam aus einer geteilten Warteschlange hören.';
 
   @override
-  String get jamIncomingDialog =>
-      'Die Musik läuft auf diesem Gerät und ihr könnt beide Titel hinzufügen.';
-
-  @override
   String get jamQueue => 'Gemeinsame Warteschlange';
 
   @override
@@ -5612,9 +5608,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jamBrokerRemove => 'Entfernen';
-
-  @override
-  String get jamSuspend => 'Pausieren';
 
   @override
   String get jamBlock => 'Blockieren';
@@ -10927,4 +10920,159 @@ class AppLocalizationsDe extends AppLocalizations {
   String statsComparedToRange(String range) {
     return 'gegenüber $range';
   }
+
+  @override
+  String jamNoticeJoinTitle(String name) {
+    return '$name möchte deiner Jam beitreten';
+  }
+
+  @override
+  String jamNoticeSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Anfragen für deine Jam',
+      one: '1 Anfrage für deine Jam',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jamNoticeDesktopTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Beitrittsanfragen',
+      one: '1 Beitrittsanfrage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jamNoticeOpen => 'Anfragen öffnen';
+
+  @override
+  String get jamRequestsTitle => 'Beitrittsanfragen';
+
+  @override
+  String jamRequestsTitleCount(int count) {
+    return 'Beitrittsanfragen ($count)';
+  }
+
+  @override
+  String jamRequestsCounter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Beitrittsanfragen',
+      one: '1 Beitrittsanfrage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jamRequestsJoinHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sie möchten deiner Jam beitreten.',
+      one: 'Möchte deiner Jam beitreten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jamRequestsStartHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sie möchten eine Jam starten: Die Musik läuft von diesem Gerät.',
+      one: 'Möchte eine Jam starten: Die Musik läuft von diesem Gerät.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jamRequestsToStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Anfragen, eine Jam zu starten',
+      one: '1 Anfrage, eine Jam zu starten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jamRequestsSee => 'Ansehen';
+
+  @override
+  String get jamRequestsEmpty => 'Keine Anfragen';
+
+  @override
+  String get jamRequestLan => 'Lokales Netzwerk';
+
+  @override
+  String get jamRequestRemote => 'Aus der Ferne';
+
+  @override
+  String get jamRequestLeft => 'übrig';
+
+  @override
+  String get jamRequestEnding => 'läuft bald ab';
+
+  @override
+  String jamRequestExpiredAt(String time) {
+    return 'Abgelaufen um $time';
+  }
+
+  @override
+  String get jamRequestRemove => 'Aus der Liste entfernen';
+
+  @override
+  String jamRequestMore(String name) {
+    return 'Mehr zu $name';
+  }
+
+  @override
+  String jamRequestAccept(String name) {
+    return '$name annehmen';
+  }
+
+  @override
+  String jamRequestDecline(String name) {
+    return '$name ablehnen';
+  }
+
+  @override
+  String get jamAcceptAlways => 'Immer annehmen';
+
+  @override
+  String get jamDoNotDisturb => 'Eine Weile nicht stören';
+
+  @override
+  String get jamAlwaysTitle => 'Treten ohne Nachfrage bei';
+
+  @override
+  String get jamAlwaysRemove => 'Entfernen';
+
+  @override
+  String jamAskHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bei Zusage trittst du automatisch bei. Für die Antwort bleiben $count Minuten.',
+      one: 'Bei Zusage trittst du automatisch bei. Für die Antwort bleibt 1 Minute.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jamAskLeft(String time) {
+    return 'Läuft in $time ab';
+  }
+
+  @override
+  String get jamRequestCancelled => 'Anfrage zurückgezogen';
 }

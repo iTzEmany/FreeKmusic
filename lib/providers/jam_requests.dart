@@ -68,9 +68,14 @@ class JamRequests {
   /// When our requests left, per peer id (the host lets 2 per minute through).
   final _recentRequests = <String, List<DateTime>>{};
 
+  /// The last request, to send again, and when the one now waiting left.
+  Future<void> Function()? retry;
+  DateTime? sentAt;
+
   /// Asks [peer] to start a Jam with this device (this device is the guest).
   Future<void> request(Peer peer) async {
     if (state.phase == JamPhase.requesting || state.active) return;
+    retry = () => request(peer);
     // Third request within a minute: do not send it (the host would mute us anyway).
     final sentAt = _now();
     final recent = _recentFor(peer.id, sentAt);
@@ -80,6 +85,7 @@ class JamRequests {
       return;
     }
     speaker.giveUpWait();
+    this.sentAt = sentAt;
     state = JamUiState.requesting(peerName: peer.name, peerId: peer.id);
     await _hold();
     final host = _host, port = _getPort();
@@ -124,6 +130,7 @@ class JamRequests {
       state = const JamUiState.refused(JamJoinOutcome.codeInvalid);
       return;
     }
+    retry = () => requestRemote(invite);
     final sentAt = _now();
     final recent = _recentFor(_remoteKey, sentAt);
     if (recent.length >= 2) {
@@ -131,6 +138,7 @@ class JamRequests {
       return;
     }
     speaker.giveUpWait();
+    this.sentAt = sentAt;
     state = const JamUiState.requesting(remote: true);
     _remoteCancelled = false;
     RemoteJamGuest? guest;

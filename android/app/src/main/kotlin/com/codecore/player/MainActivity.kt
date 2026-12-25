@@ -183,6 +183,23 @@ class MainActivity : AudioServiceActivity() {
                     )
                     result.success(null)
                 }
+                "showJamRequests" -> {
+                    ShareNotifications.showJamRequests(
+                        ctx,
+                        call.argument<String>("requestId"),
+                        call.argument<String>("title") ?: "",
+                        call.argument<String>("body") ?: "",
+                        call.argument<String>("accept") ?: "OK",
+                        call.argument<String>("decline") ?: "No",
+                        call.argument<String>("open") ?: "OK",
+                        call.argument<Number>("timeoutMs")?.toLong() ?: 300_000L,
+                    )
+                    result.success(null)
+                }
+                "clearJamRequests" -> {
+                    ShareNotifications.clearJamRequests(ctx)
+                    result.success(null)
+                }
                 "isForeground" -> result.success(ShareBridge.foreground)
                 "deviceName" -> {
                     // The user-visible device name, falling back to the model.

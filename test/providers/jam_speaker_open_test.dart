@@ -339,6 +339,18 @@ void main() {
     await jam.end();
   });
 
+  test('«Riprova» asks the same host again and keeps when it left', () async {
+    final jam = c.read(jamProvider.notifier);
+    final asked = <String>[];
+    jam.guestFactory = (h) => _ExpiringGuest(h, asked);
+    jam.now = () => DateTime(2026, 1, 1, 12);
+    await jam.request(const Peer(id: 'x', name: 'X', host: '10.0.0.9', port: 1, platform: 'linux'));
+    expect(c.read(jamProvider).outcome, JamJoinOutcome.expired);
+    await jam.retryRequest();
+    expect(asked, ['10.0.0.9', '10.0.0.9']);
+    expect(jam.requestSentAt, DateTime(2026, 1, 1, 12));
+  });
+
   test('the third request within a minute is not sent; unreachable ones do not count', () async {
     final jam = c.read(jamProvider.notifier);
     var t = DateTime(2026, 1, 1, 12);
@@ -426,4 +438,23 @@ class _LeavingGuest extends JamGuest {
   }
   @override
   Future<void> dispose() async {}
+}
+
+/// The host never answers.
+class _ExpiringGuest extends JamGuest {
+  _ExpiringGuest(JamHost local, this.asked) : super(local: local);
+  final List<String> asked;
+
+  @override
+  Future<JamJoinOutcome> join({
+    required String host,
+    required int port,
+    required String ownDeviceId,
+    required String ownName,
+    required int ownPort,
+    Duration timeout = jamRequestTtl,
+  }) async {
+    asked.add(host);
+    return JamJoinOutcome.expired;
+  }
 }

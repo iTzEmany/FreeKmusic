@@ -338,7 +338,6 @@
     }
   },
   "jamIncomingBody": "Listen together from a shared queue.",
-  "jamIncomingDialog": "The music plays from this device and you can both add tracks.",
   "jamQueue": "Shared queue",
   "jamModeHost": "Host’s queue",
   "jamModeTogether": "Shared turns",
@@ -2961,7 +2960,6 @@
   "jamBrokerRestore": "Restore",
   "jamBrokerMoveUp": "Move up",
   "jamBrokerRemove": "Remove",
-  "jamSuspend": "Suspend",
   "jamBlock": "Block",
   "jamSuspendTitle": "Suspend for how long?",
   "jamUntilJamEnds": "Until the Jam ends",
@@ -5914,5 +5912,131 @@
         "type": "String"
       }
     }
-  }
+  },
+  "jamNoticeJoinTitle": "{name} wants to join your Jam",
+  "@jamNoticeJoinTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamNoticeSummary": "{count, plural, one{1 request for your Jam} other{{count} requests for your Jam}}",
+  "@jamNoticeSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeDesktopTitle": "{count, plural, one{1 request to join} other{{count} requests to join}}",
+  "@jamNoticeDesktopTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeOpen": "Open the requests",
+  "jamRequestsTitle": "Join requests",
+  "jamRequestsTitleCount": "Join requests ({count})",
+  "@jamRequestsTitleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsCounter": "{count, plural, one{1 join request} other{{count} join requests}}",
+  "@jamRequestsCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsJoinHint": "{count, plural, one{Wants to join your Jam.} other{They want to join your Jam.}}",
+  "@jamRequestsJoinHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsStartHint": "{count, plural, one{Wants to start a Jam: the music plays from this device.} other{They want to start a Jam: the music plays from this device.}}",
+  "@jamRequestsStartHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsToStart": "{count, plural, one{1 request to start a Jam} other{{count} requests to start a Jam}}",
+  "@jamRequestsToStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsSee": "View",
+  "jamRequestsEmpty": "No requests",
+  "jamRequestLan": "Local network",
+  "jamRequestRemote": "Remote",
+  "jamRequestLeft": "left",
+  "jamRequestEnding": "expires soon",
+  "jamRequestExpiredAt": "Expired at {time}",
+  "@jamRequestExpiredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestRemove": "Remove from the list",
+  "jamRequestMore": "More about {name}",
+  "@jamRequestMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestAccept": "Accept {name}",
+  "@jamRequestAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestDecline": "Decline {name}",
+  "@jamRequestDecline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamAcceptAlways": "Always accept",
+  "jamDoNotDisturb": "Do not disturb for a while",
+  "jamAlwaysTitle": "They join without asking",
+  "jamAlwaysRemove": "Remove",
+  "jamAskHint": "{count, plural, one{Once accepted you join by yourself. They have 1 minute to answer.} other{Once accepted you join by yourself. They have {count} minutes to answer.}}",
+  "@jamAskHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamAskLeft": "Expires in {time}",
+  "@jamAskLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestCancelled": "Request cancelled"
 }

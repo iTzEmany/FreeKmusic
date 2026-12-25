@@ -4,7 +4,6 @@ import 'package:path/path.dart' as p;
 
 import '../../core/app_log.dart';
 import '../../providers/exportify_providers.dart' show incomingAudioProvider, incomingPathProvider, incomingTextProvider;
-import '../../providers/jam_providers.dart';
 import '../../providers/jam_remote_providers.dart' show jamBridgeProvider;
 import '../../providers/move_providers.dart' show moveProvider, MovePhase;
 import '../../providers/open_files_providers.dart' show openFilesProvider, openPlaylistsProvider;
@@ -12,7 +11,6 @@ import '../../providers/share_hub.dart';
 import '../../providers/speaker_providers.dart';
 import '../../services/online/search/shared_text.dart';
 import '../screens/import/import_flow.dart' show openImportFile;
-import '../screens/jam/jam_request_dialog.dart';
 import '../screens/online/shared_file_screen.dart' show openSharedFile;
 import '../screens/jam/speaker_sheets.dart';
 import '../screens/share/incoming_offer_dialog.dart';
@@ -113,14 +111,6 @@ void listenShellPrompts(BuildContext context, WidgetRef ref) {
         context: context,
         barrierDismissible: false,
         builder: (_) => PairRequestDialog(request: r),
-      );
-    });
-    ref.listen(jamRequestsProvider, (_, next) {
-      final r = next.value;
-      if (r == null) return;
-      showDialog<void>(
-        context: context,
-        builder: (_) => JamRequestDialog(request: r),
       );
     });
     // Permission and «È una cassa?» (Android; the stream is silent elsewhere).

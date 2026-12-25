@@ -338,7 +338,6 @@
     }
   },
   "jamIncomingBody": "Gemeinsam aus einer geteilten Warteschlange hören.",
-  "jamIncomingDialog": "Die Musik läuft auf diesem Gerät und ihr könnt beide Titel hinzufügen.",
   "jamQueue": "Gemeinsame Warteschlange",
   "jamModeHost": "Warteschlange des Hosts",
   "jamModeTogether": "Gemeinsam",
@@ -2961,7 +2960,6 @@
   "jamBrokerRestore": "Zurücksetzen",
   "jamBrokerMoveUp": "Nach oben",
   "jamBrokerRemove": "Entfernen",
-  "jamSuspend": "Pausieren",
   "jamBlock": "Blockieren",
   "jamSuspendTitle": "Wie lange pausieren?",
   "jamUntilJamEnds": "Bis die Jam endet",
@@ -5911,5 +5909,131 @@
         "type": "String"
       }
     }
-  }
+  },
+  "jamNoticeJoinTitle": "{name} möchte deiner Jam beitreten",
+  "@jamNoticeJoinTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamNoticeSummary": "{count, plural, one{1 Anfrage für deine Jam} other{{count} Anfragen für deine Jam}}",
+  "@jamNoticeSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeDesktopTitle": "{count, plural, one{1 Beitrittsanfrage} other{{count} Beitrittsanfragen}}",
+  "@jamNoticeDesktopTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeOpen": "Anfragen öffnen",
+  "jamRequestsTitle": "Beitrittsanfragen",
+  "jamRequestsTitleCount": "Beitrittsanfragen ({count})",
+  "@jamRequestsTitleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsCounter": "{count, plural, one{1 Beitrittsanfrage} other{{count} Beitrittsanfragen}}",
+  "@jamRequestsCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsJoinHint": "{count, plural, one{Möchte deiner Jam beitreten.} other{Sie möchten deiner Jam beitreten.}}",
+  "@jamRequestsJoinHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsStartHint": "{count, plural, one{Möchte eine Jam starten: Die Musik läuft von diesem Gerät.} other{Sie möchten eine Jam starten: Die Musik läuft von diesem Gerät.}}",
+  "@jamRequestsStartHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsToStart": "{count, plural, one{1 Anfrage, eine Jam zu starten} other{{count} Anfragen, eine Jam zu starten}}",
+  "@jamRequestsToStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsSee": "Ansehen",
+  "jamRequestsEmpty": "Keine Anfragen",
+  "jamRequestLan": "Lokales Netzwerk",
+  "jamRequestRemote": "Aus der Ferne",
+  "jamRequestLeft": "übrig",
+  "jamRequestEnding": "läuft bald ab",
+  "jamRequestExpiredAt": "Abgelaufen um {time}",
+  "@jamRequestExpiredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestRemove": "Aus der Liste entfernen",
+  "jamRequestMore": "Mehr zu {name}",
+  "@jamRequestMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestAccept": "{name} annehmen",
+  "@jamRequestAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestDecline": "{name} ablehnen",
+  "@jamRequestDecline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamAcceptAlways": "Immer annehmen",
+  "jamDoNotDisturb": "Eine Weile nicht stören",
+  "jamAlwaysTitle": "Treten ohne Nachfrage bei",
+  "jamAlwaysRemove": "Entfernen",
+  "jamAskHint": "{count, plural, one{Bei Zusage trittst du automatisch bei. Für die Antwort bleibt 1 Minute.} other{Bei Zusage trittst du automatisch bei. Für die Antwort bleiben {count} Minuten.}}",
+  "@jamAskHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamAskLeft": "Läuft in {time} ab",
+  "@jamAskLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestCancelled": "Anfrage zurückgezogen"
 }

@@ -14,6 +14,7 @@ import '../../services/jam/jam_models.dart';
 import '../../core/radio/radio_station.dart' show RadioStation;
 import '../screens/devices/continue_ui.dart' show resumeHere;
 import '../screens/devices/devices_sheet.dart';
+import '../screens/jam/jam_requests_counter.dart';
 import '../screens/jam/jam_screen.dart';
 import '../screens/now_playing/now_playing_screen.dart';
 import '../shell/bottom_bar.dart' show DockLayers;
@@ -312,6 +313,7 @@ class _MiniCard extends ConsumerWidget {
                 ],
               ),
             ),
+            const JamRequestsCounter(),
             if (!empty)
               _MiniButton(
                 icon: Icons.devices_rounded,

@@ -20,6 +20,19 @@ abstract class ShareNotifier {
   });
   Future<void> clearOffer(String offerId);
 
+  /// The one notification of the Jam requests, replaced at every call. With [requestId]
+  /// it has Accept and Decline for that request, without it only [open].
+  Future<void> showJamRequests({
+    String? requestId,
+    required String title,
+    required String body,
+    required String accept,
+    required String decline,
+    required String open,
+    required Duration timeout,
+  });
+  Future<void> clearJamRequests();
+
   /// Whether the app UI is on screen (activity resumed).
   Future<bool> isForeground();
 
@@ -56,6 +69,18 @@ class NoopShareNotifier implements ShareNotifier {
   }) async {}
   @override
   Future<void> clearOffer(String offerId) async {}
+  @override
+  Future<void> showJamRequests({
+    String? requestId,
+    required String title,
+    required String body,
+    required String accept,
+    required String decline,
+    required String open,
+    required Duration timeout,
+  }) async {}
+  @override
+  Future<void> clearJamRequests() async {}
   @override
   Future<bool> isForeground() async => true;
 }
@@ -122,6 +147,29 @@ class AndroidShareNotifier implements ShareNotifier {
   @override
   Future<void> clearOffer(String offerId) =>
       _invoke('clearOffer', {'offerId': offerId});
+
+  @override
+  Future<void> showJamRequests({
+    String? requestId,
+    required String title,
+    required String body,
+    required String accept,
+    required String decline,
+    required String open,
+    required Duration timeout,
+  }) =>
+      _invoke('showJamRequests', {
+        'requestId': requestId,
+        'title': title,
+        'body': body,
+        'accept': accept,
+        'decline': decline,
+        'open': open,
+        'timeoutMs': timeout.inMilliseconds,
+      });
+
+  @override
+  Future<void> clearJamRequests() => _invoke('clearJamRequests');
 
   @override
   Future<bool> isForeground() async {

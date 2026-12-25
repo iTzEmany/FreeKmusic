@@ -22,6 +22,7 @@ import '../screens/jam/jam_command.dart';
 import '../screens/now_playing/now_playing_screen.dart';
 import '../theme/tokens.dart';
 import '../widgets/artist_links.dart';
+import '../screens/jam/jam_requests_counter.dart';
 import '../widgets/empty_player.dart';
 import '../widgets/quality_tag.dart';
 import '../widgets/speed_button.dart';
@@ -78,6 +79,7 @@ class DesktopPlayerBar extends ConsumerWidget {
                             ? const _EmptyInfo()
                             : _TrackInfo(track: track)),
                 ),
+                const JamRequestsCounter(),
                 Expanded(
                   flex: 4,
                   child: inJam

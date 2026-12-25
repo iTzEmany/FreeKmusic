@@ -82,12 +82,19 @@ class JamHeader extends ConsumerWidget {
     final l = context.l10n;
     final cur = jam.current;
     final artists = cur == null ? const <Never>[] : jamArtists(cur, ref);
+    final asked = ref.read(jamRequestListProvider);
     final heart = cur == null ? null : jamHeartOf(context, ref, cur, ref.read(jamItemRowProvider(cur.id)));
     showCcActionSheet<String>(
       context: context,
       title: cur?.title ?? l.jamTitle,
       groups: [
         [
+          if (asked.requests.isNotEmpty)
+            CcAction(
+              icon: Icons.person_add_alt_1_rounded,
+              label: l.jamRequestsTitleCount(asked.waiting),
+              onTap: () => ref.read(jamRequestsOpenProvider.notifier).open(),
+            ),
           if (cur != null)
             CcAction(
               icon: Icons.info_outline_rounded,
@@ -227,6 +234,7 @@ class JamHeader extends ConsumerWidget {
                     ),
                   ),
           ),
+          const JamRequestsCounter(),
           // Only the host can invite.
           if (isHost)
             bigText

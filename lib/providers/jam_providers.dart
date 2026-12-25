@@ -76,7 +76,6 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   JamTransport? _transport;
   CodecoreAudioHandler? _attachedTo;
   StreamSubscription<void>? _hostSub, _guestSub, _lostSub, _linkSub;
-  StreamSubscription<JamRequest>? _reqSub;
   Timer? _alive;
   var _syncLogs = 0;
   int? _carried; // the local listen already counted that the Jam goes on with
@@ -101,12 +100,9 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   @visibleForTesting
   void debugState(JamState s) => _onState(s);
 
-  final _incoming = StreamController<JamRequest>.broadcast();
   /// Online tracks whose download failed after [addOnline] had accepted them.
   Stream<YtResult> get onlineFailures => _adds.onlineFailures;
 
-  /// Requests to show as a dialog (accept/decline).
-  Stream<JamRequest> get incomingRequests => _incoming.stream;
 
   // Captured in build(): `ref` must not be read while disposing.
   ShareHubNotifier? _hubCache;
@@ -120,7 +116,6 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
     final hub = _hubCache = ref.read<ShareHubNotifier>(shareHubProvider.notifier);
     // The hub gets its Jam after it starts: let SpeakerJam retry an open it could not do.
     ref.listen(shareHubProvider.select((s) => s.active), (_, _) => _speaker.notify());
-    _reqSub = hub.newJamRequests.listen(_incoming.add);
     hub.onJamEnd = end;
     hub.onJamAction = (req, accept) async {
       if (accept) {
@@ -133,9 +128,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   }
 
   Future<void> _dispose() async {
-    await _reqSub?.cancel();
     await _teardown(release: false);
-    await _incoming.close();
     await _adds.close();
   }
 
@@ -203,6 +196,12 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   }
 
   void cancelRequest() => _requests.cancel();
+
+  /// When the request now waiting left.
+  DateTime? get requestSentAt => _requests.sentAt;
+
+  /// «Riprova»: the last request again, to the same target.
+  Future<void> retryRequest() => _requests.retry?.call() ?? Future.value();
 
   /// The user accepted [req]: the host admits it directly; a guest forwards
   /// the invitation to the host.
@@ -555,9 +554,4 @@ final jamOutputHereProvider = Provider<bool>((ref) {
 /// Online tracks the Jam accepted but could not download or add.
 final jamOnlineFailuresProvider = StreamProvider<YtResult>(
   (ref) => ref.watch(jamProvider.notifier).onlineFailures,
-);
-
-/// Requests to show as an accept/decline dialog.
-final jamRequestsProvider = StreamProvider<JamRequest>(
-  (ref) => ref.watch(jamProvider.notifier).incomingRequests,
 );
