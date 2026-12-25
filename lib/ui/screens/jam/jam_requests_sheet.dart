@@ -15,6 +15,7 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/duration_choice_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/panel_shell.dart';
+import '../../widgets/top_route.dart';
 import 'jam_remote_sheets.dart';
 import 'jam_request_card.dart';
 import 'jam_screen.dart';
@@ -25,13 +26,14 @@ Future<void> showJamRequestsSheet(BuildContext context) async {
   final container = ProviderScope.containerOf(context, listen: false);
   if (container.read(jamRequestsSheetShownProvider)) return;
   final shown = container.read(jamRequestsSheetShownProvider.notifier)..set(true);
+  final over = container.read(topRouteProvider).covered;
   try {
     await showCcSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(CcDims.rPanel))),
-      builder: (_) => const _RequestsSheet(),
+      builder: (_) => _RequestsSheet(over: over),
     );
   } finally {
     shown.set(false);
@@ -39,7 +41,10 @@ Future<void> showJamRequestsSheet(BuildContext context) async {
 }
 
 class _RequestsSheet extends ConsumerStatefulWidget {
-  const _RequestsSheet();
+  const _RequestsSheet({required this.over});
+
+  /// Opened on top of another modal: with nothing left to answer it gives the place back.
+  final bool over;
 
   @override
   ConsumerState<_RequestsSheet> createState() => _RequestsSheetState();
@@ -60,6 +65,14 @@ class _RequestsSheetState extends ConsumerState<_RequestsSheet> with WidgetsBind
     final s = WidgetsBinding.instance.lifecycleState;
     if (s == null || s == AppLifecycleState.resumed) _start();
   }
+
+  void _leave() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isActive) return;
+    final nav = Navigator.of(context);
+    route.isCurrent ? nav.pop() : nav.removeRoute(route);
+  });
 
   void _start() => _tick ??= Timer.periodic(CcTiming.tick, (_) => setState(() {}));
 
@@ -83,7 +96,6 @@ class _RequestsSheetState extends ConsumerState<_RequestsSheet> with WidgetsBind
 
   Future<void> _accept(JamRequest r, {bool always = false}) async {
     final nav = Navigator.of(context);
-    final route = ModalRoute.of(context);
     final container = ProviderScope.containerOf(context, listen: false);
     final wasActive = container.read(jamProvider).active;
     final list = container.read(jamRequestListProvider.notifier);
@@ -98,7 +110,7 @@ class _RequestsSheetState extends ConsumerState<_RequestsSheet> with WidgetsBind
     // This accept started the Jam and nobody else waits: go to it.
     if (wasActive || !nav.mounted || !container.read(jamProvider).active) return;
     if (container.read(jamRequestListProvider).waiting > 0) return;
-    if (route != null && route.isActive) nav.removeRoute(route);
+    nav.popUntil((r) => r is! PopupRoute); // this sheet and whatever lies under it
     fireAndLog(nav.push(MaterialPageRoute<void>(builder: (_) => const JamScreen())), 'jam: open');
   }
 
@@ -166,6 +178,8 @@ class _RequestsSheetState extends ConsumerState<_RequestsSheet> with WidgetsBind
     final dialog = ccSheetIsDialog(context);
     final height = MediaQuery.sizeOf(context).height;
     final bottom = MediaQuery.paddingOf(context).bottom;
+
+    if (widget.over && cards.isEmpty && !starting) _leave();
 
     Widget body;
     if (cards.isEmpty) {

@@ -116,7 +116,7 @@ class HubNotices {
     final count = _waiting().length;
     if (notice != null && count > 0 && SchedulerBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       final l = l10n();
-      notice.show(title: l.jamNoticeDesktopTitle(count), body: _jamTitle(l, r)).ignore(); // never throws
+      notice.show(title: _inJam ? l.jamNoticeDesktopTitle(count) : l.jamRequestsToStart(count), body: _jamTitle(l, r)).ignore(); // never throws
     }
     if (!await platform().isForeground()) _syncJam();
   }
@@ -144,10 +144,10 @@ class HubNotices {
           if (r.status == JamRequestStatus.pending && _asked.contains(r.id)) r,
       ];
 
+  bool get _inJam => (jam()?.hosting ?? false) || (jam()?.isGuest ?? false);
+
   String _jamTitle(AppLocalizations l, JamRequest r) =>
-      (jam()?.hosting ?? false) || (jam()?.isGuest ?? false)
-          ? l.jamNoticeJoinTitle(r.fromName)
-          : l.jamIncomingTitle(r.fromName);
+      _inJam ? l.jamNoticeJoinTitle(r.fromName) : l.jamIncomingTitle(r.fromName);
 
   void _syncJam() {
     final waiting = _waiting();
@@ -166,7 +166,11 @@ class HubNotices {
     platform().showJamRequests(
       alert: alert,
       requestId: one?.id,
-      title: one == null ? l.jamNoticeSummary(waiting.length) : _jamTitle(l, one),
+      title: one != null
+          ? _jamTitle(l, one)
+          : _inJam
+          ? l.jamNoticeSummary(waiting.length)
+          : l.jamRequestsToStart(waiting.length),
       body: l.jamIncomingBody,
       accept: l.accept,
       decline: l.decline,

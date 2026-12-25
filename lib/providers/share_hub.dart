@@ -84,7 +84,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   }
 
   StreamSubscription<List<Peer>>? _peerSub;
-  StreamSubscription<void>? _changeSub;
+  StreamSubscription<void>? _changeSub, _jamSub;
   QuietSweep? _sweep;
   int _users = 0;
   bool _starting = false;
@@ -394,6 +394,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         _publish();
         _maybeStop();
       });
+      _jamSub = jam.changes.listen((_) => _maybeStop()); // the last waiting request gone lets the hub stop
       _sweep = QuietSweep(onQuiet: (q) => discovery.quiet = q, tick: () {
         service.expire();
         _publish();
@@ -424,7 +425,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
   bool get _busy {
     final s = _service;
     if (s == null) return false;
-    return s.hasOpenOutgoing || _offers.cancels.isNotEmpty || (_jam?.hosting ?? false) || _sharingWith != null || leases.hasPending; // a fresh lease nobody fetched from yet holds the hub up for kContinueFirstFetch
+    return s.hasOpenOutgoing || _offers.cancels.isNotEmpty || (_jam?.hosting ?? false) || (_jam?.waiting ?? false) || _sharingWith != null || leases.hasPending; // a fresh lease nobody fetched from yet holds the hub up for kContinueFirstFetch
   }
 
   void _maybeStop() {
@@ -446,7 +447,8 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
     _sweep = null;
     await _peerSub?.cancel();
     await _changeSub?.cancel();
-    _peerSub = _changeSub = null;
+    await _jamSub?.cancel();
+    _peerSub = _changeSub = _jamSub = null;
     await _discovery?.dispose();
     await _node?.stop();
     _moveServer?.end(); // the move's token does not outlive the node; never built here (ref may be gone)

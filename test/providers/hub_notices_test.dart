@@ -112,7 +112,7 @@ void main() {
     await tester.pump();
     expect(platform.log, [
       'jam ${a.id} ${l.jamIncomingTitle('Anna')}',
-      'jam - ${l.jamNoticeSummary(2)}',
+      'jam - ${l.jamRequestsToStart(2)}', // no Jam yet
       'jam ${b.id} ${l.jamIncomingTitle('Bea')}',
       'clearJam',
     ]);
@@ -227,8 +227,8 @@ void main() {
     await ask(tester, 'Anna');
     await ask(tester, 'Bea');
     expect(notice.shown, [
-      (l.jamNoticeDesktopTitle(1), l.jamIncomingTitle('Anna')),
-      (l.jamNoticeDesktopTitle(2), l.jamIncomingTitle('Bea')),
+      (l.jamRequestsToStart(1), l.jamIncomingTitle('Anna')),
+      (l.jamRequestsToStart(2), l.jamIncomingTitle('Bea')),
     ]);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await ask(tester, 'Cora');

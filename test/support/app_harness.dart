@@ -26,6 +26,7 @@ import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
+import 'package:codecore/ui/widgets/top_route.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -142,7 +143,8 @@ class Harness {
     await tester.pumpWidget(
         ProviderScope(
         overrides: overridesWith(extraOverrides),
-        child: MaterialApp(
+        child: Consumer(builder: (_, ref, _) => MaterialApp(
+          navigatorObservers: [ref.read(topRouteProvider)],
           theme: buildThemeFromColors(colors, false),
           locale: locale,
           builder: (c, w) => MediaQuery(
@@ -151,7 +153,7 @@ class Harness {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: TrackMenuHost(child: child),
-        )));
+        ))));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
   }

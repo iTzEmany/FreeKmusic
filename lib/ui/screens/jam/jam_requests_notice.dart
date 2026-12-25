@@ -7,11 +7,15 @@ import '../../../providers/jam_providers.dart';
 import '../../../providers/jam_request_list.dart';
 import '../../../services/jam/jam_host.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/cc_sheet.dart';
+import '../../widgets/top_route.dart';
 import 'jam_parts.dart' show JamAvatar;
 import 'jam_requests_sheet.dart';
 
 /// Lives with the shell: the notice at the top for requests not yet looked at, and
-/// the sheet when [jamRequestsOpenProvider] asks for it. It listens on the container:
+/// the sheet when [jamRequestsOpenProvider] asks for it. A notice under a modal cannot be
+/// reached: a request arriving while a sheet covers the page opens the requests sheet on it
+/// by itself; over a dialog or a text being typed it waits for that to go. It listens on the container:
 /// a page above the shell pauses the shell's own listeners.
 class JamRequestsListener extends ConsumerStatefulWidget {
   const JamRequestsListener({super.key, required this.child});
@@ -25,8 +29,13 @@ class JamRequestsListener extends ConsumerStatefulWidget {
 class _JamRequestsListenerState extends ConsumerState<JamRequestsListener> {
   final _subs = <ProviderSubscription<Object?>>[];
 
-  /// Requests the sheet has already shown: they raise no notice again.
+  /// Requests the sheet has shown or the notice's button closed: they raise no notice again.
   final _seen = <String>{};
+
+  /// Waiting at the last look; and those that arrived under a modal, still to be surfaced.
+  var _known = <String>{};
+  final _due = <String>{};
+  late final TopRoute _top = ref.read(topRouteProvider);
   ScaffoldMessengerState? _messenger;
   var _up = false;
 
@@ -40,6 +49,7 @@ class _JamRequestsListenerState extends ConsumerState<JamRequestsListener> {
         ..add(c.listen(jamRequestsOpenProvider, (_, _) => _serve()))
         ..add(c.listen(jamRequestListProvider, (_, _) => _sync()))
         ..add(c.listen(jamRequestsSheetShownProvider, (_, _) => _sync()));
+      _top.route.addListener(_later);
       _serve();
       _sync();
     });
@@ -47,6 +57,7 @@ class _JamRequestsListenerState extends ConsumerState<JamRequestsListener> {
 
   @override
   void dispose() {
+    _top.route.removeListener(_later);
     for (final s in _subs) {
       s.close();
     }
@@ -64,15 +75,39 @@ class _JamRequestsListenerState extends ConsumerState<JamRequestsListener> {
     if (mounted && ref.read(jamRequestsOpenProvider.notifier).take()) fireAndLog(showJamRequestsSheet(context), 'jam: requests sheet');
   }
 
+  /// The route changes in the middle of a navigation: look once it is done.
+  void _later() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  Set<String> _waiting() => {
+    for (final r in ref.read(jamRequestListProvider).requests)
+      if (r.status == JamRequestStatus.pending) r.id,
+  };
+
+  bool get _typing => FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<EditableTextState>() != null;
+
   void _sync() {
     if (!mounted) return;
     final shown = ref.read(jamRequestsSheetShownProvider);
-    final waiting = [
-      for (final r in ref.read(jamRequestListProvider).requests)
-        if (r.status == JamRequestStatus.pending) r.id,
-    ];
+    final waiting = _waiting();
+    final covered = _top.covered;
+    if (covered) {
+      _due.addAll(waiting.difference(_known));
+    } else {
+      _due.clear();
+    }
+    _known = waiting;
     if (shown) _seen.addAll(waiting);
-    final wanted = !shown && waiting.any((id) => !_seen.contains(id));
+    final unseen = waiting.difference(_seen);
+    final top = _top.route.value;
+    final sheet = top is ModalBottomSheetRoute || top?.settings.name == kCcSheetRoute;
+    if (!shown && sheet && !_typing && unseen.any(_due.contains)) {
+      fireAndLog(showJamRequestsSheet(context), 'jam: requests sheet');
+      return;
+    }
+    final wanted = !shown && !covered && unseen.isNotEmpty;
     if (wanted == _up) return;
     _up = wanted;
     final messenger = _messenger = ScaffoldMessenger.of(context);
@@ -81,7 +116,7 @@ class _JamRequestsListenerState extends ConsumerState<JamRequestsListener> {
       return;
     }
     // Elevated: it lies over the page instead of pushing it down.
-    messenger.showMaterialBanner(const MaterialBanner(
+    messenger.showMaterialBanner(MaterialBanner(
       elevation: 1,
       margin: EdgeInsets.zero,
       padding: EdgeInsets.zero,
@@ -90,9 +125,15 @@ class _JamRequestsListenerState extends ConsumerState<JamRequestsListener> {
       surfaceTintColor: Colors.transparent,
       dividerColor: Colors.transparent,
       // A screen with no app bar starts under the status bar.
-      content: SafeArea(bottom: false, child: _NoticeCard()),
-      actions: [SizedBox.shrink()], // one is required; «Vedi» sits in the card
+      content: SafeArea(bottom: false, child: _NoticeCard(onClose: _dismiss)),
+      actions: const [SizedBox.shrink()], // one is required; «Vedi» sits in the card
     ));
+  }
+
+  /// The notice's close button: looked at, the requests stay in the list and in the counters.
+  void _dismiss() {
+    _seen.addAll(_waiting());
+    _sync();
   }
 
   @override
@@ -101,7 +142,9 @@ class _JamRequestsListenerState extends ConsumerState<JamRequestsListener> {
 
 /// One compact card for every waiting request; it follows the list and the Jam.
 class _NoticeCard extends ConsumerWidget {
-  const _NoticeCard();
+  const _NoticeCard({required this.onClose});
+
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -165,6 +208,7 @@ class _NoticeCard extends ConsumerWidget {
                 onPressed: () => fireAndLog(showJamRequestsSheet(context), 'jam: requests sheet'),
                 child: Text(l.jamRequestsSee),
               ),
+              IconButton(tooltip: l.close, onPressed: onClose, icon: const Icon(Icons.close_rounded)),
             ],
           ),
         ),

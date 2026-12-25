@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../core/paths.dart';
 import '../data/db/app_database.dart';
 import '../services/audio/audio_backend.dart';
@@ -166,17 +167,35 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
 
   /// «Invita chi è vicino»: the bridge of this host runs until the Jam ends (or [stopInviting]).
   Future<void> invite() async {
+    _dropLinger();
     if (state.inviting || state.remote || state.phase == JamPhase.requesting || state.phase == JamPhase.ended) return;
     if (state.active && !state.isHost) return;
     state = state.copyWith(inviting: true);
     await _hold(); // the hub's Jam endpoint must be up for the bridge
   }
 
-  /// Closes the invitation before any Jam started; during a Jam it goes on.
+  /// Closes the invitation before any Jam started; during a Jam it goes on. While somebody waits for an
+  /// answer it stays (bridge and hub up, the code already stopped) and closes after the last one.
   Future<void> stopInviting() async {
-    if (!state.inviting || state.active) return;
+    if (!ref.mounted || !state.inviting || state.active || _speaker.starting) return;
+    final host = _host;
+    if (host != null && host.waiting) {
+      _linger ??= host.changes.listen((_) {
+        if (!host.waiting) fireAndLog(stopInviting(), 'jam: close the invitation');
+      });
+      return;
+    }
+    _dropLinger();
     state = state.copyWith(inviting: false);
     if (state.phase == JamPhase.idle) await _release(); // the bridge has its own hold
+  }
+
+  StreamSubscription<void>? _linger;
+
+  void _dropLinger() {
+    final s = _linger;
+    _linger = null;
+    if (s != null) fireAndLog(s.cancel(), 'jam: invitation listener');
   }
 
   /// This host's Jam is the speaker's, or waits to become so: the bridge is on (D-226).
@@ -455,6 +474,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   Future<void> end() async {
     if (state.phase == JamPhase.idle) {
       // No Jam yet: a waiting speaker Jam or an open invitation.
+      _dropLinger();
       await closeSpeakerJamSilently();
       state = state.copyWith(inviting: false);
       await _release();
@@ -480,6 +500,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   }
 
   Future<void> _teardown({bool release = true}) async {
+    _dropLinger();
     _speaker.phoneOnly = false;
     _hub.speakerJamName = null;
     _alive?.cancel();

@@ -142,6 +142,9 @@ class JamHost {
             ...requests.values.where((r) => !r.silent && r.status == status && r.friend == friend),
       ];
 
+  /// Somebody shown to the user still waits for an answer.
+  bool get waiting => pending.any((r) => r.status == JamRequestStatus.pending);
+
   /// Ends a waiting request; false when it was already answered or gone.
   bool _end(JamRequest r, JamRequestStatus status) {
     if (r.status != JamRequestStatus.pending) return false;

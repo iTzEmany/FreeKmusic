@@ -25,6 +25,7 @@ import 'providers/startup_providers.dart'
     show enrichCompleterStartProvider, mp3LengthFixStartProvider, permissionRescanProvider, autoBackupStartProvider;
 import 'providers/better_version_providers.dart' show trashSweepStartProvider;
 import 'providers/stream_providers.dart' show streamEnrichTriggerProvider;
+import 'ui/widgets/top_route.dart';
 import 'ui/theme/theme_providers.dart';
 import 'providers/update_providers.dart';
 import 'providers/youtube_providers.dart' show promoteErrorsProvider;
@@ -209,6 +210,7 @@ class CodecoreApp extends ConsumerWidget {
       title: 'FreeKmusic',
       scaffoldMessengerKey: _messengerKey,
       navigatorKey: _navigatorKey,
+      navigatorObservers: [ref.read(topRouteProvider)],
       scrollBehavior: const AppScrollBehavior(),
       debugShowCheckedModeBanner: false,
       theme: buildThemeFromColors(
