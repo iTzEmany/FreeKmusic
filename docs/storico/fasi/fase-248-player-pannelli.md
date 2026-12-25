@@ -61,4 +61,6 @@ Guardare il player sul Redmi (360×800 e a testo grande) e confermare che il bor
 - Aggiunta la forma compatta dei pannelli sotto 420 dp di altezza (D-1169).
 - Ricerca del testo, curiosità e aggiornamento dei crediti stanno in provider per brano (D-1170).
 - Scarti dal mockup su brano strumentale, coda vuota, conteggi e titoli delle sezioni (D-1171). Le decisioni sono in [`decisioni.md`](../../decisioni.md).
-- La prova sul Redmi («Tocca a te») è ancora da fare: tocca all'utente.
+- Foto sul Redmi il 25/12 confrontate con il mockup; corretti tinta dei pannelli, testo e stati centrati, righe dei crediti e della coda, curiosità senza rete.
+- Tenuti diversi dal mockup: riga del brano ferma sopra il testo, ⋮ sulla riga in riproduzione della coda (quel brano non si sposta), persone raggruppate per ruolo, barra lineare e riga della qualità nel player, pulsante play con l'accento, «In riproduzione da», margine di 16 dp, avviso «Annulla» comune a tutta l'app (D-541), nessuna lingua nella riga di sotto del Testo.
+- Non provati sul telefono: rotazione (l'app lì resta in verticale) e testo al 200 % (il Redmi non lo accetta); coperti dai test. L'ultima occhiata sul Redmi («Tocca a te») resta all'utente.
