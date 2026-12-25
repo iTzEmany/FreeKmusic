@@ -47,7 +47,7 @@ Regole di fase (compatibilità): `rep` è una chiave nuova facoltativa nello sta
   - Passi: 1. La chiave del risultato diventa un identificatore con spazio proprio (locale o `JamItem.id`), così i due non si scambiano. 2. Brano proprio: si salva nella cache della fase 246 (id locale). 3. Brano altrui: solo in memoria fino a fine Jam (azzerata a `JamPhase.ended`). 4. Solo Android per la traduzione (come oggi).
   - Comando mirato: `flutter test test/ui/lyrics_translate_test.dart test/providers/translation_models_test.dart test/jam/jam_remote_meta_test.dart`
   - Fatto quando: cambiare brano pulisce, i due spazi non collidono e a fine Jam la traduzione altrui sparisce.
-- [ ] 251.8 Documenti e chiusura
+- [x] 251.8 Documenti e chiusura
   - File: `../architettura/sync-backup-jam.md` (comandi, `rep`, regole di compatibilità), analisi («Esito»).
   - Comando mirato: `flutter analyze && python3 scripts/check_docs_links.py && flutter test test/jam test/data/sync test/services/backup test/architecture/ratchet_test.dart test/l10n && node --test test/site && python3 scripts/arb_unused.py`
   - Fatto quando: tutto verde.
@@ -63,3 +63,6 @@ Una Jam con un telefono su questa versione e uno sulla 1.9.x: provare casuale e 
 - 251.2: host vecchio = `invalid` (LAN) o silenzio (remoto) **e** l'host risponde ancora alla richiesta dell'ora, per non scambiare una rete caduta o una sessione chiusa.
 - 251.3: il cuore vive in `jam_heart.dart` (part del player, per il limite sui cicli di import); la riga del brano la cerca `jamItemRowProvider` (`providers/jam_heart.dart`).
 - 251.7: oltre alla traduzione, la traslitterazione dei brani altrui è calcolata in memoria (nessun file); quella dei propri è la solita della libreria.
+- 251.4: conta il tempo suonato davvero, non la posizione dell'orologio della Jam; sotto i 6 s serviva anche il salto all'indietro per riconoscere il nuovo giro.
+- 251.6: dopo lo scadere il telefono resta addormentato (nuovo tentativo ogni 3 s, sorveglianza di 10 s).
+- 251.8: resta aperto, con 3 o più uscite, che l'uscita di una interrompa le altre per circa 1,5 s; un ospite 1.9.x con «ripeti uno» e un brano che non si apre va in pausa. Prova a due telefoni insieme alla 252.
