@@ -5991,5 +5991,75 @@
         "type": "String"
       }
     }
+  },
+  "bgMesh": "3-4 cores",
+  "bgBlobs": "Manchas suaves",
+  "bgWaves": "Ondas",
+  "bgCover": "Da capa",
+  "bgStyle": "Estilo",
+  "bgMeshA": "Suave",
+  "bgMeshB": "Em faixas",
+  "bgBlobsA": "Nuvens",
+  "bgBlobsB": "Gotas",
+  "bgWavesA": "Camadas",
+  "bgWavesB": "Curvas de nível",
+  "bgCoverA": "Cores suaves",
+  "bgCoverB": "Capa desfocada",
+  "bgColors": "Cores ({count})",
+  "@bgColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bgColorN": "Cor {n}",
+  "@bgColorN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bgAddColor": "Adicionar uma cor",
+  "bgRemoveColor": "Remover uma cor",
+  "bgPresetSunset": "Pôr do sol",
+  "bgPresetLagoon": "Lagoa",
+  "bgPresetForest": "Bosque",
+  "bgPresetRaspberry": "Framboesa",
+  "bgPresetPaper": "Papel",
+  "bgPresetEmber": "Brasa",
+  "bgCoverColors": "Tiradas da capa da faixa em reprodução: mudam com a faixa.",
+  "bgIntensity": "Intensidade",
+  "bgAnimated": "Fundo animado",
+  "bgAnimatedHint": "Para com as animações reduzidas",
+  "themeColorAdapted": "adaptada para leitura",
+  "themeFaintAsMuted": "em fundos coloridos é igual ao texto secundário",
+  "bgIntensityHint": "Mais baixa: cores mais próximas do tema. O texto continua legível em qualquer valor.",
+  "bgAdapted": "Adaptadas para ler bem",
+  "bgNoneAdapted": "Nenhuma cor a adaptar",
+  "bgRatio": "Texto secundário {ratio}:1, legível",
+  "@bgRatio": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "bgRatioDarkened": "Texto secundário {ratio}:1, legível, cores escurecidas",
+  "@bgRatioDarkened": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "bgRatioLightened": "Texto secundário {ratio}:1, legível, cores clareadas",
+  "@bgRatioLightened": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
   }
 }

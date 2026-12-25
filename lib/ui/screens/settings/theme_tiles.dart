@@ -43,6 +43,8 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
   }
 
   Future<void> _prune() async {
+    // Remounted under an open editor: its picture is in no saved theme yet.
+    if (!mounted || !(ModalRoute.isCurrentOf(context) ?? true)) return;
     try {
       final keep = {
         for (final t in ref.read(customThemesProvider).items)
@@ -127,7 +129,8 @@ class _ThemeTilesState extends ConsumerState<ThemeTiles> {
     final imported = t.forExport().withId(n.newId());
     if (!n.put(imported)) return showMsg(context, l.themeLimit);
     _select(customThemeSettingValue(imported.id));
-    showMsg(context, hasLowContrastText(imported.resolve())
+    // No cover or picture to pass: cover colours are limited, and an import has no picture.
+    showMsg(context, hasLowContrastText(imported.resolve(), background: imported.background)
         ? '${l.themeImported} ${l.themeLowContrastWarning}'
         : l.themeImported);
   }

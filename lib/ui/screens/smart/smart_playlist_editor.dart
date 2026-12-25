@@ -249,7 +249,7 @@ class _SmartPlaylistEditorState extends ConsumerState<SmartPlaylistEditor> {
                             : _count == null
                             ? ''
                             : l.tracksCount(_count!),
-                        style: theme.titleMedium?.copyWith(color: cc.accent),
+                        style: theme.titleMedium?.copyWith(color: cc.accentText),
                       ),
                     ),
                   ),

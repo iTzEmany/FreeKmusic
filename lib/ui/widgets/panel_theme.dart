@@ -19,6 +19,7 @@ ThemeData panelTheme(ThemeData base, Color? tint) {
     surface3: l3,
     accent: mutedOnLayer(page.copyWith(textMuted: c.accent), l2),
     accentSoft: mutedOnLayer(page.copyWith(textMuted: c.accentSoft), l2),
+    accentText: mutedOnLayer(page.copyWith(textMuted: c.accentText), l2),
     onAccent: c.onAccent,
     text: c.text,
     textMuted: muted,

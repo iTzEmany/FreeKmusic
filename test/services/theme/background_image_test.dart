@@ -47,13 +47,13 @@ void main() {
     expect([t.width, t.height], [533, 1600]);
   });
 
-  test('a new picture replaces the older ones of the same theme only', () async {
+  test('a new picture leaves the older ones: the saved theme may still use them', () async {
     final src = File('${tmp.path}/a.png')..writeAsBytesSync(await _png(50, 50));
     final first = (await importBackgroundImage(src, out, 'sea'))!;
     final other = (await importBackgroundImage(src, out, 'other'))!;
     await Future<void>.delayed(const Duration(milliseconds: 5));
     final second = (await importBackgroundImage(src, out, 'sea'))!;
-    expect(File(first).existsSync(), isFalse);
+    expect(File(first).existsSync(), isTrue);
     expect(File(second).existsSync(), isTrue);
     expect(File(other).existsSync(), isTrue, reason: 'another theme\'s picture is not touched');
   });
@@ -92,7 +92,8 @@ void main() {
     expect(File(blurred).lastModifiedSync(), made);
     expect(await blurredBackground('${tmp.path}/none.png', 8), isNull);
 
-    await deleteBackgroundImages(out, 'sea');
-    expect(File(blurred).existsSync(), isFalse, reason: 'removed with its theme');
+    await deleteBackgroundPictures([path]);
+    expect(File(blurred).existsSync(), isFalse, reason: 'removed with its picture');
+    expect(File(path).existsSync(), isFalse);
   });
 }

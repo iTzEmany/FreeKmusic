@@ -20,6 +20,9 @@ import 'package:codecore/ui/widgets/seek_bar.dart';
 import 'package:codecore/ui/widgets/speed_button.dart';
 import 'package:codecore/core/theme/custom_theme.dart';
 import 'package:codecore/ui/theme/theme_providers.dart';
+import 'package:codecore/ui/theme/colored_background.dart' show driftingBackgrounds;
+import 'package:codecore/ui/theme/theme_background.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/ui/widgets/marquee_text.dart';
 import 'package:codecore/data/repositories/track_kinds.dart' show kStreamKind;
@@ -302,9 +305,19 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('the player background is bg when the tint option is off', (
-    tester,
-  ) async {
+  for (final (name, background, expected) in [
+    ('a simple theme: bg', const ThemeBackground(coverBackdrop: false), CcColors.notte.bg),
+    (
+      'a background of its own: see-through, so it shows',
+      const ThemeBackground(
+        kind: ThemeBackgroundKind.mesh,
+        colors: [Color(0xFFFF7A59), Color(0xFF2B9EB3)],
+        coverBackdrop: false,
+      ),
+      Colors.transparent,
+    ),
+  ]) {
+  testWidgets('the player background with the tint off, $name', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -315,9 +328,7 @@ void main() {
       tester,
       const NowPlayingScreen(),
       extraOverrides: [
-        themeBackgroundProvider.overrideWithValue(
-          const ThemeBackground(coverBackdrop: false),
-        ),
+        themeBackgroundProvider.overrideWithValue(background),
       ],
     );
     final scaffold = tester.widget<Scaffold>(
@@ -328,9 +339,10 @@ void main() {
           )
           .first,
     );
-    expect(scaffold.backgroundColor, CcColors.notte.bg);
+    expect(scaffold.backgroundColor, expected);
     await h.dispose(tester);
   });
+  }
 
   group('seek ring on the screen', () {
     final seeks = <Duration>[];
@@ -433,6 +445,74 @@ void main() {
       await h.dispose(tester);
     },
   );
+
+  testWidgets('a see-through player paints the app background itself while it opens and closes', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    const background = ThemeBackground(
+      kind: ThemeBackgroundKind.mesh,
+      colors: [Color(0xFFFF7A59), Color(0xFF2B9EB3)],
+      animated: true,
+      coverBackdrop: false,
+    );
+    const screen = ValueKey('screen');
+    await h.pump(
+      tester,
+      // The app's background, with a page below that is red where the player has nothing.
+      RepaintBoundary(
+        key: screen,
+        child: AppBackground(
+          colors: CcColors.notte,
+          background: background,
+          child: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (_) => const Align(
+                alignment: Alignment.bottomLeft,
+                child: SizedBox(width: 8, height: 8, child: ColoredBox(color: Color(0xFFFF0000))),
+              ),
+            ),
+          ),
+        ),
+      ),
+      extraOverrides: [themeBackgroundProvider.overrideWithValue(background)],
+    );
+    Future<List<int>> pixels() async => (await tester.runAsync(() async {
+      final image = await tester.renderObject<RenderRepaintBoundary>(find.byKey(screen)).toImage();
+      final data = (await image.toByteData())!;
+      image.dispose();
+      return [for (final (x, y) in [(3, 3), (3, 896), (396, 896)]) data.getUint32((y * 400 + x) * 4)];
+    }))!;
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).last);
+    // No fade: what shows is exactly what the player paints.
+    unawaited(nav.push(PageRouteBuilder<void>(
+      transitionDuration: const Duration(seconds: 1),
+      reverseTransitionDuration: const Duration(seconds: 1),
+      pageBuilder: (_, _, _) => const NowPlayingScreen(),
+    )));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(ThemeBackdrop), findsOneWidget);
+    final opening = await pixels();
+    expect(opening[1], isNot(0xFF0000FF), reason: 'the page below is hidden');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(find.byType(ThemeBackdrop), findsNothing);
+    final settled = await pixels();
+    final ticking = tester.binding.transientCallbackCount;
+    nav.pop();
+    // No time passes: the animation is in the same phase.
+    await tester.pump();
+    expect(find.byType(ThemeBackdrop), findsOneWidget);
+    expect(await pixels(), settled, reason: 'nothing changes at the hand-over');
+    expect(tester.binding.transientCallbackCount, lessThanOrEqualTo(ticking + 1), reason: 'only the route: no second controller');
+    expect(driftingBackgrounds, 1);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect((await pixels())[1], isNot(0xFF0000FF));
+    await tester.pump(const Duration(seconds: 1));
+    await h.dispose(tester);
+  });
 
   testWidgets('the player grows out of the dock', (tester) async {
     tester.view.physicalSize = const Size(400, 900);

@@ -47,4 +47,21 @@ void main() {
       expect(File(path).readAsStringSync(), matches(literal), reason: '$path no longer needs to be allowed');
     }
   });
+
+  test('no colour turned into text: compiled apps drop Color.toString, so a key made of it never changes', () {
+    final asText = RegExp(r'\$\{?[\w.]*(\.bg\b|\b\w*[cC]olors?\b|\b\w*[aA]ccent\w*\b)(\}|(?=[^\w.(]))|\b(\w*[cC]olors?|_safe)\.join\(');
+    expect(r"'$size ${widget.colors.bg}'", matches(asText));
+    expect(r"'${_safe.join()}'", matches(asText));
+    expect(r"'${c.bg.toARGB32()}'", isNot(matches(asText)));
+    final offenders = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      final path = f.path.replaceAll(r'\', '/');
+      if (!path.endsWith('.dart') || path.endsWith('.g.dart') || path.startsWith('lib/l10n/')) continue;
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        if (asText.hasMatch(lines[i].split('//').first)) offenders.add('$path:${i + 1}: ${lines[i].trim()}');
+      }
+    }
+    expect(offenders, isEmpty, reason: 'compare values, or use toARGB32():\n${offenders.join('\n')}');
+  });
 }

@@ -67,7 +67,7 @@ class SuggestedInfo extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.cloud_outlined, size: 16, color: cc.accent),
+                  Icon(Icons.cloud_outlined, size: 16, color: cc.accentText),
                   const SizedBox(width: CcDims.gap6),
                   Flexible(
                     child: Text(
@@ -78,7 +78,7 @@ class SuggestedInfo extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: cc.accent),
+                          ?.copyWith(color: cc.accentText),
                     ),
                   ),
                 ],

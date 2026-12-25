@@ -16400,6 +16400,216 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'file di {name}'**
   String jamHeartFileOf(String name);
+
+  /// No description provided for @bgMesh.
+  ///
+  /// In it, this message translates to:
+  /// **'3-4 colori'**
+  String get bgMesh;
+
+  /// No description provided for @bgBlobs.
+  ///
+  /// In it, this message translates to:
+  /// **'Macchie sfumate'**
+  String get bgBlobs;
+
+  /// No description provided for @bgWaves.
+  ///
+  /// In it, this message translates to:
+  /// **'Onde'**
+  String get bgWaves;
+
+  /// No description provided for @bgCover.
+  ///
+  /// In it, this message translates to:
+  /// **'Dalla copertina'**
+  String get bgCover;
+
+  /// No description provided for @bgStyle.
+  ///
+  /// In it, this message translates to:
+  /// **'Stile'**
+  String get bgStyle;
+
+  /// No description provided for @bgMeshA.
+  ///
+  /// In it, this message translates to:
+  /// **'Morbido'**
+  String get bgMeshA;
+
+  /// No description provided for @bgMeshB.
+  ///
+  /// In it, this message translates to:
+  /// **'A fasce'**
+  String get bgMeshB;
+
+  /// No description provided for @bgBlobsA.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuvole'**
+  String get bgBlobsA;
+
+  /// No description provided for @bgBlobsB.
+  ///
+  /// In it, this message translates to:
+  /// **'Gocce'**
+  String get bgBlobsB;
+
+  /// No description provided for @bgWavesA.
+  ///
+  /// In it, this message translates to:
+  /// **'Strati'**
+  String get bgWavesA;
+
+  /// No description provided for @bgWavesB.
+  ///
+  /// In it, this message translates to:
+  /// **'Linee di livello'**
+  String get bgWavesB;
+
+  /// No description provided for @bgCoverA.
+  ///
+  /// In it, this message translates to:
+  /// **'Colori sfumati'**
+  String get bgCoverA;
+
+  /// No description provided for @bgCoverB.
+  ///
+  /// In it, this message translates to:
+  /// **'Copertina sfocata'**
+  String get bgCoverB;
+
+  /// No description provided for @bgColors.
+  ///
+  /// In it, this message translates to:
+  /// **'Colori ({count})'**
+  String bgColors(int count);
+
+  /// No description provided for @bgColorN.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore {n}'**
+  String bgColorN(int n);
+
+  /// No description provided for @bgAddColor.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi un colore'**
+  String get bgAddColor;
+
+  /// No description provided for @bgRemoveColor.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli un colore'**
+  String get bgRemoveColor;
+
+  /// No description provided for @bgPresetSunset.
+  ///
+  /// In it, this message translates to:
+  /// **'Tramonto'**
+  String get bgPresetSunset;
+
+  /// No description provided for @bgPresetLagoon.
+  ///
+  /// In it, this message translates to:
+  /// **'Laguna'**
+  String get bgPresetLagoon;
+
+  /// No description provided for @bgPresetForest.
+  ///
+  /// In it, this message translates to:
+  /// **'Bosco'**
+  String get bgPresetForest;
+
+  /// No description provided for @bgPresetRaspberry.
+  ///
+  /// In it, this message translates to:
+  /// **'Lampone'**
+  String get bgPresetRaspberry;
+
+  /// No description provided for @bgPresetPaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Carta'**
+  String get bgPresetPaper;
+
+  /// No description provided for @bgPresetEmber.
+  ///
+  /// In it, this message translates to:
+  /// **'Brace'**
+  String get bgPresetEmber;
+
+  /// No description provided for @bgCoverColors.
+  ///
+  /// In it, this message translates to:
+  /// **'Presi dalla copertina del brano in riproduzione: cambiano con il brano.'**
+  String get bgCoverColors;
+
+  /// No description provided for @bgIntensity.
+  ///
+  /// In it, this message translates to:
+  /// **'Intensità'**
+  String get bgIntensity;
+
+  /// No description provided for @bgAnimated.
+  ///
+  /// In it, this message translates to:
+  /// **'Sfondo animato'**
+  String get bgAnimated;
+
+  /// No description provided for @bgAnimatedHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Si ferma con le animazioni ridotte'**
+  String get bgAnimatedHint;
+
+  /// No description provided for @themeColorAdapted.
+  ///
+  /// In it, this message translates to:
+  /// **'adattato per la leggibilità'**
+  String get themeColorAdapted;
+
+  /// No description provided for @themeFaintAsMuted.
+  ///
+  /// In it, this message translates to:
+  /// **'sugli sfondi a colori è uguale al testo secondario'**
+  String get themeFaintAsMuted;
+
+  /// No description provided for @bgIntensityHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Più bassa: colori più vicini al tema. Il testo resta leggibile a qualunque valore.'**
+  String get bgIntensityHint;
+
+  /// No description provided for @bgAdapted.
+  ///
+  /// In it, this message translates to:
+  /// **'Adattati per leggere bene'**
+  String get bgAdapted;
+
+  /// No description provided for @bgNoneAdapted.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun colore da adattare'**
+  String get bgNoneAdapted;
+
+  /// No description provided for @bgRatio.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo secondario {ratio}:1, leggibile'**
+  String bgRatio(String ratio);
+
+  /// No description provided for @bgRatioDarkened.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo secondario {ratio}:1, leggibile, colori scuriti'**
+  String bgRatioDarkened(String ratio);
+
+  /// No description provided for @bgRatioLightened.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo secondario {ratio}:1, leggibile, colori schiariti'**
+  String bgRatioLightened(String ratio);
 }
 
 class _AppLocalizationsDelegate

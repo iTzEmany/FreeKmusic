@@ -404,7 +404,7 @@ class _Center extends ConsumerWidget {
           Text(
             l.radioLive,
             style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: cc.accent),
+                ?.copyWith(color: cc.accentText),
           )
         else
           _BarSeek(track: track),

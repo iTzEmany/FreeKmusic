@@ -162,7 +162,7 @@ class _TrackRowState extends State<TrackRow> {
     final theme = Theme.of(context);
     final t = widget.track;
     final titleStyle = theme.textTheme.bodyLarge?.copyWith(
-      color: widget.isCurrent ? cc.accent : cc.text,
+      color: widget.isCurrent ? cc.accentText : cc.text,
     );
     return ExcludeSemantics(
       child: Column(

@@ -18,10 +18,16 @@ class CcColors extends ThemeExtension<CcColors> {
     required this.heroBase,
     required this.error,
     this.isLight = false,
+    this._accentText,
   });
 
   final Color bg, surface1, surface2, surface3;
   final Color accent, accentSoft, onAccent;
+
+  /// The accent as text: [accent] itself, except over coloured backgrounds, where a fill
+  /// only needs 3:1 and text 4.5:1. Derived, never a token of a saved theme.
+  Color get accentText => _accentText ?? accent;
+  final Color? _accentText;
   final Color text, textMuted, textFaint;
   final Color heroBase, error;
 
@@ -66,6 +72,7 @@ class CcColors extends ThemeExtension<CcColors> {
 
   @override
   CcColors copyWith({Color? bg, Color? accent, Color? surface1, Color? surface2, Color? textMuted}) => CcColors(
+    accentText: _accentText,
     bg: bg ?? this.bg,
     surface1: surface1 ?? this.surface1,
     surface2: surface2 ?? this.surface2,
@@ -82,7 +89,7 @@ class CcColors extends ThemeExtension<CcColors> {
   );
 
   // By value: a page that derives its own colours rebuilds a new one each frame, and the theme must not read that as a change (it would animate).
-  List<Object> get _all => [bg, surface1, surface2, surface3, accent, accentSoft, onAccent, text, textMuted, textFaint, heroBase, error, isLight];
+  List<Object> get _all => [bg, surface1, surface2, surface3, accent, accentSoft, onAccent, text, textMuted, textFaint, heroBase, error, isLight, accentText];
 
   @override
   bool operator ==(Object other) {

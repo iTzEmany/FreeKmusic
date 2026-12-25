@@ -320,7 +320,7 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
       margin: EdgeInsets.only(left: left),
       padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2),
       decoration: BoxDecoration(color: cc.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
-      child: Text(tag!, maxLines: stack ? null : 1, overflow: stack ? null : TextOverflow.ellipsis, style: sharedText(context, 11, 700, color: cc.isLight ? cc.accent : cc.accentSoft)),
+      child: Text(tag!, maxLines: stack ? null : 1, overflow: stack ? null : TextOverflow.ellipsis, style: sharedText(context, 11, 700, color: cc.isLight ? cc.accentText : cc.accentSoft)),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

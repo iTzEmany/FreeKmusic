@@ -363,4 +363,12 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1555 | 251 | fatto | cuore sui propri e sui YouTube; spento con «file di» sugli altri |
 | F-1556 | 251 | fatto | ascolti contati sui telefoni che suonano |
 | F-1557 | 251 | fatto | il timer ferma solo il proprio telefono |
+| F-1590 | 253 | fatto | quattro tipi nuovi (3-4 colori, macchie, onde, dalla copertina), due stili ciascuno, un solo punto di pittura |
+| F-1591 | 253 | fatto | modello v2: chiavi nuove solo quando servono; un tipo sconosciuto resta com'era al salvataggio |
+| F-1592 | 253 | fatto | i colori si adattano in `resolve()`: testo ≥ 4,5:1 nel punto peggiore, con il rapporto nell'anteprima |
+| F-1593 | 253 | fatto | `coverPaletteProvider` accanto alla tinta, ultime 64 copertine |
+| F-1594 | 253 | fatto | immagini precalcolate, animazione spenta di serie; si ferma con «Riduci animazioni», in secondo piano e sotto le pagine coprenti |
+| F-1595 | 253 | fatto | con la tinta spenta il player mostra lo sfondo del tema, anche mentre si apre e si chiude |
+| F-1596 | 253 | fatto | regole riscritte in `ui-e-design.md` e nelle decisioni D-08, D-21, D-23, D-54 |
+| F-1597 | 253 | fatto | editor con tipi, stili, 3-4 colori, sei tavolozze, animazione, intensità e colori adattati |
 

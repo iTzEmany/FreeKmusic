@@ -41,6 +41,8 @@ import 'np_source_local.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/ring_progress.dart';
 import '../../theme/theme_providers.dart';
+import '../../theme/theme_background.dart' show ThemeBackdrop;
+import '../../theme/colored_background.dart' show CoversBackground;
 import '../../theme/cover_tint.dart';
 import '../../widgets/marquee_text.dart';
 import '../../widgets/action_catalog.dart';
@@ -182,6 +184,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   bool _dragging = false;
   // The docked panels are built once the open transition is over.
   bool _cardsReady = false;
+  // False while the route opens or closes: a see-through page would show the
+  // pages below through the player.
+  bool _settled = true;
   // Tab of the docked panels (wide window).
   PlayerPanel _panel = PlayerPanel.lyrics;
   Animation<double>? _routeAnim;
@@ -199,19 +204,19 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_cardsReady || _routeAnim != null) return;
+    if (_routeAnim != null) return;
     final a = _routeAnim = ModalRoute.of(context)?.animation;
-    if (a == null || a.isCompleted) {
-      _cardsReady = true;
-    } else {
-      a.addStatusListener(_onRouteStatus);
-    }
+    _settled = a == null || a.isCompleted;
+    if (_settled) _cardsReady = true;
+    a?.addStatusListener(_onRouteStatus);
   }
 
   void _onRouteStatus(AnimationStatus s) {
-    if (s != AnimationStatus.completed) return;
-    _routeAnim?.removeStatusListener(_onRouteStatus);
-    if (mounted) setState(() => _cardsReady = true);
+    if (!mounted) return;
+    setState(() {
+      _settled = s == AnimationStatus.completed;
+      if (_settled) _cardsReady = true;
+    });
   }
 
   @override
@@ -232,11 +237,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final bigDesktop = (widget.desktop ?? isDesktop) && width >= _desktopBreakpoint;
     final wide = bigDesktop || width >= _wideBreakpoint;
     final reduce = MediaQuery.disableAnimationsOf(context);
-    // Option «tinta della copertina» (D-54): one flat colour, else `bg`.
-    final tinted = ref.watch(themeBackgroundProvider).coverBackdrop;
-    final scaffold = Scaffold(
+    // Option «tinta della copertina» (D-54): one flat colour, else the theme's
+    // own background behind the app, or `bg` when it has none.
+    final background = ref.watch(themeBackgroundProvider);
+    final tinted = background.coverBackdrop;
+    final scaffold = CoversBackground(active: tinted, child: Scaffold(
       backgroundColor: tinted
           ? resolvedHeroTint(context, ref, track?.coverKey)
+          : background.isCustom
+          ? Colors.transparent
           : cc.bg,
       body: SafeArea(
         child: ValueListenableBuilder<double>(
@@ -327,14 +336,23 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                 ),
         ),
       ),
+    ));
+    // While the route fades a see-through player would show the pages below: it
+    // paints the app's background itself meanwhile.
+    final page = Stack(
+      fit: StackFit.expand,
+      children: [
+        !tinted && background.isCustom && !_settled ? const ThemeBackdrop() : const SizedBox.shrink(),
+        scaffold,
+      ],
     );
-    if (!(widget.desktop ?? isDesktop)) return scaffold;
+    if (!(widget.desktop ?? isDesktop)) return page;
     // Desktop: Esc closes the full-screen player, like the arrow.
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop(),
       },
-      child: Focus(autofocus: true, child: scaffold),
+      child: Focus(autofocus: true, child: page),
     );
   }
 }

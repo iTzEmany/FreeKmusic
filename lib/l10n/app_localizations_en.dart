@@ -10662,4 +10662,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String jamHeartFileOf(String name) {
     return '$name\'s file';
   }
+
+  @override
+  String get bgMesh => '3-4 colours';
+
+  @override
+  String get bgBlobs => 'Soft blobs';
+
+  @override
+  String get bgWaves => 'Waves';
+
+  @override
+  String get bgCover => 'From the cover';
+
+  @override
+  String get bgStyle => 'Style';
+
+  @override
+  String get bgMeshA => 'Soft';
+
+  @override
+  String get bgMeshB => 'Bands';
+
+  @override
+  String get bgBlobsA => 'Clouds';
+
+  @override
+  String get bgBlobsB => 'Drops';
+
+  @override
+  String get bgWavesA => 'Layers';
+
+  @override
+  String get bgWavesB => 'Contour lines';
+
+  @override
+  String get bgCoverA => 'Soft colours';
+
+  @override
+  String get bgCoverB => 'Blurred cover';
+
+  @override
+  String bgColors(int count) {
+    return 'Colours ($count)';
+  }
+
+  @override
+  String bgColorN(int n) {
+    return 'Colour $n';
+  }
+
+  @override
+  String get bgAddColor => 'Add a colour';
+
+  @override
+  String get bgRemoveColor => 'Remove a colour';
+
+  @override
+  String get bgPresetSunset => 'Sunset';
+
+  @override
+  String get bgPresetLagoon => 'Lagoon';
+
+  @override
+  String get bgPresetForest => 'Forest';
+
+  @override
+  String get bgPresetRaspberry => 'Raspberry';
+
+  @override
+  String get bgPresetPaper => 'Paper';
+
+  @override
+  String get bgPresetEmber => 'Ember';
+
+  @override
+  String get bgCoverColors =>
+      'Taken from the cover of the track playing: they change with the track.';
+
+  @override
+  String get bgIntensity => 'Intensity';
+
+  @override
+  String get bgAnimated => 'Animated background';
+
+  @override
+  String get bgAnimatedHint => 'Stops with reduced motion';
+
+  @override
+  String get themeColorAdapted => 'adapted for readability';
+
+  @override
+  String get themeFaintAsMuted =>
+      'on colour backgrounds it matches the secondary text';
+
+  @override
+  String get bgIntensityHint =>
+      'Lower means colours closer to the theme. Text stays readable at any value.';
+
+  @override
+  String get bgAdapted => 'Adapted to read well';
+
+  @override
+  String get bgNoneAdapted => 'No colour to adapt';
+
+  @override
+  String bgRatio(String ratio) {
+    return 'Secondary text $ratio:1, readable';
+  }
+
+  @override
+  String bgRatioDarkened(String ratio) {
+    return 'Secondary text $ratio:1, readable, colours darkened';
+  }
+
+  @override
+  String bgRatioLightened(String ratio) {
+    return 'Secondary text $ratio:1, readable, colours lightened';
+  }
 }

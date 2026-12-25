@@ -16,9 +16,9 @@ const kMaxBackgroundSide = 1600;
 const _maxSourceBytes = 25 * 1024 * 1024;
 
 /// Copies [source] into [dir] as a PNG no bigger than [kMaxBackgroundSide],
-/// for the theme [themeId], and removes that theme's older pictures. Returns
-/// the new path, or null when the file is too big or is not a picture (nothing
-/// is changed then). Decoding and encoding run in the engine's own threads.
+/// for the theme [themeId]. The older pictures stay (the saved theme may use
+/// one: see [deleteBackgroundPictures]). Returns the new path, or null when the
+/// file is too big or is not a picture (nothing is written then). Decoding and encoding run in the engine's own threads.
 Future<String?> importBackgroundImage(File source, Directory dir, String themeId) async {
   try {
     if (await source.length() > _maxSourceBytes) return null;
@@ -28,7 +28,6 @@ Future<String?> importBackgroundImage(File source, Directory dir, String themeId
     await dir.create(recursive: true);
     final out = File(p.join(dir.path, 'bg-$themeId-${nowMs()}.png'));
     await out.writeAsBytes(png, flush: true);
-    await deleteBackgroundImages(dir, themeId, except: out.path);
     return out.path;
   } on Object catch (e, st) {
     AppLog.w('background picture not imported', e, st);
@@ -75,7 +74,17 @@ String blurredVariantPath(String path, double blur) =>
 /// picture is drawn as it is, with no filter to compute at every frame.
 /// [blur] keeps the meaning it had on screen (logical pixels on a phone about
 /// 900 tall). Null when [path] cannot be read.
-Future<String?> blurredBackground(String path, double blur) async {
+Future<String?> blurredBackground(String path, double blur) {
+  final out = blurredVariantPath(path, blur);
+  // The app and the theme preview ask together: one write per file.
+  return _blurring[out] ??= _blur(path, blur).whenComplete(() {
+    _blurring.remove(out);
+  });
+}
+
+final _blurring = <String, Future<String?>>{};
+
+Future<String?> _blur(String path, double blur) async {
   final out = blurredVariantPath(path, blur);
   if (await File(out).exists()) return out;
   ui.ImmutableBuffer? buffer;
@@ -115,19 +124,29 @@ Future<String?> blurredBackground(String path, double blur) async {
   }
 }
 
-/// Removes the pictures of [themeId] in [dir] (all of them, or all but
-/// [except]). Only files named `bg-<id>-*.png` are ever touched.
-Future<void> deleteBackgroundImages(Directory dir, String themeId, {String? except}) async {
-  if (!await dir.exists()) return;
-  final prefix = 'bg-$themeId-';
-  await for (final f in dir.list()) {
-    if (f is! File || (except != null && p.equals(f.path, except))) continue;
-    final name = p.basename(f.path);
-    if (!name.startsWith(prefix) || !name.endsWith('.png')) continue;
+/// Removes the pictures at [paths] with their blurred copies. Only files named
+/// `bg-*.png` are ever touched.
+Future<void> deleteBackgroundPictures(Iterable<String> paths) async {
+  for (final path in paths) {
+    final name = p.basenameWithoutExtension(path);
+    final dir = Directory(p.dirname(path));
+    if (!name.startsWith('bg-') || p.extension(path) != '.png' || !await dir.exists()) continue;
+    final ofIt = RegExp('^${RegExp.escape(name)}(-blur\\d+)?\\.png\$');
+    await for (final f in dir.list()) {
+      if (f is File && ofIt.hasMatch(p.basename(f.path))) await _deletePicture(f);
+    }
+  }
+}
+
+/// Windows refuses while the page that is closing still reads the picture: a few more tries, half a second apart.
+Future<void> _deletePicture(File f) async {
+  for (var left = 5; ; left--) {
     try {
       await f.delete();
+      return;
     } on FileSystemException catch (e) {
-      AppLog.w('could not remove ${f.path}', e);
+      if (left == 0 || e is PathNotFoundException) return AppLog.w('could not remove ${f.path}', e);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
     }
   }
 }

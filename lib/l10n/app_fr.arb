@@ -5991,5 +5991,75 @@
         "type": "String"
       }
     }
+  },
+  "bgMesh": "3-4 couleurs",
+  "bgBlobs": "Taches floues",
+  "bgWaves": "Vagues",
+  "bgCover": "D’après la pochette",
+  "bgStyle": "Style",
+  "bgMeshA": "Doux",
+  "bgMeshB": "En bandes",
+  "bgBlobsA": "Nuages",
+  "bgBlobsB": "Gouttes",
+  "bgWavesA": "Couches",
+  "bgWavesB": "Courbes de niveau",
+  "bgCoverA": "Couleurs fondues",
+  "bgCoverB": "Pochette floutée",
+  "bgColors": "Couleurs ({count})",
+  "@bgColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bgColorN": "Couleur {n}",
+  "@bgColorN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bgAddColor": "Ajouter une couleur",
+  "bgRemoveColor": "Retirer une couleur",
+  "bgPresetSunset": "Crépuscule",
+  "bgPresetLagoon": "Lagune",
+  "bgPresetForest": "Forêt",
+  "bgPresetRaspberry": "Framboise",
+  "bgPresetPaper": "Papier",
+  "bgPresetEmber": "Braise",
+  "bgCoverColors": "Tirées de la pochette du titre en cours : elles changent avec le titre.",
+  "bgIntensity": "Intensité",
+  "bgAnimated": "Fond animé",
+  "bgAnimatedHint": "S’arrête avec les animations réduites",
+  "themeColorAdapted": "adaptée pour la lisibilité",
+  "themeFaintAsMuted": "sur les fonds colorés, identique au texte secondaire",
+  "bgIntensityHint": "Plus basse : couleurs plus proches du thème. Le texte reste lisible à toute valeur.",
+  "bgAdapted": "Adaptées pour bien lire",
+  "bgNoneAdapted": "Aucune couleur à adapter",
+  "bgRatio": "Texte secondaire {ratio}:1, lisible",
+  "@bgRatio": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "bgRatioDarkened": "Texte secondaire {ratio}:1, lisible, couleurs assombries",
+  "@bgRatioDarkened": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "bgRatioLightened": "Texte secondaire {ratio}:1, lisible, couleurs éclaircies",
+  "@bgRatioLightened": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
   }
 }

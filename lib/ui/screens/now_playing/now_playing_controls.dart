@@ -283,13 +283,13 @@ class NpBottomRow extends ConsumerWidget {
                 icon: Icon(
                   Icons.devices_rounded,
                   size: 20,
-                  color: jam ? cc.accent : cc.textMuted,
+                  color: jam ? cc.accentText : cc.textMuted,
                 ),
                 label: Text(
                   source.devicesLabel(context, jam: jam),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: jam ? cc.accent : cc.textMuted),
+                  style: TextStyle(color: jam ? cc.accentText : cc.textMuted),
                 ),
               ),
             ),

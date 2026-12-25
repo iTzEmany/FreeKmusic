@@ -25,12 +25,12 @@ class SuggestedMarker extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.cloud_outlined, size: 14, color: cc.accent),
+        Icon(Icons.cloud_outlined, size: 14, color: cc.accentText),
         const SizedBox(width: CcDims.gap4),
         Text(
           context.l10n.suggestedBadge,
           style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: cc.accent),
+              ?.copyWith(color: cc.accentText),
         ),
       ],
     );
@@ -119,7 +119,7 @@ class OnlineQueueRow extends ConsumerWidget {
                     track.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: isCurrent && equalizer ? theme.bodyLarge?.copyWith(color: cc.accent) : theme.bodyLarge,
+                    style: isCurrent && equalizer ? theme.bodyLarge?.copyWith(color: cc.accentText) : theme.bodyLarge,
                   ),
                   const SizedBox(height: CcDims.gap2),
                   // One label for the marker and the artist: a separate ', '

@@ -11,14 +11,16 @@ const _allowed = <String, String>{
   'importCountsProvider': 'import notification keeps the counters watched',
 };
 
-/// Non-autoDispose `.family` Stream/FutureProviders found in lib/providers, as name -> file.
+/// Non-autoDispose `.family` Stream/FutureProviders in lib/providers and lib/ui/theme, as name -> file.
 Map<String, String> _plainFamilies() {
   final decl = RegExp(r'final\s+(\w+)\s*=\s*(?:Stream|Future)Provider\s*(\.autoDispose)?\s*\.family');
   final out = <String, String>{};
-  for (final f in Directory('lib/providers').listSync(recursive: true).whereType<File>()) {
-    if (!f.path.endsWith('.dart')) continue;
-    for (final m in decl.allMatches(f.readAsStringSync())) {
-      if (m[2] == null) out[m[1]!] = f.path;
+  for (final dir in ['lib/providers', 'lib/ui/theme']) {
+    for (final f in Directory(dir).listSync(recursive: true).whereType<File>()) {
+      if (!f.path.endsWith('.dart')) continue;
+      for (final m in decl.allMatches(f.readAsStringSync())) {
+        if (m[2] == null) out[m[1]!] = f.path;
+      }
     }
   }
   return out;

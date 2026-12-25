@@ -8,6 +8,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../theme/cover_tint.dart' show pageTintFor, fallbackPageTint, pageLayer, mutedOnLayer;
 import '../../theme/tokens.dart';
 import '../../widgets/page_frame.dart';
+import '../../theme/colored_background.dart' show CoversBackground;
 
 /// Where the full version of the app is (the web page's own button points here too).
 const kReleasePageUrl = 'https://github.com/iTzEmany/FreeKmusic/releases/latest';
@@ -68,7 +69,7 @@ class SharedPageScaffold extends ConsumerWidget {
     }
     return Theme(
       data: base.copyWith(scaffoldBackgroundColor: page, extensions: [cc]),
-      child: Builder(
+      child: CoversBackground(active: true, child: Builder(
         builder: (context) => Scaffold(
           appBar: AppBar(
             centerTitle: false,
@@ -84,7 +85,7 @@ class SharedPageScaffold extends ConsumerWidget {
           ),
           body: PageFrame(child: scroll),
         ),
-      ),
+      )),
     );
   }
 }

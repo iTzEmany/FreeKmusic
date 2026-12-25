@@ -7,6 +7,7 @@ import '../../../core/platform.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/karaoke_video_providers.dart';
 import '../../widgets/karaoke_video_surface.dart';
+import '../../theme/colored_background.dart' show CoversBackground;
 
 /// The karaoke video over the whole screen (R-257). Android turns landscape and immersive,
 /// and goes back to portrait on exit; on desktop the video just fills the window.
@@ -60,7 +61,7 @@ class _KaraokeVideoFullscreenState
       }
     });
     final c = ref.watch(provider).controller;
-    return Scaffold(
+    return CoversBackground(active: true, child: Scaffold(
       backgroundColor: Colors.black,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -74,6 +75,6 @@ class _KaraokeVideoFullscreenState
           ),
         ),
       ),
-    );
+    ));
   }
 }

@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/fire_and_log.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/custom_themes_providers.dart';
+import '../../../services/theme/background_image.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../../core/theme/cc_colors.dart';
@@ -12,6 +16,7 @@ import '../../widgets/color_picker.dart';
 import '../../widgets/confirm.dart';
 import 'theme_background_editor.dart';
 import 'theme_labels.dart';
+import 'theme_preview.dart';
 import '../../widgets/segmented_blocks.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
@@ -81,9 +86,13 @@ List<ContrastCheck> contrastChecks(AppLocalizations l, CcColors c) => [
 
 /// Makes or changes one of the user's themes. Nothing is applied until «Salva».
 class ThemeEditorScreen extends ConsumerStatefulWidget {
-  const ThemeEditorScreen({super.key, required this.initial});
+  const ThemeEditorScreen({super.key, required this.initial, this.pickImage, this.imageDir});
 
   final CustomTheme initial;
+
+  /// See [ThemeBackgroundEditor]; only tests give them.
+  final Future<File?> Function()? pickImage;
+  final Future<Directory> Function()? imageDir;
 
   @override
   ConsumerState<ThemeEditorScreen> createState() => _ThemeEditorScreenState();
@@ -96,6 +105,8 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
   bool _saved = false;
   CcToken? _open;
   final _recent = <Color>[];
+  // Every picture this edit has seen: those no saved theme uses go when it closes.
+  late final _pictures = <String>{?widget.initial.background.imagePath};
 
   bool get _dirty => _t.copyWith(name: _name.text.trim()) != widget.initial;
 
@@ -105,7 +116,16 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
     super.dispose();
   }
 
-  void _set(CustomTheme next) => setState(() => _t = next);
+  void _set(CustomTheme next) => setState(() {
+    _t = next;
+    _pictures.addAll([?next.background.imagePath]);
+  });
+
+  void _tidyPictures() {
+    if (_pictures.isEmpty) return;
+    final used = {for (final t in ref.read(customThemesProvider).items) t.background.imagePath};
+    fireAndLog(deleteBackgroundPictures(_pictures.difference(used)), 'tidy theme pictures');
+  }
 
   void _pick(CcToken token, Color c) => _set(_t.withColor(token, c));
 
@@ -151,6 +171,13 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
     Navigator.of(context).pop();
   }
 
+  String? _tokenNote(AppLocalizations l, CcToken t, CcColors colors) {
+    if (!_t.background.isColored) return null;
+    if (t == CcToken.textFaint) return l.themeFaintAsMuted;
+    final own = _t.overrides[t];
+    return own != null && own != tokenColor(colors, t) ? l.themeColorAdapted : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -160,7 +187,7 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
     return PopScope(
       canPop: _saved || !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
+        if (didPop) return _tidyPictures();
         final nav = Navigator.of(context);
         if (await _confirmDiscard()) nav.pop();
       },
@@ -238,12 +265,24 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                 Text(l.themePreview, style: text.titleSmall),
                 const SizedBox(height: CcDims.gap8),
                 ThemePreview(colors: colors, background: _t.background),
-                const SizedBox(height: CcDims.gap8),
+                const SizedBox(height: CcDims.gap16),
+                ThemeBackgroundEditor(
+                  themeId: _t.id,
+                  colors: colors,
+                  background: _t.background,
+                  recent: _recent,
+                  pickImage: widget.pickImage,
+                  imageDir: widget.imageDir,
+                  onChanged: (b) => _set(_t.copyWith(background: b)),
+                ),
+                const SizedBox(height: CcDims.gap16),
                 for (final t in tokens)
                   _TokenRow(
                     key: ValueKey('token-${t.name}'),
                     label: tokenLabel(l, t),
-                    color: tokenColor(colors, t),
+                    // The user's own value: resolve() may adapt it on colour backgrounds.
+                    color: _t.overrides[t] ?? tokenColor(colors, t),
+                    note: _tokenNote(l, t, colors),
                     set: _t.overrides.containsKey(t),
                     open: _open == t,
                     allowAlpha: hasAlphaToken(t),
@@ -259,14 +298,6 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                 _ContrastSection(
                   colors: colors,
                   onFix: (token, color) => _set(_t.withColor(token, color)),
-                ),
-                const SizedBox(height: CcDims.gap16),
-                ThemeBackgroundEditor(
-                  themeId: _t.id,
-                  colors: colors,
-                  background: _t.background,
-                  recent: _recent,
-                  onChanged: (b) => _set(_t.copyWith(background: b)),
                 ),
               ],
             ),
@@ -297,15 +328,6 @@ class _ContrastSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.themeContrastTitle, style: text.titleSmall),
-        if (hasLowContrastText(colors))
-          Padding(
-            padding: const EdgeInsets.only(top: CcDims.gap4),
-            child: Text(
-              l.themeLowContrastWarning,
-              key: const ValueKey('low-contrast-warning'),
-              style: text.bodySmall?.copyWith(color: cc.error),
-            ),
-          ),
         for (final c in checks)
           ListTile(
             key: ValueKey('contrast-${c.label}'),
@@ -344,6 +366,7 @@ class _TokenRow extends StatelessWidget {
     super.key,
     required this.label,
     required this.color,
+    this.note,
     required this.set,
     required this.open,
     required this.allowAlpha,
@@ -355,6 +378,7 @@ class _TokenRow extends StatelessWidget {
 
   final String label;
   final Color color;
+  final String? note;
   final bool set, open, allowAlpha;
   final List<Color> recent;
   final VoidCallback onToggle, onReset;
@@ -380,7 +404,7 @@ class _TokenRow extends StatelessWidget {
             ),
           ),
           title: Text(label),
-          subtitle: Text(colorToHex(color)),
+          subtitle: Text(note == null ? colorToHex(color) : '${colorToHex(color)}, $note'),
           trailing: set
               ? IconButton(
                   tooltip: l.themeResetColor,
@@ -404,170 +428,6 @@ class _TokenRow extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// A few real widgets in the theme being made, so the colours can be judged
-/// together before they are saved.
-class ThemePreview extends StatelessWidget {
-  const ThemePreview({
-    super.key,
-    required this.colors,
-    required this.background,
-  });
-
-  final CcColors colors;
-  final ThemeBackground background;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final data = buildThemeFromColors(colors, false);
-    return Theme(
-      data: data,
-      child: Builder(
-        builder: (context) {
-          final text = Theme.of(context).textTheme;
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(CcDims.rCard),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.bg,
-                border: Border.all(color: colors.surface3),
-                borderRadius: BorderRadius.circular(CcDims.rCard),
-              ),
-              // The same background as the app (picture, blur, dim, gradient).
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: AppBackground(
-                      colors: colors,
-                      background: background,
-                      child: const SizedBox.shrink(),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(CcDims.gap12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l.tokenText, style: text.titleMedium),
-                        const SizedBox(height: CcDims.gap8),
-                        Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: colors.surface3,
-                                borderRadius: BorderRadius.circular(
-                                  CcDims.rList,
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.music_note_rounded,
-                                color: colors.accent,
-                              ),
-                            ),
-                            const SizedBox(width: CcDims.gap12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(l.tokenText, style: text.bodyLarge),
-                                  Text(
-                                    l.tokenTextMuted,
-                                    style: text.bodyMedium,
-                                  ),
-                                  Text(
-                                    l.tokenTextFaint,
-                                    style: text.bodySmall?.copyWith(
-                                      color: colors.textFaint,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: CcDims.gap12),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: CcDims.gap12,
-                            vertical: CcDims.gap8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.surface1,
-                            borderRadius: BorderRadius.circular(CcDims.rCard),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  l.tokenSurface1,
-                                  style: text.bodyMedium,
-                                ),
-                              ),
-                              Switch(value: true, onChanged: (_) {}),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: CcDims.gap8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: CcDims.gap12,
-                            vertical: CcDims.gap8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.surface2,
-                            borderRadius: BorderRadius.circular(CcDims.rCard),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  l.tokenSurface2,
-                                  style: text.bodyMedium,
-                                ),
-                              ),
-                              Text(
-                                l.tokenError,
-                                style: TextStyle(color: colors.error),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: CcDims.gap12),
-                        Wrap(
-                          spacing: CcDims.gap8,
-                          runSpacing: CcDims.gap8,
-                          children: [
-                            FilledButton(
-                              onPressed: () {},
-                              child: Text(l.tokenOnAccent),
-                            ),
-                            OutlinedButton(
-                              onPressed: () {},
-                              child: Text(l.tokenAccent),
-                            ),
-                            Chip(
-                              label: Text(l.tokenAccentSoft),
-                              backgroundColor: colors.surface3,
-                              labelStyle: TextStyle(color: colors.accentSoft),
-                              side: BorderSide.none,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
     );
   }
 }

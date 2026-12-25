@@ -17,6 +17,7 @@ import '../../widgets/motion.dart';
 import '../../widgets/track_art.dart';
 import '../../widgets/radio_now.dart';
 import '../../../providers/radio_providers.dart' show onAirProvider;
+import '../../theme/colored_background.dart' show CoversBackground;
 
 /// Big-button player for the car: cover, title, ⏮ ⏯ ⏭, favourite, a short
 /// playlist list. Opened by hand from Now Playing; nothing starts it.
@@ -61,7 +62,7 @@ class _CarModeScreenState extends ConsumerState<CarModeScreen> {
       onToggleAwake: _toggleAwake,
     );
 
-    return Scaffold(
+    return CoversBackground(active: true, child: Scaffold(
       backgroundColor: cc.bg,
       body: CoverBackdrop(
         coverKey: track?.coverKey,
@@ -115,7 +116,7 @@ class _CarModeScreenState extends ConsumerState<CarModeScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
