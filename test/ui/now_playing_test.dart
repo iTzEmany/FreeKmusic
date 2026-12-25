@@ -20,6 +20,7 @@ import 'package:codecore/ui/widgets/seek_bar.dart';
 import 'package:codecore/ui/widgets/speed_button.dart';
 import 'package:codecore/core/theme/custom_theme.dart';
 import 'package:codecore/ui/theme/theme_providers.dart';
+import 'package:codecore/ui/theme/colored_background.dart' show driftingBackgrounds;
 import 'package:codecore/ui/theme/theme_background.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:drift/drift.dart' show Value;
@@ -506,6 +507,7 @@ void main() {
     expect(find.byType(ThemeBackdrop), findsOneWidget);
     expect(await pixels(), settled, reason: 'nothing changes at the hand-over');
     expect(tester.binding.transientCallbackCount, lessThanOrEqualTo(ticking + 1), reason: 'only the route: no second controller');
+    expect(driftingBackgrounds, 1);
     await tester.pump(const Duration(milliseconds: 500));
     expect((await pixels())[1], isNot(0xFF0000FF));
     await tester.pump(const Duration(seconds: 1));

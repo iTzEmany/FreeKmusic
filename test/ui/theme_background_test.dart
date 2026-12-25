@@ -151,7 +151,7 @@ void main() {
   testWidgets('without «animated» one picture and no ticker', (tester) async {
     await tester.pumpWidget(_app(_mesh));
     expect(_images(tester), hasLength(1));
-    expect(tester.binding.transientCallbackCount, 0);
+    expect(driftingBackgrounds, 0);
     final first = _images(tester).single;
     await tester.pumpWidget(_app(_mesh));
     expect(_images(tester).single.isCloneOf(first), isTrue, reason: 'not drawn again at a rebuild');
@@ -164,39 +164,40 @@ void main() {
     await tester.pumpWidget(_app(b));
     await tester.pump(const Duration(milliseconds: 100));
     expect(_images(tester), hasLength(2));
-    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    expect(driftingBackgrounds, 1);
+    expect(tester.binding.transientCallbackCount, 0, reason: 'a few steps a second, not every frame of the screen');
     final first = _images(tester).first;
     await tester.pump(const Duration(seconds: 5));
     expect(_images(tester).first.isCloneOf(first), isTrue);
 
     await tester.pumpWidget(_app(b, reduce: true));
     await tester.pump();
-    expect(tester.binding.transientCallbackCount, 0);
+    expect(driftingBackgrounds, 0);
     await tester.pumpWidget(_app(b));
-    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    expect(driftingBackgrounds, greaterThan(0));
 
     for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
       tester.binding.handleAppLifecycleStateChanged(s);
     }
     await tester.pump();
-    expect(tester.binding.transientCallbackCount, 0);
+    expect(driftingBackgrounds, 0);
     for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
       tester.binding.handleAppLifecycleStateChanged(s);
     }
     await tester.pump();
-    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    expect(driftingBackgrounds, greaterThan(0));
 
     await tester.pumpWidget(_app(b, covered: true));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.binding.transientCallbackCount, 0, reason: 'an opaque page hides it');
+    expect(driftingBackgrounds, 0, reason: 'an opaque page hides it');
     await tester.pumpWidget(_app(b));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    expect(driftingBackgrounds, greaterThan(0));
 
     await tester.pumpWidget(const SizedBox());
-    expect(tester.binding.transientCallbackCount, 0);
+    expect(driftingBackgrounds, 0);
     expect(first.debugDisposed, isTrue);
   });
 
@@ -214,16 +215,16 @@ void main() {
 
     await tester.pumpWidget(app(false));
     await frames();
-    expect(tester.binding.transientCallbackCount, greaterThan(0), reason: 'a hidden tab covers nothing');
+    expect(driftingBackgrounds, greaterThan(0), reason: 'a hidden tab covers nothing');
     await tester.pumpWidget(app(true));
     await frames();
-    expect(tester.binding.transientCallbackCount, 0);
+    expect(driftingBackgrounds, 0);
     unawaited(tester.state<NavigatorState>(find.byType(Navigator)).push(
       MaterialPageRoute<void>(builder: (_) => const SizedBox.expand()),
     ));
     await frames();
     await frames();
-    expect(tester.binding.transientCallbackCount, greaterThan(0), reason: 'the covering page is offstage');
+    expect(driftingBackgrounds, greaterThan(0), reason: 'the covering page is offstage');
     await tester.pumpWidget(const SizedBox());
   });
 

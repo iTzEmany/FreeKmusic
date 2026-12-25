@@ -1,6 +1,7 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
+import 'package:flutter/foundation.dart' show ValueListenable, listEquals, visibleForTesting;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_log.dart';
@@ -10,8 +11,16 @@ import '../../core/theme/theme_background_model.dart';
 import 'background_painters.dart';
 import 'tokens.dart';
 
-/// One way of the drift, and of the fade to the second picture.
-const _cycle = Duration(seconds: 18);
+/// The drift moves about one dp a second: 12 steps a second look the same as 60 and cost a fifth of the processor
+/// (43 % of a core on the Redmi at 60).
+const _step = Duration(milliseconds: 83);
+
+/// Steps of one way (18 s) of the drift, and of the fade to the second picture.
+const _steps = 216;
+
+/// How many backgrounds are drifting now.
+@visibleForTesting
+int driftingBackgrounds = 0;
 
 final _covers = ValueNotifier(0);
 
@@ -104,6 +113,8 @@ class ColoredBackground extends StatefulWidget {
 class _ColoredBackgroundState extends State<ColoredBackground> with TickerProviderStateMixin {
   late final AppLifecycleListener _life;
   AnimationController? _motion;
+  Timer? _drift;
+  int _at = 0;
   bool _foreground = true;
 
   /// The limited colours: worked out on a change, not at every build.
@@ -164,27 +175,42 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
   void _sync() {
     if (!mounted) return;
     if (!widget.background.animated || widget.background.kind == ThemeBackgroundKind.image) {
+      _stop();
       _motion?.dispose();
       _motion = null;
       return;
     }
-    final motion = _motion ??= AnimationController(vsync: this, duration: _cycle);
+    // Moved by the timer: its own ticker would ask for every frame of the screen.
+    final motion = _motion ??= AnimationController(vsync: this, value: _at <= _steps ? _at / _steps : 2 - _at / _steps);
     final reduce = MediaQuery.disableAnimationsOf(context);
     // Inside a page a sheet or dialog covers it; behind the app, an opaque page.
     final route = ModalRoute.of(context);
     final covered = route == null ? backgroundCovers.value > 0 : !(ModalRoute.isCurrentOf(context) ?? true);
-    if (!reduce && !covered && _foreground) {
-      if (!motion.isAnimating) motion.repeat(reverse: true);
+    if (!reduce && !covered && _foreground && TickerMode.valuesOf(context).enabled) {
+      if (_drift != null) return;
+      driftingBackgrounds++;
+      _drift = Timer.periodic(_step, (_) {
+        _at = (_at + 1) % (2 * _steps);
+        motion.value = (_at <= _steps ? _at : 2 * _steps - _at) / _steps;
+      });
     } else {
-      motion.stop();
-      if (reduce) motion.value = 0;
+      _stop();
+      if (reduce) motion.value = (_at = 0).toDouble();
     }
+  }
+
+  void _stop() {
+    if (_drift == null) return;
+    driftingBackgrounds--;
+    _drift!.cancel();
+    _drift = null;
   }
 
   @override
   void dispose() {
     _life.dispose();
     backgroundCovers.removeListener(_sync);
+    _stop();
     _motion?.dispose();
     _drop();
     super.dispose();
