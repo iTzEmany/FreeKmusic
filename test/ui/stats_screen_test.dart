@@ -177,6 +177,53 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('selector and period scroll with the page; a new period starts at the top', (tester) async {
+    await open(tester);
+    tester.view.physicalSize = const Size(400, 500);
+    await tester.pump();
+    final top = tester.getTopLeft(find.byType(SegmentedBlocks<bool>)).dy;
+    await tester.drag(find.byType(ListView), const Offset(0, -60));
+    await tester.pump();
+    expect(tester.getTopLeft(find.byType(SegmentedBlocks<bool>)).dy, lessThan(top));
+    await tester.tap(find.byTooltip('Periodo precedente'));
+    await _settle(tester);
+    expect(tester.getTopLeft(find.byType(SegmentedBlocks<bool>)).dy, top);
+    await h.dispose(tester);
+  });
+
+  for (final resume in [false, true]) {
+    testWidgets('the current month follows the day (${resume ? 'on resume' : 'at midnight'})', (tester) async {
+      var clock = DateTime(2026, 10, 31, 23, 59);
+      nowMsOverride = () => clock.millisecondsSinceEpoch;
+      addTearDown(() => nowMsOverride = null);
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      h = await Harness.create(tester, tracks: 1);
+      await h.pump(tester, const StatsScreen());
+      await _settle(tester);
+      expect(find.text('ottobre 2026'), findsOneWidget);
+      clock = DateTime(2026, 11, 1, 0, 0, 30);
+      if (resume) {
+        for (final s in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(s);
+        }
+      } else {
+        await tester.pump(const Duration(minutes: 1));
+      }
+      await _settle(tester);
+      expect(find.text('novembre 2026'), findsOneWidget);
+      await h.dispose(tester);
+    });
+  }
+
   testWidgets('first load shows the bars skeleton', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;

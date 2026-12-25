@@ -33,8 +33,14 @@ class ArtistPhotoVisit {
   var _used = 0;
   var _closed = false;
 
-  /// Safe to repeat: each artist is asked once per visit. Completes when the queue is done.
-  Future<void> request(List<PhotoArtist> artists) => _service._enqueue(this, artists);
+  var _last = const <PhotoArtist>[];
+
+  /// Safe to repeat: each artist is asked once per visit, unless the network
+  /// was not allowed. Completes when the queue is done.
+  Future<void> request(List<PhotoArtist> artists) => _service._enqueue(this, _last = artists);
+
+  /// Asks again for what the network rule refused (the network changed).
+  Future<void> retry() => _closed ? Future.value() : _service._enqueue(this, _last);
 
   void close() => _closed = true;
 }
@@ -172,12 +178,20 @@ class ArtistPhotoService {
     // A clock set back must not drop the pause, nor stretch it past 24 h from now.
     if (pause != null && pause > now) await _store.put(_pauseKey, pause = now);
     if (_within(pause, kArtistPhotoPause)) return;
-    if (_within(state[key], kArtistPhotoRetryAfter) || !await allowed()) return;
+    if (_within(state[key], kArtistPhotoRetryAfter)) return;
+    // Not allowed is not asked: the same visit may try again.
+    void unasked() {
+      for (final v in visits) {
+        v._asked.remove(key);
+      }
+    }
+
+    if (!await allowed()) return unasked();
     bool open(ArtistPhotoVisit v) => !v._closed && v._used < kArtistPhotosPerVisit;
     if (!visits.any(open)) return;
     await limiter.wait();
     // The wait can be long (shared with the enrichment): the network may have changed.
-    if (!await allowed()) return;
+    if (!await allowed()) return unasked();
     final visit = visits.where(open).firstOrNull;
     if (visit == null || _disposed) return; // the page left while waiting
     visit._used++;

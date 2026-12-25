@@ -206,6 +206,15 @@ void main() {
     expect(searched, ['ana', 'ana']);
   });
 
+  test('a visit asks again for an artist skipped as not allowed', () async {
+    allowed = false;
+    final v = service().visit();
+    await v.request([_a('ana')]);
+    allowed = true;
+    await v.request([_a('ana')]);
+    expect(has('ana'), isTrue);
+  });
+
   test('a failed artist is not asked twice by the same visit', () async {
     search = (_) async => throw const YtException(YtErrorKind.network, 'down');
     final page = service().visit();

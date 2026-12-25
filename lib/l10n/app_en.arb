@@ -5207,22 +5207,6 @@
   "@daylistRegenerate": {
     "description": "Daylist menu entry: draws a fresh mix for the current slot."
   },
-  "highlightsDeltaMore": "{time} more than last month",
-  "@highlightsDeltaMore": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "highlightsDeltaLess": "{time} less than last month",
-  "@highlightsDeltaLess": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "highlightsMonthSemantics": "This month you listened for {time}",
   "@highlightsMonthSemantics": {
     "placeholders": {
@@ -5919,6 +5903,14 @@
   "@statsToday": {
     "placeholders": {
       "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsComparedToRange": "compared with {range}",
+  "@statsComparedToRange": {
+    "placeholders": {
+      "range": {
         "type": "String"
       }
     }

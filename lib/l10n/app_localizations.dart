@@ -15262,18 +15262,6 @@ abstract class AppLocalizations {
   /// **'Rigenera'**
   String get daylistRegenerate;
 
-  /// No description provided for @highlightsDeltaMore.
-  ///
-  /// In it, this message translates to:
-  /// **'{time} in più del mese scorso'**
-  String highlightsDeltaMore(String time);
-
-  /// No description provided for @highlightsDeltaLess.
-  ///
-  /// In it, this message translates to:
-  /// **'{time} in meno del mese scorso'**
-  String highlightsDeltaLess(String time);
-
   /// No description provided for @highlightsMonthSemantics.
   ///
   /// In it, this message translates to:
@@ -16725,6 +16713,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{day} (oggi)'**
   String statsToday(String day);
+
+  /// No description provided for @statsComparedToRange.
+  ///
+  /// In it, this message translates to:
+  /// **'rispetto a {range}'**
+  String statsComparedToRange(String range);
 }
 
 class _AppLocalizationsDelegate

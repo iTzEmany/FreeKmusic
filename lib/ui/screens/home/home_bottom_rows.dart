@@ -1,10 +1,8 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/clock.dart';
 import '../../../core/constants.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/history_providers.dart';
@@ -96,42 +94,13 @@ class HomeBottomRows extends ConsumerWidget {
 
 /// «1 anno fa», «2 anni fa»…: what was played around today in past years.
 /// Shows only when there is a group; the header action plays it in order.
-class _YearAgoBlock extends ConsumerStatefulWidget {
+class _YearAgoBlock extends ConsumerWidget {
   const _YearAgoBlock();
 
   @override
-  ConsumerState<_YearAgoBlock> createState() => _YearAgoBlockState();
-}
-
-class _YearAgoBlockState extends ConsumerState<_YearAgoBlock> {
-  Timer? _midnight;
-
-  @override
-  void initState() {
-    super.initState();
-    _arm();
-  }
-
-  /// Rebuilds at the next local midnight so the day (the provider key) renews on a Home left open.
-  void _arm() {
-    final today = yearAgoToday();
-    _midnight = Timer(DateTime(today.year, today.month, today.day + 1).difference(DateTime.fromMillisecondsSinceEpoch(nowMs())), () {
-      if (!mounted) return;
-      setState(() {});
-      _arm();
-    });
-  }
-
-  @override
-  void dispose() {
-    _midnight?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final groups = ref.watch(yearAgoProvider(yearAgoToday())).value;
+    final groups = ref.watch(yearAgoProvider(ref.watch(todayProvider))).value;
     if (groups == null || groups.isEmpty) return const SizedBox.shrink();
     final ctrl = ref.read(playerControllerProvider);
     return Column(

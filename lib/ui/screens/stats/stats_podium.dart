@@ -92,10 +92,7 @@ class StatsPodium extends ConsumerWidget {
             ]
           : [hero, ..._totals(context), _bars(context), facts, ...ranked, ...tracks, ...albums, ...hours, const StatsExcludedEntry()];
     }
-    return ListView(
-      padding: const EdgeInsets.only(bottom: CcDims.gap24).add(EdgeInsets.zero.withDock(context)),
-      children: children,
-    );
+    return _column(children);
   }
 
   Widget _column(List<Widget> children) =>
@@ -134,9 +131,9 @@ class StatsPodium extends ConsumerWidget {
         key: ValueKey((p.isYear, p.start)),
         values: stats.msPerBucket,
         axisOf: [for (final d in starts) p.isYear ? month(d).substring(0, 1) : '${d.day}'],
-        steps: p.isYear ? const [1, 2, 3, 4, 6] : const [1, 5, 10],
-        // Months: Jan, Mar…; days: 1, 5, 10… (the first always).
-        showAxis: (i, n) => p.isYear ? i % n == 0 : n == 1 || i == 0 || (i + 1) % n == 0,
+        steps: p.isYear ? const [1, 2, 3, 4, 6] : const [7, 14],
+        // Months: Jan, Mar…; days: 1, 8, 15, 22, 29.
+        showAxis: (i, n) => i % n == 0,
         // «12 mar, 2 h 14 min»; a bar after today is not selectable.
         valueOf: [
           for (var i = 0; i < starts.length; i++)
@@ -231,24 +228,21 @@ class StatsPodium extends ConsumerWidget {
   List<Widget> _few(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
-    Widget note(List<Widget> lines) => StatsCard(
-      child: SizedBox(
-        width: double.infinity,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines),
-        ),
-      ),
-    );
     if (stats.isEmpty) {
-      return [
-        note([Text(l.statsEmpty, style: theme.titleSmall), Text(l.statsEmptyHelp, style: theme.bodyMedium)]),
-      ];
+      return [_EmptyBox(title: l.statsEmpty, help: l.statsEmptyHelp)];
     }
     return [
       _Head(l.statsPlayedTracks),
       ..._rows(context, ref, RankKind.tracks, stats.topTracks, 0, stats.topTracks.length, bar: false),
-      note([Text(l.statsFewNote, style: theme.bodyMedium)]),
+      StatsCard(
+        child: SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
+            child: Text(l.statsFewNote, style: theme.bodyMedium),
+          ),
+        ),
+      ),
     ];
   }
 }
@@ -278,11 +272,71 @@ class _Head extends StatelessWidget {
             if (action != null)
               TextButton(
                 onPressed: onAction,
-                child: Semantics(label: actionLabel, excludeSemantics: true, child: Text(action!)),
+                child: Semantics(
+                  label: actionLabel,
+                  excludeSemantics: true,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [Flexible(child: Text(action!)), const Icon(Icons.chevron_right_rounded, size: 18)],
+                  ),
+                ),
               ),
           ],
         ),
       ),
     ),
   );
+}
+
+/// Nothing listened: centred, in a dashed outline.
+class _EmptyBox extends StatelessWidget {
+  const _EmptyBox({required this.title, required this.help});
+
+  final String title, help;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    final muted = context.cc.textMuted;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap12, CcDims.margin, 0),
+      child: CustomPaint(
+        painter: _DashedBorder(muted.withValues(alpha: 0.5)),
+        child: SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.all(CcDims.gap16),
+            child: Column(
+              children: [
+                Text(title, textAlign: TextAlign.center, style: theme.titleSmall),
+                Text(help, textAlign: TextAlign.center, style: theme.bodyMedium?.copyWith(color: muted)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedBorder extends CustomPainter {
+  _DashedBorder(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outline = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(CcDims.rCard)));
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke;
+    for (final m in outline.computeMetrics()) {
+      for (var at = 0.0; at < m.length; at += 8) {
+        canvas.drawPath(m.extractPath(at, at + 4), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorder old) => old.color != color;
 }

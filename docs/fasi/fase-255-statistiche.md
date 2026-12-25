@@ -57,3 +57,6 @@ Aprire Statistiche sul Redmi con rete e vedere le foto arrivare (volume 0); dire
 - 255.3/255.4: le foto scaricate si vedono solo in Highlights e Statistiche (`downloadedPhoto`), non in Libreria; «taglia `s`» come nel mockup (numero e «ascolti», senza tempo né barra); `formatListened` ora in `core/text/format_utils.dart`.
 - 255.5: «Mostra tutti» solo se restano voci fuori; due colonne da 720 px di corpo (non di finestra).
 - 255.7: la fila di quattro facce di Highlights è sostituita dalla foto piccola del primo artista, come nel mockup.
+- Prova sul telefono: in Home il blocco del mese resta quello di oggi (255.7: «mese con tempo e mini barre come oggi»), non la scheda unica del mockup; cambia solo il confronto, lo stesso di Statistiche.
+- Home «Artista del mese»: stessa altezza e sfumatura del mockup, foto inquadrata più in basso (-0,15, non -0,64) perché il viso resti sopra il nome; l'altezza cresce col testo.
+- «Mina» resta senza foto (YouTube Music la chiama «Mina Mazzini», il nome intero non combacia): accettato. «Esclusi (0)» nascosto, com'era: accettato.

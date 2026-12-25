@@ -8,18 +8,20 @@ import '../../../core/clock.dart';
 import '../../../core/text/format_utils.dart';
 import '../../../data/repositories/stats_queries.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/artist_photo_providers.dart';
 import '../../../providers/history_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/ranking/artist_hero.dart';
 import '../../widgets/ranking/big_time.dart';
 import '../../widgets/section_header.dart';
 import '../stats/stats_actions.dart';
+import '../stats/stats_facts.dart';
 import '../stats/stats_screen.dart';
 import 'home_row.dart';
 
 /// The month so far, once there are ten listens; null while it is not worth showing.
 PeriodStats? monthStats(WidgetRef ref) {
-  final today = DateTime.fromMillisecondsSinceEpoch(nowMs());
+  final today = ref.watch(todayProvider);
   if ((ref.watch(monthPlaysProvider).value ?? 0) < kStatsMinPlays) return null;
   final s = ref
       .watch(periodStatsProvider((year: false, y: today.year, m: today.month)))
@@ -45,19 +47,15 @@ class HighlightsMonth extends ConsumerWidget {
     final month = monthStats(ref);
     if (month == null) return const SizedBox.shrink();
     final l = context.l10n;
-    final today = DateTime.fromMillisecondsSinceEpoch(nowMs());
-    final before = DateTime(today.year, today.month - 1);
-    final prev = ref
-        .watch(periodStatsProvider((year: false, y: before.year, m: before.month)))
-        .value;
-    final diff = prev == null || prev.isEmpty ? 0 : month.playedMs - prev.playedMs;
+    final today = ref.watch(todayProvider);
     final time = formatListened(l, month.playedMs);
+    final against = periodDelta(context, month);
     // Under a minute of difference the text would say «0 min».
-    final delta = diff.abs() < 60000
+    final diff = against == null || against.diff.abs() < 60000 ? 0 : against.diff;
+    final delta = diff == 0
         ? null
-        : diff > 0
-        ? l.highlightsDeltaMore(formatListened(l, diff))
-        : l.highlightsDeltaLess(formatListened(l, -diff));
+        : '${diff > 0 ? l.statsDeltaMore(formatListened(l, diff)) : l.statsDeltaLess(formatListened(l, -diff))} '
+              '${l.statsComparedToRange(against!.range)}';
     final theme = Theme.of(context).textTheme;
     final cc = context.cc;
     final locale = l.localeName;
@@ -101,23 +99,19 @@ class HighlightsMonth extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: CcDims.gap4),
                     child: Text(l.highlightsSoFar, style: muted),
                   ),
-                  // While last month loads the line keeps its space (no jump).
-                  if (delta != null || prev == null)
+                  if (delta != null)
                     Padding(
                       padding: const EdgeInsets.only(top: CcDims.gap8),
                       child: Row(
                         children: [
-                          if (delta == null)
-                            const SizedBox(height: CcDims.gap20)
-                          else
-                            Icon(
+                          Icon(
                               diff > 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down,
                               size: 20,
                               color: cc.accentSoft,
                             ),
                           Flexible(
                             child: Text(
-                              delta ?? '\u00A0',
+                              delta,
                               style: muted?.copyWith(
                                 color: cc.accentSoft,
                                 fontWeight: FontWeight.w600,
@@ -238,6 +232,7 @@ class HighlightsArtist extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final month = monthStats(ref);
     if (month == null || month.topArtists.isEmpty) return const SizedBox.shrink();
+    requestPhotos(ref.watch(homeArtistPhotoVisitProvider), [month.topArtists.first]);
     return HomeBlock(
       children: [
         Padding(

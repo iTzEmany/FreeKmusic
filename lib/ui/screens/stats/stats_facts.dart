@@ -45,6 +45,13 @@ String comparisonLabel(BuildContext context, ({DateTime start, DateTime end, int
   return l.statsRangeDays('${c.start.day}', '${last.day}', month.format(c.start));
 }
 
+/// The difference from the compared stretch, the same on Home and in Statistics.
+({int diff, int beforeMs, String range})? periodDelta(BuildContext context, PeriodStats stats) {
+  final c = stats.comparison;
+  if (c == null) return null;
+  return (diff: stats.playedMs - c.playedMs, beforeMs: c.playedMs, range: comparisonLabel(context, c, year: stats.period.isYear));
+}
+
 /// «+1 h 54 min rispetto a 1–19 novembre (19 h 52 min)»; nothing without a comparison.
 class StatsComparison extends StatelessWidget {
   const StatsComparison(this.stats, {super.key});
@@ -53,13 +60,12 @@ class StatsComparison extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = stats.comparison;
-    if (c == null) return const SizedBox.shrink();
+    final d = periodDelta(context, stats);
+    if (d == null) return const SizedBox.shrink();
     final l = context.l10n;
     final style = Theme.of(context).textTheme.bodyMedium;
-    final range = comparisonLabel(context, c, year: stats.period.isYear);
-    final before = formatListened(l, c.playedMs);
-    final diff = stats.playedMs - c.playedMs;
+    final (:diff, :beforeMs, :range) = d;
+    final before = formatListened(l, beforeMs);
     // Under a minute the difference would read «0 min».
     if (diff.abs() < 60000) return Text(l.statsSameAs(range, before), style: style);
     final time = formatListened(l, diff.abs());
@@ -226,7 +232,18 @@ class StatsHours extends StatelessWidget {
               ],
             ),
             const SizedBox(height: CcDims.gap8),
-            Text(line, style: theme.bodyMedium?.copyWith(color: cc.text)),
+            // The hour range in bold, wherever the language puts it.
+            Text.rich(
+              TextSpan(
+                style: theme.bodyMedium?.copyWith(color: cc.text),
+                children: [
+                  for (final (i, part) in line.split(hourRange(peak)).indexed) ...[
+                    if (i > 0) TextSpan(text: hourRange(peak), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: part),
+                  ],
+                ],
+              ),
+            ),
             const SizedBox(height: CcDims.gap8),
           ],
         ),

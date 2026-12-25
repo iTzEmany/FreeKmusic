@@ -36,13 +36,14 @@ class ArtistHero extends StatelessWidget {
     final scrim = small ? CcOnPicture.scrimLight : CcOnPicture.scrim;
     final stack = ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: height ?? (small ? CcDims.heroHeightSmall : CcDims.heroHeight),
+        // The small one grows with the text, so the picture above it stays.
+        minHeight: height ?? (small ? MediaQuery.textScalerOf(context).scale(CcDims.heroHeightSmall) : CcDims.heroHeight),
         minWidth: double.infinity,
       ),
       child: Stack(
         alignment: Alignment.bottomLeft,
         children: [
-          Positioned.fill(child: _Picture(item)),
+          Positioned.fill(child: _Picture(item, alignY: small ? -0.15 : -0.64)),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,9 +126,10 @@ class ArtistHero extends StatelessWidget {
 
 /// The photo, or the cover, or large initials on the artist's tint; fills its box.
 class _Picture extends StatelessWidget {
-  const _Picture(this.item);
+  const _Picture(this.item, {required this.alignY});
 
   final RankedItem item;
+  final double alignY;
 
   @override
   Widget build(BuildContext context) {
@@ -152,8 +154,9 @@ class _Picture extends StatelessWidget {
         coverKey: item.coverKey,
         size: box.maxWidth,
         height: box.maxHeight,
-        // Faces sit in the upper part of a portrait.
-        alignment: const Alignment(0, -0.64),
+        // Faces sit in the upper part of a portrait; in the low Home card a
+        // higher crop would leave them under the name.
+        alignment: Alignment(0, alignY),
         fallback: SizedBox.expand(child: initials),
       ),
     );

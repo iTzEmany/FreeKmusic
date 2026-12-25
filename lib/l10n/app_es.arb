@@ -5204,22 +5204,6 @@
   "daylistSavedOpen": "Abrir",
   "daylistSaveFailed": "No se pudo guardar la lista. Inténtalo de nuevo.",
   "daylistRegenerate": "Regenerar",
-  "highlightsDeltaMore": "{time} más que el mes pasado",
-  "@highlightsDeltaMore": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "highlightsDeltaLess": "{time} menos que el mes pasado",
-  "@highlightsDeltaLess": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "highlightsMonthSemantics": "Este mes has escuchado {time}",
   "@highlightsMonthSemantics": {
     "placeholders": {
@@ -5916,6 +5900,14 @@
   "@statsToday": {
     "placeholders": {
       "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsComparedToRange": "respecto a {range}",
+  "@statsComparedToRange": {
+    "placeholders": {
+      "range": {
         "type": "String"
       }
     }

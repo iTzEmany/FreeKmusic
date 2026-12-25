@@ -9934,16 +9934,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get daylistRegenerate => 'Neu erstellen';
 
   @override
-  String highlightsDeltaMore(String time) {
-    return '$time mehr als im letzten Monat';
-  }
-
-  @override
-  String highlightsDeltaLess(String time) {
-    return '$time weniger als im letzten Monat';
-  }
-
-  @override
   String highlightsMonthSemantics(String time) {
     return 'Diesen Monat hast du $time gehört';
   }
@@ -10931,5 +10921,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String statsToday(String day) {
     return '$day (heute)';
+  }
+
+  @override
+  String statsComparedToRange(String range) {
+    return 'gegenüber $range';
   }
 }
