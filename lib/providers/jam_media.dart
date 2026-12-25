@@ -18,6 +18,7 @@ import '../services/jam/jam_online_adder.dart';
 import '../services/jam/jam_part_feeder.dart' show jamPartKeyId;
 import '../services/jam/remote/jam_remote_meta.dart';
 import '../data/sync/track_meta.dart';
+import 'cache_for.dart';
 import 'database_providers.dart';
 import 'jam_helpers.dart' show jamCacheKey, jamFetchMeta, jamLocalFile, jamPinKeys;
 import 'jam_ui_models.dart' show JamRole, JamUiState;
@@ -303,6 +304,7 @@ JamRowKey jamRowKey(JamItem i, String ownId) => i.ownerDeviceId == ownId
 
 /// This device's library row for [JamRowKey], or null: the player's bars need its analysis.
 final jamLocalRowProvider = FutureProvider.autoDispose.family<Track?, JamRowKey>(retry: (_, _) => null, (ref, key) async {
+  ref.cacheFor(kFamilyCache);
   final media = JamMedia(() => ref, () => '', () => const JamUiState(), () => null, () => null);
   try {
     return await media._localRow(JamItem(id: 0, ownerDeviceId: '', title: '', ext: '', ref: key.ref, partKey: key.partKey));

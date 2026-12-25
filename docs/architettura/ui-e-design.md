@@ -109,6 +109,7 @@ Sul desktop e sulle finestre larghe (`CcDims.wideBreakpoint`, 840) la shell dive
 
 ### Barre di frequenza «Corona» (fase 249)
 - `SpectrumBars` (`screens/now_playing/spectrum_bars.dart`) avvolge la copertina del player; `SpectrumBarsPainter` (`widgets/spectrum_bars_painter.dart`) disegna in un `RepaintBoundary`, fuori dalla semantica e senza tocco. Analisi, cache e interruttore «Barre»: [riproduzione e coda](riproduzione-e-coda.md).
+- Nella Jam (fase 250) `SpectrumBars` riceve posizione, riproduzione e velocità dal chiamante e il brano da `jamLocalRowProvider` (`providers/jam_media.dart`): solo se ha una riga su questo dispositivo, altrimenti resta il posto vuoto.
 - **Forme**: 60 raggi attorno alla copertina tonda, 48 sui quattro lati di quella quadrata (12 per lato, barra lineare); lunghezza massima 44 dp (30 sui telefoni bassi, sotto 700 dp di altezza). Bassi e acuti si specchiano: sul tondo bassi in basso, sul quadrato bassi nell'angolo in basso a destra e acuti in alto a sinistra (come il mockup).
 - **Posto fisso**: con l'interruttore acceso la copertina lascia spazio ai raggi anche se il brano non li ha, così nulla si sposta quando l'analisi arriva. Il video karaoke prende il posto di copertina e barre.
 - **Movimento**: un solo `Ticker` a 30 fps, interpolato fra i quadri, indice calcolato dalla posizione più l'inizio del taglio. In pausa i raggi scendono e il ticker si ferma; con «Riduci animazioni» (dell'app o del sistema) restano fermi nel disegno a media altezza del mockup.

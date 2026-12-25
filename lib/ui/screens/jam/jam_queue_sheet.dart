@@ -88,7 +88,8 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
       return;
     }
     final pos = Scrollable.maybeOf(context)?.position;
-    if (pos == null || pos.pixels >= pos.maxScrollExtent) return;
+    // A finger on the list wins.
+    if (pos == null || pos.isScrollingNotifier.value || pos.pixels >= pos.maxScrollExtent) return;
     pos.jumpTo(math.min(pos.pixels + pos.viewportDimension, pos.maxScrollExtent));
     WidgetsBinding.instance.addPostFrameCallback((_) => _showCurrent());
   }

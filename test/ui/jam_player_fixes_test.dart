@@ -198,6 +198,30 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('bars: they stop when the Jam pauses and start again when it resumes', (tester) async {
+    const items = [JamItem(id: 7, ownerDeviceId: '', ref: '1', title: 'Mia', ext: 'mp3', durationMs: 180000)];
+    final (fake, h) = await _open(tester, _jam(items: items, playing: true), tracks: 1, extra: bars(1));
+    final state = tester.state(find.byType(SpectrumBars)) as dynamic;
+    Future<bool> runs() async {
+      state.frame = -1.0;
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      return state.frame != -1.0;
+    }
+
+    expect(await runs(), isTrue);
+    fake.set(_jam(items: items));
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 50)); // the rays sink, then rest
+    }
+    expect(await runs(), isFalse);
+    fake.set(_jam(items: items, playing: true));
+    await tester.pump();
+    expect(await runs(), isTrue);
+    await h.dispose(tester);
+  });
+
   testWidgets('bars: another device\'s item draws none, even with the same row number here', (tester) async {
     const item = JamItem(id: 7, ownerDeviceId: 'marco', ref: '1', title: 'Sua', ext: 'mp3', durationMs: 180000);
     final (_, h) = await _open(tester, _jam(items: const [item], playing: true), tracks: 1, extra: bars(1));
