@@ -43,4 +43,25 @@ void main() {
     // The commands of 1.9.0 still parse, with unknown keys beside them.
     expect(JamCommand.tryParse(const {'cmd': 'play', 'rep': 'one'})!.type, JamCommandType.play);
   });
+
+  test('rep: an optional index, omitted when off; any other value is off', () {
+    for (final r in [JamRepeat.all, JamRepeat.one]) {
+      final j = {...stateJson(), 'rep': r.index};
+      expect(JamState.tryParse(j)!.rep, r);
+      expect(JamState.tryParse(j)!.toJson(), j);
+    }
+    for (final bad in [0, 3, -1, 'all', null]) {
+      expect(JamState.tryParse({...stateJson(), 'rep': bad})!.toJson(), stateJson(), reason: '$bad');
+    }
+  });
+
+  test('shuffle and repeat go round the wire; a malformed one is not a command', () {
+    for (final c in const [JamCommand.shuffle(42), JamCommand.repeat(JamRepeat.one)]) {
+      expect(JamCommand.tryParse(c.toJson())!.toJson(), c.toJson());
+    }
+    expect(JamCommand.tryParse(const {'cmd': 'shuffle'}), isNull);
+    expect(JamCommand.tryParse(const {'cmd': 'repeat', 'rep': 9}), isNull);
+    // After every 1.9.0 command: an older host refuses them, nothing else moves.
+    expect(JamCommandType.values.skip(JamCommandType.continueOnPhone.index + 1), [JamCommandType.shuffle, JamCommandType.repeat]);
+  });
 }

@@ -1,6 +1,6 @@
 import '../services/jam/jam_guest.dart' show JamJoinOutcome;
 import '../services/jam/jam_guest_link.dart' show JamLinkState;
-import '../services/jam/jam_models.dart' show JamState;
+import '../services/jam/jam_models.dart' show JamCommandType, JamState;
 
 enum JamPhase { idle, requesting, active, ended }
 
@@ -21,6 +21,7 @@ class JamUiState {
     this.remote = false,
     this.inviting = false,
     this.unreachable = const [],
+    this.unsupported = const {},
   });
 
   /// A request is out (a remote one has no peer yet).
@@ -58,6 +59,9 @@ class JamUiState {
   /// Ids of the guests the host cannot reach right now (host only).
   final List<String> unreachable;
 
+  /// Commands the host of this session turned out not to know.
+  final Set<JamCommandType> unsupported;
+
   bool get active => phase == JamPhase.active;
   bool get isHost => role == JamRole.host;
 
@@ -78,6 +82,7 @@ class JamUiState {
     bool? remote,
     bool? inviting,
     List<String>? unreachable,
+    Set<JamCommandType>? unsupported,
   }) => JamUiState(
     phase: phase ?? this.phase,
     role: role ?? this.role,
@@ -92,5 +97,6 @@ class JamUiState {
     remote: remote ?? this.remote,
     inviting: inviting ?? this.inviting,
     unreachable: unreachable ?? this.unreachable,
+    unsupported: unsupported ?? this.unsupported,
   );
 }

@@ -161,7 +161,7 @@ Gli id di coda sono `QueueId` (`core/audio/queue_id.dart`; negativo = voce onlin
 
 ### Timer di spegnimento
 
-`SleepTimerNotifier` (`sleep_timer_provider.dart`): per minuti, con fade-out di 5 s in 25 passi via `setVolume` poi `pause`; oppure `startAtTrackEnd` → `handler.pauseAtTrackEnd`. Lo stream `pausedAtTrackEnd` lo azzera.
+`SleepTimerNotifier` (`sleep_timer_provider.dart`): per minuti, con fade-out di 5 s in 25 passi via `setVolume` poi `pause`; oppure `startAtTrackEnd` → `handler.pauseAtTrackEnd`. Lo stream `pausedAtTrackEnd` lo azzera. In una Jam ferma solo il telefono su cui è acceso (vedi [Jam](sync-backup-jam.md), «Comandi del player»).
 
 ### Pausa a volume zero
 

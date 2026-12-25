@@ -8,20 +8,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_log.dart';
 import '../../../core/platform.dart';
+import '../../../data/db/app_database.dart';
+import '../../../data/repositories/track_kinds.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/equalizer_providers.dart';
 import '../../../providers/external_share_provider.dart' show externalShareProvider;
+import '../../../providers/jam_heart.dart';
 import '../../../providers/jam_media.dart' show jamLocalRowProvider, jamRowKey;
 import '../../../providers/jam_providers.dart';
 import '../../../providers/karaoke_video_providers.dart';
 import '../../../providers/share_hub.dart';
+import '../../../providers/track_ops.dart';
 import '../../../services/jam/jam_karaoke_video.dart';
 import '../../../services/jam/jam_models.dart';
+import '../../../services/jam/jam_online_adder.dart' show jamYtResult;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/action_catalog.dart';
 import '../../widgets/artist_links.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/favorite_actions.dart';
 import '../../widgets/karaoke_video_view.dart';
 import '../../widgets/marquee_text.dart';
 import '../../widgets/motion.dart';
@@ -40,6 +47,7 @@ import '../now_playing/panel_ids.dart';
 import '../now_playing/player_panels.dart' show showPanelsSheet;
 import '../now_playing/proposal_card.dart' show CoverLine;
 import '../now_playing/spectrum_bars.dart';
+import '../settings/equalizer_screen.dart';
 import 'jam_command.dart';
 import 'jam_np_source.dart';
 import 'jam_outputs_sheet.dart';
@@ -49,6 +57,7 @@ import 'jam_remote_sheets.dart';
 import 'jam_track_info_screen.dart';
 
 part 'jam_header.dart';
+part 'jam_heart.dart';
 part 'jam_panels.dart';
 part 'jam_player_parts.dart';
 
@@ -230,12 +239,14 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
     final alone = widget.state.isHost && jam.participants.length <= 1;
     final scale = MediaQuery.textScalerOf(context).scale(1);
     // The player's minimum plus «aggiunto da», the outputs row and «Aspetti qualcuno?».
-    final minH = 504 + 160 * scale + (alone ? 48 : 0);
+    final together = jam.mode == JamMode.together;
+    final minH = 504 + 160 * scale + (alone ? 48 : 0) + (together ? 64 * scale : 0);
     final source = JamNpSource(
       jam: jam,
       ctrl: ref.read(jamProvider.notifier),
       position: _smooth,
       onSeek: _seek,
+      unsupported: widget.state.unsupported,
     );
     final player = NpPlayerColumn(
       source: source,
@@ -244,7 +255,9 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
       info: [JamTitleRow(item: jam.current)],
       // The ring is decoration only: the bar is the one slider (F-1564).
       seek: NpSeekRow(accessible: true, source: source),
-      status: JamOutputRow(jam: jam),
+      status: together
+          ? Column(children: [const JamTogetherNote(), JamOutputRow(jam: jam)])
+          : JamOutputRow(jam: jam),
       onQueue: wide ? () => setState(() => _panel = PlayerPanel.queue) : () => _openPanels(PlayerPanel.queue),
       footer: Column(
         children: [

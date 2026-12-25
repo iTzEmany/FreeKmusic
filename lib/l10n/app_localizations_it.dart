@@ -10683,4 +10683,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String jamTurnsNext(String name) {
     return 'Tocca a $name';
   }
+
+  @override
+  String get jamShuffleTogether => 'Casuale: spento in «Coda insieme»';
+
+  @override
+  String get jamTogetherModesNote =>
+      '«Coda insieme»: i turni seguono l’ordine, quindi il casuale è spento e «Ripeti» vale solo per un brano.';
+
+  @override
+  String get jamHostTooOld =>
+      'Chi ospita ha un’app più vecchia: tasto nascosto';
+
+  @override
+  String get jamSleepNote => 'Si ferma solo il tuo telefono.';
+
+  @override
+  String jamHeartFileOf(String name) {
+    return 'file di $name';
+  }
 }

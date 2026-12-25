@@ -10845,4 +10845,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String jamTurnsNext(String name) {
     return 'A vez é de $name';
   }
+
+  @override
+  String get jamShuffleTogether => 'Aleatório: desligado na «Fila conjunta»';
+
+  @override
+  String get jamTogetherModesNote =>
+      '«Fila conjunta»: as vezes seguem a ordem, por isso o aleatório está desligado e «Repetir» vale só para uma faixa.';
+
+  @override
+  String get jamHostTooOld => 'O anfitrião tem um app antigo: botão removido';
+
+  @override
+  String get jamSleepNote => 'Só o seu telemóvel para.';
+
+  @override
+  String jamHeartFileOf(String name) {
+    return 'ficheiro de $name';
+  }
 }

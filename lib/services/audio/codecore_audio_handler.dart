@@ -458,8 +458,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> playFromMediaId(String mediaId, [Map<String, dynamic>? extras]) => _session.playFromMediaId(mediaId);
 
   /// Loads the queue paused, at [position] (used to resume after a restart).
-  Future<void> restore(List<QueueId> ids, int index, Duration position, {int userAhead = 0}) =>
-      _restorer.restore([for (final q in ids) q.value], index, position, userAhead: userAhead);
+  Future<void> restore(List<QueueId> ids, int index, Duration position, {int userAhead = 0, bool counted = false}) =>
+      _restorer.restore([for (final q in ids) q.value], index, position, userAhead: userAhead).then((_) => _ps.playCounted |= counted);
 
   /// Where the listen being recorded came from (`PlayContextKind.index`).
   void setPlayContext(int? kind, String? name, [String? uuid]) => _listen.setContext(kind, name, uuid);

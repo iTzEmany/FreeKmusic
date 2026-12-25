@@ -139,15 +139,10 @@ class JamMedia {
   /// Full rows: lyrics and curiosities are there.
   Future<Track?> _localRow(JamItem item) async {
     final tracks = _ref().read(trackRepositoryProvider);
-    final streamRows = _ref().read(streamRowRepositoryProvider);
     final key = jamCacheKey(item);
     final id = int.tryParse(item.ref ?? '');
     if (key != null) {
-      final path = await (await _ref().read(downloadIndexProvider.future))
-          .existingPathForKey(key);
-      final row =
-          await streamRows.streamRow(key) ??
-          (path == null ? null : await tracks.byPath(path));
+      final row = await _keyRow(key);
       if (row != null) return row;
     }
     // A remote guest's own library item is `yt:`-keyed: its row id is in the part key.
@@ -155,6 +150,31 @@ class JamMedia {
         id ?? (item.partKey == null ? null : jamPartKeyId(item.partKey!));
     return rowId == null ? null : tracks.getById(rowId);
   }
+
+  /// Our row of the online track [key]: its shadow row, or the downloaded file's.
+  Future<Track?> _keyRow(String key) async {
+    final path = await (await _ref().read(downloadIndexProvider.future)).existingPathForKey(key);
+    return await _ref().read(streamRowRepositoryProvider).streamRow(key) ??
+        (path == null ? null : await _ref().read(trackRepositoryProvider).byPath(path));
+  }
+
+  /// The row a listen of [item] counts on: our own track, or for a YouTube track of anyone its
+  /// shadow row, made when missing. Another device's `ref` and part key are never read as our ids.
+  Future<Track?> listenRow(JamItem item) async {
+    final own = item.ownerDeviceId == _ownId() ? await _localRow(item) : null;
+    if (own != null || !item.selfFetchable) return own;
+    final found = await _keyRow(jamCacheKey(item)!);
+    if (found != null) return found;
+    final id = await _ref().read(streamRowRepositoryProvider).ensureStreamRow(jamYtResult(item));
+    return _ref().read(trackRepositoryProvider).getById(id);
+  }
+
+  /// Our row of [item] (the heart, the saved translation); another device's `ref` is never our id.
+  Future<Track?> rowOf(JamItem item) async => item.ownerDeviceId == _ownId()
+      ? _localRow(item)
+      : item.selfFetchable
+      ? _keyRow(jamCacheKey(item)!)
+      : null;
 
   Future<TrackMeta?> localMeta(JamItem item) async {
     final row = await _localRow(item);

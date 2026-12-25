@@ -89,6 +89,31 @@ class JamOutput {
   Future<void> _chain = Future.value();
   bool _disposed = false;
 
+  double _gain = 1;
+  bool _releaseGain = false;
+
+  /// This phone's own share of the shared volume (the sleep timer's fade).
+  Future<void> setGain(double gain) async {
+    _gain = gain;
+    _releaseGain = false;
+    if (_volume >= 0) await backend.setVolume(_volume * gain);
+  }
+
+  /// Full volume again only once this phone is silent, so a fade does not end in a blast.
+  void releaseGainWhenSilent() {
+    _releaseGain = true;
+    // Already silent: no later state may come to release it. Behind any apply in flight.
+    _chain = _chain.then((_) => _releaseIfSilent()).catchError((Object e, StackTrace st) {
+      AppLog.w('jam output: volume not restored', e, st);
+    });
+  }
+
+  Future<void> _releaseIfSilent() async {
+    final s = _state;
+    if (!_releaseGain || _disposed) return;
+    if (s == null || !s.playing || s.ended || !s.outputs.contains(deviceId)) await setGain(1);
+  }
+
   bool get isOutput => _loadedId != null;
   int? get loadedItemId => _loadedId;
 
@@ -103,7 +128,10 @@ class JamOutput {
 
   /// Applies [s]; calls are serialised and the latest state wins.
   Future<void> apply(JamState s) {
-    _chain = _chain.then((_) => _apply(s)).catchError((Object e, StackTrace st) {
+    _chain = _chain.then((_) async {
+      await _apply(s);
+      await _releaseIfSilent();
+    }).catchError((Object e, StackTrace st) {
       AppLog.w('jam output: apply failed', e, st);
     });
     return _chain;
@@ -125,7 +153,7 @@ class JamOutput {
     final syncMode = s.synced && clock != null;
     if (s.volume != _volume) {
       _volume = s.volume;
-      await backend.setVolume(s.volume);
+      await backend.setVolume(s.volume * _gain);
     }
     final target = Duration(milliseconds: s.positionAtTime(_nowMs()));
     if (_loadedId != item.id) {

@@ -36,6 +36,9 @@ class ListenTracker {
   int _flushedMs = 0;
   Duration? _lastTick;
 
+  /// Time really played of the current track so far.
+  int get playedMs => _playedMs;
+
   /// Uuid of the playlist the context is (F-313), when it is one.
   String? contextUuid;
 

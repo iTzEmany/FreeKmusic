@@ -10727,4 +10727,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String jamTurnsNext(String name) {
     return 'Als Nächstes bei $name';
   }
+
+  @override
+  String get jamShuffleTogether => 'Zufall: aus bei «Gemeinsam»';
+
+  @override
+  String get jamTogetherModesNote =>
+      '«Gemeinsam»: Die Reihenfolge bestimmt, wer dran ist, daher ist Zufall aus und «Wiederholen» gilt nur für einen Titel.';
+
+  @override
+  String get jamHostTooOld =>
+      'Die App des Gastgebers ist älter: Taste entfernt';
+
+  @override
+  String get jamSleepNote => 'Nur dein Telefon hört auf.';
+
+  @override
+  String jamHeartFileOf(String name) {
+    return 'Datei von $name';
+  }
 }

@@ -5769,5 +5769,17 @@
         "type": "String"
       }
     }
+  },
+  "jamShuffleTogether": "Aleatorio: apagado en «Cola conjunta»",
+  "jamTogetherModesNote": "«Cola conjunta»: los turnos siguen el orden, así que el aleatorio está apagado y «Repetir» vale solo para una canción.",
+  "jamHostTooOld": "El anfitrión tiene una app antigua: botón quitado",
+  "jamSleepNote": "Solo se detiene tu teléfono.",
+  "jamHeartFileOf": "archivo de {name}",
+  "@jamHeartFileOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -10,6 +10,7 @@ import '../services/lyrics/lyrics_shown.dart';
 import '../services/lyrics/romanization_cache.dart';
 import '../services/lyrics/romanization_resolver.dart';
 import '../services/lyrics/script_detect.dart';
+import 'cache_for.dart';
 import 'chinese_dictionary_providers.dart';
 import 'database_providers.dart' show trackRepositoryProvider;
 import 'import_providers.dart' show importedTrackProvider;
@@ -72,33 +73,11 @@ final _keyProvider = Provider.autoDispose.family<_Key?, int>((ref, id) {
 
 // No automatic retry: a failure shows as «unavailable» (see [romanizationProvider]).
 final _resolvedProvider = StreamProvider.autoDispose
-    .family<RomanizationState, _Key>(retry: (_, _) => null, (ref, k) async* {
-      // Chinese text only: keeps the dictionary (and its ~200k words in
-      // memory) while this provider lives; other scripts never load it.
-      if (detectScript('${k.plain ?? ''}\n${k.synced ?? ''}') ==
-          LyricsScript.chinese) {
-        ref.listen(chineseDictionaryProvider, (_, _) {});
-      }
-      final cancel = CancelToken();
-      ref.onDispose(cancel.cancel);
-      ChineseDictionaryNotifier dict() =>
-          ref.read(chineseDictionaryProvider.notifier);
-      final resolver = RomanizationResolver(
-        cache: ref.read(romanizationCacheProvider),
-        fetch: (i, c) => ref
-            .read(neteaseLyricsClientProvider)
-            .romanized(
-              title: i.title,
-              artist: i.artist,
-              durationSec: i.durationSec,
-              cancel: c,
-            ),
-        dictionaryInstalled: () => dict().installed(),
-        dictionary: ({required download}) =>
-            dict().ensure(download: download, automatic: true),
-      );
+    .family<RomanizationState, _Key>(retry: (_, _) => null, (ref, k) {
       final off = k.unsynced && k.synced != null;
-      yield* resolver.resolve(
+      return _resolve(
+        ref,
+        ref.read(romanizationCacheProvider),
         RomanizationInput(
           trackId: k.id,
           title: k.title,
@@ -111,9 +90,65 @@ final _resolvedProvider = StreamProvider.autoDispose
           enabled: k.enabled,
           online: k.online,
         ),
-        cancel: cancel,
       );
     });
+
+Stream<RomanizationState> _resolve(Ref ref, RomanizationCache cache, RomanizationInput input) {
+  // Chinese text only: keeps the dictionary (and its ~200k words in
+  // memory) while this provider lives; other scripts never load it.
+  if (detectScript('${input.plain ?? ''}\n${input.synced ?? ''}') == LyricsScript.chinese) {
+    ref.listen(chineseDictionaryProvider, (_, _) {});
+  }
+  final cancel = CancelToken();
+  ref.onDispose(cancel.cancel);
+  ChineseDictionaryNotifier dict() => ref.read(chineseDictionaryProvider.notifier);
+  return RomanizationResolver(
+    cache: cache,
+    fetch: (i, c) => ref
+        .read(neteaseLyricsClientProvider)
+        .romanized(title: i.title, artist: i.artist, durationSec: i.durationSec, cancel: c),
+    dictionaryInstalled: () => dict().installed(),
+    dictionary: ({required download}) => dict().ensure(download: download, automatic: true),
+  ).resolve(input, cancel: cancel);
+}
+
+/// A text with no row here: what the transliteration of it depends on.
+typedef SharedRomanizationKey = ({String title, String artist, int? durationSec, String? plain, String? synced});
+
+/// Somebody else's text has no row here: nothing about it is written to disk.
+class _NoRomanizationCache extends RomanizationCache {
+  _NoRomanizationCache() : super(file: () => throw StateError('memory only'));
+
+  @override
+  Future<CachedRomanization?> get(int trackId, {String? key}) async => null;
+
+  @override
+  Future<void> put(int trackId, String? lrc, {String? key}) async {}
+}
+
+/// [romanizationProvider] for a shared text (a Jam item of somebody else).
+final sharedRomanizationProvider = StreamProvider.autoDispose
+    .family<RomanizationState, SharedRomanizationKey>(
+      retry: (_, _) => null,
+      (ref, k) {
+        ref.cacheFor(kFamilyCache);
+        final s = ref.watch(settingsProvider.select((s) => (s.romanization, s.autoLyrics)));
+        return _resolve(
+          ref,
+          _NoRomanizationCache(),
+          RomanizationInput(
+            trackId: 0,
+            title: k.title,
+            artist: k.artist,
+            durationSec: k.durationSec,
+            plain: k.plain,
+            synced: k.synced,
+            enabled: s.$1,
+            online: s.$2,
+          ),
+        );
+      },
+    );
 
 /// The transliteration under the lyrics of track [id] (a library row, real id):
 /// off / loading / downloading the dictionary / ready / unavailable. The lines

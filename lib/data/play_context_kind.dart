@@ -9,7 +9,8 @@ enum PlayContextKind {
   search,
   podcast,
   radio,
-  daylist;
+  daylist,
+  jam;
 
   /// The one decoding of a stored index: null, or one this version does not know (a newer one, a synced listen), is `library`.
   static PlayContextKind fromIndex(int? i) =>

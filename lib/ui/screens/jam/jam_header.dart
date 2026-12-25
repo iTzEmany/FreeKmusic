@@ -82,6 +82,7 @@ class JamHeader extends ConsumerWidget {
     final l = context.l10n;
     final cur = jam.current;
     final artists = cur == null ? const <Never>[] : jamArtists(cur, ref);
+    final heart = cur == null ? null : jamHeartOf(context, ref, cur, ref.read(jamItemRowProvider(cur.id)));
     showCcActionSheet<String>(
       context: context,
       title: cur?.title ?? l.jamTitle,
@@ -100,6 +101,20 @@ class JamHeader extends ConsumerWidget {
               icon: Icons.person_outline_rounded,
               label: l.goToArtist,
               onTap: () => goToArtists(context, ref, artists),
+            ),
+          if (ref.read(jamOutputHereProvider) && ref.read(equalizerProvider) != null)
+            CcAction(
+              icon: Icons.equalizer_rounded,
+              label: l.equalizer,
+              onTap: () => ShellNav.openOnTop<void>(context, ref, const EqualizerScreen()),
+            ),
+          // No row and no reason to give: nothing to offer.
+          if (heart != null && (heart.enabled || heart.offNote != null))
+            CcAction(
+              icon: (heart.row?.isFavorite ?? false) ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              label: (heart.row?.isFavorite ?? false) ? l.removeFromFavorites : l.bulkAddToFavorites,
+              disabledNote: heart.offNote,
+              onTap: heart.enabled ? () => toggleJamHeart(context, ref, cur!) : null,
             ),
           if (cur != null && cur.selfFetchable)
             CcAction(

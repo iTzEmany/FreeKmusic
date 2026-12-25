@@ -4,7 +4,7 @@
 Nel player della Jam funzionano, per tutti gli ospiti: casuale e ripeti sulla coda condivisa, cuore, cronologia degli ascolti, equalizzatore sul proprio telefono, traduzione e traslitterazione dei testi e timer di spegnimento che ferma solo il proprio telefono. Una Jam con un telefono con la versione precedente resta utilizzabile, senza le funzioni nuove. Fuori: pannello delle richieste (fase 252).
 
 ## Riferimenti
-Piano: `../refactor/giro-natale/analisi.md` (§ Jam: F-1551..F-1557, «Protocollo», «Rete» punto 6). Chiude F-1551, F-1552, F-1553, F-1554, F-1555, F-1556, F-1557.
+Piano: `../../refactor/giro-natale/analisi.md` (§ Jam: F-1551..F-1557, «Protocollo», «Rete» punto 6). Chiude F-1551, F-1552, F-1553, F-1554, F-1555, F-1556, F-1557.
 Decisioni: «Jam: casuale e ripeti (giro-natale)», «Jam: cuore (giro-natale)», «Jam: cronologia (giro-natale)», «Jam: equalizzatore, timer, testi (giro-natale)», «Traduzione dei testi salvata (giro-natale)» (fase 246), «Vincoli di giro-natale (giro-natale)», «Limite di consumo (giro-natale)»; D-187 (modo «Insieme», `jam_turns.dart:14`), R-103, D-623.
 Specifica visiva: `docs/mockups/giro-natale/jam-condivisione.html` § a (frame «brano di YouTube», «modo Insieme», «Timer», menu ⋮ di chi ospita e di chi entra, «I pannelli nella Jam»). Dove il mockup e la Jam di oggi divergono vale la Jam di oggi. Il mockup disegna «casuale acceso»: la decisione dice che casuale rimescola **una volta** i brani che mancano, quindi è un'azione senza stato e il tasto non resta acceso (scelta semplice e reversibile).
 Codice: `lib/services/jam/jam_state.dart` (`applyCommand:19`, `_advance`, `move:141`), `jam_models.dart` (576 righe: `JamState:206`, `JamCommandType:387`, `JamCommand.tryParse:485`; `JamState.tryParse:330` ignora le chiavi sconosciute), `remote/jam_schema.dart:119`, `jam_host_routes.dart:118-121` (comando non riconosciuto = 400), `jam_guest.dart:238-255`, `lib/providers/jam_providers.dart` (599 righe, `send:424`, `jamBackendFactoryProvider:55`), `jam_media.dart` (`_localRow:137`, `localMeta`), `lib/ui/widgets/favorite_actions.dart:12` (`toggleFavorite`), `stream_row_repository.dart:353` (`saveStream`), `library_add_providers.dart:49` (`saveStreamNow`), `listen_tracker.dart`, `playback_events.dart:268-285` (conta dopo metà brano o 30 s), `play_context_kind.dart` (solo in coda), `track_kinds.dart:16`, `equalizer_providers.dart:29,35-75`, `just_audio_backend.dart:22` (`withEqualizer`), `main.dart:211`, `sleep_timer_provider.dart:75-94`, `play_controls.dart:160-173`, `translation_providers.dart:18-68`, `lyrics_translate_flow.dart:33`, `shuffle_plus/plus_allowed.dart:5` (`ShufflePlusBlock.jam`).
@@ -12,43 +12,43 @@ Rete (fase 243): `jam_older_peer_characterization_test.dart`, `jam_player_contro
 Regole di fase (compatibilità): `rep` è una chiave nuova facoltativa nello stato (omessa se spenta; un telefono vecchio la ignora e `JamState.tryParse` non fallisce); i comandi nuovi vanno **in fondo** a `JamCommandType`; un comando sconosciuto non manda in crash nessuno (LAN: 400 «bad command»; a distanza: scartato dallo schema, quindi senza risposta); i tasti nuovi si nascondono per quella sessione dopo il primo rifiuto o la prima mancata risposta del comando, senza toccare gli altri comandi; nessun cambio di schema DB (resta 31); errori con `AppLog`; testi via `python3 scripts/arb_add.py` in 6 lingue; file ≤ 600 righe, `build` ≤ 150 (prima di aggiungere righe a `jam_models.dart` e `jam_providers.dart` sposta parti in file nuovi). Tutta la fase tocca il protocollo, la scrittura della cronologia e il percorso del suono: **revisione con modello forte** sui task 251.1, 251.4, 251.5, 251.6.
 
 ## Task
-- [ ] 251.1 Stato `rep` e comandi `shuffle` / `repeat` — revisione con modello forte
+- [x] 251.1 Stato `rep` e comandi `shuffle` / `repeat` — revisione con modello forte
   - File: crea `lib/services/jam/jam_command_models.dart` (sposta qui `JamCommandType` e `JamCommand`, ri-esportati da `jam_models.dart`); modifica `jam_models.dart`, `jam_state.dart`; `test/jam/jam_state_test.dart`, `jam_older_peer_characterization_test.dart`.
   - Passi: 1. `enum JamRepeat { off, all, one }`; `JamState.rep` (JSON `'rep'`: omessa se `off`; valore ignoto = `off`). 2. Comandi `shuffle(seed)` e `repeat(mode)` in fondo all'enum (con commento «an older host refuses»). 3. `shuffle`: rimescola solo i brani dopo il corrente, con il `seed` del comando (Fisher–Yates deterministico: stesso stato + stesso seed = stesso risultato; il seed lo sceglie chi preme); il blocco dei brani ereditati (`inherited`) in coda resta contiguo e si rimescola a parte; vietato in modo «Insieme» (`forbidden`); coda con 0-1 brani dopo il corrente = nessun cambio. 4. `repeat`: in modo «Insieme» accetta solo `off` e `one` (`all` = `forbidden`); passare a «Insieme» azzera `all`. 5. `_advance`: `one` riparte dallo stesso brano **solo** per `trackEnded` con la posizione vicina alla fine secondo l'orologio della Jam (due uscite che riportano lo stesso fine brano non lo fanno ripartire due volte); `all` a fine coda torna all'indice 0 (anche con `next`); `off` come oggi. 6. Autorità: tutti i partecipanti, come `move`/`next`/`jump`.
   - Comando mirato: `flutter test test/jam/jam_state_test.dart test/jam/jam_turns_test.dart test/jam/jam_older_peer_characterization_test.dart test/jam/jam_transition_test.dart test/jam/jam_edge_test.dart`
   - Fatto quando: test con seme iniettato (rimescola una volta, mai il brano corrente), `rep` off/tutta/uno in `_advance` con doppio `trackEnded`, modo «Insieme» (casuale vietato, `all` vietato), stato con `rep` letto dal lettore 1.9.0 (fixture) senza errore, comando sconosciuto = `null` dal parser, e la dimensione dello stato resta nel limite di `_fit`.
-- [ ] 251.2 Tasti casuale e ripeti, e host vecchio
+- [x] 251.2 Tasti casuale e ripeti, e host vecchio
   - File: `jam_np_source.dart` (fase 250), `jam_providers.dart` (estrai le capacità in `lib/providers/jam_caps.dart`), `jam_guest.dart`, `now_playing_controls.dart`; ARB; `test/ui/jam_player_controls_test.dart`.
   - Passi: 1. Capacità `shuffleRepeat` accesa nella sorgente Jam. 2. Casuale: tasto d'azione (a due stati nel player normale, qui senza «Shuffle+», bloccato in Jam da `ShufflePlusBlock.jam`); in modo «Insieme» spento e sbarrato con la ragione scritta. 3. Ripeti: spento → tutta → uno (in «Insieme» solo spento ↔ uno). 4. Primo `invalid`/400 o nessuna risposta entro il tempo dei comandi (a distanza) di `shuffle` o `repeat` = quel tasto sparisce per la sessione (`JamCaps`, in memoria), con un messaggio breve una volta sola. 5. Host nuovo con ospite vecchio: il vecchio non vede i tasti e ignora `rep`, ma l'avanzamento segue `rep` perché lo decide l'host.
   - Comando mirato: `flutter test test/ui/jam_player_controls_test.dart test/jam/jam_older_peer_characterization_test.dart test/ui/jam_screen_test.dart`
   - Fatto quando: un host simulato che risponde `invalid` (LAN) o tace (remoto) fa sparire il tasto; nessuno dei due casi lancia eccezioni.
-- [ ] 251.3 Cuore (F-1555)
+- [x] 251.3 Cuore (F-1555)
   - File: `jam_np_source.dart`, `jam_media.dart`, `favorite_actions.dart` (solo se serve un'estrazione); ARB.
   - Passi: 1. Brano proprio (`ownerDeviceId` = io, riga trovata da `_localRow`): `toggleFavorite(track)` di oggi. 2. Brano di YouTube di un altro (`item.selfFetchable`): costruisci un `YtResult` da titolo, artista, durata e id video, `saveStreamNow` (brano in streaming, `kStreamKind`) e poi preferito. 3. File che ha solo un altro: cuore spento con riga «file di {nome}» (stesso testo nel menu ⋮ e nel tooltip). 4. Nessuna tabella nuova.
   - Comando mirato: `flutter test test/ui/jam_player_controls_test.dart test/data/favorite_collections_test.dart test/jam/jam_local_file_test.dart`
   - Fatto quando: i tre casi (proprio, YouTube, altrui) sono coperti; il brano YouTube salvato compare nei Preferiti come in streaming.
-- [ ] 251.4 Cronologia degli ascolti in Jam — revisione con modello forte
+- [x] 251.4 Cronologia degli ascolti in Jam — revisione con modello forte
   - File: crea `lib/services/jam/jam_listen_recorder.dart`; `jam_providers.dart` (aggancio ≤ 10 righe); `play_context_kind.dart` (nuovo valore `jam` in fondo); `test/jam/jam_listen_characterization_test.dart`, `jam_listen_recorder_test.dart`.
   - Passi: 1. Registra solo se questo telefono è tra le uscite (`JamState.outputs`), `recordHistory` è acceso, il brano ha una riga locale (proprio o YouTube via riga ombra) e il tipo è in `listenKinds`. 2. Regola di conteggio come `playback_events.dart:277`: metà brano o 30 s di riproduzione reale (posizione dell'orologio della Jam, secondo la velocità 1), poi `registerPlay` e `ListenTracker.begin` con contesto `PlayContextKind.jam` (i vecchi lo leggono come «libreria»: `fromIndex`). 3. Mai doppio: una volta per ripartenza del brano (con `rep` uno ogni giro conta). 4. Un telefono che smette di essere uscita chiude il brano con `end()`. 5. Errori con `AppLog`.
   - Comando mirato: `flutter test test/jam/jam_listen_recorder_test.dart test/jam/jam_listen_characterization_test.dart test/services/audio/listen_tracker_test.dart test/data/stats_snapshot_characterization_test.dart`
   - Fatto quando: test con orologio finto: uscita sì/no, `recordHistory` spento, brano altrui senza riga, doppio `trackEnded`, ripeti uno; statistiche invariate per gli ascolti non Jam.
-- [ ] 251.5 Equalizzatore sul proprio telefono — revisione con modello forte
+- [x] 251.5 Equalizzatore sul proprio telefono — revisione con modello forte
   - File: `jam_providers.dart:55` (la fabbrica con `JustAudioBackend(withEqualizer: true)` solo su Android), `equalizer_providers.dart`, `jam_np_source.dart`, menu ⋮; `test/ui/jam_player_controls_test.dart`, `eq_preset_persistence_test.dart`.
   - Passi: 1. `equalizerProvider` punta al backend della Jam quando la Jam è attiva e questo telefono è uscita, altrimenti a quello del player; l'applicatore (`equalizerApplierProvider`) riapplica curva e interruttore al cambio (stesso `token` anti-corsa). 2. Voce visibile solo se questo telefono è uscita; spenta altrove, senza ripiego. 3. Nessun cambio ai nomi dei preset né alle impostazioni.
   - Comando mirato: `flutter test test/ui/jam_player_controls_test.dart test/data/eq_preset_persistence_test.dart test/jam/jam_output_test.dart`
   - Fatto quando: con uscita locale l'applicatore riceve il backend Jam, senza uscita la voce non c'è; all'uscita dalla Jam torna il backend del player.
-- [ ] 251.6 Timer di spegnimento solo sul proprio telefono — revisione con modello forte
+- [x] 251.6 Timer di spegnimento solo sul proprio telefono — revisione con modello forte
   - File: `sleep_timer_provider.dart`, `play_controls.dart:160-173` (nessun cambio al ramo Jam), `jam_np_source.dart`; `test/providers/sleep_timer_test.dart`.
   - Passi: 1. Con la Jam attiva il timer è visibile solo se questo telefono è uscita; la dissolvenza agisce sul volume del backend della Jam locale, mai sul comando `volume` condiviso. 2. Allo scadere: se restano altre uscite, questo telefono esce dall'insieme (`setOutputs` senza di sé) e il resto della Jam continua; se è l'unica uscita, la Jam va in pausa (nessun altro sentirebbe niente). «A fine brano» fa lo stesso al fine brano e non imposta più `pauseAtTrackEnd` del player locale. 3. Il testo del foglio dice «si ferma solo il tuo telefono».
   - Comando mirato: `flutter test test/providers/sleep_timer_test.dart test/jam/jam_output_test.dart test/ui/jam_player_controls_test.dart`
   - Fatto quando: test per host e ospite, con più uscite e con una sola; il player locale non si ferma e il timer non resta acceso dopo la Jam.
-- [ ] 251.7 Traduzione e traslitterazione (F-1554)
+- [x] 251.7 Traduzione e traslitterazione (F-1554)
   - File: `translation_providers.dart`, `lyrics_translate_flow.dart`, `jam_np_source.dart`; `test/ui/lyrics_translate_test.dart`.
   - Passi: 1. La chiave del risultato diventa un identificatore con spazio proprio (locale o `JamItem.id`), così i due non si scambiano. 2. Brano proprio: si salva nella cache della fase 246 (id locale). 3. Brano altrui: solo in memoria fino a fine Jam (azzerata a `JamPhase.ended`). 4. Solo Android per la traduzione (come oggi).
   - Comando mirato: `flutter test test/ui/lyrics_translate_test.dart test/providers/translation_models_test.dart test/jam/jam_remote_meta_test.dart`
   - Fatto quando: cambiare brano pulisce, i due spazi non collidono e a fine Jam la traduzione altrui sparisce.
-- [ ] 251.8 Documenti e chiusura
-  - File: `../architettura/sync-backup-jam.md` (comandi, `rep`, regole di compatibilità), analisi («Esito»).
+- [x] 251.8 Documenti e chiusura
+  - File: `../../architettura/sync-backup-jam.md` (comandi, `rep`, regole di compatibilità), analisi («Esito»).
   - Comando mirato: `flutter analyze && python3 scripts/check_docs_links.py && flutter test test/jam test/data/sync test/services/backup test/architecture/ratchet_test.dart test/l10n && node --test test/site && python3 scripts/arb_unused.py`
   - Fatto quando: tutto verde.
 
@@ -59,3 +59,10 @@ Regole di fase (compatibilità): `rep` è una chiave nuova facoltativa nello sta
 Una Jam con un telefono su questa versione e uno sulla 1.9.x: provare casuale e ripeti (il tasto deve sparire dal telefono nuovo se l'host è vecchio), poi equalizzatore e timer su un telefono che suona.
 
 ## Note di deviazione
+- 251.1: `rep` sul filo è l'indice (1 = tutta, 2 = uno), non il nome: un test di 243 pretende che `"rep": "one"` sia ignorato.
+- 251.2: host vecchio = `invalid` (LAN) o silenzio (remoto) **e** l'host risponde ancora alla richiesta dell'ora, per non scambiare una rete caduta o una sessione chiusa.
+- 251.3: il cuore vive in `jam_heart.dart` (part del player, per il limite sui cicli di import); la riga del brano la cerca `jamItemRowProvider` (`providers/jam_heart.dart`).
+- 251.7: oltre alla traduzione, la traslitterazione dei brani altrui è calcolata in memoria (nessun file); quella dei propri è la solita della libreria.
+- 251.4: conta il tempo suonato davvero, non la posizione dell'orologio della Jam; sotto i 6 s serviva anche il salto all'indietro per riconoscere il nuovo giro.
+- 251.6: dopo lo scadere il telefono resta addormentato (nuovo tentativo ogni 3 s, sorveglianza di 10 s).
+- 251.8: resta aperto, con 3 o più uscite, che l'uscita di una interrompa le altre per circa 1,5 s; un ospite 1.9.x con «ripeti uno» e un brano che non si apre va in pausa. Prova a due telefoni insieme alla 252.

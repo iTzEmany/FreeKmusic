@@ -114,38 +114,50 @@ class JamTitleRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
     final it = item;
     final who = it == null ? null : jamPersonName(l, ref, it.ownerDeviceId);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: npEdge),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            MarqueeText(it?.title ?? l.jamNothingPlaying, style: theme.titleLarge),
-            if (it != null) ...[
-              ArtistLinks.names(jamArtists(it, ref), style: theme.bodyLarge?.copyWith(color: cc.textMuted)),
-              Row(
-                spacing: CcDims.gap6,
-                children: [
-                  ExcludeSemantics(child: JamAvatar(name: jamAvatarName(l, ref, it.ownerDeviceId), size: 20)),
-                  Flexible(
-                    child: Text(
-                      it.selfFetchable ? '${l.jamPlayerAddedBy(who!)}, YouTube' : l.jamPlayerAddedBy(who!),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.bodySmall?.copyWith(color: cc.npSecondary, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            Expanded(child: _text(context, ref, it, who)),
+            if (it != null) JamHeart(item: it),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _text(BuildContext context, WidgetRef ref, JamItem? it, String? who) {
+    final l = context.l10n;
+    final cc = context.cc;
+    final theme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        MarqueeText(it?.title ?? l.jamNothingPlaying, style: theme.titleLarge),
+        if (it != null) ...[
+          ArtistLinks.names(jamArtists(it, ref), style: theme.bodyLarge?.copyWith(color: cc.textMuted)),
+          Row(
+            spacing: CcDims.gap6,
+            children: [
+              ExcludeSemantics(child: JamAvatar(name: jamAvatarName(l, ref, it.ownerDeviceId), size: 20)),
+              Flexible(
+                child: Text(
+                  it.selfFetchable ? '${l.jamPlayerAddedBy(who!)}, YouTube' : l.jamPlayerAddedBy(who!),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.bodySmall?.copyWith(color: cc.npSecondary, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          if (jamHeartOf(context, ref, it, ref.watch(jamItemRowProvider(it.id))).offNote case final note?)
+            Text(note, style: theme.bodySmall?.copyWith(color: cc.textMuted)),
+        ],
+      ],
     );
   }
 }
@@ -231,4 +243,32 @@ class JamAloneRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Why shuffle is off and repeat has one step only in «Insieme».
+class JamTogetherNote extends StatelessWidget {
+  const JamTogetherNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: context.cc.surface1, borderRadius: BorderRadius.circular(CcDims.rPanel)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12, vertical: CcDims.gap8),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline_rounded, size: 18, color: context.cc.textMuted),
+            const SizedBox(width: CcDims.gap8),
+            Expanded(
+              child: Text(
+                context.l10n.jamTogetherModesNote,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.cc.textMuted),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

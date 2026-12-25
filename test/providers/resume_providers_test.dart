@@ -65,6 +65,7 @@ void main() {
         PlayContextKind.favorites: ResumeArea.track,
         PlayContextKind.library: ResumeArea.track,
         PlayContextKind.search: ResumeArea.track,
+        PlayContextKind.jam: ResumeArea.track,
       };
       expect(
         expected.keys.toSet(),

@@ -356,4 +356,11 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1564 | 250 | fatto | «Invita» in testata e negli stati vuoti, azioni su coda vuota e «Nessuna Jam in corso», anello solo decorativo |
 | F-1565 | 250 | fatto | host solo: «Aspetti qualcuno?» con «Invita»; rifiuto, scadenza e rete persa chiudono con un messaggio |
 | F-1566 | 250 | fatto | testo sincronizzato e crediti nei pannelli, in sola lettura; niente traduzione fino alla 251 |
+| F-1551 | 251 | fatto | tasti casuale e ripeti nel player della Jam; spariscono se l'host è vecchio |
+| F-1552 | 251 | fatto | comandi `shuffle` e `repeat`, `rep` nello stato; 1.9.0 invariata |
+| F-1553 | 251 | fatto | equalizzatore solo sul telefono che è uscita |
+| F-1554 | 251 | fatto | traduzione e traslitterazione: propri salvati, altrui fino a fine Jam |
+| F-1555 | 251 | fatto | cuore sui propri e sui YouTube; spento con «file di» sugli altri |
+| F-1556 | 251 | fatto | ascolti contati sui telefoni che suonano |
+| F-1557 | 251 | fatto | il timer ferma solo il proprio telefono |
 

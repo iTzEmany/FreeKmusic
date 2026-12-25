@@ -18,7 +18,10 @@ import '../core/audio/queue_id.dart';
 /// A guest's own queue from before the Jam (R-90), kept in memory and aside on disk,
 /// and put back when the Jam is left. A host keeps its queue: only the shuffle mode.
 class JamLocalQueue {
-  JamLocalQueue(this._ref, this._unplayed, {this.hostPlayed});
+  JamLocalQueue(this._ref, this._unplayed, {this.hostPlayed, this.countedRow});
+
+  /// The row whose listen the Jam left counted: resuming it is the same listen.
+  final int? Function()? countedRow;
 
   /// A getter, not the Ref: a rebuilt provider gets a new Ref and the first goes unmounted.
   final Ref Function() _ref;
@@ -189,7 +192,8 @@ class JamLocalQueue {
     final ahead = index < h.index ? 0 : (h.index + h.ahead - index).clamp(0, h.ahead);
     try {
       if (!listEquals([for (final q in handler.queueIds) q.value], h.ids)) return; // changed meanwhile
-      await handler.restore([for (final i in h.ids) QueueId(i)], index, position, userAhead: ahead);
+      final counted = position > Duration.zero && h.ids[index] == countedRow?.call();
+      await handler.restore([for (final i in h.ids) QueueId(i)], index, position, userAhead: ahead, counted: counted);
       await persistence?.flush();
     } on Object catch (e, st) {
       AppLog.w('jam: could not move the host queue past the played tracks', e, st);

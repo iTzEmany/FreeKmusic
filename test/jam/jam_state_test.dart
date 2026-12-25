@@ -44,6 +44,7 @@ void main() {
   videoIdTests();
   togetherTests();
   unsafeIdsTests();
+  shuffleRepeatTests();
   test('add assigns ids, selects first, bumps version', () {
     var s = ok(start(), JamCommand.add(item(host)), host);
     s = ok(s, JamCommand.add(item(guest)), guest);
@@ -922,4 +923,119 @@ void karaokeTests() {
       expect(JamCommand.tryParse({'cmd': 'karaokeGuests', 'g': true}), isNull);
     });
   });
+}
+
+void shuffleRepeatTests() {
+  List<String> titles(JamState s) => [for (final i in s.items) i.title];
+  JamState rep(JamState s, JamRepeat r) => ok(s, JamCommand.repeat(r), guest);
+  JamState ended(JamState s, {required int now}) => ok(s, JamCommand.trackEnded(s.current!.id), host, now: now);
+  // Three tracks of 100 s, playing from t=1000.
+  JamState three() {
+    var s = start();
+    for (final t in ['a', 'b', 'c']) {
+      s = ok(s, JamCommand.add(item(host, title: t)), host);
+    }
+    return ok(s, const JamCommand.play(), host);
+  }
+
+  test('shuffle: only what follows the current track, same seed same order', () {
+    var s = start();
+    for (var i = 0; i < 8; i++) {
+      s = ok(s, JamCommand.add(item(host, title: 't$i')), host);
+    }
+    s = ok(s, const JamCommand.jump(3), host);
+    final mixed = ok(s, const JamCommand.shuffle(7), guest);
+    expect(titles(mixed).take(3), titles(s).take(3));
+    expect(titles(mixed).skip(3), isNot(titles(s).skip(3)));
+    expect(titles(mixed).toSet(), titles(s).toSet());
+    expect(titles(ok(s, const JamCommand.shuffle(7), host)), titles(mixed));
+    expect((mixed.current!.id, mixed.version), (s.current!.id, s.version + 1));
+  });
+
+  test('shuffle: the inherited block stays where it is, mixed on its own', () {
+    var s = seeded(6);
+    for (var i = 0; i < 4; i++) {
+      s = ok(s, JamCommand.add(item(guest, title: 'g$i')), guest);
+    }
+    final mixed = ok(s, const JamCommand.shuffle(3), host);
+    expect([for (final i in mixed.items) i.inherited], [for (final i in s.items) i.inherited]);
+    expect(titles(mixed), isNot(titles(s)));
+  });
+
+  test('shuffle: nothing to mix after the current track changes nothing', () {
+    for (final n in [0, 1]) {
+      final s = seeded(n);
+      expect(ok(s, const JamCommand.shuffle(1), host), same(s));
+    }
+  });
+
+  test('«Insieme»: no shuffle, no «all», and entering it clears «all»', () {
+    final together = ok(three(), const JamCommand.setMode(JamMode.together), host);
+    expect(err(together, const JamCommand.shuffle(1), host), JamError.forbidden);
+    expect(err(together, const JamCommand.repeat(JamRepeat.all), host), JamError.forbidden);
+    expect(rep(together, JamRepeat.one).rep, JamRepeat.one);
+    for (final (before, after) in [(JamRepeat.all, JamRepeat.off), (JamRepeat.one, JamRepeat.one)]) {
+      expect(ok(rep(three(), before), const JamCommand.setMode(JamMode.together), host).rep, after);
+    }
+  });
+
+  test('off: the queue stops at its end', () {
+    var s = ok(three(), const JamCommand.jump(3), host);
+    s = ended(s, now: 101000);
+    expect((s.currentIndex, s.playing), (2, false));
+  });
+
+  test('one: the same track again, once even when two outputs report its end', () {
+    var s = rep(three(), JamRepeat.one);
+    s = ended(s, now: 101000);
+    expect((s.currentIndex, s.positionMs, s.positionAt, s.playing), (0, 0, 101000, true));
+    final again = ended(s, now: 101200);
+    expect(again, same(s));
+    // «next» still moves on.
+    expect(ok(s, const JamCommand.next(), guest, now: 102000).currentIndex, 1);
+    // Right after the restart it is a second report, not another end.
+    expect(ended(s, now: 105000), same(s));
+    // A file shorter than its tag ends early and still restarts.
+    expect(ended(s, now: 161000).positionAt, 161000);
+  });
+
+  test('one, synced outputs: the second report within the start lead is ignored', () {
+    var s = rep(three(), JamRepeat.one).copyWith(outputDeviceIds: [host, guest]);
+    s = ended(s, now: 101000);
+    expect(ended(s, now: 101100), same(s));
+  });
+
+  test('all: after the last track the first one, by trackEnded and by next', () {
+    final s = rep(ok(three(), const JamCommand.jump(3), host), JamRepeat.all);
+    for (final r in [ended(s, now: 101000), ok(s, const JamCommand.next(), guest)]) {
+      expect((r.currentIndex, r.playing), (0, true));
+      // The late second report names the old track: nothing happens.
+      expect(ok(r, const JamCommand.trackEnded(3), host, now: 101100), same(r));
+    }
+  });
+
+  test('all with a single track restarts it once', () {
+    var s = rep(ok(ok(start(), JamCommand.add(item(host)), host), const JamCommand.play(), host), JamRepeat.all);
+    s = ended(s, now: 101000);
+    expect(ended(s, now: 101100), same(s));
+  });
+
+  test('one: a track under 20 s repeats at its end', () {
+    var s = ok(ok(start(), JamCommand.add(item(host, dur: 8000)), host), const JamCommand.play(), host);
+    s = ok(rep(s, JamRepeat.one), JamCommand.trackEnded(1), host, now: 1000 + 8000);
+    expect((s.positionMs, s.positionAt, s.playing), (0, 9000, true));
+  });
+
+  test('two synced outputs: the track that follows starts a lead ahead', () {
+    var s = ok(three(), const JamCommand.play(), host).copyWith(outputDeviceIds: [host, guest]);
+    s = ok(s, JamCommand.trackEnded(s.current!.id), host, now: 200000);
+    expect(s.positionAt, 200000 + jamStartLeadMs);
+  });
+
+  test('shuffle: two upcoming tracks are enough', () {
+    final s = three();
+    final orders = {for (var seed = 0; seed < 20; seed++) ok(s, JamCommand.shuffle(seed), host).items.map((i) => i.id).join()};
+    expect(orders, {'123', '132'});
+  });
+
 }

@@ -56,6 +56,39 @@ void main() {
       ..onItemFailed = failed.add;
   });
 
+  test('the sleep timer gain scales the shared volume and comes back only once silent', () async {
+    await out.apply(st());
+    await out.setGain(0.5);
+    expect(backend.volumes.last, 0.5);
+    out.releaseGainWhenSilent();
+    await out.apply(st()); // still playing here
+    expect(backend.volumes.last, 0.5);
+    await out.apply(st(output: 'peer'));
+    expect(backend.volumes.last, 1.0);
+    await out.dispose();
+  });
+
+  test('a shared volume change during the sleep fade keeps this phone\'s gain', () async {
+    await out.apply(st());
+    await out.setGain(0.5);
+    await out.apply(st().copyWith(volume: 0.6));
+    expect(backend.volumes.last, closeTo(0.3, 0.001));
+    await out.dispose();
+  });
+
+  for (final (name, state) in [('paused', st(playing: false)), ('no longer an output', st(output: 'peer'))]) {
+    test('the gain comes back at once when this phone is already silent: $name', () async {
+      await out.apply(st());
+      await out.setGain(0.5);
+      await out.apply(state);
+      await pumpEventQueue();
+      out.releaseGainWhenSilent();
+      await pumpEventQueue();
+      expect(backend.volumes.last, 1.0);
+      await out.dispose();
+    });
+  }
+
   test('single output with a Jam clock seeks by the host clock, not the local one (R-94)',
       () async {
     var local = 100000; // this phone's clock; the host's is 2 s ahead
@@ -332,4 +365,5 @@ void syncTests() {
       await plain.dispose();
     });
   });
+
 }

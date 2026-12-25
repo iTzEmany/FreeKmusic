@@ -67,6 +67,9 @@ class _JamPanelsState extends ConsumerState<JamPanels> {
       );
     }
     final key = ValueKey((panel, item.id));
+    // Our own track keeps its translation in the library's cache.
+    final own = item.ownerDeviceId == (ref.read(shareHubProvider.notifier).deviceId ?? '');
+    final row = own && panel == PlayerPanel.lyrics ? ref.watch(jamItemRowProvider(item.id)).value : null;
     return switch (panel) {
       PlayerPanel.lyrics => LyricsPanel.shared(
         key: key,
@@ -77,6 +80,8 @@ class _JamPanelsState extends ConsumerState<JamPanels> {
         cover: JamCover(item: item, size: CcDims.gap48),
         position: widget.position,
         onSeek: widget.onSeek,
+        translation: (id: item.id, jam: true, cacheId: row?.id),
+        durationMs: item.durationMs,
       ),
       PlayerPanel.curiosity => CuriosityPanel.shared(
         key: key,

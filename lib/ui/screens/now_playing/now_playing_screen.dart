@@ -68,6 +68,7 @@ String? playContextName(AppLocalizations l, PlayContext? c) {
     PlayContextKind.library => l.allTracks,
     PlayContextKind.search => l.playContextSearch,
     PlayContextKind.daylist => l.daylistTitle,
+    PlayContextKind.jam => l.jamTitle,
   };
 }
 

@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
-import '../../../providers/player_streams.dart' show durationProvider, isPlayingProvider, streamLoadingProvider;
+import '../../../providers/player_streams.dart' show durationProvider, isPlayingProvider, repeatProvider, streamLoadingProvider;
+import '../../../services/audio/play_queue.dart' show PlayRepeat;
 import 'np_source.dart';
 
 /// This device's own queue. [radio]: no shuffle, repeat or karaoke.
@@ -41,6 +42,15 @@ class LocalNpSource extends NpSource {
 
   @override
   void seek(WidgetRef ref, Duration to) => ref.read(playerControllerProvider).seek(to);
+
+  @override
+  Widget shuffleButton(BuildContext context, Widget player) => player;
+
+  @override
+  ({PlayRepeat mode, VoidCallback cycle}) repeat(BuildContext context, WidgetRef ref) => (
+    mode: ref.watch(repeatProvider).value ?? PlayRepeat.off,
+    cycle: ref.read(playerControllerProvider).cycleRepeat,
+  );
 
   @override
   String devicesLabel(BuildContext context, {required bool jam}) =>

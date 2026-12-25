@@ -16370,6 +16370,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tocca a {name}'**
   String jamTurnsNext(String name);
+
+  /// No description provided for @jamShuffleTogether.
+  ///
+  /// In it, this message translates to:
+  /// **'Casuale: spento in «Coda insieme»'**
+  String get jamShuffleTogether;
+
+  /// No description provided for @jamTogetherModesNote.
+  ///
+  /// In it, this message translates to:
+  /// **'«Coda insieme»: i turni seguono l’ordine, quindi il casuale è spento e «Ripeti» vale solo per un brano.'**
+  String get jamTogetherModesNote;
+
+  /// No description provided for @jamHostTooOld.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi ospita ha un’app più vecchia: tasto nascosto'**
+  String get jamHostTooOld;
+
+  /// No description provided for @jamSleepNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Si ferma solo il tuo telefono.'**
+  String get jamSleepNote;
+
+  /// No description provided for @jamHeartFileOf.
+  ///
+  /// In it, this message translates to:
+  /// **'file di {name}'**
+  String jamHeartFileOf(String name);
 }
 
 class _AppLocalizationsDelegate

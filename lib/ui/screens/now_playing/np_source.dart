@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../services/audio/play_queue.dart' show PlayRepeat;
+
 /// A control of the player that not every source has; a missing one is not drawn.
 enum NpCap { speed, heart, shuffleRepeat, sleepTimer, resumeHere, karaokeMic, bars, volume }
 
@@ -23,6 +25,11 @@ abstract class NpSource {
   VoidCallback? playPause(BuildContext context, WidgetRef ref);
   VoidCallback? next(BuildContext context, WidgetRef ref);
   void seek(WidgetRef ref, Duration to);
+
+  /// With [NpCap.shuffleRepeat]; null: that button is not drawn. [player]: the
+  /// local player's button (handed in: a source must not import it).
+  Widget? shuffleButton(BuildContext context, Widget player);
+  ({PlayRepeat mode, VoidCallback cycle})? repeat(BuildContext context, WidgetRef ref);
 
   /// The bottom row's left button.
   String devicesLabel(BuildContext context, {required bool jam});

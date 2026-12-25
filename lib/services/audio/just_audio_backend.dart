@@ -18,7 +18,7 @@ bool streamLooksExpired(Object e) {
 
 class JustAudioBackend implements AudioBackend, GaplessCapable {
   /// [withEqualizer] (Android only) puts an `AndroidEqualizer` in the player's audio pipeline;
-  /// only the main player asks for it.
+  /// the main player and the Jam's ask for it.
   factory JustAudioBackend({bool withEqualizer = false}) {
     if (withEqualizer && Platform.isAndroid) {
       final eq = AndroidEqualizer();

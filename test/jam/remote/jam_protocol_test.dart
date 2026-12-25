@@ -503,6 +503,9 @@ void main() {
       final got = g.open(sealed)!;
       expect(got.state!.items, hasLength(200));
       expect(got.state!.items.first.title.length, 64);
+      // Repeat mode survives the cut.
+      final rep = g.open(h.seal(JamMsg.state, {'state': host.fitState(stateOf(bigItems()).copyWith(rep: JamRepeat.one))!})!)!;
+      expect(rep.state!.rep, JamRepeat.one);
     });
 
     test('packed in an isolate (K-JD-09) opens to the same state', () async {

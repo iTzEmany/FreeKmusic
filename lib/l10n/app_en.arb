@@ -5772,5 +5772,17 @@
         "type": "String"
       }
     }
+  },
+  "jamShuffleTogether": "Shuffle: off in «Shared turns»",
+  "jamTogetherModesNote": "«Shared turns»: turns follow the order, so shuffle is off and «Repeat» works for one track only.",
+  "jamHostTooOld": "The host has an older app: button removed",
+  "jamSleepNote": "Only your phone stops.",
+  "jamHeartFileOf": "{name}'s file",
+  "@jamHeartFileOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }
