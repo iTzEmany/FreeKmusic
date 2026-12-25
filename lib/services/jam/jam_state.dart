@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'jam_models.dart';
 import 'jam_turns.dart';
 
@@ -219,6 +221,29 @@ JamResult applyCommand(
     case JamCommandType.next:
       return _advance(s, nowMs, commit);
 
+    case JamCommandType.shuffle:
+      if (together) return const JamResult.fail(JamError.forbidden); // turns set the order
+      final rng = Random(cmd.seed);
+      var mixedAny = false;
+      // The inherited tracks keep their places: each group is shuffled on its own.
+      for (final inherited in [false, true]) {
+        final at = [
+          for (var i = s.currentIndex + 1; i < items.length; i++)
+            if (items[i].inherited == inherited) i
+        ];
+        if (at.length < 2) continue;
+        final mixed = [for (final i in at) items[i]]..shuffle(rng);
+        for (var k = 0; k < at.length; k++) {
+          items[at[k]] = mixed[k];
+        }
+        mixedAny = true;
+      }
+      return mixedAny ? commit(s.copyWith(items: items)) : JamResult.ok(s);
+
+    case JamCommandType.repeat:
+      if (together && cmd.rep == JamRepeat.all) return const JamResult.fail(JamError.forbidden);
+      return cmd.rep == s.rep ? JamResult.ok(s) : commit(s.copyWith(rep: cmd.rep));
+
     case JamCommandType.jump:
       final idx = indexOf(cmd.itemId);
       if (idx < 0) return const JamResult.fail(JamError.notFound);
@@ -231,7 +256,7 @@ JamResult applyCommand(
       if (s.speakerAwaySince != null) return JamResult.ok(s);
       // Natural end of a track, reported by the output device (either role).
       if (s.current?.id != cmd.itemId) return JamResult.ok(s);
-      return _advance(s, nowMs, commit);
+      return _advance(s, nowMs, commit, ended: true);
 
     case JamCommandType.previous:
       // The host's own state decides (D-160 rule), never a guest's stale one.
@@ -246,6 +271,7 @@ JamResult applyCommand(
       // Going back to host mode leaves the items where they are (R-104).
       return commit(s.copyWith(
           mode: m,
+          rep: m == JamMode.together && s.rep == JamRepeat.all ? JamRepeat.off : null,
           items: m == JamMode.together
               ? togetherOrder(items, s.currentIndex, order)
               : null));
@@ -296,8 +322,13 @@ JamResult applyCommand(
   }
 }
 
-JamResult _advance(JamState s, int nowMs, JamResult Function(JamState) commit) {
-  final n = s.currentIndex + 1;
+/// [ended]: the track finished by itself, the only thing `one` repeats.
+JamResult _advance(JamState s, int nowMs, JamResult Function(JamState) commit,
+    {bool ended = false}) {
+  var n = ended && s.rep == JamRepeat.one ? s.currentIndex : s.currentIndex + 1;
+  if (n >= s.items.length && s.rep == JamRepeat.all) n = 0;
+  // Same item again: a second output reporting the same end must not restart it twice.
+  if (ended && n == s.currentIndex && !_nearEnd(s, nowMs)) return JamResult.ok(s);
   if (n >= s.items.length) {
     // Queue finished: stop on the last item, rewound.
     return commit(s.copyWith(playing: false, positionMs: 0, positionAt: nowMs));
@@ -306,6 +337,13 @@ JamResult _advance(JamState s, int nowMs, JamResult Function(JamState) commit) {
       currentIndex: n,
       positionMs: 0,
       positionAt: s.synced ? nowMs + jamStartLeadMs : nowMs));
+}
+
+/// The current track is about over on the Jam clock. The margin covers a wrong
+/// duration tag; unknown duration: past the first seconds.
+bool _nearEnd(JamState s, int nowMs) {
+  final d = s.current!.durationMs;
+  return s.positionAtTime(nowMs) >= (d > 0 ? max(d - 10000, d ~/ 2) : 3000);
 }
 
 /// «Previous» as in the player (D-160): past 3 s, or on the first item, back
