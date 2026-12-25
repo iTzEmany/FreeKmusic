@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 252 | Jam: richieste d'ingresso |
 | 256 | Impostazioni: nella barra in basso con Memoria e Registro dentro, pagine, nomi, scelta unica per i download |
 | 257 | Impostazioni: ricerca con salto alla voce |
 | 258 | Misure «dopo», documenti, chiusura |
