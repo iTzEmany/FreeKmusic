@@ -863,15 +863,6 @@
       }
     }
   },
-  "downloadFormat": "Download format",
-  "downloadFormatOriginal": "Original (best quality)",
-  "downloadFormatOriginalHint": "YouTube’s audio with no re-encoding, usually Opus ~160 kbps. Not every player or car stereo reads it.",
-  "downloadFormatM4a": "M4A (recommended)",
-  "downloadFormatM4aHint": "Almost as good as the original, no re-encoding: fast, light (~1 MB/min), plays everywhere.",
-  "downloadFormatMp3High": "MP3 320 kbps",
-  "downloadFormatMp3HighHint": "Plays on anything. Re-encoded: slight loss, big files (~2.4 MB/min), slower download.",
-  "downloadFormatMp3Low": "MP3 192 kbps (lowest quality)",
-  "downloadFormatMp3LowHint": "Plays on anything, half the space of MP3 320 (~1.4 MB/min), but the lowest quality.",
   "searchCacheClear": "Clear search cache",
   "searchCacheCount": "{count, plural, =0{Empty} one{1 saved search} other{{count} saved searches}}",
   "searchCacheCleared": "Cache cleared",
@@ -6061,5 +6052,15 @@
   "settingsSpinCoverReduced": "Turned off by Reduced motion",
   "showUndoHint": "To put back what you have just changed",
   "karaokeUnavailable": "Karaoke is not available on this device",
-  "iconFollowUnavailable": "This phone’s home screen does not allow it"
+  "iconFollowUnavailable": "This phone’s home screen does not allow it",
+  "downloadChoiceOriginal": "Original",
+  "downloadChoiceOriginalHint": "Keeps the file as it is on YouTube Music, without converting it. Best quality, larger files.",
+  "downloadChoiceM4a": "M4A",
+  "downloadChoiceM4aHint": "Converts to M4A. Good quality, medium files, opens almost everywhere.",
+  "downloadChoiceMp3High": "MP3 high",
+  "downloadChoiceMp3HighHint": "Converts to high quality MP3. Opens on any player, files a bit larger than M4A.",
+  "downloadChoiceMp3Light": "MP3 light",
+  "downloadChoiceMp3LightHint": "Converts to lower quality MP3. Small files, with good headphones you can hear the difference.",
+  "downloadChoiceSaveSpace": "Save space",
+  "downloadChoiceSaveSpaceHint": "The smallest file possible. Fine for listening, not for keeping your music."
 }

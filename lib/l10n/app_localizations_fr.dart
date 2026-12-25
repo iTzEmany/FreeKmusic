@@ -1820,37 +1820,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get downloadFormat => 'Format des téléchargements';
-
-  @override
-  String get downloadFormatOriginal => 'Original (meilleure qualité)';
-
-  @override
-  String get downloadFormatOriginalHint =>
-      'L’audio de YouTube sans réencodage, souvent Opus ~160 kbps. Tous les lecteurs et autoradios ne le lisent pas.';
-
-  @override
-  String get downloadFormatM4a => 'M4A (recommandé)';
-
-  @override
-  String get downloadFormatM4aHint =>
-      'Presque comme l’original, sans réencodage : rapide, léger (~1 Mo/min), se lit partout.';
-
-  @override
-  String get downloadFormatMp3High => 'MP3 320 kbps';
-
-  @override
-  String get downloadFormatMp3HighHint =>
-      'Se lit partout. Réencodé : légère perte, gros fichiers (~2,4 Mo/min), téléchargement plus lent.';
-
-  @override
-  String get downloadFormatMp3Low => 'MP3 192 kbps (qualité minimale)';
-
-  @override
-  String get downloadFormatMp3LowHint =>
-      'Se lit partout, moitié moins lourd que le MP3 320 (~1,4 Mo/min), mais la qualité la plus basse.';
-
-  @override
   String get searchCacheClear => 'Vider le cache des recherches';
 
   @override
@@ -11274,4 +11243,39 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get iconFollowUnavailable =>
       'L’écran d’accueil de ce téléphone ne le permet pas';
+
+  @override
+  String get downloadChoiceOriginal => 'Original';
+
+  @override
+  String get downloadChoiceOriginalHint =>
+      'Garde le fichier tel qu’il est sur YouTube Music, sans le convertir. Meilleure qualité, fichiers plus lourds.';
+
+  @override
+  String get downloadChoiceM4a => 'M4A';
+
+  @override
+  String get downloadChoiceM4aHint =>
+      'Convertit en M4A. Bonne qualité, fichiers moyens, s’ouvre presque partout.';
+
+  @override
+  String get downloadChoiceMp3High => 'MP3 haute';
+
+  @override
+  String get downloadChoiceMp3HighHint =>
+      'Convertit en MP3 de haute qualité. S’ouvre sur tout lecteur, fichiers un peu plus lourds que M4A.';
+
+  @override
+  String get downloadChoiceMp3Light => 'MP3 légère';
+
+  @override
+  String get downloadChoiceMp3LightHint =>
+      'Convertit en MP3 de qualité inférieure. Petits fichiers, avec un bon casque la différence s’entend.';
+
+  @override
+  String get downloadChoiceSaveSpace => 'Économiser de l’espace';
+
+  @override
+  String get downloadChoiceSaveSpaceHint =>
+      'Le plus petit fichier possible. Bien pour écouter, pas pour conserver sa musique.';
 }

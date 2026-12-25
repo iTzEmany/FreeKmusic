@@ -9,8 +9,8 @@ const _desktopFull = SettingsContext(android: false, desktop: true, full: true);
 const _androidLite = SettingsContext(android: true, desktop: false, full: false);
 const _desktopLite = SettingsContext(android: false, desktop: true, full: false);
 
-/// The three «Casuale+» notes (R5, R7, R8) are part of the R6 row; A13 (player bars) is newer than the table.
-const _merged = {'R5', 'R7', 'R8'};
+/// The three «Casuale+» notes (R5, R7, R8) are part of the R6 row, O17 (format) is part of O14; A13 (player bars) is newer than the table.
+const _merged = {'R5', 'R7', 'R8', 'O17'};
 const _added = {'A13'};
 
 List<SettingsEntry> _visible(SettingsContext ctx) => [
@@ -39,7 +39,7 @@ void main() {
       for (final a in SettingsAdvanced.values) a: visibleEntries(a.page, a, _androidFull).length,
     };
     expect(counts.values, everyElement(lessThanOrEqualTo(8)));
-    expect(counts.values.toList(), [8, 7, 7, 5, 4, 6, 3, 5, 8, 2]);
+    expect(counts.values.toList(), [8, 7, 7, 5, 4, 6, 3, 4, 8, 2]);
     for (final e in settingsEntries) {
       if (e.advanced != null) expect(e.advanced!.page, e.page, reason: e.id);
     }
@@ -57,15 +57,15 @@ void main() {
       SettingsPage.about: 8,
       SettingsPage.shortcuts: 0,
     });
-    // 105 rows - 3 notes + 1 newer row.
-    expect(settingsEntries, hasLength(103));
+    // 105 rows - 3 notes - O17 + 1 newer row.
+    expect(settingsEntries, hasLength(102));
     expect(settingsEntries.where((e) => e.advanced == null), hasLength(48));
-    // Android only: 11; desktop only: 2; YouTube only: 9.
+    // Android only: 11; desktop only: 2; YouTube only: 8.
     expect(settingsEntries.where((e) => e.platform == SettingsPlatform.android), hasLength(11));
     expect(settingsEntries.where((e) => e.platform == SettingsPlatform.desktop).map((e) => e.id), ['I1', 'S1']);
-    expect(settingsEntries.where((e) => e.full), hasLength(9));
-    expect(_visible(_androidFull), hasLength(101));
-    expect(_visible(_desktopFull), hasLength(92));
+    expect(settingsEntries.where((e) => e.full), hasLength(8));
+    expect(_visible(_androidFull), hasLength(100));
+    expect(_visible(_desktopFull), hasLength(91));
     expect(_visible(_androidLite), hasLength(92));
     expect(_visible(_desktopLite), hasLength(83));
   });

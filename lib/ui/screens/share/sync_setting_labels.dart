@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../data/repositories/library_entries.dart' show LibrarySort;
 import '../../../l10n/app_localizations.dart';
 import '../../../core/audio/audio_prefs.dart' show TransitionMode;
+import '../../../core/online/download_choice.dart';
 import '../../../core/online/yt_types.dart' show AudioQuality, DownloadFormat;
 import '../../../core/theme/palette.dart';
 import '../settings/accent_picker.dart';
@@ -31,7 +32,7 @@ final Map<String, String Function(AppLocalizations)> syncSettingLabels = {
   'normalizeVolume': (l) => l.normalizeVolume,
   'librarySort': (l) => l.sortBy,
   'librarySortAscending': (l) => l.syncSettingSortDirection,
-  'downloadFormat': (l) => l.downloadFormat,
+  'downloadFormat': (l) => l.qualityDownload,
   'downloadQuality': (l) => l.qualityDownload,
   'streamQuality': (l) => l.qualityStream,
   'importSureThreshold': (l) => l.importSureThreshold,
@@ -84,7 +85,7 @@ String syncSettingValue(AppLocalizations l, String key, Object? v) {
       null => '$v',
     },
     'downloadFormat' => switch (DownloadFormat.values.asNameMap()['$v']) {
-      final f? => downloadFormatLabel(l, f),
+      final f? => downloadChoiceLabel(l, DownloadChoice.of(f, AudioQuality.high)),
       null => '$v',
     },
     'downloadQuality' || 'streamQuality' => switch (AudioQuality.values

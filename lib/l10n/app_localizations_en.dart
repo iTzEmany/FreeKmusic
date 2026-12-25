@@ -1795,37 +1795,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get downloadFormat => 'Download format';
-
-  @override
-  String get downloadFormatOriginal => 'Original (best quality)';
-
-  @override
-  String get downloadFormatOriginalHint =>
-      'YouTube’s audio with no re-encoding, usually Opus ~160 kbps. Not every player or car stereo reads it.';
-
-  @override
-  String get downloadFormatM4a => 'M4A (recommended)';
-
-  @override
-  String get downloadFormatM4aHint =>
-      'Almost as good as the original, no re-encoding: fast, light (~1 MB/min), plays everywhere.';
-
-  @override
-  String get downloadFormatMp3High => 'MP3 320 kbps';
-
-  @override
-  String get downloadFormatMp3HighHint =>
-      'Plays on anything. Re-encoded: slight loss, big files (~2.4 MB/min), slower download.';
-
-  @override
-  String get downloadFormatMp3Low => 'MP3 192 kbps (lowest quality)';
-
-  @override
-  String get downloadFormatMp3LowHint =>
-      'Plays on anything, half the space of MP3 320 (~1.4 MB/min), but the lowest quality.';
-
-  @override
   String get searchCacheClear => 'Clear search cache';
 
   @override
@@ -11023,4 +10992,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get iconFollowUnavailable =>
       'This phone’s home screen does not allow it';
+
+  @override
+  String get downloadChoiceOriginal => 'Original';
+
+  @override
+  String get downloadChoiceOriginalHint =>
+      'Keeps the file as it is on YouTube Music, without converting it. Best quality, larger files.';
+
+  @override
+  String get downloadChoiceM4a => 'M4A';
+
+  @override
+  String get downloadChoiceM4aHint =>
+      'Converts to M4A. Good quality, medium files, opens almost everywhere.';
+
+  @override
+  String get downloadChoiceMp3High => 'MP3 high';
+
+  @override
+  String get downloadChoiceMp3HighHint =>
+      'Converts to high quality MP3. Opens on any player, files a bit larger than M4A.';
+
+  @override
+  String get downloadChoiceMp3Light => 'MP3 light';
+
+  @override
+  String get downloadChoiceMp3LightHint =>
+      'Converts to lower quality MP3. Small files, with good headphones you can hear the difference.';
+
+  @override
+  String get downloadChoiceSaveSpace => 'Save space';
+
+  @override
+  String get downloadChoiceSaveSpaceHint =>
+      'The smallest file possible. Fine for listening, not for keeping your music.';
 }

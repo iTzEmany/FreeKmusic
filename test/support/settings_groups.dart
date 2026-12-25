@@ -25,7 +25,7 @@ class DownloadSettingsTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Column(
-    children: [YtDlpTile(), DownloadParallelTile(), DownloadFormatTile(), SearchCacheTile(), DownloadRateTile()],
+    children: [YtDlpTile(), DownloadParallelTile(), DownloadChoiceTile(), SearchCacheTile(), DownloadRateTile()],
   );
 }
 

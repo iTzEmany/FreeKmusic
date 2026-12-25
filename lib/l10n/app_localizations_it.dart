@@ -1799,37 +1799,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get downloadFormat => 'Formato dei download';
-
-  @override
-  String get downloadFormatOriginal => 'Originale (qualità massima)';
-
-  @override
-  String get downloadFormatOriginalHint =>
-      'L’audio di YouTube senza ricodifica, di solito Opus ~160 kbps. Non tutti i lettori e le autoradio lo leggono.';
-
-  @override
-  String get downloadFormatM4a => 'M4A (consigliato)';
-
-  @override
-  String get downloadFormatM4aHint =>
-      'Quasi come l’originale, senza ricodifica: veloce, leggero (~1 MB/min), si legge ovunque.';
-
-  @override
-  String get downloadFormatMp3High => 'MP3 320 kbps';
-
-  @override
-  String get downloadFormatMp3HighHint =>
-      'Compatibile con tutto. Ricodificato: lieve perdita, file grandi (~2,4 MB/min), download più lento.';
-
-  @override
-  String get downloadFormatMp3Low => 'MP3 192 kbps (qualità minima)';
-
-  @override
-  String get downloadFormatMp3LowHint =>
-      'Compatibile con tutto, metà spazio dell’MP3 320 (~1,4 MB/min), ma la qualità più bassa.';
-
-  @override
   String get searchCacheClear => 'Svuota cache ricerche';
 
   @override
@@ -7483,7 +7452,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get logBackupFailed => 'Backup automatico non riuscito';
 
   @override
-  String get qualityDownload => 'Qualità download';
+  String get qualityDownload => 'Qualità dei download';
 
   @override
   String get qualityStream => 'Qualità streaming';
@@ -11063,4 +11032,39 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get iconFollowUnavailable =>
       'La schermata Home di questo telefono non lo permette';
+
+  @override
+  String get downloadChoiceOriginal => 'Originale';
+
+  @override
+  String get downloadChoiceOriginalHint =>
+      'Tieni il file com’è su YouTube Music, senza convertirlo. Qualità migliore, file più grandi.';
+
+  @override
+  String get downloadChoiceM4a => 'M4A';
+
+  @override
+  String get downloadChoiceM4aHint =>
+      'Converte in M4A. Buona qualità, file medi, si apre quasi ovunque.';
+
+  @override
+  String get downloadChoiceMp3High => 'MP3 alta';
+
+  @override
+  String get downloadChoiceMp3HighHint =>
+      'Converte in MP3 con qualità alta. Si apre su qualsiasi lettore, file un po’ più grandi di M4A.';
+
+  @override
+  String get downloadChoiceMp3Light => 'MP3 leggera';
+
+  @override
+  String get downloadChoiceMp3LightHint =>
+      'Converte in MP3 con qualità più bassa. File piccoli, con buone cuffie la differenza si sente.';
+
+  @override
+  String get downloadChoiceSaveSpace => 'Risparmia spazio';
+
+  @override
+  String get downloadChoiceSaveSpaceHint =>
+      'Il file più piccolo possibile. Va bene per ascoltare, non per conservare la musica.';
 }

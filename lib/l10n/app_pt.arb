@@ -997,15 +997,6 @@
       }
     }
   },
-  "downloadFormat": "Formato das transferências",
-  "downloadFormatOriginal": "Original (qualidade máxima)",
-  "downloadFormatOriginalHint": "O áudio do YouTube sem recodificação, normalmente Opus ~160 kbps. Nem todos os leitores e autorrádios o leem.",
-  "downloadFormatM4a": "M4A (recomendado)",
-  "downloadFormatM4aHint": "Quase igual ao original, sem recodificação: rápido, leve (~1 MB/min), lê-se em todo o lado.",
-  "downloadFormatMp3High": "MP3 320 kbps",
-  "downloadFormatMp3HighHint": "Compatível com tudo. Recodificado: ligeira perda, ficheiros grandes (~2,4 MB/min), transferência mais lenta.",
-  "downloadFormatMp3Low": "MP3 192 kbps (qualidade mínima)",
-  "downloadFormatMp3LowHint": "Compatível com tudo, metade do espaço do MP3 320 (~1,4 MB/min), mas a qualidade mais baixa.",
   "searchCacheClear": "Esvaziar cache de pesquisas",
   "searchCacheCount": "{count, plural, =0{Vazia} one{1 pesquisa guardada} other{{count} pesquisas guardadas}}",
   "@searchCacheCount": {
@@ -6268,5 +6259,15 @@
   "settingsSpinCoverReduced": "Desligada por Animações reduzidas",
   "showUndoHint": "Para repor o que acabaste de mudar",
   "karaokeUnavailable": "O karaoke não está disponível neste dispositivo",
-  "iconFollowUnavailable": "O ecrã principal deste telemóvel não o permite"
+  "iconFollowUnavailable": "O ecrã principal deste telemóvel não o permite",
+  "downloadChoiceOriginal": "Original",
+  "downloadChoiceOriginalHint": "Mantém o ficheiro como está no YouTube Music, sem o converter. Melhor qualidade, ficheiros maiores.",
+  "downloadChoiceM4a": "M4A",
+  "downloadChoiceM4aHint": "Converte para M4A. Boa qualidade, ficheiros médios, abre em quase todo o lado.",
+  "downloadChoiceMp3High": "MP3 alta",
+  "downloadChoiceMp3HighHint": "Converte para MP3 de alta qualidade. Abre em qualquer leitor, ficheiros um pouco maiores que M4A.",
+  "downloadChoiceMp3Light": "MP3 leve",
+  "downloadChoiceMp3LightHint": "Converte para MP3 de qualidade mais baixa. Ficheiros pequenos, com bons auscultadores nota-se a diferença.",
+  "downloadChoiceSaveSpace": "Poupar espaço",
+  "downloadChoiceSaveSpaceHint": "O ficheiro mais pequeno possível. Serve para ouvir, não para guardar a música."
 }

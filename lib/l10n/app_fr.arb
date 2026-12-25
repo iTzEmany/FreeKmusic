@@ -997,15 +997,6 @@
       }
     }
   },
-  "downloadFormat": "Format des téléchargements",
-  "downloadFormatOriginal": "Original (meilleure qualité)",
-  "downloadFormatOriginalHint": "L’audio de YouTube sans réencodage, souvent Opus ~160 kbps. Tous les lecteurs et autoradios ne le lisent pas.",
-  "downloadFormatM4a": "M4A (recommandé)",
-  "downloadFormatM4aHint": "Presque comme l’original, sans réencodage : rapide, léger (~1 Mo/min), se lit partout.",
-  "downloadFormatMp3High": "MP3 320 kbps",
-  "downloadFormatMp3HighHint": "Se lit partout. Réencodé : légère perte, gros fichiers (~2,4 Mo/min), téléchargement plus lent.",
-  "downloadFormatMp3Low": "MP3 192 kbps (qualité minimale)",
-  "downloadFormatMp3LowHint": "Se lit partout, moitié moins lourd que le MP3 320 (~1,4 Mo/min), mais la qualité la plus basse.",
   "searchCacheClear": "Vider le cache des recherches",
   "searchCacheCount": "{count, plural, =0{Vide} one{1 recherche enregistrée} other{{count} recherches enregistrées}}",
   "@searchCacheCount": {
@@ -6268,5 +6259,15 @@
   "settingsSpinCoverReduced": "Désactivée par Animations réduites",
   "showUndoHint": "Pour rétablir ce que vous venez de modifier",
   "karaokeUnavailable": "Le karaoké n’est pas disponible sur cet appareil",
-  "iconFollowUnavailable": "L’écran d’accueil de ce téléphone ne le permet pas"
+  "iconFollowUnavailable": "L’écran d’accueil de ce téléphone ne le permet pas",
+  "downloadChoiceOriginal": "Original",
+  "downloadChoiceOriginalHint": "Garde le fichier tel qu’il est sur YouTube Music, sans le convertir. Meilleure qualité, fichiers plus lourds.",
+  "downloadChoiceM4a": "M4A",
+  "downloadChoiceM4aHint": "Convertit en M4A. Bonne qualité, fichiers moyens, s’ouvre presque partout.",
+  "downloadChoiceMp3High": "MP3 haute",
+  "downloadChoiceMp3HighHint": "Convertit en MP3 de haute qualité. S’ouvre sur tout lecteur, fichiers un peu plus lourds que M4A.",
+  "downloadChoiceMp3Light": "MP3 légère",
+  "downloadChoiceMp3LightHint": "Convertit en MP3 de qualité inférieure. Petits fichiers, avec un bon casque la différence s’entend.",
+  "downloadChoiceSaveSpace": "Économiser de l’espace",
+  "downloadChoiceSaveSpaceHint": "Le plus petit fichier possible. Bien pour écouter, pas pour conserver sa musique."
 }

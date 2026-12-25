@@ -59,7 +59,7 @@ final libraryEntries = [
     page: SettingsPage.library,
     section: SettingsSection.streaming,
     title: (l) => l.qualityStream,
-    builder: (_) => const QualityTile(stream: true),
+    builder: (_) => const QualityTile(),
   ),
   SettingsEntry(
     id: 'L13',

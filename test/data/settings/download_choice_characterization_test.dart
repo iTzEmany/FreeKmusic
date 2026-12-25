@@ -1,4 +1,6 @@
-// Flipped by F-1627 (fase 256): quality and format become one choice; this table is the oracle of the conversion.
+// F-1627 (fase 256): quality and format are one choice in the settings; yt-dlp still gets the stored pair,
+// so this table stays the oracle of what a stored pair downloads, and what a pick downloads.
+import 'package:codecore/core/online/download_choice.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/ytdlp/yt_dlp_args.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,6 +78,20 @@ void main() {
             reason: '$f + $q without ffmpeg');
         expect(reservedExtension(hasFfmpeg: false, options: o), 'm4a');
       }
+    }
+  });
+
+  // Flipped: what the user can pick is no more the 12 pairs but five of them.
+  test('the five picks download what their pair downloaded before', () {
+    for (final c in DownloadChoice.values) {
+      final row = _withFfmpeg.singleWhere((r) => r.$1 == c.format && r.$2 == c.quality);
+      final o = DownloadOptions(format: c.format, quality: c.quality);
+      expect(
+        _choicePart(_args(c.format, c.quality, true)),
+        ['-f', row.$3, '-x', if (row.$4 != null) ...['--audio-format', row.$4!, '--audio-quality', row.$5!]],
+        reason: c.name,
+      );
+      expect(reservedExtension(hasFfmpeg: true, options: o), row.$6, reason: c.name);
     }
   });
 

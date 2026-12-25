@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/online/download_choice.dart';
 import '../../../core/app_info.dart';
 import '../../../core/constants.dart';
 import '../../../l10n/l10n_ext.dart';
@@ -60,7 +61,7 @@ String settingsSummary(BuildContext context, WidgetRef ref, SettingsPage p) {
       );
     case SettingsPage.online:
       return kEnableYoutube
-          ? downloadFormatLabel(l, s.downloadFormat)
+          ? downloadChoiceLabel(l, DownloadChoice.of(s.downloadFormat, s.downloadQuality))
           : (s.autoEnrich ? l.autoEnrich : l.settingsOnline);
     case SettingsPage.network:
       final n = ref.watch(trustedDevicesProvider).all.length;

@@ -101,7 +101,8 @@ const _sameAsItalian = {
   'searchSourceYoutube',
   'searchSourceYoutubeMusic',
   'searchSourceSoundcloud',
-  'downloadFormatMp3High',
+  'downloadChoiceM4a',
+  'downloadChoiceMp3High', // es and pt
   'importPhaseDownloading',
   'activityLog',
   'importPhaseDownloadStart',

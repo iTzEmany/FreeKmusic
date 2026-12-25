@@ -3001,60 +3001,6 @@ abstract class AppLocalizations {
   /// **'Download, {title}, nuovo tentativo tra {seconds} s ({attempt}/{max})'**
   String activityDownloadRetry(String title, int seconds, int attempt, int max);
 
-  /// No description provided for @downloadFormat.
-  ///
-  /// In it, this message translates to:
-  /// **'Formato dei download'**
-  String get downloadFormat;
-
-  /// No description provided for @downloadFormatOriginal.
-  ///
-  /// In it, this message translates to:
-  /// **'Originale (qualità massima)'**
-  String get downloadFormatOriginal;
-
-  /// No description provided for @downloadFormatOriginalHint.
-  ///
-  /// In it, this message translates to:
-  /// **'L’audio di YouTube senza ricodifica, di solito Opus ~160 kbps. Non tutti i lettori e le autoradio lo leggono.'**
-  String get downloadFormatOriginalHint;
-
-  /// No description provided for @downloadFormatM4a.
-  ///
-  /// In it, this message translates to:
-  /// **'M4A (consigliato)'**
-  String get downloadFormatM4a;
-
-  /// No description provided for @downloadFormatM4aHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Quasi come l’originale, senza ricodifica: veloce, leggero (~1 MB/min), si legge ovunque.'**
-  String get downloadFormatM4aHint;
-
-  /// No description provided for @downloadFormatMp3High.
-  ///
-  /// In it, this message translates to:
-  /// **'MP3 320 kbps'**
-  String get downloadFormatMp3High;
-
-  /// No description provided for @downloadFormatMp3HighHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Compatibile con tutto. Ricodificato: lieve perdita, file grandi (~2,4 MB/min), download più lento.'**
-  String get downloadFormatMp3HighHint;
-
-  /// No description provided for @downloadFormatMp3Low.
-  ///
-  /// In it, this message translates to:
-  /// **'MP3 192 kbps (qualità minima)'**
-  String get downloadFormatMp3Low;
-
-  /// No description provided for @downloadFormatMp3LowHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Compatibile con tutto, metà spazio dell’MP3 320 (~1,4 MB/min), ma la qualità più bassa.'**
-  String get downloadFormatMp3LowHint;
-
   /// No description provided for @searchCacheClear.
   ///
   /// In it, this message translates to:
@@ -11887,7 +11833,7 @@ abstract class AppLocalizations {
   /// No description provided for @qualityDownload.
   ///
   /// In it, this message translates to:
-  /// **'Qualità download'**
+  /// **'Qualità dei download'**
   String get qualityDownload;
 
   /// No description provided for @qualityStream.
@@ -16911,6 +16857,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La schermata Home di questo telefono non lo permette'**
   String get iconFollowUnavailable;
+
+  /// No description provided for @downloadChoiceOriginal.
+  ///
+  /// In it, this message translates to:
+  /// **'Originale'**
+  String get downloadChoiceOriginal;
+
+  /// No description provided for @downloadChoiceOriginalHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni il file com’è su YouTube Music, senza convertirlo. Qualità migliore, file più grandi.'**
+  String get downloadChoiceOriginalHint;
+
+  /// No description provided for @downloadChoiceM4a.
+  ///
+  /// In it, this message translates to:
+  /// **'M4A'**
+  String get downloadChoiceM4a;
+
+  /// No description provided for @downloadChoiceM4aHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Converte in M4A. Buona qualità, file medi, si apre quasi ovunque.'**
+  String get downloadChoiceM4aHint;
+
+  /// No description provided for @downloadChoiceMp3High.
+  ///
+  /// In it, this message translates to:
+  /// **'MP3 alta'**
+  String get downloadChoiceMp3High;
+
+  /// No description provided for @downloadChoiceMp3HighHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Converte in MP3 con qualità alta. Si apre su qualsiasi lettore, file un po’ più grandi di M4A.'**
+  String get downloadChoiceMp3HighHint;
+
+  /// No description provided for @downloadChoiceMp3Light.
+  ///
+  /// In it, this message translates to:
+  /// **'MP3 leggera'**
+  String get downloadChoiceMp3Light;
+
+  /// No description provided for @downloadChoiceMp3LightHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Converte in MP3 con qualità più bassa. File piccoli, con buone cuffie la differenza si sente.'**
+  String get downloadChoiceMp3LightHint;
+
+  /// No description provided for @downloadChoiceSaveSpace.
+  ///
+  /// In it, this message translates to:
+  /// **'Risparmia spazio'**
+  String get downloadChoiceSaveSpace;
+
+  /// No description provided for @downloadChoiceSaveSpaceHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file più piccolo possibile. Va bene per ascoltare, non per conservare la musica.'**
+  String get downloadChoiceSaveSpaceHint;
 }
 
 class _AppLocalizationsDelegate

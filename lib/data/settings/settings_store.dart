@@ -102,10 +102,14 @@ class SettingsStore {
 
   Future<bool> _write(AppSettings s, AppSettings? old) async {
     var ok = true; final was = old == null ? null : AppSettingsCodec.encode(old);
-    for (final e in AppSettingsCodec.encode(s).entries) {
+    final now = AppSettingsCodec.encode(s);
+    // The two download keys are one choice: a change to either stores both.
+    const pair = [PrefKeys.downloadFormat, PrefKeys.downloadQuality];
+    final pairChanged = was != null && pair.any((k) => was[k] != now[k]);
+    for (final e in now.entries) {
       // Also an absent or wrong-typed key: the first save stores every setting (as 1.9.0 did, so a backup
       // carries them all) and heals a damaged value.
-      if (was == null || !_same(was[e.key], e.value) || !_stored(e.key, e.value)) {
+      if (was == null || (pairChanged && pair.contains(e.key)) || !_same(was[e.key], e.value) || !_stored(e.key, e.value)) {
         if (!await _put(e.key, _keepUnknown(e.key, e.value))) ok = false;
       }
     }

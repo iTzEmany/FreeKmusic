@@ -14,31 +14,27 @@ String audioQualityLabel(AppLocalizations l, AudioQuality q) => switch (q) {
   AudioQuality.low => l.qualityLow,
 };
 
-/// D-580: «Qualità download» or «Qualità streaming».
+/// D-580: «Qualità streaming».
 class QualityTile extends ConsumerWidget {
-  const QualityTile({super.key, required this.stream});
-
-  final bool stream;
+  const QualityTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final value = ref.watch(settingsProvider.select((s) => stream ? s.streamQuality : s.downloadQuality));
+    final value = ref.watch(settingsProvider.select((s) => s.streamQuality));
     return ListTile(
-      leading: Icon(stream ? Icons.wifi_tethering : Icons.high_quality_outlined),
-      title: Text(stream ? l.qualityStream : l.qualityDownload),
+      leading: const Icon(Icons.wifi_tethering),
+      title: Text(l.qualityStream),
       subtitle: Text(audioQualityLabel(l, value)),
       onTap: () async {
         final q = await showChoiceDialog<AudioQuality>(
           context,
-          title: stream ? l.qualityStream : l.qualityDownload,
+          title: l.qualityStream,
           current: value,
           options: [for (final q in AudioQuality.values) (value: q, label: audioQualityLabel(l, q))],
         );
         if (q == null || q == value) return;
-        ref.read(settingsProvider.notifier).update(
-          (s) => stream ? s.copyWith(streamQuality: q) : s.copyWith(downloadQuality: q),
-        );
+        ref.read(settingsProvider.notifier).update((s) => s.copyWith(streamQuality: q));
       },
     );
   }

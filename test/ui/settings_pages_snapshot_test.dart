@@ -31,7 +31,7 @@ const _contexts = {
 
 const _androidOnly = {'A7', 'R15', 'R16', 'R10', 'L1', 'N1', 'N2', 'N3', 'N4', 'N5', 'N16'};
 const _desktopOnly = {'I1', 'S1'};
-const _fullOnly = {'L5', 'O11', 'O9', 'O10', 'O15', 'O16', 'O17', 'O18', 'O19'};
+const _fullOnly = {'L5', 'O11', 'O9', 'O10', 'O15', 'O16', 'O18', 'O19'};
 
 String _screen(SettingsEntry e) => e.advanced == null ? e.page.name : '${e.page.name}/${e.advanced!.name}';
 
@@ -106,8 +106,8 @@ void main() {
       final av = RegExp(r'^AV(\d)').firstMatch(proposed)?.group(1);
       table[cells[1]] = av != null ? 'av$av' : (proposed == 'Daylist' ? 'avd' : pages[proposed]!);
     }
-    // R5, R7, R8 are the subtitle of R6; A13 (player bars) is newer than the table.
-    table.removeWhere((id, _) => const {'R5', 'R7', 'R8'}.contains(id));
+    // R5, R7, R8 are the subtitle of R6, O17 is part of O14 (F-1627); A13 (player bars) is newer than the table.
+    table.removeWhere((id, _) => const {'R5', 'R7', 'R8', 'O17'}.contains(id));
     table['A13'] = 'av1';
     expect({for (final e in settingsEntries) e.id: e.advanced?.name ?? e.page.name}, table);
   });
@@ -236,7 +236,7 @@ final _android = <String>[
   'O4 online › songData › Testi automatici',
   'O2 online › charts › Paese delle classifiche',
   'O13 online › download › Cartella dei download',
-  'O14 online › download › Qualità download',
+  'O14 online › download › Qualità dei download',
   'O5 online/av6 › onlineData › Curiosità automatiche',
   'O6 online/av6 › onlineData › Metadati da Deezer',
   'O7 online/av6 › onlineData › Riconosci dal suono (AcoustID)',
@@ -248,7 +248,6 @@ final _android = <String>[
   'O12 online/av7 › podcast › Aggiorna i podcast in background',
   'O15 online/av8 › downloader › yt-dlp',
   'O16 online/av8 › downloader › Download contemporanei',
-  'O17 online/av8 › downloader › Formato dei download',
   'O18 online/av8 › downloader › Limite di velocità',
   'O19 online/av8 › downloader › Svuota cache ricerche',
   'N1 network › mobileData › Usa i dati mobili',

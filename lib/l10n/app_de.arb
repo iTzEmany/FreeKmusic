@@ -863,15 +863,6 @@
       }
     }
   },
-  "downloadFormat": "Download-Format",
-  "downloadFormatOriginal": "Original (beste Qualität)",
-  "downloadFormatOriginalHint": "Das Audio von YouTube ohne Neukodierung, meist Opus ~160 kbps. Nicht jeder Player und jedes Autoradio spielt es ab.",
-  "downloadFormatM4a": "M4A (empfohlen)",
-  "downloadFormatM4aHint": "Fast wie das Original, ohne Neukodierung: schnell, klein (~1 MB/min), läuft überall.",
-  "downloadFormatMp3High": "MP3 320 kbps",
-  "downloadFormatMp3HighHint": "Läuft auf allem. Neu kodiert: leichter Verlust, große Dateien (~2,4 MB/min), langsamerer Download.",
-  "downloadFormatMp3Low": "MP3 192 kbps (niedrigste Qualität)",
-  "downloadFormatMp3LowHint": "Läuft auf allem, halb so groß wie MP3 320 (~1,4 MB/min), aber die niedrigste Qualität.",
   "searchCacheClear": "Suchcache leeren",
   "searchCacheCount": "{count, plural, =0{Leer} one{1 gespeicherte Suche} other{{count} gespeicherte Suchen}}",
   "searchCacheCleared": "Cache geleert",
@@ -6058,5 +6049,15 @@
   "settingsSpinCoverReduced": "Durch «Reduzierte Animationen» ausgeschaltet",
   "showUndoHint": "Um das gerade Geänderte zurückzuholen",
   "karaokeUnavailable": "Karaoke ist auf diesem Gerät nicht verfügbar",
-  "iconFollowUnavailable": "Der Startbildschirm dieses Telefons erlaubt das nicht"
+  "iconFollowUnavailable": "Der Startbildschirm dieses Telefons erlaubt das nicht",
+  "downloadChoiceOriginal": "Original",
+  "downloadChoiceOriginalHint": "Behält die Datei so, wie sie bei YouTube Music ist, ohne Umwandlung. Beste Qualität, größere Dateien.",
+  "downloadChoiceM4a": "M4A",
+  "downloadChoiceM4aHint": "Wandelt in M4A um. Gute Qualität, mittelgroße Dateien, läuft fast überall.",
+  "downloadChoiceMp3High": "MP3 hoch",
+  "downloadChoiceMp3HighHint": "Wandelt in MP3 mit hoher Qualität um. Läuft auf jedem Player, Dateien etwas größer als M4A.",
+  "downloadChoiceMp3Light": "MP3 klein",
+  "downloadChoiceMp3LightHint": "Wandelt in MP3 mit geringerer Qualität um. Kleine Dateien, mit guten Kopfhörern hört man den Unterschied.",
+  "downloadChoiceSaveSpace": "Platz sparen",
+  "downloadChoiceSaveSpaceHint": "Die kleinstmögliche Datei. Gut zum Hören, nicht zum Aufbewahren der Musik."
 }

@@ -1168,15 +1168,6 @@
       }
     }
   },
-  "downloadFormat": "Formato dei download",
-  "downloadFormatOriginal": "Originale (qualità massima)",
-  "downloadFormatOriginalHint": "L’audio di YouTube senza ricodifica, di solito Opus ~160 kbps. Non tutti i lettori e le autoradio lo leggono.",
-  "downloadFormatM4a": "M4A (consigliato)",
-  "downloadFormatM4aHint": "Quasi come l’originale, senza ricodifica: veloce, leggero (~1 MB/min), si legge ovunque.",
-  "downloadFormatMp3High": "MP3 320 kbps",
-  "downloadFormatMp3HighHint": "Compatibile con tutto. Ricodificato: lieve perdita, file grandi (~2,4 MB/min), download più lento.",
-  "downloadFormatMp3Low": "MP3 192 kbps (qualità minima)",
-  "downloadFormatMp3LowHint": "Compatibile con tutto, metà spazio dell’MP3 320 (~1,4 MB/min), ma la qualità più bassa.",
   "searchCacheClear": "Svuota cache ricerche",
   "searchCacheCount": "{count, plural, =0{Vuota} one{1 ricerca salvata} other{{count} ricerche salvate}}",
   "searchCacheCleared": "Cache svuotata",
@@ -4681,7 +4672,7 @@
   "logBackupSub": "Salvato nella cartella scelta.",
   "autoBackupHintAndroid": "I backup vanno in Documenti/FreeKmusic: copiali altrove per tenerli al sicuro.",
   "logBackupFailed": "Backup automatico non riuscito",
-  "qualityDownload": "Qualità download",
+  "qualityDownload": "Qualità dei download",
   "qualityStream": "Qualità streaming",
   "qualityHigh": "Alta",
   "qualityMedium": "Media (~128 kbps)",
@@ -7108,5 +7099,15 @@
   "settingsSpinCoverReduced": "Spenta da Animazioni ridotte",
   "showUndoHint": "Per rimettere a posto quello che hai appena cambiato",
   "karaokeUnavailable": "Il karaoke non è disponibile su questo dispositivo",
-  "iconFollowUnavailable": "La schermata Home di questo telefono non lo permette"
+  "iconFollowUnavailable": "La schermata Home di questo telefono non lo permette",
+  "downloadChoiceOriginal": "Originale",
+  "downloadChoiceOriginalHint": "Tieni il file com’è su YouTube Music, senza convertirlo. Qualità migliore, file più grandi.",
+  "downloadChoiceM4a": "M4A",
+  "downloadChoiceM4aHint": "Converte in M4A. Buona qualità, file medi, si apre quasi ovunque.",
+  "downloadChoiceMp3High": "MP3 alta",
+  "downloadChoiceMp3HighHint": "Converte in MP3 con qualità alta. Si apre su qualsiasi lettore, file un po’ più grandi di M4A.",
+  "downloadChoiceMp3Light": "MP3 leggera",
+  "downloadChoiceMp3LightHint": "Converte in MP3 con qualità più bassa. File piccoli, con buone cuffie la differenza si sente.",
+  "downloadChoiceSaveSpace": "Risparmia spazio",
+  "downloadChoiceSaveSpaceHint": "Il file più piccolo possibile. Va bene per ascoltare, non per conservare la musica."
 }

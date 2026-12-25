@@ -5,7 +5,6 @@ import '../enrich_library_tile.dart';
 import '../models_screen.dart';
 import '../online_switch_tiles.dart';
 import '../podcast_background_tile.dart';
-import '../quality_tiles.dart';
 import '../release_settings_tiles.dart';
 import 'settings_entry.dart';
 
@@ -50,7 +49,7 @@ final onlineEntries = [
     page: SettingsPage.online,
     section: SettingsSection.download,
     title: (l) => l.qualityDownload,
-    builder: (_) => const QualityTile(stream: false),
+    builder: (_) => const DownloadChoiceTile(),
   ),
   SettingsEntry(
     id: 'O5',
@@ -144,15 +143,6 @@ final onlineEntries = [
     full: true,
     title: (l) => l.downloadParallel,
     builder: (_) => const DownloadParallelTile(),
-  ),
-  SettingsEntry(
-    id: 'O17',
-    page: SettingsPage.online,
-    section: SettingsSection.downloader,
-    advanced: SettingsAdvanced.av8,
-    full: true,
-    title: (l) => l.downloadFormat,
-    builder: (_) => const DownloadFormatTile(),
   ),
   SettingsEntry(
     id: 'O18',

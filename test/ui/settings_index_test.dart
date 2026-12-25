@@ -124,7 +124,7 @@ void main() {
     _size(t, 400, 3000);
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.online)));
-    expect(find.text('Qualità download'), findsOneWidget);
+    expect(find.text('Qualità dei download'), findsOneWidget);
     expect(find.text('Download contemporanei'), findsNothing);
     expect(find.text('Fasce del giorno'), findsNothing);
     await t.tap(find.byKey(const ValueKey('settings-more-av8')));
@@ -135,7 +135,7 @@ void main() {
 
     final h2 = await Harness.create(t);
     await h2.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.library)));
-    expect(find.text('Qualità download'), findsNothing);
+    expect(find.text('Qualità dei download'), findsNothing);
     expect(find.text('Backup automatico'), findsNothing);
     await h2.dispose(t);
   });

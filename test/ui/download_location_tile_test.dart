@@ -34,14 +34,14 @@ void main() {
 
   testWidgets('quality tile: value as subtitle, no dropdown; a dialog changes it', (tester) async {
     final h = await Harness.create(tester);
-    await h.pump(tester, const Scaffold(body: QualityTile(stream: false)));
+    await h.pump(tester, const Scaffold(body: QualityTile()));
     expect(find.byType(DropdownButton<AudioQuality>), findsNothing);
     await tester.tap(find.byType(ListTile));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Bassa'));
     await tester.pumpAndSettle();
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-    expect(c.read(settingsProvider).downloadQuality, AudioQuality.low);
+    expect(c.read(settingsProvider).streamQuality, AudioQuality.low);
     await h.dispose(tester);
   });
 }
