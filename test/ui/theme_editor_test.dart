@@ -17,6 +17,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:path/path.dart' as p;
+
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
 
@@ -34,6 +36,16 @@ Future<void> _until(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 200 && !done(); i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Ends the page and lets the picture reads still running close their file: Windows does not delete an open one.
+/// Each step of a read needs a turn of the real event loop and one of the test's.
+Future<void> _closePictures(WidgetTester tester, Harness h) async {
+  await h.dispose(tester);
+  for (var i = 0; i < 20; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    await tester.pump();
   }
 }
 
@@ -252,7 +264,7 @@ void main() {
       await _until(tester, () => find.text("Impossibile usare l’immagine. Scegline un’altra.").evaluate().isNotEmpty);
       expect(find.text("Impossibile usare l’immagine. Scegline un’altra."), findsOneWidget);
       expect(seen, isEmpty);
-      await h.dispose(tester);
+      await _closePictures(tester, h);
     });
 
     // The scaling itself is covered by test/services/theme/background_image_test.dart:
@@ -276,7 +288,7 @@ void main() {
       expect(find.text('Oscuramento'), findsOneWidget);
       expect(find.text('Sfocatura'), findsOneWidget);
       expect(find.text('Rimuovi immagine'), findsOneWidget);
-      await h.dispose(tester);
+      await _closePictures(tester, h);
     });
 
     testWidgets('without a picture the sliders are not shown; the cover-tint switch is', (tester) async {
@@ -430,7 +442,7 @@ void main() {
       await _until(tester, () => pictures().length == 2 && find.byType(CircularProgressIndicator).evaluate().isEmpty);
       await _settle(tester);
       expect(old.existsSync(), isTrue, reason: 'nothing is saved yet');
-      final fresh = pictures().singleWhere((p) => p != old.path);
+      final fresh = pictures().singleWhere((f) => !p.equals(f, old.path)); // the listing says \ on Windows
       if (save) {
         await tester.tap(saveButton());
       } else {
@@ -439,8 +451,8 @@ void main() {
       }
       await _settle(tester);
       await _until(tester, () => pictures().length == 1);
-      expect(pictures(), [save ? fresh : old.path]);
-      await h.dispose(tester);
+      expect(p.equals(pictures().single, save ? fresh : old.path), isTrue);
+      await _closePictures(tester, h);
     });
   }
 
@@ -528,7 +540,7 @@ void main() {
     await _settle(tester);
     final path = c.read(customThemesProvider).byId('sea')!.background.imagePath!;
     expect(File(path).existsSync(), isTrue);
-    await h.dispose(tester);
+    await _closePictures(tester, h);
   });
 
   testWidgets('every kind and both versions change the preview', (tester) async {
@@ -571,7 +583,7 @@ void main() {
     await _settle(tester);
     expect(tester.widget<CcColorPicker>(find.byType(CcColorPicker)).color, const Color(0xFF400000));
     expect(find.byKey(const ValueKey('colour-adapted')), findsOneWidget, reason: 'white was darkened on the preview');
-    await h.dispose(tester);
+    await _closePictures(tester, h);
   });
 
   for (final clamped in [false, true]) {
@@ -594,7 +606,7 @@ void main() {
       // Real file reads: give them as long as the flagged case needs.
       await _until(tester, () => warning.evaluate().isNotEmpty || clamped);
       expect(warning, clamped ? findsNothing : findsOneWidget);
-      await h.dispose(tester);
+      await _closePictures(tester, h);
     });
   }
 
