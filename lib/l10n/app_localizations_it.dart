@@ -1369,6 +1369,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other:
           'I $n ospiti verranno disconnessi e la coda condivisa verrà chiusa.',
       one: 'L’ospite verrà disconnesso e la coda condivisa verrà chiusa.',
+      zero: 'La coda condivisa verrà chiusa.',
     );
     return '$_temp0';
   }
@@ -11030,4 +11031,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get jamRequestCancelled => 'Richiesta annullata';
+
+  @override
+  String get jamLooking => 'Cerco la Jam…';
 }

@@ -1367,6 +1367,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: 'The $n guests will be disconnected and the shared queue closed.',
       one: 'The guest will be disconnected and the shared queue closed.',
+      zero: 'The shared queue will be closed.',
     );
     return '$_temp0';
   }
@@ -10991,4 +10992,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jamRequestCancelled => 'Request cancelled';
+
+  @override
+  String get jamLooking => 'Looking for the Jam…';
 }

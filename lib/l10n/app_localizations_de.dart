@@ -1372,6 +1372,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other:
           'Die $n Gäste werden getrennt und die gemeinsame Warteschlange wird geschlossen.',
       one: 'Der Gast wird getrennt und die gemeinsame Warteschlange geschlossen.',
+      zero: 'Die gemeinsame Warteschlange wird geschlossen.',
     );
     return '$_temp0';
   }
@@ -11075,4 +11076,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jamRequestCancelled => 'Anfrage zurückgezogen';
+
+  @override
+  String get jamLooking => 'Jam wird gesucht…';
 }

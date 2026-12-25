@@ -196,6 +196,7 @@ class MainActivity : AudioServiceActivity() {
                         call.argument<String>("decline") ?: "No",
                         call.argument<String>("open") ?: "OK",
                         call.argument<Number>("timeoutMs")?.toLong() ?: 300_000L,
+                        call.argument<Boolean>("alert") ?: true,
                     )
                     result.success(null)
                 }

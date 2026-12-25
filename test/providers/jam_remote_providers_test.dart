@@ -67,6 +67,8 @@ class _Hub extends ShareHubNotifier {
 
 /// A remote guest that answers [outcome] without any network.
 class _FakeGuest implements RemoteJamGuest {
+  @override
+  void Function()? onSent;
   _FakeGuest(this.outcome);
   final JamJoinOutcome outcome;
   JamState _cur = const JamState(version: 1, hostDeviceId: 'h', outputDeviceId: 'h');

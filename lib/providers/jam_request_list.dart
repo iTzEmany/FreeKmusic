@@ -43,15 +43,23 @@ class JamRequestListNotifier extends Notifier<JamRequestList> {
 
   void decline(JamRequest r) => ref.read(jamProvider.notifier).decline(r);
 
+  /// [r] may have been replaced while the menu was open: whatever that person has waiting goes.
+  void _declineAllFrom(JamRequest r) {
+    final now = ref.read(shareHubProvider.notifier).jamHost?.pending ?? const <JamRequest>[];
+    for (final q in {r, ...now.where((q) => q.fromId == r.fromId)}) {
+      decline(q);
+    }
+  }
+
   /// [duration] null: until the end of the Jam. The request is declined too.
   void suspend(JamRequest r, Duration? duration) {
     ref.read(jamGateProvider).suspend(r.fromId, r.fromName, duration);
-    decline(r);
+    _declineAllFrom(r);
   }
 
   void block(JamRequest r) {
     ref.read(jamGateProvider).block(r.fromId, r.fromName);
-    decline(r);
+    _declineAllFrom(r);
   }
 }
 

@@ -7,6 +7,7 @@ import '../../../providers/jam_providers.dart';
 import '../../../providers/jam_request_list.dart';
 import '../../../services/jam/jam_host.dart';
 import '../../theme/tokens.dart';
+import 'jam_parts.dart' show JamAvatar;
 import 'jam_requests_sheet.dart';
 
 /// Lives with the shell: the notice at the top for requests not yet looked at, and
@@ -79,18 +80,18 @@ class _JamRequestsListenerState extends ConsumerState<JamRequestsListener> {
       messenger.removeCurrentMaterialBanner();
       return;
     }
-    messenger.showMaterialBanner(MaterialBanner(
-      backgroundColor: context.cc.surface2,
-      forceActionsBelow: true,
+    // Elevated: it lies over the page instead of pushing it down.
+    messenger.showMaterialBanner(const MaterialBanner(
+      elevation: 1,
+      margin: EdgeInsets.zero,
+      padding: EdgeInsets.zero,
+      backgroundColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      dividerColor: Colors.transparent,
       // A screen with no app bar starts under the status bar.
-      content: const SafeArea(left: false, right: false, bottom: false, child: _NoticeText()),
-      actions: [
-        TextButton(
-          style: TextButton.styleFrom(minimumSize: const Size(CcDims.gap48, CcDims.gap48)),
-          onPressed: () => fireAndLog(showJamRequestsSheet(context), 'jam: requests sheet'),
-          child: Text(context.l10n.jamRequestsSee),
-        ),
-      ],
+      content: SafeArea(bottom: false, child: _NoticeCard()),
+      actions: [SizedBox.shrink()], // one is required; «Vedi» sits in the card
     ));
   }
 
@@ -98,9 +99,9 @@ class _JamRequestsListenerState extends ConsumerState<JamRequestsListener> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// One notice for every waiting request; it follows the list and the Jam.
-class _NoticeText extends ConsumerWidget {
-  const _NoticeText();
+/// One compact card for every waiting request; it follows the list and the Jam.
+class _NoticeCard extends ConsumerWidget {
+  const _NoticeCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -120,15 +121,53 @@ class _NoticeText extends ConsumerWidget {
     final detail = one
         ? (active ? l.jamRequestsJoinHint(1) : l.jamRequestsStartHint(1))
         : waiting.map((r) => r.fromName).join(', ');
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall),
-          Text(detail, maxLines: one ? 3 : 1, overflow: TextOverflow.ellipsis),
-        ],
+    const avatar = 32.0, step = 22.0;
+    final shown = waiting.take(3).toList();
+    final theme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.all(CcDims.gap8),
+      child: Material(
+        color: context.cc.surface2,
+        elevation: 2,
+        borderRadius: BorderRadius.circular(CcDims.dockRadius),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(CcDims.gap12, CcDims.gap8, CcDims.gap8, CcDims.gap8),
+          child: Row(
+            spacing: CcDims.gap10,
+            children: [
+              ExcludeSemantics(
+                child: SizedBox(
+                  width: avatar + step * (shown.length - 1),
+                  height: avatar,
+                  child: Stack(
+                    children: [
+                      for (final (i, r) in shown.indexed)
+                        Positioned(left: step * i, child: JamAvatar(name: r.fromName, size: avatar)),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  container: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.titleSmall),
+                      Text(detail, maxLines: one ? 3 : 1, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size(CcDims.gap48, CcDims.gap48)),
+                onPressed: () => fireAndLog(showJamRequestsSheet(context), 'jam: requests sheet'),
+                child: Text(l.jamRequestsSee),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -27,6 +27,7 @@ class PanelShell extends StatelessWidget {
     this.onTab,
     this.onClose,
     this.docked = false,
+    this.shrink = false,
   });
 
   final Widget child;
@@ -37,6 +38,9 @@ class PanelShell extends StatelessWidget {
   /// When given, the titled [PanelPage] shows «Chiudi».
   final VoidCallback? onClose;
   final bool docked;
+
+  /// As tall as the content, up to the constraints (the page's body must shrink-wrap).
+  final bool shrink;
 
   /// Whether the shell around [context] is short: pages drop what is not essential.
   static bool compactOf(BuildContext context) =>
@@ -49,6 +53,7 @@ class PanelShell extends StatelessWidget {
 
   Widget _frame(BuildContext context, {required bool compact}) {
     return Column(
+      mainAxisSize: shrink ? MainAxisSize.min : MainAxisSize.max,
       children: [
         // Compact: the header alone drags the sheet.
         if (!docked && !compact)
@@ -72,10 +77,11 @@ class PanelShell extends StatelessWidget {
               ),
             ),
           ),
-        Expanded(
+        Flexible(
+          fit: shrink ? FlexFit.loose : FlexFit.tight,
           // Keyed: the page keeps its state when the handle comes or goes.
           key: const ValueKey('panel-page'),
-          child: _PanelScope(docked: docked, onClose: onClose, compact: compact, child: child),
+          child: _PanelScope(docked: docked, onClose: onClose, compact: compact, shrink: shrink, child: child),
         ),
         if (tabs.isNotEmpty) _tabBar(context, compact),
       ],
@@ -110,9 +116,15 @@ class PanelShell extends StatelessWidget {
 }
 
 class _PanelScope extends InheritedWidget {
-  const _PanelScope({required this.docked, required this.onClose, required this.compact, required super.child});
+  const _PanelScope({
+    required this.docked,
+    required this.onClose,
+    required this.compact,
+    required this.shrink,
+    required super.child,
+  });
 
-  final bool docked, compact;
+  final bool docked, compact, shrink;
   final VoidCallback? onClose;
 
   @override
@@ -215,7 +227,9 @@ class _PanelPageState extends State<PanelPage> {
   Widget build(BuildContext context) {
     // Compact: title, actions and «Chiudi» in one row, no subtitle.
     final oneRow = title != null && PanelShell.compactOf(context);
+    final shrink = context.dependOnInheritedWidgetOfExactType<_PanelScope>()?.shrink ?? false;
     return Column(
+      mainAxisSize: shrink ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (oneRow)
@@ -236,7 +250,7 @@ class _PanelPageState extends State<PanelPage> {
               child: _actions(),
             ),
           ),
-        Expanded(key: PanelPage.bodyKey, child: widget.body),
+        Flexible(key: PanelPage.bodyKey, fit: shrink ? FlexFit.loose : FlexFit.tight, child: widget.body),
       ],
     );
   }

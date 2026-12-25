@@ -362,6 +362,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
         deviceId: service.deviceId,
         deviceName: service.deviceName,
         gate: gate,
+        guestName: _l10n.jamGuest,
       )
         ..onRequest = _notices.surfaceJamRequest
         ..onAutoAccept = (r) => onJamAction?.call(r, true);

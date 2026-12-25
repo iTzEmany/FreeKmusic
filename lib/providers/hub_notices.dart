@@ -43,6 +43,7 @@ class HubNotices {
   final _incoming = StreamController<IncomingOffer>.broadcast();
   final _notified = <String>{}; // offers currently shown as notifications
   final _asked = <String>{}; // Jam requests the user has to answer (not the automatic ones)
+  final _alerted = <String>{}; // requests a notification already rang for
   String? _jamShown; // what the Jam notification says: a request id, '#count', null if none
   JamHost? _watched;
   StreamSubscription<void>? _jamSub;
@@ -125,9 +126,17 @@ class HubNotices {
     if (host == null || identical(host, _watched)) return;
     _watched = host;
     _jamSub?.cancel();
-    _jamSub = host.changes.listen((_) {
-      if (_jamShown != null) _syncJam();
-    });
+    _jamSub = host.changes.listen(
+      (_) {
+        if (_jamShown != null) _syncJam();
+      },
+      // The hub stopped: nobody can answer the buttons any more.
+      onDone: () {
+        if (_jamShown == null) return;
+        _jamShown = null;
+        platform().clearJamRequests();
+      },
+    );
   }
 
   List<JamRequest> _waiting() => [
@@ -151,7 +160,11 @@ class HubNotices {
       return;
     }
     final l = l10n();
+    // A new request rings, a change of the count does not.
+    final alert = waiting.any((r) => !_alerted.contains(r.id));
+    _alerted.addAll(waiting.map((r) => r.id));
     platform().showJamRequests(
+      alert: alert,
       requestId: one?.id,
       title: one == null ? l.jamNoticeSummary(waiting.length) : _jamTitle(l, one),
       body: l.jamIncomingBody,

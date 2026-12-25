@@ -4,6 +4,8 @@ import 'package:codecore/ui/screens/jam/jam_request_card.dart';
 import 'package:codecore/ui/screens/jam/jam_requests_counter.dart';
 import 'package:codecore/ui/screens/jam/jam_requests_notice.dart';
 import 'package:codecore/ui/screens/jam/jam_requests_sheet.dart';
+import 'package:codecore/ui/screens/jam/jam_screen.dart';
+import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +40,11 @@ void main() {
         child: Scaffold(
           appBar: AppBar(actions: const [JamRequestsCounter()]),
           body: Builder(
-            builder: (c) => TextButton(onPressed: () => showJamRequestsSheet(c), child: const Text('apri')),
+            // At the bottom: the notice lies over the top of the page.
+            builder: (c) => Align(
+              alignment: Alignment.bottomCenter,
+              child: TextButton(onPressed: () => showJamRequestsSheet(c), child: const Text('apri')),
+            ),
           ),
         ),
       ),
@@ -262,4 +268,60 @@ void main() {
     expect(t.takeException(), isNull);
     await h.dispose(t);
   });
+
+  testWidgets('the notice lies over the page on one row, pushing nothing (393x873)', (t) async {
+    final list = FakeRequestList([]);
+    final h = await pumpPage(t, list, FakeRequestsJam(jamTestHosting()), size: const Size(393, 873));
+    final before = t.getRect(find.text('apri'));
+    list.show([jamTestRequest('Sara'), jamTestRequest('Paolo'), jamTestRequest('Dario')]);
+    await settle(t);
+    expect(t.getRect(find.text('apri')), before);
+    final see = t.getRect(find.widgetWithText(FilledButton, 'Vedi'));
+    final title = t.getRect(find.text('3 richieste per entrare'));
+    expect(see.left, greaterThan(title.left));
+    expect(see.top, lessThan(title.bottom), reason: 'same row');
+    expect(t.takeException(), isNull);
+    await h.dispose(t);
+  });
+
+  testWidgets('the sheet is as tall as its content, up to 85 %', (t) async {
+    final list = FakeRequestList([jamTestRequest('Paolo')]);
+    final h = await pumpPage(t, list, FakeRequestsJam(), size: const Size(393, 873));
+    await openSheet(t);
+    double height() => t.getSize(find.byType(PanelShell)).height;
+    expect(height(), lessThan(873 * 0.5));
+    list.show([for (var i = 0; i < 8; i++) jamTestRequest('P$i')]);
+    await settle(t);
+    expect(height(), moreOrLessEquals(873 * 0.85, epsilon: 1));
+    list.show([]);
+    await settle(t);
+    expect(t.takeException(), isNull);
+    await h.dispose(t);
+  });
+
+  for (final (waiting, stays) in [(1, false), (2, true)]) {
+    testWidgets('the accept that starts the Jam ${stays ? 'stays on the sheet while others wait' : 'opens it'}', (t) async {
+      final jam = FakeRequestsJam();
+      final list = _Starts([for (var i = 0; i < waiting; i++) jamTestRequest('P$i')], jam);
+      final h = await pumpPage(t, list, jam);
+      await openSheet(t);
+      await t.tap(find.bySemanticsLabel('Accetta P0'));
+      await settle(t);
+      await settle(t);
+      expect(find.byType(JamScreen), stays ? findsNothing : findsOneWidget);
+      expect(find.byType(PanelShell), stays ? findsOneWidget : findsNothing);
+      await h.dispose(t);
+    });
+  }
+}
+
+/// The first accept starts the Jam.
+class _Starts extends FakeRequestList {
+  _Starts(super.initial, this.jam);
+  final FakeRequestsJam jam;
+  @override
+  Future<void> accept(JamRequest r) async {
+    await super.accept(r);
+    jam.state = jamTestHosting();
+  }
 }

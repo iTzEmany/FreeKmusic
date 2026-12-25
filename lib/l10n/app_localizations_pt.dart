@@ -1386,6 +1386,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other:
           'Os $n convidados serão desconectados e a fila partilhada será fechada.',
       one: 'O convidado será desconectado e a fila partilhada será fechada.',
+      zero: 'A fila partilhada será fechada.',
     );
     return '$_temp0';
   }
@@ -11198,4 +11199,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get jamRequestCancelled => 'Pedido cancelado';
+
+  @override
+  String get jamLooking => 'A procurar a Jam…';
 }

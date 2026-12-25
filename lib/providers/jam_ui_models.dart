@@ -19,14 +19,15 @@ class JamUiState {
     this.syncErrorMs,
     this.link = JamLinkState.ok,
     this.remote = false,
+    this.searching = false,
     this.inviting = false,
     this.unreachable = const [],
     this.unsupported = const {},
   });
 
   /// A request is out (a remote one has no peer yet).
-  const JamUiState.requesting({String peerName = '', String peerId = '', bool remote = false})
-    : this(phase: JamPhase.requesting, peerName: peerName, peerId: peerId, remote: remote);
+  const JamUiState.requesting({String peerName = '', String peerId = '', bool remote = false, bool searching = false})
+    : this(phase: JamPhase.requesting, peerName: peerName, peerId: peerId, remote: remote, searching: searching);
 
   /// The last request got [outcome] and no Jam started.
   const JamUiState.refused(JamJoinOutcome outcome, {String peerName = '', String peerId = ''})
@@ -52,6 +53,9 @@ class JamUiState {
 
   /// This device is a remote guest (joined through the bridge, no LAN files).
   final bool remote;
+
+  /// The remote Jam is still being looked up: nothing has reached the host yet.
+  final bool searching;
 
   /// «Invita chi è vicino» is on: the bridge runs for this host.
   final bool inviting;
@@ -80,6 +84,7 @@ class JamUiState {
     int? syncErrorMs,
     JamLinkState? link,
     bool? remote,
+    bool? searching,
     bool? inviting,
     List<String>? unreachable,
     Set<JamCommandType>? unsupported,
@@ -95,6 +100,7 @@ class JamUiState {
     syncErrorMs: syncErrorMs ?? this.syncErrorMs,
     link: link ?? this.link,
     remote: remote ?? this.remote,
+    searching: searching ?? this.searching,
     inviting: inviting ?? this.inviting,
     unreachable: unreachable ?? this.unreachable,
     unsupported: unsupported ?? this.unsupported,

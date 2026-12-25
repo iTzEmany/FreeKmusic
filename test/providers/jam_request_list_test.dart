@@ -135,4 +135,33 @@ void main() {
     expect(list().waiting, 0);
     host.dispose();
   });
+
+  for (final (action, name) in [
+    ((JamRequestListNotifier a, JamRequest r) => a.block(r), 'block'),
+    ((JamRequestListNotifier a, JamRequest r) => a.suspend(r, const Duration(minutes: 15)), 'suspend'),
+  ]) {
+    testWidgets('$name with a replaced request declines the sender\'s current one', (t) async {
+      final host = JamHost(deviceId: 'host', deviceName: 'PC', now: t.binding.clock.now);
+      addTearDown(host.dispose);
+      final c = ProviderContainer(overrides: [
+        shareHubProvider.overrideWith(() => _Hub(host)),
+        jamProvider.overrideWith(() => _Jam(host)),
+        jamSecretStoreProvider.overrideWithValue(MemoryJamSecretStore()),
+      ]);
+      addTearDown(c.dispose);
+      final sub = c.listen(jamRequestListProvider, (_, _) {});
+      addTearDown(sub.close);
+      await c.read(jamGateProvider).ready;
+      JamRequest ask() =>
+          host.admitRequest(id: 'x', name: 'X', port: 4000, token: 'reqtoken-123', ip: '192.168.1.9').request!;
+      final old = ask(); // what the menu holds
+      final current = ask();
+      await t.pump();
+      action(c.read(jamRequestListProvider.notifier), old);
+      await t.pump();
+      expect(current.status, JamRequestStatus.declined);
+      expect(c.read(jamRequestListProvider).waiting, 0);
+      host.dispose();
+    });
+  }
 }

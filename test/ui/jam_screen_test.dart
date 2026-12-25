@@ -197,6 +197,15 @@ void main() {
     });
   }
 
+  testWidgets('while the code is looked up: «Cerco la Jam…», no countdown', (tester) async {
+    final (h, _) = await openAsker(tester, const JamUiState.requesting(remote: true, searching: true));
+    expect(find.text('Cerco la Jam…'), findsOneWidget);
+    expect(find.textContaining('Ha 1 minuto'), findsNothing);
+    expect(find.textContaining('Scade tra'), findsNothing);
+    expect(find.text('Annulla'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   testWidgets('«Riprova» with the budget spent says to wait', (tester) async {
     final (h, _) =
         await openAsker(tester, const JamUiState(peerName: 'Telefono', outcome: JamJoinOutcome.tooSoon));

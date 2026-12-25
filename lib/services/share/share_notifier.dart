@@ -20,7 +20,7 @@ abstract class ShareNotifier {
   });
   Future<void> clearOffer(String offerId);
 
-  /// The one notification of the Jam requests, replaced at every call. With [requestId]
+  /// The one notification of the Jam requests, replaced at every call ([alert]: ring again). With [requestId]
   /// it has Accept and Decline for that request, without it only [open].
   Future<void> showJamRequests({
     String? requestId,
@@ -30,6 +30,7 @@ abstract class ShareNotifier {
     required String decline,
     required String open,
     required Duration timeout,
+    bool alert = true,
   });
   Future<void> clearJamRequests();
 
@@ -83,6 +84,7 @@ class NoopShareNotifier implements ShareNotifier {
     required String decline,
     required String open,
     required Duration timeout,
+    bool alert = true,
   }) async {}
   @override
   Future<void> clearJamRequests() async {}
@@ -166,6 +168,7 @@ class AndroidShareNotifier implements ShareNotifier {
     required String decline,
     required String open,
     required Duration timeout,
+    bool alert = true,
   }) =>
       _invoke('showJamRequests', {
         'requestId': requestId,
@@ -175,6 +178,7 @@ class AndroidShareNotifier implements ShareNotifier {
         'decline': decline,
         'open': open,
         'timeoutMs': timeout.inMilliseconds,
+        'alert': alert,
       });
 
   @override

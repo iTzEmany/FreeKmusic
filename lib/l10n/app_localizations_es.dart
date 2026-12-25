@@ -1373,6 +1373,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other:
           'Los $n invitados serán desconectados y la cola compartida se cerrará.',
       one: 'El invitado será desconectado y la cola compartida se cerrará.',
+      zero: 'La cola compartida se cerrará.',
     );
     return '$_temp0';
   }
@@ -11059,4 +11060,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get jamRequestCancelled => 'Solicitud cancelada';
+
+  @override
+  String get jamLooking => 'Buscando la Jam…';
 }

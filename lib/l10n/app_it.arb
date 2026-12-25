@@ -764,7 +764,7 @@
   "jamHostTag": "host",
   "jamSeekInvalid": "Posizione non valida per questo brano",
   "jamEndConfirmTitle": "Terminare la Jam per tutti?",
-  "jamEndConfirmBody": "{n, plural, one{L’ospite verrà disconnesso e la coda condivisa verrà chiusa.} other{I {n} ospiti verranno disconnessi e la coda condivisa verrà chiusa.}}",
+  "jamEndConfirmBody": "{n, plural, =0{La coda condivisa verrà chiusa.} one{L’ospite verrà disconnesso e la coda condivisa verrà chiusa.} other{I {n} ospiti verranno disconnessi e la coda condivisa verrà chiusa.}}",
   "@jamEndConfirmBody": {
     "placeholders": {
       "n": {
@@ -7085,5 +7085,6 @@
       }
     }
   },
-  "jamRequestCancelled": "Richiesta annullata"
+  "jamRequestCancelled": "Richiesta annullata",
+  "jamLooking": "Cerco la Jam…"
 }

@@ -203,4 +203,42 @@ void main() {
     await broken.ready;
     expect(broken.isAlways('a'), isFalse);
   });
+
+  testWidgets('a new request drops the same id\'s expired card, whatever its address', (t) async {
+    final h = newHost(t);
+    lan(h, 'a');
+    await t.pump(jamRequestTtl);
+    expect(h.pending.single.status, JamRequestStatus.expired);
+    final again = lan(h, 'a', '192.168.1.7').request!;
+    expect(h.pending, [again]);
+    h.dispose();
+  });
+
+  testWidgets('a blank name gets a fallback; line separators go; own id is refused', (t) async {
+    final h = JamHost(deviceId: 'host', deviceName: 'PC', guestName: 'Ospite', now: t.binding.clock.now);
+    addTearDown(h.dispose);
+    for (final (i, blank) in ['   ', '\u202E\u200B', '\u2028', '\u061C\u200D'].indexed) {
+      expect(h.admitRequest(id: 'n$i', name: blank, remote: true).request!.fromName, 'Ospite', reason: '$i');
+    }
+    expect(h.admitRequest(id: 'z', name: 'Anna\u2028Bea\u061C', remote: true).request!.fromName, 'Anna Bea');
+    expect(remote(h, 'host').status, JamAdmitStatus.bad);
+    h.dispose();
+  });
+
+  testWidgets('a forwarded invitation changes the list', (t) async {
+    final h = newHost(t);
+    final r = remote(h, 'a').request!;
+    var changes = 0;
+    addTearDown(h.changes.listen((_) => changes++).cancel); // never awaited: it would hang on fake time
+    await t.pump();
+    changes = 0;
+    r.status = JamRequestStatus.accepted; // what the guest's invite does
+    h.forwarded(r);
+    await t.pump();
+    expect(changes, 1);
+    expect(h.pending, isEmpty);
+    await t.pump(jamRemoteRequestTtl);
+    expect(changes, 1, reason: 'its timer is gone');
+    h.dispose();
+  });
 }

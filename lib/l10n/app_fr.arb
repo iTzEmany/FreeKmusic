@@ -676,7 +676,7 @@
   "jamHostTag": "hôte",
   "jamSeekInvalid": "Position non valide pour ce titre",
   "jamEndConfirmTitle": "Terminer la Jam pour tous ?",
-  "jamEndConfirmBody": "{n, plural, one{L’invité sera déconnecté et la file partagée sera fermée.} other{Les {n} invités seront déconnectés et la file partagée sera fermée.}}",
+  "jamEndConfirmBody": "{n, plural, =0{La file partagée sera fermée.} one{L’invité sera déconnecté et la file partagée sera fermée.} other{Les {n} invités seront déconnectés et la file partagée sera fermée.}}",
   "jamEndConfirmAction": "Terminer",
   "jamParticipantsLabel": "{n, plural, =0{0 participants : {names}} one{1 participant : {names}} other{{n} participants : {names}}}",
   "jamWaitingEmpty": "Aucune Jam en cours",
@@ -6245,5 +6245,6 @@
       }
     }
   },
-  "jamRequestCancelled": "Demande annulée"
+  "jamRequestCancelled": "Demande annulée",
+  "jamLooking": "Recherche de la Jam…"
 }

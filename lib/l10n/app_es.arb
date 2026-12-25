@@ -542,7 +542,7 @@
   "jamHostTag": "anfitrión",
   "jamSeekInvalid": "Posición no válida para esta pista",
   "jamEndConfirmTitle": "¿Terminar la Jam para todos?",
-  "jamEndConfirmBody": "{n, plural, one{El invitado será desconectado y la cola compartida se cerrará.} other{Los {n} invitados serán desconectados y la cola compartida se cerrará.}}",
+  "jamEndConfirmBody": "{n, plural, =0{La cola compartida se cerrará.} one{El invitado será desconectado y la cola compartida se cerrará.} other{Los {n} invitados serán desconectados y la cola compartida se cerrará.}}",
   "jamEndConfirmAction": "Terminar",
   "jamParticipantsLabel": "{n, plural, one{1 participante: {names}} other{{n} participantes: {names}}}",
   "jamWaitingEmpty": "No hay ninguna Jam en curso",
@@ -6035,5 +6035,6 @@
       }
     }
   },
-  "jamRequestCancelled": "Solicitud cancelada"
+  "jamRequestCancelled": "Solicitud cancelada",
+  "jamLooking": "Buscando la Jam…"
 }

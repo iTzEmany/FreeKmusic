@@ -95,7 +95,7 @@ object ShareNotifications {
      */
     fun showJamRequests(ctx: Context, requestId: String?, title: String, body: String,
                         acceptLabel: String, declineLabel: String, openLabel: String,
-                        timeoutMs: Long) {
+                        timeoutMs: Long, alert: Boolean) {
         ensureChannels(ctx)
         val b = builder(ctx, CHANNEL_OFFERS)
             .setSmallIcon(R.drawable.ic_stat_codecore)
@@ -103,6 +103,8 @@ object ShareNotifications {
             .setContentText(body)
             .setAutoCancel(true)
             .setContentIntent(openApp(ctx))
+            // An update rings only for a request not rung for yet.
+            .setOnlyAlertOnce(!alert)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setTimeoutAfter(timeoutMs)
         if (requestId == null) {
             b.addAction(action(ctx, openLabel, openApp(ctx)))

@@ -542,7 +542,7 @@
   "jamHostTag": "host",
   "jamSeekInvalid": "That position is not valid for this track",
   "jamEndConfirmTitle": "End the Jam for everyone?",
-  "jamEndConfirmBody": "{n, plural, one{The guest will be disconnected and the shared queue closed.} other{The {n} guests will be disconnected and the shared queue closed.}}",
+  "jamEndConfirmBody": "{n, plural, =0{The shared queue will be closed.} one{The guest will be disconnected and the shared queue closed.} other{The {n} guests will be disconnected and the shared queue closed.}}",
   "jamEndConfirmAction": "End",
   "jamParticipantsLabel": "{n, plural, one{1 participant: {names}} other{{n} participants: {names}}}",
   "jamWaitingEmpty": "No Jam in progress",
@@ -6038,5 +6038,6 @@
       }
     }
   },
-  "jamRequestCancelled": "Request cancelled"
+  "jamRequestCancelled": "Request cancelled",
+  "jamLooking": "Looking for the Jam…"
 }

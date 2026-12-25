@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _Platform extends NoopShareNotifier {
   bool foreground = false;
   final log = <String>[];
+  final alerts = <bool>[];
 
   @override
   Future<bool> isForeground() async => foreground;
@@ -33,7 +34,11 @@ class _Platform extends NoopShareNotifier {
     required String decline,
     required String open,
     required Duration timeout,
-  }) async => log.add('jam ${requestId ?? '-'} $title');
+    bool alert = true,
+  }) async {
+    alerts.add(alert);
+    log.add('jam ${requestId ?? '-'} $title');
+  }
   @override
   Future<void> clearJamRequests() async => log.add('clearJam');
 }
@@ -48,6 +53,7 @@ void main() {
   final l = l10nFor('it');
   late _Platform platform;
   late JamHost host;
+  JamHost? current; // a restarted hub's Jam
   late OfferService service;
   late HubNotices notices;
   late List<(String, bool)> answered;
@@ -59,6 +65,7 @@ void main() {
   setUp(() {
     now = DateTime(2026, 6, 1, 12);
     platform = _Platform();
+    current = null;
     desktop = null;
     stuck = false;
     answered = [];
@@ -73,7 +80,7 @@ void main() {
       platform: () => platform,
       l10n: () => l,
       desktop: () => desktop,
-      jam: () => host,
+      jam: () => current ?? host,
       service: () => service,
       onJamAction: () => (r, accept) {
         answered.add((r.fromId, accept));
@@ -226,6 +233,53 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await ask(tester, 'Cora');
     expect(notice.shown, hasLength(2));
+    host.dispose();
+  });
+
+  testWidgets('a new request alerts, a change of the count does not', (tester) async {
+    start();
+    final a = await ask(tester, 'Anna');
+    await ask(tester, 'Bea');
+    host.decline(a.id);
+    await tester.pump();
+    expect(platform.alerts, [true, true, false]);
+    host.dispose();
+  });
+
+  testWidgets('a stopped hub clears the Jam notification', (tester) async {
+    start();
+    await ask(tester, 'Anna');
+    platform.log.clear();
+    host.dispose();
+    await tester.pump();
+    expect(platform.log, ['clearJam']);
+  });
+
+  testWidgets('after a hub restart the notification follows the new Jam', (tester) async {
+    start();
+    final a = await ask(tester, 'Anna');
+    host.decline(a.id);
+    await tester.pump();
+    final next = current = JamHost(deviceId: 'me', deviceName: 'Me', now: () => now)
+      ..onRequest = notices.surfaceJamRequest;
+    final b = next.admitRequest(id: 'Bea', name: 'Bea', port: 4000, token: 'reqtoken-123').request!;
+    await tester.pump();
+    platform.log.clear();
+    next.decline(b.id);
+    await tester.pump();
+    expect(platform.log, ['clearJam']);
+    next.dispose();
+    host.dispose();
+  });
+
+  testWidgets('with the app in front a change in the list posts nothing', (tester) async {
+    start();
+    platform.foreground = true;
+    final a = await ask(tester, 'Anna');
+    await ask(tester, 'Bea');
+    host.decline(a.id);
+    await tester.pump();
+    expect(platform.log, isEmpty);
     host.dispose();
   });
 }

@@ -96,7 +96,7 @@ class _JamScreenState extends ConsumerState<JamScreen> {
     final ctrl = ref.read(jamProvider.notifier);
 
     if (s.phase == JamPhase.requesting) {
-      return JamRequesting(peerName: s.peerName, remote: s.remote, onCancel: ctrl.cancelRequest);
+      return JamRequesting(peerName: s.peerName, remote: s.remote, searching: s.searching, onCancel: ctrl.cancelRequest);
     }
     if (s.phase == JamPhase.idle && jamRetryable(s.outcome)) {
       return JamRefused(
@@ -148,10 +148,16 @@ bool jamRetryable(JamJoinOutcome? o) =>
 
 /// The asker's side while the host has not answered.
 class JamRequesting extends ConsumerWidget {
-  const JamRequesting({super.key, required this.peerName, required this.remote, required this.onCancel});
+  const JamRequesting({
+    super.key,
+    required this.peerName,
+    required this.remote,
+    required this.searching,
+    required this.onCancel,
+  });
 
   final String peerName;
-  final bool remote;
+  final bool remote, searching;
   final VoidCallback onCancel;
 
   @override
@@ -163,14 +169,18 @@ class JamRequesting extends ConsumerWidget {
       children: [
         _PulsingAvatars(names: [peerName]),
         Text(
-          peerName.isEmpty ? l.jamWaitingHost : l.jamWaiting(peerName),
+          searching
+              ? l.jamLooking
+              : peerName.isEmpty
+              ? l.jamWaitingHost
+              : l.jamWaiting(peerName),
           textAlign: TextAlign.center,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        Text(l.jamAskHint(ttl.inMinutes), textAlign: TextAlign.center),
-        if (sentAt != null) _Countdown(key: ValueKey(sentAt), sentAt: sentAt, ttl: ttl),
+        if (!searching) Text(l.jamAskHint(ttl.inMinutes), textAlign: TextAlign.center),
+        if (!searching && sentAt != null) _Countdown(key: ValueKey(sentAt), sentAt: sentAt, ttl: ttl),
         OutlinedButton(
           style: OutlinedButton.styleFrom(minimumSize: const Size(CcDims.gap48, CcDims.gap48)),
           onPressed: onCancel,

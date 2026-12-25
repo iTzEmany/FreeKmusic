@@ -2356,7 +2356,7 @@ abstract class AppLocalizations {
   /// No description provided for @jamEndConfirmBody.
   ///
   /// In it, this message translates to:
-  /// **'{n, plural, one{L’ospite verrà disconnesso e la coda condivisa verrà chiusa.} other{I {n} ospiti verranno disconnessi e la coda condivisa verrà chiusa.}}'**
+  /// **'{n, plural, =0{La coda condivisa verrà chiusa.} one{L’ospite verrà disconnesso e la coda condivisa verrà chiusa.} other{I {n} ospiti verranno disconnessi e la coda condivisa verrà chiusa.}}'**
   String jamEndConfirmBody(int n);
 
   /// No description provided for @jamEndConfirmAction.
@@ -16875,6 +16875,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Richiesta annullata'**
   String get jamRequestCancelled;
+
+  /// No description provided for @jamLooking.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco la Jam…'**
+  String get jamLooking;
 }
 
 class _AppLocalizationsDelegate

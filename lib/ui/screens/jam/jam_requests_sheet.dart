@@ -170,6 +170,7 @@ class _RequestsSheetState extends ConsumerState<_RequestsSheet> with WidgetsBind
     Widget body;
     if (cards.isEmpty) {
       body = Center(
+        heightFactor: 1,
         child: EmptyState(
           icon: Icons.group_outlined,
           message: l.jamRequestsEmpty,
@@ -180,6 +181,7 @@ class _RequestsSheetState extends ConsumerState<_RequestsSheet> with WidgetsBind
       );
     } else {
       body = ListView(
+        shrinkWrap: true,
         padding: EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap16 + bottom),
         children: [
           if (list.waiting > 0)
@@ -215,10 +217,11 @@ class _RequestsSheetState extends ConsumerState<_RequestsSheet> with WidgetsBind
       );
     }
 
-    return SizedBox(
+    return ConstrainedBox(
       // A dialog is capped at 80 % of the window; a sheet leaves the screen behind visible.
-      height: height * (dialog ? 0.8 : 0.85),
+      constraints: BoxConstraints(maxHeight: height * (dialog ? 0.8 : 0.85)),
       child: PanelShell(
+        shrink: true,
         docked: dialog,
         onClose: () => Navigator.of(context).pop(),
         child: PanelPage(

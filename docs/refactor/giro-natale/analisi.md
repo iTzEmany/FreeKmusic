@@ -383,3 +383,5 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1562 | 252 | fatto | avviso di sistema sul computer; una notifica Android, anche uscendo dall'app |
 | F-1563 | 252 | fatto | testi distinti «avviare» ed «entrare» |
 
+Visto nella prova della 252 e non cambiato: in una Jam «Riproduci» su «Tutti i brani» mette in coda un solo brano. È la regola D-89 (`PlayerController.playMixed`), presente dalla fase 81: non è una regressione della 251/252.
+

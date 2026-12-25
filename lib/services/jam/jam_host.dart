@@ -68,6 +68,7 @@ class JamHost {
     this.maxRequestsPerMinute = 5,
     this.maxParticipants = maxJamParticipants,
     this.gate,
+    this.guestName = 'Ospite',
   }) : _now = now ?? DateTime.now;
 
   final String deviceId, deviceName;
@@ -76,6 +77,9 @@ class JamHost {
   final int maxRequestsPerMinute, maxParticipants;
   final DateTime Function() _now;
   final JamGate? gate;
+
+  /// Shown for a requester whose name is blank.
+  final String guestName;
 
   JamFileResolver? resolveFile;
   JamMetaResolver? resolveMeta;
@@ -441,7 +445,7 @@ class JamHost {
     String? ip,
   }) {
     const bad = (status: JamAdmitStatus.bad, request: null);
-    if (id.isEmpty || id.length > 64) return bad;
+    if (id.isEmpty || id.length > 64 || id == deviceId) return bad;
     if (!remote && (port == null || token == null)) return bad;
     if (port != null && (port < 1 || port > 65535)) return bad;
     if (token != null && (token.length < 8 || token.length > 64)) return bad;
@@ -473,13 +477,14 @@ class JamHost {
     if (!friend && waiting >= jamMaxPendingRequests) {
       return (status: JamAdmitStatus.tooMany, request: null);
     }
-    _makeRoom(same);
+    // Their expired card goes too, whatever address it came from.
+    _makeRoom((q) => same(q) || q.fromId == id && q.status == JamRequestStatus.expired);
     final silent = gate?.isMuted(id) ?? false;
     if (silent) AppLog.i('jam: request dropped (muted) from ${id.substring(0, id.length < 8 ? id.length : 8)}');
     final req = JamRequest(
       id: newToken(),
       fromId: id,
-      fromName: cleanShareText(name, 60),
+      fromName: _requesterName(name),
       fromHost: ip ?? '',
       fromPort: port ?? 0,
       token: token ?? '',
@@ -503,6 +508,15 @@ class JamHost {
     }
     return (status: JamAdmitStatus.accepted, request: req);
   }
+
+  /// One line of visible text, or [guestName].
+  String _requesterName(String raw) {
+    final name = cleanShareText(raw.replaceAll(_lineBreaks, ' '), 60).trim();
+    return name.replaceAll(_joiners, '').trim().isEmpty ? guestName : name;
+  }
+
+  static final _lineBreaks = RegExp('[\u2028\u2029\u061C]+');
+  static final _joiners = RegExp('[\u200C\u200D]');
 
   /// Drops what a new request replaces, and the oldest unanswered leftovers so
   /// that a flood of new ids cannot grow the map.

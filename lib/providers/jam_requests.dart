@@ -116,7 +116,7 @@ class JamRequests {
       _guest = null;
       await guest.dispose();
       await _release();
-      state = state.copyWith(phase: JamPhase.idle, outcome: outcome, remote: false);
+      state = state.copyWith(phase: JamPhase.idle, outcome: outcome, remote: false, searching: false);
       return;
     }
     await _attach(guest);
@@ -139,7 +139,7 @@ class JamRequests {
     }
     speaker.giveUpWait();
     this.sentAt = sentAt;
-    state = const JamUiState.requesting(remote: true);
+    state = const JamUiState.requesting(remote: true, searching: true);
     _remoteCancelled = false;
     RemoteJamGuest? guest;
     final JamJoinOutcome outcome;
@@ -148,18 +148,23 @@ class JamRequests {
       final protocol = JamProtocol(await ref.read(jamCryptoProvider.future));
       if (_remoteCancelled) {
         await _release();
-        state = state.copyWith(phase: JamPhase.idle, remote: false);
+        state = state.copyWith(phase: JamPhase.idle, remote: false, searching: false);
         return;
       }
       guest = ref.read(remoteJamGuestFactoryProvider)(protocol);
       _guest = guest;
+      guest.onSent = () {
+        if (state.phase != JamPhase.requesting) return;
+        this.sentAt = _now();
+        state = state.copyWith(searching: false);
+      };
       outcome = await guest.join(invite, ownDeviceId: _ownId, ownName: _deviceName());
     } on Object catch (e, st) {
       AppLog.w('jam: remote request failed', e, st);
       _guest = null;
       await guest?.dispose();
       await _release();
-      state = state.copyWith(phase: JamPhase.idle, outcome: JamJoinOutcome.unreachable, remote: false);
+      state = state.copyWith(phase: JamPhase.idle, outcome: JamJoinOutcome.unreachable, remote: false, searching: false);
       return;
     }
     await _joined(guest, outcome, recent, sentAt);
