@@ -157,6 +157,7 @@ void main() {
   ]) {
     test('a 429 of the $name rests everything for 24 h, also after a restart', () async {
       fail();
+      live = {'ana', 'bea'}; // pruning must not take the pause away
       await visit(service(), ['ana', 'bea']);
       expect(searched, ['ana']);
       search = (n) async => [_ref(n)];
@@ -169,6 +170,67 @@ void main() {
       expect(has('bea'), isTrue);
     });
   }
+
+  Future<void> rateLimit() async {
+    search = (_) async => throw const YtException(YtErrorKind.rateLimited, 'HTTP 429');
+    await visit(service(), ['ana']);
+    search = (n) async => [_ref(n)];
+    searched.clear();
+  }
+
+  test('a pause survives a clock correction', () async {
+    await rateLimit();
+    now = now.subtract(const Duration(seconds: 2));
+    await visit(service(), ['bea']);
+    expect(searched, isEmpty);
+  });
+
+  test('a pause stamped with the clock far ahead lasts 24 h from now, not more', () async {
+    now = now.add(const Duration(days: 30));
+    await rateLimit();
+    now = now.subtract(const Duration(days: 30));
+    await visit(service(), ['bea']);
+    now = now.add(const Duration(hours: 23));
+    await visit(service(), ['bea']);
+    expect(searched, isEmpty);
+    now = now.add(const Duration(hours: 2));
+    await visit(service(), ['bea']);
+    expect(searched, ['bea']);
+  });
+
+  test('a «no photo» stamped in the future is asked again', () async {
+    search = (_) async => const [];
+    await visit(service(), ['ana']);
+    now = now.subtract(const Duration(days: 1));
+    await visit(service(), ['ana']);
+    expect(searched, ['ana', 'ana']);
+  });
+
+  test('a failed artist is not asked twice by the same visit', () async {
+    search = (_) async => throw const YtException(YtErrorKind.network, 'down');
+    final page = service().visit();
+    await page.request([_a('ana')]);
+    await page.request([_a('ana')]);
+    expect(searched, ['ana']);
+  });
+
+  test('disposed during a download: the queue stops, no more turns taken', () async {
+    final s = service();
+    web.bytes = (_) async {
+      s.dispose();
+      return _jpeg;
+    };
+    await visit(s, ['ana', 'bea']);
+    expect(searched, ['ana']);
+    expect(limiter.waits, 1);
+  });
+
+  test('disposed while waiting for its turn: no request', () async {
+    final s = service();
+    limiter.onWait = s.dispose;
+    await visit(s, ['ana']);
+    expect([...searched, ...web.asked], isEmpty);
+  });
 
   test('a 403 on one picture is «no photo» for that artist, not a pause', () async {
     web.bytes = (_) async => web.asked.length == 1 ? throw const RateLimitedException(403) : _jpeg;
@@ -197,11 +259,14 @@ void main() {
   });
 
   test('a picture host redirecting elsewhere is not followed', () async {
-    Future<List<int>?> get(String to) => DioWebClient(Dio()..httpClientAdapter = _Redirect(to))
+    Future<List<int>?> get(String to, [String? then]) => DioWebClient(Dio()..httpClientAdapter = _Redirect([to, ?then]))
         .getBytes('https://lh3.googleusercontent.com/a');
     expect(await get('https://evil.example/x.jpg'), isNull);
     expect(await get('https://yt3.googleusercontent.com/b'), isNotNull);
     expect(await get('/b'), isNotNull);
+    expect(await get('https://evil.example/x.jpg', '/y'), isNull, reason: 'relative to the hop before');
+    expect(await get('http://yt3.googleusercontent.com/b', 'https://yt3.googleusercontent.com/c'), isNull);
+    expect(await get('https://yt3.googleusercontent.com/b', '/c'), isNotNull);
   });
 
   test('not allowed (setting, offline, mobile data): no request', () async {
@@ -255,6 +320,7 @@ void main() {
     gate.complete(_jpeg);
     await Future.wait([done, other]);
     expect(searched, ['ana', 'cleo']);
+    expect(limiter.waits, 2, reason: 'a closed page takes no turn of the shared limiter');
   });
 
   test('a visit asks for ten artists at most; cached ones do not count', () async {
@@ -287,6 +353,27 @@ void main() {
     expect(web.asked, hasLength(2));
   });
 
+  test('the photo needs the full name, not just the first one', () async {
+    for (final (name, part) in [('Earth, Wind & Fire', 'Earth'), ('Simon & Garfunkel', 'Simon'), ('Tyler, The Creator', 'Tyler')]) {
+      expect(await exactArtistPicture(null, name, [_ref(part)]), isNull, reason: name);
+      expect(await exactArtistPicture(null, name, [_ref(part), _ref(name)]), _url, reason: name);
+    }
+    expect(await exactArtistPicture(null, '!!!', [_ref('†††')]), isNull);
+  });
+
+  test('a cancelled download is cancelled', () async {
+    final adapter = _Held();
+    final cancel = CancelToken();
+    final got = DioWebClient(Dio()..httpClientAdapter = adapter)
+        .getBytes('https://lh3.googleusercontent.com/a', cancel: cancel);
+    final check = expectLater(got, throwsA(isA<DioException>()));
+    await adapter.started.future;
+    cancel.cancel();
+    await pumpEventQueue();
+    adapter.release.complete();
+    await check;
+  });
+
   test('a body over the cap stops while it streams', () async {
     var sent = 0;
     final web = DioWebClient(Dio()..httpClientAdapter = _Chunks(() => sent++));
@@ -316,13 +403,28 @@ class _Chunks implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Answers only when released.
+class _Held implements HttpClientAdapter {
+  final started = Completer<void>(), release = Completer<void>();
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    started.complete();
+    await release.future;
+    return ResponseBody(Stream.value(Uint8List.fromList(_jpeg)), 200);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 class _Redirect implements HttpClientAdapter {
   _Redirect(this.to);
-  final String to;
+  final List<String> to;
 
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async =>
-      ResponseBody(Stream.value(Uint8List.fromList(_jpeg)), 200, redirects: [RedirectRecord(302, 'GET', Uri.parse(to))]);
+      ResponseBody(Stream.value(Uint8List.fromList(_jpeg)), 200, redirects: [for (final t in to) RedirectRecord(302, 'GET', Uri.parse(t))]);
 
   @override
   void close({bool force = false}) {}

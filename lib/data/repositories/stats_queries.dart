@@ -14,6 +14,12 @@ export 'stats_models.dart';
 
 final _listenKinds = listenKinds.join(',');
 
+/// The artist key in SQL. The characters are those of Dart's `trim()`
+/// ([_artistKey]); SQLite's own takes spaces only.
+const _artistKeySql =
+    'lower(trim(artist, char(9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,'
+    '8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)))';
+
 /// [StatsQueries.listensSince]. `CROSS JOIN` fixes the order: the period first
 /// through `plays_at`; left to itself the planner starts from `tracks`.
 final listensSinceSql =
@@ -92,7 +98,7 @@ class StatsQueries {
   /// The artist keys of the whole library, as the rankings write them.
   Future<Set<String>> artistKeys() async => {
     for (final r in await _q(
-      'SELECT DISTINCT lower(trim(artist)) AS k FROM tracks WHERE artist IS NOT NULL',
+      'SELECT DISTINCT $_artistKeySql AS k FROM tracks WHERE artist IS NOT NULL',
       const [],
     ))
       r.read<String>('k'),
@@ -227,9 +233,9 @@ class StatsQueries {
     final artistCover = <String, ({String cover, int n})>{};
     if (artistEntries.isNotEmpty) {
       for (final r in await _q(
-        'SELECT lower(trim(artist)) AS k, cover_key, SUM(cover_source < 2) AS n FROM tracks '
+        'SELECT $_artistKeySql AS k, cover_key, SUM(cover_source < 2) AS n FROM tracks '
         'WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} AND cover_key IS NOT NULL '
-        'AND lower(trim(artist)) IN (${List.filled(artistEntries.length, '?').join(',')}) '
+        'AND $_artistKeySql IN (${List.filled(artistEntries.length, '?').join(',')}) '
         'GROUP BY k, cover_key ORDER BY k, n DESC, cover_key',
         [for (final e in artistEntries) Variable.withString(e.key)],
       )) {
@@ -309,21 +315,20 @@ class StatsQueries {
         bucketRow.read<int?>('b$i') ?? 0,
     ];
 
-    // The hour of the day: listens grouped by hour since the epoch in SQL (at
-    // most one row per hour of the period), turned into a local hour here, so
-    // the clock changes are honoured without a date function per listen. In a
-    // zone with a half-hour offset the listens of the first half hour count
-    // for the previous hour: it only matters to a tie between two hours.
+    // The hour of the day: listens grouped by quarter hour since the epoch in
+    // SQL (every zone offset is a multiple of it), turned into a local hour
+    // here, so half-hour zones and clock changes are honoured without a date
+    // function per listen.
     final hours = await _q(
-      'SELECT p.played_at / 3600000 AS h, COUNT(*) AS n FROM plays p '
+      'SELECT p.played_at / 900000 AS q, COUNT(*) AS n FROM plays p '
       'JOIN tracks t ON t.id = p.track_id '
-      'WHERE $where AND ${statsIncludedSql('t')} GROUP BY h',
+      'WHERE $where AND ${statsIncludedSql('t')} GROUP BY q',
       range,
     );
     final perHour = List.filled(24, 0);
     for (final r in hours) {
       final at = DateTime.fromMillisecondsSinceEpoch(
-        r.read<int>('h') * 3600000,
+        r.read<int>('q') * 900000,
       );
       perHour[at.hour] += r.read<int>('n');
     }

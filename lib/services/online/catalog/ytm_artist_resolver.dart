@@ -46,13 +46,19 @@ Future<YtmArtistPick> pickYtmArtistWithAliases(
 );
 
 /// The picture of the only profile with [localName] among [found]; null when
-/// there is none or more than one.
+/// there is none or more than one. The full name must match: «Earth, Wind &
+/// Fire» must not take the picture of «Earth».
 Future<String?> exactArtistPicture(
   ArtistAliasRepository? repo,
   String localName,
   List<YtmArtistRef> found,
 ) async {
-  final pick = await pickYtmArtistWithAliases(repo, localName, found);
+  final full = matchKey(localName);
+  if (full.isEmpty) return null;
+  final pick = await pickYtmArtistWithAliases(repo, localName, [
+    for (final a in found)
+      if (matchKey(a.name) == full) a,
+  ]);
   return pick is ExactArtist ? pick.artist.thumbnailUrl : null;
 }
 

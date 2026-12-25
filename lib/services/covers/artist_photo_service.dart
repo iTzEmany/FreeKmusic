@@ -167,7 +167,11 @@ class ArtistPhotoService {
   Future<void> _one(String key, String name, Set<ArtistPhotoVisit> visits) async {
     if (covers.fileFor(coverKeyOf(key)) != null) return;
     final state = await _store.load();
-    if (_within(state[_pauseKey], kArtistPhotoPause)) return;
+    final now = _now().millisecondsSinceEpoch;
+    var pause = state[_pauseKey];
+    // A clock set back must not drop the pause, nor stretch it past 24 h from now.
+    if (pause != null && pause > now) await _store.put(_pauseKey, pause = now);
+    if (_within(pause, kArtistPhotoPause)) return;
     if (_within(state[key], kArtistPhotoRetryAfter) || !await allowed()) return;
     bool open(ArtistPhotoVisit v) => !v._closed && v._used < kArtistPhotosPerVisit;
     if (!visits.any(open)) return;

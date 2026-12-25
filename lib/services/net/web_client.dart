@@ -132,9 +132,13 @@ class DioWebClient implements WebClient {
           options: Options(responseType: ResponseType.bytes));
       _checkRateLimit(res.statusCode);
       final data = res.data;
-      // A redirect to plain http, or off the picture hosts, is no answer.
-      final end = uri.resolveUri(res.realUri);
-      if (end.scheme != 'https' || isPictureHost(uri) && !isPictureHost(end)) return null;
+      // A redirect to plain http, or any hop off the picture hosts, is no answer.
+      var end = uri;
+      for (final hop in res.redirects) {
+        end = end.resolveUri(hop.location); // a relative one starts from the hop before
+        if (isPictureHost(uri) && !isPictureHost(end)) return null;
+      }
+      if (end.scheme != 'https') return null;
       if (res.statusCode == 404 || res.statusCode == 410 || (data != null && data.length > maxBytes)) {
         return null;
       }

@@ -325,5 +325,58 @@ void main() {
     test('artist keys of the library are the ranking keys', () async {
       expect(await stats.artistKeys(), {'daft punk', 'lucio dalla'});
     });
+
+    test('odd whitespace is trimmed the same in the keys, the ranking and its cover', () async {
+      id['Tab'] = await track('Tab', artist: 'Ana\t', cover: 'ca');
+      id['Nbsp'] = await track('Nbsp', artist: '\u00a0Bea\u3000\n', cover: 'cb');
+      await listen('Tab', _ms(2026, 10, 3));
+      await listen('Nbsp', _ms(2026, 10, 4));
+      final s = await stats.period(StatsPeriod.month(2026, 10));
+      expect({for (final a in s.topArtists) a.key: a.coverKey}, {'ana': 'ca', 'bea': 'cb'});
+      expect(await stats.artistKeys(), containsAll(['ana', 'bea']));
+    });
+
+    // Holds in any host zone; half-hour zones are where it bites (run with TZ=Asia/Kolkata).
+    test('each listen is in its local hour, also across the clock changes', () async {
+      await listen('Futura', _ms(2026, 6, 1, 0, 10));
+      final at = [
+        _ms(2026, 6, 1, 0, 10),
+        for (final (m, d) in [(3, 8), (3, 29), (4, 5), (9, 6), (10, 4), (10, 25), (11, 1)])
+          for (var q = 0; q < 96; q++) DateTime.utc(2026, m, d - 1, 12, q * 15 + 7).millisecondsSinceEpoch,
+      ];
+      for (final t in at.skip(1)) {
+        await listen('Futura', t);
+      }
+      final expected = List.filled(24, 0);
+      for (final t in at) {
+        expected[DateTime.fromMillisecondsSinceEpoch(t).hour]++;
+      }
+      expect((await stats.period(StatsPeriod.year(2026))).perHour, expected);
+    });
+
+    test('excluded tracks are not in the compared time', () async {
+      clock(2026, 12, 5);
+      await (db.update(db.tracks)..where((t) => t.id.equals(id['Get Lucky']!)))
+          .write(const TracksCompanion(excludeFromStats: Value(true)));
+      await listen('Futura', _ms(2026, 10, 3), ms: 4000);
+      await listen('Get Lucky', _ms(2026, 10, 4), ms: 100000);
+      await listen('Futura', _ms(2026, 11, 2));
+      expect((await stats.period(StatsPeriod.month(2026, 11))).comparison?.playedMs, 4000);
+    });
+
+    test('a hidden or missing track is not playable, as a ranking row or as the first listen', () async {
+      await listen('Futura', _ms(2026, 10, 3));
+      await listen('Get Lucky', _ms(2026, 10, 4));
+      Future<void> set(String title, TracksCompanion c) =>
+          (db.update(db.tracks)..where((t) => t.id.equals(id[title]!))).write(c);
+      await set('Get Lucky', const TracksCompanion(ignored: Value(true)));
+      var s = await stats.period(StatsPeriod.month(2026, 10));
+      expect({for (final t in s.topTracks) t.name: t.available}, {'Futura': true, 'Get Lucky': false});
+      expect(s.firstId, id['Futura']);
+      await set('Futura', const TracksCompanion(missing: Value(true)));
+      s = await stats.period(StatsPeriod.month(2026, 10));
+      expect(s.topTracks.every((t) => !t.available), isTrue);
+      expect((s.firstTitle, s.firstId), ('Futura', null));
+    });
   });
 }

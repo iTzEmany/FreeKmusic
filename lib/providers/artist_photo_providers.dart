@@ -40,14 +40,15 @@ final artistPhotoServiceProvider = Provider<ArtistPhotoService?>((ref) {
     known: (name) async {
       final follow = ref.read(followRepositoryProvider);
       final key = matchKey(name);
+      if (key.isEmpty) return null; // «!!!» and «†††» are not the same artist
       // Any age: an old address is still the artist's picture.
       final lookup = (await follow.lookups(maxAge: const Duration(days: 36500)))[key]?.thumbUrl;
       if (lookup != null) return lookup;
-      final followed = {
+      final followed = [
         for (final a in await follow.all())
-          if (matchKey(a.name) == key) ?a.thumbUrl,
-      };
-      return followed.length == 1 ? followed.single : null;
+          if (!a.excluded && matchKey(a.name) == key) a,
+      ];
+      return followed.length == 1 ? followed.single.thumbUrl : null;
     },
     allowed: () async => artistPhotosAllowed(
       ref.read(settingsProvider),
