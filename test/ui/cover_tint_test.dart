@@ -1,10 +1,16 @@
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:codecore/ui/theme/cover_tint.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/ui/widgets/cover_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/temp_dir.dart';
 
 Uint8List _solid(int r, int g, int b, {int n = 16}) => Uint8List.fromList([
       for (var i = 0; i < n; i++) ...[r, g, b, 255]
@@ -22,6 +28,46 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
+  test('the palette has one colour per area, the biggest first; greys are one', () {
+    expect(paletteFromPixels(_solid(220, 30, 40)), [const Color.fromARGB(255, 220, 30, 40)]);
+    final four = Uint8List.fromList([
+      ..._solid(220, 30, 40, n: 40),
+      ..._solid(30, 200, 60, n: 30),
+      ..._solid(30, 60, 220, n: 20),
+      ..._solid(128, 128, 128, n: 6),
+      ..._solid(250, 250, 250, n: 6),
+    ]);
+    final p = paletteFromPixels(four);
+    expect(p, hasLength(4));
+    expect(p.first, const Color.fromARGB(255, 220, 30, 40));
+    expect(p.last, const Color.fromARGB(255, 189, 189, 189));
+    expect(paletteFromPixels(Uint8List.fromList([1, 2, 3, 0])), isEmpty);
+  });
+
+  test('palette and tint of a cover come from one read; no file gives empty', () async {
+    final dir = tempDir();
+    final file = File('${dir.path}/c.png');
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawColor(const Color(0xFFDC1E28), BlendMode.src);
+    final image = await recorder.endRecording().toImage(48, 48);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    file.writeAsBytesSync(png!.buffer.asUint8List());
+    var reads = 0;
+    final c = ProviderContainer(overrides: [
+      coverThumbProvider.overrideWith((ref, key) {
+        reads++;
+        return key == 'a' ? file : null;
+      }),
+    ]);
+    addTearDown(c.dispose);
+    final tint = await c.read(coverTintProvider('a').future);
+    expect(tint!.r, greaterThan(tint.g));
+    expect(await c.read(coverPaletteProvider('a').future), hasLength(1));
+    expect(reads, 1);
+    expect(await c.read(coverPaletteProvider('none').future), isEmpty);
+  });
+
   test('red cover gives a red tint', () {
     final t = tintFromPixels(_solid(220, 30, 40))!;
     expect(t.r, greaterThan(t.g));

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,30 @@ Color? tintFromPixels(Uint8List rgba) {
   }
   if (w <= 0) return null;
   return Color.from(alpha: 1, red: r / w, green: g / w, blue: b / w);
+}
+
+/// Up to four colours of an RGBA buffer, most present first: pixels are
+/// grouped by hue in 30° buckets (all greys in one) and each bucket gives its
+/// average.
+List<Color> paletteFromPixels(Uint8List rgba) {
+  const greys = 12;
+  final sums = List.generate(greys + 1, (_) => [0, 0, 0, 0]);
+  var total = 0;
+  for (var i = 0; i + 3 < rgba.length; i += 4) {
+    if (rgba[i + 3] < 128) continue;
+    final r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+    final hsv = HSVColor.fromColor(Color.fromARGB(255, r, g, b));
+    final grey = hsv.saturation < 0.2 || hsv.value < 0.15;
+    final s = sums[grey ? greys : hsv.hue ~/ 30 % greys];
+    s[0] += r;
+    s[1] += g;
+    s[2] += b;
+    s[3]++;
+    total++;
+  }
+  // Under 4 % is the blur between two areas, not a colour of the cover.
+  final kept = sums.where((s) => s[3] > total * 0.04).toList()..sort((a, b) => b[3].compareTo(a[3]));
+  return [for (final s in kept.take(4)) Color.fromARGB(255, s[0] ~/ s[3], s[1] ~/ s[3], s[2] ~/ s[3])];
 }
 
 /// Highest luminance that keeps the primary text (`#F4F0FA`) at ≥ 7:1.
@@ -80,30 +105,48 @@ Color heroTint(Color c, Color base, {bool light = false}) {
   return out;
 }
 
-/// Tint of one cover, computed once per key and kept alive.
-final coverTintProvider = FutureProvider.family<Color?, String>((
-  ref,
-  coverKey,
-) async {
-  ref.keepAlive();
-  // 24 px are enough: the thumbnail is read, not the original.
-  final file = ref.watch(coverThumbProvider(coverKey));
-  if (file == null) return null;
+/// The RGBA pixels of [file] scaled to [width]; decoding runs in the engine's
+/// own threads. Null (logged) when it cannot be read.
+Future<Uint8List?> readRgba(File file, int width) async {
   try {
     final bytes = await file.readAsBytes();
-    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 24);
+    final codec = await ui.instantiateImageCodec(bytes, targetWidth: width);
     final frame = await codec.getNextFrame();
     final data = await frame.image.toByteData(
       format: ui.ImageByteFormat.rawRgba,
     );
     frame.image.dispose();
     codec.dispose();
-    if (data == null) return null;
-    return tintFromPixels(data.buffer.asUint8List());
+    return data?.buffer.asUint8List();
   } on Object catch (e, st) {
     AppLog.w('cover tint failed', e, st);
     return null;
   }
+}
+
+/// One read per cover, shared by the tint and the palette.
+final _coverPixelsProvider = FutureProvider.family<Uint8List?, String>((ref, coverKey) async {
+  ref.keepAlive();
+  // 24 px are enough: the thumbnail is read, not the original.
+  final file = ref.watch(coverThumbProvider(coverKey));
+  return file == null ? null : readRgba(file, 24);
+});
+
+/// Tint of one cover, computed once per key and kept alive.
+final coverTintProvider = FutureProvider.family<Color?, String>((
+  ref,
+  coverKey,
+) async {
+  ref.keepAlive();
+  final pixels = await ref.watch(_coverPixelsProvider(coverKey).future);
+  return pixels == null ? null : tintFromPixels(pixels);
+});
+
+/// The colours of one cover for the «cover» background; empty without one.
+final coverPaletteProvider = FutureProvider.family<List<Color>, String>((ref, coverKey) async {
+  ref.keepAlive();
+  final pixels = await ref.watch(_coverPixelsProvider(coverKey).future);
+  return pixels == null ? const [] : paletteFromPixels(pixels);
 });
 
 /// The colour behind a cover: its tint pulled towards the theme's violet,
