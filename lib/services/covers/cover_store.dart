@@ -39,6 +39,21 @@ class CoverStore {
 
   Future<void> _thumbs = Future.value();
 
+  /// The last write of each file, by any store: two writers of one file would
+  /// share its temp file and one rename would fail.
+  static final _writing = <String, Future<void>>{};
+
+  Future<T> _alone<T>(String key, Future<T> Function() write) {
+    final path = p.join(dir.path, key);
+    final done = (_writing[path] ?? Future.value()).then((_) => write());
+    late final Future<void> tail;
+    tail = done.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+      if (identical(_writing[path], tail)) _writing.remove(path);
+    });
+    _writing[path] = tail;
+    return done;
+  }
+
   /// Completes when the thumbnails asked for so far are made.
   Future<void> get thumbnailsDone => _thumbs;
 
@@ -65,6 +80,10 @@ class CoverStore {
       return null;
     }
     final key = coverKeyFor(albumKey);
+    return _alone(key, () => _save(key, albumKey, bytes, mime, overwrite));
+  }
+
+  Future<String?> _save(String key, String albumKey, List<int> bytes, String? mime, bool overwrite) async {
     final existing = fileFor(key);
     if (existing != null) {
       if (!overwrite) return key;
@@ -107,6 +126,10 @@ class CoverStore {
   /// repeat and to stop halfway: it only does what is missing.
   Future<bool> ensureThumb(String key) async {
     if (thumbnails == null) return false;
+    return _alone(key, () => _ensureThumb(key));
+  }
+
+  Future<bool> _ensureThumb(String key) async {
     if (await File(p.join(dir.path, thumbName(key))).exists()) return false;
     final original = fileFor(key);
     if (original == null || await original.length() < thumbMinBytes) return false;
