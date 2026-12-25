@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart';
 import '../../core/app_log.dart';
 import '../../data/settings/jam_secret_store.dart';
 
-/// A blocked (when = block time) or suspended (when = expiry, null = until the
-/// Jam ends) sender.
+/// A blocked (when = block time), suspended (when = expiry, null = until the
+/// Jam ends) or always accepted (when = choice time) sender.
 class JamGateEntry {
   const JamGateEntry(this.id, this.name, this.when);
   final String id, name;
@@ -14,7 +14,7 @@ class JamGateEntry {
 }
 
 /// Who may ask to join: 2 requests per minute per sender id, plus the
-/// suspended and blocked lists, kept in a [JamSecretStore].
+/// suspended, blocked and «always accept» lists, kept in a [JamSecretStore].
 class JamGate extends ChangeNotifier {
   JamGate(this._store, {DateTime Function()? now, this.perMinute = 2})
       : _now = now ?? DateTime.now {
@@ -30,9 +30,27 @@ class JamGate extends ChangeNotifier {
 
   final _blocked = <String, JamGateEntry>{};
   final _suspended = <String, JamGateEntry>{};
-  final _recent = <String, List<DateTime>>{};
+  final _always = <String, JamGateEntry>{};
+  final _recent = <(String, bool), List<DateTime>>{};
 
   List<JamGateEntry> get blocked => _blocked.values.toList();
+
+  List<JamGateEntry> get always => _always.values.toList();
+
+  /// Chosen with «Accetta sempre». Only counts for a sender that proved to be that friend.
+  bool isAlways(String id) => _always.containsKey(id) && !isMuted(id);
+
+  void alwaysAccept(String id, String name) {
+    if (isMuted(id)) return;
+    _always[id] = JamGateEntry(id, name, _now());
+    _changed();
+  }
+
+  /// Waits for the load: a removal made before it must not be undone by it.
+  Future<void> removeAlways(String id) async {
+    await ready;
+    if (_always.remove(id) != null) _changed();
+  }
 
   List<JamGateEntry> get suspended {
     _purge();
@@ -46,13 +64,14 @@ class JamGate extends ChangeNotifier {
   }
 
   /// Sliding window of [perMinute] per id; records the attempt when allowed.
-  bool allow(String id) {
+  /// [proven] senders are counted apart from who only claims their id.
+  bool allow(String id, {bool proven = false}) {
     final now = _now();
     final cutoff = now.subtract(const Duration(minutes: 1));
     // A clock moved back leaves timestamps in the future: they are dropped too.
     bool old(DateTime t) => !t.isAfter(cutoff) || t.isAfter(now);
     _recent.removeWhere((_, t) => t.isEmpty || t.every(old));
-    final times = _recent.putIfAbsent(id, () => []);
+    final times = _recent.putIfAbsent((id, proven), () => []);
     times.removeWhere(old);
     if (times.length >= perMinute) return false;
     times.add(_now());
@@ -61,6 +80,7 @@ class JamGate extends ChangeNotifier {
 
   /// [duration] null: until the end of the Jam.
   void suspend(String id, String name, Duration? duration) {
+    _always.remove(id);
     _suspended[id] = JamGateEntry(id, name, duration == null ? null : _now().add(duration));
     _changed();
   }
@@ -71,6 +91,7 @@ class JamGate extends ChangeNotifier {
 
   void block(String id, String name) {
     _suspended.remove(id);
+    _always.remove(id);
     _blocked[id] = JamGateEntry(id, name, _now());
     _changed();
   }
@@ -98,6 +119,7 @@ class JamGate extends ChangeNotifier {
     notifyListeners();
     _save(jamBlockedKey, _blocked, 'at');
     _save(jamSuspendedKey, _suspended, 'until');
+    _save(jamAlwaysKey, _always, 'at');
   }
 
   void _save(String key, Map<String, JamGateEntry> m, String field) {
@@ -114,6 +136,7 @@ class JamGate extends ChangeNotifier {
     for (final (key, field, into) in [
       (jamBlockedKey, 'at', _blocked),
       (jamSuspendedKey, 'until', _suspended),
+      (jamAlwaysKey, 'at', _always),
     ]) {
       try {
         _read(await _store.read(key), field, into);

@@ -277,19 +277,20 @@ void main() {
     expect(host.memberIds, ['dev-1']);
   });
 
-  test('busy answers NO busy; decline answers NO declined', () async {
+  test('a second request waits too; decline answers NO declined', () async {
     final a = await guest('a');
     final b = await guest('b');
-    expect(b.of(JamMsg.no).single.body['why'], 'busy');
+    expect(b.inbox, isEmpty);
+    expect(host.pending, hasLength(2));
     host.decline(host.requests.values.firstWhere((r) => r.fromId == 'a').id);
     await pumpEventQueue();
     expect(a.of(JamMsg.no).single.body['why'], 'declined');
   });
 
   test('decryption attempts are capped at 10 a second, not messages', () async {
-    // No code: 2 attempts each, so 5 requests fit. g0 pending, g1..g4 busy.
+    // No code: 2 attempts each, so 5 requests fit: all of them wait.
     final gs = [for (var i = 0; i < 6; i++) await guest('g$i')];
-    expect(gs.sublist(1, 5).every((g) => g.of(JamMsg.no).isNotEmpty), isTrue);
+    expect(host.pending, hasLength(5));
     expect(gs[5].inbox, isEmpty);
     expect(drops.join(), contains('rate=1'));
   });

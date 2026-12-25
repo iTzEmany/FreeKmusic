@@ -365,7 +365,7 @@ class JamBridgeHost {
       case JamAdmitStatus.accepted:
         _pending[a.request!.id] = r.channel;
         if (friend) _proven[r.channel] = true;
-      case JamAdmitStatus.full || JamAdmitStatus.busy:
+      case JamAdmitStatus.full:
         _send(r.channel, JamMsg.no, {'why': 'busy'});
         r.channel.dispose();
       case JamAdmitStatus.tooMany || JamAdmitStatus.bad:

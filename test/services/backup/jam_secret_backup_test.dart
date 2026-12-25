@@ -9,6 +9,7 @@ void main() {
       'theme': 'dark',
       jamBlockedKey: '[]',
       jamSuspendedKey: '[]',
+      jamAlwaysKey: '[]',
       jamFriendsKey: '[]',
       jamAnnounceKeyKey: 'x',
       'jamAutoAcceptFriends': true,

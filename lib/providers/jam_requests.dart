@@ -181,10 +181,14 @@ class JamRequests {
   Future<void> acceptRequest(JamRequest req) async {
     final host = _host;
     if (host == null) return;
+    host.expire();
+    if (req.status != JamRequestStatus.pending) return; // answered or expired meanwhile
     if (state.active) {
       if (state.role == JamRole.host) {
         host.accept(req.id);
-      } else if (!await (_guest?.invite(req) ?? Future.value(false))) {
+      } else if (await (_guest?.invite(req) ?? Future.value(false))) {
+        host.forwarded(req);
+      } else {
         host.decline(req.id);
       }
       return;

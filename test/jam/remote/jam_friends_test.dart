@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:codecore/data/settings/jam_secret_store.dart';
+import 'package:codecore/services/jam/jam_gate.dart';
 import 'package:codecore/services/jam/jam_host.dart';
 import 'package:codecore/services/jam/remote/broker_entry.dart';
 import 'package:codecore/services/jam/remote/jam_bridge.dart';
@@ -251,22 +252,29 @@ void main() {
     expect(asked.length, 3);
   });
 
-  test('a friend goes before a stranger who holds the only slot (R-144)', () async {
+  test('a friend is listed ahead of a stranger who asked first (R-144)', () async {
     await befriend();
     final stranger = JamFriends(MemoryJamSecretStore());
     await stranger.ready;
     await join('guest-9', friends: stranger);
-    final first = host.requests.values.single;
-    expect(first.status, JamRequestStatus.pending);
     clock = clock.add(const Duration(seconds: 1));
     await join('guest-1');
-    expect(first.status, JamRequestStatus.expired);
-    final mine = host.requests.values.where((q) => q.status == JamRequestStatus.pending).single;
-    expect(mine.fromId, 'guest-1');
-    expect(mine.friend, isTrue);
-    // A stranger does not take it back from a friend.
-    await join('guest-8', friends: stranger);
-    expect(host.requests.values.where((q) => q.fromId == 'guest-8'), isEmpty);
+    expect([for (final r in host.pending) (r.fromId, r.friend)], [('guest-1', true), ('guest-9', false)]);
+    // The friend's id without its proof does not take its place.
+    await join('guest-1', friends: stranger);
+    expect(host.pending, hasLength(2));
+    expect(host.pending.first.friend, isTrue);
+  });
+
+  test('removing a friend takes it off «always»', () async {
+    await befriend();
+    final gate = JamGate(MemoryJamSecretStore(), now: () => clock);
+    await gate.ready;
+    gate.alwaysAccept('guest-1', 'Friend');
+    hostFriends.onRemoved = gate.removeAlways;
+    await hostFriends.remove('guest-1');
+    await _pump();
+    expect(gate.always, isEmpty);
   });
 
   test('the label of A copied into the announcement of another Jam is not recognised', () async {

@@ -71,9 +71,9 @@ void main() {
     expect(st.containsKey('token'), false);
     expect((await call('GET', 'request/$rid', headers: {'x-token': 'nope'}))
         .statusCode, 401);
-    // a second request while one is pending
+    // a second sender waits beside the first (no «busy»)
     expect((await call('POST', 'request', body: reqBody(id: 'other')))
-        .statusCode, 409);
+        .statusCode, 202);
     host.decline(rid);
     st = await json(await call('GET', 'request/$rid',
         headers: {'x-token': 'reqtoken-123'}));
@@ -387,18 +387,6 @@ void main() {
       return id;
     }
 
-    test('a friend goes ahead of a stranger, but a second friend does not jump the first', () {
-      JamAdmission adm(String id, {bool friend = false}) =>
-          host.admitRequest(id: id, name: id, remote: true, friend: friend);
-      final stranger = adm('s').request!;
-      final f1 = adm('f1', friend: true);
-      expect(stranger.status, JamRequestStatus.expired);
-      expect(f1.status, JamAdmitStatus.accepted);
-      final f2 = adm('f2', friend: true);
-      expect(f2.status, JamAdmitStatus.busy);
-      expect(f1.request!.status, JamRequestStatus.pending);
-    });
-
     test('autoAccept without friend goes to the sheet, not to the automatic acceptance', () {
       final asked = <String>[], auto = <String>[];
       host.onRequest = (r) => asked.add(r.fromId);
@@ -496,15 +484,14 @@ void main() {
       expect(host.admitRequest(id: 'x', name: 'X', remote: true).status, JamAdmitStatus.full);
     });
 
-    test('gate.allow is checked before full and busy', () {
+    test('gate.allow is checked before full', () {
       final g = JamGate(MemoryJamSecretStore({}), now: () => now);
-      final h2 = JamHost(deviceId: 'h', deviceName: 'H', now: () => now, gate: g);
+      final h2 = JamHost(deviceId: 'h', deviceName: 'H', now: () => now, gate: g, maxParticipants: 1)..open();
+      addTearDown(h2.dispose);
       for (var i = 0; i < 2; i++) {
-        h2.admitRequest(id: 'a', name: 'A', remote: true);
+        expect(h2.admitRequest(id: 'a', name: 'A', remote: true).status, JamAdmitStatus.full);
       }
-      // 'a' is pending (busy for anybody else), yet a third try says tooMany, not busy.
       expect(h2.admitRequest(id: 'a', name: 'A', remote: true).status, JamAdmitStatus.tooMany);
-      expect(h2.admitRequest(id: 'b', name: 'B', remote: true).status, JamAdmitStatus.busy);
     });
   });
 }

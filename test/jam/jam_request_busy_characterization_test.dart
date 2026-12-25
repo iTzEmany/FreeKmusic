@@ -1,7 +1,6 @@
-// Flipped by F-1561 (fase 252): requests queue up instead of answering «busy».
-// Characterization test (phase 243.4): with one request pending, the second one (another sender) gets
-// `busy`, on the LAN host (HTTP 409 «busy») and on the remote one (JamAdmitStatus.busy); the same
-// sender asking again does not get a second slot either. The first one stays pending and can be accepted.
+// Flipped by F-1561 (fase 252): requests wait side by side instead of answering «busy».
+// Characterization test (phase 243.4), turned round: a second sender is queued after the first one, on
+// the LAN host (HTTP 202) and on the remote one; the same sender asking again replaces its own request.
 import 'dart:convert';
 
 import 'package:codecore/services/jam/jam_host.dart';
@@ -11,9 +10,15 @@ import 'package:shelf/shelf.dart';
 void main() {
   final now = DateTime(2026, 1, 1, 12);
 
-  JamHost newHost() => JamHost(deviceId: 'host', deviceName: 'PC', now: () => now);
+  JamHost newHost() {
+    final h = JamHost(deviceId: 'host', deviceName: 'PC', now: () => now);
+    addTearDown(h.dispose);
+    return h;
+  }
 
-  test('LAN: the second sender is answered 409 «busy», the first one stays pending', () async {
+  List<String> waiting(JamHost h) => [for (final r in h.pending) r.fromId];
+
+  test('LAN: the second sender is answered 202 and waits after the first one', () async {
     final host = newHost();
     final seen = <String>[];
     host.onRequest = (r) => seen.add(r.fromId);
@@ -23,29 +28,27 @@ void main() {
           Uri.parse('http://localhost/request'),
           body: jsonEncode({'fromId': id, 'fromName': id, 'port': 4000, 'token': 'reqtoken-123'}),
         )));
-    final first = await post('a');
-    expect(first.statusCode, 202);
-    final second = await post('b');
-    expect(second.statusCode, 409);
-    expect(await second.readAsString(), 'busy');
-    expect(seen, ['a']);
-    expect(host.requests.values.where((r) => r.fromId == 'a').single.status.name, 'pending');
+    expect((await post('a')).statusCode, 202);
+    expect((await post('b')).statusCode, 202);
+    expect(seen, ['a', 'b']);
+    expect(waiting(host), ['a', 'b']);
   });
 
-  test('remote: the second sender is `busy`, and so is the same sender asking again', () {
+  test('remote: nobody is told to wait, and a repeated request replaces the first', () {
     final host = newHost();
-    final a = host.admitRequest(id: 'a', name: 'A', remote: true);
-    expect(a.status, JamAdmitStatus.accepted);
-    final b = host.admitRequest(id: 'b', name: 'B', remote: true);
-    expect(b.status, JamAdmitStatus.busy);
-    expect(b.request, isNull);
-    expect(host.admitRequest(id: 'a', name: 'A', remote: true).status, JamAdmitStatus.busy);
-    expect(host.requests, hasLength(1));
+    final a = host.admitRequest(id: 'a', name: 'A', remote: true).request!;
+    expect(host.admitRequest(id: 'b', name: 'B', remote: true).status, JamAdmitStatus.accepted);
+    final again = host.admitRequest(id: 'a', name: 'A', remote: true);
+    expect(again.status, JamAdmitStatus.accepted);
+    expect(a.status, JamRequestStatus.cancelled);
+    expect(host.requests.containsKey(a.id), isFalse);
+    expect(waiting(host), ['b', 'a']);
   });
 
-  test('LAN and remote share the one slot: a pending LAN request makes the remote one busy', () {
+  test('LAN and remote requests share the list', () {
     final host = newHost();
     expect(host.admitRequest(id: 'a', name: 'A', port: 4000, token: 'reqtoken-123', ip: '192.168.1.50').status, JamAdmitStatus.accepted);
-    expect(host.admitRequest(id: 'b', name: 'B', remote: true).status, JamAdmitStatus.busy);
+    expect(host.admitRequest(id: 'b', name: 'B', remote: true).status, JamAdmitStatus.accepted);
+    expect(waiting(host), ['a', 'b']);
   });
 }

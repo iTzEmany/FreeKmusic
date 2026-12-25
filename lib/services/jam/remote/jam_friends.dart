@@ -38,6 +38,9 @@ class JamFriends extends ChangeNotifier {
   /// Completes when the saved list and `AK` are loaded.
   late final Future<void> ready;
 
+  /// A friend was forgotten, from whatever screen.
+  void Function(String id)? onRemoved;
+
   Uint8List? _ak;
   final _friends = <String, JamFriend>{};
   bool _disposed = false;
@@ -61,6 +64,7 @@ class JamFriends extends ChangeNotifier {
     await ready;
     if (_friends.remove(id) == null) return;
     _ak = _random(32);
+    onRemoved?.call(id);
     notifyListeners();
     await Future.wait([_saveList(), _store.write(jamAnnounceKeyKey, b64u(_ak!))]);
   }

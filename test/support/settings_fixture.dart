@@ -117,7 +117,7 @@ AppSettings migratedFromFixture() => kNonDefaultSettings.copyWith(mobileData: fa
 const kWrittenKeyCount = 83;
 
 /// The keys `SharedPreferencesAsync` keeps without the `flutter.` prefix (jam_gate, jam_friends).
-const kAsyncPrefsKeys = {'jamBlocked', 'jamSuspended', 'jamFriends', 'jamAnnounceKey'};
+const kAsyncPrefsKeys = {'jamBlocked', 'jamSuspended', 'jamAlways', 'jamFriends', 'jamAnnounceKey'};
 
 /// What `writeAllSettings` leaves in the preferences for [s].
 Future<Map<String, Object?>> storedBy(AppSettings s) async {

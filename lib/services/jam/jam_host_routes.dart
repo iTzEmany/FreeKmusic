@@ -49,7 +49,6 @@ extension JamHostRoutes on JamHost {
     return switch (res.status) {
       JamAdmitStatus.accepted => JamHost._json({'requestId': res.request!.id}, 202),
       JamAdmitStatus.full => Response(409, body: 'full'),
-      JamAdmitStatus.busy => Response(409, body: 'busy'),
       JamAdmitStatus.tooMany => Response(429, body: 'too many requests'),
       JamAdmitStatus.bad => Response(400, body: 'bad request'),
     };
@@ -81,10 +80,7 @@ extension JamHostRoutes on JamHost {
     if (q == null || !JamHost._tokenOk(q.token, r.headers['x-token'])) {
       return Response(401, body: 'unauthorized');
     }
-    if (q.status == JamRequestStatus.pending) {
-      q.status = JamRequestStatus.cancelled;
-      _notify();
-    }
+    _end(q, JamRequestStatus.cancelled);
     return Response.ok('ok');
   }
 

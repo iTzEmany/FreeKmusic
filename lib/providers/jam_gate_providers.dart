@@ -35,7 +35,8 @@ final jamGateProvider = Provider<JamGate>((ref) {
 
 /// «Amici della Jam» and this device's announce key (secrets, outside the backup).
 final jamFriendsProvider = Provider<JamFriends>((ref) {
-  final f = JamFriends(ref.watch(jamSecretStoreProvider));
+  final f = JamFriends(ref.watch(jamSecretStoreProvider))
+    ..onRemoved = (id) => fireAndLog(ref.read(jamGateProvider).removeAlways(id), 'jam: drop «always»');
   ref.onDispose(f.dispose);
   return f;
 });

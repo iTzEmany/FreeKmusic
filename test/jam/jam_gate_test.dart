@@ -97,7 +97,7 @@ void main() {
         h.admitRequest(id: id, name: 'P', port: 4000, token: 'tok-12345');
     int code(JamAdmission a) => switch (a.status) {
           JamAdmitStatus.accepted => 202,
-          JamAdmitStatus.full || JamAdmitStatus.busy => 409,
+          JamAdmitStatus.full => 409,
           JamAdmitStatus.tooMany => 429,
           JamAdmitStatus.bad => 400,
         };
@@ -108,13 +108,13 @@ void main() {
         ..onRequest = (r) => seen.add(r.fromId);
     });
 
-    test('silent request: 202, not shown, not busy, expires', () async {
+    test('silent request: 202, not shown, expires', () async {
       gate.suspend('s', 'S', null);
       final r = adm('s');
       expect(code(r), 202);
       expect(r.request!.id, isNotEmpty);
       expect(seen, isEmpty);
-      expect(code(adm('ok')), 202); // not busy
+      expect(code(adm('ok')), 202);
       expect(seen, ['ok']);
       final silent = h.requests.values.firstWhere((q) => q.silent);
       now = now.add(jamRequestTtl + const Duration(seconds: 1));
