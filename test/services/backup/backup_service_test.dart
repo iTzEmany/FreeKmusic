@@ -7,6 +7,7 @@ import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_marks_repository.dart';
 import 'package:codecore/data/repositories/offline_repository.dart';
+import 'package:codecore/services/covers/artist_photo_service.dart';
 import 'package:codecore/services/backup/backup_service.dart';
 import 'package:codecore/services/offline/offline_store.dart';
 import 'package:codecore/services/backup/restore_service.dart' show mergeBackup;
@@ -133,6 +134,19 @@ void main() {
     await service().createBackup(out);
     final zip = ZipDecoder().decodeBytes(File(out).readAsBytesSync());
     expect(zip.files.where((f) => f.name.contains('spectra') || f.name.endsWith('1-1-1.bin')), isEmpty);
+  });
+
+  test('downloaded artist photos never travel', () async {
+    await (db.update(db.tracks)..where((t) => t.id.equals(1))).write(const TracksCompanion(artist: Value('Ana')));
+    final photo = ArtistPhotoService.coverKeyOf('ana');
+    final s = service();
+    for (final name in ['$photo.jpg', '${photo}_t.png']) {
+      File(p.join(s.coversDir.path, name)).writeAsBytesSync([1]);
+    }
+    final out = p.join(dir.path, 'photos.zip');
+    expect((await s.createBackup(out)).covers, 2);
+    final zip = ZipDecoder().decodeBytes(File(out).readAsBytesSync());
+    expect(zip.files.where((f) => f.name.contains(photo)), isEmpty);
   });
 
   test('the Offline folder never travels; after a restore reconcile(atStart) drops the rows left without a file (R-345)', () async {
