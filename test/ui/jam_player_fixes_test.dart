@@ -154,7 +154,7 @@ void main() {
       final (_, h) = await _open(tester, _jam(items: const [item]), width: 360, textScale: scale);
       await _openQueue(tester);
       final line = _inPanels(find.textContaining('aggiunto da Marco'));
-      expect(tester.widget<Text>(line).data, 'aggiunto da Marco · YouTube');
+      expect(tester.widget<Text>(line).data, 'aggiunto da Marco, YouTube');
       expect(_inPanels(find.byType(JamAvatar)), findsOneWidget);
       expect(tester.takeException(), isNull);
       await h.dispose(tester);
@@ -165,7 +165,7 @@ void main() {
     testWidgets('queue panel, ${host ? 'host' : 'guest'}: mode in the subtitle, «Invita» only for the host', (tester) async {
       final (_, h) = await _open(tester, _jam(host: host, mode: JamMode.together));
       await _openQueue(tester);
-      expect(_inPanels(find.text('1 brano · Coda insieme')), findsOneWidget);
+      expect(_inPanels(find.text('1 brano, Coda insieme')), findsOneWidget);
       expect(_inPanels(find.widgetWithText(TextButton, 'Invita')), host ? findsOneWidget : findsNothing);
       await h.dispose(tester);
     });

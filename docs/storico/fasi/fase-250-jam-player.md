@@ -60,3 +60,4 @@ Una Jam a due dispositivi (Redmi e tablet, o telefono e Linux) con un brano dell
 - Correzioni: le barre «Corona» ci sono anche nella Jam, ma solo per i brani con una riga in libreria su questo dispositivo; per gli altri il posto resta vuoto, senza analisi.
 - Correzioni: la coda si apre sul brano in riproduzione, i già suonati stanno sopra sotto «Cronologia» (testo già esistente); «Invita» (host) e il modo sono anche nella testata della coda.
 - Prova a due dispositivi fatta da Claude il 25/12 (Redmi e tablet, rete locale, volume 0). Non provati: ingresso con QR o link, video del karaoke, chiusura forzata dell'app dell'host. L'ingresso con codice non è riuscito nell'unico tentativo (host senza una Jam aperta): si riprova con la fase 252. L'aspetto dopo le correzioni è controllato sui golden; sui dispositivi si rivede con la fase 251.
+- Separatori nei testi: virgole, non il punto mediano del mockup (D-1151, `no_separator_literals_test`).

@@ -177,7 +177,7 @@ void main() {
   testWidgets('«Coda insieme»: l’ordine dei turni e a chi tocca', (tester) async {
     final s = _state(host: true, mode: JamMode.together);
     final (_, h) = await _open(tester, s.copyWith(jam: s.jam!.copyWith(participants: const [_host, _peer])));
-    expect(find.text('A turno: PC → Mi A3\nTocca a Mi A3'), findsOneWidget);
+    expect(find.text('A turno: PC, Mi A3\nTocca a Mi A3'), findsOneWidget);
     await h.dispose(tester);
   });
 

@@ -198,7 +198,7 @@ class JamHeader extends ConsumerWidget {
                                 const SizedBox(width: CcDims.gap6),
                                 Flexible(
                                   child: Text(
-                                    [if (extra > 0) '+$extra', l.jamPeopleShort(ps.length)].join(' · '),
+                                    [if (extra > 0) '+$extra', l.jamPeopleShort(ps.length)].join(', '),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: theme.labelSmall,

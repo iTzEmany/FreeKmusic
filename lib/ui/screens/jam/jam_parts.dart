@@ -292,7 +292,7 @@ class JamQueueRow extends ConsumerWidget {
                       ExcludeSemantics(child: JamAvatar(name: jamAvatarName(l, ref, item.ownerDeviceId), size: 18)),
                       Flexible(
                         child: Text(
-                          item.selfFetchable ? '$added · YouTube' : added,
+                          item.selfFetchable ? '$added, YouTube' : added,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.bodySmall,

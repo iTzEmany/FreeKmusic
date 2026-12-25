@@ -596,13 +596,13 @@ void main() {
   testWidgets('6 partecipanti: pila con +2, una sola etichetta e l\'elenco al tocco', (tester) async {
     final handle = tester.ensureSemantics();
     final (_, h) = await openJam(tester, state: withPeople(true, 6));
-    expect(find.text('+2 · 6 persone'), findsOneWidget);
+    expect(find.text('+2, 6 persone'), findsOneWidget);
     expect(find.text('Jam di Emanuele'), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp(r'^Jam di Emanuele\. 6 partecipanti: Emanuele \(host\), Ospite1, .*Ospite5$')),
       findsOneWidget,
     );
-    await tester.tap(find.text('+2 · 6 persone'));
+    await tester.tap(find.text('+2, 6 persone'));
     await tester.pumpAndSettle();
     expect(find.text('Emanuele (host)'), findsOneWidget);
     expect(find.text('Ospite5'), findsOneWidget);

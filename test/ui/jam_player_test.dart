@@ -144,7 +144,7 @@ void main() {
       expect(find.text('Aggiunto da Marco'), findsOneWidget);
       expect(
         find.text(
-          host ? 'Suona da qui e Marco · ritardo 40 ms' : 'Non suona da qui: il suono esce da Giulia',
+          host ? 'Suona da qui e Marco, ritardo 40 ms' : 'Non suona da qui: il suono esce da Giulia',
           findRichText: true,
         ),
         findsOneWidget,

@@ -134,7 +134,7 @@ class JamTitleRow extends ConsumerWidget {
                   ExcludeSemantics(child: JamAvatar(name: jamAvatarName(l, ref, it.ownerDeviceId), size: 20)),
                   Flexible(
                     child: Text(
-                      it.selfFetchable ? '${l.jamPlayerAddedBy(who!)} · YouTube' : l.jamPlayerAddedBy(who!),
+                      it.selfFetchable ? '${l.jamPlayerAddedBy(who!)}, YouTube' : l.jamPlayerAddedBy(who!),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.bodySmall?.copyWith(color: cc.npSecondary, fontWeight: FontWeight.w600),
@@ -171,7 +171,7 @@ class JamOutputRow extends ConsumerWidget {
     final rest = [
       if (here && names.isNotEmpty) ' ${l.jamStatHereAnd(names)}',
       if (!here) ' ${l.jamStatFrom(names)}',
-      if (delay != null && jam.synced && here) ' · ${l.jamStatDelay(delay.abs())}',
+      if (delay != null && jam.synced && here) ', ${l.jamStatDelay(delay.abs())}',
     ].join();
     return InkWell(
       onTap: () => JamOutputsSheet.show(context),

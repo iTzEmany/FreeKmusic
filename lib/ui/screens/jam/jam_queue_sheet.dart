@@ -33,7 +33,7 @@ class JamQueueSheet extends ConsumerWidget {
     final together = ref.watch(jamProvider.select((s) => s.jam?.mode == JamMode.together));
     return PanelPage(
       title: l.jamQueue,
-      subtitle: [if (count > 0) l.tracksCount(count), together ? l.jamModeTogether : l.jamModeHost].join(' · '),
+      subtitle: [if (count > 0) l.tracksCount(count), together ? l.jamModeTogether : l.jamModeHost].join(', '),
       // Only the host can invite (D-1188); the header's button is under this sheet.
       actions: [
         if (isHost)
@@ -203,7 +203,7 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
       padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
       child: Text(
         [
-          if (names.isNotEmpty) l.jamTurnsOrder(names.join(' → ')),
+          if (names.isNotEmpty) l.jamTurnsOrder(names.join(', ')),
           if (next != null) l.jamTurnsNext(jamPersonName(l, ref, next.ownerDeviceId)),
         ].join('\n'),
         style: Theme.of(context).textTheme.bodyMedium,
