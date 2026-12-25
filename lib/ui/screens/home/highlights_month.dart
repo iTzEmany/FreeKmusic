@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/clock.dart';
+import '../../../core/text/format_utils.dart';
 import '../../../data/repositories/stats_queries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/history_providers.dart';
@@ -316,6 +317,8 @@ class HighlightsArtists extends ConsumerWidget {
                                     ? CcDims.highlightFaceFirst
                                     : CcDims.highlightFace,
                                 coverKey: a.coverKey,
+                                artistKey: a.key,
+                                downloadedPhoto: true,
                               ),
                             ),
                             const SizedBox(height: CcDims.gap6),

@@ -59,10 +59,20 @@ class CoverImage extends ConsumerWidget {
     this.radius = CcDims.rList,
     this.heroTag,
     this.semanticLabel,
+    this.height,
+    this.alignment = Alignment.center,
+    this.fallback,
   });
 
   final String? coverKey;
   final double size, radius;
+
+  /// Null = square; [size] is then the width of a rectangle.
+  final double? height;
+  final Alignment alignment;
+
+  /// Shown instead of the note while the file is missing, unreadable or still decoding.
+  final Widget? fallback;
 
   /// Shared-element tag (mini-player ↔ Now Playing); null = no Hero.
   final Object? heroTag;
@@ -74,14 +84,16 @@ class CoverImage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cc = context.cc;
-    final placeholder = ColoredBox(
-      color: cc.surface3,
-      child: Icon(
-        Icons.music_note_rounded,
-        size: size * 0.5,
-        color: cc.textMuted,
-      ),
-    );
+    final placeholder =
+        fallback ??
+        ColoredBox(
+          color: cc.surface3,
+          child: Icon(
+            Icons.music_note_rounded,
+            size: size * 0.5,
+            color: cc.textMuted,
+          ),
+        );
     final key = coverKey;
     final px = (size * MediaQuery.devicePixelRatioOf(context)).round();
     final file = key == null
@@ -95,7 +107,7 @@ class CoverImage extends ConsumerWidget {
       borderRadius: BorderRadius.circular(radius),
       child: SizedBox(
         width: size,
-        height: size,
+        height: height ?? size,
         child: file == null
             ? placeholder
             : coverImageStub?.call(key!) ??
@@ -103,7 +115,11 @@ class CoverImage extends ConsumerWidget {
                     file,
                     cacheWidth: px,
                     fit: BoxFit.cover,
+                    alignment: alignment,
                     gaplessPlayback: true,
+                    frameBuilder: fallback == null
+                        ? null
+                        : (_, child, frame, sync) => sync || frame != null ? child : fallback!,
                     errorBuilder: (_, _, _) => placeholder,
                   ),
       ),

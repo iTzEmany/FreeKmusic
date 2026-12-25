@@ -16610,6 +16610,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Testo secondario {ratio}:1, leggibile, colori schiariti'**
   String bgRatioLightened(String ratio);
+
+  /// No description provided for @statsArtistOfMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Artista del mese'**
+  String get statsArtistOfMonth;
+
+  /// No description provided for @statsArtistOfYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Artista dell’anno'**
+  String get statsArtistOfYear;
 }
 
 class _AppLocalizationsDelegate

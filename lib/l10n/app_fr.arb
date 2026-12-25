@@ -6061,5 +6061,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "statsArtistOfMonth": "Artiste du mois",
+  "statsArtistOfYear": "Artiste de l’année"
 }

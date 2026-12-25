@@ -3,8 +3,8 @@ import '../../widgets/page_frame.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/text/format_utils.dart';
 import '../../../data/repositories/stats_queries.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/history_providers.dart';
 import '../../theme/tokens.dart';
@@ -18,13 +18,6 @@ import 'stats_charts.dart';
 import 'stats_excluded_section.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/async_body.dart';
-
-/// «3 h 20 min», or «45 min» under an hour.
-String formatListened(AppLocalizations l, int ms) {
-  final minutes = (ms / 60000).round();
-  if (minutes < 60) return l.durationMinutes(minutes);
-  return l.statsHoursMinutes(minutes ~/ 60, minutes % 60);
-}
 
 /// What was listened to in a month or a year: totals, the bars, the favourite
 /// hour and the most played tracks, artists and albums.

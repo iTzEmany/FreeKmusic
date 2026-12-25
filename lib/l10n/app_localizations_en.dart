@@ -10780,4 +10780,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String bgRatioLightened(String ratio) {
     return 'Secondary text $ratio:1, readable, colours lightened';
   }
+
+  @override
+  String get statsArtistOfMonth => 'Artist of the month';
+
+  @override
+  String get statsArtistOfYear => 'Artist of the year';
 }

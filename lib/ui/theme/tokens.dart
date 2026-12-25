@@ -49,6 +49,20 @@ abstract final class CcDims {
   static const highlightFace = 64.0; // artist faces of the Home highlights
   static const highlightFaceFirst = 72.0; // the top artist, a little larger
 
+  /// Ranking rows and hero of the statistics (fase 255).
+  static const rankImage = 48.0;
+  static const rankImageLead = 72.0;
+  static const rankImageSmall = 40.0;
+  static const rankNumber = 22.0;
+  static const rankBar = 3.0;
+  static const rankRow = 60.0;
+  static const rankRowSmall = 56.0;
+  static const rankRowLead = 96.0;
+  static const rankValues = 64.0;
+  static const heroHeight = 272.0;
+  static const heroHeightSmall = 132.0;
+  static const heroHeightWide = 400.0;
+
   /// Space between two blocks (24 dp phone, 32 px desktop); each block puts
   /// half of it above and half below, so the gap is the same on both sides.
   static double get blockGap => isDesktop ? gap32 : gap24;
@@ -81,6 +95,13 @@ abstract final class CcDims {
   /// itself and is wider, and grids and shelves hold more.
   static const xlBreakpoint = 1200.0;
   static const sidePanelWidthXl = 360.0;
+}
+
+/// Text over a picture: the same light on a dark scrim in every theme.
+abstract final class CcOnPicture {
+  static final text = CcColors.notte.text;
+  static final onText = CcColors.notte.onAccent;
+  static final scrim = CcColors.notte.bg.withValues(alpha: 0.65);
 }
 
 /// The one motion scale (D-23): press 120, enter 180, sheet 250, page/hero 320

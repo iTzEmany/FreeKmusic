@@ -5851,5 +5851,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "statsArtistOfMonth": "Künstler des Monats",
+  "statsArtistOfYear": "Künstler des Jahres"
 }
