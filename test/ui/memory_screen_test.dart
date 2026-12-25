@@ -428,8 +428,14 @@ void main() {
     final cache = edge('Cache generale');
     expect(edge('Libreria'), cache);
     expect(edge('/m/Rock'), cache);
-    for (final b in find.byWidgetPredicate((w) => w is TextButton || w is IconButton).evaluate()) {
-      if (find.ancestor(of: find.byWidget(b.widget), matching: find.byType(WeightRow)).evaluate().isEmpty) continue;
+    final actions = find.descendant(
+      of: find.byType(WeightRow),
+      matching: find.byWidgetPredicate((w) => w is TextButton || w is IconButton),
+    );
+    expect(actions, findsWidgets);
+    final folder = find.ancestor(of: find.text('/m/Rock'), matching: find.byType(WeightRow));
+    expect(find.descendant(of: folder, matching: find.byType(IconButton)), findsOneWidget);
+    for (final b in actions.evaluate()) {
       final s = tester.getSize(find.byWidget(b.widget));
       expect(s.width, greaterThanOrEqualTo(48));
       expect(s.height, greaterThanOrEqualTo(48));
