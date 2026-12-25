@@ -230,12 +230,14 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
     final alone = widget.state.isHost && jam.participants.length <= 1;
     final scale = MediaQuery.textScalerOf(context).scale(1);
     // The player's minimum plus «aggiunto da», the outputs row and «Aspetti qualcuno?».
-    final minH = 504 + 160 * scale + (alone ? 48 : 0);
+    final together = jam.mode == JamMode.together;
+    final minH = 504 + 160 * scale + (alone ? 48 : 0) + (together ? 64 * scale : 0);
     final source = JamNpSource(
       jam: jam,
       ctrl: ref.read(jamProvider.notifier),
       position: _smooth,
       onSeek: _seek,
+      unsupported: widget.state.unsupported,
     );
     final player = NpPlayerColumn(
       source: source,
@@ -244,7 +246,9 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
       info: [JamTitleRow(item: jam.current)],
       // The ring is decoration only: the bar is the one slider (F-1564).
       seek: NpSeekRow(accessible: true, source: source),
-      status: JamOutputRow(jam: jam),
+      status: together
+          ? Column(children: [const JamTogetherNote(), JamOutputRow(jam: jam)])
+          : JamOutputRow(jam: jam),
       onQueue: wide ? () => setState(() => _panel = PlayerPanel.queue) : () => _openPanels(PlayerPanel.queue),
       footer: Column(
         children: [

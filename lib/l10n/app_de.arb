@@ -5769,5 +5769,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "jamShuffleTogether": "Zufall: aus bei «Gemeinsam»",
+  "jamTogetherModesNote": "«Gemeinsam»: Die Reihenfolge bestimmt, wer dran ist, daher ist Zufall aus und «Wiederholen» gilt nur für einen Titel.",
+  "jamHostTooOld": "Die App des Gastgebers ist älter: Taste entfernt"
 }

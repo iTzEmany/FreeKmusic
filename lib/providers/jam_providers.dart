@@ -19,7 +19,6 @@ import '../services/jam/jam_host.dart';
 import '../services/jam/jam_models.dart';
 import '../services/jam/jam_output.dart';
 import '../services/jam/jam_part_feeder.dart';
-import '../services/jam/jam_state.dart';
 import '../services/jam/remote/jam_remote_items.dart';
 import '../core/online/yt_types.dart' show YtResult;
 import '../data/sync/track_meta.dart';
@@ -39,6 +38,7 @@ import 'share_providers.dart';
 import 'jam_helpers.dart';
 import 'jam_hold.dart';
 import 'jam_adds.dart';
+import 'jam_caps.dart';
 import 'jam_media.dart';
 import 'jam_requests.dart';
 import 'jam_speaker.dart';
@@ -62,8 +62,10 @@ final jamCacheDirProvider = FutureProvider<Directory>(
 
 /// Orchestrates one Jam: protocol (host or guest), playback and cache.
 
-class JamController extends Notifier<JamUiState> {
+class JamController extends Notifier<JamUiState> with JamCaps {
   JamGuestLink? _guest;
+  @override
+  JamGuestLink? get guestLink => _guest;
   @visibleForTesting
   DateTime Function() now = DateTime.now;
 
@@ -341,7 +343,7 @@ class JamController extends Notifier<JamUiState> {
       nowMs: jamNowMs,
     );
     handler.attachRemote(transport);
-    state = state.copyWith(phase: JamPhase.active, role: role, jam: s);
+    state = state.copyWith(phase: JamPhase.active, role: role, jam: s, unsupported: const {});
     if (role == JamRole.host) {
       // A guest that vanished (crash, Wi-Fi off) must not keep the Jam open.
       _alive = Timer.periodic(const Duration(seconds: 10), (_) {
@@ -411,7 +413,15 @@ class JamController extends Notifier<JamUiState> {
       send(const JamCommand.pause());
       return;
     }
-    send(JamCommand.trackEnded(id)); // skip to the next one
+    final s = state.jam;
+    if (s?.rep != JamRepeat.one) {
+      send(JamCommand.trackEnded(id)); // skip to the next one
+      return;
+    }
+    // «Ripeti uno» would ignore that report: jump past it (once, by id).
+    if (s!.current?.id != id) return;
+    final next = s.items.elementAtOrNull(s.currentIndex + 1);
+    send(next == null ? const JamCommand.pause() : JamCommand.jump(next.id));
   }
 
   late final _media = JamMedia(() => ref, () => _ownId, () => state, () => _host, () => _guest?.files);
@@ -422,6 +432,7 @@ class JamController extends Notifier<JamUiState> {
 
   // ---- commands ------------------------------------------------------------
 
+  @override
   Future<JamError?> send(JamCommand cmd) async {
     if (!state.active) return JamError.ended;
     // Removing our own fed track takes it out of our part for good (R-100): before the
@@ -444,21 +455,8 @@ class JamController extends Notifier<JamUiState> {
   void debugSetClock(JamClock c) => _clock = c;
 
   /// The Jam's reference clock (the host's), the one `JamState.positionAt` is on.
+  @override
   int jamNowMs() => _clock?.jamNowMs() ?? DateTime.now().millisecondsSinceEpoch;
-
-  /// The host decides (R-95); a host from before `previous` answers `invalid`
-  /// and we fall back to the rule on our own state.
-  Future<JamError?> _previousOrFallback(JamState s) async {
-    final e = await send(const JamCommand.previous());
-    return e == JamError.invalid ? send(jamPreviousCommand(s, jamNowMs())) : e;
-  }
-
-  /// «Previous» as in the player (D-160): restart, or the item before.
-  Future<JamError?> previous() {
-    final s = state.jam;
-    if (s == null) return Future.value(JamError.ended);
-    return _previousOrFallback(s);
-  }
 
   late final _adds = JamAdds(() => ref, () => _ownId, () => state, () => _host, _part, send,
       () => ref.read(streamCacheProvider), (key, r) => ref.read(streamPreparerProvider).ready(key, r));

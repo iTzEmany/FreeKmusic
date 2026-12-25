@@ -1,6 +1,6 @@
 // Flipped by F-1551/F-1555/F-1557 (fase 250..252): the Jam gets shuffle, repeat, heart; the timer follows the Jam.
 // Characterization test (phase 243.4): the controls of the Jam player today.
-// - `NpControls` on a `JamNpSource`: no shuffle button, no repeat button;
+// - `NpControls` on a `JamNpSource`: its own one-shot shuffle (not the player's) and repeat (251.2);
 // - no heart (favourite) on the Jam screen;
 // - the sleep timer chip is there and acts on the LOCAL player (`pauseAtTrackEnd` of the audio handler),
 //   whatever the Jam does.
@@ -62,13 +62,13 @@ Future<Harness> _open(WidgetTester tester, {required bool host}) async {
 
 void main() {
   for (final host in [true, false]) {
-    testWidgets('${host ? 'host' : 'guest'}: no shuffle, no repeat, no heart; previous, play, next are there', (tester) async {
+    testWidgets('${host ? 'host' : 'guest'}: shuffle and repeat of the Jam, no heart; previous, play, next are there', (tester) async {
       final h = await _open(tester, host: host);
       expect(find.byType(NpControls), findsOneWidget);
       expect(tester.widget<NpControls>(find.byType(NpControls)).source, isA<JamNpSource>());
       expect(find.byType(ShuffleModeButton), findsNothing);
-      expect(find.byIcon(Icons.repeat_rounded), findsNothing);
-      expect(find.byIcon(Icons.repeat_one_rounded), findsNothing);
+      expect(find.byTooltip('Casuale'), findsOneWidget);
+      expect(find.byIcon(Icons.repeat_rounded), findsOneWidget);
       expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
       expect(find.byIcon(Icons.favorite_rounded), findsNothing);
       expect(find.byTooltip('Brano precedente'), findsOneWidget);

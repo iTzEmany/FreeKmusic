@@ -12,7 +12,6 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/jam_providers.dart';
 import '../../../providers/karaoke_providers.dart' show karaokeButtonVisibleProvider;
 import '../../../providers/player_providers.dart';
-import '../../../providers/player_streams.dart' show repeatProvider;
 import '../../../providers/sleep_timer_provider.dart';
 import '../../../services/audio/play_queue.dart';
 import '../../theme/tokens.dart';
@@ -22,11 +21,11 @@ import '../../widgets/play_buttons.dart';
 import '../../widgets/quality_tag.dart';
 import '../../widgets/repeat_label.dart';
 import '../../widgets/seek_bar.dart';
+import '../../widgets/shuffle_button.dart';
 import '../../widgets/smooth_position.dart';
 import '../../widgets/speed_button.dart';
 import '../devices/continue_ui.dart';
 import '../../widgets/karaoke_sheet.dart';
-import '../../widgets/shuffle_button.dart';
 import '../devices/devices_sheet.dart';
 import 'np_source.dart';
 import 'np_source_local.dart';
@@ -179,13 +178,14 @@ class NpControls extends ConsumerWidget {
     final playing = source.playing(ref);
     final loading = source.loading(ref);
     final modes = source.caps.contains(NpCap.shuffleRepeat);
-    final repeat = ref.watch(repeatProvider).value ?? PlayRepeat.off;
-    final ctrl = ref.read(playerControllerProvider);
+    final shuffle = modes ? source.shuffleButton(context, const ShuffleModeButton()) : null;
+    final loop = modes ? source.repeat(context, ref) : null;
+    final repeat = loop?.mode ?? PlayRepeat.off;
     final repeatOn = repeat != PlayRepeat.off;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        if (modes) const ShuffleModeButton(),
+        ?shuffle,
         IconButton(
           tooltip: l.previousTrack,
           iconSize: 36,
@@ -215,11 +215,11 @@ class NpControls extends ConsumerWidget {
           onPressed: source.next(context, ref),
           icon: const Icon(Icons.skip_next_rounded),
         ),
-        if (modes)
+        if (loop != null)
           IconButton(
             // The tooltip is also the screen reader label: it states the mode (F-706).
             tooltip: repeatModeLabel(l, repeat),
-            onPressed: ctrl.cycleRepeat,
+            onPressed: loop.cycle,
             icon: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

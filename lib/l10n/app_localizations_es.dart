@@ -10711,4 +10711,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String jamTurnsNext(String name) {
     return 'Turno para $name';
   }
+
+  @override
+  String get jamShuffleTogether => 'Aleatorio: apagado en «Cola conjunta»';
+
+  @override
+  String get jamTogetherModesNote =>
+      '«Cola conjunta»: los turnos siguen el orden, así que el aleatorio está apagado y «Repetir» vale solo para una canción.';
+
+  @override
+  String get jamHostTooOld =>
+      'El anfitrión tiene una app antigua: botón quitado';
 }

@@ -10887,4 +10887,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String jamTurnsNext(String name) {
     return 'Au tour de $name';
   }
+
+  @override
+  String get jamShuffleTogether => 'Aléatoire : désactivé en « File commune »';
+
+  @override
+  String get jamTogetherModesNote =>
+      '« File commune » : les tours suivent l’ordre, donc l’aléatoire est désactivé et « Répéter » ne vaut que pour un titre.';
+
+  @override
+  String get jamHostTooOld =>
+      'L’app de l’hôte est plus ancienne : bouton retiré';
 }

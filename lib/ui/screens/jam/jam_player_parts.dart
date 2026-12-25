@@ -232,3 +232,31 @@ class JamAloneRow extends StatelessWidget {
     );
   }
 }
+
+/// Why shuffle is off and repeat has one step only in «Insieme».
+class JamTogetherNote extends StatelessWidget {
+  const JamTogetherNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: context.cc.surface1, borderRadius: BorderRadius.circular(CcDims.rPanel)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12, vertical: CcDims.gap8),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline_rounded, size: 18, color: context.cc.textMuted),
+            const SizedBox(width: CcDims.gap8),
+            Expanded(
+              child: Text(
+                context.l10n.jamTogetherModesNote,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.cc.textMuted),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

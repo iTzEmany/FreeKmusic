@@ -5979,5 +5979,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "jamShuffleTogether": "Aléatoire : désactivé en « File commune »",
+  "jamTogetherModesNote": "« File commune » : les tours suivent l’ordre, donc l’aléatoire est désactivé et « Répéter » ne vaut que pour un titre.",
+  "jamHostTooOld": "L’app de l’hôte est plus ancienne : bouton retiré"
 }

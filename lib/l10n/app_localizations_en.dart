@@ -10644,4 +10644,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String jamTurnsNext(String name) {
     return 'Next turn: $name';
   }
+
+  @override
+  String get jamShuffleTogether => 'Shuffle: off in «Shared turns»';
+
+  @override
+  String get jamTogetherModesNote =>
+      '«Shared turns»: turns follow the order, so shuffle is off and «Repeat» works for one track only.';
+
+  @override
+  String get jamHostTooOld => 'The host has an older app: button removed';
 }

@@ -5772,5 +5772,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "jamShuffleTogether": "Shuffle: off in «Shared turns»",
+  "jamTogetherModesNote": "«Shared turns»: turns follow the order, so shuffle is off and «Repeat» works for one track only.",
+  "jamHostTooOld": "The host has an older app: button removed"
 }
