@@ -56,3 +56,7 @@ Una Jam a due dispositivi (Redmi e tablet, o telefono e Linux) con un brano dell
 - 250.3: i file del player della Jam sono `part` di `jam_player.dart`, per il limite sui cicli di import. `TrackMeta` è già la vista di sola lettura: nessun `TrackMetaView`. Equalizzatore e taglio stanno nel menu ⋮ che la Jam sostituisce: non sono capacità.
 - 250.2: senza testo la Jam mostra la nota senza azioni; nei pannelli condivisi non c'è la traduzione fino alla 251.
 - 250.5: la coda della Jam tiene anche i brani già suonati sopra «In riproduzione» (ci si può tornare con «Salta qui»); il player locale li nasconde. In «Insieme» l'ordine dei turni e a chi tocca sono due righe sotto il selettore del modo, senza il riquadro del mockup.
+- Correzioni dopo la prova a due dispositivi: la posizione della Jam si aggiorna dopo il frame (i pannelli aperti non sono sotto il player); l'avatar di «te» usa il nome vero del dispositivo.
+- Correzioni: le barre «Corona» ci sono anche nella Jam, ma solo per i brani con una riga in libreria su questo dispositivo; per gli altri il posto resta vuoto, senza analisi.
+- Correzioni: la coda si apre sul brano in riproduzione, i già suonati stanno sopra sotto «Cronologia» (testo già esistente); «Invita» (host) e il modo sono anche nella testata della coda.
+

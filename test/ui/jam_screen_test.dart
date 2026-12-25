@@ -391,17 +391,21 @@ void main() {
     expect(find.text('0:01'), findsOneWidget);
     // The start is moved ahead by the lead: the shown position must not fall to 0:00.
     fake.setState(at(0, 1001500));
+    await tester.pump(); // the position is fed after the frame
     await tester.pump();
     expect(find.text('0:01'), findsOneWidget);
     // A seek moves it at once.
     fake.setState(at(60000, 1000000));
+    await tester.pump(); // the position is fed after the frame
     await tester.pump();
     expect(find.text('1:00'), findsOneWidget);
     // The same item restarting from 0 (repeat-one, jump here) is not held back.
     fake.setState(at(0, 850000));
+    await tester.pump(); // the position is fed after the frame
     await tester.pump();
     expect(find.text('2:30'), findsOneWidget);
     fake.setState(at(0, 1000000)); // same item and base, new positionAt
+    await tester.pump(); // the position is fed after the frame
     await tester.pump();
     expect(find.text('0:00'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

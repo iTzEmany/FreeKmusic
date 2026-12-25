@@ -23,7 +23,7 @@ class JamNpSource extends NpSource {
   final ValueListenable<Duration> position;
 
   @override
-  Set<NpCap> get caps => const {NpCap.sleepTimer};
+  Set<NpCap> get caps => const {NpCap.sleepTimer, NpCap.bars};
 
   @override
   Duration duration(WidgetRef ref) => Duration(milliseconds: jam.current?.durationMs ?? 0);

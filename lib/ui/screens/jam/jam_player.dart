@@ -10,6 +10,7 @@ import '../../../core/app_log.dart';
 import '../../../core/platform.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/external_share_provider.dart' show externalShareProvider;
+import '../../../providers/jam_media.dart' show jamLocalRowProvider, jamRowKey;
 import '../../../providers/jam_providers.dart';
 import '../../../providers/karaoke_video_providers.dart';
 import '../../../providers/share_hub.dart';
@@ -38,6 +39,7 @@ import '../now_playing/np_source.dart';
 import '../now_playing/panel_ids.dart';
 import '../now_playing/player_panels.dart' show showPanelsSheet;
 import '../now_playing/proposal_card.dart' show CoverLine;
+import '../now_playing/spectrum_bars.dart';
 import 'jam_command.dart';
 import 'jam_np_source.dart';
 import 'jam_outputs_sheet.dart';
@@ -119,7 +121,11 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
   @override
   void didUpdateWidget(JamPlayerView old) {
     super.didUpdateWidget(old);
-    if (old.state.jam != widget.state.jam) _feed();
+    if (old.state.jam == widget.state.jam) return;
+    // After the frame: the panels' sheet listens to the position and is not below us.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _feed();
+    });
   }
 
   @override

@@ -38,6 +38,9 @@ class _JamPlayerCoverState extends ConsumerState<JamPlayerCover> {
       });
     }
     final video = videoStatus == KaraokeVideoStatus.loading || videoStatus == KaraokeVideoStatus.ready;
+    // The bars need the analysis of a file on this device.
+    final ownId = ref.read(shareHubProvider.notifier).deviceId ?? '';
+    final row = cur == null ? null : ref.watch(jamLocalRowProvider(jamRowKey(cur, ownId))).value;
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -65,14 +68,11 @@ class _JamPlayerCoverState extends ConsumerState<JamPlayerCover> {
               );
             }
             final cap = widget.linearBar ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.42);
-            final s = c.biggest.shortestSide.clamp(80.0, cap);
-            if (widget.linearBar) {
-              return Center(child: JamCover(item: cur, size: s, radius: CcDims.rSheet));
-            }
-            const stroke = 12.0;
-            final inner = RingProgress.innerSize(s, stroke: stroke);
-            return Center(
-              child: RingProgress(
+            Widget art(double s) {
+              if (widget.linearBar) return JamCover(item: cur, size: s, radius: CcDims.rSheet);
+              const stroke = 12.0;
+              final inner = RingProgress.innerSize(s, stroke: stroke);
+              return RingProgress(
                 size: s,
                 stroke: stroke,
                 position: widget.source.position,
@@ -82,7 +82,21 @@ class _JamPlayerCoverState extends ConsumerState<JamPlayerCover> {
                   playing: cur != null && widget.jam.playing,
                   child: JamCover(item: cur, size: inner, radius: inner / 2),
                 ),
-              ),
+              );
+            }
+
+            if (!widget.source.caps.contains(NpCap.bars)) {
+              return Center(child: art(c.biggest.shortestSide.clamp(80.0, cap)));
+            }
+            return SpectrumBars(
+              track: row,
+              square: widget.linearBar,
+              box: c.biggest,
+              cap: cap,
+              position: widget.source.position,
+              playing: cur != null && widget.jam.playing,
+              startMs: cur?.clip?.startMs ?? 0,
+              builder: art,
             );
           },
         ),
@@ -117,10 +131,10 @@ class JamTitleRow extends ConsumerWidget {
               Row(
                 spacing: CcDims.gap6,
                 children: [
-                  ExcludeSemantics(child: JamAvatar(name: who!, size: 20)),
+                  ExcludeSemantics(child: JamAvatar(name: jamAvatarName(l, ref, it.ownerDeviceId), size: 20)),
                   Flexible(
                     child: Text(
-                      it.selfFetchable ? '${l.jamPlayerAddedBy(who)} · YouTube' : l.jamPlayerAddedBy(who),
+                      it.selfFetchable ? '${l.jamPlayerAddedBy(who!)} · YouTube' : l.jamPlayerAddedBy(who!),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.bodySmall?.copyWith(color: cc.npSecondary, fontWeight: FontWeight.w600),

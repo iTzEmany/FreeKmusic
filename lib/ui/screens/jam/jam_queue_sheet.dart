@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +14,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/panel_shell.dart';
 import '../../widgets/segmented_blocks.dart';
 import 'jam_parts.dart';
+import 'jam_remote_sheets.dart';
 import 'jam_command.dart' show sendJamCommand;
 import 'jam_track_info_screen.dart';
 import '../../widgets/action_catalog.dart';
@@ -26,9 +29,21 @@ class JamQueueSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final count = ref.watch(jamProvider.select((s) => s.jam?.items.length ?? 0));
+    final isHost = ref.watch(jamProvider.select((s) => s.isHost));
+    final together = ref.watch(jamProvider.select((s) => s.jam?.mode == JamMode.together));
     return PanelPage(
       title: l.jamQueue,
-      subtitle: count == 0 ? null : l.tracksCount(count),
+      subtitle: [if (count > 0) l.tracksCount(count), together ? l.jamModeTogether : l.jamModeHost].join(' · '),
+      // Only the host can invite (D-1188); the header's button is under this sheet.
+      actions: [
+        if (isHost)
+          TextButton.icon(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => JamInviteSheet.show(context),
+            icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+            label: Text(l.jamInviteShort),
+          ),
+      ],
       body: CustomScrollView(
         controller: scrollController,
         slivers: const [JamQueueSliver()],
@@ -55,6 +70,29 @@ class JamQueueSliver extends ConsumerStatefulWidget {
 }
 
 class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
+  final _currentHeading = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showCurrent());
+  }
+
+  /// The queue opens on the current track, the played ones above it. The list is
+  /// lazy: page down until that row is built.
+  void _showCurrent() {
+    if (!mounted || (ref.read(jamProvider).jam?.currentIndex ?? 0) <= 0) return;
+    final row = _currentHeading.currentContext;
+    if (row != null) {
+      Scrollable.ensureVisible(row);
+      return;
+    }
+    final pos = Scrollable.maybeOf(context)?.position;
+    if (pos == null || pos.pixels >= pos.maxScrollExtent) return;
+    pos.jumpTo(math.min(pos.pixels + pos.viewportDimension, pos.maxScrollExtent));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showCurrent());
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -105,6 +143,8 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
                     ? l.queueNowPlaying
                     : i == jam.currentIndex + 1
                     ? l.queueNext
+                    : i == 0 && jam.currentIndex > 0
+                    ? l.historyTitle
                     : null;
                 final row = JamQueueRow(
                   item: it,
@@ -129,7 +169,8 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (section != null) _heading(section),
+                    if (section != null)
+                      isCurrent ? KeyedSubtree(key: _currentHeading, child: _heading(section)) : _heading(section),
                     row,
                   ],
                 );

@@ -44,6 +44,12 @@ String jamPersonName(AppLocalizations l, WidgetRef ref, String deviceId) {
   return ref.read(jamProvider.notifier).seenName(deviceId) ?? (s.peerName.isEmpty ? l.jamGuest : s.peerName);
 }
 
+/// The name behind an avatar: the real one for this device too, so initials and colour match the header's.
+String jamAvatarName(AppLocalizations l, WidgetRef ref, String deviceId) {
+  final n = ref.read(jamProvider).jam?.nameOf(deviceId) ?? '';
+  return n.isNotEmpty ? n : jamPersonName(l, ref, deviceId);
+}
+
 /// The credited artists of a shared track (no YouTube Music ids on the wire).
 List<ArtistName> jamArtists(JamItem item, WidgetRef ref) => creditedArtists(
       item.artist ?? '',
@@ -59,7 +65,9 @@ class JamAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = HSLColor.fromAHSL(1, artistHue(name), 0.45, 0.32).toColor();
+    final hue = artistHue(name);
+    // Light initials on a dark disc in both themes (at least 4.5:1 on every hue).
+    final color = HSLColor.fromAHSL(1, hue, 0.45, 0.32).toColor();
     return Container(
       width: size,
       height: size,
@@ -67,7 +75,10 @@ class JamAvatar extends StatelessWidget {
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       child: Text(
         artistMonogram(name),
-        style: Theme.of(context).textTheme.titleSmall!.sized(size * 0.38),
+        textScaler: TextScaler.noScaling, // the disc does not grow
+        style: Theme.of(context).textTheme.titleSmall!.sized(size * 0.38).copyWith(
+          color: HSLColor.fromAHSL(1, hue, 0.6, 0.92).toColor(),
+        ),
       ),
     );
   }
@@ -227,6 +238,12 @@ class JamQueueRow extends ConsumerWidget {
     final theme = Theme.of(context).textTheme;
     final l = context.l10n;
     final artists = jamArtists(item, ref);
+    final detail = [
+      if (item.artist != null) item.artist!,
+      if (item.suggested) l.jamSuggested,
+      if (!item.available) l.jamUnavailable,
+    ].join(', ');
+    final added = l.jamAddedBy(who);
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -267,16 +284,21 @@ class JamQueueRow extends ConsumerWidget {
                         : theme.bodyLarge,
                   ),
                   const SizedBox(height: CcDims.gap2),
-                  Text(
-                    [
-                      if (item.artist != null) item.artist!,
-                      l.jamAddedBy(who),
-                      if (item.suggested) l.jamSuggested,
-                      if (!item.available) l.jamUnavailable,
-                    ].join(', '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.bodySmall,
+                  if (detail.isNotEmpty)
+                    Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodySmall),
+                  Row(
+                    spacing: CcDims.gap6,
+                    children: [
+                      ExcludeSemantics(child: JamAvatar(name: jamAvatarName(l, ref, item.ownerDeviceId), size: 18)),
+                      Flexible(
+                        child: Text(
+                          item.selfFetchable ? '$added · YouTube' : added,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
