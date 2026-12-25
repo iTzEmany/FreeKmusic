@@ -10,11 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 Map<String, Object?> _fixture() =>
     (jsonDecode(File('test/fixtures/wire/1.9.0/sync/settings_1_9_0.json').readAsStringSync()) as Map).cast();
 
+/// Synced keys newer than 1.9.0: an older device ignores them.
+const _newer = {'playerBars'};
+
 void main() {
   test('every key of the 1.9.0 payload but shufflePlus is still a synced key and every value is valid', () {
     final f = _fixture();
     expect(f.keys.toSet().difference(syncedSettingKeys), {'shufflePlus'});
-    expect(syncedSettingKeys.difference(f.keys.toSet()), isEmpty);
+    expect(syncedSettingKeys.difference(f.keys.toSet()), _newer);
     expect(parseSyncedSettings(f), {...f}..remove('shufflePlus'));
   });
 
@@ -42,8 +45,9 @@ void main() {
     expect(got.length, _fixture().length - 4);
   });
 
-  test('what this version sends for the same values has the same keys as the 1.9.0 payload', () {
+  test('what this version sends for the same values has the keys of the 1.9.0 payload plus the newer ones', () {
     final s = applySettings(const AppSettings(), planSettings({}, parseSyncedSettings(_fixture())));
-    expect(syncedSettings(s).keys.toList(), _fixture().keys.where((k) => k != 'shufflePlus').toList());
+    expect(syncedSettings(s).keys.toSet().intersection(_newer), _newer);
+    expect(syncedSettings(s).keys.where((k) => !_newer.contains(k)).toList(), _fixture().keys.where((k) => k != 'shufflePlus').toList());
   });
 }
