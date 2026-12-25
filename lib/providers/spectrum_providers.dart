@@ -13,15 +13,22 @@ import 'import_providers.dart' show importedTrackProvider;
 import 'player_streams.dart' show currentTrackProvider, isPlayingProvider;
 import 'settings_providers.dart';
 
+/// On screen, for the bars and their analysis: `inactive` is too (a desktop window
+/// without focus, split screen).
+bool spectrumForeground(AppLifecycleState? state) =>
+    state != AppLifecycleState.hidden && state != AppLifecycleState.paused && state != AppLifecycleState.detached;
+
+/// The analysis itself; replaced by tests.
+final spectrumAnalyzerProvider = Provider<SpectrumAnalyzer>((_) => analyzeWithBridge);
+
 final spectrumServiceProvider = Provider<SpectrumService>((ref) {
-  final state = WidgetsBinding.instance.lifecycleState;
   final service = SpectrumService(
-    analyze: analyzeWithBridge,
+    analyze: ref.read(spectrumAnalyzerProvider),
     cache: SpectrumCache(dir: spectraDir, liveIds: ref.read(trackRepositoryProvider).allIds),
     enabled: () => ref.read(settingsProvider).playerBars,
-    foreground: state == null || state == AppLifecycleState.resumed,
+    foreground: spectrumForeground(WidgetsBinding.instance.lifecycleState),
   );
-  final life = AppLifecycleListener(onStateChange: (s) => service.setForeground(s == AppLifecycleState.resumed));
+  final life = AppLifecycleListener(onStateChange: (s) => service.setForeground(spectrumForeground(s)));
   ref.onDispose(life.dispose);
   ref.listen(settingsProvider.select((s) => s.playerBars), (_, on) {
     if (!on) service.stopWaiting();

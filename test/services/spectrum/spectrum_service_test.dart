@@ -16,15 +16,21 @@ import '../../support/spectrum_support.dart';
 class _Cache implements SpectrumCache {
   final stored = <int, SpectrumData>{};
   var reads = 0;
+  var full = false;
+
+  /// A read of one of these ids ends when its completer does.
+  final slow = <int, Completer<void>>{};
 
   @override
   Future<SpectrumData?> get(int id, SpectrumStamp stamp) async {
     reads++;
+    await slow[id]?.future;
     return stored[id];
   }
 
   @override
   Future<int> put(int id, SpectrumStamp stamp, SpectrumData data) async {
+    if (full) return 0;
     stored[id] = data;
     return data.frames.length;
   }
@@ -164,10 +170,45 @@ void main() {
       async.flushMicrotasks();
       expect(rig.results, {1: null});
       expect(logged.join(), contains('track 1 not analyzed'));
+      rig.results.clear();
       rig.ask(spectrumTrack(1));
+      async.flushMicrotasks();
+      expect(rig.started, ['/m/1.mp3']);
+      expect(rig.results, {1: null});
       rig.ask(spectrumTrack(2));
       async.flushMicrotasks();
       expect(rig.started, ['/m/1.mp3', '/m/2.mp3']);
+    });
+  });
+
+  test('a late cache read of an older track does not replace the newer one that waits', () {
+    run((async, rig) {
+      rig.ask(spectrumTrack(3));
+      async.flushMicrotasks();
+      final read = rig.cache.slow[1] = Completer<void>();
+      rig.ask(spectrumTrack(1));
+      rig.ask(spectrumTrack(2));
+      async.flushMicrotasks();
+      read.complete();
+      async.flushMicrotasks();
+      rig.finish(3);
+      async.flushMicrotasks();
+      expect(rig.started, ['/m/3.mp3', '/m/2.mp3']);
+    });
+  });
+
+  test('an analysis that could not be saved is kept for the session', () {
+    run((async, rig) {
+      rig.cache.full = true;
+      rig.ask(spectrumTrack(1));
+      async.flushMicrotasks();
+      rig.finish(1);
+      async.flushMicrotasks();
+      rig.results.clear();
+      rig.ask(spectrumTrack(1));
+      async.flushMicrotasks();
+      expect(rig.started, ['/m/1.mp3']);
+      expect(rig.results[1], isNotNull);
     });
   });
 

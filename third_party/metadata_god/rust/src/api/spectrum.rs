@@ -355,16 +355,22 @@ impl symphonia::core::io::MediaSource for FromOffset {
     }
 }
 
-/// Bytes taken by a leading ID3v2 tag (0 when there is none).
+/// Tags skipped one after the other before giving up.
+const MAX_ID3_TAGS: usize = 8;
+
+/// Bytes taken by the leading ID3v2 tags (0 when there is none).
 fn id3v2_len(file: &mut File) -> Result<u64> {
     use std::io::{Read, Seek, SeekFrom};
-    let mut h = [0u8; 10];
-    let n = if file.read_exact(&mut h).is_ok() && &h[..3] == b"ID3" {
+    let mut off = 0;
+    for _ in 0..MAX_ID3_TAGS {
+        file.seek(SeekFrom::Start(off))?;
+        let mut h = [0u8; 10];
+        if file.read_exact(&mut h).is_err() || &h[..3] != b"ID3" {
+            break;
+        }
         let size = h[6..].iter().fold(0u64, |a, &b| a << 7 | u64::from(b & 0x7f));
-        10 + size + if h[5] & 0x10 != 0 { 10 } else { 0 }
-    } else {
-        0
-    };
-    file.seek(SeekFrom::Start(n))?;
-    Ok(n)
+        off += 10 + size + if h[5] & 0x10 != 0 { 10 } else { 0 };
+    }
+    file.seek(SeekFrom::Start(off))?;
+    Ok(off)
 }

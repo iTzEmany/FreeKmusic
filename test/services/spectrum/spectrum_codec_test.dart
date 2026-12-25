@@ -37,6 +37,7 @@ void main() {
       Uint8List.sublistView(good, 0, 5),
       Uint8List.fromList([...good, 0]),
       Uint8List(0),
+      encodeSpectrum(_data(0)),
     ]) {
       expect(decodeSpectrum(bad), isNull);
     }

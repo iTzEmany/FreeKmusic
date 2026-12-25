@@ -51,6 +51,19 @@ void main() {
     expect(names(), ['1-10-20.bin', '3-10-20.bin']);
   });
 
+  test('the first save creates the folder', () async {
+    final c = SpectrumCache(dir: () async => Directory(p.join(dir.path, 'spectra')));
+    expect(await c.put(1, _stamp, _data), 251);
+    expect((await c.get(1, _stamp))!.frameCount, 10);
+  });
+
+  test('a time of last use that cannot be set loses nothing', () async {
+    // The clock stands for the failing setLastModified: both are inside the touch.
+    final c = SpectrumCache(dir: () async => dir, now: () => throw const FileSystemException('read-only'));
+    expect(await c.put(1, _stamp, _data), 251);
+    expect((await c.get(1, _stamp))!.frameCount, 10);
+  });
+
   test('the first use removes tracks no longer in the library and cut-short writes', () async {
     for (final n in ['1-10-20.bin', '2-10-20.bin', '3-10-20.bin.tmp']) {
       File(p.join(dir.path, n)).writeAsBytesSync(encodeSpectrum(_data));

@@ -60,6 +60,9 @@ class SpectrumService {
   int _asked = 0;
   final _failed = <int>{};
 
+  /// Analyses the cache could not write (disk full, read-only): kept for this session.
+  final _unsaved = <int, (SpectrumStamp, SpectrumData)>{};
+
   /// Null: switch off, unsupported track, failed, or another track was asked before this one started.
   Future<SpectrumData?> request(Track t) async {
     final turn = ++_asked;
@@ -70,6 +73,7 @@ class SpectrumService {
     final hit = await cache.get(t.id, stamp);
     // A newer request came while reading: this track no longer waits.
     if (hit != null || turn != _asked || !enabled()) return hit;
+    if (_unsaved[t.id] case (final s, final data) when s == stamp) return data;
     for (final job in [_running, _waiting]) {
       if (job != null && job.id == t.id && job.stamp == stamp) return job.done.future;
     }
@@ -110,6 +114,7 @@ class SpectrumService {
       // Switched off meanwhile: nothing is written.
       if (enabled()) {
         final bytes = await cache.put(job.id, job.stamp, data);
+        if (bytes == 0) _unsaved[job.id] = (job.stamp, data);
         AppLog.i('spectrum: track ${job.id}, $ms ms, ${data.frameCount} frames, $bytes bytes');
         out = data;
       }

@@ -52,7 +52,8 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> with SingleTickerPr
   SpectrumData? _data;
   Float32List _values = Float32List(0);
   bool _still = false;
-  bool _resumed = true;
+  bool _foreground = true;
+  bool _covered = false;
   bool _playing = false;
   double _speed = 1;
 
@@ -67,10 +68,9 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    final state = WidgetsBinding.instance.lifecycleState;
-    _resumed = state == null || state == AppLifecycleState.resumed;
+    _foreground = spectrumForeground(WidgetsBinding.instance.lifecycleState);
     _life = AppLifecycleListener(onStateChange: (s) {
-      _resumed = s == AppLifecycleState.resumed;
+      _foreground = spectrumForeground(s);
       _sync();
     });
     _playing = ref.read(isPlayingProvider).value ?? false;
@@ -101,7 +101,7 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> with SingleTickerPr
 
   /// Runs while there is something that moves; `TickerMode` off mutes it by itself.
   void _sync() {
-    final run = _data != null && !_still && _resumed && (_playing || _values.any((v) => v > _low));
+    final run = _data != null && !_still && _foreground && !_covered && (_playing || _values.any((v) => v > _low));
     if (run && !_ticker.isActive) {
       _rebase = true;
       _last = Duration.zero;
@@ -150,15 +150,20 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> with SingleTickerPr
   /// New analysis, or «Riduci animazioni» changed.
   void _take(SpectrumData? data, bool still) {
     if (identical(data, _data) && still == _still) return;
+    final fresh = !identical(data, _data);
     _data = data;
     _still = still;
     if (data != null) {
       if (_values.length != data.bands) _values = Float32List(data.bands)..fillRange(0, data.bands, _low);
+      // Paused: the heights of the analysis before (another track) are not this one's.
+      if (fresh && !_playing) _values.fillRange(0, _values.length, _low);
       if (still) {
         for (var b = 0; b < _values.length; b++) {
           _values[b] = 0.2 + 0.25 * math.sin(b * 0.7).abs();
         }
       }
+      // Same list instance for the painter: it is told here, the ticker may be off.
+      _repaint.value++;
     }
   }
 
@@ -167,6 +172,8 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> with SingleTickerPr
     final on = ref.watch(settingsProvider.select((s) => s.playerBars));
     final data = ref.watch(spectrumProvider(widget.track.id));
     _take(data, MediaQuery.disableAnimationsOf(context));
+    // A sheet or a dialog on top leaves `TickerMode` on: the route says it (and rebuilds us).
+    _covered = !(ModalRoute.isCurrentOf(context) ?? true);
     _sync();
     final halo = !widget.square && MediaQuery.sizeOf(context).height < _shortScreen ? _shortHalo : _halo;
     // The rays may use the side margins of the player.

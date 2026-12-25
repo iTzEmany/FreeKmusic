@@ -185,11 +185,16 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  testWidgets('app paused: no frame scheduled; resumed: it runs again', (tester) async {
+  testWidgets('app hidden or paused: no frame scheduled; inactive (window without focus): it runs', (tester) async {
     addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
     await host.pump(tester, data: _data);
     expect(tester.binding.hasScheduledFrame, isTrue);
-    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    host.position.add(const Duration(seconds: 6));
+    await tester.pump();
+    await host.run(tester, 400);
+    expect(_frame(tester), greaterThan(60));
+    for (final s in [AppLifecycleState.hidden, AppLifecycleState.paused]) {
       tester.binding.handleAppLifecycleStateChanged(s);
     }
     await tester.pump();
@@ -199,6 +204,44 @@ void main() {
     }
     await tester.pump();
     expect(tester.binding.hasScheduledFrame, isTrue);
+  });
+
+  testWidgets('a sheet or a dialog over the player stops the ticker until it closes', (tester) async {
+    await host.pump(tester, data: _data);
+    final context = tester.element(find.byType(SpectrumBars));
+    for (final open in [
+      () => showModalBottomSheet<void>(context: context, builder: (_) => const SizedBox(height: 100)),
+      () => showDialog<void>(context: context, builder: (_) => const SizedBox()),
+    ]) {
+      unawaited(open());
+      await host.run(tester, 1000);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      Navigator.of(context).pop();
+      await host.run(tester, 1000);
+      expect(tester.binding.hasScheduledFrame, isTrue);
+    }
+  });
+
+  testWidgets('switching «Riduci animazioni» on repaints at once', (tester) async {
+    await host.pump(tester, data: _data, play: false);
+    var repaints = 0;
+    void count() => repaints++;
+    final painter = _painter(tester)!..addListener(count);
+    await host.pump(tester, data: _data, play: false, still: true);
+    painter.removeListener(count);
+    expect(repaints, greaterThan(0));
+  });
+
+  testWidgets('a new analysis while paused starts from low rays', (tester) async {
+    await host.pump(tester, data: _data);
+    host.position.add(const Duration(seconds: 6));
+    await tester.pump();
+    await host.run(tester, 400);
+    await host.pump(tester);
+    host.playing.add(false);
+    await tester.pump();
+    await host.pump(tester, data: SpectrumData(bands: _data.bands, fps: _data.fps, durationMs: 10000, frames: _data.frames));
+    expect(_painter(tester)!.values.every((v) => (v - 0.04).abs() < 0.001), isTrue);
   });
 
   testWidgets('60 rays around the ring, 48 on the square cover; shorter rays on a short screen', (tester) async {

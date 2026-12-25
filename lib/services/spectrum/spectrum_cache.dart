@@ -36,7 +36,7 @@ class SpectrumCache {
       final f = await _file(id, stamp);
       if (!await f.exists() || await f.length() > maxSpectrumBytes) return null;
       final data = decodeSpectrum(await f.readAsBytes());
-      if (data != null) await f.setLastModified(_now());
+      if (data != null) await _touch(f);
       return data;
     } on Object catch (e, st) {
       AppLog.w('spectrum not read', e, st);
@@ -58,12 +58,21 @@ class SpectrumCache {
       await f.parent.create(recursive: true);
       final bytes = encodeSpectrum(data);
       await writeAtomic(f, bytes);
-      await f.setLastModified(_now());
+      await _touch(f);
       await _trim(f, id);
       return bytes.length;
     } on Object catch (e, st) {
       AppLog.w('spectrum not saved', e, st);
       return 0;
+    }
+  }
+
+  /// Marks the last use; a file system that refuses it loses only the rotation order.
+  Future<void> _touch(File f) async {
+    try {
+      await f.setLastModified(_now());
+    } on Object catch (e, st) {
+      AppLog.w('spectrum: time of last use not set', e, st);
     }
   }
 

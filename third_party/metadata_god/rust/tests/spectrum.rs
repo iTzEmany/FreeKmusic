@@ -256,3 +256,22 @@ fn spectrum_reads_the_whole_time_between_frames() {
         assert!(s.frames[hit * 5 * 24 + 12] >= 128, "hit {hit} missed");
     }
 }
+
+/// An ID3v2.4 tag of `body` bytes that look like nothing.
+fn id3(body: usize) -> Vec<u8> {
+    let mut tag = vec![b'I', b'D', b'3', 4, 0, 0];
+    tag.extend([21, 14, 7, 0].map(|shift| (body >> shift) as u8 & 0x7f));
+    tag.extend(std::iter::repeat_n(0xAA, body));
+    tag
+}
+
+#[test]
+fn spectrum_skips_several_id3v2_tags_in_a_row() {
+    let dir = Dir::new("tags");
+    let p = dir.file("in.mp3");
+    let mut bytes = [id3(2_900_000), id3(2_900_000)].concat();
+    bytes.extend(burst(&dir));
+    std::fs::write(&p, bytes).unwrap();
+    let s = spectrum(p, 24, 10).unwrap();
+    assert!(onset(&s).abs_diff(550) <= 1, "{}", onset(&s));
+}
