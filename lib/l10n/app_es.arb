@@ -5695,5 +5695,63 @@
   "creditsContent": "Contenido",
   "settingsPlayerBars": "Barras",
   "settingsPlayerBarsHint": "En el reproductor, barras alrededor de la carátula que siguen la música",
-  "memorySpectra": "Análisis para las barras"
+  "memorySpectra": "Análisis para las barras",
+  "jamOfHost": "Jam de {name}",
+  "@jamOfHost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamInviteShort": "Invitar",
+  "jamPeopleShort": "{n, plural, one{1 persona} other{{n} personas}}",
+  "@jamPeopleShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "jamPlayerAddedBy": "Añadido por {name}",
+  "@jamPlayerAddedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatHere": "Suena aquí",
+  "jamStatHereAnd": "y {names}",
+  "@jamStatHereAnd": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatNotHere": "No suena aquí:",
+  "jamStatFrom": "el sonido sale de {names}",
+  "@jamStatFrom": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatDelay": "retardo {ms} ms",
+  "@jamStatDelay": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "jamOutputsShort": "Salidas",
+  "jamTrackDetails": "Detalles de la canción",
+  "jamShareLink": "Compartir el enlace",
+  "jamEndForAll": "Terminar la Jam para todos",
+  "jamWaitingSomeone": "¿Esperas a alguien?",
+  "jamAddSongs": "Añadir canciones",
+  "jamMetaLoading": "Cargando la información…"
 }

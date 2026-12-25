@@ -1,18 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+part of 'jam_player.dart';
 
-import '../../../l10n/l10n_ext.dart';
-import '../../../services/jam/jam_models.dart';
-import '../../theme/tokens.dart';
-import '../../widgets/artist_avatar.dart';
-
-/// Participants shown by name and avatar; the rest is «+N».
+/// Participants shown by avatar; the rest is «+N».
 const jamHeaderMaxShown = 4;
 
-/// Top of the Jam screen, the only part that differs from the player: back,
-/// «Jam» centred, then the participants and «Termina Jam» (host, after a
-/// confirmation) or «Esci dalla Jam» (guest). At large text the avatars and
-/// the action go to two rows and the title wraps, nothing is clipped.
-class JamHeader extends StatelessWidget {
+/// Top of the Jam player: close, «Jam di …» with the people (tap for the
+/// list), «Invita» (host) and ⋮.
+class JamHeader extends ConsumerWidget {
   const JamHeader({
     super.key,
     required this.jam,
@@ -26,6 +19,17 @@ class JamHeader extends StatelessWidget {
   final JamState jam;
   final bool isHost;
   final VoidCallback onEnd;
+
+  List<JamParticipant> get _people => [
+    ...jam.participants.where((p) => p.id == jam.hostDeviceId),
+    ...jam.participants.where((p) => p.id != jam.hostDeviceId),
+  ];
+
+  String _label(BuildContext context, JamParticipant p) {
+    final l = context.l10n;
+    if (p.id == jam.hostDeviceId) return '${p.name} (${l.jamHostTag})';
+    return unreachable.contains(p.id) ? '${p.name} (${l.jamMemberUnreachable})' : p.name;
+  }
 
   Future<void> _confirmEnd(BuildContext context) async {
     final ok = await showDialog<bool>(
@@ -62,197 +66,175 @@ class JamHeader extends StatelessWidget {
     if (ok == true) onEnd();
   }
 
+  Future<void> _share(BuildContext context, WidgetRef ref, String videoId) async {
+    final url = 'https://music.youtube.com/watch?v=$videoId';
+    try {
+      await ref.read(externalShareProvider).shareText(url);
+    } catch (e, st) {
+      // Linux has no share sheet: the link goes to the clipboard.
+      AppLog.w('jam: could not share the link', e, st);
+      await Clipboard.setData(ClipboardData(text: url));
+      if (context.mounted) showMsg(context, context.l10n.copied);
+    }
+  }
+
+  void _menu(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final cur = jam.current;
+    final artists = cur == null ? const <Never>[] : jamArtists(cur, ref);
+    showCcActionSheet<String>(
+      context: context,
+      title: cur?.title ?? l.jamTitle,
+      groups: [
+        [
+          if (cur != null)
+            CcAction(
+              icon: Icons.info_outline_rounded,
+              label: l.jamTrackDetails,
+              onTap: () => Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute<void>(builder: (_) => JamTrackInfoScreen(itemId: cur.id)),
+              ),
+            ),
+          if (artists.isNotEmpty)
+            CcAction(
+              icon: Icons.person_outline_rounded,
+              label: l.goToArtist,
+              onTap: () => goToArtists(context, ref, artists),
+            ),
+          if (cur != null && cur.selfFetchable)
+            CcAction(
+              icon: Icons.share_rounded,
+              label: l.jamShareLink,
+              onTap: () => _share(context, ref, cur.videoId!),
+            ),
+        ],
+        [
+          if (isHost)
+            CcAction(
+              icon: Icons.close_rounded,
+              label: l.jamEndForAll,
+              destructive: true,
+              onTap: () => _confirmEnd(context),
+            )
+          else
+            CcAction(icon: Icons.logout_rounded, label: l.jamLeave, destructive: true, onTap: onEnd),
+        ],
+      ],
+    );
+  }
+
+  // The roster of the moment the sheet opens.
+  void _showPeople(BuildContext context) => showCcSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheet) => SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          for (final p in _people)
+            ListTile(
+              leading: ExcludeSemantics(child: JamAvatar(name: p.name, size: 40)),
+              title: Text(_label(context, p)),
+            ),
+        ],
+      ),
+    ),
+  );
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
-    final ps = [
-      ...jam.participants.where((p) => p.id == jam.hostDeviceId),
-      ...jam.participants.where((p) => p.id != jam.hostDeviceId),
-    ];
-    String label(JamParticipant p) => p.id == jam.hostDeviceId
-        ? '${p.name} (${l.jamHostTag})'
-        : unreachable.contains(p.id)
-            ? '${p.name} (${l.jamMemberUnreachable})'
-            : p.name;
+    final ps = _people;
+    final hostName = ps.where((p) => p.id == jam.hostDeviceId).firstOrNull?.name ?? '';
+    final title = hostName.isEmpty ? l.jamTitle : l.jamOfHost(hostName);
     final shown = ps.take(jamHeaderMaxShown).toList();
     final extra = ps.length - shown.length;
-    final all = ps.map(label).join(', ');
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        CcDims.gap4,
-        CcDims.gap8,
-        CcDims.gap4,
-        CcDims.gap4,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    // At big text «Invita» is its icon: the title keeps its room.
+    final bigText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final heading = Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: cc.text),
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Row(
         children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: l.back,
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-              Expanded(
-                child: Text(
-                  l.jamTitle,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.titleLarge,
-                ),
-              ),
-              // Same width as the back button: «Jam» stays centred.
-              const SizedBox(width: CcDims.gap48),
-            ],
+          IconButton(
+            tooltip: l.back,
+            icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 32),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              runSpacing: CcDims.gap4,
-              children: [
-                if (ps.isNotEmpty)
-                  Semantics(
+          Expanded(
+            child: ps.isEmpty
+                ? heading
+                : Semantics(
                     container: true,
+                    button: true,
                     excludeSemantics: true,
-                    label: l.jamParticipantsLabel(ps.length, all),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _Avatars(people: shown, extra: extra),
-                        const SizedBox(width: CcDims.gap12),
-                        // Never wider than the screen.
-                        Flexible(
-                          child: _Names(
-                            shown: shown.map(label).toList(),
-                            hostFirst: shown.first.id == jam.hostDeviceId,
-                            extra: extra,
-                          ),
+                    label: '$title. ${l.jamParticipantsLabel(ps.length, ps.map((p) => _label(context, p)).join(', '))}',
+                    onTap: () => _showPeople(context),
+                    child: InkWell(
+                      onTap: () => _showPeople(context),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            heading,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                for (final (i, p) in shown.indexed)
+                                  // Overlapped by 7 dp, as a pile.
+                                  Align(
+                                    widthFactor: i == shown.length - 1 ? 1 : 0.7,
+                                    child: JamAvatar(name: p.name, size: 24),
+                                  ),
+                                const SizedBox(width: CcDims.gap6),
+                                Flexible(
+                                  child: Text(
+                                    [if (extra > 0) '+$extra', l.jamPeopleShort(ps.length)].join(' · '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.labelSmall,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: isHost ? cc.danger : cc.text,
-                    minimumSize: const Size(48, 48),
+          ),
+          // Only the host can invite.
+          if (isHost)
+            bigText
+                ? IconButton(
+                    tooltip: l.jamInviteShort,
+                    icon: const Icon(Icons.person_add_alt_1_rounded),
+                    onPressed: () => JamInviteSheet.show(context),
+                  )
+                : TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: cc.textMuted,
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
+                    ),
+                    onPressed: () => JamInviteSheet.show(context),
+                    icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+                    label: Text(l.jamInviteShort),
                   ),
-                  onPressed: isHost ? () => _confirmEnd(context) : onEnd,
-                  child: Text(isHost ? l.jamEnd : l.jamLeave),
-                ),
-              ],
-            ),
+          IconButton(
+            tooltip: l.moreActions,
+            icon: Icon(CatalogAction.more.icon),
+            onPressed: () => _menu(context, ref),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The first names; the host's one in bold, then «+N».
-class _Names extends StatelessWidget {
-  const _Names({
-    required this.shown,
-    required this.hostFirst,
-    required this.extra,
-  });
-
-  final List<String> shown;
-  final bool hostFirst;
-  final int extra;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: context.cc.textMuted,
-    );
-    return Text.rich(
-      TextSpan(
-        children: [
-          for (final (i, n) in shown.indexed) ...[
-            if (i > 0) const TextSpan(text: ', '),
-            TextSpan(
-              text: n,
-              style: i == 0 && hostFirst
-                  ? TextStyle(
-                      color: context.cc.text,
-                      fontWeight: FontWeight.w600,
-                    )
-                  : null,
-            ),
-          ],
-          if (extra > 0) TextSpan(text: ' +$extra'),
-        ],
-      ),
-      style: style,
-    );
-  }
-}
-
-/// 32 dp initials overlapping by 10, ringed with 2 dp of the background; the
-/// colours are accent tokens, in order. «+N» closes the row.
-class _Avatars extends StatelessWidget {
-  const _Avatars({required this.people, required this.extra});
-
-  final List<JamParticipant> people;
-  final int extra;
-
-  static const _size = 32.0, _step = 22.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final cc = context.cc;
-    final fills = [
-      (cc.accent, cc.onAccent),
-      (cc.accentSoft, cc.onAccent),
-      (Color.alphaBlend(cc.accent.withValues(alpha: 0.45), cc.surface2), cc.text),
-      (cc.surface3, cc.accentSoft),
-    ];
-    final n = people.length + (extra > 0 ? 1 : 0);
-    Widget disc(String text, Color bg, Color fg) => DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: cc.bg, width: 2),
-      ),
-      child: Container(
-        width: _size,
-        height: _size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: fg,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-    return SizedBox(
-      width: n == 0 ? 0 : _size + 4 + _step * (n - 1),
-      height: _size + 4,
-      child: Stack(
-        children: [
-          for (final (i, p) in people.indexed)
-            Positioned(
-              left: i * _step,
-              child: disc(
-                artistMonogram(p.name),
-                fills[i % fills.length].$1,
-                fills[i % fills.length].$2,
-              ),
-            ),
-          if (extra > 0)
-            Positioned(
-              left: people.length * _step,
-              child: disc('+$extra', cc.surface2, cc.textMuted),
-            ),
         ],
       ),
     );

@@ -1,36 +1,60 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_log.dart';
+import '../../../core/platform.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/external_share_provider.dart' show externalShareProvider;
 import '../../../providers/jam_providers.dart';
 import '../../../providers/karaoke_video_providers.dart';
-import '../../../services/jam/jam_models.dart';
+import '../../../providers/share_hub.dart';
 import '../../../services/jam/jam_karaoke_video.dart';
+import '../../../services/jam/jam_models.dart';
+import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/action_catalog.dart';
+import '../../widgets/artist_links.dart';
+import '../../widgets/cc_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/karaoke_video_view.dart';
 import '../../widgets/marquee_text.dart';
+import '../../widgets/motion.dart';
+import '../../widgets/panel_shell.dart';
 import '../../widgets/ring_progress.dart';
 import '../../widgets/seek_bar.dart';
 import '../../widgets/show_msg.dart';
-import 'jam_command.dart';
 import '../../widgets/smooth_position.dart';
+import '../../widgets/track_artists_sheet.dart';
+import '../lyrics/lyrics_panel.dart';
+import '../now_playing/credits_panel.dart';
+import '../now_playing/curiosity_panel.dart';
 import '../now_playing/now_playing_controls.dart';
-import 'jam_cards.dart';
-import 'jam_header.dart';
+import '../now_playing/np_source.dart';
+import '../now_playing/panel_ids.dart';
+import '../now_playing/player_panels.dart' show showPanelsSheet;
+import '../now_playing/proposal_card.dart' show CoverLine;
+import 'jam_command.dart';
+import 'jam_np_source.dart';
 import 'jam_outputs_sheet.dart';
 import 'jam_parts.dart';
 import 'jam_queue_sheet.dart';
-import '../../widgets/action_catalog.dart';
+import 'jam_remote_sheets.dart';
+import 'jam_track_info_screen.dart';
+
+part 'jam_header.dart';
+part 'jam_panels.dart';
+part 'jam_player_parts.dart';
 
 const _wideBreakpoint = 900.0;
+const _desktopBreakpoint = 840.0;
 
-/// The Jam screen is the player: same cover and ring, bar, controls and text
-/// cards, on the Jam's clock; only [JamHeader] differs.
+/// The Jam screen is the player, fed by [JamNpSource]: same cover, bar,
+/// controls and panels, on the Jam's clock.
 class JamPlayerView extends ConsumerStatefulWidget {
   const JamPlayerView({super.key, required this.state});
 
@@ -43,7 +67,7 @@ class JamPlayerView extends ConsumerStatefulWidget {
 class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
   // The Jam's position, frozen while paused (JamState.positionAtTime).
   final _smooth = SmoothPosition();
-  // Own drag state: the Jam's clock is not the local player's (ring, bar, times).
+  // Own drag state: the Jam's clock is not the local player's (bar, times).
   final _scope = [seekDragProvider.overrideWith(SeekDrag.new)];
 
   // The Jam clock is refined after the first state arrives: re-read it.
@@ -54,6 +78,9 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
   (int?, int) _fedKey = (null, 0);
 
   bool _seeking = false; // a user seek waits for the host's answer
+
+  // Tab of the docked panels (wide window): the queue is what the Jam is about.
+  PlayerPanel _panel = PlayerPanel.queue;
 
   void _feed({bool refresh = false}) {
     final jam = _jam;
@@ -123,260 +150,136 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
     showMsg(context, context.l10n.jamSeekInvalid);
   }
 
+  void _openPanels(PlayerPanel initial) => showPanelsSheet(
+    context,
+    initial,
+    (_, panel, onPanel, docked, onClose) => JamPanels(
+      panel: panel,
+      onPanel: onPanel,
+      docked: docked,
+      onClose: onClose,
+      position: _smooth,
+      // The sheet may outlive this view by its closing animation.
+      onSeek: (d) {
+        if (mounted) _seek(d);
+      },
+    ),
+    // No cover tint: that one follows the local player's track.
+    theme: (child) => Builder(
+      builder: (context) => Theme(data: panelTheme(Theme.of(context), null), child: child),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
     final jam = _jam;
-    final cur = jam.current;
-    final ctrl = ref.read(jamProvider.notifier);
-    final header = JamHeader(jam: jam, isHost: s.isHost, onEnd: ctrl.end, unreachable: ref.watch(jamProvider.select((j) => j.unreachable)));
-    if (jam.items.isEmpty) {
-      return Column(
-        children: [
-          header,
-          Expanded(
-            child: EmptyState(
-              icon: CatalogAction.queuePanel.icon,
-              message: context.l10n.jamEmpty,
-            ),
-          ),
-        ],
-      );
-    }
-    final dur = Duration(milliseconds: cur?.durationMs ?? 0);
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final cards = <Widget>[
-      if (cur != null) ...[
-        JamLyricsCard(item: cur),
-        const SizedBox(height: CcDims.gap12),
-        JamInfoCard(item: cur),
-      ],
-    ];
+    final header = JamHeader(
+      jam: jam,
+      isHost: s.isHost,
+      onEnd: ref.read(jamProvider.notifier).end,
+      unreachable: ref.watch(jamProvider.select((j) => j.unreachable)),
+    );
+    if (jam.items.isEmpty) return _empty(context, header);
     return ProviderScope(
       overrides: _scope,
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final wide = c.maxWidth >= _wideBreakpoint;
-          final player = _JamPlayer(
-            header: header,
-            jam: jam,
-            smooth: _smooth,
-            duration: dur,
-            onSeek: _seek,
-            // Phone: the taller header leaves the cover 260 dp at most.
-            maxRing: wide ? 460 : 260,
-            hasCurrent: cur != null,
-          );
-          if (wide) {
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1012),
-                child: Row(
-                  children: [
-                    Flexible(child: player),
-                    const SizedBox(width: CcDims.gap32),
-                    Padding(
-                      padding: const EdgeInsets.only(right: CcDims.margin),
-                      child: SizedBox(
-                        width: 420,
-                        // Testo, Curiosità and the shared queue, as the
-                        // desktop player keeps «Prossimi» in this column.
-                        child: CustomScrollView(
-                          slivers: [
-                            SliverPadding(
-                              padding: const EdgeInsets.only(top: CcDims.gap16),
-                              sliver: SliverList.list(children: cards),
-                            ),
-                            const JamQueueSliver(),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-          return CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                // At big text the content outgrows the screen: the page scrolls.
-                child: SizedBox(
-                  height: math.max(c.maxHeight, 200 + 360 * textScale),
-                  child: player,
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  CcDims.margin,
-                  0,
-                  CcDims.margin,
-                  CcDims.gap24,
-                ),
-                sliver: SliverList.list(children: cards),
-              ),
-            ],
-          );
-        },
-      ),
+      child: LayoutBuilder(builder: (context, c) => _layout(context, c, header)),
     );
   }
-}
 
-/// Header, cover with the ring, title, bar, controls and the bottom row.
-class _JamPlayer extends ConsumerWidget {
-  const _JamPlayer({
-    required this.header,
-    required this.jam,
-    required this.smooth,
-    required this.duration,
-    required this.onSeek,
-    required this.maxRing,
-    required this.hasCurrent,
-  });
-
-  final double maxRing;
-  final bool hasCurrent;
-  final Widget header;
-  final JamState jam;
-  final SmoothPosition smooth;
-  final Duration duration;
-  final ValueChanged<Duration> onSeek;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget _empty(BuildContext context, Widget header) {
     final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    final ctrl = ref.read(jamProvider.notifier);
-    final cur = jam.current;
-    // Watched only for a karaoke item: autoDispose, so no video player exists otherwise.
-    // Not after the Jam ended: it keeps `playing`, so the position would keep moving.
-    final karaoke = cur != null &&
-        jamKaraokeVideoId(cur) != null &&
-        ref.watch(jamProvider.select((u) => u.phase == JamPhase.active));
-    final videoStatus = karaoke
-        ? ref.watch(jamKaraokeVideoProvider.select((v) => v.status))
-        : KaraokeVideoStatus.none;
-    if (karaoke) {
-      ref.listen(jamKaraokeVideoProvider.select((v) => v.status), (_, s) {
-        if (s == KaraokeVideoStatus.failed) {
-          showMsg(context, l.karaokeVideoFailed);
-        }
-      });
-    }
-    final video = videoStatus == KaraokeVideoStatus.loading || videoStatus == KaraokeVideoStatus.ready;
     return Column(
       children: [
-        header,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+          child: header,
+        ),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-            child: Column(
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (_, c) {
-                      final s = c.biggest.shortestSide.clamp(80.0, maxRing);
-                      const stroke = 12.0;
-                      final inner = RingProgress.innerSize(s, stroke: stroke);
-                      if (video) {
-                        return Center(
-                          child: KaraokeVideoView(
-                            provider: jamKaraokeVideoProvider,
-                            cover: JamCover(item: cur, size: c.maxWidth, radius: 0),
-                            width: c.maxWidth,
-                          ),
-                        );
-                      }
-                      return Center(
-                        child: RingProgress(
-                          size: s,
-                          stroke: stroke,
-                          seekable: true,
-                          position: smooth,
-                          duration: duration,
-                          onSeek: onSeek,
-                          child: JamCover(
-                            item: cur,
-                            size: inner,
-                            radius: inner / 2,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: CcDims.gap16),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: npEdge),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        MarqueeText(cur?.title ?? l.jamNothingPlaying, style: theme.titleLarge),
-                        Text(
-                          cur?.artist ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.bodyLarge?.copyWith(
-                            color: cc.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                NpSeekRow(
-                  position: smooth,
-                  duration: duration,
-                  onSeek: onSeek,
-                ),
-                const SizedBox(height: CcDims.gap8),
-                NpControls(
-                  live: true,
-                  playing: jam.playing,
-                  // Nothing playing: the three buttons are disabled.
-                  onPrevious: hasCurrent
-                      ? () => _jamPrevious(context, ctrl)
-                      : null,
-                  onPlayPause: hasCurrent
-                      ? () => sendJamCommand(
-                          context,
-                          ctrl,
-                          jam.playing
-                              ? const JamCommand.pause()
-                              : const JamCommand.play(),
-                        )
-                      : null,
-                  onNext: hasCurrent
-                      ? () => sendJamCommand(
-                          context,
-                          ctrl,
-                          const JamCommand.next(),
-                        )
-                      : null,
-                ),
-                NpBottomRow(
-                  volume: false,
-                  devicesLabel: l.devicesTitle,
-                  onDevices: () => JamOutputsSheet.show(context),
-                  onQueue: () => showJamQueueSheet(context),
-                ),
-                const SizedBox(height: CcDims.gap8),
-              ],
-            ),
+          child: EmptyState(
+            icon: CatalogAction.queuePanel.icon,
+            message: l.jamEmpty,
+            actionLabel: l.jamAddSongs,
+            onAction: () => ShellNav.showSearch(context, ref),
+            // Only the host can invite.
+            secondaryLabel: widget.state.isHost ? l.jamInviteShort : null,
+            onSecondary: () => JamInviteSheet.show(context),
           ),
         ),
       ],
     );
   }
-}
 
-/// «Indietro»: like the other commands, tells when the speaker is away.
-Future<void> _jamPrevious(BuildContext context, JamController ctrl) async {
-  final l = context.l10n;
-  final err = await ctrl.previous();
-  if (context.mounted) tellJamError(context, l, err);
+  Widget _layout(BuildContext context, BoxConstraints c, Widget header) {
+    final jam = _jam;
+    final width = MediaQuery.sizeOf(context).width;
+    final bigDesktop = isDesktop && width >= _desktopBreakpoint;
+    final wide = bigDesktop || width >= _wideBreakpoint;
+    final alone = widget.state.isHost && jam.participants.length <= 1;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    // The player's minimum plus «aggiunto da», the outputs row and «Aspetti qualcuno?».
+    final minH = 504 + 160 * scale + (alone ? 48 : 0);
+    final source = JamNpSource(
+      jam: jam,
+      ctrl: ref.read(jamProvider.notifier),
+      position: _smooth,
+      onSeek: _seek,
+    );
+    final player = NpPlayerColumn(
+      source: source,
+      header: header,
+      cover: JamPlayerCover(jam: jam, source: source, linearBar: bigDesktop),
+      info: [JamTitleRow(item: jam.current)],
+      // The ring is decoration only: the bar is the one slider (F-1564).
+      seek: NpSeekRow(accessible: true, source: source),
+      status: JamOutputRow(jam: jam),
+      onQueue: wide ? () => setState(() => _panel = PlayerPanel.queue) : () => showJamQueueSheet(context),
+      footer: Column(
+        children: [
+          if (alone) const JamAloneRow(),
+          SizedBox(height: !wide && jam.current != null ? npEdgeReserve : CcDims.gap8),
+        ],
+      ),
+    );
+    if (!wide) {
+      return NpPhoneBody(
+        player: player,
+        minHeight: minH,
+        edge: jam.current == null ? null : LyricsEdge(onOpen: () => _openPanels(PlayerPanel.lyrics)),
+      );
+    }
+    final height = math.max(c.maxHeight, minH);
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: bigDesktop ? 1480 : 1012),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: SingleChildScrollView(child: SizedBox(height: height, child: player)),
+            ),
+            const SizedBox(width: CcDims.gap32),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, CcDims.gap16, CcDims.margin, CcDims.gap16),
+              child: SizedBox(
+                width: bigDesktop && width >= 1100 ? 520 : 400,
+                child: Material(
+                  color: context.cc.surface1,
+                  borderRadius: BorderRadius.circular(CcDims.rPanel),
+                  clipBehavior: Clip.antiAlias,
+                  child: JamPanels(
+                    panel: _panel,
+                    docked: true,
+                    onPanel: (p) => setState(() => _panel = p),
+                    position: _smooth,
+                    onSeek: _seek,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

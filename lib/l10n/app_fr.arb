@@ -5905,5 +5905,63 @@
   "creditsContent": "Contenu",
   "settingsPlayerBars": "Barres",
   "settingsPlayerBarsHint": "Dans le lecteur, des barres autour de la pochette qui suivent la musique",
-  "memorySpectra": "Analyses pour les barres"
+  "memorySpectra": "Analyses pour les barres",
+  "jamOfHost": "Jam de {name}",
+  "@jamOfHost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamInviteShort": "Inviter",
+  "jamPeopleShort": "{n, plural, =0{{n} personne} one{{n} personne} other{{n} personnes}}",
+  "@jamPeopleShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "jamPlayerAddedBy": "Ajouté par {name}",
+  "@jamPlayerAddedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatHere": "Joue ici",
+  "jamStatHereAnd": "et {names}",
+  "@jamStatHereAnd": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatNotHere": "Ne joue pas ici :",
+  "jamStatFrom": "le son sort de {names}",
+  "@jamStatFrom": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatDelay": "décalage {ms} ms",
+  "@jamStatDelay": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "jamOutputsShort": "Sorties",
+  "jamTrackDetails": "Détails du titre",
+  "jamShareLink": "Partager le lien",
+  "jamEndForAll": "Terminer la Jam pour tous",
+  "jamWaitingSomeone": "Vous attendez quelqu’un ?",
+  "jamAddSongs": "Ajouter des titres",
+  "jamMetaLoading": "Chargement des infos…"
 }

@@ -5,7 +5,7 @@ import 'package:codecore/services/jam/jam_guest_link.dart' show JamLinkState;
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/services/jam/remote/jam_bridge.dart' show JamBridgeStatus;
 import 'package:codecore/services/jam/remote/jam_invite.dart';
-import 'package:codecore/ui/screens/jam/jam_header.dart';
+import 'package:codecore/ui/screens/jam/jam_player.dart';
 import 'package:codecore/ui/widgets/bulk_actions.dart';
 import 'package:codecore/ui/screens/jam/jam_remote_sheets.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
@@ -196,7 +196,9 @@ void main() {
       ),
       [],
     );
-    expect(find.textContaining('Telefono (non raggiungibile)'), findsOneWidget);
+    await t.tap(find.text('2 persone'));
+    await t.pumpAndSettle();
+    expect(find.text('Telefono (non raggiungibile)'), findsOneWidget);
     await h.dispose(t);
   });
 

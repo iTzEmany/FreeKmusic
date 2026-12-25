@@ -16,7 +16,9 @@ import 'package:codecore/services/online/catalog/wikipedia_client.dart';
 import 'package:codecore/core/online/credits.dart';
 import 'package:codecore/data/sync/track_meta.dart';
 import 'package:codecore/ui/screens/jam/jam_command.dart' show tellJamError;
-import 'package:codecore/ui/screens/jam/jam_cards.dart' show JamInfoCard;
+import 'package:codecore/ui/screens/jam/jam_player.dart';
+import 'package:codecore/ui/screens/jam/jam_queue_sheet.dart';
+import 'package:codecore/ui/screens/now_playing/panel_ids.dart';
 import 'package:codecore/ui/screens/jam/jam_parts.dart' show jamTriviaText;
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -144,7 +146,7 @@ void main() {
         // The shared queue opens from «Coda»: every row has its ⋮.
         await tester.tap(find.text('Coda'));
         await tester.pumpAndSettle();
-        expect(find.byTooltip('Altre azioni'), findsNWidgets(2));
+        expect(find.descendant(of: find.byType(JamQueueSheet), matching: find.byTooltip('Altre azioni')), findsNWidgets(2));
 
         await tester.tap(find.text('Seconda'));
         await tester.pumpAndSettle();
@@ -289,7 +291,9 @@ void main() {
       ),
     ));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.textContaining('Telefono (', findRichText: true), findsWidgets);
+    await tester.tap(find.text('2 persone'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Telefono ('), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await h.dispose(tester);
   });
@@ -424,7 +428,7 @@ void main() {
     ('a remote guest\'s item with a video id', '12', true, 1),
     ('an online item', 'yt:youtube:abcdefghijk', false, 1),
   ]) {
-    testWidgets('curiosity card: $name asks online recognition $asks time(s)', (tester) async {
+    testWidgets('curiosity panel: $name asks online recognition $asks time(s)', (tester) async {
       final item = JamItem(
           id: 9, ownerDeviceId: 'peer', title: 'T', ext: 'mp3', ref: ref, videoId: 'abcdefghijk');
       final h = await Harness.create(tester);
@@ -436,7 +440,7 @@ void main() {
               phase: JamPhase.active,
               role: JamRole.guest,
               remote: remote,
-              jam: JamState(version: 1, items: [item], hostDeviceId: 'host', outputDeviceId: 'host')))),
+              jam: JamState(version: 1, items: [item], currentIndex: 0, hostDeviceId: 'host', outputDeviceId: 'host')))),
           jamTrackMetaProvider.overrideWith((ref, id) async => const TrackMeta()),
           onlineRecognitionProvider.overrideWith((ref, v) async {
             asked.add(v);
@@ -447,7 +451,9 @@ void main() {
           locale: const Locale('it'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: JamInfoCard(item: item)),
+          home: Scaffold(
+            body: JamPanels(panel: PlayerPanel.curiosity, onPanel: (_) {}, position: ValueNotifier(Duration.zero)),
+          ),
         ),
       ));
       await tester.pump();

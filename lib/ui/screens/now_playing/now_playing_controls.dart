@@ -31,18 +31,14 @@ import '../devices/devices_sheet.dart';
 import 'np_source.dart';
 import 'np_source_local.dart';
 
+part 'np_layout.dart';
+
 /// «Elapsed · bar · total» (tap the total for the rest), the quality tag and
-/// the speed centred below.
-///
-/// The Jam injects its own [position], [duration] and [onSeek] (all three, and
-/// no [track]: no quality tag and no speed there); the player uses its own.
+/// the speed centred below. Clock, duration and seek come from [source].
 class NpSeekRow extends ConsumerStatefulWidget {
   const NpSeekRow({
     super.key,
     this.track,
-    this.position,
-    this.duration,
-    this.onSeek,
     this.accessible = false,
     this.source = const LocalNpSource(),
   });
@@ -51,10 +47,9 @@ class NpSeekRow extends ConsumerStatefulWidget {
 
   /// True when no ring slider is shown: the bar then speaks to a screen reader.
   final bool accessible;
+
+  /// Null (the Jam): no quality tag and no speed.
   final Track? track;
-  final ValueListenable<Duration>? position;
-  final Duration? duration;
-  final ValueChanged<Duration>? onSeek;
 
   @override
   ConsumerState<NpSeekRow> createState() => _NpSeekRowState();
@@ -67,13 +62,12 @@ const npEdge = 12.0;
 class _NpSeekRowState extends ConsumerState<NpSeekRow> {
   final _smooth = SmoothPosition();
   bool _remaining = false;
-  ValueListenable<Duration>? get _given => widget.position ?? widget.source.position;
-  ValueListenable<Duration> get _pos => _given ?? _smooth;
+  ValueListenable<Duration> get _pos => widget.source.position ?? _smooth;
 
   @override
   void initState() {
     super.initState();
-    if (_given == null) _smooth.followPlayer(ref);
+    if (widget.source.position == null) _smooth.followPlayer(ref);
   }
 
   @override
@@ -95,7 +89,7 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
       color: cc.npSecondary,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final dur = widget.duration ?? widget.source.duration(ref);
+    final dur = widget.source.duration(ref);
     // Never below the widest «m:ss», so the bar does not move as time runs.
     const side = BoxConstraints(minWidth: 44);
     return Column(
@@ -108,7 +102,7 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
                 constraints: side,
                 child: SeekTime(position: _pos, duration: dur, style: style),
               ),
-              // The Jam keeps its ring as the slider ([accessible] false); the player's bar speaks for itself (±5 s).
+              // The player's bar speaks for itself (±5 s).
               Expanded(
                 child: ExcludeSemantics(
                   excluding: !widget.accessible,
@@ -131,7 +125,7 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
                       semanticLabel: Localizations.of<AppLocalizations>(context, AppLocalizations)?.seekPosition,
                       position: _pos,
                       duration: dur,
-                      onSeek: widget.onSeek ?? (d) => widget.source.seek(ref, d),
+                      onSeek: (d) => widget.source.seek(ref, d),
                     ),
                   ),
                 ),
@@ -173,35 +167,18 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
 }
 
 /// Shuffle · previous · play · next · repeat.
-///
-/// The Jam (with [live]) injects [playing] and the three callbacks (null =
-/// disabled).
 class NpControls extends ConsumerWidget {
-  const NpControls({
-    super.key,
-    this.live = false,
-    this.playing,
-    this.onPrevious,
-    this.onPlayPause,
-    this.onNext,
-    this.source = const LocalNpSource(),
-  });
+  const NpControls({super.key, this.source = const LocalNpSource()});
 
   final NpSource source;
-
-  /// A radio: no shuffle and no repeat, only the stations' own previous / next.
-  final bool live;
-  final bool? playing;
-  final VoidCallback? onPrevious, onPlayPause, onNext;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
-    final injected = this.playing != null;
-    final playing = this.playing ?? source.playing(ref);
-    final loading = !injected && source.loading(ref);
-    final modes = !live && source.caps.contains(NpCap.shuffleRepeat);
+    final playing = source.playing(ref);
+    final loading = source.loading(ref);
+    final modes = source.caps.contains(NpCap.shuffleRepeat);
     final repeat = ref.watch(repeatProvider).value ?? PlayRepeat.off;
     final ctrl = ref.read(playerControllerProvider);
     final repeatOn = repeat != PlayRepeat.off;
@@ -212,7 +189,7 @@ class NpControls extends ConsumerWidget {
         IconButton(
           tooltip: l.previousTrack,
           iconSize: 36,
-          onPressed: injected ? onPrevious : source.previous(context, ref),
+          onPressed: source.previous(context, ref),
           icon: const Icon(Icons.skip_previous_rounded),
         ),
         if (loading)
@@ -230,12 +207,12 @@ class NpControls extends ConsumerWidget {
           PlayCircleButton(
             size: 64,
             playing: playing,
-            onPressed: injected ? onPlayPause : source.playPause(context, ref),
+            onPressed: source.playPause(context, ref),
           ),
         IconButton(
           tooltip: l.nextTrack,
           iconSize: 36,
-          onPressed: injected ? onNext : source.next(context, ref),
+          onPressed: source.next(context, ref),
           icon: const Icon(Icons.skip_next_rounded),
         ),
         if (modes)
@@ -270,26 +247,11 @@ class NpControls extends ConsumerWidget {
 }
 
 /// Devices (or «Jam» while one is active) · sleep timer chip · queue.
-///
-/// The Jam injects what the two side buttons open and the devices label.
 class NpBottomRow extends ConsumerWidget {
-  const NpBottomRow({
-    super.key,
-    this.onDevices,
-    required this.onQueue,
-    this.devicesLabel,
-    this.volume = true,
-    this.source = const LocalNpSource(),
-  });
+  const NpBottomRow({super.key, required this.onQueue, this.source = const LocalNpSource()});
 
   final NpSource source;
-
-  final VoidCallback? onDevices;
   final VoidCallback onQueue;
-  final String? devicesLabel;
-
-  /// The desktop volume row; the Jam hides it (its volume is in the outputs sheet).
-  final bool volume;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -306,7 +268,7 @@ class NpBottomRow extends ConsumerWidget {
     return Column(
       children: [
         if (caps.contains(NpCap.resumeHere)) const ResumeHereButton(),
-        if (isDesktop && volume && caps.contains(NpCap.volume)) const _VolumeRow(),
+        if (isDesktop && caps.contains(NpCap.volume)) const _VolumeRow(),
         Row(
           mainAxisAlignment: spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
           children: [
@@ -317,14 +279,14 @@ class NpBottomRow extends ConsumerWidget {
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
                 ),
-                onPressed: onDevices ?? source.openDevices(context) ?? () => DevicesSheet.show(context),
+                onPressed: source.openDevices(context) ?? () => DevicesSheet.show(context),
                 icon: Icon(
                   Icons.devices_rounded,
                   size: 20,
                   color: jam ? cc.accent : cc.textMuted,
                 ),
                 label: Text(
-                  devicesLabel ?? source.devicesLabel(context, jam: jam),
+                  source.devicesLabel(context, jam: jam),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: jam ? cc.accent : cc.textMuted),

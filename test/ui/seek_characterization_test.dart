@@ -11,6 +11,8 @@ import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
 import 'package:codecore/ui/widgets/ring_progress.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_controls.dart';
+import 'package:codecore/ui/screens/now_playing/np_source_local.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:codecore/ui/widgets/seek_bar.dart';
 import 'package:codecore/ui/widgets/smooth_position.dart';
 import 'package:material_ui/material_ui.dart';
@@ -221,7 +223,7 @@ void main() {
               body: Center(
                 child: SizedBox(
                   width: 400,
-                  child: NpSeekRow(position: pos, duration: dur, onSeek: on),
+                  child: NpSeekRow(source: _ClockSource(pos, dur, on)),
                 ),
               ),
             ),
@@ -259,4 +261,20 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   });
+}
+
+/// A source with its own clock, as the Jam's.
+class _ClockSource extends LocalNpSource {
+  _ClockSource(this.position, this.total, this.onSeek);
+
+  @override
+  final ValueListenable<Duration> position;
+  final Duration total;
+  final ValueChanged<Duration> onSeek;
+
+  @override
+  Duration duration(WidgetRef ref) => total;
+
+  @override
+  void seek(WidgetRef ref, Duration to) => onSeek(to);
 }

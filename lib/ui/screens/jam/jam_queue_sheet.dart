@@ -59,13 +59,6 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
     final jam = s.jam;
     final ctrl = ref.read(jamProvider.notifier);
     final ownId = ref.read(shareHubProvider.notifier).deviceId ?? '';
-    String owner(JamItem i) {
-      if (i.ownerDeviceId == ownId) return l.jamYou;
-      final n = jam?.nameOf(i.ownerDeviceId) ?? '';
-      if (n.isNotEmpty) return n;
-      return ctrl.seenName(i.ownerDeviceId) ?? (s.peerName.isEmpty ? l.jamGuest : s.peerName);
-    }
-
     final together = jam?.mode == JamMode.together;
     final items = jam?.items ?? const <JamItem>[];
     return SliverMainAxisGroup(
@@ -121,7 +114,7 @@ class _JamQueueSliverState extends ConsumerState<JamQueueSliver> {
                 return JamQueueRow(
                   key: ValueKey(it.id),
                   item: it,
-                  who: owner(it),
+                  who: jamPersonName(l, ref, it.ownerDeviceId),
                   isCurrent: isCurrent,
                   index: i,
                   showHandle: !together,

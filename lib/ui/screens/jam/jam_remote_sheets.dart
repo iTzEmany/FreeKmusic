@@ -18,7 +18,6 @@ import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_sheet.dart';
 import '../settings/jam_remote_settings.dart';
-import 'jam_screen.dart';
 
 /// «Invita chi è vicino»: bridge state, the rotating QR and the typed code.
 class JamInviteSheet extends ConsumerStatefulWidget {
@@ -149,12 +148,15 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
 
 /// «Entra con un codice»: the typed code, or the QR on Android.
 class JamJoinSheet extends ConsumerStatefulWidget {
-  const JamJoinSheet({super.key});
+  const JamJoinSheet({super.key, this.screen});
 
-  static Future<void> show(BuildContext context) => showCcSheet<void>(
+  /// Pushed after a good code; null when the Jam screen is already below the sheet.
+  final WidgetBuilder? screen;
+
+  static Future<void> show(BuildContext context, {WidgetBuilder? screen}) => showCcSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (_) => const JamJoinSheet(),
+        builder: (_) => JamJoinSheet(screen: screen),
       );
 
   @override
@@ -177,7 +179,8 @@ class _JamJoinSheetState extends ConsumerState<JamJoinSheet> {
     final nav = Navigator.of(context, rootNavigator: true);
     unawaited(ref.read(jamProvider.notifier).requestRemote(invite));
     nav.pop();
-    nav.push(MaterialPageRoute<void>(builder: (_) => const JamScreen()));
+    final screen = widget.screen;
+    if (screen != null) nav.push(MaterialPageRoute<void>(builder: screen));
   }
 
   Future<void> _scan() async {

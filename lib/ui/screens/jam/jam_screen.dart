@@ -10,6 +10,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/ring_progress.dart';
 import 'jam_parts.dart' show JamAvatar;
 import 'jam_player.dart';
+import 'jam_remote_sheets.dart';
 import '../../widgets/show_msg.dart';
 import 'speaker_notices.dart';
 import '../../widgets/cc_app_bar.dart';
@@ -43,7 +44,11 @@ class _JamScreenState extends ConsumerState<JamScreen> {
     if (_popped || !mounted) return;
     _popped = true;
     final ctrl = ref.read(jamProvider.notifier);
-    Navigator.of(context).pop();
+    final nav = Navigator.of(context);
+    // Sheets and pages opened from the player go with it (invite, panels, menu).
+    final route = ModalRoute.of(context);
+    if (route != null) nav.popUntil((r) => r == route);
+    nav.pop();
     if (message != null) {
       showMsg(context, message);
     }
@@ -88,6 +93,10 @@ class _JamScreenState extends ConsumerState<JamScreen> {
         body: EmptyState(
           icon: Icons.group_outlined,
           message: l.jamWaitingEmpty,
+          actionLabel: l.jamEnterCode,
+          onAction: () => JamJoinSheet.show(context),
+          secondaryLabel: l.jamInviteShort,
+          onSecondary: () => JamInviteSheet.show(context),
         ),
       );
     }

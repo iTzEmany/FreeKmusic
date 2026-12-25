@@ -10810,4 +10810,71 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memorySpectra => 'Analyses pour les barres';
+
+  @override
+  String jamOfHost(String name) {
+    return 'Jam de $name';
+  }
+
+  @override
+  String get jamInviteShort => 'Inviter';
+
+  @override
+  String jamPeopleShort(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n personnes',
+      one: '$n personne',
+      zero: '$n personne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String jamPlayerAddedBy(String name) {
+    return 'Ajouté par $name';
+  }
+
+  @override
+  String get jamStatHere => 'Joue ici';
+
+  @override
+  String jamStatHereAnd(String names) {
+    return 'et $names';
+  }
+
+  @override
+  String get jamStatNotHere => 'Ne joue pas ici :';
+
+  @override
+  String jamStatFrom(String names) {
+    return 'le son sort de $names';
+  }
+
+  @override
+  String jamStatDelay(int ms) {
+    return 'décalage $ms ms';
+  }
+
+  @override
+  String get jamOutputsShort => 'Sorties';
+
+  @override
+  String get jamTrackDetails => 'Détails du titre';
+
+  @override
+  String get jamShareLink => 'Partager le lien';
+
+  @override
+  String get jamEndForAll => 'Terminer la Jam pour tous';
+
+  @override
+  String get jamWaitingSomeone => 'Vous attendez quelqu’un ?';
+
+  @override
+  String get jamAddSongs => 'Ajouter des titres';
+
+  @override
+  String get jamMetaLoading => 'Chargement des infos…';
 }

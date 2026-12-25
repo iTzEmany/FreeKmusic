@@ -54,9 +54,6 @@ const _wideBreakpoint = 900.0;
 const _desktopBreakpoint = 840.0;
 const _closeDistance = 120.0;
 const _closeVelocity = 700.0;
-// The lyrics edge: what shows of it, and the room the player leaves above for its 48 dp target.
-const _edgeVisible = 26.0;
-const _edgeReserve = 22.0;
 
 /// «In riproduzione da»: the name of where the queue came from.
 String? playContextName(AppLocalizations l, PlayContext? c) {
@@ -320,28 +317,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         ),
                       );
                     }
-                    // The lyrics edge peeks under the player (F-710, F-1573): the cover gives up its
-                    // 26 dp. Where the controls do not fit, the edge is wholly below the fold and the
-                    // page, never shorter than they need (landscape, small screens), scrolls.
-                    final minH = _minPlayerHeight(context);
-                    final peek = edge && c.maxHeight >= minH;
-                    final height = peek ? c.maxHeight - _edgeVisible : math.max(c.maxHeight, minH);
-                    return CustomScrollView(
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: !edge
-                              ? SizedBox(height: height, child: player)
-                              : SizedBox(
-                                  height: height + _edgeVisible,
-                                  child: Stack(
-                                    children: [
-                                      Positioned(top: 0, left: 0, right: 0, height: height, child: player),
-                                      const Positioned(left: 0, right: 0, bottom: 0, child: PlayerTint(child: _LyricsEdge())),
-                                    ],
-                                  ),
-                                ),
-                        ),
-                      ],
+                    return NpPhoneBody(
+                      player: player,
+                      minHeight: _minPlayerHeight(context),
+                      edge: edge ? const PlayerTint(child: _LyricsEdge()) : null,
                     );
                   },
                 ),
@@ -363,66 +342,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 double _minPlayerHeight(BuildContext context) =>
     460 + 100 * MediaQuery.textScalerOf(context).scale(1);
 
-/// The top of the «Testo» sheet showing under the player: a tap or a drag up opens it.
-class _LyricsEdge extends StatefulWidget {
+class _LyricsEdge extends StatelessWidget {
   const _LyricsEdge();
 
   @override
-  State<_LyricsEdge> createState() => _LyricsEdgeState();
-}
-
-class _LyricsEdgeState extends State<_LyricsEdge> {
-  double _moved = 0;
-
-  void _open() => showPlayerPanels(context, PlayerPanel.lyrics);
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final cc = context.cc;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        label: l.lyricsEditorTitle,
-        hint: l.lyricsEdgeHint,
-        child: GestureDetector(
-          onVerticalDragStart: (_) => _moved = 0,
-          onVerticalDragUpdate: (d) => _moved += d.delta.dy,
-          onVerticalDragEnd: (d) {
-            if (_moved < 0 || (d.primaryVelocity ?? 0) < 0) _open();
-          },
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: _open,
-              child: SizedBox(
-                height: _edgeVisible + _edgeReserve,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(CcDims.gap8, _edgeReserve, CcDims.gap8, 0),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: cc.surface1,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(CcDims.rSheet)),
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: CcDims.gap32,
-                        height: CcDims.gap4,
-                        decoration: BoxDecoration(
-                          color: cc.textMuted,
-                          borderRadius: BorderRadius.circular(CcDims.rBar),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LyricsEdge(onOpen: () => showPlayerPanels(context, PlayerPanel.lyrics));
 }
 
 class _Empty extends StatelessWidget {

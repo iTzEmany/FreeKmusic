@@ -2,6 +2,7 @@ import '../../widgets/cc_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/import_providers.dart';
 import '../../../providers/jam_save.dart';
@@ -32,6 +33,15 @@ String? jamTriviaText(String? raw) {
   if (lines.last.trim().startsWith('http')) lines.removeLast();
   final text = lines.join('\n').trim();
   return text.isEmpty ? null : text;
+}
+
+/// Who [deviceId] is, as the queue and the player name it: «te» for this device.
+String jamPersonName(AppLocalizations l, WidgetRef ref, String deviceId) {
+  if (deviceId == (ref.read(shareHubProvider.notifier).deviceId ?? '')) return l.jamYou;
+  final s = ref.read(jamProvider);
+  final n = s.jam?.nameOf(deviceId) ?? '';
+  if (n.isNotEmpty) return n;
+  return ref.read(jamProvider.notifier).seenName(deviceId) ?? (s.peerName.isEmpty ? l.jamGuest : s.peerName);
 }
 
 /// The credited artists of a shared track (no YouTube Music ids on the wire).

@@ -30,44 +30,38 @@ class _Player extends ConsumerWidget {
     final radio = radioOfTrack(ref, track);
     final onAir = radio == null ? null : ref.watch(onAirProvider).value;
     final source = this.source ?? LocalNpSource(radio: radio != null);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-      child: Column(
-        children: [
-          _PlayerHeader(
-            track: track,
-            desktop: desktop,
-            onDragUpdate: onDragUpdate,
-            onDragEnd: onDragEnd,
-          ),
-          _PlayerCover(
-            track: track,
-            radio: radio,
-            linearBar: linearBar,
-            onDragUpdate: onDragUpdate,
-            onDragEnd: onDragEnd,
-            source: source,
-          ),
-          const SizedBox(height: CcDims.gap16),
-          _TitleRow(track: track, radio: radio, onAir: onAir, source: source),
-          if (radio != null)
-            NpRadioActions(station: radio, onAir: onAir)
-          else if (online)
-            SuggestedInfo(
-              track: track,
-              onDislike: () => showDislikeSheet(context, ref, track.id),
-            ),
-          if (radio != null)
-            NpLiveRow(station: radio)
-          else
-            // The ring is decoration only: the bar is the one slider (F-1416, F-1407).
-            NpSeekRow(track: track, accessible: true, source: source),
-          const SizedBox(height: CcDims.gap8),
-          NpControls(source: source),
-          NpBottomRow(source: source, onQueue: onQueue),
-          SizedBox(height: edge ? _edgeReserve : CcDims.gap8),
-        ],
+    return NpPlayerColumn(
+      source: source,
+      header: _PlayerHeader(
+        track: track,
+        desktop: desktop,
+        onDragUpdate: onDragUpdate,
+        onDragEnd: onDragEnd,
       ),
+      cover: _PlayerCover(
+        track: track,
+        radio: radio,
+        linearBar: linearBar,
+        onDragUpdate: onDragUpdate,
+        onDragEnd: onDragEnd,
+        source: source,
+      ),
+      info: [
+        _TitleRow(track: track, radio: radio, onAir: onAir, source: source),
+        if (radio != null)
+          NpRadioActions(station: radio, onAir: onAir)
+        else if (online)
+          SuggestedInfo(
+            track: track,
+            onDislike: () => showDislikeSheet(context, ref, track.id),
+          ),
+      ],
+      // The ring is decoration only: the bar is the one slider (F-1416, F-1407).
+      seek: radio != null
+          ? NpLiveRow(station: radio)
+          : NpSeekRow(track: track, accessible: true, source: source),
+      onQueue: onQueue,
+      footer: SizedBox(height: edge ? npEdgeReserve : CcDims.gap8),
     );
   }
 }

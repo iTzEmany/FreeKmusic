@@ -5695,5 +5695,63 @@
   "creditsContent": "Inhalt",
   "settingsPlayerBars": "Balken",
   "settingsPlayerBarsHint": "Im Player Balken um das Cover, die der Musik folgen",
-  "memorySpectra": "Analysen für die Balken"
+  "memorySpectra": "Analysen für die Balken",
+  "jamOfHost": "Jam von {name}",
+  "@jamOfHost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamInviteShort": "Einladen",
+  "jamPeopleShort": "{n, plural, one{1 Person} other{{n} Personen}}",
+  "@jamPeopleShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "jamPlayerAddedBy": "Hinzugefügt von {name}",
+  "@jamPlayerAddedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatHere": "Spielt hier",
+  "jamStatHereAnd": "und {names}",
+  "@jamStatHereAnd": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatNotHere": "Spielt nicht hier:",
+  "jamStatFrom": "der Ton kommt von {names}",
+  "@jamStatFrom": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatDelay": "Verzögerung {ms} ms",
+  "@jamStatDelay": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "jamOutputsShort": "Ausgänge",
+  "jamTrackDetails": "Titeldetails",
+  "jamShareLink": "Link teilen",
+  "jamEndForAll": "Jam für alle beenden",
+  "jamWaitingSomeone": "Erwartest du jemanden?",
+  "jamAddSongs": "Titel hinzufügen",
+  "jamMetaLoading": "Infos werden geladen…"
 }
