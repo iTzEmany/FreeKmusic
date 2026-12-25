@@ -47,21 +47,20 @@ pub fn spectrum(path: String, bands: u8, fps: u8) -> Result<Spectrum> {
         .codec_params
         .as_ref()
         .and_then(|p| p.audio())
-        .context("no audio parameters")?;
+        .context("no audio parameters")?
+        .clone();
     let mut decoder = symphonia::default::get_codecs()
-        .make_audio_decoder(params, &AudioDecoderOptions::default())
+        .make_audio_decoder(&params, &AudioDecoderOptions::default())
         .context("unsupported audio codec (Opus/WebM are not supported)")?;
     let track_id = track.id;
+    let time_base = track.time_base;
 
-    // Only the samples not yet analysed are held: `mono[0]` is sample number `base`.
-    let mut mono: Vec<f32> = Vec::new();
+    let mut timeline = Timeline::new(bands, fps, params.sample_rate.unwrap_or(0));
     let mut buf: Vec<f32> = Vec::new();
-    let (mut rate, mut total, mut base, mut frame) = (0u64, 0u64, 0u64, 0u64);
-    let mut analyzer = Analyzer::new(bands);
-    let mut db: Vec<f32> = Vec::new();
+    let mut decoded = false;
 
     loop {
-        let packet = match format.next_packet() {
+        let mut packet = match format.next_packet() {
             Ok(Some(p)) => p,
             Ok(None) => break,
             Err(SymError::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => break,
@@ -70,60 +69,172 @@ pub fn spectrum(path: String, bands: u8, fps: u8) -> Result<Spectrum> {
         if packet.track_id != track_id {
             continue;
         }
-        let audio = match decoder.decode(&packet) {
-            Ok(a) => a,
-            Err(SymError::DecodeError(_)) => continue, // corrupt frame: skip it
-            Err(e) => bail!("decode error: {e}"),
-        };
-        let channels = audio.spec().channels().count();
-        if rate == 0 {
-            rate = u64::from(audio.spec().rate());
+        // An MP3 without a Xing tag has a guessed length, and packets past the guess are
+        // marked to be trimmed away whole.
+        let trim_end = std::mem::take(&mut packet.trim_end);
+        let mut result = decoder.decode(&packet).map(drop);
+        // The MP3 decoder keeps its first channels and rate: a change needs a new one.
+        if matches!(result, Err(SymError::DecodeError(m)) if m.contains("signal spec")) {
+            decoder = symphonia::default::get_codecs()
+                .make_audio_decoder(&params, &AudioDecoderOptions::default())?;
+            result = decoder.decode(&packet).map(drop);
         }
+        match result {
+            Ok(()) => {}
+            Err(SymError::DecodeError(_)) => {
+                // Silence in its place, so that what follows stays on time.
+                if let Some(tb) = time_base {
+                    let ticks = u128::from(packet.dur.get()) + u128::from(trim_end.get());
+                    let samples = ticks * u128::from(tb.numer.get()) * u128::from(timeline.rate)
+                        / u128::from(tb.denom.get());
+                    timeline.silence(u64::try_from(samples).unwrap_or(u64::MAX))?;
+                }
+                continue;
+            }
+            Err(e) => bail!("decode error: {e}"),
+        }
+        let audio = decoder.last_decoded();
+        let channels = audio.spec().channels().count();
+        let rate = u64::from(audio.spec().rate());
         if rate == 0 || channels == 0 {
             continue;
         }
-        total += audio.frames() as u64;
-        if total > MAX_SECS * rate {
-            bail!("longer than 30 minutes");
+        if timeline.total == 0 {
+            timeline.rate = rate;
         }
+        decoded = true;
         buf.resize(audio.samples_interleaved(), 0.0);
         audio.copy_to_slice_interleaved(&mut buf);
-        mono.extend(buf.chunks_exact(channels).map(|c| {
+        let mono = buf.chunks_exact(channels).map(|c| {
             let v = c.iter().sum::<f32>() / channels as f32;
             if v.is_finite() { v.clamp(-1.0, 1.0) } else { 0.0 }
-        }));
-
-        // Frame k starts at sample k * rate / fps.
-        let mut start = frame * rate / u64::from(fps);
-        while start + WINDOW as u64 <= base + mono.len() as u64 {
-            analyzer.push(&mono[(start - base) as usize..][..WINDOW], rate, &mut db);
-            frame += 1;
-            start = frame * rate / u64::from(fps);
+        });
+        if rate == timeline.rate {
+            timeline.mono.extend(mono);
+            timeline.advance(audio.frames() as u64)?;
+        } else {
+            // A later stream at another rate is brought to the first one (nearest sample).
+            let mono: Vec<f32> = mono.collect();
+            let ticks = mono.len() as u64 * timeline.rate + timeline.carry;
+            let n = ticks / rate;
+            timeline.carry = ticks % rate;
+            timeline
+                .mono
+                .extend((0..n).map(|i| mono[(i * mono.len() as u64 / n) as usize]));
+            timeline.advance(n)?;
         }
-        let done = (start - base).min(mono.len() as u64);
-        mono.drain(..done as usize);
-        base += done;
     }
-    if total == 0 {
+    if !decoded {
         bail!("no decodable audio");
     }
-    // The last frames reach past the end: the window is padded with silence.
-    loop {
-        let start = frame * rate / u64::from(fps);
-        if start >= total {
-            break;
-        }
-        let tail = mono.get((start - base) as usize..).unwrap_or(&[]);
-        analyzer.push(tail, rate, &mut db);
-        frame += 1;
-    }
+    timeline.finish();
 
     Ok(Spectrum {
         bands,
         fps,
-        frames: to_levels(&db),
-        duration_ms: (total * 1000 / rate) as u32,
+        frames: to_levels(&timeline.db),
+        duration_ms: (timeline.total * 1000 / timeline.rate) as u32,
     })
+}
+
+/// The mono samples of the track, analysed frame by frame as they arrive.
+struct Timeline {
+    analyzer: Analyzer,
+    fps: u64,
+    rate: u64,
+    /// Samples so far; only those not yet analysed are held, `mono[0]` is number `base`.
+    total: u64,
+    base: u64,
+    mono: Vec<f32>,
+    frame: u64,
+    /// Remainder of the rate conversion.
+    carry: u64,
+    db: Vec<f32>,
+}
+
+impl Timeline {
+    fn new(bands: u8, fps: u8, rate: u32) -> Self {
+        Timeline {
+            analyzer: Analyzer::new(bands),
+            fps: fps.into(),
+            rate: rate.into(),
+            total: 0,
+            base: 0,
+            mono: Vec::new(),
+            frame: 0,
+            carry: 0,
+            db: Vec::new(),
+        }
+    }
+
+    /// Frame k starts at sample k * rate / fps.
+    fn start(&self, frame: u64) -> u64 {
+        frame * self.rate / self.fps
+    }
+
+    /// Refuses `added` more samples beyond the limit.
+    fn check(&self, added: u64) -> Result<()> {
+        if self.total.saturating_add(added) > MAX_SECS * self.rate {
+            bail!("longer than 30 minutes");
+        }
+        Ok(())
+    }
+
+    /// Checked before anything is allocated: `samples` comes from the file.
+    fn silence(&mut self, mut samples: u64) -> Result<()> {
+        self.check(samples)?;
+        while samples > 0 {
+            let n = samples.min(WINDOW as u64);
+            self.mono.resize(self.mono.len() + n as usize, 0.0);
+            self.advance(n)?;
+            samples -= n;
+        }
+        Ok(())
+    }
+
+    /// Counts the `added` samples just appended and analyses the frames now complete.
+    fn advance(&mut self, added: u64) -> Result<()> {
+        self.check(added)?;
+        self.total += added;
+        loop {
+            let start = self.start(self.frame);
+            let next = self.start(self.frame + 1);
+            if next.max(start + WINDOW as u64) > self.base + self.mono.len() as u64 {
+                let done = (start - self.base).min(self.mono.len() as u64);
+                self.mono.drain(..done as usize);
+                self.base += done;
+                return Ok(());
+            }
+            self.push_frame();
+        }
+    }
+
+    /// Peak of each band over windows covering the time up to the next frame.
+    fn push_frame(&mut self) {
+        let start = self.start(self.frame);
+        let next = self.start(self.frame + 1);
+        let row = self.db.len();
+        self.db.resize(row + self.analyzer.bands, f32::NEG_INFINITY);
+        let last = next.saturating_sub(WINDOW as u64).max(start);
+        let mut at = start;
+        loop {
+            let from = at.min(last);
+            let samples = self.mono.get((from - self.base) as usize..).unwrap_or(&[]);
+            self.analyzer.peak(samples, self.rate, &mut self.db[row..]);
+            at += WINDOW as u64;
+            if from + WINDOW as u64 >= next {
+                break;
+            }
+        }
+        self.frame += 1;
+    }
+
+    /// The last frames reach past the end: their windows are padded with silence.
+    fn finish(&mut self) {
+        while self.start(self.frame) < self.total {
+            self.push_frame();
+        }
+    }
 }
 
 /// 0..=255 with the 95th percentile of the whole track as the ceiling.
@@ -156,8 +267,8 @@ impl Analyzer {
         }
     }
 
-    /// Appends the level in dBFS of each band for `samples` (at most one window).
-    fn push(&mut self, samples: &[f32], rate: u64, out: &mut Vec<f32>) {
+    /// Raises each of `out` to the level in dBFS of its band in the first window of `samples`.
+    fn peak(&mut self, samples: &[f32], rate: u64, out: &mut [f32]) {
         for i in 0..WINDOW {
             self.re[i] = samples.get(i).map_or(0.0, |s| s * self.hann[i]);
             self.im[i] = 0.0;
@@ -168,7 +279,7 @@ impl Analyzer {
             let hz = LOW_HZ * (HIGH_HZ / LOW_HZ).powf(i as f32 / self.bands as f32);
             (hz / bin_hz).round() as usize
         };
-        for b in 0..self.bands {
+        for (b, out) in out.iter_mut().enumerate() {
             // Narrow low bands still read one bin; bands above Nyquist read none.
             let lo = edge(b).max(1);
             let hi = edge(b + 1).max(lo + 1).min(WINDOW / 2);
@@ -177,7 +288,7 @@ impl Analyzer {
                 .fold(0.0f32, f32::max);
             // A full-scale sine peaks at WINDOW / 4 under a Hann window.
             let full = (WINDOW / 4) as f32;
-            out.push(10.0 * (peak / (full * full) + 1e-12).log10());
+            *out = out.max(10.0 * (peak / (full * full) + 1e-12).log10());
         }
     }
 }
