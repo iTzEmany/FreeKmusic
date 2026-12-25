@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 249 | Barre di frequenza |
 | 250 | Jam: stesso player di quello normale |
 | 251 | Jam: casuale, ripeti, cuore, cronologia, equalizzatore, traduzione, timer |
 | 252 | Jam: richieste d'ingresso |

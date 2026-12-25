@@ -10641,4 +10641,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get creditsContent => 'Inhalt';
+
+  @override
+  String get settingsPlayerBars => 'Balken';
+
+  @override
+  String get settingsPlayerBarsHint =>
+      'Im Player Balken um das Cover, die der Musik folgen';
+
+  @override
+  String get memorySpectra => 'Analysen für die Balken';
 }

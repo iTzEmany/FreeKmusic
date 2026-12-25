@@ -78,6 +78,7 @@ final appDataPathsProvider = FutureProvider<AppDataPaths>((ref) async {
     catalogCache: File(p.join(support, 'catalog_cache.json')),
     log: File(p.join(support, 'codecore.log')),
     radio: Directory(p.join(support, 'radio')),
+    spectra: await spectraDir(),
     suggestionFiles: [
       File(p.join(support, 'suggestions.json')),
       File(p.join(support, 'seed_ids.json')),
@@ -162,6 +163,7 @@ class MemoryActions {
         _ref.invalidate(daylistProvider);
       },
       radioDir: paths.radio,
+      spectraDir: paths.spectra,
       clearRadioMemory: () =>
           _ref.read(radioCatalogProvider).value?.clearMemory(),
       pickerTempDir: await pickerTempDirectory(),

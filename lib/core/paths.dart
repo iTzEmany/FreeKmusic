@@ -64,6 +64,9 @@ Future<File> databaseFile() async => File(p.join(await databaseDir(), _dbName));
 /// Where a backup waits to replace the database at the next start.
 Future<Directory> restoreStagingDir() async => Directory(p.join(await appSupportDir(), 'restore'));
 
+/// `<cache dir>/spectra`: the analyses of the frequency bars, made again when missing.
+Future<Directory> spectraDir() async => Directory(p.join((await getApplicationCacheDirectory()).path, 'spectra'));
+
 /// `<appSupportDir>/theme`: the pictures chosen as a theme background.
 Future<Directory> themeDir() async =>
     Directory(p.join(await appSupportDir(), 'theme'));

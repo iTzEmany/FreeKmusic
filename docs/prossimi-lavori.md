@@ -239,3 +239,11 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - Barra di navigazione di Android: dopo il passaggio da tema chiaro a scuro resta bianca fino al riavvio (`ui/theme/status_bar.dart` imposta solo la barra di stato, per scelta); visto sul Redmi il 25/12.
 - `third_party/metadata_god/rust/src/api/fingerprint.rs`: con un MP3 senza etichetta Xing la decodifica può fermarsi prima della fine (`trim_end` stimato da symphonia 0.6.1); impronta e durata possono venire corte. Corretto solo nell'analisi delle barre (249.1).
 - **Libreria, Cerca, Cronologia e Registro da rifare**: richiesta scritta in [`refactor/libreria-e-ricerca/richiesta.md`](refactor/libreria-e-ricerca/richiesta.md), da pianificare con `/refactor`; riprende F-1598..F-1601 di [`refactor/giro-natale/analisi.md`](refactor/giro-natale/analisi.md).
+
+## Dalla fase 249 (barre di frequenza)
+- Nessun job della CI esegue `cargo test` del plugin `third_party/metadata_god`.
+- MP3 con byte spuri in coda: la durata letta dall'analisi delle barre può risultare più lunga.
+- Un WAV che dichiara 65535 canali manda in panic symphonia (solo nelle build di debug).
+- `cover save failed` (visto sul Redmi, 272 righe in una prima scansione, `PathNotFoundException` nel rinominare): ipotesi non provata, due brani dello stesso album salvati insieme usano lo stesso file temporaneo di `writeAtomic` (`cover_store.dart`, `saveFromBytes`) e il secondo resta senza copertina.
+- Foglio del player su «Coda»: 60 fotogrammi al secondo anche a barre spente; causa probabile l'icona animata della riga in riproduzione (`EqualizerBars`), non provata.
+- Fotogrammi lenti durante l'analisi delle barre (7 su 618): da confrontare con l'analisi spenta.

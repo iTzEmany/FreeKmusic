@@ -19,10 +19,11 @@ void main() {
     SharedPreferences.setMockInitialValues(fixture);
     await migrateMobileData(await SharedPreferences.getInstance()); // 185.1: the start path moves the four old keys first
     final read = (await SettingsStore.open()).readSettings();
+    expect(read.playerBars, isFalse, reason: 'a 1.9.0 install starts with the bars off');
     final expected = await storedBy(migratedFromFixture());
     expect(await storedBy(read), expected);
     // Every key writeSettings produces is in the fixture with that very value, but the `mobileData.*` ones (1.9.0 had the four old keys).
-    for (final e in expected.entries.where((e) => !e.key.startsWith('mobileData') && e.key != 'recentLibrarySearches')) {
+    for (final e in expected.entries.where((e) => !e.key.startsWith('mobileData') && e.key != 'recentLibrarySearches' && e.key != 'playerBars')) {
       expect(fixture[e.key], e.value, reason: e.key);
     }
   });

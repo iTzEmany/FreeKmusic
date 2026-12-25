@@ -10800,4 +10800,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get creditsContent => 'Contenu';
+
+  @override
+  String get settingsPlayerBars => 'Barres';
+
+  @override
+  String get settingsPlayerBarsHint =>
+      'Dans le lecteur, des barres autour de la pochette qui suivent la musique';
+
+  @override
+  String get memorySpectra => 'Analyses pour les barres';
 }

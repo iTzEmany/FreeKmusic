@@ -10625,4 +10625,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get creditsContent => 'Contenido';
+
+  @override
+  String get settingsPlayerBars => 'Barras';
+
+  @override
+  String get settingsPlayerBarsHint =>
+      'En el reproductor, barras alrededor de la carátula que siguen la música';
+
+  @override
+  String get memorySpectra => 'Análisis para las barras';
 }

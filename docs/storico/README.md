@@ -278,3 +278,4 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 246 | [Metadati](fasi/fase-246-metadati.md) | Crediti sincronizzati, traduzioni salvate, copertine dei brani in streaming salvati |
 | 247 | [«Riprendi» e consumo](fasi/fase-247-riprendi-e-consumo.md) | Anello vivo di «Riprendi», meno lavoro in background a schermo spento, arricchimento in pausa da solo |
 | 248 | [Player: pannelli](fasi/fase-248-player-pannelli.md) | Bordo del testo di 26 dp, foglio con quattro pannelli (testo, curiosità, crediti, coda), a destra sul computer |
+| 249 | [Barre di frequenza](fasi/fase-249-barre.md) | Barre «Corona» attorno alla copertina da un'analisi salvata in cache, interruttore «Barre» spento di serie |

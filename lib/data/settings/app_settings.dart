@@ -43,6 +43,7 @@ class AppSettings {
     this.compactMode = false,
     this.reducedMotion = false,
     this.spinCover = false,
+    this.playerBars = false,
     this.pauseOnZeroVolume = false,
     this.blurredChrome = false,
     this.closeToTray = false,
@@ -134,6 +135,9 @@ class AppSettings {
 
   /// The now-playing cover turns while music plays; off by default.
   final bool spinCover;
+
+  /// Frequency bars around the cover in the player.
+  final bool playerBars;
 
   /// Volume at zero pauses local playback, raising it resumes (off).
   final bool pauseOnZeroVolume;
@@ -307,6 +311,7 @@ class AppSettings {
     bool? compactMode,
     bool? reducedMotion,
     bool? spinCover,
+    bool? playerBars,
     bool? pauseOnZeroVolume,
     bool? blurredChrome,
     bool? closeToTray,
@@ -390,6 +395,7 @@ class AppSettings {
     compactMode: compactMode ?? this.compactMode,
     reducedMotion: reducedMotion ?? this.reducedMotion,
     spinCover: spinCover ?? this.spinCover,
+    playerBars: playerBars ?? this.playerBars,
     pauseOnZeroVolume: pauseOnZeroVolume ?? this.pauseOnZeroVolume,
     blurredChrome: blurredChrome ?? this.blurredChrome,
     closeToTray: closeToTray ?? this.closeToTray,

@@ -5695,8 +5695,8 @@
     }
   },
   "highlightsSoFar": "écoutés jusqu’ici",
-  "highlightsLongestDay": "Jour le plus long\u00A0:",
-  "shareNoQrNote": "Pas de code QR\u00A0: la liste est trop longue pour un QR lisible. Utilise le lien.",
+  "highlightsLongestDay": "Jour le plus long :",
+  "shareNoQrNote": "Pas de code QR : la liste est trop longue pour un QR lisible. Utilise le lien.",
   "sharedPlaylistBar": "Playlist partagée",
   "sharedTrackBar": "Titre partagé",
   "sharedViaLink": "Partagée par un lien",
@@ -5731,12 +5731,12 @@
       }
     }
   },
-  "sharedNotFoundBody": "Ils restent dans la liste\u00A0: cherche-les un par un.",
+  "sharedNotFoundBody": "Ils restent dans la liste : cherche-les un par un.",
   "sharedOfflineTitle": "Tu es hors ligne.",
   "sharedOfflineListBody": "La liste est là, mais pour écouter et enregistrer il faut le réseau.",
   "sharedOfflineTrackBody": "Le titre et l’artiste sont là, pour écouter il faut le réseau.",
   "sharedLiteTitle": "Cette version ne lit pas depuis YouTube.",
-  "sharedLiteListBody": "Tu vois la liste et peux copier le lien\u00A0; pour écouter il faut la version complète de FreeKmusic.",
+  "sharedLiteListBody": "Tu vois la liste et peux copier le lien ; pour écouter il faut la version complète de FreeKmusic.",
   "sharedFullVersion": "Version complète",
   "sharedNotFoundRow": "introuvable",
   "sharedFind": "Chercher",
@@ -5751,9 +5751,9 @@
   "sharedUntitledRow": "Titre de YouTube Music",
   "sharedSavedBtn": "Enregistré",
   "sharedSavedNoteTitle": "Dans les Favoris.",
-  "sharedSavedNoteBody": "Tu le retrouves aussi hors ligne\u00A0: titre, artiste et pochette restent.",
+  "sharedSavedNoteBody": "Tu le retrouves aussi hors ligne : titre, artiste et pochette restent.",
   "sharedTrackGoneTitle": "Ce titre n’est plus disponible sur YouTube Music.",
-  "sharedTrackGoneBody": "Tu peux chercher «\u00A0{query}\u00A0» dans le catalogue.",
+  "sharedTrackGoneBody": "Tu peux chercher « {query} » dans le catalogue.",
   "@sharedTrackGoneBody": {
     "placeholders": {
       "query": {
@@ -5902,5 +5902,8 @@
   "creditRoleArtist": "Artiste",
   "creditsType": "Type",
   "creditsCopyright": "Copyright",
-  "creditsContent": "Contenu"
+  "creditsContent": "Contenu",
+  "settingsPlayerBars": "Barres",
+  "settingsPlayerBarsHint": "Dans le lecteur, des barres autour de la pochette qui suivent la musique",
+  "memorySpectra": "Analyses pour les barres"
 }

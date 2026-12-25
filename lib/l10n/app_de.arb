@@ -5692,5 +5692,8 @@
   "creditRoleArtist": "Interpret",
   "creditsType": "Typ",
   "creditsCopyright": "Copyright",
-  "creditsContent": "Inhalt"
+  "creditsContent": "Inhalt",
+  "settingsPlayerBars": "Balken",
+  "settingsPlayerBarsHint": "Im Player Balken um das Cover, die der Musik folgen",
+  "memorySpectra": "Analysen für die Balken"
 }

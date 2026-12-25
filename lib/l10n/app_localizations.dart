@@ -16244,6 +16244,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Contenuto'**
   String get creditsContent;
+
+  /// No description provided for @settingsPlayerBars.
+  ///
+  /// In it, this message translates to:
+  /// **'Barre'**
+  String get settingsPlayerBars;
+
+  /// No description provided for @settingsPlayerBarsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel player, barre attorno alla copertina che seguono la musica'**
+  String get settingsPlayerBarsHint;
+
+  /// No description provided for @memorySpectra.
+  ///
+  /// In it, this message translates to:
+  /// **'Analisi per le barre'**
+  String get memorySpectra;
 }
 
 class _AppLocalizationsDelegate

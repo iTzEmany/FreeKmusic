@@ -107,6 +107,12 @@ Sul desktop e sulle finestre larghe (`CcDims.wideBreakpoint`, 840) la shell dive
 - **Bordo del testo** (`_LyricsEdge`, D-1168): 26 dp visibili in basso, con un bersaglio di 48 dp (i 22 sopra sono trasparenti) e una maniglia; tocco o trascinamento in su aprono il Testo. Si vede intero quando l'altezza utile basta al player (560 dp a scala 1), altrimenti sta sotto e si raggiunge scorrendo; con la radio non c'è. La copertina del telefono è al massimo il 42 % dell'altezza (e 460 px).
 - **Ricerche fuori dal widget** (D-1170): `lyricsSearchProvider`, `curiosityProvider` e `creditsRefreshProvider`, uno per brano; cambiare scheda o chiudere il foglio non le perde né le ripete, e un testo scritto nel frattempo vince sul risultato.
 
+### Barre di frequenza «Corona» (fase 249)
+- `SpectrumBars` (`screens/now_playing/spectrum_bars.dart`) avvolge la copertina del player; `SpectrumBarsPainter` (`widgets/spectrum_bars_painter.dart`) disegna in un `RepaintBoundary`, fuori dalla semantica e senza tocco. Analisi, cache e interruttore «Barre»: [riproduzione e coda](riproduzione-e-coda.md).
+- **Forme**: 60 raggi attorno alla copertina tonda, 48 sui quattro lati di quella quadrata (12 per lato, barra lineare); lunghezza massima 44 dp (30 sui telefoni bassi, sotto 700 dp di altezza). Bassi e acuti si specchiano: sul tondo bassi in basso, sul quadrato bassi nell'angolo in basso a destra e acuti in alto a sinistra (come il mockup).
+- **Posto fisso**: con l'interruttore acceso la copertina lascia spazio ai raggi anche se il brano non li ha, così nulla si sposta quando l'analisi arriva. Il video karaoke prende il posto di copertina e barre.
+- **Movimento**: un solo `Ticker` a 30 fps, interpolato fra i quadri, indice calcolato dalla posizione più l'inizio del taglio. In pausa i raggi scendono e il ticker si ferma; con «Riduci animazioni» (dell'app o del sistema) restano fermi nel disegno a media altezza del mockup.
+
 ### Righe dei brani, swipe e sfocatura (fase 119)
 - **Swipe per la coda** (`SwipeToQueue` in `track_row.dart`): in ogni lista di brani, compresi quelli online, la daylist e i Suggeriti; restano senza le varianti coda e scelta. È un `GestureDetector` orizzontale, non un `Dismissible`. Lo spostamento si ferma al 60 % della riga e mette in coda oltre il 30 %. Un trascinamento che parte dal bordo dello schermo resta al gesto «indietro». Per TalkBack c'è l'azione «Aggiungi alla coda».
 - **Selezione**: la `SelectionBox` sta sopra la copertina, con un velo `cc.bg` al 45 %, sia in `TrackRow` sia in `OnlineSongRow`.
@@ -259,6 +265,7 @@ Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il mo
 - **I controlli del player non importano `player_panels.dart`** (ciclo di import): ricevono la callback, l'enum sta in `panel_ids.dart`.
 - **`showCcSheet` sul desktop largo è un dialogo**: ciò che presume il foglio (maniglia, altezza) va provato anche lì.
 - **I pannelli vanno provati a 800×360** (orizzontale, barra di stato 24): con l'involucro intero al testo non resta spazio.
+- **Barre, frame sotto un foglio (fase 249)**: `SpectrumBars` non usa un `Ticker` (chiederebbe un frame a ogni vsync): un `Timer` singolo chiede il frame successivo, circa 30 al secondo. Un foglio o un dialogo sopra il player lascia `TickerMode` acceso, quindi si ferma guardando `ModalRoute.isCurrentOf`; `TickerMode` spento va letto in `build`. Si ferma anche con l'app `hidden`, `paused` o `detached`; `inactive` no.
 
 ## File e `build` grandi (fase 209, D-873)
 - Un file in `lib/ui` sta sotto le 600 righe e un `build` sotto le 150 (rule `size`/`build` di `test/architecture/ratchet_test.dart`; le eccezioni restano in `ratchet_exceptions.txt` e possono solo calare).

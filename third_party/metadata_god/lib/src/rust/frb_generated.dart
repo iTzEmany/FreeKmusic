@@ -6,6 +6,7 @@
 import 'api/api.dart';
 import 'api/fingerprint.dart';
 import 'api/ids.dart';
+import 'api/spectrum.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -72,7 +73,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => -1002518042;
+  int get rustContentHash => -1109819593;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -90,6 +91,9 @@ abstract class RustLibApi extends BaseApi {
   Future<TrackIds> crateApiIdsReadIds({required String path});
 
   Future<Metadata> crateApiApiReadMetadata({required String file});
+
+  Future<Spectrum> crateApiSpectrumSpectrum(
+      {required String path, required int bands, required int fps});
 
   Future<void> crateApiApiWriteMetadata(
       {required String file, required Metadata metadata});
@@ -200,6 +204,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<Spectrum> crateApiSpectrumSpectrum(
+      {required String path, required int bands, required int fps}) {
+    return handler.executeNormal(NormalTask(
+      callFfi: (port_) {
+        final serializer = SseSerializer(generalizedFrbRustBinding);
+        sse_encode_String(path, serializer);
+        sse_encode_u_8(bands, serializer);
+        sse_encode_u_8(fps, serializer);
+        pdeCallFfi(generalizedFrbRustBinding, serializer,
+            funcId: 5, port: port_);
+      },
+      codec: SseCodec(
+        decodeSuccessData: sse_decode_spectrum,
+        decodeErrorData: sse_decode_AnyhowException,
+      ),
+      constMeta: kCrateApiSpectrumSpectrumConstMeta,
+      argValues: [path, bands, fps],
+      apiImpl: this,
+    ));
+  }
+
+  TaskConstMeta get kCrateApiSpectrumSpectrumConstMeta => const TaskConstMeta(
+        debugName: "spectrum",
+        argNames: ["path", "bands", "fps"],
+      );
+
+  @override
   Future<void> crateApiApiWriteMetadata(
       {required String file, required Metadata metadata}) {
     return handler.executeNormal(NormalTask(
@@ -208,7 +239,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_String(file, serializer);
         sse_encode_box_autoadd_metadata(metadata, serializer);
         pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 5, port: port_);
+            funcId: 6, port: port_);
       },
       codec: SseCodec(
         decodeSuccessData: sse_decode_unit,
@@ -373,6 +404,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return Picture(
       mimeType: dco_decode_String(arr[0]),
       data: dco_decode_list_prim_u_8_strict(arr[1]),
+    );
+  }
+
+  @protected
+  Spectrum dco_decode_spectrum(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return Spectrum(
+      bands: dco_decode_u_8(arr[0]),
+      fps: dco_decode_u_8(arr[1]),
+      frames: dco_decode_list_prim_u_8_strict(arr[2]),
+      durationMs: dco_decode_u_32(arr[3]),
     );
   }
 
@@ -606,6 +651,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Spectrum sse_decode_spectrum(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_bands = sse_decode_u_8(deserializer);
+    var var_fps = sse_decode_u_8(deserializer);
+    var var_frames = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_durationMs = sse_decode_u_32(deserializer);
+    return Spectrum(
+        bands: var_bands,
+        fps: var_fps,
+        frames: var_frames,
+        durationMs: var_durationMs);
+  }
+
+  @protected
   TrackIds sse_decode_track_ids(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_mbid = sse_decode_opt_String(deserializer);
@@ -811,6 +870,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.mimeType, serializer);
     sse_encode_list_prim_u_8_strict(self.data, serializer);
+  }
+
+  @protected
+  void sse_encode_spectrum(Spectrum self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_8(self.bands, serializer);
+    sse_encode_u_8(self.fps, serializer);
+    sse_encode_list_prim_u_8_strict(self.frames, serializer);
+    sse_encode_u_32(self.durationMs, serializer);
   }
 
   @protected

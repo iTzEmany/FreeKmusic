@@ -6,6 +6,7 @@
 import 'api/api.dart';
 import 'api/fingerprint.dart';
 import 'api/ids.dart';
+import 'api/spectrum.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
@@ -79,6 +80,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Picture dco_decode_picture(dynamic raw);
+
+  @protected
+  Spectrum dco_decode_spectrum(dynamic raw);
 
   @protected
   TrackIds dco_decode_track_ids(dynamic raw);
@@ -157,6 +161,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Picture sse_decode_picture(SseDeserializer deserializer);
+
+  @protected
+  Spectrum sse_decode_spectrum(SseDeserializer deserializer);
 
   @protected
   TrackIds sse_decode_track_ids(SseDeserializer deserializer);
@@ -241,6 +248,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_picture(Picture self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_spectrum(Spectrum self, SseSerializer serializer);
 
   @protected
   void sse_encode_track_ids(TrackIds self, SseSerializer serializer);
