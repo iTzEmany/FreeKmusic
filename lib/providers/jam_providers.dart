@@ -535,7 +535,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   }
 
   late final _holder = JamHold(({remote = false}) => _hub.holdJam(remote: remote), ({remote = false}) => _hub.releaseJam(remote: remote),
-      () => ref.mounted);
+      () => ref.mounted, () async => ref.read(jamReleasedProvider)?.call());
 
   Future<void> _hold({bool remote = false}) => _holder.hold(remote: remote);
 

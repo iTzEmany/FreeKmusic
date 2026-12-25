@@ -182,6 +182,12 @@ class MediaSessionPublisher {
     if (loadingChanged && cur != null) showItem(toMediaItem(cur));
   }
 
+  /// The app left the recents (D-1150): the same park, at once.
+  void park() {
+    cancelIdleTimer();
+    _park();
+  }
+
   /// Paused for long: `idle` makes audio_service stop the service and drop the
   /// notification, while queue, track and place stay (R-228). Play wakes it up.
   void _park() {

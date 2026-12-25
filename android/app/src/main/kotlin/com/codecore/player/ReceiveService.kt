@@ -13,6 +13,8 @@ import android.os.IBinder
  * setting or from the notification's own button.
  */
 class ReceiveService : Service() {
+    private val engine = AudioEngineHold(this)
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -29,6 +31,7 @@ class ReceiveService : Service() {
             startForeground(ShareNotifications.SERVICE_ID, n)
         }
         foregrounded = true
+        engine.take()
         // A stop asked before this start command ran (a move that failed at once) is carried out now (Android 8+).
         if (stopPending) {
             stopPending = false
@@ -42,6 +45,7 @@ class ReceiveService : Service() {
         foregrounded = false
         endMove()
         receiving = false
+        engine.drop()
         super.onDestroy()
     }
 

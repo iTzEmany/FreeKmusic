@@ -44,7 +44,9 @@ import 'data/settings/settings_store.dart';
 import 'providers/external_share_actions.dart' show shareCardPainterProvider;
 import 'ui/widgets/share_card_maker.dart' show shareCardMaker;
 import 'providers/database_providers.dart';
+import 'providers/jam_hold.dart' show jamReleasedProvider;
 import 'providers/jam_providers.dart' show jamProvider;
+import 'providers/task_removal_wiring.dart';
 import 'providers/jam_ui_models.dart' show JamRole;
 import 'providers/online_providers.dart' show coverFetcherProvider;
 import 'providers/startup_providers.dart' show startupSettledProvider;
@@ -393,6 +395,7 @@ Future<void> main(List<String> args) async {
       radioClientProvider.overrideWithValue(radioClient),
       ytDlpServiceProvider.overrideWithValue(ytDlp),
       playbackPersistenceProvider.overrideWithValue(persistence),
+      jamReleasedProvider.overrideWithValue(handler.taskRemoval.jamOver),
       playerErrorsProvider.overrideWithValue(errors.stream),
       coversDirProvider.overrideWithValue(covers.dir),
       streamCacheProvider.overrideWithValue(streamCache),
@@ -400,6 +403,7 @@ Future<void> main(List<String> args) async {
     ],
   );
   language.bind(() => container.read(settingsProvider).language);
+  if (isAndroid) wireTaskRemoval(container, handler, save: persistence.flush); // the listener lives as long as the app
   // A language chosen later shows at once: buttons, loading subtitle, browse folders, tray menu.
   container.listen(settingsProvider.select((s) => s.language), (_, code) {
     handler.languageChanged(code);

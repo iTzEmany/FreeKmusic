@@ -26,6 +26,7 @@ import io.flutter.plugin.common.MethodChannel
 class ImportService : Service() {
     private var wake: PowerManager.WakeLock? = null
     private var wifi: TimedWifiLock? = null
+    private val engine = AudioEngineHold(this)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -37,6 +38,7 @@ class ImportService : Service() {
             startForeground(ImportNotifications.ID, n)
         }
         running = true
+        engine.take()
         if (wake == null) {
             wake = (getSystemService(POWER_SERVICE) as PowerManager)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "codecore:import")
@@ -53,6 +55,7 @@ class ImportService : Service() {
         running = false
         wake?.takeIf { it.isHeld }?.release()
         wifi?.release()
+        engine.drop()
         super.onDestroy()
     }
 
