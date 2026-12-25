@@ -67,24 +67,24 @@ void main() {
     await open(tester, const _Tiles());
     expect(optionNow(tester), isFalse);
 
-    await tester.tap(find.text('Scrivi le modifiche nei file'));
+    await tester.tap(find.text('Salva le modifiche dentro i file musicali'));
     await _settle(tester);
     expect(find.text('Scrivere le modifiche nei file?'), findsOneWidget);
-    expect(find.textContaining('Backup dei tag'), findsWidgets);
+    expect(find.textContaining('Copie dei file prima della modifica'), findsWidgets);
     expect(find.textContaining('gli ultimi 200 o 2 GB'), findsOneWidget);
 
     await tester.tap(find.text('Annulla'));
     await _settle(tester);
     expect(optionNow(tester), isFalse);
 
-    await tester.tap(find.text('Scrivi le modifiche nei file'));
+    await tester.tap(find.text('Salva le modifiche dentro i file musicali'));
     await _settle(tester);
     await tester.tap(find.text('Attiva'));
     await _settle(tester);
     expect(optionNow(tester), isTrue);
 
     // Turning it off needs no warning.
-    await tester.tap(find.text('Scrivi le modifiche nei file'));
+    await tester.tap(find.text('Salva le modifiche dentro i file musicali'));
     await _settle(tester);
     expect(optionNow(tester), isFalse);
     await h.dispose(tester);
@@ -175,7 +175,7 @@ void main() {
           ),
         ],
       );
-      expect(find.text('Backup dei tag'), findsOneWidget);
+      expect(find.text('Copie dei file prima della modifica'), findsOneWidget);
       expect(find.text('song.mp3'), findsOneWidget);
       expect(find.textContaining('4,0 MB'), findsOneWidget);
 

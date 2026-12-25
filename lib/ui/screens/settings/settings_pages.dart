@@ -13,26 +13,27 @@ import '../../widgets/cc_app_bar.dart';
 import 'mobile_data_tiles.dart';
 import 'registry/settings_entry.dart';
 import 'settings_group.dart';
+import 'settings_more_box.dart';
+import 'settings_section_chips.dart';
 
 export 'registry/settings_entry.dart' show SettingsAdvanced, SettingsPage;
 export 'settings_group.dart' show SettingsGroup, languageName;
 
-/// The pages shown in the index on this platform (D-720: shortcuts only on desktop).
+/// The pages shown in the index on this platform (D-720: shortcuts only on desktop), in the order of
+/// the mockup: Daylist after «Online e download».
 List<SettingsPage> get visibleSettingsPages => [
-  for (final p in SettingsPage.values)
-    if (p != SettingsPage.shortcuts || isDesktop) p,
-];
-
-/// The index groups, in order (F-719).
-List<(String, List<SettingsPage>)> settingsIndexGroups(AppLocalizations l) => [
-  (l.settingsGroupLook, [SettingsPage.appearance, SettingsPage.playback]),
-  (l.settingsGroupMusic, [SettingsPage.library]),
-  (l.settingsGroupOnline, [SettingsPage.online, SettingsPage.daylist, SettingsPage.network]),
-  (l.settingsGroupData, [
+  for (final p in const [
+    SettingsPage.appearance,
+    SettingsPage.playback,
+    SettingsPage.library,
+    SettingsPage.online,
+    SettingsPage.daylist,
+    SettingsPage.network,
     SettingsPage.backup,
     SettingsPage.about,
     SettingsPage.shortcuts,
-  ]),
+  ])
+    if (p != SettingsPage.shortcuts || isDesktop) p,
 ];
 
 String settingsPageTitle(AppLocalizations l, SettingsPage p) => switch (p) {
@@ -58,13 +59,53 @@ String settingsAdvancedTitle(AppLocalizations l, SettingsAdvanced a) => switch (
   SettingsAdvanced.av9 => l.settingsAvConnections,
 };
 
-/// The only panel titles that carry what the rows alone do not say.
+/// The title of a panel, also the label of its chip at the top of the page.
 String? _sectionTitle(AppLocalizations l, SettingsSection s, List<SettingsEntry> entries) => switch (s) {
-  SettingsSection.headphones => l.resumeSection,
+  SettingsSection.themeColors => l.settingsSecThemeColors,
+  SettingsSection.textLanguage => l.settingsSecTextLanguage,
+  SettingsSection.motion => l.settingsSecMotion,
+  SettingsSection.barsIcon => l.settingsSecBarsIcon,
+  SettingsSection.lists => l.settingsSecLists,
+  SettingsSection.myThemes => l.settingsSecMyThemes,
+  SettingsSection.sound => l.settingsSecSound,
+  SettingsSection.transition => l.transitionMode,
+  SettingsSection.headphones => l.settingsSecHeadphones,
+  SettingsSection.player => l.settingsSecPlayer,
+  SettingsSection.computer => l.settingsSecComputer,
+  SettingsSection.shufflePlus => l.shufflePlusTitle,
+  SettingsSection.excluded => l.settingsSecExcluded,
+  SettingsSection.history => l.settingsSecHistory,
+  SettingsSection.volume => l.settingsSecVolume,
+  SettingsSection.folders => l.settingsSecFolders,
+  SettingsSection.streaming => l.settingsSecStreaming,
+  SettingsSection.spaceChecks => l.settingsSecSpaceChecks,
+  SettingsSection.files => l.settingsAvFiles,
+  SettingsSection.importing => l.settingsSecImporting,
+  SettingsSection.offline => l.offlineSection,
+  SettingsSection.songData => l.settingsSecSongData,
+  SettingsSection.charts => l.settingsSecCharts,
+  SettingsSection.download => l.settingsSecDownload,
+  SettingsSection.onlineData => l.settingsSecOnlineData,
   SettingsSection.newReleases => l.newReleasesTitle,
+  SettingsSection.podcast => l.settingsSecPodcast,
+  SettingsSection.downloader => l.ytDlpTitle,
+  SettingsSection.daylistSlots => l.daylistSlotsTitle,
+  SettingsSection.daylistMore => l.settingsMoreOptions,
+  SettingsSection.mobileData => l.settingsSecMobileData,
+  SettingsSection.otherDevices => l.settingsSecOtherDevices,
   SettingsSection.exceptions => l.mobileDataExceptions,
-  SettingsSection.devices when entries.any((e) => e.id == 'N14') => l.trustedSection,
-  _ => null,
+  SettingsSection.connection => l.settingsSecConnection,
+  SettingsSection.jam => 'Jam',
+  SettingsSection.thisDevice => l.settingsSecThisDevice,
+  SettingsSection.devices => entries.any((e) => e.id == 'N14') ? l.trustedSection : l.devicesTitle,
+  // One row that already says it.
+  SettingsSection.speakerJam => null,
+  SettingsSection.backupCopy => l.settingsSecBackupCopy,
+  SettingsSection.playlists => l.settingsSecPlaylists,
+  SettingsSection.otherDevice => l.settingsSecOtherDevice,
+  SettingsSection.version => l.settingsSecVersion,
+  SettingsSection.help => l.settingsSecHelp,
+  SettingsSection.keyboard => l.settingsSecKeyboard,
 };
 
 /// A sentence under the rows of a panel; it is no setting of its own.
@@ -110,43 +151,60 @@ class SettingsPageView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _groups(BuildContext context, WidgetRef ref) {
+  List<(String?, Widget)> _groups(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final shown = [
       for (final e in _entries(ref, advanced))
         if (e.shown?.call(ref) ?? true) e,
     ];
-    final groups = <Widget>[];
+    // A screen with one panel needs no title over it, but the exceptions: the title says of what.
+    final titled =
+        advanced == null || advanced == SettingsAdvanced.av5 || shown.map((e) => e.section).toSet().length > 1;
+    final groups = <(String?, Widget)>[];
     for (var i = 0; i < shown.length;) {
       final section = shown[i].section;
-      final panel = [
-        for (; i < shown.length && shown[i].section == section; i++) shown[i],
-      ];
-      groups.addAll([for (final e in panel) if (e.ownGroups) e.widget]);
-      final rows = [for (final e in panel) if (!e.ownGroups) e];
-      if (rows.isNotEmpty) {
-        groups.add(SettingsGroup(
-          key: ValueKey(section),
-          title: _sectionTitle(l, section, rows),
-          children: [for (final e in rows) e.widget, ?_sectionNote(context, section)],
-        ));
+      final title = titled ? _sectionTitle(l, section, shown) : null;
+      var rows = <Widget>[];
+      var first = true;
+      void add(Widget w) {
+        groups.add((first ? title : null, w));
+        first = false;
       }
+
+      // Registry order: an entry with its own groups closes the panel before it.
+      void flush() {
+        if (rows.isEmpty) return;
+        add(SettingsGroup(key: ValueKey(section), title: first ? title : null, children: rows));
+        rows = [];
+      }
+
+      for (; i < shown.length && shown[i].section == section; i++) {
+        if (shown[i].ownGroups) {
+          flush();
+          add(shown[i].widget);
+        } else {
+          rows.add(shown[i].widget);
+        }
+      }
+      if (rows.isNotEmpty) {
+        final note = _sectionNote(context, section);
+        if (note != null) rows.add(note);
+      }
+      flush();
     }
     if (advanced == SettingsAdvanced.av5 && shown.isEmpty) {
-      groups.add(const SettingsGroup(children: [MobileDataNotNeeded()]));
+      groups.add((null, const SettingsGroup(children: [MobileDataNotNeeded()])));
     }
     if (advanced == null) {
       final more = _moreRows(context, ref);
-      if (more.isNotEmpty) {
-        groups.add(SettingsGroup(title: more.length > 1 ? l.settingsMoreOptions : null, children: more));
-      }
+      if (more.isNotEmpty) groups.add((null, SettingsMoreBox(rows: more)));
     }
     return groups;
   }
 
   /// One row per «Altre opzioni» screen of the page that has something on this device: it counts and
   /// names only what is there now. With one screen the row is just «Altre opzioni».
-  List<Widget> _moreRows(BuildContext context, WidgetRef ref) {
+  List<SettingsMoreRow> _moreRows(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final rows = <(SettingsAdvanced, List<String>)>[];
     for (final a in SettingsAdvanced.values) {
@@ -162,15 +220,11 @@ class SettingsPageView extends ConsumerWidget {
     }
     return [
       for (final (a, names) in rows)
-        ListTile(
-          key: ValueKey('settings-more-${a.name}'),
-          title: Text(rows.length > 1 ? settingsAdvancedTitle(l, a) : l.settingsMoreOptions),
-          subtitle: Text(
-            names.isEmpty
-                ? l.mobileDataNotNeeded
-                : l.settingsMoreCount(names.length, '${names.take(3).join(', ')}${names.length > 3 ? '…' : ''}'),
-          ),
-          trailing: const Icon(Icons.chevron_right_rounded),
+        SettingsMoreRow(
+          id: a.name,
+          title: rows.length > 1 ? settingsAdvancedTitle(l, a) : l.settingsMoreOptions,
+          text: names.isEmpty ? l.mobileDataNotNeeded : l.settingsMoreRare(names.length),
+          names: names,
           onTap: () => ShellNav.open<void>(
             context,
             Scaffold(
@@ -182,11 +236,8 @@ class SettingsPageView extends ConsumerWidget {
     ];
   }
 
-  Widget _frame(BuildContext context, List<Widget> groups) {
-    final list = ListView(
-      padding: const EdgeInsets.only(bottom: CcDims.gap24).withDock(context),
-      children: groups,
-    );
+  Widget _frame(BuildContext context, List<(String?, Widget)> groups) {
+    final list = SettingsSections(groups, chips: advanced == null);
     if (!isDesktop) {
       return Center(
         child: ConstrainedBox(

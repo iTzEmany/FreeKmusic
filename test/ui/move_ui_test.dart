@@ -307,8 +307,8 @@ void main() {
       tester,
       const Scaffold(body: SettingsScreen(initial: SettingsPage.backup)),
     );
-    await tester.ensureVisible(find.text('Trasloco').last);
-    await tester.tap(find.text('Trasloco').last);
+    await tester.ensureVisible(find.text('Sposta tutto su un altro dispositivo').last);
+    await tester.tap(find.text('Sposta tutto su un altro dispositivo').last);
     await tester.pumpAndSettle();
     expect(find.text('Manda da qui'), findsOneWidget);
     expect(find.text('Ricevi qui'), findsOneWidget);

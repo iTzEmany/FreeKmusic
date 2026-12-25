@@ -23,7 +23,6 @@ class OfflineAutoTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     return SwitchListTile(
-      secondary: const Icon(Icons.offline_pin_outlined),
       title: Text(l.offlineAutoTitle),
       subtitle: Text(l.offlineAutoSub),
       value: ref.watch(settingsProvider).offlineAuto,
@@ -140,7 +139,7 @@ class _OfflineNowTileState extends ConsumerState<OfflineNowTile> {
   @override
   Widget build(BuildContext context) {
     if (!ref.watch(settingsProvider.select((s) => s.offlineAuto))) return const SizedBox.shrink();
-    return ListTile(leading: const Icon(Icons.download_rounded), title: Text(context.l10n.offlineDownloadNow), onTap: _now);
+    return ListTile(title: Text(context.l10n.offlineDownloadNow), onTap: _now);
   }
 }
 
@@ -177,7 +176,6 @@ class _OfflineUsageTileState extends ConsumerState<OfflineUsageTile> {
     final l = context.l10n;
     final used = ref.watch(offlineStatsProvider).value?.bytes ?? 0;
     return ListTile(
-      leading: const Icon(Icons.folder_zip_outlined),
       title: Text(l.offlineRowTitle(formatBytes(used, l.localeName))),
       trailing: TextButton(onPressed: _busy || used == 0 ? null : _clear, child: Text(l.streamCacheClear)),
     );

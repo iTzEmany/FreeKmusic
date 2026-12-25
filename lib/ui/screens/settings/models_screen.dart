@@ -31,7 +31,6 @@ class ModelsTile extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     return ListTile(
       key: const ValueKey('models-tile'),
-      leading: const Icon(Icons.model_training_rounded),
       title: Text(l.modelsTitle),
       subtitle: entries == null
           ? (catalog.hasError ? Text(l.modelsLoadFailed) : null)

@@ -16,7 +16,6 @@ class DevicesTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.devices_rounded),
     title: Text(context.l10n.devicesTitle),
     subtitle: Text(context.l10n.devicesSettingsHint),
     onTap: () => DevicesSheet.show(context),
@@ -30,7 +29,6 @@ class ManualConnectionTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final on = ref.watch(settingsProvider.select((s) => s.receiveFromLan));
     return ListTile(
-      leading: const Icon(Icons.wifi_tethering),
       title: Text(context.l10n.shareTitle),
       subtitle: Text(on ? context.l10n.manualConnectionOn : context.l10n.devicesMore),
       onTap: () => Navigator.of(context).push(
@@ -59,7 +57,6 @@ class JamRemoteTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.public),
     title: Text(context.l10n.jamRemoteTitle),
     onTap: () => ShellNav.open<void>(context, const JamRemoteSettings()),
   );
@@ -70,7 +67,6 @@ class DeviceNameTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    leading: const Icon(Icons.badge_outlined),
     title: Text(context.l10n.shareDeviceName),
     subtitle: Text(ref.watch(deviceNameProvider)),
     onTap: () => _editDeviceName(context, ref),
@@ -96,7 +92,6 @@ class SpeakerJamTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.speaker_rounded),
     title: Text(context.l10n.speakerJamSection),
     subtitle: Text(context.l10n.speakerJamHint),
     trailing: const Icon(Icons.chevron_right_rounded),

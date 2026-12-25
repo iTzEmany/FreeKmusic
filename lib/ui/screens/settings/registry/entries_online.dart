@@ -132,7 +132,7 @@ final onlineEntries = [
     section: SettingsSection.downloader,
     advanced: SettingsAdvanced.av8,
     full: true,
-    title: (_) => 'yt-dlp',
+    title: (l) => l.ytDlpTitle,
     builder: (_) => const YtDlpTile(),
   ),
   SettingsEntry(

@@ -35,7 +35,7 @@ final playbackEntries = [
     id: 'R3',
     page: SettingsPage.playback,
     section: SettingsSection.transition,
-    title: (l) => l.transitionCrossfade,
+    title: (l) => l.crossfadeDurationTitle,
     builder: (_) => const CrossfadeLengthTile(),
   ),
   SettingsEntry(
@@ -84,7 +84,7 @@ final playbackEntries = [
     page: SettingsPage.playback,
     section: SettingsSection.shufflePlus,
     advanced: SettingsAdvanced.av2,
-    title: (l) => l.shufflePlusTitle,
+    title: (l) => l.shuffleEveryTitle,
     builder: (_) => const ShufflePlusTiles(),
   ),
   SettingsEntry(

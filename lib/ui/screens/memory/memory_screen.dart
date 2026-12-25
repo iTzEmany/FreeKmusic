@@ -8,9 +8,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/files_providers.dart';
 import '../../../providers/memory_providers.dart';
-import '../../../providers/nav_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/error_state.dart';
 import '../../../core/text/format_utils.dart';
@@ -33,21 +33,12 @@ import 'format_tracks_screen.dart';
 import 'memory_widgets.dart';
 import 'never_played_screen.dart';
 
-/// Fourth tab: how much space the library takes, split by playlist, format,
+/// Opened from the settings: how much space the library takes, split by playlist, format,
 /// folder and track, what was never played, and what the app itself keeps.
-class MemoryScreen extends ConsumerStatefulWidget {
+class MemoryScreen extends ConsumerWidget {
   const MemoryScreen({super.key});
 
-  @override
-  ConsumerState<MemoryScreen> createState() => _MemoryScreenState();
-}
-
-class _MemoryScreenState extends ConsumerState<MemoryScreen> {
-  /// Nothing is measured until the tab is first shown (the tabs share an
-  /// `IndexedStack`, which builds them all at start-up).
-  bool _opened = false;
-
-  void _refresh() {
+  static void _refresh(WidgetRef ref) {
     ref
       ..invalidate(memoryBreakdownProvider)
       ..invalidate(appDataUsageProvider)
@@ -55,57 +46,17 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       ..invalidate(musicDiskSpaceProvider);
   }
 
-  Future<void> _pullToRefresh() async {
-    _refresh();
-    await ref.read(memoryBreakdownProvider.future);
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final selected = ref.watch(navIndexProvider) == NavTab.memory.index;
-    ref.listen(navIndexProvider, (prev, next) {
-      if (next == NavTab.memory.index && prev != next && _opened) _refresh();
-    });
-    if (selected) _opened = true;
-    final header = Padding(
-      // Same frame as the Library header (whose row is 48 high).
-      padding: const EdgeInsets.fromLTRB(
-        CcDims.margin,
-        CcDims.gap12,
-        CcDims.gap4,
-        0,
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            l.navMemory,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-        ),
-      ),
-    );
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Column(
-        children: [
-          header,
-          Expanded(
-            child: _opened
-                ? RefreshIndicator(
-                    onRefresh: _pullToRefresh,
-                    child: _MemoryList(onRetry: _refresh),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    appBar: CcAppBar(title: context.l10n.navMemory),
+    body: RefreshIndicator(
+      onRefresh: () async {
+        _refresh(ref);
+        await ref.read(memoryBreakdownProvider.future);
+      },
+      child: _MemoryList(onRetry: () => _refresh(ref)),
+    ),
+  );
 }
 
 enum _Group { playlists, formats, folders }

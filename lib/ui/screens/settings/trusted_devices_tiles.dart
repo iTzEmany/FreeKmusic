@@ -51,7 +51,6 @@ class _RemoveOldTile extends ConsumerWidget {
     final kept = group.where((d) => d.id != keep.id && d.mine).length;
     if (old.isEmpty) return const SizedBox.shrink();
     return ListTile(
-      leading: const Icon(Icons.cleaning_services_outlined),
       title: Text(l.trustedRemoveOld(keep.name, old.length)),
       onTap: () async {
         final ok = await showConfirm(
@@ -147,7 +146,6 @@ class OwnFingerprintTile extends ConsumerWidget {
     final l = context.l10n;
     final fp = ref.watch(ownIdentityProvider).value?.fingerprint;
     return ListTile(
-      leading: const Icon(Icons.fingerprint_rounded),
       title: Text(l.ownFingerprint),
       subtitle: Text(
         fp == null

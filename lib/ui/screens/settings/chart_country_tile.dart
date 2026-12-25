@@ -25,7 +25,6 @@ class ChartCountryTile extends ConsumerWidget {
     void set(String c) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(chartCountry: c));
     return ListTile(
       key: const ValueKey('chart-country'),
-      leading: const Icon(Icons.public_rounded),
       title: Text(l.chartCountryTitle),
       subtitle: Text(chosen.isEmpty ? l.chartCountryAuto : name(chosen)),
       onTap: () => showCcActionSheet<String>(

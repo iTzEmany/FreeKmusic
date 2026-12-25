@@ -27,10 +27,8 @@ import '../../services/shuffle_plus/shuffle_plus_controller.dart'
 import '../../providers/app_restart_provider.dart' show quitAppProvider;
 import '../../providers/ui_providers.dart';
 import '../screens/settings/settings_screen.dart';
-import '../widgets/cc_app_bar.dart' show CcAppBar;
 import '../../providers/youtube_providers.dart' show ytDlpStatusProvider;
 import '../screens/library/library_screen.dart';
-import '../screens/memory/memory_screen.dart';
 import '../screens/jam/jam_requests_notice.dart';
 import '../screens/jam/speaker_notices.dart';
 import '../screens/search/search_screen.dart';
@@ -141,14 +139,11 @@ class AppShell extends ConsumerWidget {
       ShortcutAction.back: () => stack().back(),
       ShortcutAction.forward: () => stack().forward(),
       ShortcutAction.reload: ref.read(reloadRequestProvider.notifier).request,
-      ShortcutAction.settings: () => ShellNav.openInHome(
-        context,
-        ref,
-        Scaffold(
-          appBar: CcAppBar(title: context.l10n.navSettings),
-          body: const SettingsScreen(),
-        ),
-      ),
+      ShortcutAction.settings: () {
+        final keys = ref.read(tabNavigatorKeysProvider);
+        ShellNav.popToRoot(keys[NavTab.settings.index].currentState);
+        ref.read(navIndexProvider.notifier).set(NavTab.settings.index);
+      },
       ShortcutAction.search: search,
       ShortcutAction.pasteLink: () => unawaited(pasteLink()),
       ShortcutAction.shortcuts: () => unawaited(showShortcutsOverlay(context)),
@@ -270,7 +265,7 @@ class AppShell extends ConsumerWidget {
         Icons.library_music_rounded,
         l.navLibrary,
       ),
-      BottomBarItem(Icons.storage_outlined, Icons.storage_rounded, l.navMemory),
+      BottomBarItem(Icons.settings_outlined, Icons.settings_rounded, l.navSettings),
     ];
     Widget tab(int i, Widget root) => Navigator(
       key: keys[i],
@@ -292,7 +287,7 @@ class AppShell extends ConsumerWidget {
             (NavTab.home.index, const HomeScreen()),
             (NavTab.search.index, const SearchScreen()),
             (NavTab.library.index, const LibraryScreen()),
-            (NavTab.memory.index, const MemoryScreen()),
+            (NavTab.settings.index, const Scaffold(backgroundColor: Colors.transparent, body: SettingsScreen())),
           ])
             TickerMode(enabled: i == index, child: tab(i, page)),
         ],

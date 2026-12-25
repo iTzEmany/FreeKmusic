@@ -65,6 +65,7 @@ enum SettingsSection {
   jam,
   thisDevice,
   devices,
+  speakerJam,
   backupCopy,
   playlists,
   otherDevice,

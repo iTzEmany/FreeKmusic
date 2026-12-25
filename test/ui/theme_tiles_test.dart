@@ -37,7 +37,7 @@ void main() {
 
   testWidgets('the three built-in themes, a «new theme» swatch, the accent row and the import row', (tester) async {
     await open(tester);
-    for (final n in ['Notte viola', 'Nero puro', 'Chiaro', 'Nuovo tema']) {
+    for (final n in ['Notte viola', 'Nero puro', 'Chiaro', 'Crea un tema tuo']) {
       expect(find.text(n), findsOneWidget, reason: n);
     }
     expect(find.text('Importa tema'), findsOneWidget);

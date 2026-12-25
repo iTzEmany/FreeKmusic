@@ -10,7 +10,7 @@ import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
-import 'package:codecore/ui/screens/memory/memory_screen.dart';
+import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/shell/bottom_bar.dart';
@@ -111,7 +111,7 @@ void main() {
     final c = ProviderScope.containerOf(t.element(find.byType(AppShell)));
     NavigatorState nav(NavTab tab) =>
         c.read(tabNavigatorKeysProvider)[tab.index].currentState!;
-    nav(NavTab.memory)
+    nav(NavTab.settings)
         .push(MaterialPageRoute<void>(builder: (_) => const Text('Marker')));
     await t.tap(_bar('Libreria'));
     await _settle(t);
@@ -120,7 +120,7 @@ void main() {
     await t.tap(_bar('Home')); // leaves Library only
     await _settle(t);
     expect(nav(NavTab.library).canPop(), isFalse);
-    expect(nav(NavTab.memory).canPop(), isTrue);
+    expect(nav(NavTab.settings).canPop(), isTrue);
     await h.dispose(t);
   });
 
@@ -237,7 +237,7 @@ void main() {
         TickerMode.valuesOf(t.element(find.byType(page, skipOffstage: false)))
             .enabled;
     expect(ticking(HomeScreen), isTrue);
-    for (final p in [SearchScreen, LibraryScreen, MemoryScreen]) {
+    for (final p in [SearchScreen, LibraryScreen, SettingsScreen]) {
       expect(ticking(p), isFalse, reason: '$p hidden');
     }
     await t.tap(_bar('Libreria'));

@@ -20,7 +20,6 @@ class EqualizerTile extends ConsumerWidget {
     // The reason given is the computer's: a phone without an engine has no row, as before.
     if (missing && !isDesktop) return const SizedBox.shrink();
     return ListTile(
-      leading: const Icon(Icons.equalizer_rounded),
       title: Text(context.l10n.equalizer),
       subtitle: missing ? Text(context.l10n.eqUnavailableDesktop) : null,
       trailing: const Icon(Icons.chevron_right),
@@ -36,7 +35,6 @@ class DislikesTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     key: const ValueKey('dislikes-tile'),
-    leading: const Icon(Icons.thumb_down_outlined),
     title: Text(context.l10n.dislikesTitle),
     subtitle: Text(context.l10n.dislikesTileHint),
     trailing: const Icon(Icons.chevron_right),

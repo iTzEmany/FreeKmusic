@@ -7,7 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/storage_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../core/storage_volumes.dart' show sdRootOf;
-import '../../widgets/choice_dialog.dart';
+import 'settings_choice_sheet.dart';
 import '../../../services/files/media_publisher.dart' show publishesToMediaStore;
 
 /// D-579: where downloads (and the stream cache) go. Android: internal or the SD
@@ -26,7 +26,6 @@ class DownloadLocationTile extends ConsumerWidget {
     void set(String v) => _set(ref, v);
     if (!isAndroid) {
       return ListTile(
-        leading: const Icon(Icons.folder_outlined),
         title: Text(l.downloadFolder),
         // D-666: fixed, no picker. A folder chosen before stays until the user goes back to the default.
         subtitle: Text(location.isEmpty ? l.downloadFolderDefault : location),
@@ -46,7 +45,6 @@ class DownloadLocationTile extends ConsumerWidget {
             ? l.downloadMemorySd(p.basename(sdRootOf(v) ?? v))
             : l.downloadMemorySdMissing(p.basename(sdRootOf(v) ?? v));
     return ListTile(
-      leading: const Icon(Icons.sd_storage_outlined),
       title: Text(l.downloadMemory),
       subtitle: Text([
         name(location),
@@ -54,11 +52,11 @@ class DownloadLocationTile extends ConsumerWidget {
         l.downloadMemoryRestart,
       ].join('\n')),
       onTap: () async {
-        final v = await showChoiceDialog<String>(
+        final v = await showSettingsChoice<String>(
           context,
           title: l.downloadMemory,
           current: location,
-          options: [for (final d in ['', if (missing) location, ...sds]) (value: d, label: name(d))],
+          options: [for (final d in ['', if (missing) location, ...sds]) (value: d, label: name(d), hint: null)],
         );
         if (v != null && v != location) set(v);
       },

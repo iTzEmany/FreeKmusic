@@ -15,7 +15,7 @@ final libraryEntries = [
     page: SettingsPage.library,
     section: SettingsSection.folders,
     platform: SettingsPlatform.android,
-    title: (l) => l.audioPermissionBanner,
+    title: (l) => l.audioPermissionTitle,
     builder: (_) => const AudioPermissionTile(),
   ),
   SettingsEntry(
@@ -144,7 +144,7 @@ final libraryEntries = [
     page: SettingsPage.library,
     section: SettingsSection.offline,
     advanced: SettingsAdvanced.av4,
-    title: (l) => l.offlineSection,
+    title: (l) => l.offlineListsTitle,
     shown: (ref) => ref.watch(settingsProvider.select((s) => s.offlineAuto)),
     builder: (_) => const OfflineListsTile(),
   ),
@@ -171,7 +171,7 @@ final libraryEntries = [
     page: SettingsPage.library,
     section: SettingsSection.offline,
     advanced: SettingsAdvanced.av4,
-    title: (l) => l.offlineSection,
+    title: (l) => l.offlineSpaceUsedTitle,
     builder: (_) => const OfflineUsageTile(),
   ),
 ];

@@ -105,6 +105,13 @@ const _sameAsItalian = {
   'downloadChoiceMp3High', // es and pt
   'importPhaseDownloading',
   'activityLog',
+  'shufflePlusTitle', // «Casuale+» in every language (glossary)
+  'settingsSecPlayer',
+  'settingsSecVolume',
+  'settingsSecStreaming',
+  'settingsSecMotion', // pt
+  'summaryWifiOnly', // es
+  'summaryDownload',
   'importPhaseDownloadStart',
   'memoryCache',
   'radioTitle',

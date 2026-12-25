@@ -17,7 +17,6 @@ class EnrichLibraryTile extends ConsumerWidget {
     final job = ref.watch(enrichJobProvider);
     final due = ref.watch(manualDueCountProvider).value;
     return ListTile(
-      leading: const Icon(Icons.travel_explore),
       title: Text(l.enrichLibrary),
       subtitle: due == null
           ? null

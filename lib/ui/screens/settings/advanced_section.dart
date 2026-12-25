@@ -50,7 +50,6 @@ class ImportThresholdsResetTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    leading: const Icon(Icons.restart_alt),
     title: Text(context.l10n.importThresholdsReset),
     onTap: () => _setThresholds(ref, sureThreshold, reviewThreshold),
   );
@@ -71,7 +70,6 @@ class RememberedValuesTile extends ConsumerWidget {
         s.karaokeLevel != d.karaokeLevel;
     return ListTile(
       key: const ValueKey('reset-remembered'),
-      leading: const Icon(Icons.restart_alt),
       title: Text(l.rememberedValuesReset),
       subtitle: Text(l.rememberedValuesHint),
       enabled: changed,

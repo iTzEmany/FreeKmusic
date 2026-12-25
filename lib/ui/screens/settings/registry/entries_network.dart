@@ -146,7 +146,7 @@ final networkEntries = [
   SettingsEntry(
     id: 'N16',
     page: SettingsPage.network,
-    section: SettingsSection.devices,
+    section: SettingsSection.speakerJam,
     advanced: SettingsAdvanced.av9,
     platform: SettingsPlatform.android,
     title: (l) => l.speakerJamSection,

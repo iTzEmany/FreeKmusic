@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "tagsLibraryOnly": "Changes stay in the library only; the files are not touched. You can change this in Settings, “Write edits into the files”.",
+  "tagsLibraryOnly": "Changes stay in the library only; the files are not touched. You can change this in Settings, “Save edits inside the music files”.",
   "appName": "FreeKmusic",
   "scan": "Scan",
   "noTracks": "No tracks. Choose a folder and scan.",
@@ -155,13 +155,13 @@
   "textSmall": "Small",
   "textNormal": "Normal",
   "textLarge": "Large",
-  "settingsCompact": "Compact mode",
+  "settingsCompact": "Tighter lists",
   "settingsReducedMotion": "Reduce animations",
   "settingsLanguage": "Language",
-  "rescanNow": "Rescan now",
+  "rescanNow": "Look for new tracks",
   "coverCacheCleared": "Cover cache cleared",
   "settingsOnline": "Online",
-  "settingsPageAppearance": "Appearance and language",
+  "settingsPageAppearance": "Appearance",
   "settingsPagePlayback": "Playback",
   "settingsPageLibrary": "Library",
   "settingsPageOnline": "Online and downloads",
@@ -169,12 +169,12 @@
   "settingsPageBackup": "Backup",
   "settingsPageAdvanced": "About and help",
   "summaryLibrary": "{folders, plural, =1{1 folder} other{{folders} folders}}, {tracks, plural, =1{1 track} other{{tracks} tracks}}",
-  "summaryTrusted": "{count, plural, =1{1 trusted device} other{{count} trusted devices}}",
-  "summaryNormalizeOn": "normalization on",
+  "summaryTrusted": "{count, plural, =1{1 device} other{{count} devices}}",
+  "summaryNormalizeOn": "same volume",
   "summaryBackup": "Export and restore the library",
   "summaryCrossfade": "{seconds} s",
   "openPlaybackSettings": "Open Playback",
-  "autoEnrich": "Automatic enrichment",
+  "autoEnrich": "Complete new tracks automatically",
   "autoEnrichHint": "Look up metadata and covers online for new tracks",
   "autoLyrics": "Automatic lyrics",
   "autoLyricsHint": "Download lyrics from LRCLIB for new tracks",
@@ -201,7 +201,7 @@
   "fieldLyrics": "Lyrics",
   "fieldCuriosity": "Trivia",
   "enrichAlbum": "Enrich album",
-  "enrichLibrary": "Enrich whole library",
+  "enrichLibrary": "Complete the data of all tracks",
   "enrichResult": "{updated} updated, {notFound} not found",
   "enrichBusy": "An enrichment is already running",
   "enrichNothingToDo": "Nothing to enrich: no track is missing anything",
@@ -234,7 +234,7 @@
   "addSongs": "Add tracks",
   "addNSongs": "Add ({count})",
   "allSongsInPlaylist": "All tracks are already in the playlist",
-  "shareTitle": "Manual connection",
+  "shareTitle": "Connect by hand with address and PIN",
   "shareAll": "Whole library",
   "sharePick": "Choose tracks",
   "shareStart": "Start sharing",
@@ -254,7 +254,7 @@
   "shareErrFailed": "Transfer failed. Check the connection and try again.",
   "shareNoNetwork": "No local network found",
   "shareFirewall": "Windows may ask for firewall permission the first time.",
-  "shareHint": "On the same Wi‑Fi, open “Manual connection” on the other device and enter address and PIN.",
+  "shareHint": "On the same Wi‑Fi, open “Connect by hand with address and PIN” on the other device and enter address and PIN.",
   "shareAction": "Share",
   "shareCopied": "Text copied to the clipboard",
   "sendToDeviceMenu": "Send to a device",
@@ -272,7 +272,7 @@
   "repeatModeOne": "Repeat: track",
   "back": "Back",
   "seekPosition": "Position in the track",
-  "normalizeVolume": "Normalize volume",
+  "normalizeVolume": "Same volume for every track",
   "normalizeVolumeHint": "Uses files’ ReplayGain to lower tracks that are too loud",
   "nearbyDevices": "Nearby devices",
   "searchingDevices": "Looking for devices on the network…",
@@ -770,7 +770,7 @@
   },
   "csvImportDownload": "Download",
   "csvImportCancelGo": "Cancel import",
-  "exportLog": "Export log",
+  "exportLog": "Save the error log",
   "exportLogHint": "Text file without personal paths, network addresses or PINs",
   "exportLogDebugOnly": "Only in the installed version (debug builds don’t write the log to a file)",
   "exportLogNone": "There is no log to export yet",
@@ -912,9 +912,9 @@
     }
   },
   "settingsAdvanced": "Advanced",
-  "importSureThreshold": "Sure match from",
+  "importSureThreshold": "Import: when to trust without asking",
   "importSureThresholdHint": "Above this score an imported track is downloaded without asking",
-  "importReviewThreshold": "To review from",
+  "importReviewThreshold": "Import: when to ask for confirmation",
   "importReviewThresholdHint": "Between this score and the sure one the track goes to «To review»; below it, to «Not found»",
   "importThresholdsReset": "Default import values",
   "csvImportEstimateHours": "Estimated time: about {hours} h {minutes} min",
@@ -1036,7 +1036,7 @@
   "eqReset": "Reset",
   "eqWaiting": "The bands appear once the first track starts.",
   "eqUnavailable": "The equalizer is not available on this device.",
-  "transitionMode": "Between tracks",
+  "transitionMode": "Between one track and the next",
   "transitionNormal": "Normal",
   "transitionGapless": "Gapless",
   "transitionCrossfade": "Crossfade",
@@ -1059,7 +1059,7 @@
   "showLess": "Show less",
   "curiosityNoSong": "No page about this track",
   "curiosityNoArtist": "No page about the artist",
-  "themeNew": "New theme",
+  "themeNew": "Create your own theme",
   "themeEdit": "Edit",
   "themeDuplicate": "Duplicate",
   "themeDelete": "Delete",
@@ -1120,7 +1120,7 @@
   "bgDim": "Darkening",
   "bgBlur": "Blur",
   "bgCoverBackdrop": "Now playing: tint of the cover",
-  "blurredChrome": "Blurred dock and headers",
+  "blurredChrome": "Blurred bars",
   "blurredChromeHint": "May slow down less powerful phones",
   "bgImageFailed": "The picture could not be used. Pick another one.",
   "themeCopyName": "{name} (copy)",
@@ -1301,7 +1301,7 @@
   "historyClearTitle": "Clear the history?",
   "historyClearBody": "Only the list of listens is deleted: play counts, favorites and playlists stay as they are.",
   "historyCleared": "History cleared",
-  "settingsRecordHistory": "Keep a listening history",
+  "settingsRecordHistory": "Remember what I listen to",
   "settingsRecordHistoryHint": "It stays on the device. When off, nothing more is added to the list.",
   "statsTitle": "Statistics",
   "statsMonth": "Month",
@@ -1790,7 +1790,7 @@
       }
     }
   },
-  "trustedSection": "Trusted devices",
+  "trustedSection": "Paired devices",
   "trustedFingerprint": "Fingerprint {fingerprint}",
   "@trustedFingerprint": {
     "placeholders": {
@@ -2100,14 +2100,14 @@
   "scanNotCodecore": "This code is not from FreeKmusic.",
   "scanCameraDenied": "The camera permission is needed to read the code.",
   "scanOpenSettings": "Open settings",
-  "ownFingerprint": "This device’s fingerprint",
+  "ownFingerprint": "Check code of this device",
   "ownFingerprintHint": "Compare it with the one shown on the other screen when pairing.",
-  "writeTagsToFiles": "Write edits into the files",
+  "writeTagsToFiles": "Save edits inside the music files",
   "writeTagsToFilesHint": "Title, artist, album, year, genre and track edited here are also written into MP3, FLAC, M4A and OGG files. The original of every file is kept. Off by default.",
   "writeTagsAfterDownload": "Write tags into downloaded files",
   "writeTagsAfterDownloadHint": "Only in files FreeKmusic downloaded or received. The ISRC stays in the app.",
   "writeTagsWarnTitle": "Write edits into the files?",
-  "writeTagsWarnBody": "When you save an edit, the tags are rewritten in the music file too (MP3, FLAC, M4A, OGG). The work is done on a copy, the result is checked, and the file is replaced only if everything matches; the original is saved first in “Tag backups” (the last 200 or 2 GB). Cover, lyrics and ReplayGain are not touched. Before turning this on, make a library backup (Settings, Backup).",
+  "writeTagsWarnBody": "When you save an edit, the tags are rewritten in the music file too (MP3, FLAC, M4A, OGG). The work is done on a copy, the result is checked, and the file is replaced only if everything matches; the original is saved first in “File copies made before editing” (the last 200 or 2 GB). Cover, lyrics and ReplayGain are not touched. Before turning this on, make a library backup (Settings, Backup).",
   "writeTagsEnable": "Turn on",
   "tagsAlsoInFile": "Also write to the file",
   "tagsNoWriteUnsupported": "This format cannot be edited ({format}): only the library changes",
@@ -2138,8 +2138,8 @@
   "tagReasonWriteFailed": "writing failed, the file was left as it was",
   "tagReasonBackupFailed": "could not back up the original, the file was left as it was",
   "tagReasonIoError": "disk or permission error",
-  "tagBackupsTitle": "Tag backups",
-  "tagBackupsCount": "{count, plural, =0{Tag backups} one{Tag backups (1)} other{Tag backups ({count})}}",
+  "tagBackupsTitle": "File copies made before editing",
+  "tagBackupsCount": "{count, plural, =0{File copies made before editing} one{File copies made before editing (1)} other{File copies made before editing ({count})}}",
   "@tagBackupsCount": {
     "placeholders": {
       "count": {
@@ -2279,7 +2279,7 @@
   "memorySearchCache": "Search cache",
   "memoryCatalogCache": "Online catalog",
   "memoryBlurCopies": "Blurred backgrounds",
-  "memoryTagBackups": "Tag backups",
+  "memoryTagBackups": "File copies made before editing",
   "memoryLog": "Log",
   "memoryPodcasts": "Podcast episodes",
   "memoryCleared": "{size} freed",
@@ -2333,7 +2333,7 @@
   "suggestedSimilarTo": "Suggested: similar to “{seed}”",
   "suggestionDownloadStarted": "Download started",
   "suggestionAddWhenDownloaded": "Downloading it and adding it to “{name}”",
-  "dislikesTitle": "Dislikes",
+  "dislikesTitle": "Excluded tracks and artists",
   "dislikesHint": "What you don’t want among suggestions. Tracks can come back only if very close to what you listen to; artists never.",
   "dislikesTracksTab": "Tracks {count}",
   "@dislikesTracksTab": {
@@ -2378,8 +2378,8 @@
   "removeFromQueueAction": "Remove from queue",
   "shuffleModeOff": "Shuffle: off",
   "shuffleModeOn": "Shuffle: on",
-  "shuffleModePlus": "Shuffle+: on (long press for settings)",
-  "shufflePlusTitle": "Shuffle+",
+  "shuffleModePlus": "Casuale+: on (long press for settings)",
+  "shufflePlusTitle": "Casuale+",
   "shufflePlusNote": "Turns on from the shuffle button (third tap). Not available for streaming albums, Jam and radio",
   "shufflePlusEvery": "One suggestion every {n} tracks",
   "shufflePlusData": "Estimated use: about 15 MB an hour with one suggestion every 4 tracks.",
@@ -2395,7 +2395,7 @@
   "shufflePlusNoticeRateLimited": "YouTube asks to slow down: suggestions are paused for 15 minutes",
   "shufflePlusNoticeTooManyErrors": "Too many playback errors: suggestions are off until restart",
   "suggestionsRecentTitle": "Recently suggested",
-  "suggestionsRecentEmpty": "Nothing suggested yet. Tracks show up here when you use Shuffle+.",
+  "suggestionsRecentEmpty": "Nothing suggested yet. Tracks show up here when you use Casuale+.",
   "suggestionsClear": "Clear history",
   "suggestionsClearBody": "Forgets the suggestions and the «Dislike» marks: tracks may come back.",
   "suggestionsRowNote": "similar to «{seed}», {outcome}",
@@ -2414,7 +2414,7 @@
   "suggestionOutcomeHeard": "Heard",
   "suggestionOutcomeDownloaded": "Downloaded",
   "suggestionOutcomeDisliked": "Disliked",
-  "memorySuggestions": "Shuffle+ suggestions",
+  "memorySuggestions": "Casuale+ suggestions",
   "searchOnline": "Search “{query}” online",
   "onlineBestResults": "Best results",
   "onlineOthersChip": "Other results ({count})",
@@ -2707,7 +2707,7 @@
   "iconChange": "Change the icon",
   "iconKeep": "Leave it as it is",
   "iconDontAsk": "Don’t ask again",
-  "iconFollowTitle": "Themed icon",
+  "iconFollowTitle": "The app icon changes colour",
   "iconFollowSubtitle": "The icon follows the theme and colour when you leave the app",
   "exportifySyncTitle": "Sync from Spotify",
   "exportifySyncChanges": "+{added} new, −{removed} removed",
@@ -2725,10 +2725,10 @@
   "exportifySyncFailed": "Sync failed. Check the ZIP and try again.",
   "exportifySyncEntryFailed": "Cannot read this playlist",
   "exportifySyncLoadFailed": "Cannot read the playlists in the ZIP",
-  "deezerMeta": "Metadata from Deezer",
+  "deezerMeta": "Covers and track numbers from Deezer",
   "deezerMetaHint": "Data only (covers, track numbers), never music",
   "deezerMetaNote": "Private, non-commercial use. Deezer’s terms forbid promoting unauthorised downloading, and FreeKmusic downloads from YouTube: the risk is yours.",
-  "acoustId": "Recognise by sound (AcoustID)",
+  "acoustId": "Recognise tracks by their sound",
   "acoustIdHint": "Only the track’s fingerprint is sent, never the audio",
   "settingsSpinCover": "Spinning cover",
   "settingsSpinCoverHint": "In the player, while music plays",
@@ -2754,7 +2754,7 @@
   "addedToLibrary": "Added to library",
   "promoteNoSpace": "Not enough space to download the track",
   "promoteFailed": "Couldn’t move the track. Try again.",
-  "creditsDetails": "Credits and details",
+  "creditsDetails": "Writers and producers of tracks",
   "creditsDetailsHint": "Writers, producers and track details",
   "creditsDetailsNote": "Also uses an unofficial Deezer API",
   "creditRoleVocals": "Vocals",
@@ -2916,13 +2916,13 @@
   "speakerContinueOnPhoneLabel": "Continue on the phone: the Jam plays from this phone’s speaker, without the speaker",
   "speakerOfferTitle": "Play the Jam on your speaker?",
   "speakerOfferBody": "Your speaker is connected and the Jam is paused. If you like, the music restarts from here.",
-  "jamRemoteTitle": "Remote Jam",
-  "jamRemoteHint": "The brokers (servers) for the remote Jam, in order of preference.",
-  "jamBrokerAdd": "Add broker",
+  "jamRemoteTitle": "Jam over the internet",
+  "jamRemoteHint": "The servers for the Jam over the internet, in order of preference.",
+  "jamBrokerAdd": "Add server",
   "jamBrokerHost": "Address",
   "jamBrokerPort": "Port",
-  "jamBrokerTls": "Encrypted connection (TLS)",
-  "jamBrokerNoTls": "Without TLS anyone on the network can read what goes through the broker. Use it only if you know what you are doing.",
+  "jamBrokerTls": "Protected connection",
+  "jamBrokerNoTls": "Without a protected connection anyone on the network can read what goes through the server. Use it only if you know what you are doing.",
   "jamBrokerInvalid": "Invalid address or port",
   "jamBrokerTest": "Test connection",
   "jamBrokerTestOk": "{broker}: connection succeeded",
@@ -3006,7 +3006,7 @@
   "jamInviteHint": "Anyone who scans the QR or types the code joins the Jam.",
   "jamBridgeConnecting": "Connecting…",
   "jamBridgeRetrying": "Link interrupted, retrying…",
-  "jamBridgeUnreachable": "Broker unreachable",
+  "jamBridgeUnreachable": "Server unreachable",
   "jamCodeExpiresIn": "Expires in {seconds} s",
   "@jamCodeExpiresIn": {
     "placeholders": {
@@ -3022,9 +3022,9 @@
   "jamCodeInvalid": "Invalid code",
   "jamCodeExpired": "Code expired, ask for a new one",
   "jamHostNoAnswer": "The host did not answer",
-  "jamCustomBroker": "This Jam uses a custom broker: scan the QR",
+  "jamCustomBroker": "This Jam uses a custom server: scan the QR",
   "jamLinkReconnecting": "Connection lost, retrying…",
-  "jamLinkUnreachable": "Broker unreachable: check your network or leave the Jam",
+  "jamLinkUnreachable": "Server unreachable: check your network or leave the Jam",
   "jamHostSilent": "Host unreachable, retrying…",
   "jamMemberUnreachable": "unreachable",
   "jamRemoteActive": "Remote Jam on",
@@ -3060,7 +3060,7 @@
   "streamCardsUnavailableBody": "Lyrics, trivia and credits for this track did not arrive. It may be the network or the source.",
   "closeKeyboard": "Close keyboard",
   "loadingContent": "Loading…",
-  "shufflePlusChoosing": "{count, plural, one{Shuffle+ is picking 1 track…} other{Shuffle+ is picking {count} tracks…}}",
+  "shufflePlusChoosing": "{count, plural, one{Casuale+ is picking 1 track…} other{Casuale+ is picking {count} tracks…}}",
   "statsBarValue": "{when}, {time}",
   "homeRadioLive": "Live",
   "closeSearch": "Close search",
@@ -3077,7 +3077,7 @@
   "playerLastQueue": "Last queue: {name}",
   "playerResumeLastQueue": "Resume the last queue",
   "playerResumeLastQueueSub": "{name}, {tracks}",
-  "playerShufflePlusLibrary": "Shuffle+ of the library",
+  "playerShufflePlusLibrary": "Casuale+ of the library",
   "playerShufflePlusLibrarySub": "Your library shuffled, with suggested tracks",
   "playerRecentlyAdded": "Recently added",
   "recogTitle": "To confirm",
@@ -3607,7 +3607,7 @@
   "storageWhere": "Where you keep your music",
   "storageModeDevice": "On the device",
   "storageModeStream": "Streaming",
-  "downloadFolder": "Download folder",
+  "downloadFolder": "Where to save downloads",
   "downloadFolderDefault": "The Music folder (default)",
   "downloadFolderReset": "Back to the default folder",
   "downloadMemory": "Download storage",
@@ -3796,7 +3796,7 @@
       }
     }
   },
-  "modelsTitle": "Models and dictionaries",
+  "modelsTitle": "Downloaded translations and dictionaries",
   "modelsSummary": "{count, plural, =0{None installed} one{1 installed, {size}} other{{count} installed, {size}}}",
   "@modelsSummary": {
     "placeholders": {
@@ -4006,9 +4006,9 @@
   },
   "syncOn": "on",
   "syncOff": "off",
-  "syncSettingUndo": "Undo message after an action",
+  "syncSettingUndo": "Show “Undo” after an action",
   "syncSettingSortDirection": "Sort direction",
-  "syncSettingShuffleEvery": "Shuffle+: how often a suggestion",
+  "syncSettingShuffleEvery": "Casuale+: how often a suggestion",
   "syncSettingCrossfade": "Crossfade length",
   "syncRemovalNote": "Some items will be removed from this device’s library. Files are never deleted.",
   "syncApplyRemoving": "Apply and remove {count, plural, one{1 item} other{{count} items}}",
@@ -4167,7 +4167,7 @@
   "trayNext": "Next",
   "trayShowHide": "Show/Hide",
   "trayQuit": "Quit",
-  "closeToTray": "Close to the system tray",
+  "closeToTray": "Music keeps playing when you close the window",
   "closeToTrayHint": "Closing the window keeps the music playing in the background, with its menu in the system tray. Off on Linux: GNOME shows the tray only with the AppIndicator extension.",
   "closeToTrayUnavailable": "This desktop has no system tray: the window always closes.",
   "dropHint": "Drop to listen",
@@ -4471,7 +4471,7 @@
     }
   },
   "podcastActionFailed": "The action failed on some episodes",
-  "offlineAutoTitle": "Automatic offline",
+  "offlineAutoTitle": "Download list tracks automatically",
   "offlineAutoSub": "Downloads the tracks of the chosen lists by itself, without mobile data",
   "offlineBatteryNotice": "Downloading automatically uses battery",
   "offlineListFavorites": "Favourites",
@@ -4609,7 +4609,7 @@
       }
     }
   },
-  "moveSection": "Move",
+  "moveSection": "Move everything to another device",
   "moveSectionHint": "Move everything to another device on the same network. This one stays as it is.",
   "moveSend": "Send from here",
   "moveSendHint": "This is the old one: data and files leave from here.",
@@ -4617,14 +4617,14 @@
   "moveReceiveHint": "This is the new one: it waits for another device.",
   "moveOfferTitle": "Coming from another device?",
   "moveOfferBody": "Bring your library, playlists, podcasts and audio files from your old phone or computer. The same Wi-Fi network is enough.",
-  "moveOfferNote": "The old device loses nothing. You can find this later in Settings, under Move.",
+  "moveOfferNote": "The old device loses nothing. You can find this later in Settings, under Move everything to another device.",
   "moveSkip": "Skip",
   "movePhasePair": "Pair",
   "movePhaseCheck": "Check",
   "movePhaseCopy": "Transfer",
   "movePhaseDone": "Done",
   "movePinTitle": "Type this PIN on the old one",
-  "movePinBody": "On the old one open Settings, Move, Send from here and pick this device.",
+  "movePinBody": "On the old one open Settings, Move everything to another device, Send from here and pick this device.",
   "moveWaitingPin": "Waiting for the old device",
   "movePickTitle": "Pick the new device",
   "movePickBody": "You find the PIN on the device that receives.",
@@ -5054,7 +5054,7 @@
       }
     }
   },
-  "jamBrokerRemoveTitle": "Remove the broker {broker}?",
+  "jamBrokerRemoveTitle": "Remove the server {broker}?",
   "@jamBrokerRemoveTitle": {
     "placeholders": {
       "broker": {
@@ -5070,14 +5070,14 @@
   "shareManualIntro": "For when devices do not find each other. Send, Continue here, Jam and Sync are in Devices.",
   "shareOpenDevices": "Open Devices",
   "shareConnectTitle": "Connect with IP and PIN",
-  "shareAddressHelp": "You see it in its “Manual connection”.",
+  "shareAddressHelp": "You see it in its “Connect by hand with address and PIN”.",
   "sharePinHelp": "It changes with every request.",
   "shareMineTitle": "Let another device connect",
   "offlineChoiceHint": "Choose how to keep these tracks without a network",
   "offlineForever": "For good",
   "offlineManaged": "Managed by the app",
   "offlineNone": "Do not keep offline",
-  "offlineAutoAsk": "Turn on Automatic offline?",
+  "offlineAutoAsk": "Turn on Download list tracks automatically?",
   "offlineAutoAskBody": "It is off: tracks managed by the app will not be downloaded until you turn it on. It applies to all managed playlists.",
   "offlineAutoAskYes": "Turn on",
   "mobileDataTitle": "Use mobile data",
@@ -5088,13 +5088,13 @@
   "mobileDataPrefetchHint": "Up to 3 tracks ahead",
   "mobileDataEnrich": "Complete the data on mobile data too",
   "mobileDataEnrichHint": "Covers, lyrics and tags from the web",
-  "mobileDataSuggestions": "Suggestions, Shuffle+ and Daylist",
+  "mobileDataSuggestions": "Suggestions, Casuale+ and Daylist",
   "mobileDataSuggestionsHint": "Proposals that download from the web",
   "mobileDataReleases": "New releases",
   "mobileDataReleasesHint": "Check for artists’ new releases",
   "mobileDataNoteFree": "Only with «Use mobile data» off: each chosen feature uses data even away from Wi‑Fi.",
   "mobileDataWhyWaiting": "Pre-loading, enrichment, suggestions and new releases do not start on mobile data: they wait for Wi‑Fi.",
-  "shufflePlusMobileDataHint": "Set in Network and devices › Mobile data",
+  "shufflePlusMobileDataHint": "Set in Network and devices, More options, Mobile data: exceptions",
   "offlineManagedOn": "Managed by the app, on",
   "offlineMenuOn": "Offline, on",
   "offlineMenuOff": "Offline, off",
@@ -5107,10 +5107,6 @@
   "memoryClearStreamTitle": "Empty the streaming cache?",
   "memoryClearStreamBody": "Tracks played online will be downloaded again when you play them next. The current track and the queue stay.",
   "themeSystem": "System",
-  "settingsGroupLook": "Look and playback",
-  "settingsGroupMusic": "Music",
-  "settingsGroupOnline": "Online and network",
-  "settingsGroupData": "Data and info",
   "autoBackupChooseFolder": "Choose where to save it",
   "rememberedValuesReset": "Set speed, delay and karaoke back to the start",
   "rememberedValuesHint": "Playback speed, Jam latency and karaoke level go back to their starting value.",
@@ -6028,17 +6024,6 @@
       }
     }
   },
-  "settingsMoreCount": "{count, plural, one{1 setting: {names}} other{{count} settings: {names}}}",
-  "@settingsMoreCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "settingsAvFiles": "File handling and import",
   "settingsAvExceptions": "Mobile data: exceptions",
   "settingsAvSongData": "Online track data",
@@ -6062,5 +6047,106 @@
   "downloadChoiceMp3Light": "MP3 light",
   "downloadChoiceMp3LightHint": "Converts to lower quality MP3. Small files, with good headphones you can hear the difference.",
   "downloadChoiceSaveSpace": "Save space",
-  "downloadChoiceSaveSpaceHint": "The smallest file possible. Fine for listening, not for keeping your music."
+  "downloadChoiceSaveSpaceHint": "The smallest file possible. Fine for listening, not for keeping your music.",
+  "settingsSecThemeColors": "Theme and colours",
+  "settingsSecTextLanguage": "Text and language",
+  "settingsSecMotion": "Motion",
+  "settingsSecBarsIcon": "Bars and icon",
+  "settingsSecLists": "Lists",
+  "settingsSecMyThemes": "Your themes",
+  "settingsSecSound": "Sound",
+  "settingsSecHeadphones": "Headphones and Bluetooth",
+  "settingsSecPlayer": "Player",
+  "settingsSecComputer": "On the computer",
+  "settingsSecExcluded": "Excluded tracks",
+  "settingsSecHistory": "History",
+  "settingsSecVolume": "Volume",
+  "settingsSecFolders": "Folders",
+  "settingsSecStreaming": "Streaming",
+  "settingsSecSpaceChecks": "Space and checks",
+  "settingsSecImporting": "Import",
+  "settingsSecSongData": "Track data",
+  "settingsSecCharts": "Charts",
+  "settingsSecDownload": "Downloads",
+  "settingsSecOnlineData": "Online data",
+  "settingsSecPodcast": "Podcasts",
+  "settingsSecMobileData": "Mobile data",
+  "settingsSecOtherDevices": "Other devices",
+  "settingsSecConnection": "Connection",
+  "settingsSecThisDevice": "This device",
+  "settingsSecBackupCopy": "Backup copy",
+  "settingsSecPlaylists": "Playlists",
+  "settingsSecOtherDevice": "Another device",
+  "settingsSecVersion": "Version",
+  "settingsSecHelp": "Help",
+  "settingsSecKeyboard": "Keyboard",
+  "audioPermissionTitle": "Permission to read audio",
+  "crossfadeDurationTitle": "Crossfade length",
+  "offlineListsTitle": "Lists to keep offline",
+  "offlineSpaceUsedTitle": "Offline: space used",
+  "shuffleEveryTitle": "Casuale+: how often",
+  "ytDlpTitle": "Download program",
+  "daylistSlotsTitle": "Times of day",
+  "settingsMoreRare": "{count, plural, =1{1 rarely needed setting.} other{{count} rarely needed settings.}}",
+  "@settingsMoreRare": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadChoiceFooter": "Applies to every download. There used to be two choices, “Quality” and “Format”, that contradicted each other.",
+  "summaryTextSize": "Text {size}",
+  "@summaryTextSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryDownload": "Download: {choice}",
+  "@summaryDownload": {
+    "placeholders": {
+      "choice": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMobileOn": "Mobile data on",
+  "summaryWifiOnly": "Wi-Fi only",
+  "summaryBackupLast": "Last backup: {date}",
+  "@summaryBackupLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryShortcuts": "Keyboard shortcuts (computer only)",
+  "summaryMemory": "{size} of music",
+  "@summaryMemory": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMemoryIdle": "Space taken by your music",
+  "summaryLog": "Last entry: {when}",
+  "@summaryLog": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryLogToday": "today, {time}",
+  "@summaryLogToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryLogIdle": "What the app has done"
 }

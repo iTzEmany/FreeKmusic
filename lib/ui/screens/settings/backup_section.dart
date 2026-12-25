@@ -25,7 +25,6 @@ class BackupCreateTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    leading: const Icon(Icons.backup_outlined),
     title: Text(context.l10n.backupCreate),
     subtitle: Text(context.l10n.backupCreateHint),
     onTap: () => _create(context, ref),
@@ -37,7 +36,6 @@ class BackupRestoreTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    leading: const Icon(Icons.settings_backup_restore_rounded),
     title: Text(context.l10n.backupRestore),
     subtitle: Text(context.l10n.backupRestoreHint),
     onTap: () => _restore(context, ref),
@@ -49,7 +47,6 @@ class PlaylistExportTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    leading: const Icon(Icons.library_music_outlined),
     title: Text(context.l10n.backupExportPlaylists),
     subtitle: Text(context.l10n.backupExportPlaylistsHint),
     onTap: () => exportAllPlaylistsFlow(context, ref),
@@ -61,7 +58,6 @@ class PlaylistImportTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    leading: const Icon(Icons.upload_file_rounded),
     title: Text(context.l10n.backupImportPlaylists),
     subtitle: Text(context.l10n.backupImportPlaylistsHint),
     onTap: () => startCsvImport(context, ref),
@@ -74,7 +70,6 @@ class MoveTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.swap_horiz_rounded),
     title: Text(context.l10n.moveSection),
     subtitle: Text(context.l10n.moveSectionHint),
     onTap: () => Navigator.of(context).push(

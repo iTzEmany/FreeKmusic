@@ -52,7 +52,6 @@ class MobileDataTile extends ConsumerWidget {
       children: [
         SwitchListTile(
           key: const ValueKey('mobile-data'),
-          secondary: const Icon(Icons.network_cell_outlined),
           title: Text(l.mobileDataTitle),
           subtitle: Text(s.mobileData ? l.mobileDataOnHint : l.mobileDataOffHint),
           value: s.mobileData,

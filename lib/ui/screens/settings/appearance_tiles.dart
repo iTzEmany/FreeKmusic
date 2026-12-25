@@ -126,8 +126,8 @@ class LanguageTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(settingsProvider.select((s) => s.language));
     return ListTile(
-      leading: const Icon(Icons.language_rounded),
-      title: Text(settingsLanguages[language] ?? language),
+      title: Text(context.l10n.settingsLanguage),
+      subtitle: Text(languageName(language)),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => _pickLanguage(context, ref),
     );

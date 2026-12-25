@@ -73,7 +73,7 @@ void main() {
     final h = await open(t);
     expect(find.text('broker.emqx.io:8883'), findsOneWidget);
     expect(find.text('test.mosquitto.org:8886'), findsOneWidget);
-    await t.tap(find.text('Aggiungi broker'));
+    await t.tap(find.text('Aggiungi server'));
     await t.pumpAndSettle();
     await t.enterText(find.widgetWithText(TextField, 'Indirizzo'), 'a b');
     await t.tap(find.text('Salva'));
@@ -89,16 +89,16 @@ void main() {
 
   testWidgets('a broker without TLS is warned about, in the sheet and next to the entry', (t) async {
     final h = await open(t);
-    await t.tap(find.text('Aggiungi broker'));
+    await t.tap(find.text('Aggiungi server'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Senza TLS'), findsNothing);
+    expect(find.textContaining('Senza connessione protetta'), findsNothing);
     await t.tap(find.byType(Switch).last); // the sheet is above the friends switch
     await t.pumpAndSettle();
-    expect(find.textContaining('Senza TLS'), findsOneWidget);
+    expect(find.textContaining('Senza connessione protetta'), findsOneWidget);
     await t.enterText(find.widgetWithText(TextField, 'Indirizzo'), 'plain.net');
     await t.tap(find.text('Salva'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Senza TLS'), findsOneWidget);
+    expect(find.textContaining('Senza connessione protetta'), findsOneWidget);
     await h.dispose(t);
   });
 

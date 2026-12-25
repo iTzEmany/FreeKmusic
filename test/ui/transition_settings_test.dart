@@ -16,7 +16,7 @@ void main() {
             tester.element(find.byType(TransitionSettingsTiles)))
         .read(settingsProvider);
     await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: TransitionSettingsTiles())));
-    expect(find.text('Passaggio tra i brani'), findsOneWidget);
+    expect(find.text('Tra un brano e l’altro'), findsOneWidget);
     expect(find.textContaining('stesso formato'), findsOneWidget);
     expect(find.text('Normale'), findsOneWidget);
     expect(find.text('Senza pause'), findsOneWidget);

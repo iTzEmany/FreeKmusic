@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../shell/shell_nav.dart';
+import '../activity/activity_log_screen.dart';
+import '../memory/memory_screen.dart';
+import 'settings_index_cards.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/motion.dart';
 import 'settings_pages.dart';
@@ -27,72 +30,115 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late SettingsPage _page = widget.initial ?? SettingsPage.appearance;
 
-  Widget _index(bool wide) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final text = Theme.of(context).textTheme;
-    final shown = visibleSettingsPages;
-    Widget tile(SettingsPage p) => ListTile(
-      selected: wide && p == _page,
-      selectedTileColor: cc.surface2,
-      selectedColor: cc.text,
-      title: Text(
-        settingsPageTitle(l, p),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: text.titleSmall?.copyWith(
-          fontWeight: wide && p == _page ? FontWeight.w700 : null,
-        ),
+  static const _icons = {
+    SettingsPage.appearance: Icons.palette_rounded,
+    SettingsPage.playback: Icons.volume_up_rounded,
+    SettingsPage.library: Icons.folder_rounded,
+    SettingsPage.online: Icons.download_rounded,
+    SettingsPage.daylist: Icons.schedule_rounded,
+    SettingsPage.network: Icons.wifi_rounded,
+    SettingsPage.backup: Icons.cloud_upload_rounded,
+    SettingsPage.about: Icons.info_rounded,
+    SettingsPage.shortcuts: Icons.keyboard_rounded,
+  };
+
+  /// Opens a screen that is not a settings page; its summary may be known on the way back.
+  Future<void> _open(Widget screen) async {
+    await ShellNav.open<void>(context, screen);
+    if (mounted) setState(() {});
+  }
+
+  void _show(SettingsPage p, bool wide) {
+    if (wide) return setState(() => _page = p);
+    ShellNav.open<void>(
+      context,
+      Scaffold(
+        appBar: CcAppBar(title: settingsPageTitle(context.l10n, p)),
+        body: SettingsPageView(p),
       ),
-      subtitle: switch (settingsSummary(context, ref, p)) {
-        '' => null,
-        final summary => Text(
-          summary,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.bodySmall?.copyWith(color: cc.textMuted),
-        ),
-      },
-      trailing: wide ? null : const Icon(Icons.chevron_right_rounded),
-      onTap: () => wide
-          ? setState(() => _page = p)
-          : ShellNav.open<void>(
-              context,
-              Scaffold(
-                appBar: CcAppBar(title: settingsPageTitle(l, p)),
-                body: SettingsPageView(p),
-              ),
-            ),
-    );
-    // F-719: titled groups (F-729: the dock's height is added at the end).
-    return ListView(
-      padding: const EdgeInsets.only(bottom: CcDims.margin).withDock(context),
-      children: [
-        for (final (title, pages) in settingsIndexGroups(l))
-          SettingsGroup(
-            title: title,
-            children: [for (final p in pages) if (shown.contains(p)) tile(p)],
-          ),
-      ],
     );
   }
+
+  /// The pages, with the Memory and the Log screens in their place (mockup B).
+  List<SettingsCard> _cards(bool wide) {
+    final l = context.l10n;
+    SettingsCard page(SettingsPage p) => SettingsCard(
+      id: p.name,
+      icon: _icons[p]!,
+      title: settingsPageTitle(l, p),
+      summary: settingsSummary(context, ref, p),
+      selected: wide && p == _page,
+      onTap: () => _show(p, wide),
+    );
+    return [
+      for (final p in visibleSettingsPages) ...[
+        page(p),
+        if (p == SettingsPage.library)
+          SettingsCard(
+            id: 'memory',
+            icon: Icons.storage_rounded,
+            title: l.navMemory,
+            summary: memorySummary(context, ref),
+            onTap: () => _open(const MemoryScreen()),
+          ),
+        if (p == SettingsPage.about)
+          SettingsCard(
+            id: 'log',
+            icon: Icons.receipt_long_rounded,
+            title: l.activityLog,
+            summary: logSummary(context, ref),
+            onTap: () => _open(const ActivityLogScreen()),
+          ),
+      ],
+    ];
+  }
+
+  Widget _index(bool wide) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      // Same frame as the Library header (whose row is 48 high).
+      Padding(
+        padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap12, CcDims.gap4, CcDims.gap4),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: CcDims.gap48),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Semantics(
+              header: true,
+              child: Text(context.l10n.navSettings, style: Theme.of(context).textTheme.headlineSmall),
+            ),
+          ),
+        ),
+      ),
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap8, CcDims.margin, CcDims.margin).withDock(context),
+          children: [SettingsIndexCards(_cards(wide))],
+        ),
+      ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     if (wide) {
-      return PageFrame(child: Row(
-        children: [
-          SizedBox(width: 280, child: _index(true)),
-          Expanded(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: TabFade(
-                child: SettingsPageView(_page, key: ValueKey(_page)),
+      return PageFrame(child: LayoutBuilder(
+        builder: (context, box) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Two columns of cards where the window is wide enough for them and the page.
+            SizedBox(width: box.maxWidth >= 1000 ? 440 : 280, child: _index(true)),
+            Expanded(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: TabFade(
+                  child: SettingsPageView(_page, key: ValueKey(_page)),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ));
     }
     final initial = widget.initial;

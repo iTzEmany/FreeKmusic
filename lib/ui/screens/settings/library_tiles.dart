@@ -7,7 +7,7 @@ import '../../../providers/folder_actions.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/permission_providers.dart';
 import '../../../providers/settings_providers.dart';
-import '../../widgets/choice_dialog.dart';
+import 'settings_choice_sheet.dart';
 import '../library/folders_sheet.dart';
 
 /// Only while the audio permission is missing.
@@ -18,8 +18,8 @@ class AudioPermissionTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(audioPermissionProvider)) return const SizedBox.shrink();
     return ListTile(
-      leading: const Icon(Icons.lock_outline),
-      title: Text(context.l10n.audioPermissionBanner),
+      title: Text(context.l10n.audioPermissionTitle),
+      subtitle: Text(context.l10n.audioPermissionBanner),
       trailing: TextButton(
         onPressed: ref.read(audioPermissionProvider.notifier).grant,
         child: Text(context.l10n.grantPermission),
@@ -57,7 +57,6 @@ class AddFolderTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    leading: const Icon(Icons.create_new_folder),
     title: Text(context.l10n.addFolder),
     onTap: () => addFolderAndScan(ref),
   );
@@ -68,7 +67,6 @@ class RescanTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    leading: const Icon(Icons.refresh),
     title: Text(context.l10n.rescanNow),
     onTap: () => scanWithPermission(ref),
   );
@@ -82,19 +80,18 @@ class StorageModeTile extends ConsumerWidget {
     final l = context.l10n;
     final storageMode = ref.watch(settingsProvider.select((s) => s.storageMode));
     return ListTile(
-      leading: const Icon(Icons.storage_rounded),
       title: Text(l.storageWhere),
       subtitle: Text(
         storageMode == StorageMode.device ? l.onboardingStorageDeviceHint : l.onboardingStorageStreamHint,
       ),
       trailing: Text(storageMode == StorageMode.device ? l.storageModeDevice : l.storageModeStream),
       onTap: () async {
-        final m = await showChoiceDialog<StorageMode>(
+        final m = await showSettingsChoice<StorageMode>(
           context,
           title: l.storageWhere,
           options: [
-            (value: StorageMode.device, label: l.storageModeDevice),
-            (value: StorageMode.stream, label: l.storageModeStream),
+            (value: StorageMode.device, label: l.storageModeDevice, hint: l.onboardingStorageDeviceHint),
+            (value: StorageMode.stream, label: l.storageModeStream, hint: l.onboardingStorageStreamHint),
           ],
           current: storageMode,
         );

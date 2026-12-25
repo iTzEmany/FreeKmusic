@@ -29,7 +29,6 @@ class WriteTagsTile extends ConsumerWidget {
     }
 
     return SwitchListTile(
-      secondary: const Icon(Icons.edit_note_rounded),
       title: Text(l.writeTagsToFiles),
       subtitle: Text(l.writeTagsToFilesHint),
       value: ref.watch(settingsProvider.select((s) => s.writeTagsToFiles)),
@@ -43,7 +42,6 @@ class WriteTagsAfterDownloadTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
-    secondary: const Icon(Icons.download_done_rounded),
     title: Text(context.l10n.writeTagsAfterDownload),
     subtitle: Text(context.l10n.writeTagsAfterDownloadHint),
     value: ref.watch(settingsProvider.select((s) => s.writeTagsAfterDownload)),
@@ -58,7 +56,6 @@ class TagBackupsTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    leading: const Icon(Icons.history_rounded),
     title: Text(context.l10n.tagBackupsCount(ref.watch(tagBackupsProvider).value?.length ?? 0)),
     onTap: () => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const TagBackupsScreen()),

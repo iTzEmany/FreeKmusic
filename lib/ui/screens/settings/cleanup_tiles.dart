@@ -15,7 +15,6 @@ class LibraryCheckTile extends ConsumerWidget {
     final l = context.l10n;
     final summary = libraryCheckSummaryIfAny(ref);
     return ListTile(
-      leading: const Icon(Icons.fact_check_outlined),
       title: Text(l.lcheckTitle),
       // Only a summary already there; opening Settings never starts a check.
       subtitle: summary == null ? null : Text(l.lcheckEntryMeta(summary.withProblem)),
@@ -32,7 +31,6 @@ class HiddenTracksTile extends ConsumerWidget {
     final l = context.l10n;
     final hidden = ref.watch(hiddenTracksProvider).value?.length ?? 0;
     return ListTile(
-      leading: const Icon(Icons.visibility_off_outlined),
       title: Text(
         hidden == 0 ? l.hiddenTracksTitle : l.hiddenTracksCount(hidden),
       ),

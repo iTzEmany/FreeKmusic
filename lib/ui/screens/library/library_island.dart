@@ -14,7 +14,6 @@ import '../../widgets/blurred_chrome.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/new_playlist_menu.dart';
 import '../../widgets/segmented_blocks.dart';
-import '../activity/activity_log_screen.dart';
 import '../devices/devices_sheet.dart';
 import '../playlists/export_dialog.dart';
 import '../smart/smart_playlist_editor.dart';
@@ -292,14 +291,6 @@ class _TitleRow extends ConsumerWidget {
                       ),
                     ),
                     const ActivityButton(),
-                    IconButton(
-                      tooltip: l.activityLog,
-                      icon: const Icon(Icons.receipt_long_rounded),
-                      onPressed: () => ShellNav.open<void>(
-                        context,
-                        const ActivityLogScreen(),
-                      ),
-                    ),
                     IconButton(
                       tooltip: l.navSearch,
                       icon: const Icon(Icons.search_rounded),

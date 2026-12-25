@@ -39,7 +39,6 @@ class AutoBackupTile extends ConsumerWidget {
     final lastText = last == null ? l.autoBackupNever : DateFormat.yMMMd(l.localeName).format(last);
     final sw = SwitchListTile(
       contentPadding: onboarding ? EdgeInsets.zero : null,
-      secondary: onboarding ? null : const Icon(Icons.backup_outlined),
       title: Text(l.autoBackup),
       subtitle: Text(
         onboarding || !on
@@ -65,7 +64,6 @@ class AutoBackupTile extends ConsumerWidget {
       children: [
         sw,
         ListTile(
-          leading: const Icon(Icons.folder_outlined),
           title: Text(l.autoBackupFolder),
           subtitle: Text(noFolder ? l.autoBackupChooseFolder : (isAndroid ? '$shown\n${l.autoBackupHintAndroid}' : shown)),
           // Android: read-only, the zip can only go to Documents/FreeKmusic.

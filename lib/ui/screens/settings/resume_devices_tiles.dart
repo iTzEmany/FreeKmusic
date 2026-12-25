@@ -68,7 +68,6 @@ class ResumeDeviceListTile extends ConsumerWidget {
             label: l.resumeDevice(o.name),
             container: true,
             child: SwitchListTile(
-              secondary: const Icon(Icons.bluetooth_audio_rounded),
               title: Text(o.name, maxLines: 1, overflow: TextOverflow.ellipsis),
               value: chosen.contains(o.address),
               onChanged: (v) => set(o.address, v),
@@ -101,7 +100,6 @@ class ResumeAutoTile extends ConsumerWidget {
     }
 
     return SwitchListTile(
-      secondary: const Icon(Icons.play_circle_outline_rounded),
       title: Text(l.resumeAuto),
       subtitle: Text(l.resumeAutoHint),
       value: chosen.every(assoc.contains),

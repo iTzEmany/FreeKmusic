@@ -11,7 +11,6 @@ class ReportIssueTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return ListTile(
-      leading: const Icon(Icons.flag_outlined),
       title: Text(l.reportIssue),
       subtitle: Text(l.reportIssueHint),
       onTap: () => Navigator.of(context).push(

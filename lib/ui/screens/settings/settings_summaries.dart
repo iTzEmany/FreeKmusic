@@ -1,9 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/online/download_choice.dart';
 import '../../../core/app_info.dart';
 import '../../../core/constants.dart';
+import '../../../core/platform.dart';
+import '../../../core/text/format_utils.dart';
+import '../../../providers/activity_log_providers.dart';
+import '../../../providers/backup_providers.dart';
+import '../../../providers/clock_provider.dart';
+import '../../../providers/memory_providers.dart';
+import '../../../services/radio/country_names.dart' show countryNameIn;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/daylist_providers.dart';
 import '../../../providers/library_providers.dart';
@@ -35,10 +43,11 @@ String settingsSummary(BuildContext context, WidgetRef ref, SettingsPage p) {
             AppThemeId.oled => l.themeOled,
             AppThemeId.chiaro => l.themeChiaro,
           };
+      final size = s.fontScale < 1 ? l.textSmall : (s.fontScale > 1 ? l.textLarge : l.textNormal);
       return [
         theme,
         accentLabel(l, accentFromName(s.accent)),
-        languageName(s.language),
+        l.summaryTextSize(size.toLowerCase()),
       ].join(', ');
     case SettingsPage.playback:
       final t = transitionLabel(l, s.transition);
@@ -60,17 +69,43 @@ String settingsSummary(BuildContext context, WidgetRef ref, SettingsPage p) {
         ref.watch(daylistConfigProvider).slots.where((s) => s.enabled).length,
       );
     case SettingsPage.online:
-      return kEnableYoutube
-          ? downloadChoiceLabel(l, DownloadChoice.of(s.downloadFormat, s.downloadQuality))
-          : (s.autoEnrich ? l.autoEnrich : l.settingsOnline);
+      if (!kEnableYoutube) return s.autoEnrich ? l.autoEnrich : l.settingsOnline;
+      final country = s.chartCountry;
+      return [
+        l.summaryDownload(downloadChoiceLabel(l, DownloadChoice.of(s.downloadFormat, s.downloadQuality))),
+        if (country.isNotEmpty) countryNameIn(country, s.language, country),
+      ].join(', ');
     case SettingsPage.network:
       final n = ref.watch(trustedDevicesProvider).all.length;
-      return n == 0 ? ref.watch(deviceNameProvider) : l.summaryTrusted(n);
+      final devices = n == 0 ? null : l.summaryTrusted(n);
+      if (!isAndroid) return devices ?? ref.watch(deviceNameProvider);
+      return [s.mobileData ? l.summaryMobileOn : l.summaryWifiOnly, ?devices].join(', ');
     case SettingsPage.backup:
-      return l.summaryBackup;
+      final last = ref.watch(backupLastAtProvider);
+      return last == null ? l.summaryBackup : l.summaryBackupLast(DateFormat.yMMMd(l.localeName).format(last));
     case SettingsPage.about:
       return l.appVersion(kAppVersion);
     case SettingsPage.shortcuts:
-      return '';
+      return l.summaryShortcuts;
   }
+}
+
+/// Read only when someone else already measured: the index never starts the count.
+String memorySummary(BuildContext context, WidgetRef ref) {
+  final l = context.l10n;
+  final bytes = ref.read(memoryTotalsProvider.exists) ? ref.watch(memoryTotalsProvider).value?.sizeBytes : null;
+  return bytes == null ? l.summaryMemoryIdle : l.summaryMemory(formatBytes(bytes, l.localeName));
+}
+
+/// The date of the newest line of the log, when it is loaded.
+String logSummary(BuildContext context, WidgetRef ref) {
+  final l = context.l10n;
+  final at = ref.read(activityLogProvider.exists)
+      ? ref.watch(activityLogProvider.select((s) => s.entries.firstOrNull?.at))
+      : null;
+  if (at == null) return l.summaryLogIdle;
+  final today = DateUtils.isSameDay(at, ref.read(clockProvider)());
+  return l.summaryLog(
+    today ? l.summaryLogToday(DateFormat.Hm(l.localeName).format(at)) : DateFormat.yMMMd(l.localeName).format(at),
+  );
 }

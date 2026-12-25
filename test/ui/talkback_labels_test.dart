@@ -378,9 +378,9 @@ void main() {
         tester,
         const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
       );
-      final sw = tester.getSemantics(find.bySemanticsLabel(RegExp('Offline automatico')).first);
+      final sw = tester.getSemantics(find.bySemanticsLabel(RegExp('Scarica da solo i brani')).first);
       expect(sw.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-      tester.semantics.tap(find.semantics.byLabel(RegExp('Offline automatico')).first);
+      tester.semantics.tap(find.semantics.byLabel(RegExp('Scarica da solo i brani')).first);
       await tester.pump(const Duration(milliseconds: 300));
       for (final l in ['Preferiti', 'Daylist del momento', 'Ultimi 50 ascoltati']) {
         final n = tester.getSemantics(find.bySemanticsLabel(l));

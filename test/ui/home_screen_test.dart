@@ -4,7 +4,6 @@ import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/services/radio/radio_catalog.dart' show RadioList;
 import 'package:codecore/data/repositories/track_repository.dart' show SortOption, TrackRepository;
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
-import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/page_frame.dart';
 import 'package:codecore/ui/widgets/play_buttons.dart';
@@ -55,7 +54,6 @@ void main() {
     await h.pump(tester, const HomeScreen());
     await _settle(tester);
     expect(find.text('Aggiungi la tua cartella musicale'), findsOneWidget);
-    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -109,11 +107,10 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('Registro opens in one tap from the header', (tester) async {
+  testWidgets('the header has no Registro and no Impostazioni: both live in the settings tab', (tester) async {
     final h = await openHome(tester);
-    await tester.tap(find.byTooltip('Registro'));
-    await _settle(tester);
-    expect(find.byType(ActivityLogScreen), findsOneWidget);
+    expect(find.byTooltip('Registro'), findsNothing);
+    expect(find.byTooltip('Impostazioni'), findsNothing);
     await h.dispose(tester);
   });
 

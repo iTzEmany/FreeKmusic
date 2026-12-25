@@ -51,7 +51,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('N skeleton rows as tall as queue rows, one node «Shuffle+ sta scegliendo N brani…»; gone when none is incoming',
+  testWidgets('N skeleton rows as tall as queue rows, one node «Casuale+ sta scegliendo N brani…»; gone when none is incoming',
       (tester) async {
     await open(tester);
     expect(find.byType(Skeleton), findsNothing, reason: 'nothing incoming: no row');
@@ -60,14 +60,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(Skeleton), findsOneWidget);
     expect(tester.getSize(find.byType(Skeleton)).height, 3 * 64);
-    expect(find.bySemanticsLabel('Shuffle+ sta scegliendo 3 brani…'), findsOneWidget);
+    expect(find.bySemanticsLabel('Casuale+ sta scegliendo 3 brani…'), findsOneWidget);
     // The real rows come first.
     expect(tester.getTopLeft(find.text('Streamed')).dy, lessThan(tester.getTopLeft(find.byType(Skeleton)).dy));
 
     pending.set(const ShufflePlusPending(incoming: 1));
     await tester.pump(const Duration(milliseconds: 50));
     expect(tester.getSize(find.byType(Skeleton)).height, 64);
-    expect(find.bySemanticsLabel('Shuffle+ sta scegliendo 1 brano…'), findsOneWidget);
+    expect(find.bySemanticsLabel('Casuale+ sta scegliendo 1 brano…'), findsOneWidget);
 
     pending.set(ShufflePlusPending.none);
     await tester.pump(const Duration(milliseconds: 50));

@@ -45,7 +45,7 @@ void main() {
     expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
     expect(
       tester.getSemantics(row).label,
-      'Dock e intestazioni sfocati\nPuò rallentare sui telefoni meno potenti',
+      'Barre sfocate\nPuò rallentare sui telefoni meno potenti',
     );
     await tester.tap(row);
     await tester.pump();

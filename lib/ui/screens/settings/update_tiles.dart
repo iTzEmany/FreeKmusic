@@ -17,7 +17,6 @@ class UpdateCheckTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(releaseRepoProvider).isEmpty) return const SizedBox.shrink();
     return ListTile(
-      leading: const Icon(Icons.system_update_alt_rounded),
       title: Text(context.l10n.updateCheck),
       subtitle: Text(context.l10n.updateCheckHint),
       onTap: () => showUpdate(context),
@@ -32,7 +31,6 @@ class WhatsNewTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(releaseRepoProvider).isEmpty) return const SizedBox.shrink();
     return ListTile(
-      leading: const Icon(Icons.new_releases_outlined),
       title: Text(context.l10n.whatsNewTile),
       onTap: () async {
         final info = await ref.read(whatsNewProvider).notes();

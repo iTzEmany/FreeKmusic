@@ -31,7 +31,6 @@ class VersionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.info_outline),
     title: Text(context.l10n.appVersion(kAppVersion)),
   );
 }
@@ -41,7 +40,6 @@ class LicensesTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.description_outlined),
     title: Text(context.l10n.licenses),
     subtitle: Text(context.l10n.aboutLicenseGpl),
     onTap: () => showLicensePage(context: context),
@@ -54,7 +52,6 @@ class CedictTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     key: const ValueKey('about-cedict'),
-    leading: const Icon(Icons.translate_rounded),
     title: const Text('CC-CEDICT'),
     subtitle: SelectableText(context.l10n.aboutCedictBody),
   );

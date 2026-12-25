@@ -88,7 +88,7 @@ void main() {
     );
     await settle(tester);
     expect(find.byType(Slider), findsNothing);
-    await tester.tap(find.text('Offline automatico'));
+    await tester.tap(find.text('Scarica da solo i brani delle liste'));
     await tester.pump();
     expect(cont(tester).read(settingsProvider).offlineAuto, isTrue);
     expect(find.byType(Slider), findsOneWidget);
@@ -113,15 +113,15 @@ void main() {
       extraOverrides: roots(),
     );
     await settle(tester);
-    await tester.tap(find.text('Offline automatico'));
+    await tester.tap(find.text('Scarica da solo i brani delle liste'));
     await tester.pump();
     expect(find.text('Scaricare in automatico consuma batteria'), findsOneWidget);
     expect(cont(tester).read(settingsProvider).offlineBatteryNoticeSeen, isTrue);
     ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first)).clearSnackBars();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Offline automatico')); // off
+    await tester.tap(find.text('Scarica da solo i brani delle liste')); // off
     await tester.pump();
-    await tester.tap(find.text('Offline automatico')); // on again
+    await tester.tap(find.text('Scarica da solo i brani delle liste')); // on again
     await tester.pump();
     expect(find.text('Scaricare in automatico consuma batteria'), findsNothing);
     await h.dispose(tester);

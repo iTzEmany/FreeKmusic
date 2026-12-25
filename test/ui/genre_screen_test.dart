@@ -131,7 +131,7 @@ void main() {
         72,
         reason: 'as tall as a real row',
       );
-      expect(find.bySemanticsLabel('Shuffle+ sta scegliendo 2 brani…'), findsOneWidget, reason: 'one node for all');
+      expect(find.bySemanticsLabel('Casuale+ sta scegliendo 2 brani…'), findsOneWidget, reason: 'one node for all');
       c.add(GenreMixState(suggested: [(result: _song('a'), seedTitle: 's'), (result: _song('b'), seedTitle: 's')]));
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.byType(Skeleton), findsNothing);

@@ -124,7 +124,6 @@ class NewThemeTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
     key: const ValueKey('theme-new'),
-    leading: const Icon(Icons.add_rounded),
     title: Text(context.l10n.themeNew),
     onTap: () => _new(context, ref),
   );
@@ -261,7 +260,6 @@ class ThemeImportTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
     key: const ValueKey('theme-import'),
-    leading: const Icon(Icons.file_download_outlined),
     title: Text(context.l10n.themeImport),
     onTap: () => _import(context, ref),
   );

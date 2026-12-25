@@ -25,11 +25,11 @@ class ShufflePlusTiles extends ConsumerWidget {
             ? l.shufflePlusActive
             : shufflePlusBlockText(l, block);
     return ListTile(
-      leading: const Icon(Icons.shuffle_on_outlined),
-      title: Text(l.shufflePlusEvery(s.shufflePlusEvery)),
+      title: Text(l.shuffleEveryTitle),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(l.shufflePlusEvery(s.shufflePlusEvery)),
           Slider(
             min: 3,
             max: 10,

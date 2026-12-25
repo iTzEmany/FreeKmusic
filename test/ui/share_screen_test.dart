@@ -15,7 +15,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     await h.pump(tester, const ShareScreen());
-    expect(find.text('Collegamento manuale'), findsOneWidget);
+    expect(find.text('Collega a mano con indirizzo e PIN'), findsOneWidget);
     expect(find.text('Collegati con IP e PIN'), findsOneWidget);
     expect(find.text('Connetti'), findsOneWidget);
     expect(find.text('PIN'), findsWidgets);

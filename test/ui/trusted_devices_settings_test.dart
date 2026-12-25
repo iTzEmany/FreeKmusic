@@ -92,7 +92,7 @@ void main() {
       findsNothing,
       reason: 'one group: no title',
     );
-    expect(find.text('Dispositivi fidati'), findsNothing);
+    expect(find.text('Dispositivi abbinati'), findsNothing);
     await h.dispose(tester);
   });
 
@@ -117,7 +117,7 @@ void main() {
         const Scaffold(body: SettingsPageView(SettingsPage.network, advanced: SettingsAdvanced.av9)),
       );
 
-      expect(find.text('Dispositivi fidati'), findsOneWidget);
+      expect(find.text('Dispositivi abbinati'), findsOneWidget);
       expect(find.text('PC di Marco'), findsOneWidget);
       expect(find.text('Impronta A1F3-09BC-77D2-4E10'), findsOneWidget);
 
@@ -163,7 +163,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('PC di Marco'), findsNothing);
-      expect(find.text('Dispositivi fidati'), findsNothing);
+      expect(find.text('Dispositivi abbinati'), findsNothing);
       expect(
         TrustedDevices.decode(h.store.readTrustedDevicesRaw()).isEmpty,
         isTrue,

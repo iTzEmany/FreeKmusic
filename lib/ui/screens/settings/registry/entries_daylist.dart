@@ -6,7 +6,7 @@ final daylistEntries = [
     id: 'O20',
     page: SettingsPage.daylist,
     section: SettingsSection.daylistSlots,
-    title: (l) => l.settingsPageDaylist,
+    title: (l) => l.daylistSlotsTitle,
     builder: (_) => const DaylistSlotsTiles(),
   ),
   SettingsEntry(

@@ -5,7 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../core/online/yt_types.dart' show AudioQuality;
-import '../../widgets/choice_dialog.dart';
+import 'settings_choice_sheet.dart';
 import '../memory/free_space_screen.dart';
 
 String audioQualityLabel(AppLocalizations l, AudioQuality q) => switch (q) {
@@ -23,15 +23,14 @@ class QualityTile extends ConsumerWidget {
     final l = context.l10n;
     final value = ref.watch(settingsProvider.select((s) => s.streamQuality));
     return ListTile(
-      leading: const Icon(Icons.wifi_tethering),
       title: Text(l.qualityStream),
       subtitle: Text(audioQualityLabel(l, value)),
       onTap: () async {
-        final q = await showChoiceDialog<AudioQuality>(
+        final q = await showSettingsChoice<AudioQuality>(
           context,
           title: l.qualityStream,
           current: value,
-          options: [for (final q in AudioQuality.values) (value: q, label: audioQualityLabel(l, q))],
+          options: [for (final q in AudioQuality.values) (value: q, label: audioQualityLabel(l, q), hint: null)],
         );
         if (q == null || q == value) return;
         ref.read(settingsProvider.notifier).update((s) => s.copyWith(streamQuality: q));
@@ -46,7 +45,6 @@ class FreeSpaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.cleaning_services_outlined),
     title: Text(context.l10n.freeSpaceTitle),
     trailing: const Icon(Icons.chevron_right),
     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FreeSpaceScreen())),

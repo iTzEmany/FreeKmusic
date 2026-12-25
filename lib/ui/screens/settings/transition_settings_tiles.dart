@@ -31,7 +31,6 @@ class TransitionModeTile extends ConsumerWidget {
     return Column(
       children: [
         ListTile(
-          leading: const Icon(Icons.swap_horiz_rounded),
           title: Text(l.transitionMode),
           subtitle: Text(l.transitionHint),
         ),
