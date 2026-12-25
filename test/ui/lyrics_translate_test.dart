@@ -233,7 +233,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     expect(fake.downloads, ['en']);
-    expect(find.byKey(const ValueKey('translated-plain')), findsOneWidget);
+    expect(find.byKey(const ValueKey('translated-plain-0')), findsOneWidget);
     expect(find.text('[it] Hello there'), findsOneWidget);
     await h.dispose(tester);
   });

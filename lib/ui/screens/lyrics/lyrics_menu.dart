@@ -13,6 +13,7 @@ import '../../../services/lyrics/romanization_resolver.dart'
 import '../../../services/lyrics/script_detect.dart' show hasCjk;
 import '../../../core/text/lrc_parser.dart';
 import '../../widgets/cc_sheet.dart';
+import '../../widgets/panel_shell.dart';
 import '../../widgets/show_msg.dart';
 import 'lyrics_editor.dart';
 import 'lyrics_romanization_editor.dart';
@@ -46,11 +47,10 @@ class LyricsMenuButton extends ConsumerWidget {
     final romManual = ref.watch(
       manualRomanizationProvider.select((m) => m.containsKey(track.id)),
     );
-    return IconButton(
-      tooltip: l.lyricsMoreActions,
-      // 48 dp also with the compact density of the desktop.
-      visualDensity: VisualDensity.standard,
-      icon: Icon(CatalogAction.more.icon),
+    return PanelAction(
+      icon: CatalogAction.more.icon,
+      label: l.lyricsMore,
+      semanticsLabel: l.lyricsMoreActions,
       onPressed: () => showCcActionSheet<void>(
         context: context,
         groups: [

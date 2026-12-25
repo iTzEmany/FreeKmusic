@@ -20,6 +20,7 @@ import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/credits_section.dart';
+import 'package:codecore/ui/widgets/artist_avatar.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
@@ -254,6 +255,32 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('labelled 48 dp rows; full dates in the medium form, partial ones as they are', (tester) async {
+    await open(
+      tester,
+      details: const TrackDetails(
+        copyright: '(c) Holder',
+        recordType: 'album',
+        digitalReleaseDate: '2025-03-14',
+        physicalReleaseDate: '1975-11',
+      ),
+    );
+    for (final s in ['Copyright', '(c) Holder', 'Tipo', 'Album', '14 mar 2025', '1975-11']) {
+      expect(find.text(s), findsOneWidget, reason: s);
+    }
+    final row = find.ancestor(of: find.text('Tipo'), matching: find.byType(Container)).first;
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+    await h.dispose(tester);
+  });
+
+  testWidgets('a person has a 40 dp avatar, a bold name and a chevron', (tester) async {
+    await open(tester, credits: 1);
+    expect(tester.getSize(find.byType(ArtistAvatar)), const Size(40, 40));
+    expect(tester.widget<Text>(find.text('Person 0')).style!.fontWeight, FontWeight.w600);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   testWidgets('nothing to show: says so, and no «Aggiorna» without the setting', (tester) async {
     await open(tester);
     expect(find.text('Nessun credito per questo brano'), findsOneWidget);
@@ -310,7 +337,7 @@ void main() {
     );
     await tester.tap(find.text('Aggiorna'));
     await _settle(tester);
-    expect(find.text('Impossibile aggiornare i crediti'), findsOneWidget);
+    expect(find.text('Aggiornamento non riuscito'), findsOneWidget);
     expect(find.textContaining('I crediti già salvati'), findsOneWidget);
     expect(find.text('Person 1'), findsOneWidget);
     await h.dispose(tester);
@@ -337,7 +364,7 @@ void main() {
     gate.complete(PartOutcome.failed);
     await tester.pump();
     shown.value = true;
-    await see(tester, find.text('Impossibile aggiornare i crediti'));
+    await see(tester, find.text('Aggiornamento non riuscito'));
     expect(_service.asked, 1);
     await h.dispose(tester);
   });
@@ -356,7 +383,7 @@ void main() {
     await see(tester, find.byType(CircularProgressIndicator));
     expect(_service.asked, 1);
     gate.complete(PartOutcome.failed);
-    await see(tester, find.text('Impossibile aggiornare i crediti'));
+    await see(tester, find.text('Aggiornamento non riuscito'));
     await h.dispose(tester);
   });
 
@@ -367,11 +394,11 @@ void main() {
     await tester.pump();
     expect(find.text('Aggiorno i crediti…'), findsOneWidget);
     gate.complete(PartOutcome.limited);
-    await see(tester, find.text('Impossibile aggiornare i crediti'));
+    await see(tester, find.text('Aggiornamento non riuscito'));
     gate = Completer<PartOutcome>();
     await tester.tap(find.text('Riprova'));
     await tester.pump();
-    expect(find.text('Impossibile aggiornare i crediti'), findsNothing);
+    expect(find.text('Aggiornamento non riuscito'), findsNothing);
     expect(find.text('Aggiorno i crediti…'), findsOneWidget);
     gate.complete(PartOutcome.found);
     await see(tester, find.text('Nessun credito per questo brano'));
@@ -383,7 +410,7 @@ void main() {
     await open(tester, read: () => broken
         ? Stream.error(StateError('db'))
         : Stream.value((credits: const <TrackCredit>[], details: null)));
-    await see(tester, find.text('Impossibile aggiornare i crediti'));
+    await see(tester, find.text('Aggiornamento non riuscito'));
     expect(find.text('Aggiorno i crediti…'), findsNothing);
     broken = false;
     await tester.tap(find.text('Riprova'));

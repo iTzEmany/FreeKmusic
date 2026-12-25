@@ -291,14 +291,18 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                       ? null
                                       : Padding(
                                           padding: const EdgeInsets.symmetric(vertical: CcDims.gap16),
-                                          child: Material(
-                                            color: cc.surface1,
-                                            borderRadius: BorderRadius.circular(CcDims.rPanel),
-                                            clipBehavior: Clip.antiAlias,
-                                            child: PlayerPanels(
-                                              panel: _panel,
-                                              docked: true,
-                                              onPanel: (p) => setState(() => _panel = p),
+                                          child: PlayerTint(
+                                            child: Builder(
+                                              builder: (context) => Material(
+                                                color: context.cc.surface1,
+                                                borderRadius: BorderRadius.circular(CcDims.rPanel),
+                                                clipBehavior: Clip.antiAlias,
+                                                child: PlayerPanels(
+                                                  panel: _panel,
+                                                  docked: true,
+                                                  onPanel: (p) => setState(() => _panel = p),
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -325,7 +329,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                   child: Stack(
                                     children: [
                                       Positioned(top: 0, left: 0, right: 0, height: height, child: player),
-                                      const Positioned(left: 0, right: 0, bottom: 0, child: _LyricsEdge()),
+                                      const Positioned(left: 0, right: 0, bottom: 0, child: PlayerTint(child: _LyricsEdge())),
                                     ],
                                   ),
                                 ),

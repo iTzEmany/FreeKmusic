@@ -6945,7 +6945,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestionsRecentTitle.
   ///
   /// In it, this message translates to:
-  /// **'Suggeriti di recente'**
+  /// **'Suggeriti recenti'**
   String get suggestionsRecentTitle;
 
   /// No description provided for @suggestionsRecentEmpty.
@@ -8385,7 +8385,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditsRefreshFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile aggiornare i crediti'**
+  /// **'Aggiornamento non riuscito'**
   String get creditsRefreshFailed;
 
   /// No description provided for @creditsBpm.
@@ -10753,7 +10753,7 @@ abstract class AppLocalizations {
   /// No description provided for @lyricsWrite.
   ///
   /// In it, this message translates to:
-  /// **'Scrivi o incolla'**
+  /// **'Scrivi'**
   String get lyricsWrite;
 
   /// No description provided for @lyricsEdit.
@@ -11845,8 +11845,8 @@ abstract class AppLocalizations {
   /// No description provided for @queueOfflineBanner.
   ///
   /// In it, this message translates to:
-  /// **'Senza rete: {count, plural, one{1 brano disponibile} other{{count} brani disponibili}}'**
-  String queueOfflineBanner(int count);
+  /// **'Senza rete: {count, plural, one{1 brano su {total} disponibile} other{{count} brani su {total} disponibili}}'**
+  String queueOfflineBanner(int count, int total);
 
   /// No description provided for @addToLibrary.
   ///
@@ -16214,6 +16214,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Altro sul testo'**
   String get lyricsMoreActions;
+
+  /// No description provided for @lyricsMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get lyricsMore;
+
+  /// No description provided for @creditRoleArtist.
+  ///
+  /// In it, this message translates to:
+  /// **'Artista'**
+  String get creditRoleArtist;
+
+  /// No description provided for @creditsType.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipo'**
+  String get creditsType;
+
+  /// No description provided for @creditsCopyright.
+  ///
+  /// In it, this message translates to:
+  /// **'Copyright'**
+  String get creditsCopyright;
+
+  /// No description provided for @creditsContent.
+  ///
+  /// In it, this message translates to:
+  /// **'Contenuto'**
+  String get creditsContent;
 }
 
 class _AppLocalizationsDelegate

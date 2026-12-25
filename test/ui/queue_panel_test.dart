@@ -3,6 +3,10 @@ import 'package:codecore/providers/stream_providers.dart' show queueOfflineOutPr
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
+import 'package:codecore/ui/widgets/cover_image.dart';
+import 'package:codecore/ui/widgets/equalizer_bars.dart';
+import 'package:codecore/ui/widgets/progress_frame.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 import 'package:audio_service/audio_service.dart' show AudioServiceShuffleMode;
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/db/app_database.dart';
@@ -119,10 +123,39 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('the playing row has the equalizer over its cover, still when paused, no frame, its ⋮', (tester) async {
+    final (h, _) = await _open(tester);
+    final row = find.byType(TrackRow).first;
+    Finder inRow(Finder f) => find.descendant(of: row, matching: f);
+    expect(tester.widget<EqualizerBars>(inRow(find.byType(EqualizerBars))).playing, isTrue);
+    expect(inRow(find.byType(LiveProgressFrame)), findsNothing);
+    expect(inRow(find.byIcon(Icons.more_vert_rounded)), findsOneWidget);
+    expect(find.byType(EqualizerBars), findsOneWidget);
+    await tester.runAsync(h.handler.pause);
+    await _settle(tester);
+    expect(tester.widget<EqualizerBars>(inRow(find.byType(EqualizerBars))).playing, isFalse);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a block row is cover, number, title; the queue has no dividers', (tester) async {
+    final (h, _) = await _open(tester, tracks: 4, block: 2);
+    final row = find.byType(TrackRow).at(1);
+    Rect rect(Finder f) => tester.getRect(find.descendant(of: row, matching: f));
+    final title = tester.widget<TrackRow>(row).track.title;
+    expect(rect(find.byType(CoverImage)).right, lessThan(rect(find.text('1')).left));
+    expect(rect(find.text('1')).right, lessThan(rect(find.text(title)).left));
+    final line = tester.element(row).cc.separator;
+    expect(
+      find.descendant(of: find.byType(TrackRow), matching: find.byWidgetPredicate((w) => w is ColoredBox && w.color == line)),
+      findsNothing,
+    );
+    await h.dispose(tester);
+  });
+
   testWidgets('the offline banner is announced', (tester) async {
     final sem = tester.ensureSemantics();
     final (h, _) = await _open(tester, offline: true);
-    final banner = find.text('Senza rete: 3 brani disponibili');
+    final banner = find.text('Senza rete: 3 brani su 3 disponibili');
     expect(tester.getSemantics(banner).getSemanticsData().flagsCollection.isLiveRegion, isTrue);
     sem.dispose();
     await h.dispose(tester);

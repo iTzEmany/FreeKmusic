@@ -1,3 +1,6 @@
+import 'package:flutter/rendering.dart';
+import 'package:codecore/ui/theme/cover_tint.dart';
+import 'dart:math' as math;
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
@@ -197,4 +200,102 @@ void main() {
     );
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('states are centred, with their button icons; a repeat is outlined', (t) async {
+    await _pump(
+      t,
+      PanelState.empty(
+        icon: Icons.info,
+        title: 'Nulla',
+        message: 'Riprova più tardi.',
+        actionLabel: 'Ancora',
+        actionIcon: Icons.refresh_rounded,
+        actionOutlined: true,
+        onAction: () {},
+        secondaryLabel: 'Su',
+        secondaryIcon: Icons.edit_rounded,
+        onSecondary: () {},
+      ),
+    );
+    for (final f in [find.byIcon(Icons.info), find.text('Nulla'), find.text('Riprova più tardi.')]) {
+      expect(t.getCenter(f).dx, closeTo(180, 1));
+    }
+    final a = t.getRect(find.widgetWithText(OutlinedButton, 'Ancora'));
+    final b = t.getRect(find.widgetWithText(OutlinedButton, 'Su'));
+    expect((a.left + b.right) / 2, closeTo(180, 1));
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.byIcon(Icons.refresh_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
+
+    await _pump(t, PanelState.error(title: 'Errore', retryLabel: 'Riprova', onRetry: () {}));
+    expect(find.widgetWithText(FilledButton, 'Riprova'), findsOneWidget);
+    expect(find.byIcon(Icons.refresh_rounded), findsOneWidget);
+  });
+
+  testWidgets('labelled action with its own spoken name: 48 dp, muted', (t) async {
+    final semantics = t.ensureSemantics();
+    var n = 0;
+    await _pump(t, Align(child: PanelAction(icon: Icons.more_vert, label: 'Altro', semanticsLabel: 'Altro sul testo', onPressed: () => n++)));
+    final size = t.getSize(find.byType(TextButton));
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+    expect(t.getSemantics(find.byType(PanelAction)), isSemantics(isButton: true, label: 'Altro sul testo', hasTapAction: true));
+    expect(t.renderObject<RenderParagraph>(find.text('Altro')).text.style!.color, CcColors.notte.textMuted);
+    await t.tap(find.byTooltip('Altro sul testo'));
+    expect(n, 1);
+    semantics.dispose();
+  });
+
+  test('tinted panel theme: surfaces from the tint, secondary text at 4.5:1, also on the worst covers', () {
+    double ratio(Color a, Color b) {
+      final x = a.computeLuminance(), y = b.computeLuminance();
+      return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+    }
+
+    for (final colors in [CcColors.notte, CcColors.chiaro]) {
+      final base = buildThemeFromColors(colors, false);
+      expect(panelTheme(base, null), same(base));
+      final covers = [const Color(0xFF2D5A8C), const Color(0xFFFFE000), const Color(0xFF00C060), const Color(0xFF1020FF)];
+      for (final cover in covers) {
+        final tint = heroTint(cover, colors.heroBase, light: colors.isLight);
+        final theme = panelTheme(base, tint);
+        final cc = theme.extension<CcColors>()!;
+        expect(cc.surface1, pageLayer(colors.copyWith(bg: tint), 0));
+        expect(theme.textTheme.bodyMedium!.color, cc.textMuted);
+        for (final on in [cc.bg, cc.surface1, cc.surface2]) {
+          for (final fg in [cc.textMuted, cc.text, cc.accentSoft]) {
+            expect(ratio(fg, on), greaterThanOrEqualTo(4.5), reason: '${colors.isLight} $cover $fg on $on');
+          }
+        }
+        expect(cc.separator, isNot(cc.surface1));
+      }
+    }
+  });
+
+  testWidgets('tinted and compact at 200 %: a state still fits', (t) async {
+    await _pump(
+      t,
+      Builder(
+        builder: (context) => Theme(
+          data: panelTheme(Theme.of(context), const Color(0xFF111B2B)),
+          child: SizedBox(
+            height: 300,
+            child: _shell(
+              onClose: () {},
+              body: PanelState.empty(
+                icon: Icons.info,
+                title: 'Nessun testo per questo brano',
+                actionLabel: 'Cerca testo',
+                actionIcon: Icons.search_rounded,
+                onAction: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+      scale: 2,
+    );
+    expect(t.takeException(), isNull);
+  });
+
 }

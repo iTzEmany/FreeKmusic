@@ -4490,7 +4490,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Troppi errori di riproduzione: i suggeriti sono spenti fino al riavvio';
 
   @override
-  String get suggestionsRecentTitle => 'Suggeriti di recente';
+  String get suggestionsRecentTitle => 'Suggeriti recenti';
 
   @override
   String get suggestionsRecentEmpty =>
@@ -5334,7 +5334,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get creditsInCredits => 'Nei crediti';
 
   @override
-  String get creditsRefreshFailed => 'Impossibile aggiornare i crediti';
+  String get creditsRefreshFailed => 'Aggiornamento non riuscito';
 
   @override
   String get creditsBpm => 'BPM';
@@ -6742,7 +6742,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastDeleteDownloads => 'Elimina';
 
   @override
-  String get lyricsWrite => 'Scrivi o incolla';
+  String get lyricsWrite => 'Scrivi';
 
   @override
   String get lyricsEdit => 'Modifica testo';
@@ -7438,12 +7438,12 @@ class AppLocalizationsIt extends AppLocalizations {
       '«Aggiungi» salva il brano nella libreria senza file: si ascolta in streaming e occupa poco spazio.';
 
   @override
-  String queueOfflineBanner(int count) {
+  String queueOfflineBanner(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count brani disponibili',
-      one: '1 brano disponibile',
+      other: '$count brani su $total disponibili',
+      one: '1 brano su $total disponibile',
     );
     return 'Senza rete: $_temp0';
   }
@@ -10582,4 +10582,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get lyricsMoreActions => 'Altro sul testo';
+
+  @override
+  String get lyricsMore => 'Altro';
+
+  @override
+  String get creditRoleArtist => 'Artista';
+
+  @override
+  String get creditsType => 'Tipo';
+
+  @override
+  String get creditsCopyright => 'Copyright';
+
+  @override
+  String get creditsContent => 'Contenuto';
 }

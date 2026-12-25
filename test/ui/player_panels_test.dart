@@ -1,4 +1,8 @@
 // Phase 248.2/248.3: the lyrics edge of the player and the panel sheet / docked column.
+import 'package:codecore/ui/widgets/karaoke_sheet.dart';
+import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/ui/theme/cover_tint.dart' show coverTintProvider;
+import 'package:codecore/providers/karaoke_providers.dart' show karaokeButtonVisibleProvider;
 import 'dart:async';
 import 'dart:io';
 
@@ -18,7 +22,7 @@ import 'package:codecore/ui/screens/now_playing/now_playing_cards.dart' show Str
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_panel.dart';
-import 'package:codecore/ui/screens/now_playing/now_playing_controls.dart' show NpBottomRow;
+import 'package:codecore/ui/screens/now_playing/now_playing_controls.dart' show NpBottomRow, SleepChip;
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/now_playing/player_panels.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
@@ -461,4 +465,57 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await h.dispose(t);
   });
+
+  testWidgets('the cover tint colours the lyrics edge and the sheet', (t) async {
+    debugIsDesktopOverride = false;
+    addTearDown(() => debugIsDesktopOverride = null);
+    t.view.physicalSize = const Size(411, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final h = await Harness.create(t, tracks: 1);
+    await t.runAsync(() => h.db.update(h.db.tracks).write(const TracksCompanion(coverKey: Value('k'))));
+    final rows = (await t.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    await t.runAsync(() => h.handler.playQueue([QueueId(rows.single.id)], 0));
+    await h.pump(
+      t,
+      const NowPlayingScreen(),
+      extraOverrides: [coverTintProvider.overrideWith((ref, key) async => const Color(0xFF2D5A8C))],
+    );
+    await _settle(t);
+    final plain = t.element(find.byType(NowPlayingScreen)).cc;
+    final edge = find.descendant(of: _edge, matching: find.byType(DecoratedBox)).first;
+    final colour = (t.widget<DecoratedBox>(edge).decoration as BoxDecoration).color!;
+    expect(colour, isNot(plain.surface1));
+    await _tapEdge(t);
+    expect(t.element(find.byType(PanelShell)).cc.surface1, colour);
+    await h.dispose(t);
+  });
+
+  testWidgets('with the karaoke mic the four bottom items are spread evenly', (t) async {
+    debugIsDesktopOverride = false;
+    addTearDown(() => debugIsDesktopOverride = null);
+    t.view.physicalSize = const Size(411, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final h = await Harness.create(t, tracks: 1);
+    final rows = (await t.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    await t.runAsync(() => h.handler.playQueue([QueueId(rows.single.id)], 0));
+    await h.pump(t, const NowPlayingScreen(), extraOverrides: [karaokeButtonVisibleProvider.overrideWithValue(true)]);
+    await _settle(t);
+    final row = find.byType(NpBottomRow);
+    final rects = [
+      for (final f in [
+        find.ancestor(of: find.text('Dispositivi'), matching: find.bySubtype<TextButton>()),
+        find.descendant(of: row, matching: find.byType(KaraokeButton)),
+        find.descendant(of: row, matching: find.byType(SleepChip)),
+        find.ancestor(of: find.descendant(of: row, matching: find.text('Coda')), matching: find.bySubtype<TextButton>()),
+      ])
+        t.getRect(f.first),
+    ];
+    final gaps = [for (var i = 1; i < rects.length; i++) rects[i].left - rects[i - 1].right];
+    expect(gaps[1], closeTo(gaps[0], 1));
+    expect(gaps[2], closeTo(gaps[0], 1));
+    await h.dispose(t);
+  });
+
 }

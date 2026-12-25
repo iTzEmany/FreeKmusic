@@ -3060,7 +3060,7 @@
   "creditsRefresh": "Atualizar",
   "creditsAppearsAs": "Aparece como",
   "creditsInCredits": "Nos créditos",
-  "creditsRefreshFailed": "Não foi possível atualizar os créditos",
+  "creditsRefreshFailed": "Falha na atualização",
   "creditsBpm": "BPM",
   "creditsLabel": "Gravadora",
   "creditsDigitalRelease": "Lançamento digital",
@@ -3619,7 +3619,7 @@
   },
   "podcastKeepDownloads": "Manter",
   "podcastDeleteDownloads": "Eliminar",
-  "lyricsWrite": "Escrever ou colar",
+  "lyricsWrite": "Escrever",
   "lyricsEdit": "Editar letra",
   "lyricsDelete": "Eliminar letra",
   "lyricsSyncSwitch": "Letra sincronizada",
@@ -3883,7 +3883,7 @@
   },
   "onboardingStorageDeviceHint": "«Adicionar» descarrega o ficheiro: fica no dispositivo e toca sem rede.",
   "onboardingStorageStreamHint": "«Adicionar» guarda a música na biblioteca sem ficheiro: ouve-se em streaming e ocupa pouco espaço.",
-  "queueOfflineBanner": "Sem rede: {count, plural, =0{0 faixas disponíveis} one{1 faixa disponível} other{{count} faixas disponíveis}}",
+  "queueOfflineBanner": "Sem rede: {count, plural, =0{0 de {total} faixas disponíveis} one{1 de {total} faixas disponível} other{{count} de {total} faixas disponíveis}}",
   "addToLibrary": "Adicionar à biblioteca",
   "ytDownloadOnDevice": "Transferir para o dispositivo",
   "libraryFilterLabel": "Filtro da biblioteca",
@@ -5897,5 +5897,10 @@
   "queueFollowing": "A seguir",
   "queueEmptyHelp": "Adicione faixas a partir da biblioteca ou de um álbum.",
   "panelRadioEmpty": "A rádio em direto não tem letra, curiosidades nem créditos.",
-  "lyricsMoreActions": "Mais sobre a letra"
+  "lyricsMoreActions": "Mais sobre a letra",
+  "lyricsMore": "Mais",
+  "creditRoleArtist": "Artista",
+  "creditsType": "Tipo",
+  "creditsCopyright": "Copyright",
+  "creditsContent": "Conteúdo"
 }

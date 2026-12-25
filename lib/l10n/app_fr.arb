@@ -3060,7 +3060,7 @@
   "creditsRefresh": "Actualiser",
   "creditsAppearsAs": "Apparaît comme",
   "creditsInCredits": "Dans les crédits",
-  "creditsRefreshFailed": "Impossible d’actualiser les crédits",
+  "creditsRefreshFailed": "Échec de l’actualisation",
   "creditsBpm": "BPM",
   "creditsLabel": "Label",
   "creditsDigitalRelease": "Sortie numérique",
@@ -3619,7 +3619,7 @@
   },
   "podcastKeepDownloads": "Garder",
   "podcastDeleteDownloads": "Supprimer",
-  "lyricsWrite": "Écrire ou coller",
+  "lyricsWrite": "Écrire",
   "lyricsEdit": "Modifier les paroles",
   "lyricsDelete": "Supprimer les paroles",
   "lyricsSyncSwitch": "Paroles synchronisées",
@@ -3883,7 +3883,7 @@
   },
   "onboardingStorageDeviceHint": "« Ajouter » télécharge le fichier : il reste sur l’appareil et se lit sans réseau.",
   "onboardingStorageStreamHint": "« Ajouter » enregistre le titre dans la bibliothèque sans fichier : il se lit en streaming et prend peu de place.",
-  "queueOfflineBanner": "Hors ligne : {count, plural, =0{0 titres disponibles} one{1 titre disponible} other{{count} titres disponibles}}",
+  "queueOfflineBanner": "Hors ligne : {count, plural, =0{0 titre sur {total} disponible} one{1 titre sur {total} disponible} other{{count} titres sur {total} disponibles}}",
   "addToLibrary": "Ajouter à la bibliothèque",
   "ytDownloadOnDevice": "Télécharger sur l’appareil",
   "libraryFilterLabel": "Filtre de la bibliothèque",
@@ -5897,5 +5897,10 @@
   "queueFollowing": "Ensuite",
   "queueEmptyHelp": "Ajoutez des titres depuis la bibliothèque ou un album.",
   "panelRadioEmpty": "La radio en direct n’a ni paroles, ni anecdotes, ni crédits.",
-  "lyricsMoreActions": "Plus sur les paroles"
+  "lyricsMoreActions": "Plus sur les paroles",
+  "lyricsMore": "Plus",
+  "creditRoleArtist": "Artiste",
+  "creditsType": "Type",
+  "creditsCopyright": "Copyright",
+  "creditsContent": "Contenu"
 }

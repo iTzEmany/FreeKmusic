@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n_ext.dart';
 import '../theme/tokens.dart';
 
+export 'panel_theme.dart';
+
 /// Below this height the panel goes compact: a short window has no room for the full chrome.
 const kCompactPanelHeight = 420.0;
 
@@ -331,6 +333,7 @@ class PanelAction extends StatelessWidget {
     required this.label,
     this.onPressed,
     this.busy = false,
+    this.semanticsLabel,
   });
 
   final IconData icon;
@@ -338,13 +341,32 @@ class PanelAction extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool busy;
 
+  /// Spoken (and shown as tooltip) instead of [label].
+  final String? semanticsLabel;
+
   @override
-  Widget build(BuildContext context) => TextButton.icon(
-    onPressed: busy ? null : onPressed,
-    style: _target,
-    icon: busy ? const _Spinner(18) : Icon(icon, size: 20),
-    label: Text(label),
-  );
+  Widget build(BuildContext context) {
+    final muted = context.cc.textMuted;
+    final button = TextButton.icon(
+      onPressed: busy ? null : onPressed,
+      style: _target.copyWith(
+        // Disabled keeps the theme's own colour.
+        foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? null : muted),
+        iconColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? null : muted),
+      ),
+      icon: busy ? const _Spinner(18) : Icon(icon, size: 20),
+      label: Text(label),
+    );
+    if (semanticsLabel == null) return button;
+    return Semantics(
+      container: true,
+      button: true,
+      excludeSemantics: true,
+      label: semanticsLabel,
+      onTap: onPressed,
+      child: Tooltip(message: semanticsLabel, child: button),
+    );
+  }
 }
 
 const _target = ButtonStyle(
@@ -431,7 +453,7 @@ class PanelSubhead extends StatelessWidget {
   );
 }
 
-/// Loading, empty or failed panel body, aligned to the top; scrolls when it does not fit
+/// Loading, empty or failed panel body, centred and aligned to the top; scrolls when it does not fit
 /// and also works inside another scroll view. Pads itself (16 dp at the sides).
 class PanelState extends StatelessWidget {
   const PanelState.loading({
@@ -441,6 +463,9 @@ class PanelState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
   }) : icon = null,
+       actionIcon = null,
+       secondaryIcon = null,
+       actionOutlined = false,
        secondaryLabel = null,
        onSecondary = null,
        _error = false;
@@ -454,6 +479,9 @@ class PanelState extends StatelessWidget {
     this.onAction,
     this.secondaryLabel,
     this.onSecondary,
+    this.actionIcon,
+    this.secondaryIcon,
+    this.actionOutlined = false,
   }) : _error = false;
 
   const PanelState.error({
@@ -465,6 +493,9 @@ class PanelState extends StatelessWidget {
   }) : icon = Icons.cloud_off_rounded,
        actionLabel = retryLabel,
        onAction = onRetry,
+       actionIcon = Icons.refresh_rounded,
+       secondaryIcon = null,
+       actionOutlined = false,
        secondaryLabel = null,
        onSecondary = null,
        _error = true;
@@ -474,6 +505,10 @@ class PanelState extends StatelessWidget {
   final String title;
   final String? message, actionLabel, secondaryLabel;
   final VoidCallback? onAction, onSecondary;
+  final IconData? actionIcon, secondaryIcon;
+
+  /// The first button outlined too (a repeat such as «Cerca ancora»).
+  final bool actionOutlined;
   final bool _error;
 
   @override
@@ -488,7 +523,6 @@ class PanelState extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: CcDims.gap12,
             children: [
               if (loading)
@@ -499,25 +533,40 @@ class PanelState extends StatelessWidget {
                 container: true,
                 liveRegion: loading || _error,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: CcDims.gap4,
                   children: [
-                    Text(title, style: theme.titleMedium),
-                    if (message != null) Text(message!, style: theme.bodyMedium),
+                    Text(title, style: theme.titleMedium, textAlign: TextAlign.center),
+                    if (message != null) Text(message!, style: theme.bodyMedium, textAlign: TextAlign.center),
                   ],
                 ),
               ),
               if (action != null || secondaryLabel != null)
                 Wrap(
+                  alignment: WrapAlignment.center,
                   spacing: CcDims.gap10,
                   runSpacing: CcDims.gap8,
                   children: [
                     if (action != null)
-                      loading
-                          ? OutlinedButton(onPressed: onAction, style: _target, child: action)
-                          : FilledButton(onPressed: onAction, style: _target, child: action),
+                      loading || actionOutlined
+                          ? OutlinedButton.icon(
+                              onPressed: onAction,
+                              style: _target,
+                              icon: _buttonIcon(actionIcon),
+                              label: action,
+                            )
+                          : FilledButton.icon(
+                              onPressed: onAction,
+                              style: _target,
+                              icon: _buttonIcon(actionIcon),
+                              label: action,
+                            ),
                     if (secondaryLabel != null)
-                      OutlinedButton(onPressed: onSecondary, style: _target, child: Text(secondaryLabel!)),
+                      OutlinedButton.icon(
+                        onPressed: onSecondary,
+                        style: _target,
+                        icon: _buttonIcon(secondaryIcon),
+                        label: Text(secondaryLabel!),
+                      ),
                   ],
                 ),
             ],
@@ -526,4 +575,6 @@ class PanelState extends StatelessWidget {
       ),
     );
   }
+
+  static Widget? _buttonIcon(IconData? icon) => icon == null ? null : Icon(icon, size: 20);
 }

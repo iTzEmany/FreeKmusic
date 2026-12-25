@@ -37,8 +37,8 @@ class _Net extends NetworkProbe {
 void main() {
   testWidgets('the offline banner counts the tracks still available', (tester) async {
     final h = await Harness.create(tester, tracks: 1);
-    await h.pump(tester, const Scaffold(body: QueueOfflineBanner(count: 14)));
-    expect(find.text('Senza rete: 14 brani disponibili'), findsOneWidget);
+    await h.pump(tester, const Scaffold(body: QueueOfflineBanner(count: 14, total: 20)));
+    expect(find.text('Senza rete: 14 brani su 20 disponibili'), findsOneWidget);
     await h.dispose(tester);
   });
 

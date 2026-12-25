@@ -5,6 +5,8 @@ import '../../../data/db/app_database.dart' show Track;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_streams.dart' show currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider;
 import '../../../data/repositories/track_kinds.dart';
+import '../../theme/cover_tint.dart';
+import '../../theme/theme_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/action_catalog.dart';
 import '../../widgets/cc_sheet.dart';
@@ -23,6 +25,26 @@ export 'panel_ids.dart';
 
 /// Player left visible above the open sheet.
 const _playerAbove = 36.0;
+
+/// [child] themed on the cover tint of the player; untouched while the page has none.
+class PlayerTint extends ConsumerWidget {
+  const PlayerTint({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final key = (ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value)?.coverKey;
+    final tinted =
+        key != null &&
+        ref.watch(themeBackgroundProvider).coverBackdrop &&
+        ref.watch(coverTintProvider(key)).value != null;
+    return Theme(
+      data: panelTheme(Theme.of(context), tinted ? resolvedHeroTint(context, ref, key) : null),
+      child: child,
+    );
+  }
+}
 
 /// The four panels of the playing track in one [PanelShell]: the sheet of the
 /// phone, or [docked] beside the player on a wide window.
@@ -53,9 +75,9 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
   (IconData, String) _tab(PlayerPanel p) {
     final l = context.l10n;
     return switch (p) {
-      PlayerPanel.lyrics => (Icons.lyrics_rounded, l.lyrics),
-      PlayerPanel.curiosity => (Icons.lightbulb_outline_rounded, l.fieldCuriosity),
-      PlayerPanel.credits => (Icons.groups_rounded, l.enrichPartCredits),
+      PlayerPanel.lyrics => (Icons.subtitles_rounded, l.lyrics),
+      PlayerPanel.curiosity => (Icons.lightbulb_rounded, l.fieldCuriosity),
+      PlayerPanel.credits => (Icons.person_rounded, l.enrichPartCredits),
       PlayerPanel.queue => (CatalogAction.queuePanel.icon, l.queue),
     };
   }
@@ -156,18 +178,28 @@ class _PanelsSheetState extends State<_PanelsSheet> {
   Widget build(BuildContext context) {
     // The route removes the top padding: the status bar is read from the view.
     final top = MediaQueryData.fromView(View.of(context)).viewPadding.top;
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height - top - _playerAbove,
-      // Own messenger: the root one sits under the sheet, so «Annulla» would
-      // only show once it closes.
-      child: ScaffoldMessenger(
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          body: PlayerPanels(
-            panel: _panel,
-            onPanel: (p) => setState(() => _panel = p),
-            docked: ccSheetIsDialog(context),
-            onClose: () => Navigator.of(context).pop(),
+    return PlayerTint(
+      child: Builder(
+        builder: (context) => SizedBox(
+          height: MediaQuery.sizeOf(context).height - top - _playerAbove,
+          // The route paints the plain surface: the tinted one goes over it.
+          child: Material(
+            color: context.cc.surface1,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(CcDims.rPanel)),
+            clipBehavior: Clip.antiAlias,
+            // Own messenger: the root one sits under the sheet, so «Annulla» would
+            // only show once it closes.
+            child: ScaffoldMessenger(
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                body: PlayerPanels(
+                  panel: _panel,
+                  onPanel: (p) => setState(() => _panel = p),
+                  docked: ccSheetIsDialog(context),
+                  onClose: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ),
           ),
         ),
       ),

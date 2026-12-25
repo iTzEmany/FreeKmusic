@@ -184,6 +184,8 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
               variant: TrackRowVariant.queue,
               current: false, // the playing entry is the header's, not a row
               reorderIndex: i,
+              // The block's rows are numbered 1, 2, 3.
+              index: i < block ? i + 1 : null,
               inLibrary: similar && !t.queueId.isOnline,
               onTap: () => ctrl.jumpToQueueIndex(first + i),
             ),
@@ -191,36 +193,9 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
         ),
       ),
     );
-    // The block's rows are numbered 1, 2, 3.
     final shown = i >= block
         ? row
-        // The number narrows the row: the full width still decides its form.
-        : LayoutBuilder(
-            builder: (context, c) => TrackRowForm(
-              wide: trackRowWide(context, c.maxWidth),
-              child: Semantics(
-                label: l.queueBlockPosition(i + 1, block),
-                child: Row(
-                  children: [
-                    ExcludeSemantics(
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: CcDims.gap8),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 24),
-                          child: Text(
-                            '${i + 1}',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cc.accentSoft),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(child: row),
-                  ],
-                ),
-              ),
-            ),
-          );
+        : Semantics(label: l.queueBlockPosition(i + 1, block), child: row);
     // Always a Column, so the item keeps its type when a block appears.
     return Column(
       key: ValueKey(keys[i]),
@@ -339,7 +314,11 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (offlineOut != null) QueueOfflineBanner(count: upcoming.where((t) => !offlineOut.contains(t.id)).length),
+          if (offlineOut != null)
+            QueueOfflineBanner(
+              count: upcoming.where((t) => !offlineOut.contains(t.id)).length,
+              total: upcoming.length,
+            ),
           Expanded(
             child: ReorderableListView.builder(
               scrollController: widget.scrollController,
@@ -420,6 +399,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
             height: trackRowExtentOf(context, false),
             child: LiveTrackRow(
               track: current,
+              equalizer: true,
               onTap: ref.read(playerControllerProvider).togglePlayPause,
             ),
           ),

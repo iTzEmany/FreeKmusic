@@ -87,6 +87,19 @@ extension _TrackRowLeading on _TrackRowState {
         ? plain
         : PreviewCover(track: t, size: cover, child: plain);
     if (!widget.isCurrent || !dot) return image;
+    if (widget.equalizer) {
+      return Stack(
+        children: [
+          image,
+          Positioned.fill(
+            child: Semantics(
+              label: context.l10n.nowPlaying,
+              child: IgnorePointer(child: EqualizerBars(playing: widget.isPlaying)),
+            ),
+          ),
+        ],
+      );
+    }
     // Progress frame 4 dp off the cover (D-25).
     return Stack(
       clipBehavior: Clip.none,

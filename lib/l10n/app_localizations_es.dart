@@ -5352,7 +5352,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get creditsInCredits => 'En los créditos';
 
   @override
-  String get creditsRefreshFailed => 'No se pudieron actualizar los créditos';
+  String get creditsRefreshFailed => 'Error al actualizar';
 
   @override
   String get creditsBpm => 'BPM';
@@ -6763,7 +6763,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get podcastDeleteDownloads => 'Eliminar';
 
   @override
-  String get lyricsWrite => 'Escribir o pegar';
+  String get lyricsWrite => 'Escribir';
 
   @override
   String get lyricsEdit => 'Editar letra';
@@ -7464,12 +7464,12 @@ class AppLocalizationsEs extends AppLocalizations {
       '«Añadir» guarda la canción en la biblioteca sin archivo: se escucha en streaming y ocupa poco espacio.';
 
   @override
-  String queueOfflineBanner(int count) {
+  String queueOfflineBanner(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count canciones disponibles',
-      one: '1 canción disponible',
+      other: '$count canciones de $total disponibles',
+      one: '1 canción de $total disponible',
     );
     return 'Sin red: $_temp0';
   }
@@ -10610,4 +10610,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lyricsMoreActions => 'Más sobre la letra';
+
+  @override
+  String get lyricsMore => 'Más';
+
+  @override
+  String get creditRoleArtist => 'Artista';
+
+  @override
+  String get creditsType => 'Tipo';
+
+  @override
+  String get creditsCopyright => 'Copyright';
+
+  @override
+  String get creditsContent => 'Contenido';
 }

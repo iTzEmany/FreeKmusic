@@ -2815,7 +2815,7 @@
   "creditsRefresh": "Aktualisieren",
   "creditsAppearsAs": "Tritt auf als",
   "creditsInCredits": "In den Credits",
-  "creditsRefreshFailed": "Credits konnten nicht aktualisiert werden",
+  "creditsRefreshFailed": "Aktualisierung fehlgeschlagen",
   "creditsBpm": "BPM",
   "creditsLabel": "Label",
   "creditsDigitalRelease": "Digitale Veröffentlichung",
@@ -3409,7 +3409,7 @@
   },
   "podcastKeepDownloads": "Behalten",
   "podcastDeleteDownloads": "Löschen",
-  "lyricsWrite": "Schreiben oder einfügen",
+  "lyricsWrite": "Schreiben",
   "lyricsEdit": "Songtext bearbeiten",
   "lyricsDelete": "Songtext löschen",
   "lyricsSyncSwitch": "Synchronisierter Songtext",
@@ -3673,7 +3673,7 @@
   },
   "onboardingStorageDeviceHint": "„Hinzufügen“ lädt die Datei herunter: Sie bleibt auf dem Gerät und spielt auch ohne Netz.",
   "onboardingStorageStreamHint": "„Hinzufügen“ speichert den Titel ohne Datei in der Bibliothek: Er wird gestreamt und braucht wenig Platz.",
-  "queueOfflineBanner": "Ohne Netz: {count, plural, one{1 Titel verfügbar} other{{count} Titel verfügbar}}",
+  "queueOfflineBanner": "Ohne Netz: {count, plural, one{1 von {total} Titeln verfügbar} other{{count} von {total} Titeln verfügbar}}",
   "addToLibrary": "Zur Bibliothek hinzufügen",
   "ytDownloadOnDevice": "Auf das Gerät herunterladen",
   "libraryFilterLabel": "Bibliotheksfilter",
@@ -5687,5 +5687,10 @@
   "queueFollowing": "Außerdem folgen",
   "queueEmptyHelp": "Füge Titel aus der Bibliothek oder einem Album hinzu.",
   "panelRadioEmpty": "Live-Radio hat weder Songtext noch Wissenswertes oder Credits.",
-  "lyricsMoreActions": "Mehr zum Songtext"
+  "lyricsMoreActions": "Mehr zum Songtext",
+  "lyricsMore": "Mehr",
+  "creditRoleArtist": "Interpret",
+  "creditsType": "Typ",
+  "creditsCopyright": "Copyright",
+  "creditsContent": "Inhalt"
 }

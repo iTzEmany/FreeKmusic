@@ -5322,7 +5322,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditsInCredits => 'In the credits';
 
   @override
-  String get creditsRefreshFailed => 'Could not refresh the credits';
+  String get creditsRefreshFailed => 'Update failed';
 
   @override
   String get creditsBpm => 'BPM';
@@ -6725,7 +6725,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get podcastDeleteDownloads => 'Delete';
 
   @override
-  String get lyricsWrite => 'Write or paste';
+  String get lyricsWrite => 'Write';
 
   @override
   String get lyricsEdit => 'Edit lyrics';
@@ -7419,12 +7419,12 @@ class AppLocalizationsEn extends AppLocalizations {
       '“Add” saves the track to the library without a file: it plays in streaming and takes little space.';
 
   @override
-  String queueOfflineBanner(int count) {
+  String queueOfflineBanner(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks available',
-      one: '1 track available',
+      other: '$count of $total tracks available',
+      one: '1 of $total tracks available',
     );
     return 'Offline: $_temp0';
   }
@@ -10543,4 +10543,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lyricsMoreActions => 'More lyrics actions';
+
+  @override
+  String get lyricsMore => 'More';
+
+  @override
+  String get creditRoleArtist => 'Artist';
+
+  @override
+  String get creditsType => 'Type';
+
+  @override
+  String get creditsCopyright => 'Copyright';
+
+  @override
+  String get creditsContent => 'Content';
 }

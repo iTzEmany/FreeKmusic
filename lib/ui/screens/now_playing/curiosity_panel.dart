@@ -71,6 +71,7 @@ class CuriosityPanel extends ConsumerWidget {
                 title: l.curiosityNever,
                 message: l.curiosityNeverHelp,
                 actionLabel: l.searchCuriosity,
+                actionIcon: Icons.search_rounded,
                 onAction: fetch,
               )
             else
@@ -79,6 +80,8 @@ class CuriosityPanel extends ConsumerWidget {
                 title: l.curiosityNone,
                 message: l.curiosityNoneHelp,
                 actionLabel: l.searchAgain,
+                actionIcon: Icons.refresh_rounded,
+                actionOutlined: true,
                 onAction: fetch,
               ),
           if (saved)

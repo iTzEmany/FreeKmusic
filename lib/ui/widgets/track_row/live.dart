@@ -19,7 +19,11 @@ class LiveTrackRow extends ConsumerWidget {
     this.inLibrary = false,
     this.current,
     this.artistColumn = false,
+    this.equalizer = false,
   });
+
+  /// See [TrackRow.equalizer].
+  final bool equalizer;
 
   /// See [TrackRow.artistColumn].
   final bool artistColumn;
@@ -57,6 +61,8 @@ class LiveTrackRow extends ConsumerWidget {
         onTap: onTap,
         reorderIndex: reorderIndex,
         current: current,
+        equalizer: equalizer,
+        number: variant == TrackRowVariant.queue ? index : null,
       );
       if (variant == TrackRowVariant.queue || variant == TrackRowVariant.pick) {
         return online;
@@ -129,6 +135,7 @@ class LiveTrackRow extends ConsumerWidget {
       albumAsSubtitle: albumAsSubtitle,
       inLibrary: inLibrary,
       artistColumn: artistColumn,
+      equalizer: equalizer,
       onSecondaryTap: actions,
       onFavorite: () => toggleFavorite(context, ref, track),
       compact: compact,

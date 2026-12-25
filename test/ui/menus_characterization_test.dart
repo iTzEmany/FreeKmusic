@@ -237,7 +237,7 @@ const _favoritesSort = [
   'addedAt',
   'duration',
 ];
-const _queueMenu = ['Suggeriti di recente'];
+const _queueMenu = ['Suggeriti recenti'];
 const _jamHostRow = ['Salta qui', 'Vai all’artista', 'Rimuovi'];
 const _jamGuestRow = ['Salta qui', 'Vai all’artista'];
 // The context menu has the actions of the sheet, without its header; "Mostra nella cartella" is desktop-only (the test runs on Linux, like the CI).
@@ -691,7 +691,7 @@ void main() {
   );
 
   testWidgets(
-    'queue sheet: direct button «Suggeriti di recente» (no menu), opens the suggestions page',
+    'queue sheet: direct button «Suggeriti recenti» (no menu), opens the suggestions page',
     (tester) async {
       _phone(tester);
       final h = await Harness.create(tester, tracks: 3);

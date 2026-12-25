@@ -5361,8 +5361,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get creditsInCredits => 'In den Credits';
 
   @override
-  String get creditsRefreshFailed =>
-      'Credits konnten nicht aktualisiert werden';
+  String get creditsRefreshFailed => 'Aktualisierung fehlgeschlagen';
 
   @override
   String get creditsBpm => 'BPM';
@@ -6772,7 +6771,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get podcastDeleteDownloads => 'Löschen';
 
   @override
-  String get lyricsWrite => 'Schreiben oder einfügen';
+  String get lyricsWrite => 'Schreiben';
 
   @override
   String get lyricsEdit => 'Songtext bearbeiten';
@@ -7474,12 +7473,12 @@ class AppLocalizationsDe extends AppLocalizations {
       '„Hinzufügen“ speichert den Titel ohne Datei in der Bibliothek: Er wird gestreamt und braucht wenig Platz.';
 
   @override
-  String queueOfflineBanner(int count) {
+  String queueOfflineBanner(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Titel verfügbar',
-      one: '1 Titel verfügbar',
+      other: '$count von $total Titeln verfügbar',
+      one: '1 von $total Titeln verfügbar',
     );
     return 'Ohne Netz: $_temp0';
   }
@@ -10627,4 +10626,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lyricsMoreActions => 'Mehr zum Songtext';
+
+  @override
+  String get lyricsMore => 'Mehr';
+
+  @override
+  String get creditRoleArtist => 'Interpret';
+
+  @override
+  String get creditsType => 'Typ';
+
+  @override
+  String get creditsCopyright => 'Copyright';
+
+  @override
+  String get creditsContent => 'Inhalt';
 }

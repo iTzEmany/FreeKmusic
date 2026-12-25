@@ -68,7 +68,7 @@ void main() {
     'typing timed lines saves them as synced and as the user\'s own',
     (tester) async {
       final h = await open(tester);
-      await tester.tap(find.text('Scrivi o incolla'));
+      await tester.tap(find.text('Scrivi'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), _lrc);
       await tester.pump();
@@ -90,7 +90,7 @@ void main() {
     tester,
   ) async {
     final h = await open(tester);
-    await tester.tap(find.text('Scrivi o incolla'));
+    await tester.tap(find.text('Scrivi'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('lyrics-save')));
     await tester.pump();
@@ -109,7 +109,7 @@ void main() {
 
   testWidgets('Annulla leaves the track untouched', (tester) async {
     final h = await open(tester);
-    await tester.tap(find.text('Scrivi o incolla'));
+    await tester.tap(find.text('Scrivi'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'never saved');
     await tester.pump();

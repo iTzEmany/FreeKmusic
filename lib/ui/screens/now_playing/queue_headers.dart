@@ -1,23 +1,29 @@
 part of 'queue_sheet.dart';
 
-/// «Senza rete: N brani disponibili»: the tracks the player can still reach.
+/// «Senza rete: N brani su M disponibili»: the tracks the player can still reach.
 class QueueOfflineBanner extends StatelessWidget {
-  const QueueOfflineBanner({super.key, required this.count});
+  const QueueOfflineBanner({super.key, required this.count, required this.total});
 
-  final int count;
+  final int count, total;
 
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
     liveRegion: true,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap8),
+    child: Container(
+      constraints: const BoxConstraints(minHeight: CcDims.gap48),
+      margin: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap6),
+      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12, vertical: CcDims.gap6),
+      decoration: BoxDecoration(
+        color: context.cc.bg,
+        borderRadius: BorderRadius.circular(CcDims.rCard),
+      ),
       child: Row(
         children: [
-          Icon(Icons.cloud_off_rounded, size: 18, color: context.cc.textMuted),
-          const SizedBox(width: CcDims.gap8),
+          Icon(Icons.cloud_off_rounded, size: 20, color: context.cc.textMuted),
+          const SizedBox(width: CcDims.gap10),
           Expanded(
-            child: Text(context.l10n.queueOfflineBanner(count), style: Theme.of(context).textTheme.bodySmall),
+            child: Text(context.l10n.queueOfflineBanner(count, total), style: Theme.of(context).textTheme.bodyMedium),
           ),
         ],
       ),

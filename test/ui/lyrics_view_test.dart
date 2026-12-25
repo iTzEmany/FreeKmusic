@@ -1,3 +1,4 @@
+import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/providers/karaoke_providers.dart';
 import 'package:codecore/providers/player_streams.dart' show positionProvider;
@@ -426,4 +427,41 @@ void main() {
     expect(find.text('Traslitterazione'), findsOneWidget);
     await h.dispose(tester);
   });
+
+  Color boxOf(WidgetTester t, String line) =>
+      t.widget<Material>(find.ancestor(of: find.text(line), matching: find.byType(Material)).first).color!;
+
+  testWidgets('synced lines are centred; only the current one sits on the highlight box', (tester) async {
+    final h = await open(tester, synced: _jaSynced);
+    h.backend.posC.add(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    for (final line in ['夜の街', '君の声']) {
+      expect(tester.getCenter(find.text(line)).dx, closeTo(250, 1));
+    }
+    expect(boxOf(tester, '君の声').a, 1.0);
+    expect(boxOf(tester, '夜の街').a, 0.0);
+    await h.dispose(tester);
+  });
+
+  testWidgets('plain text: centred, romanization and translation below each line, note in a filled box', (tester) async {
+    final h = await open(tester, plain: '夜の街\n君の声', state: ready);
+    for (final line in ['夜の街', 'yoru no machi', '君の声']) {
+      expect(tester.getCenter(find.text(line)).dx, closeTo(250, 1));
+    }
+    final note = tester.widget<Container>(
+      find.ancestor(of: find.textContaining('non è sincronizzato'), matching: find.byType(Container)).first,
+    );
+    expect((note.decoration! as BoxDecoration).color, isNotNull);
+    await h.dispose(tester);
+  });
+
+  testWidgets('song row: 48 dp cover; the menu is labelled «Altro», 48 dp', (tester) async {
+    final h = await open(tester, synced: _jaSynced);
+    expect(tester.widget<CoverImage>(find.byType(CoverImage)).size, 48);
+    final size = tester.getSize(find.widgetWithText(TextButton, 'Altro'));
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+    await h.dispose(tester);
+  });
+
 }

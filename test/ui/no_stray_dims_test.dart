@@ -36,7 +36,7 @@ void main() {
     'lib/ui/screens/activity/proposals_screen.dart|EdgeInsets.symmetric(horizontal: CcDims.gap10, vertical: 3)': (1, 'one-off'),
     'lib/ui/screens/activity/proposals_screen.dart|EdgeInsets.symmetric(horizontal: CcDims.gap6, vertical: 1)': (1, 'one-off'),
     'lib/ui/screens/library/library_check/check_header.dart|SizedBox(height: 96)': (1, 'one-off'),
-    'lib/ui/screens/lyrics/lyrics_view.dart|EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap24, CcDims.margin, 200)': (1, 'one-off'),
+    'lib/ui/screens/lyrics/lyrics_view.dart|EdgeInsets.fromLTRB(CcDims.gap6, CcDims.gap24, CcDims.gap6, 200)': (1, 'one-off'),
     'lib/ui/screens/move/move_screens.dart|EdgeInsets.only(right: i < 3 ? CcDims.gap6 : 0)': (1, 'index'),
     'lib/ui/screens/now_playing/now_playing_controls.dart|Duration(seconds: 30)': (1, 'tick'),
     'lib/ui/screens/now_playing/stream_cards_wait.dart|Duration(seconds: 20)': (1, 'wait'),

@@ -127,22 +127,20 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     });
   }
 
-  Widget _plainPair(
-    String line,
-    String? rom,
-    TextStyle? big,
-    TextStyle? small,
-  ) {
+  /// A plain line with its transliteration and translation below it.
+  Widget _plainPair(int i, String line, String? rom, String? translation, TextStyle? big, TextStyle? small) {
     if (line.trim().isEmpty) return const SizedBox(height: CcDims.gap16);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
-      // One announcement per pair: the line, then its transliteration.
+      // One announcement per group: the line, then what goes with it.
       child: MergeSemantics(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(line, style: big),
-            if (rom != null) Text(rom, style: small),
+            Text(line, style: big, textAlign: TextAlign.center),
+            if (rom != null) Text(rom, style: small?.copyWith(fontStyle: FontStyle.italic), textAlign: TextAlign.center),
+            if (translation != null && translation != line)
+              Text(translation, key: ValueKey('translated-plain-$i'), style: small, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -182,12 +180,8 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
       final ctrl = ref.read(playerControllerProvider);
       final list = ListView.builder(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(
-          CcDims.margin,
-          CcDims.gap24,
-          CcDims.margin,
-          200,
-        ),
+        // The rows pad themselves by 12: the text stays 18 dp from the edge.
+        padding: const EdgeInsets.fromLTRB(CcDims.gap6, CcDims.gap24, CcDims.gap6, 200),
         itemCount: _lines.length,
         itemBuilder: (_, i) => _LyricRow(
           key: _keys[i],
@@ -221,23 +215,30 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     final plain = track.lyricsPlain;
     if (plain != null) {
       final big = theme.titleLarge?.copyWith(fontWeight: FontWeight.w500);
+      final lines = plainLines(plain);
+      final below = translated != null && !translated.synced ? translated.lines : null;
+      // Line by line when they match; a different split goes in one block under the text.
+      final aligned = below != null && below.length == lines.length;
       return SingleChildScrollView(
         padding: const EdgeInsets.all(CcDims.margin),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Notice(l.lyricsNotSyncedNote),
-            if (notice != null) _Notice(notice),
-            if (romLines.isNotEmpty)
-              // Pairs of line and transliteration, still selectable (F-126).
+            _Notice(l.lyricsNotSyncedNote, inset: false),
+            if (notice != null) _Notice(notice, inset: false),
+            const SizedBox(height: CcDims.gap8),
+            if (romLines.isNotEmpty || aligned)
+              // Lines with what goes below them, still selectable (F-126).
               SelectionArea(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final (i, line) in plainLines(plain).indexed)
+                    for (final (i, line) in lines.indexed)
                       _plainPair(
+                        i,
                         line,
                         i < romLines.length ? romLines[i] : null,
+                        aligned ? below[i] : null,
                         big,
                         theme.titleMedium?.copyWith(color: cc.textMuted),
                       ),
@@ -245,20 +246,22 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
                 ),
               )
             else
-              SelectableText(plain, style: big),
+              SelectableText(plain, style: big, textAlign: TextAlign.center),
             if (unsynced.contains(track.id) &&
                 widget.track.lyricsSynced != null) ...[
               const SizedBox(height: CcDims.gap16),
               Text(
                 l.lyricsSyncedKept,
+                textAlign: TextAlign.center,
                 style: theme.bodySmall?.copyWith(color: cc.textMuted),
               ),
             ],
-            if (translated != null && !translated.synced) ...[
+            if (below != null && !aligned) ...[
               const Divider(height: 32),
               SelectableText(
-                translated.lines.join('\n'),
+                below.join('\n'),
                 key: const ValueKey('translated-plain'),
+                textAlign: TextAlign.center,
                 style: theme.titleMedium?.copyWith(color: cc.textMuted),
               ),
             ],
@@ -303,8 +306,11 @@ class _NoLyrics extends ConsumerWidget {
           icon: Icons.search_off_rounded,
           title: l.lyricsNotFound,
           actionLabel: l.searchAgain,
+          actionIcon: Icons.refresh_rounded,
+          actionOutlined: true,
           onAction: search,
           secondaryLabel: l.lyricsWrite,
+          secondaryIcon: Icons.edit_rounded,
           onSecondary: onWrite,
         );
       case LyricsSearch.idle:
@@ -315,6 +321,8 @@ class _NoLyrics extends ConsumerWidget {
           title: instrumental ? l.instrumentalTrack : l.lyricsEmptyTitle,
           message: instrumental ? l.instrumentalHelp : l.lyricsEmptyHelp,
           actionLabel: l.searchLyrics,
+          actionIcon: Icons.search_rounded,
+          secondaryIcon: Icons.edit_rounded,
           onAction: search,
           secondaryLabel: instrumental ? l.lyricsWriteAnyway : l.lyricsWrite,
           onSecondary: onWrite,
@@ -323,8 +331,8 @@ class _NoLyrics extends ConsumerWidget {
   }
 }
 
-/// One synced line: only the old and the new current row repaint on a change;
-/// the colour fades instead of an Opacity layer.
+/// One synced line, centred; the current one sits on a rounded box. Only the old and the
+/// new current row repaint on a change; the colours fade instead of an Opacity layer.
 class _LyricRow extends StatefulWidget {
   const _LyricRow({
     super.key,
@@ -347,15 +355,11 @@ class _LyricRow extends StatefulWidget {
 }
 
 class _LyricRowState extends State<_LyricRow> {
-  late double _alpha = _alphaFor(widget.current.value);
-
-  double _alphaFor(int cur) => cur < 0
-      ? 0.55
-      : (widget.index == cur ? 1.0 : (widget.index < cur ? 0.55 : 0.35));
+  late bool _current = widget.current.value == widget.index;
 
   void _changed() {
-    final a = _alphaFor(widget.current.value);
-    if (a != _alpha) setState(() => _alpha = a);
+    final current = widget.current.value == widget.index;
+    if (current != _current) setState(() => _current = current);
   }
 
   @override
@@ -373,52 +377,60 @@ class _LyricRowState extends State<_LyricRow> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    final big = theme.titleLarge;
-    final small = theme.titleMedium?.copyWith(color: context.cc.textMuted);
-    final roman = small?.copyWith(
-      fontWeight: FontWeight.w500,
-      // The current row takes the accent (alpha 1 only on that row).
-      color: _alpha == 1.0 ? context.cc.accentSoft : small.color,
-    );
-    Color? fade(TextStyle? s, double a) =>
-        s?.color?.withValues(alpha: a * (s.color?.a ?? 1));
-    return InkWell(
-      onTap: widget.onTap,
-      borderRadius: BorderRadius.circular(CcDims.rGrid),
-      // A one-line row is 44 dp: the tap area reaches 48 without moving the text (D-877).
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: _alpha),
-          duration: ccDuration(context, CcMotion.enter),
-          builder: (_, a, _) => _merge(
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.text, style: big?.copyWith(color: fade(big, a))),
-                if (widget.romanization != null)
-                  Text(
-                    widget.romanization!,
-                    key: ValueKey('romanized-${widget.index}'),
-                    style: roman?.copyWith(color: fade(roman, a)),
+    final cc = context.cc;
+    final radius = BorderRadius.circular(CcDims.rCard);
+    TextStyle? weighted(TextStyle? s, int w) =>
+        s?.copyWith(fontWeight: FontWeight.values[w ~/ 100 - 1], fontVariations: [FontVariation.weight(w.toDouble())]);
+    final big = weighted(theme.titleLarge, _current ? 800 : 600);
+    final small = weighted(theme.titleMedium, 500);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: _current ? 1 : 0),
+      duration: ccDuration(context, CcMotion.enter),
+      builder: (_, t, _) {
+        final color = Color.lerp(cc.textMuted, cc.text, t);
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: CcDims.gap2),
+          child: Material(
+            color: cc.surface2.withValues(alpha: t),
+            borderRadius: radius,
+            child: InkWell(
+              onTap: widget.onTap,
+              borderRadius: radius,
+              // A one-line row reaches 48 dp without moving the text (D-877).
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                child: Align(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12, vertical: CcDims.gap8),
+                    child: _merge(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(widget.text, textAlign: TextAlign.center, style: big?.copyWith(color: color)),
+                          if (widget.romanization != null)
+                            Text(
+                              widget.romanization!,
+                              key: ValueKey('romanized-${widget.index}'),
+                              textAlign: TextAlign.center,
+                              style: small?.copyWith(color: color, fontStyle: FontStyle.italic),
+                            ),
+                          if (widget.translation != null)
+                            Text(
+                              widget.translation!,
+                              key: ValueKey('translated-${widget.index}'),
+                              textAlign: TextAlign.center,
+                              style: small?.copyWith(color: Color.lerp(cc.textMuted, cc.accentSoft, t)),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                if (widget.translation != null)
-                  Text(
-                    widget.translation!,
-                    key: ValueKey('translated-${widget.index}'),
-                    style: small?.copyWith(color: fade(small, a)),
-                  ),
-              ],
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -429,9 +441,12 @@ class _LyricRowState extends State<_LyricRow> {
 
 /// «Senza sincronia», «Traslitterazione non disponibile», «Scarico il dizionario cinese…».
 class _Notice extends StatelessWidget {
-  const _Notice(this.text);
+  const _Notice(this.text, {this.inset = true});
 
   final String text;
+
+  /// False where the scroll view already pads the sides.
+  final bool inset;
 
   @override
   Widget build(BuildContext context) {
@@ -439,23 +454,14 @@ class _Notice extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(
-          CcDims.margin,
-          CcDims.gap8,
-          CcDims.margin,
-          0,
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: CcDims.gap12,
-          vertical: CcDims.gap8,
-        ),
-        decoration: BoxDecoration(
-          color: cc.surface1,
-          borderRadius: BorderRadius.circular(CcDims.rGrid),
-        ),
+        margin: EdgeInsets.fromLTRB(inset ? CcDims.margin : 0, CcDims.gap8, inset ? CcDims.margin : 0, 0),
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12, vertical: CcDims.gap10),
+        // The page colour: a filled box on the sheet's surface.
+        decoration: BoxDecoration(color: cc.bg, borderRadius: BorderRadius.circular(CcDims.rCard)),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.info_outline_rounded, size: 18, color: cc.textMuted),
+            Icon(Icons.info_outline_rounded, size: 20, color: cc.textMuted),
             const SizedBox(width: CcDims.gap8),
             Expanded(
               child: Text(

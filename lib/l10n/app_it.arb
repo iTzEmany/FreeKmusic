@@ -2851,7 +2851,7 @@
   "shufflePlusBlockRadio": "Non disponibile con la radio",
   "shufflePlusNoticeRateLimited": "YouTube chiede di rallentare: i suggeriti sono in pausa per 15 minuti",
   "shufflePlusNoticeTooManyErrors": "Troppi errori di riproduzione: i suggeriti sono spenti fino al riavvio",
-  "suggestionsRecentTitle": "Suggeriti di recente",
+  "suggestionsRecentTitle": "Suggeriti recenti",
   "suggestionsRecentEmpty": "Nessun suggerito per ora. Compaiono qui quando usi Casuale+.",
   "suggestionsClear": "Svuota registro",
   "suggestionsClearBody": "Dimentica i suggeriti e i «Non mi piace»: potranno tornare.",
@@ -3372,7 +3372,7 @@
   "creditsRefresh": "Aggiorna",
   "creditsAppearsAs": "Compare come",
   "creditsInCredits": "Nei crediti",
-  "creditsRefreshFailed": "Impossibile aggiornare i crediti",
+  "creditsRefreshFailed": "Aggiornamento non riuscito",
   "creditsBpm": "BPM",
   "creditsLabel": "Etichetta",
   "creditsDigitalRelease": "Uscita digitale",
@@ -4303,7 +4303,7 @@
   },
   "podcastKeepDownloads": "Tieni",
   "podcastDeleteDownloads": "Elimina",
-  "lyricsWrite": "Scrivi o incolla",
+  "lyricsWrite": "Scrivi",
   "lyricsEdit": "Modifica testo",
   "lyricsDelete": "Elimina testo",
   "lyricsSyncSwitch": "Testo sincronizzato",
@@ -4637,10 +4637,13 @@
   },
   "onboardingStorageDeviceHint": "«Aggiungi» scarica il file: resta sul dispositivo e suona anche senza rete.",
   "onboardingStorageStreamHint": "«Aggiungi» salva il brano nella libreria senza file: si ascolta in streaming e occupa poco spazio.",
-  "queueOfflineBanner": "Senza rete: {count, plural, one{1 brano disponibile} other{{count} brani disponibili}}",
+  "queueOfflineBanner": "Senza rete: {count, plural, one{1 brano su {total} disponibile} other{{count} brani su {total} disponibili}}",
   "@queueOfflineBanner": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }
@@ -6734,5 +6737,10 @@
   "queueFollowing": "Seguono",
   "queueEmptyHelp": "Aggiungi brani dalla libreria o da un album.",
   "panelRadioEmpty": "La radio in diretta non ha testo, curiosità o crediti.",
-  "lyricsMoreActions": "Altro sul testo"
+  "lyricsMoreActions": "Altro sul testo",
+  "lyricsMore": "Altro",
+  "creditRoleArtist": "Artista",
+  "creditsType": "Tipo",
+  "creditsCopyright": "Copyright",
+  "creditsContent": "Contenuto"
 }
