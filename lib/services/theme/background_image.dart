@@ -133,12 +133,20 @@ Future<void> deleteBackgroundPictures(Iterable<String> paths) async {
     if (!name.startsWith('bg-') || p.extension(path) != '.png' || !await dir.exists()) continue;
     final ofIt = RegExp('^${RegExp.escape(name)}(-blur\\d+)?\\.png\$');
     await for (final f in dir.list()) {
-      if (f is! File || !ofIt.hasMatch(p.basename(f.path))) continue;
-      try {
-        await f.delete();
-      } on FileSystemException catch (e) {
-        AppLog.w('could not remove ${f.path}', e);
-      }
+      if (f is File && ofIt.hasMatch(p.basename(f.path))) await _deletePicture(f);
+    }
+  }
+}
+
+/// Windows refuses while the page that is closing still reads the picture: a few more tries, half a second apart.
+Future<void> _deletePicture(File f) async {
+  for (var left = 5; ; left--) {
+    try {
+      await f.delete();
+      return;
+    } on FileSystemException catch (e) {
+      if (left == 0 || e is PathNotFoundException) return AppLog.w('could not remove ${f.path}', e);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
     }
   }
 }
