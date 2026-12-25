@@ -1095,6 +1095,43 @@ void main() {
     expect(imageOf(prefs, 't1'), p.join(themeDir.path, 'bg.jpg'));
   });
 
+  test('a full restore keeps every field of v1 and v2 themes, the picture relinked', () async {
+    final staging = Directory(p.join(dir.path, 'restore'));
+    final themeDir = Directory(p.join(dir.path, 'theme'));
+    final themes = Directory(p.join(dir.path, 'src-theme'))..createSync();
+    File(p.join(themes.path, 'bg.jpg')).writeAsBytesSync([8, 8]);
+    const v1 = CustomTheme(id: 'old', name: 'Old', background: ThemeBackground(kind: ThemeBackgroundKind.solid));
+    final v2 = CustomTheme(
+      id: 'new',
+      name: 'New',
+      background: ThemeBackground.fromJson({
+        'kind': 'hologram',
+        'imagePath': '/other/device/theme/bg.jpg',
+        'colors': [0xFF112233, 0xFF445566],
+        'variant': 1,
+        'animated': true,
+        'intensity': 0.5,
+      }),
+    );
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await stageFullRestore(
+      await makeBackup(['x'], themeDir: themes, extraPrefs: {'customThemes': CustomThemes([v1, v2]).encode()}),
+      staging,
+    );
+    await applyPendingRestore(
+      dbFile: File(p.join(dir.path, 'codecore.sqlite')),
+      staging: staging,
+      prefs: prefs,
+      coversDir: Directory(p.join(dir.path, 'covers')),
+      themeDir: themeDir,
+      schemaVersion: schema,
+    );
+    final back = CustomThemes.decode(prefs.getString('customThemes'));
+    expect(back.byId('old'), v1);
+    expect(back.byId('new'), v2.copyWith(background: v2.background.copyWith(imagePath: p.join(themeDir.path, 'bg.jpg'))));
+  });
+
   group('mergeBackup settings and themes', () {
     late AppDatabase here;
     late SharedPreferences prefs;

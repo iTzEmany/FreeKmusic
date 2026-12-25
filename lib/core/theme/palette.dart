@@ -128,6 +128,26 @@ double contrastRatio(Color a, Color b) {
   return (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
 }
 
+/// [fg] moved lighter or darker (keeping its hue) until it reads against [bg]
+/// with at least [min] contrast; [fg] itself when it already does. Gives the
+/// best of black and white if nothing in between is enough.
+Color ensureContrast(Color fg, Color bg, {double min = 4.5}) {
+  if (contrastRatio(fg, bg) >= min) return fg;
+  final hsl = HSLColor.fromColor(fg);
+  final lighter = bg.computeLuminance() < 0.18;
+  var l = hsl.lightness;
+  for (var i = 0; i < 100; i++) {
+    l = (l + (lighter ? 0.01 : -0.01)).clamp(0.0, 1.0);
+    final c = hsl.withLightness(l).toColor();
+    if (contrastRatio(c, bg) >= min) return c;
+    if (l == 0 || l == 1) break;
+  }
+  return contrastRatio(const Color(0xFFFFFFFF), bg) >=
+          contrastRatio(const Color(0xFF000000), bg)
+      ? const Color(0xFFFFFFFF)
+      : const Color(0xFF000000);
+}
+
 /// Search: Top 20 macro-genre tiles (D-591).
 const chartGenreText = Color(0xFFFFFFFF);
 

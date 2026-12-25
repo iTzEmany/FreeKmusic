@@ -98,7 +98,8 @@ class _AppBackgroundState extends State<AppBackground> {
       return DecoratedBox(decoration: BoxDecoration(gradient: gradient));
     }
     final path = background.blur.round() > 0 ? _blurred : background.imagePath;
-    if (path == null) return const SizedBox.shrink();
+    // The colour kinds are not painted yet: the plain colour, like a solid one.
+    if (background.kind != ThemeBackgroundKind.image || path == null) return const SizedBox.shrink();
     return Stack(
       fit: StackFit.expand,
       children: [

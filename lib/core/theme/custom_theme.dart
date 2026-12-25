@@ -3,8 +3,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show immutable, mapEquals;
 import 'package:flutter/painting.dart';
 
-import 'palette.dart';
+import 'background_contrast.dart';
 import 'cc_colors.dart';
+import 'palette.dart';
+import 'theme_background_model.dart';
+
+export 'palette.dart' show ensureContrast;
+export 'theme_background_model.dart';
 
 /// The twelve colours a theme is made of (the fields of [CcColors]).
 enum CcToken {
@@ -22,124 +27,6 @@ enum CcToken {
   error,
 }
 
-enum ThemeBackgroundKind { solid, gradient, image }
-
-/// What sits behind the pages: the theme's background colour alone, a
-/// gradient from it to [gradientEnd], or a picture from a file.
-@immutable
-class ThemeBackground {
-  const ThemeBackground({
-    this.kind = ThemeBackgroundKind.solid,
-    this.gradientEnd,
-    this.angle = 180,
-    this.imagePath,
-    this.dim = 0.35,
-    this.blur = 0,
-    this.coverBackdrop = true,
-  });
-
-  final ThemeBackgroundKind kind;
-
-  /// The colour the gradient ends in (it starts in the theme's `bg`).
-  final Color? gradientEnd;
-
-  /// Degrees, 0 = towards the top, 90 = towards the right, 180 = towards the bottom.
-  final double angle;
-
-  /// A file in the app's own folder (copied there when picked).
-  final String? imagePath;
-
-  /// 0..1: how much black is laid over the picture so text stays readable.
-  final double dim;
-
-  /// 0..20: blur radius of the picture.
-  final double blur;
-
-  /// Now playing keeps the tint of the cover (true) or shows this background.
-  final bool coverBackdrop;
-
-  /// A background that needs more than the plain colour.
-  bool get isCustom => switch (kind) {
-    ThemeBackgroundKind.solid => false,
-    ThemeBackgroundKind.gradient => gradientEnd != null,
-    ThemeBackgroundKind.image => imagePath != null,
-  };
-
-  ThemeBackground copyWith({
-    ThemeBackgroundKind? kind,
-    Color? gradientEnd,
-    bool clearGradientEnd = false,
-    double? angle,
-    String? imagePath,
-    bool clearImage = false,
-    double? dim,
-    double? blur,
-    bool? coverBackdrop,
-  }) => ThemeBackground(
-    kind: kind ?? this.kind,
-    gradientEnd: clearGradientEnd ? null : gradientEnd ?? this.gradientEnd,
-    angle: angle ?? this.angle,
-    imagePath: clearImage ? null : imagePath ?? this.imagePath,
-    dim: dim ?? this.dim,
-    blur: blur ?? this.blur,
-    coverBackdrop: coverBackdrop ?? this.coverBackdrop,
-  );
-
-  Map<String, Object?> toJson() => {
-    'kind': kind.name,
-    if (gradientEnd != null) 'gradientEnd': gradientEnd!.toARGB32(),
-    'angle': angle,
-    if (imagePath != null) 'imagePath': imagePath,
-    'dim': dim,
-    'blur': blur,
-    'coverBackdrop': coverBackdrop,
-  };
-
-  static ThemeBackground fromJson(Object? j) {
-    if (j is! Map) return const ThemeBackground();
-    double num01(Object? v, double min, double max, double fallback) =>
-        v is num && v.isFinite ? v.toDouble().clamp(min, max) : fallback;
-    final end = j['gradientEnd'];
-    final path = j['imagePath'];
-    return ThemeBackground(
-      kind: ThemeBackgroundKind.values.firstWhere(
-        (k) => k.name == j['kind'],
-        orElse: () => ThemeBackgroundKind.solid,
-      ),
-      gradientEnd: end is int ? _opaque(Color(end)) : null,
-      angle: num01(j['angle'], 0, 360, 180),
-      imagePath: path is String && path.isNotEmpty ? path : null,
-      dim: num01(j['dim'], 0, 0.8, 0.35),
-      blur: num01(j['blur'], 0, 20, 0),
-      coverBackdrop: j['coverBackdrop'] is bool
-          ? j['coverBackdrop'] as bool
-          : true,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is ThemeBackground &&
-      other.kind == kind &&
-      other.gradientEnd == gradientEnd &&
-      other.angle == angle &&
-      other.imagePath == imagePath &&
-      other.dim == dim &&
-      other.blur == blur &&
-      other.coverBackdrop == coverBackdrop;
-
-  @override
-  int get hashCode => Object.hash(
-    kind,
-    gradientEnd,
-    angle,
-    imagePath,
-    dim,
-    blur,
-    coverBackdrop,
-  );
-}
-
 /// Only the three surfaces may be see-through (D-551), never under 20 % opaque.
 bool hasAlphaToken(CcToken t) =>
     t == CcToken.surface1 || t == CcToken.surface2 || t == CcToken.surface3;
@@ -151,7 +38,6 @@ const _minSurfaceAlpha = 0x33;
 Color _fit(CcToken t, Color c) => c.withAlpha(
   hasAlphaToken(t) ? (c.a * 255).round().clamp(_minSurfaceAlpha, 0xFF) : 0xFF,
 );
-Color _opaque(Color c) => c.withAlpha(0xFF);
 
 /// A theme the user made: a built-in theme as the starting point, the colours
 /// they changed (`overrides`), and a background. Colours that were not changed
@@ -249,6 +135,12 @@ class CustomTheme {
 
     final muted = bgSet || textSet;
     final accent = o(CcToken.accent) ?? b.accent;
+    var textMuted = o(CcToken.textMuted) ?? (muted ? Color.lerp(text, bg, 0.35)! : b.textMuted);
+    var textFaint = o(CcToken.textFaint) ?? (muted ? Color.lerp(text, bg, 0.6)! : b.textFaint);
+    // Over colours the secondary texts get stronger, so the colours can stay vivid.
+    if (background.isColored) {
+      textMuted = textFaint = strongMuted(textMuted, text, bg);
+    }
     return CcColors(
       bg: bg,
       surface1: surface(CcToken.surface1, b.surface1, 0.05),
@@ -261,12 +153,8 @@ class CustomTheme {
       onAccent:
           o(CcToken.onAccent) ?? (accentSet ? onAccentFor(accent) : b.onAccent),
       text: text,
-      textMuted:
-          o(CcToken.textMuted) ??
-          (muted ? Color.lerp(text, bg, 0.35)! : b.textMuted),
-      textFaint:
-          o(CcToken.textFaint) ??
-          (muted ? Color.lerp(text, bg, 0.6)! : b.textFaint),
+      textMuted: textMuted,
+      textFaint: textFaint,
       heroBase:
           o(CcToken.heroBase) ??
           (accentSet || bgSet ? heroFor(accent, light) : b.heroBase),
@@ -285,7 +173,8 @@ class CustomTheme {
   }
 
   Map<String, Object?> toJson() => {
-    'v': 1,
+    // 2 only with a kind that version 1 does not have.
+    'v': background.rawKind != null || background.kind.index >= ThemeBackgroundKind.mesh.index ? 2 : 1,
     'id': id,
     'name': name,
     'base': base.name,
@@ -394,30 +283,23 @@ String customThemeSettingValue(String id) => 'custom:$id';
 String? customThemeIdOf(String setting) =>
     setting.startsWith('custom:') ? setting.substring(7) : null;
 
-/// [fg] moved lighter or darker (keeping its hue) until it reads against [bg]
-/// with at least [min] contrast; [fg] itself when it already does. Gives the
-/// best of black and white if nothing in between is enough.
-Color ensureContrast(Color fg, Color bg, {double min = 4.5}) {
-  if (contrastRatio(fg, bg) >= min) return fg;
-  final hsl = HSLColor.fromColor(fg);
-  final lighter = bg.computeLuminance() < 0.18;
-  var l = hsl.lightness;
-  for (var i = 0; i < 100; i++) {
-    l = (l + (lighter ? 0.01 : -0.01)).clamp(0.0, 1.0);
-    final c = hsl.withLightness(l).toColor();
-    if (contrastRatio(c, bg) >= min) return c;
-    if (l == 0 || l == 1) break;
-  }
-  return contrastRatio(const Color(0xFFFFFFFF), bg) >=
-          contrastRatio(const Color(0xFF000000), bg)
-      ? const Color(0xFFFFFFFF)
-      : const Color(0xFF000000);
-}
-
 /// True when any pair of the editor's contrast list (text, muted text, on-accent,
 /// accent) is under its minimum. Only a warning: colours are never changed (D-07, D-13).
-bool hasLowContrastText(CcColors c) =>
+///
+/// With [background] the muted text is also checked on its colours ([cover]:
+/// those of the cover, for that kind; [imagePoint]: see `worstPixel`).
+bool hasLowContrastText(
+  CcColors c, {
+  ThemeBackground background = const ThemeBackground(),
+  List<Color> cover = const [],
+  Color? imagePoint,
+}) =>
     contrastRatio(c.text, c.bg) < 4.5 ||
     contrastRatio(c.textMuted, Color.alphaBlend(c.surface1, c.bg)) < 4.5 ||
     contrastRatio(c.onAccent, c.accent) < 4.5 ||
-    contrastRatio(c.accent, c.bg) < 3;
+    contrastRatio(c.accent, c.bg) < 3 ||
+    [
+      ...safeBackgroundColors(background, c, cover: cover),
+      if (background.kind == ThemeBackgroundKind.gradient) ?background.gradientEnd,
+      if (background.kind == ThemeBackgroundKind.image) ?imagePoint,
+    ].any((w) => contrastRatio(c.textMuted, w) < 4.5);

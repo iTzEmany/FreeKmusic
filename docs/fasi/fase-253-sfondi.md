@@ -11,17 +11,17 @@ Codice: `lib/core/theme/custom_theme.dart` (enum `:25`, `ThemeBackground :30`, `
 Regole: file ≤ 600 righe e `build` ≤ 150 (ratchet); errori con `AppLog`; testi nelle 6 lingue con `scripts/arb_add.py`; contrasto del testo ≥ 4,5:1 su ogni sfondo e tema; testo al 200 % senza overflow; nessuna chiave di preferenza rinominata.
 
 ## Task
-- [ ] 253.1 Modello v2 e formato salvato (F-1590, F-1591) — **revisione con modello forte** (dati salvati)
+- [x] 253.1 Modello v2 e formato salvato (F-1590, F-1591) — **revisione con modello forte** (dati salvati)
   - File: `custom_theme.dart` (se supera 450 righe sposta `ThemeBackground` in `lib/core/theme/theme_background_model.dart`), `test/ui/custom_theme_test.dart`, `test/ui/custom_theme_json_compat_test.dart`, `test/services/backup/restore_service_test.dart`.
   - Passi: 1) l'enum diventa `{solid, gradient, image, mesh, blobs, waves, cover}` (i tre nomi vecchi restano, i nuovi in coda); 2) campi nuovi: `colors` (2-4 colori opachi; elementi non interi scartati, oltre 4 si tengono i primi 4, meno di 2 per `mesh/blobs/waves` = tinta unita), `variant` (0 = A, 1 = B, fuori range = 0), `animated` (falso), `intensity` (0,3-1, base 0,9); 3) `isCustom` per `mesh/blobs/waves` con ≥ 2 colori e per `cover` sempre; 4) JSON: stesse chiavi di oggi più `colors`, `variant`, `animated`, `intensity`, scritte **solo se non di base**; `'v'` vale 2 solo se il tema usa un tipo nuovo, altrimenti 1: un tema v1 si ricodifica identico byte per byte; 5) un `kind` sconosciuto (un tipo futuro) si dipinge come tinta unita ma il nome originale si tiene (`rawKind`) e si riscrive uguale finché l'utente non cambia tipo; 6) `forExport()` e `CustomThemes.encode` restano gli unici percorsi (nessuna sync dei temi); 7) il ripristino di un backup con temi v1 o v2 non perde campi (`restore_service.dart` riaggancia solo l'immagine).
   - Comando mirato: `flutter test test/ui/custom_theme_test.dart test/ui/custom_theme_json_compat_test.dart test/services/backup/restore_service_test.dart test/data/settings_prefs_fixture_test.dart` + `flutter analyze`
   - Fatto quando: i 3 JSON v1 della fixture si ricodificano identici; `colors` con 0, 1, 9 elementi o non interi ripulito; un decode con enum «ridotto» di un v2 (simulato) tiene `colors`; kind «hologram» → tinta unita e riscritto «hologram»; restore di `v14_backup.zip` e `v28_backup.zip` ancora riuscito.
-- [ ] 253.2 Leggibilità garantita (F-1592)
+- [x] 253.2 Leggibilità garantita (F-1592)
   - File: nuovo `lib/core/theme/background_contrast.dart` (puro Dart), `custom_theme.dart` (`hasLowContrastText :419`), `cover_tint.dart`, `test/ui/theme_contrast_test.dart`, nuovo `test/ui/background_contrast_test.dart`.
   - Passi: 1) `mutedStrong = lerp(textMuted, text, 0.5)` (≈ #CFC7DC su Notte, #463C5A su Chiaro, come il mockup); 2) limite di luminanza: tema scuro `Ymax = (L(mutedStrong)+0,05)/4,6 − 0,05`, tema chiaro `Ymin = 4,6·(L(mutedStrong)+0,05) − 0,05`; ogni colore sopra il limite si porta sul limite conservando tinta e vivacità (bisezione su OKLCH, 22 passi); 3) `intensity` mescola il colore **verso `bg`**, mai oltre il limite; 4) sui tipi a colori (`mesh/blobs/waves/cover`) `textMuted` = `mutedStrong` e `textFaint` = `textMuted`; solid, gradient e image restano come oggi; 5) `hasLowContrastText` usa il colore peggiore fra tutti i colori dello sfondo già limitati; per `image` misura il punto più chiaro della copia sfocata dopo `dim` e, sotto 4,5, l'editor mostra l'avviso (nessuna modifica automatica: i temi esistenti non cambiano); 6) per `cover` B e per le immagini nuove la copia sfocata (fatta una volta, fuori dal thread UI con `compute`) ha ogni canale limitato al tetto equivalente.
   - Comando mirato: `flutter test test/ui/background_contrast_test.dart test/ui/theme_contrast_test.dart test/ui/cover_tint_test.dart` + `flutter analyze`
   - Fatto quando: per ogni tipo × A/B × tema scuro/chiaro × 6 copertine di prova (giallo vivo, quasi nera, grigia, chiara, scura, saturata) `textMuted` e `textFaint` hanno ≥ 4,5:1 sul colore peggiore; `intensity` 0,3 e 1 non rompono il limite; i temi v1 danno gli stessi colori di prima.
-- [ ] 253.3 Palette dalla copertina (F-1593)
+- [x] 253.3 Palette dalla copertina (F-1593)
   - File: `lib/ui/theme/cover_tint.dart`, `test/ui/cover_tint_test.dart`.
   - Passi: 1) `coverPaletteProvider(coverKey)` accanto a `coverTintProvider`, stessi 24×24 px e stessa cache `keepAlive`: 4 secchi per tonalità, i più popolosi, ordinati per peso, grigi = un solo secchio; 2) mai una lettura di file in più; 3) senza copertina o su errore (`AppLog`) restituisce lista vuota.
   - Comando mirato: `flutter test test/ui/cover_tint_test.dart` + `flutter analyze`
@@ -54,3 +54,6 @@ Regole: file ≤ 600 righe e `build` ≤ 150 (ratchet); errori con `AppLog`; tes
 Guardare gli otto sfondi sul Redmi, con e senza animazione (volume 0); scegliere un'eventuale correzione di colore dei «suggerimenti».
 
 ## Note di deviazione
+
+- 253.1: `ensureContrast` spostata in `palette.dart` (rompeva il ratchet dei cicli), modello in `theme_background_model.dart`.
+- 253.2: la misura del punto più chiaro dell'immagine è `worstPixel` (pura); decodifica e avviso nell'editor vanno in 253.6, il ritaglio dei canali (`clampChannels`) in 253.4.
