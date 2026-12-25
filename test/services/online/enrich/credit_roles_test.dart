@@ -20,6 +20,7 @@ void main() {
   test('«artist» is translated', () {
     expect(creditRoleLabel(lookupAppLocalizations(const Locale('it')), 'artist'), 'Artista');
     expect(creditGroup('artist'), CreditGroup.other);
+    expect(creditRoleLabel(lookupAppLocalizations(const Locale('it')), 'backgroundvocalist'), 'Cori');
   });
 
   test('an unknown role is shown raw, in the other group', () {

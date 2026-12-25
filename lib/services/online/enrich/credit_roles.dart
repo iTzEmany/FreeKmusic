@@ -10,7 +10,7 @@ typedef _Label = String Function(AppLocalizations);
 final Map<String, (CreditGroup, _Label)> _roles = {
   for (final r in ['vocal', 'vocals', 'lead vocals', 'singer'])
     r: (CreditGroup.performers, (l) => l.creditRoleVocals),
-  for (final r in ['background vocals', 'backing vocals'])
+  for (final r in ['background vocals', 'backing vocals', 'backgroundvocalist'])
     r: (CreditGroup.performers, (l) => l.creditRoleBackingVocals),
   'guitar': (CreditGroup.performers, (l) => l.creditRoleGuitar),
   for (final r in ['bass guitar', 'bass'])
