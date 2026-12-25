@@ -5991,5 +5991,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bgMesh": "3-4 couleurs",
+  "bgBlobs": "Taches floues",
+  "bgWaves": "Vagues",
+  "bgCover": "D’après la pochette",
+  "bgStyle": "Style",
+  "bgMeshA": "Doux",
+  "bgMeshB": "En bandes",
+  "bgBlobsA": "Nuages",
+  "bgBlobsB": "Gouttes",
+  "bgWavesA": "Couches",
+  "bgWavesB": "Courbes de niveau",
+  "bgCoverA": "Couleurs fondues",
+  "bgCoverB": "Pochette floutée",
+  "bgColors": "Couleurs ({count})",
+  "@bgColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bgColorN": "Couleur {n}",
+  "@bgColorN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bgAddColor": "Ajouter une couleur",
+  "bgRemoveColor": "Retirer une couleur",
+  "bgPresetSunset": "Crépuscule",
+  "bgPresetLagoon": "Lagune",
+  "bgPresetForest": "Forêt",
+  "bgPresetRaspberry": "Framboise",
+  "bgPresetPaper": "Papier",
+  "bgPresetEmber": "Braise",
+  "bgCoverColors": "Tirées de la pochette du titre en cours : elles changent avec le titre.",
+  "bgIntensity": "Intensité",
+  "bgAnimated": "Fond animé",
+  "bgAnimatedHint": "S’arrête avec les animations réduites",
+  "bgDarkened": "Couleur assombrie pour la lisibilité",
+  "bgLightened": "Couleur éclaircie pour la lisibilité",
+  "themeColorAdapted": "adaptée pour la lisibilité",
+  "themeFaintAsMuted": "sur les fonds colorés, identique au texte secondaire"
 }

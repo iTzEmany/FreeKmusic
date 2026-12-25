@@ -6831,5 +6831,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bgMesh": "3-4 colori",
+  "bgBlobs": "Macchie sfumate",
+  "bgWaves": "Onde",
+  "bgCover": "Dalla copertina",
+  "bgStyle": "Stile",
+  "bgMeshA": "Morbido",
+  "bgMeshB": "A fasce",
+  "bgBlobsA": "Nuvole",
+  "bgBlobsB": "Gocce",
+  "bgWavesA": "Strati",
+  "bgWavesB": "Linee di livello",
+  "bgCoverA": "Colori sfumati",
+  "bgCoverB": "Copertina sfocata",
+  "bgColors": "Colori ({count})",
+  "@bgColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bgColorN": "Colore {n}",
+  "@bgColorN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bgAddColor": "Aggiungi un colore",
+  "bgRemoveColor": "Togli un colore",
+  "bgPresetSunset": "Tramonto",
+  "bgPresetLagoon": "Laguna",
+  "bgPresetForest": "Bosco",
+  "bgPresetRaspberry": "Lampone",
+  "bgPresetPaper": "Carta",
+  "bgPresetEmber": "Brace",
+  "bgCoverColors": "Presi dalla copertina del brano in riproduzione: cambiano con il brano.",
+  "bgIntensity": "Intensità",
+  "bgAnimated": "Sfondo animato",
+  "bgAnimatedHint": "Si ferma con le animazioni ridotte",
+  "bgDarkened": "Colore scurito per la leggibilità",
+  "bgLightened": "Colore schiarito per la leggibilità",
+  "themeColorAdapted": "adattato per la leggibilità",
+  "themeFaintAsMuted": "sugli sfondi a colori è uguale al testo secondario"
 }

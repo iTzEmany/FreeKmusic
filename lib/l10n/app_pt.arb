@@ -5991,5 +5991,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bgMesh": "3-4 cores",
+  "bgBlobs": "Manchas suaves",
+  "bgWaves": "Ondas",
+  "bgCover": "Da capa",
+  "bgStyle": "Estilo",
+  "bgMeshA": "Suave",
+  "bgMeshB": "Em faixas",
+  "bgBlobsA": "Nuvens",
+  "bgBlobsB": "Gotas",
+  "bgWavesA": "Camadas",
+  "bgWavesB": "Curvas de nível",
+  "bgCoverA": "Cores suaves",
+  "bgCoverB": "Capa desfocada",
+  "bgColors": "Cores ({count})",
+  "@bgColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bgColorN": "Cor {n}",
+  "@bgColorN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bgAddColor": "Adicionar uma cor",
+  "bgRemoveColor": "Remover uma cor",
+  "bgPresetSunset": "Pôr do sol",
+  "bgPresetLagoon": "Lagoa",
+  "bgPresetForest": "Bosque",
+  "bgPresetRaspberry": "Framboesa",
+  "bgPresetPaper": "Papel",
+  "bgPresetEmber": "Brasa",
+  "bgCoverColors": "Tiradas da capa da faixa em reprodução: mudam com a faixa.",
+  "bgIntensity": "Intensidade",
+  "bgAnimated": "Fundo animado",
+  "bgAnimatedHint": "Para com as animações reduzidas",
+  "bgDarkened": "Cor escurecida para facilitar a leitura",
+  "bgLightened": "Cor clareada para facilitar a leitura",
+  "themeColorAdapted": "adaptada para leitura",
+  "themeFaintAsMuted": "em fundos coloridos é igual ao texto secundário"
 }

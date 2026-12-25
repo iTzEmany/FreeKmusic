@@ -75,7 +75,17 @@ String blurredVariantPath(String path, double blur) =>
 /// picture is drawn as it is, with no filter to compute at every frame.
 /// [blur] keeps the meaning it had on screen (logical pixels on a phone about
 /// 900 tall). Null when [path] cannot be read.
-Future<String?> blurredBackground(String path, double blur) async {
+Future<String?> blurredBackground(String path, double blur) {
+  final out = blurredVariantPath(path, blur);
+  // The app and the theme preview ask together: one write per file.
+  return _blurring[out] ??= _blur(path, blur).whenComplete(() {
+    _blurring.remove(out);
+  });
+}
+
+final _blurring = <String, Future<String?>>{};
+
+Future<String?> _blur(String path, double blur) async {
   final out = blurredVariantPath(path, blur);
   if (await File(out).exists()) return out;
   ui.ImmutableBuffer? buffer;

@@ -9,13 +9,16 @@ import '../../../services/theme/background_image.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../../core/theme/cc_colors.dart';
+import '../../theme/background_presets.dart';
 import '../../widgets/color_picker.dart';
+import 'background_colors_editor.dart';
+import 'background_kind_grid.dart';
 import 'theme_labels.dart';
 import '../../widgets/segmented_blocks.dart';
 import '../../widgets/show_msg.dart';
 
-/// The «Sfondo delle pagine» part of the theme editor: plain colour, gradient
-/// or a picture, and whether Now playing keeps the tint of the cover.
+/// The «Sfondo delle pagine» part of the theme editor: the kind, what each
+/// kind asks for, and whether Now playing keeps the tint of the cover.
 class ThemeBackgroundEditor extends StatefulWidget {
   const ThemeBackgroundEditor({
     super.key,
@@ -49,7 +52,29 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
   bool _endOpen = false;
   bool _busy = false;
 
+  /// The colour swatch being edited, and the colours the kind previews keep
+  /// showing meanwhile (they are not painted again at every drag step).
+  int? _swatch;
+  List<Color>? _held;
+
   ThemeBackground get _b => widget.background;
+
+  /// Kinds keep each other's choices; picking one drops an unknown `rawKind`.
+  void _setKind(ThemeBackgroundKind kind) {
+    var next = _b.copyWith(kind: kind);
+    if (kind == ThemeBackgroundKind.gradient && next.gradientEnd == null) {
+      next = next.copyWith(gradientEnd: widget.colors.heroBase);
+    }
+    final listed = kind == ThemeBackgroundKind.mesh || kind == ThemeBackgroundKind.blobs || kind == ThemeBackgroundKind.waves;
+    if (listed && next.colors.length < 2) next = next.copyWith(colors: defaultBackgroundColors(kind));
+    _openSwatch(null);
+    widget.onChanged(next);
+  }
+
+  void _openSwatch(int? i) => setState(() {
+    _swatch = i;
+    _held = i == null ? null : _b.colors;
+  });
 
   Future<File?> _defaultPick() async {
     final res = await FilePicker.pickFiles(type: FileType.image);
@@ -72,6 +97,53 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
     widget.onChanged(_b.copyWith(kind: ThemeBackgroundKind.image, imagePath: path, clamped: true));
   }
 
+  List<Widget> _coloured(BuildContext context) {
+    final l = context.l10n;
+    final (a, b) = switch (_b.kind) {
+      ThemeBackgroundKind.blobs => (l.bgBlobsA, l.bgBlobsB),
+      ThemeBackgroundKind.waves => (l.bgWavesA, l.bgWavesB),
+      ThemeBackgroundKind.cover => (l.bgCoverA, l.bgCoverB),
+      _ => (l.bgMeshA, l.bgMeshB),
+    };
+    return [
+      const SizedBox(height: CcDims.gap16),
+      Text(l.bgStyle, style: Theme.of(context).textTheme.titleSmall),
+      const SizedBox(height: CcDims.gap8),
+      SegmentedBlocks<int>(
+        items: [BlockItem(value: 0, label: a), BlockItem(value: 1, label: b)],
+        selected: _b.variant,
+        onChanged: (v) => widget.onChanged(_b.copyWith(variant: v)),
+      ),
+      const SizedBox(height: CcDims.gap16),
+      if (_b.kind == ThemeBackgroundKind.cover)
+        Text(l.bgCoverColors, style: TextStyle(color: context.cc.textMuted))
+      else
+        BackgroundColorsEditor(
+          colors: _b.colors,
+          open: _swatch,
+          recent: widget.recent,
+          onOpen: _openSwatch,
+          onChanged: (c) => widget.onChanged(_b.copyWith(colors: c)),
+        ),
+      _SliderRow(
+        label: l.bgIntensity,
+        value: _b.intensity,
+        min: 0.3,
+        max: 1,
+        divisions: 14,
+        shown: '${(_b.intensity * 100).round()}%',
+        onChanged: (v) => widget.onChanged(_b.copyWith(intensity: v)),
+      ),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l.bgAnimated),
+        subtitle: Text(l.bgAnimatedHint),
+        value: _b.animated,
+        onChanged: (v) => widget.onChanged(_b.copyWith(animated: v)),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -83,20 +155,11 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
       children: [
         Text(l.themeBackground, style: text.titleSmall),
         const SizedBox(height: CcDims.gap8),
-        SegmentedBlocks<ThemeBackgroundKind>(
-          items: [
-            BlockItem(value: ThemeBackgroundKind.solid, icon: Icons.format_color_fill, label: l.bgSolid),
-            BlockItem(value: ThemeBackgroundKind.gradient, icon: Icons.gradient, label: l.bgGradient),
-            BlockItem(value: ThemeBackgroundKind.image, icon: Icons.image_outlined, label: l.bgImage),
-          ],
-          selected: _b.kind,
-          onChanged: (kind) {
-            widget.onChanged(
-              kind == ThemeBackgroundKind.gradient && _b.gradientEnd == null
-                  ? _b.copyWith(kind: kind, gradientEnd: widget.colors.heroBase)
-                  : _b.copyWith(kind: kind),
-            );
-          },
+        BackgroundKindGrid(
+          colors: widget.colors,
+          background: _b,
+          picked: _held ?? _b.colors,
+          onPick: _setKind,
         ),
         if (_b.kind == ThemeBackgroundKind.gradient) ...[
           ListTile(
@@ -180,6 +243,7 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
             ),
           ],
         ],
+        if (_b.kind.index >= ThemeBackgroundKind.mesh.index) ..._coloured(context),
         if (_b.kind != ThemeBackgroundKind.solid)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -210,19 +274,25 @@ class _SliderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final slider = Slider(
+      value: value.clamp(min, max),
+      min: min,
+      max: max,
+      divisions: divisions,
+      semanticFormatterCallback: (_) => '$label $shown',
+      onChanged: onChanged,
+    );
+    // With large text the label and the value go above the slider.
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [Text('$label, $shown'), slider],
+      );
+    }
     return Row(
       children: [
         SizedBox(width: 110, child: Text(label)),
-        Expanded(
-          child: Slider(
-            value: value.clamp(min, max),
-            min: min,
-            max: max,
-            divisions: divisions,
-            semanticFormatterCallback: (_) => shown,
-            onChanged: onChanged,
-          ),
-        ),
+        Expanded(child: slider),
         SizedBox(width: 44, child: Text(shown, textAlign: TextAlign.end)),
       ],
     );

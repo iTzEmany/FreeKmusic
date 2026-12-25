@@ -10730,4 +10730,103 @@ class AppLocalizationsEs extends AppLocalizations {
   String jamHeartFileOf(String name) {
     return 'archivo de $name';
   }
+
+  @override
+  String get bgMesh => '3-4 colores';
+
+  @override
+  String get bgBlobs => 'Manchas suaves';
+
+  @override
+  String get bgWaves => 'Olas';
+
+  @override
+  String get bgCover => 'De la carátula';
+
+  @override
+  String get bgStyle => 'Estilo';
+
+  @override
+  String get bgMeshA => 'Suave';
+
+  @override
+  String get bgMeshB => 'En franjas';
+
+  @override
+  String get bgBlobsA => 'Nubes';
+
+  @override
+  String get bgBlobsB => 'Gotas';
+
+  @override
+  String get bgWavesA => 'Capas';
+
+  @override
+  String get bgWavesB => 'Curvas de nivel';
+
+  @override
+  String get bgCoverA => 'Colores difuminados';
+
+  @override
+  String get bgCoverB => 'Carátula desenfocada';
+
+  @override
+  String bgColors(int count) {
+    return 'Colores ($count)';
+  }
+
+  @override
+  String bgColorN(int n) {
+    return 'Color $n';
+  }
+
+  @override
+  String get bgAddColor => 'Añadir un color';
+
+  @override
+  String get bgRemoveColor => 'Quitar un color';
+
+  @override
+  String get bgPresetSunset => 'Atardecer';
+
+  @override
+  String get bgPresetLagoon => 'Laguna';
+
+  @override
+  String get bgPresetForest => 'Bosque';
+
+  @override
+  String get bgPresetRaspberry => 'Frambuesa';
+
+  @override
+  String get bgPresetPaper => 'Papel';
+
+  @override
+  String get bgPresetEmber => 'Brasa';
+
+  @override
+  String get bgCoverColors =>
+      'Tomados de la carátula de la canción en reproducción: cambian con la canción.';
+
+  @override
+  String get bgIntensity => 'Intensidad';
+
+  @override
+  String get bgAnimated => 'Fondo animado';
+
+  @override
+  String get bgAnimatedHint => 'Se detiene con las animaciones reducidas';
+
+  @override
+  String get bgDarkened => 'Color oscurecido para que se lea bien';
+
+  @override
+  String get bgLightened => 'Color aclarado para que se lea bien';
+
+  @override
+  String get themeColorAdapted => 'adaptado para que se lea';
+
+  @override
+  String get themeFaintAsMuted =>
+      'sobre fondos de color es igual al texto secundario';
 }

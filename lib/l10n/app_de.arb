@@ -5781,5 +5781,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bgMesh": "3-4 Farben",
+  "bgBlobs": "Weiche Flecken",
+  "bgWaves": "Wellen",
+  "bgCover": "Aus dem Cover",
+  "bgStyle": "Stil",
+  "bgMeshA": "Weich",
+  "bgMeshB": "Streifen",
+  "bgBlobsA": "Wolken",
+  "bgBlobsB": "Tropfen",
+  "bgWavesA": "Schichten",
+  "bgWavesB": "Höhenlinien",
+  "bgCoverA": "Weiche Farben",
+  "bgCoverB": "Unscharfes Cover",
+  "bgColors": "Farben ({count})",
+  "@bgColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bgColorN": "Farbe {n}",
+  "@bgColorN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bgAddColor": "Farbe hinzufügen",
+  "bgRemoveColor": "Farbe entfernen",
+  "bgPresetSunset": "Abendrot",
+  "bgPresetLagoon": "Lagune",
+  "bgPresetForest": "Wald",
+  "bgPresetRaspberry": "Himbeere",
+  "bgPresetPaper": "Papier",
+  "bgPresetEmber": "Glut",
+  "bgCoverColors": "Aus dem Cover des laufenden Titels: Sie wechseln mit dem Titel.",
+  "bgIntensity": "Intensität",
+  "bgAnimated": "Animierter Hintergrund",
+  "bgAnimatedHint": "Stoppt bei reduzierten Animationen",
+  "bgDarkened": "Farbe zur Lesbarkeit abgedunkelt",
+  "bgLightened": "Farbe zur Lesbarkeit aufgehellt",
+  "themeColorAdapted": "zur Lesbarkeit angepasst",
+  "themeFaintAsMuted": "auf farbigen Hintergründen wie der Sekundärtext"
 }

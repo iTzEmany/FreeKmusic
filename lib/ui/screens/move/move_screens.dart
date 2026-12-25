@@ -15,6 +15,7 @@ import '../share/pairing_dialogs.dart';
 import 'move_confirm_dialog.dart';
 import 'move_progress.dart';
 import 'move_summary.dart';
+import '../../theme/colored_background.dart' show CoversBackground;
 
 /// One step of the procedure (mockup A): the four-segment phase bar, the content, the buttons at the bottom.
 /// On a wide window it is a central panel.
@@ -98,7 +99,7 @@ class _MoveStep extends StatelessWidget {
         ],
       ),
     );
-    return Scaffold(
+    return CoversBackground(active: true, child: Scaffold(
       backgroundColor: cc.bg,
       body: SafeArea(
         child: Center(
@@ -117,7 +118,7 @@ class _MoveStep extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

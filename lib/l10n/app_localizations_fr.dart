@@ -10906,4 +10906,103 @@ class AppLocalizationsFr extends AppLocalizations {
   String jamHeartFileOf(String name) {
     return 'fichier de $name';
   }
+
+  @override
+  String get bgMesh => '3-4 couleurs';
+
+  @override
+  String get bgBlobs => 'Taches floues';
+
+  @override
+  String get bgWaves => 'Vagues';
+
+  @override
+  String get bgCover => 'D’après la pochette';
+
+  @override
+  String get bgStyle => 'Style';
+
+  @override
+  String get bgMeshA => 'Doux';
+
+  @override
+  String get bgMeshB => 'En bandes';
+
+  @override
+  String get bgBlobsA => 'Nuages';
+
+  @override
+  String get bgBlobsB => 'Gouttes';
+
+  @override
+  String get bgWavesA => 'Couches';
+
+  @override
+  String get bgWavesB => 'Courbes de niveau';
+
+  @override
+  String get bgCoverA => 'Couleurs fondues';
+
+  @override
+  String get bgCoverB => 'Pochette floutée';
+
+  @override
+  String bgColors(int count) {
+    return 'Couleurs ($count)';
+  }
+
+  @override
+  String bgColorN(int n) {
+    return 'Couleur $n';
+  }
+
+  @override
+  String get bgAddColor => 'Ajouter une couleur';
+
+  @override
+  String get bgRemoveColor => 'Retirer une couleur';
+
+  @override
+  String get bgPresetSunset => 'Crépuscule';
+
+  @override
+  String get bgPresetLagoon => 'Lagune';
+
+  @override
+  String get bgPresetForest => 'Forêt';
+
+  @override
+  String get bgPresetRaspberry => 'Framboise';
+
+  @override
+  String get bgPresetPaper => 'Papier';
+
+  @override
+  String get bgPresetEmber => 'Braise';
+
+  @override
+  String get bgCoverColors =>
+      'Tirées de la pochette du titre en cours : elles changent avec le titre.';
+
+  @override
+  String get bgIntensity => 'Intensité';
+
+  @override
+  String get bgAnimated => 'Fond animé';
+
+  @override
+  String get bgAnimatedHint => 'S’arrête avec les animations réduites';
+
+  @override
+  String get bgDarkened => 'Couleur assombrie pour la lisibilité';
+
+  @override
+  String get bgLightened => 'Couleur éclaircie pour la lisibilité';
+
+  @override
+  String get themeColorAdapted => 'adaptée pour la lisibilité';
+
+  @override
+  String get themeFaintAsMuted =>
+      'sur les fonds colorés, identique au texte secondaire';
 }

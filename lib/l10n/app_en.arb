@@ -5784,5 +5784,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bgMesh": "3-4 colours",
+  "bgBlobs": "Soft blobs",
+  "bgWaves": "Waves",
+  "bgCover": "From the cover",
+  "bgStyle": "Style",
+  "bgMeshA": "Soft",
+  "bgMeshB": "Bands",
+  "bgBlobsA": "Clouds",
+  "bgBlobsB": "Drops",
+  "bgWavesA": "Layers",
+  "bgWavesB": "Contour lines",
+  "bgCoverA": "Soft colours",
+  "bgCoverB": "Blurred cover",
+  "bgColors": "Colours ({count})",
+  "@bgColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bgColorN": "Colour {n}",
+  "@bgColorN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bgAddColor": "Add a colour",
+  "bgRemoveColor": "Remove a colour",
+  "bgPresetSunset": "Sunset",
+  "bgPresetLagoon": "Lagoon",
+  "bgPresetForest": "Forest",
+  "bgPresetRaspberry": "Raspberry",
+  "bgPresetPaper": "Paper",
+  "bgPresetEmber": "Ember",
+  "bgCoverColors": "Taken from the cover of the track playing: they change with the track.",
+  "bgIntensity": "Intensity",
+  "bgAnimated": "Animated background",
+  "bgAnimatedHint": "Stops with reduced motion",
+  "bgDarkened": "Colour darkened so text stays readable",
+  "bgLightened": "Colour lightened so text stays readable",
+  "themeColorAdapted": "adapted for readability",
+  "themeFaintAsMuted": "on colour backgrounds it matches the secondary text"
 }

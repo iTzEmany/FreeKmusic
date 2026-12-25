@@ -10863,4 +10863,103 @@ class AppLocalizationsPt extends AppLocalizations {
   String jamHeartFileOf(String name) {
     return 'ficheiro de $name';
   }
+
+  @override
+  String get bgMesh => '3-4 cores';
+
+  @override
+  String get bgBlobs => 'Manchas suaves';
+
+  @override
+  String get bgWaves => 'Ondas';
+
+  @override
+  String get bgCover => 'Da capa';
+
+  @override
+  String get bgStyle => 'Estilo';
+
+  @override
+  String get bgMeshA => 'Suave';
+
+  @override
+  String get bgMeshB => 'Em faixas';
+
+  @override
+  String get bgBlobsA => 'Nuvens';
+
+  @override
+  String get bgBlobsB => 'Gotas';
+
+  @override
+  String get bgWavesA => 'Camadas';
+
+  @override
+  String get bgWavesB => 'Curvas de nível';
+
+  @override
+  String get bgCoverA => 'Cores suaves';
+
+  @override
+  String get bgCoverB => 'Capa desfocada';
+
+  @override
+  String bgColors(int count) {
+    return 'Cores ($count)';
+  }
+
+  @override
+  String bgColorN(int n) {
+    return 'Cor $n';
+  }
+
+  @override
+  String get bgAddColor => 'Adicionar uma cor';
+
+  @override
+  String get bgRemoveColor => 'Remover uma cor';
+
+  @override
+  String get bgPresetSunset => 'Pôr do sol';
+
+  @override
+  String get bgPresetLagoon => 'Lagoa';
+
+  @override
+  String get bgPresetForest => 'Bosque';
+
+  @override
+  String get bgPresetRaspberry => 'Framboesa';
+
+  @override
+  String get bgPresetPaper => 'Papel';
+
+  @override
+  String get bgPresetEmber => 'Brasa';
+
+  @override
+  String get bgCoverColors =>
+      'Tiradas da capa da faixa em reprodução: mudam com a faixa.';
+
+  @override
+  String get bgIntensity => 'Intensidade';
+
+  @override
+  String get bgAnimated => 'Fundo animado';
+
+  @override
+  String get bgAnimatedHint => 'Para com as animações reduzidas';
+
+  @override
+  String get bgDarkened => 'Cor escurecida para facilitar a leitura';
+
+  @override
+  String get bgLightened => 'Cor clareada para facilitar a leitura';
+
+  @override
+  String get themeColorAdapted => 'adaptada para leitura';
+
+  @override
+  String get themeFaintAsMuted =>
+      'em fundos coloridos é igual ao texto secundário';
 }

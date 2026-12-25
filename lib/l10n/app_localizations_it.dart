@@ -10702,4 +10702,103 @@ class AppLocalizationsIt extends AppLocalizations {
   String jamHeartFileOf(String name) {
     return 'file di $name';
   }
+
+  @override
+  String get bgMesh => '3-4 colori';
+
+  @override
+  String get bgBlobs => 'Macchie sfumate';
+
+  @override
+  String get bgWaves => 'Onde';
+
+  @override
+  String get bgCover => 'Dalla copertina';
+
+  @override
+  String get bgStyle => 'Stile';
+
+  @override
+  String get bgMeshA => 'Morbido';
+
+  @override
+  String get bgMeshB => 'A fasce';
+
+  @override
+  String get bgBlobsA => 'Nuvole';
+
+  @override
+  String get bgBlobsB => 'Gocce';
+
+  @override
+  String get bgWavesA => 'Strati';
+
+  @override
+  String get bgWavesB => 'Linee di livello';
+
+  @override
+  String get bgCoverA => 'Colori sfumati';
+
+  @override
+  String get bgCoverB => 'Copertina sfocata';
+
+  @override
+  String bgColors(int count) {
+    return 'Colori ($count)';
+  }
+
+  @override
+  String bgColorN(int n) {
+    return 'Colore $n';
+  }
+
+  @override
+  String get bgAddColor => 'Aggiungi un colore';
+
+  @override
+  String get bgRemoveColor => 'Togli un colore';
+
+  @override
+  String get bgPresetSunset => 'Tramonto';
+
+  @override
+  String get bgPresetLagoon => 'Laguna';
+
+  @override
+  String get bgPresetForest => 'Bosco';
+
+  @override
+  String get bgPresetRaspberry => 'Lampone';
+
+  @override
+  String get bgPresetPaper => 'Carta';
+
+  @override
+  String get bgPresetEmber => 'Brace';
+
+  @override
+  String get bgCoverColors =>
+      'Presi dalla copertina del brano in riproduzione: cambiano con il brano.';
+
+  @override
+  String get bgIntensity => 'Intensità';
+
+  @override
+  String get bgAnimated => 'Sfondo animato';
+
+  @override
+  String get bgAnimatedHint => 'Si ferma con le animazioni ridotte';
+
+  @override
+  String get bgDarkened => 'Colore scurito per la leggibilità';
+
+  @override
+  String get bgLightened => 'Colore schiarito per la leggibilità';
+
+  @override
+  String get themeColorAdapted => 'adattato per la leggibilità';
+
+  @override
+  String get themeFaintAsMuted =>
+      'sugli sfondi a colori è uguale al testo secondario';
 }

@@ -36,12 +36,12 @@ Regole: file ≤ 600 righe e `build` ≤ 150 (ratchet); errori con `AppLog`; tes
   - Passi: con `coverBackdrop` acceso nulla cambia (colore pieno `resolvedHeroTint`); con `coverBackdrop` spento e `isCustom`, `Scaffold(backgroundColor: Colors.transparent)`; con `isCustom` falso resta `cc.bg`. Il golden `desktop_*_now_playing*` si rigenera solo se cambia (D-20).
   - Comando mirato: `flutter test test/ui/now_playing_test.dart test/ui/now_playing_contrast_test.dart` + `flutter analyze`
   - Fatto quando: tre casi (tinta accesa, tinta spenta con tema custom, tinta spenta con tema semplice) provati; contrasto del player ≥ 4,5:1 su ogni tipo.
-- [ ] 253.6 Editor del tema (F-1597)
+- [x] 253.6 Editor del tema (F-1597)
   - File: `theme_background_editor.dart` (≤ 300 righe), nuovi `background_kind_grid.dart` e `background_colors_editor.dart` (stessa cartella), `theme_editor_screen.dart` (solo le righe che passano il nuovo stato; **non** deve crescere), ARB, `test/ui/theme_editor_test.dart`.
   - Passi: 1) griglia 3 colonne di 7 miniature (anteprima a 96×60, riuso di `AppBackground`), un elemento selezionato con `Semantics(selected)`, bersagli ≥ 48 dp; 2) per i tipi a colori: 3-4 campioni da 48 dp (si apre `CcColorPicker`), i 6 suggerimenti del mockup, scelta A/B con due pulsanti; `cover` senza campioni; 3) `Intensità` (cursore 30-100 %); 4) interruttore «Sfondo animato» (nessuna scelta Leggera/Ricca); 5) l'avviso `:300` diventa un segno sull'anteprima, che dice anche «Colore scurito per la leggibilità» quando un colore è stato limitato; 6) interruttore «tinta copertina nel player» invariato; 7) testi in 6 lingue con `scripts/arb_add.py` + `flutter gen-l10n`.
   - Comando mirato: `flutter test test/ui/theme_editor_test.dart test/ui/theme_tiles_test.dart test/ui/no_hardcoded_strings_test.dart test/ui/text_scale_2x_test.dart test/l10n` + `flutter analyze`
   - Fatto quando: scegli ogni tipo e versione e l'anteprima cambia; a scala 2,0 nessun overflow; `flutter test test/architecture/ratchet_test.dart` verde.
-- [ ] 253.7 Regole «superfici piatte» riscritte (F-1596)
+- [x] 253.7 Regole «superfici piatte» riscritte (F-1596)
   - File: `docs/architettura/ui-e-design.md` (`:136` e `:221`, più la nuova sezione «Sfondi»), `docs/decisioni.md` (annotare D-08, D-21, D-23, D-54 «sostituita per sfondi e pagine da: Sfondi a colori (giro-natale)»; l'anello unico segno di stato resta).
   - Passi: descrivere i 7 tipi, il formato v2, il limite di leggibilità, l'animazione e le trappole (nessun ticker se `animated` falso; `TickerMode` non ferma le schede nascoste).
   - Comando mirato: `python3 scripts/check_docs_links.py`
@@ -59,3 +59,5 @@ Guardare gli otto sfondi sul Redmi, con e senza animazione (volume 0); scegliere
 - 253.2: la misura del punto più chiaro dell'immagine è `worstPixel` (pura); decodifica e avviso nell'editor vanno in 253.6, il ritaglio dei canali (`clampChannels`) in 253.4.
 - 253.4: `colored_background.dart` accanto ai pittori; niente grana su mesh B (nessuna fusione additiva); «Copertina sfocata» comprime i canali sotto il tetto (come il mockup), le immagini nuove (`clamped`) li tagliano con il velo scuro già dentro.
 - Revisione W1: accento, accento chiaro ed errore dei temi a colori si schiariscono o scuriscono in `resolve()`; il testo principale entra nel limite.
+- 253.6: sfondo subito sotto l'anteprima (mockup); avviso e «scurito/schiarito» in `theme_preview.dart` (`ThemePreview` spostata lì); immagine dei temi vecchi misurata su una copia di 96 px; nell'importazione non c'è immagine né serve la copertina. Niente «Anteprima nel tema» scuro/chiaro del mockup (c'è «Parti da»); sottotitolo dell'animazione senza il risparmio energetico (non letto).
+- 253.6: `coverTintProvider` e `coverPaletteProvider` di nuovo `keepAlive`; `blurredBackground` unisce le richieste contemporanee; `CoversBackground` anche su modalità auto, video karaoke e trasferimento.

@@ -3,6 +3,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/ui/screens/car/car_mode_screen.dart';
 import 'package:codecore/ui/screens/car/car_playlists_sheet.dart';
+import 'package:codecore/ui/theme/colored_background.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,6 +31,8 @@ void main() {
     _phone(tester);
     final h = await Harness.create(tester);
     await h.pump(tester, const CarModeScreen());
+    await tester.pump();
+    expect(backgroundCovers.value, 1, reason: 'the page is opaque: the background behind it stops');
     expect(find.text('Niente in riproduzione'), findsOneWidget);
     expect(find.text('Esci'), findsOneWidget);
     final play = tester.getSize(find.ancestor(of: find.byTooltip('Riproduci'), matching: find.byType(SizedBox)).first);

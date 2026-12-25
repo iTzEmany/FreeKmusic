@@ -5781,5 +5781,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bgMesh": "3-4 colores",
+  "bgBlobs": "Manchas suaves",
+  "bgWaves": "Olas",
+  "bgCover": "De la carátula",
+  "bgStyle": "Estilo",
+  "bgMeshA": "Suave",
+  "bgMeshB": "En franjas",
+  "bgBlobsA": "Nubes",
+  "bgBlobsB": "Gotas",
+  "bgWavesA": "Capas",
+  "bgWavesB": "Curvas de nivel",
+  "bgCoverA": "Colores difuminados",
+  "bgCoverB": "Carátula desenfocada",
+  "bgColors": "Colores ({count})",
+  "@bgColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bgColorN": "Color {n}",
+  "@bgColorN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bgAddColor": "Añadir un color",
+  "bgRemoveColor": "Quitar un color",
+  "bgPresetSunset": "Atardecer",
+  "bgPresetLagoon": "Laguna",
+  "bgPresetForest": "Bosque",
+  "bgPresetRaspberry": "Frambuesa",
+  "bgPresetPaper": "Papel",
+  "bgPresetEmber": "Brasa",
+  "bgCoverColors": "Tomados de la carátula de la canción en reproducción: cambian con la canción.",
+  "bgIntensity": "Intensidad",
+  "bgAnimated": "Fondo animado",
+  "bgAnimatedHint": "Se detiene con las animaciones reducidas",
+  "bgDarkened": "Color oscurecido para que se lea bien",
+  "bgLightened": "Color aclarado para que se lea bien",
+  "themeColorAdapted": "adaptado para que se lea",
+  "themeFaintAsMuted": "sobre fondos de color es igual al texto secundario"
 }

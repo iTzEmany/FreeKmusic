@@ -10746,4 +10746,103 @@ class AppLocalizationsDe extends AppLocalizations {
   String jamHeartFileOf(String name) {
     return 'Datei von $name';
   }
+
+  @override
+  String get bgMesh => '3-4 Farben';
+
+  @override
+  String get bgBlobs => 'Weiche Flecken';
+
+  @override
+  String get bgWaves => 'Wellen';
+
+  @override
+  String get bgCover => 'Aus dem Cover';
+
+  @override
+  String get bgStyle => 'Stil';
+
+  @override
+  String get bgMeshA => 'Weich';
+
+  @override
+  String get bgMeshB => 'Streifen';
+
+  @override
+  String get bgBlobsA => 'Wolken';
+
+  @override
+  String get bgBlobsB => 'Tropfen';
+
+  @override
+  String get bgWavesA => 'Schichten';
+
+  @override
+  String get bgWavesB => 'Höhenlinien';
+
+  @override
+  String get bgCoverA => 'Weiche Farben';
+
+  @override
+  String get bgCoverB => 'Unscharfes Cover';
+
+  @override
+  String bgColors(int count) {
+    return 'Farben ($count)';
+  }
+
+  @override
+  String bgColorN(int n) {
+    return 'Farbe $n';
+  }
+
+  @override
+  String get bgAddColor => 'Farbe hinzufügen';
+
+  @override
+  String get bgRemoveColor => 'Farbe entfernen';
+
+  @override
+  String get bgPresetSunset => 'Abendrot';
+
+  @override
+  String get bgPresetLagoon => 'Lagune';
+
+  @override
+  String get bgPresetForest => 'Wald';
+
+  @override
+  String get bgPresetRaspberry => 'Himbeere';
+
+  @override
+  String get bgPresetPaper => 'Papier';
+
+  @override
+  String get bgPresetEmber => 'Glut';
+
+  @override
+  String get bgCoverColors =>
+      'Aus dem Cover des laufenden Titels: Sie wechseln mit dem Titel.';
+
+  @override
+  String get bgIntensity => 'Intensität';
+
+  @override
+  String get bgAnimated => 'Animierter Hintergrund';
+
+  @override
+  String get bgAnimatedHint => 'Stoppt bei reduzierten Animationen';
+
+  @override
+  String get bgDarkened => 'Farbe zur Lesbarkeit abgedunkelt';
+
+  @override
+  String get bgLightened => 'Farbe zur Lesbarkeit aufgehellt';
+
+  @override
+  String get themeColorAdapted => 'zur Lesbarkeit angepasst';
+
+  @override
+  String get themeFaintAsMuted =>
+      'auf farbigen Hintergründen wie der Sekundärtext';
 }

@@ -6,6 +6,7 @@ import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/custom_themes_providers.dart';
 import 'package:codecore/ui/screens/settings/theme_background_editor.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
+import 'package:codecore/ui/screens/settings/theme_preview.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/color_picker.dart';
@@ -289,5 +290,150 @@ void main() {
       expect(find.text('In riproduzione: tinta della copertina'), findsNothing);
       await h.dispose(tester);
     });
+
+    Finder tile(ThemeBackgroundKind k) => find.byKey(ValueKey('bg-kind-${k.name}'));
+
+    testWidgets('switching kinds keeps the colours and the picture, and drops an unknown kind', (tester) async {
+      const colors = [Color(0xFF112233), Color(0xFF445566)];
+      final (seen, _) = await pumpEditor(
+        tester,
+        start: const ThemeBackground(rawKind: 'hologram', colors: colors, imagePath: '/nowhere/bg.png', intensity: 0.5),
+      );
+      expect(tester.getSemantics(tile(ThemeBackgroundKind.solid)).flagsCollection.isSelected, ui.Tristate.isFalse);
+      for (final k in [ThemeBackgroundKind.waves, ThemeBackgroundKind.gradient, ThemeBackgroundKind.cover, ThemeBackgroundKind.solid]) {
+        await tester.tap(tile(k));
+        await _settle(tester);
+        expect(seen.last.kind, k);
+        expect(seen.last.rawKind, isNull);
+        expect(seen.last.colors, colors);
+        expect(seen.last.imagePath, '/nowhere/bg.png');
+        expect(tester.getSemantics(tile(k)).flagsCollection.isSelected, ui.Tristate.isTrue);
+      }
+      await h.dispose(tester);
+    });
+
+    testWidgets('colours: a suggestion, the swatch picker, add and remove; previews stay put meanwhile', (tester) async {
+      final (seen, _) = await pumpEditor(tester);
+      await tester.tap(tile(ThemeBackgroundKind.mesh));
+      await _settle(tester);
+      expect(seen.last.colors, hasLength(4), reason: 'a colour kind starts with a suggestion');
+      ThemeBackground thumb() => tester
+          .widget<AppBackground>(find.descendant(of: tile(ThemeBackgroundKind.blobs), matching: find.byType(AppBackground)))
+          .background;
+      final before = thumb();
+
+      tester.widget<Slider>(find.byType(Slider)).onChanged!(0.4);
+      await tester.pump();
+      tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Sfondo animato')).onChanged!(true);
+      await tester.pump();
+      expect((seen.last.intensity, seen.last.animated), (0.4, true));
+      expect(thumb(), before, reason: 'no repaint of the seven previews on a slider tick');
+
+      await tester.tap(find.byKey(const ValueKey('bg-color-0')));
+      await _settle(tester);
+      await tester.enterText(find.descendant(of: find.byType(CcColorPicker), matching: find.byType(TextField)), '#102030');
+      await tester.pump();
+      expect(seen.last.colors.first, const Color(0xFF102030));
+      expect(thumb(), before, reason: 'held while a colour is being picked');
+      await tester.tap(find.byKey(const ValueKey('bg-color-0')));
+      await _settle(tester);
+      expect(thumb().colors.first, const Color(0xFF102030));
+
+      await tester.tap(find.byTooltip('Togli un colore'));
+      await _settle(tester);
+      expect(seen.last.colors, hasLength(3));
+      await tester.tap(find.byTooltip('Aggiungi un colore'));
+      await _settle(tester);
+      expect(seen.last.colors, hasLength(4));
+      await tester.tap(find.text('Brace'));
+      await _settle(tester);
+      expect(seen.last.colors.first, const Color(0xFFE5532D));
+      await h.dispose(tester);
+    });
+  });
+
+  testWidgets('every kind and both versions change the preview', (tester) async {
+    await open(tester);
+    ThemeBackground shown() => tester
+        .widget<AppBackground>(find.descendant(of: find.byType(ThemePreview), matching: find.byType(AppBackground)))
+        .background;
+    const versions = {
+      ThemeBackgroundKind.mesh: ['Morbido', 'A fasce'],
+      ThemeBackgroundKind.blobs: ['Nuvole', 'Gocce'],
+      ThemeBackgroundKind.waves: ['Strati', 'Linee di livello'],
+      ThemeBackgroundKind.cover: ['Colori sfumati', 'Copertina sfocata'],
+    };
+    for (final k in ThemeBackgroundKind.values) {
+      await tester.tap(find.byKey(ValueKey('bg-kind-${k.name}')));
+      await _settle(tester);
+      expect(shown().kind, k);
+      for (final (i, name) in (versions[k] ?? const <String>[]).indexed.toList().reversed) {
+        await tester.tap(find.text(name));
+        await _settle(tester);
+        expect(shown().variant, i, reason: name);
+      }
+    }
+    expect(tester.takeException(), isNull);
+    await h.dispose(tester);
+  });
+
+  testWidgets('on a colour background a row keeps the picked colour and says it was adapted', (tester) async {
+    final start = _theme
+        .copyWith(background: const ThemeBackground(kind: ThemeBackgroundKind.mesh, colors: [Color(0xFFFFFFFF), Color(0xFFFFFF00)]))
+        .withColor(CcToken.accent, const Color(0xFF400000));
+    await open(tester, theme: start);
+    await tester.tap(find.text('Avanzata'));
+    await _settle(tester);
+    Finder inRow(CcToken t, String text) =>
+        find.descendant(of: find.byKey(ValueKey('token-${t.name}')), matching: find.textContaining(text));
+    expect(inRow(CcToken.accent, '#400000, adattato'), findsOneWidget);
+    expect(inRow(CcToken.textFaint, 'uguale al testo secondario'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('token-accent')));
+    await _settle(tester);
+    expect(tester.widget<CcColorPicker>(find.byType(CcColorPicker)).color, const Color(0xFF400000));
+    expect(find.byKey(const ValueKey('colour-adapted')), findsOneWidget, reason: 'white was darkened on the preview');
+    await h.dispose(tester);
+  });
+
+  for (final clamped in [false, true]) {
+    testWidgets('a white picture ${clamped ? 'held within the limit is not measured' : 'of an old theme is flagged'}', (tester) async {
+      final file = File('${tempDir().path}/white.png');
+      await tester.runAsync(() async {
+        final rec = ui.PictureRecorder();
+        ui.Canvas(rec).drawColor(const Color(0xFFFFFFFF), BlendMode.src);
+        final img = await rec.endRecording().toImage(8, 8);
+        file.writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+        img.dispose();
+      });
+      await open(
+        tester,
+        theme: _theme.copyWith(
+          background: ThemeBackground(kind: ThemeBackgroundKind.image, imagePath: file.path, dim: 0, clamped: clamped),
+        ),
+      );
+      final warning = find.byKey(const ValueKey('low-contrast-warning'));
+      // Real file reads: give them as long as the flagged case needs.
+      await _until(tester, () => warning.evaluate().isNotEmpty || clamped);
+      expect(warning, clamped ? findsNothing : findsOneWidget);
+      await h.dispose(tester);
+    });
+  }
+
+  testWidgets('360 dp at text ×2: every part of a colour background fits', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await open(
+      tester,
+      theme: _theme.copyWith(
+        background: const ThemeBackground(kind: ThemeBackgroundKind.waves, colors: [Color(0xFFFF0000), Color(0xFF00FF00)]),
+      ),
+    );
+    tester.view.physicalSize = const Size(360, 7000);
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('bg-color-0')));
+    await _settle(tester);
+    expect(find.byType(CcColorPicker), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await h.dispose(tester);
   });
 }

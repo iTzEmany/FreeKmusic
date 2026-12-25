@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_log.dart';
-import '../../providers/cache_for.dart';
 import '../../core/theme/cc_colors.dart' show CcColors;
 import '../widgets/cover_image.dart';
 import 'tokens.dart';
@@ -134,26 +133,27 @@ Future<Uint8List?> readRgba(File file, int width) async {
 }
 
 /// One read per cover, shared by the tint and the palette.
-final _coverPixelsProvider = FutureProvider.autoDispose.family<Uint8List?, String>((ref, coverKey) async {
-  ref.cacheFor(kFamilyCache);
+// keepAlive, not the usual 30 s cache (standards §1): an expired tint flashes the base colour back in the player.
+final _coverPixelsProvider = FutureProvider.family<Uint8List?, String>((ref, coverKey) async {
+  ref.keepAlive();
   // 24 px are enough: the thumbnail is read, not the original.
   final file = ref.watch(coverThumbProvider(coverKey));
   return file == null ? null : readRgba(file, 24);
 });
 
-/// Tint of one cover, computed once per key and cached for a while.
-final coverTintProvider = FutureProvider.autoDispose.family<Color?, String>((
+/// Tint of one cover, computed once per key and kept alive.
+final coverTintProvider = FutureProvider.family<Color?, String>((
   ref,
   coverKey,
 ) async {
-  ref.cacheFor(kFamilyCache);
+  ref.keepAlive();
   final pixels = await ref.watch(_coverPixelsProvider(coverKey).future);
   return pixels == null ? null : tintFromPixels(pixels);
 });
 
 /// The colours of one cover for the «cover» background; empty without one.
-final coverPaletteProvider = FutureProvider.autoDispose.family<List<Color>, String>((ref, coverKey) async {
-  ref.cacheFor(kFamilyCache);
+final coverPaletteProvider = FutureProvider.family<List<Color>, String>((ref, coverKey) async {
+  ref.keepAlive();
   final pixels = await ref.watch(_coverPixelsProvider(coverKey).future);
   return pixels == null ? const [] : paletteFromPixels(pixels);
 });
