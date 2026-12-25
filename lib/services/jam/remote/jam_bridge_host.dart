@@ -580,8 +580,8 @@ class JamBridgeHost {
     for (final id in [..._members.keys]) {
       _release(id);
     }
-    for (final ch in _pending.values) {
-      ch.dispose();
+    for (final e in _pending.entries) {
+      host.decline(e.key); e.value.dispose();
     }
     _pending.clear();
     _ownAk?.fillRange(0, 32, 0);

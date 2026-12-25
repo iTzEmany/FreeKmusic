@@ -50,5 +50,5 @@ Su Redmi e tablet (o Linux): tre richieste insieme da dispositivi diversi, una n
 
 ## Note di deviazione
 
-- 252.1: un amico provato è sempre in elenco anche oltre il tetto di 8 (al massimo uno per amico) e ha un limite di 2/min separato; senza prova si sostituisce solo la richiesta propria per rete e indirizzo, mai quella di un amico (altrimenti `tooMany`); modello estratto in `jam_request.dart`.
+- 252.1: un amico provato è sempre in elenco anche oltre il tetto di 8 (al massimo uno per amico) e ha un limite di 2/min separato; senza prova si sostituisce solo la richiesta propria in rete locale dallo stesso indirizzo, mai una a distanza ancora in attesa né quella di un amico (altrimenti `tooMany`); modello estratto in `jam_request.dart`.
 - 252.2: aggiunta `acceptAlways`; `jam_providers.dart` non è cambiato (563 righe, niente da estrarre).

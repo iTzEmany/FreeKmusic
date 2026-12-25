@@ -6,6 +6,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
+import '../../core/share/share_fragment.dart' show cleanShareText;
 import '../net/ranged_file_response.dart';
 import '../share/offer_node.dart';
 import '../share/offers.dart';
@@ -142,8 +143,17 @@ class JamHost {
     if (r.status != JamRequestStatus.pending) return false;
     r.status = status;
     _timers.remove(r.id)?.cancel();
+    // Expired ones stay answerable to the requester until twice the TTL, then go by themselves.
+    if (status == JamRequestStatus.expired) {
+      _timers[r.id] = Timer(r.receivedAt.add(r.ttl * 2).difference(_now()), () => _forget(r));
+    }
     _notify();
     return true;
+  }
+
+  void _forget(JamRequest r) {
+    _timers.remove(r.id)?.cancel();
+    if (requests.remove(r.id) != null) _notify();
   }
 
   /// A guest forwarded the invitation: [r] is answered, the list changed.
@@ -446,10 +456,14 @@ class JamHost {
     if (hosting && _members.length + 1 >= maxParticipants) {
       return (status: JamAdmitStatus.full, request: null);
     }
-    // The id alone proves nothing: without the friend proof only the same kind of
-    // sender (transport and address) replaces its own request, never a friend's.
+    // The id alone proves nothing: without the friend proof only the same LAN address
+    // replaces its waiting request (every remote looks alike), and never a friend's.
     bool same(JamRequest q) =>
-        q.fromId == id && (friend || !q.friend && q.remote == remote && q.fromHost == (ip ?? ''));
+        q.fromId == id &&
+        (friend ||
+            !q.friend &&
+                q.remote == remote &&
+                (remote ? q.status != JamRequestStatus.pending : q.fromHost == (ip ?? '')));
     var waiting = 0;
     for (final q in requests.values) {
       if (q.status != JamRequestStatus.pending || same(q)) continue;
@@ -465,7 +479,7 @@ class JamHost {
     final req = JamRequest(
       id: newToken(),
       fromId: id,
-      fromName: name.length > 60 ? name.substring(0, 60) : name,
+      fromName: cleanShareText(name, 60),
       fromHost: ip ?? '',
       fromPort: port ?? 0,
       token: token ?? '',
@@ -503,7 +517,7 @@ class JamHost {
       ...dead.take(dead.length > jamMaxPendingRequests ? dead.length - jamMaxPendingRequests : 0),
     ]) {
       _end(q, JamRequestStatus.cancelled); // whoever still holds it sees it is over
-      if (requests.remove(q.id) != null) _notify();
+      _forget(q);
     }
   }
 

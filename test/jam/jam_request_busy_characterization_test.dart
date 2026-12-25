@@ -1,6 +1,7 @@
 // Flipped by F-1561 (fase 252): requests wait side by side instead of answering «busy».
 // Characterization test (phase 243.4), turned round: a second sender is queued after the first one, on
-// the LAN host (HTTP 202) and on the remote one; the same sender asking again replaces its own request.
+// the LAN host (HTTP 202) and on the remote one; the same LAN sender asking again replaces its own request
+// (a remote one has no proof of being the same, so the first stays).
 import 'dart:convert';
 
 import 'package:codecore/services/jam/jam_host.dart';
@@ -34,12 +35,21 @@ void main() {
     expect(waiting(host), ['a', 'b']);
   });
 
-  test('remote: nobody is told to wait, and a repeated request replaces the first', () {
+  test('remote: the second sender waits too; the same id without proof does not replace the first', () {
     final host = newHost();
     final a = host.admitRequest(id: 'a', name: 'A', remote: true).request!;
     expect(host.admitRequest(id: 'b', name: 'B', remote: true).status, JamAdmitStatus.accepted);
-    final again = host.admitRequest(id: 'a', name: 'A', remote: true);
-    expect(again.status, JamAdmitStatus.accepted);
+    expect(host.admitRequest(id: 'a', name: 'A', remote: true).status, JamAdmitStatus.tooMany);
+    expect(a.status, JamRequestStatus.pending);
+    expect(waiting(host), ['a', 'b']);
+  });
+
+  test('LAN: a repeated request from the same address replaces the first', () {
+    final host = newHost();
+    JamAdmission ask(String id) => host.admitRequest(id: id, name: id, port: 4000, token: 'reqtoken-123', ip: '192.168.1.50');
+    final a = ask('a').request!;
+    ask('b');
+    expect(ask('a').status, JamAdmitStatus.accepted);
     expect(a.status, JamRequestStatus.cancelled);
     expect(host.requests.containsKey(a.id), isFalse);
     expect(waiting(host), ['b', 'a']);

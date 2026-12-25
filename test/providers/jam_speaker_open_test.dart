@@ -313,6 +313,32 @@ void main() {
     await jam.end(); // stops the feeder before the container goes
   });
 
+  test('on a guest: the invitation is forwarded once, a refused one declined, an old one ignored', () async {
+    final jam = c.read(jamProvider.notifier);
+    late _InvitingGuest guest;
+    jam.guestFactory = (h) => guest = _InvitingGuest(h);
+    await jam.request(const Peer(id: 'x', name: 'X', host: '10.0.0.9', port: 1, platform: 'linux'));
+    JamRequest ask(String id) =>
+        _host.admitRequest(id: id, name: id, port: 4000, token: 'reqtoken-123', ip: '192.168.1.5').request!;
+    final a = ask('a'), b = ask('b');
+    var changes = 0;
+    final sub = _host.changes.listen((_) => changes++);
+    addTearDown(sub.cancel);
+    await jam.acceptRequest(a);
+    await Future<void>.delayed(Duration.zero);
+    expect((a.status, changes), (JamRequestStatus.accepted, 1));
+    await jam.acceptRequest(a); // already answered
+    guest.ok = false;
+    await jam.acceptRequest(b);
+    expect(b.status, JamRequestStatus.declined);
+    await jam.acceptRequest(b);
+    expect(guest.invited, [a.id, b.id]);
+    final old = req()..status = JamRequestStatus.expired;
+    await jam.acceptRequest(old);
+    expect(guest.invited, hasLength(2));
+    await jam.end();
+  });
+
   test('the third request within a minute is not sent; unreachable ones do not count', () async {
     final jam = c.read(jamProvider.notifier);
     var t = DateTime(2026, 1, 1, 12);
@@ -340,6 +366,19 @@ void main() {
       expect(c.read(jamProvider).outcome, JamJoinOutcome.unreachable);
     }
   });
+}
+
+/// A joined guest that forwards invitations, as [ok] says.
+class _InvitingGuest extends _LeavingGuest {
+  _InvitingGuest(super.h);
+  var ok = true;
+  final invited = <String>[];
+  @override
+  Future<bool> invite(JamRequest request) async {
+    invited.add(request.id);
+    if (ok) request.status = JamRequestStatus.accepted;
+    return ok;
+  }
 }
 
 class _DecliningGuest extends JamGuest {

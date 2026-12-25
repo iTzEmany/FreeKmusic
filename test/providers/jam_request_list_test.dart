@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:codecore/data/settings/jam_secret_store.dart';
 import 'package:codecore/providers/jam_gate_providers.dart';
 import 'package:codecore/providers/jam_providers.dart';
@@ -9,9 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _Hub extends ShareHubNotifier {
   _Hub(this._host);
-  final JamHost _host;
+  JamHost? _host;
   @override
   ShareHubState build() => const ShareHubState();
+  void restart(JamHost? host) {
+    _host = host;
+    state = ShareHubState(active: host != null);
+  }
+
   @override
   JamHost? get jamHost => _host;
 }
@@ -28,6 +35,55 @@ class _Jam extends JamController {
 }
 
 void main() {
+  test('a new friendship or a removed friend drops «always», through the app providers', () async {
+    final c = ProviderContainer(overrides: [jamSecretStoreProvider.overrideWithValue(MemoryJamSecretStore())]);
+    addTearDown(c.dispose);
+    final gate = c.read(jamGateProvider);
+    final friends = c.read(jamFriendsProvider);
+    await gate.ready;
+    final key = Uint8List(32);
+    gate.alwaysAccept('x', 'X'); // a leftover with no friend behind it
+    await friends.save('x', 'X', key, key);
+    await pumpEventQueue();
+    expect(gate.isAlways('x'), isFalse);
+    gate.alwaysAccept('x', 'X');
+    await friends.save('x', 'X2', key, key); // the same friendship, updated
+    await pumpEventQueue();
+    expect(gate.isAlways('x'), isTrue);
+    await friends.remove('x');
+    await pumpEventQueue();
+    expect(gate.isAlways('x'), isFalse);
+  });
+
+  testWidgets('a restarted hub: the list follows the new Jam', (t) async {
+    final first = JamHost(deviceId: 'host', deviceName: 'PC', now: t.binding.clock.now);
+    final second = JamHost(deviceId: 'host', deviceName: 'PC', now: t.binding.clock.now);
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    final hub = _Hub(first);
+    final c = ProviderContainer(overrides: [shareHubProvider.overrideWith(() => hub)]);
+    addTearDown(c.dispose);
+    final sub = c.listen(jamRequestListProvider, (_, _) {});
+    addTearDown(sub.close);
+    int waiting() => c.read(jamRequestListProvider).waiting;
+    c.read(shareHubProvider);
+    hub.restart(first);
+    await t.pump();
+    first.admitRequest(id: 'a', name: 'A', remote: true);
+    await t.pump();
+    expect(waiting(), 1);
+    hub.restart(null);
+    await t.pump();
+    expect(waiting(), 0);
+    hub.restart(second);
+    await t.pump();
+    second.admitRequest(id: 'b', name: 'B', remote: true);
+    await t.pump();
+    expect(c.read(jamRequestListProvider).requests.single.fromId, 'b');
+    first.dispose();
+    second.dispose();
+  });
+
   testWidgets('the count follows arrival, answers and expiry; suspend and block decline', (t) async {
     final host = JamHost(deviceId: 'host', deviceName: 'PC', now: t.binding.clock.now);
     addTearDown(host.dispose);

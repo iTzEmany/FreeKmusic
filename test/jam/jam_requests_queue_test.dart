@@ -45,7 +45,7 @@ void main() {
     }
     expect(remote(h, 'ninth').status, JamAdmitStatus.tooMany);
     expect(lan(h, 'ninth').status, JamAdmitStatus.tooMany);
-    expect(remote(h, 's0').status, JamAdmitStatus.accepted, reason: 'its own place');
+    expect(remote(h, 's0').status, JamAdmitStatus.tooMany, reason: 'unproven remote: the first stays');
     expect(remote(h, 'f', friend: true).status, JamAdmitStatus.accepted);
     expect(ids(h).first, 'f');
     expect(ids(h), isNot(contains('m')));
@@ -60,7 +60,9 @@ void main() {
     expect(mine.status, JamRequestStatus.pending);
     expect(remote(h, 'a').status, JamAdmitStatus.tooMany, reason: 'other transport, budget spent too');
     expect(remote(h, 'f').status, JamAdmitStatus.accepted);
-    expect(remote(h, 'f').status, JamAdmitStatus.accepted);
+    final first = h.pending.last;
+    expect(remote(h, 'f').status, JamAdmitStatus.tooMany);
+    expect(first.status, JamRequestStatus.pending);
     final friend = remote(h, 'f', friend: true);
     expect(friend.status, JamAdmitStatus.accepted);
     expect(ids(h), ['f', 'a']);
@@ -84,21 +86,60 @@ void main() {
     expect(changes, before + 1);
     expect(ids(h), ['l', 'r'], reason: 'expired ones last');
     expect(h.accept(r.id), isNull);
-    await t.pump(const Duration(minutes: 4));
-    expect(l.status, JamRequestStatus.expired);
-    h.expire();
+    // No expire() call, no Jam, no bridge: it leaves by itself at twice its ttl.
+    await t.pump(const Duration(seconds: 59));
+    expect(ids(h), ['l', 'r']);
+    await t.pump(const Duration(seconds: 1));
     expect(ids(h), ['l']);
+    expect(changes, before + 2);
+    await t.pump(const Duration(minutes: 3));
+    expect(l.status, JamRequestStatus.expired);
+    await t.pump(const Duration(minutes: 5));
+    expect(h.requests, isEmpty);
   });
 
-  testWidgets('a flood of new ids does not grow the map without end', (t) async {
+  testWidgets('a remote sender whose request expired can ask again, one card only', (t) async {
     final h = newHost(t);
-    for (var i = 0; i < 100; i++) {
-      final q = remote(h, 'x$i').request!;
-      if (i.isEven) await t.pump(const Duration(seconds: 61));
-      if (q.status == JamRequestStatus.pending) h.decline(q.id);
-      h.requests.removeWhere((_, q) => q.status == JamRequestStatus.declined);
+    remote(h, 'a');
+    await t.pump(const Duration(seconds: 61));
+    expect(remote(h, 'a').status, JamAdmitStatus.accepted);
+    expect(ids(h), ['a']);
+    h.dispose();
+  });
+
+  testWidgets('the name shown is one clean line of at most 60 characters', (t) async {
+    final h = newHost(t);
+    final r = h.admitRequest(id: 'a', name: 'An\n\n\u202Ena${'x' * 80}', remote: true).request!;
+    expect(r.fromName, 'Anna${'x' * 56}');
+    h.dispose();
+  });
+
+  testWidgets('a flood of new ids: expired leftovers are trimmed to the cap', (t) async {
+    final h = newHost(t);
+    int expired() => h.requests.values.where((r) => r.status == JamRequestStatus.expired).length;
+    for (var i = 0; i < jamMaxPendingRequests; i++) {
+      lan(h, 'l$i');
     }
-    expect(h.requests.length, lessThanOrEqualTo(jamMaxPendingRequests + 1));
+    await t.pump(jamRequestTtl + const Duration(seconds: 1));
+    for (var i = 0; i < jamMaxPendingRequests; i++) {
+      remote(h, 'r$i');
+    }
+    await t.pump(jamRemoteRequestTtl);
+    expect(expired(), 2 * jamMaxPendingRequests);
+    remote(h, 'next');
+    expect(expired(), jamMaxPendingRequests);
+    h.dispose();
+  });
+
+  testWidgets('answered requests are not trimmed: they stay until twice their ttl', (t) async {
+    final h = newHost(t);
+    for (var i = 0; i < 20; i++) {
+      h.decline(remote(h, 'x$i').request!.id);
+    }
+    expect(h.requests, hasLength(20));
+    await t.pump(jamRemoteRequestTtl * 2 + const Duration(seconds: 1));
+    h.expire();
+    expect(h.requests, isEmpty);
   });
 
   testWidgets('two accepts with one place left: the second stays waiting', (t) async {

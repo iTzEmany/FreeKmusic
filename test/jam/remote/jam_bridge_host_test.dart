@@ -287,6 +287,16 @@ void main() {
     expect(a.of(JamMsg.no).single.body['why'], 'declined');
   });
 
+  test('stop declines the waiting remote requests: none can be accepted afterwards', () async {
+    final g = await guest('dev-1');
+    final r = host.pending.single;
+    await bh.stop();
+    expect(r.status, JamRequestStatus.declined);
+    expect(host.pending, isEmpty);
+    expect(host.accept(r.id), isNull);
+    expect(g.of(JamMsg.accept), isEmpty);
+  });
+
   test('decryption attempts are capped at 10 a second, not messages', () async {
     // No code: 2 attempts each, so 5 requests fit: all of them wait.
     final gs = [for (var i = 0; i < 6; i++) await guest('g$i')];
