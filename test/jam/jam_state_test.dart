@@ -1019,4 +1019,23 @@ void shuffleRepeatTests() {
     s = ended(s, now: 101000);
     expect(ended(s, now: 101100), same(s));
   });
+
+  test('one: a track under 20 s repeats at its end', () {
+    var s = ok(ok(start(), JamCommand.add(item(host, dur: 8000)), host), const JamCommand.play(), host);
+    s = ok(rep(s, JamRepeat.one), JamCommand.trackEnded(1), host, now: 1000 + 8000);
+    expect((s.positionMs, s.positionAt, s.playing), (0, 9000, true));
+  });
+
+  test('two synced outputs: the track that follows starts a lead ahead', () {
+    var s = ok(three(), const JamCommand.play(), host).copyWith(outputDeviceIds: [host, guest]);
+    s = ok(s, JamCommand.trackEnded(s.current!.id), host, now: 200000);
+    expect(s.positionAt, 200000 + jamStartLeadMs);
+  });
+
+  test('shuffle: two upcoming tracks are enough', () {
+    final s = three();
+    final orders = {for (var seed = 0; seed < 20; seed++) ok(s, JamCommand.shuffle(seed), host).items.map((i) => i.id).join()};
+    expect(orders, {'123', '132'});
+  });
+
 }

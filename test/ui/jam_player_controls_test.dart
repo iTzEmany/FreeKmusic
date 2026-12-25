@@ -181,4 +181,27 @@ void main() {
     expect(find.text(_gone), findsNothing);
     await _close(tester, h);
   });
+
+  testWidgets('a second refusal of the same button says nothing again', (tester) async {
+    final jam = _Jam(_jam(), answer: JamError.invalid);
+    final h = await _open(tester, jam);
+    expect((await jam.sendMode(const JamCommand.shuffle(1))).gone, isTrue);
+    expect((await jam.sendMode(const JamCommand.shuffle(2))).gone, isFalse);
+    await _close(tester, h);
+  });
+
+  testWidgets('remote: repeat turned off with a lost answer keeps the button', (tester) async {
+    final jam = _Jam(_jam(remote: true, rep: JamRepeat.one))..held = Completer<JamError?>();
+    final h = await _open(tester, jam);
+    await tester.tap(find.byTooltip('Ripeti: brano'));
+    await tester.pump();
+    jam.put(_jam(remote: true));
+    await tester.pump();
+    jam.held!.complete(JamError.notFound);
+    await _answer(tester);
+    expect(find.byTooltip('Ripeti: spenta'), findsOneWidget);
+    expect(find.text(_gone), findsNothing);
+    await _close(tester, h);
+  });
+
 }

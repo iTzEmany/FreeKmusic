@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider;
@@ -30,6 +32,9 @@ class _Jam extends JamController {
   var released = 0;
   JamError? answer;
 
+  /// Set: commands are answered when the test completes it.
+  Completer<void>? held;
+
   @override
   String get ownId => own;
 
@@ -46,6 +51,7 @@ class _Jam extends JamController {
   @override
   Future<JamError?> send(JamCommand cmd) async {
     sent.add(cmd);
+    await held?.future;
     return answer;
   }
 
@@ -220,6 +226,7 @@ void main() {
       ('cancel', (SleepTimerNotifier n, _Jam j) => n.cancel(), true),
       ('play', (SleepTimerNotifier n, _Jam j) => j.noteUserSound(const JamCommand.play()), true),
       ('choosing this phone as output', (SleepTimerNotifier n, _Jam j) => j.noteUserSound(const JamCommand.setOutput('peer')), true),
+      ('choosing this phone among several', (SleepTimerNotifier n, _Jam j) => j.noteUserSound(const JamCommand.setOutputs(['host', 'peer'])), true),
       ('choosing the other one', (SleepTimerNotifier n, _Jam j) => j.noteUserSound(const JamCommand.setOutput('host')), false),
     ]) {
       test('after expiry, $name ${ends ? 'gives the volume back' : 'changes nothing'}', () async {
@@ -235,6 +242,74 @@ void main() {
         });
       });
     }
+
+    test('«end of track»: a skip in the middle of the song does not stop this phone', () async {
+      final c = await open('peer');
+      jam.put(_state(['peer', 'host'], positionMs: 60000));
+      await pumpEventQueue();
+      c.read(sleepTimerProvider.notifier).startAtTrackEnd();
+      jam.put(_state(['peer', 'host'], current: 1));
+      await pumpEventQueue();
+      expect(jam.sent, isEmpty);
+      expect(c.read(sleepTimerProvider).atTrackEnd, isTrue);
+    });
+
+    test('asleep, leaving the outputs does not drop the timer', () async {
+      final c = await open('host');
+      jam.put(_state(['host', 'peer']));
+      await pumpEventQueue();
+      c.read(sleepTimerProvider.notifier).startAtTrackEnd();
+      jam.reportTrackEnded(1);
+      await pumpEventQueue();
+      jam.put(_state(['peer']));
+      await pumpEventQueue();
+      expect((c.read(sleepTimerProvider).asleep, jam.released), (true, 0));
+    });
+
+    test('after expiry, a new timer survives «play»', () async {
+      final c = await open('peer');
+      jam.answer = JamError.unreachable;
+      jam.put(_state(['peer', 'host']));
+      fakeAsync((async) {
+        expired(c, async);
+        final n = c.read(sleepTimerProvider.notifier)..cancel();
+        n.startMinutes(15);
+        jam.noteUserSound(const JamCommand.play());
+        expect(c.read(sleepTimerProvider).active, isTrue);
+        n.cancel();
+      });
+    });
+
+    test('brought back and leaving again, the phone is watched for the whole grace', () async {
+      final c = await open('host');
+      jam.put(_state(['host', 'peer']));
+      fakeAsync((async) {
+        final (_, elapse) = expired(c, async);
+        jam.put(_state(['peer']));
+        elapse(SleepTimerNotifier.leftGrace - const Duration(seconds: 2));
+        jam.put(_state(['host']));
+        elapse(const Duration(seconds: 1));
+        jam.put(_state(['peer']));
+        elapse(SleepTimerNotifier.leftGrace - const Duration(seconds: 1));
+        expect(c.read(sleepTimerProvider).asleep, isTrue);
+        elapse(const Duration(seconds: 1));
+        expect(c.read(sleepTimerProvider).asleep, isFalse);
+      });
+    });
+
+    test('an exit still waiting for its answer is not asked twice', () async {
+      final c = await open('peer');
+      jam.put(_state(['peer', 'host']));
+      fakeAsync((async) {
+        jam.held = Completer<void>();
+        final (_, elapse) = expired(c, async);
+        elapse(SleepTimerNotifier.retryEvery * 2);
+        expect(jam.sent, hasLength(1));
+        c.read(sleepTimerProvider.notifier).cancel();
+        jam.held!.complete();
+        elapse(Duration.zero);
+      });
+    });
 
     test('a Jam starting during the local fade leaves the local volume as it was', () async {
       final c = await open('host');

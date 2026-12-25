@@ -83,4 +83,24 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await h.dispose(tester);
   });
+
+  testWidgets('not an output: no equalizer row even where the player has one', (tester) async {
+    tester.view.physicalSize = const Size(411, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final jam = _Jam();
+    final h = await Harness.create(tester);
+    await h.pump(tester, const JamScreen(), extraOverrides: [
+      jamProvider.overrideWith(() => jam),
+      equalizerProvider.overrideWithValue(FakeEq()), // the main player's
+    ]);
+    jam.outputs(['host']);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Altre azioni'));
+    await tester.pumpAndSettle();
+    expect(find.text('Equalizzatore'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await h.dispose(tester);
+  });
+
 }

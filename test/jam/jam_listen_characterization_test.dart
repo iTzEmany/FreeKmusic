@@ -180,4 +180,27 @@ void main() {
       expect((await media.listenRow(item))!.id, row.id);
     });
   });
+
+  testWidgets('only a listen the local player is playing past the rule is carried into the Jam', (tester) async {
+    await tester.runAsync(() async {
+      final jam = c.read(jamProvider.notifier);
+      await handler.playQueue([QueueId(ids[0])], 0);
+      backend.stateC.add(BackendState.playing);
+      await pumpEventQueue();
+      backend.posC.add(const Duration(seconds: 10));
+      await pumpEventQueue();
+      expect(jam.carriedListen(handler, ids[0]), isNull, reason: '10 s in: not counted yet');
+      await handler.pause();
+      backend.stateC.add(BackendState.paused);
+      await handler.seek(const Duration(seconds: 100));
+      backend.posC.add(const Duration(seconds: 100));
+      await pumpEventQueue();
+      expect(jam.carriedListen(handler, ids[0]), isNull, reason: 'paused after a seek');
+      await handler.play();
+      backend.stateC.add(BackendState.playing);
+      await pumpEventQueue();
+      expect(jam.carriedListen(handler, ids[0]), ids[0]);
+    });
+  });
+
 }

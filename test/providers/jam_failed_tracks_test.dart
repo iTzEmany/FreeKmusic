@@ -188,4 +188,30 @@ void main() {
     await jam.debugBegin(JamRole.host, host.state!);
     expect(c.read(jamProvider).unsupported, isEmpty);
   });
+
+  test('after three failures in a row the Jam pauses on the fourth', () async {
+    await start([0, 1, 2, 0, 1, 2]);
+    await attempts(1);
+    await send(const JamCommand.play());
+    for (var i = 0; i < 4; i++) {
+      expect((host.state!.currentIndex, host.state!.playing), (i, true));
+      jam.itemFailed(host.state!.current!.id);
+      await pumpEventQueue();
+    }
+    expect((host.state!.currentIndex, host.state!.playing), (3, false));
+  });
+
+  test('a fade ending in a pause keeps the gain until this phone is silent', () async {
+    await start([0]);
+    await attempts(1);
+    await send(const JamCommand.play());
+    await waitUntil(() => backend.playing, reason: 'playing');
+    await jam.setFade(0.5);
+    host.apply(const JamCommand.pause());
+    jam.debugState(host.state!); // the player has not paused yet
+    jam.endFade();
+    expect((backend.playing, backend.volumes.last), (true, 0.5));
+    await waitUntil(() => !backend.playing && backend.volumes.last == 1.0, reason: 'full volume once silent');
+  });
+
 }

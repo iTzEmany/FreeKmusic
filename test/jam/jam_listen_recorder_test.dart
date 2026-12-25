@@ -17,12 +17,13 @@ import '../support/wait_until.dart';
 const _song = JamItem(id: 1, ownerDeviceId: 'me', title: 'A', ext: 'mp3', durationMs: 200000);
 const _short = JamItem(id: 2, ownerDeviceId: 'me', title: 'B', ext: 'mp3', durationMs: 20000);
 
-JamState _state({JamItem item = _song, List<String> outputs = const ['me'], JamRepeat rep = JamRepeat.off, int version = 1, int positionAt = 0}) =>
+JamState _state({JamItem item = _song, List<String> outputs = const ['me'], JamRepeat rep = JamRepeat.off, int version = 1, int positionAt = 0, int positionMs = 0}) =>
     JamState(
       version: version,
       items: [item],
       currentIndex: 0,
       playing: true,
+      positionMs: positionMs,
       positionAt: positionAt,
       hostDeviceId: 'me',
       outputDeviceId: outputs.first,
@@ -215,4 +216,44 @@ void main() {
     await drain();
     expect(counted, isEmpty);
   });
+
+  test('a 5 s track played once counts once', () async {
+    loaded = 2;
+    recorder.update(_state(item: const JamItem(id: 2, ownerDeviceId: 'me', title: 'B', ext: 'mp3', durationMs: 5000)));
+    backend.stateC.add(BackendState.playing);
+    for (var ms = 0; ms <= 5000; ms += 200) {
+      backend.posC.add(Duration(milliseconds: ms));
+    }
+    await drain();
+    expect(counted, [id]);
+  });
+
+
+  test('away from the outputs, a seek and a return are still the same listen', () async {
+    recorder.update(_state());
+    await play(0, 40);
+    recorder.update(_state(outputs: ['peer']));
+    recorder.update(_state(outputs: ['peer'], positionMs: 90000, positionAt: 5000)); // a seek by the others
+    recorder.update(_state(positionMs: 90000, positionAt: 5000));
+    await play(90, 130);
+    expect(counted, [id]);
+  });
+
+  test('the same row again as another item is a new listen', () async {
+    recorder.update(_state());
+    await play(0, 40);
+    loaded = 2;
+    recorder.update(_state(item: _short));
+    await play(0, 15);
+    expect(counted, [id, id]);
+  });
+
+  test('an item of unknown length needs 30 s', () async {
+    recorder.update(_state(item: const JamItem(id: 1, ownerDeviceId: 'me', title: 'A', ext: 'mp3')));
+    await play(0, 29);
+    expect(counted, isEmpty);
+    await play(30, 30);
+    expect(counted, [id]);
+  });
+
 }

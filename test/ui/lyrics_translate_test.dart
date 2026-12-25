@@ -269,6 +269,16 @@ void _jamGroup() {
     await tester.pumpWidget(const SizedBox());
     await h.dispose(tester);
   });
+
+  test('somebody else\'s: other words or the other form do not show the old translation', () async {
+    final (c, _, _, _) = container();
+    await translate(c);
+    final n = c.read(lyricsTranslationProvider.notifier)..clear();
+    expect(await n.showSaved(trackId: 7, jam: true, lines: ['Other'], synced: false, to: 'it'), isFalse);
+    expect(await n.showSaved(trackId: 7, jam: true, lines: ['Hello'], synced: true, to: 'it'), isFalse);
+    expect(c.read(lyricsTranslationProvider), isNull);
+  });
+
 }
 
 void main() {

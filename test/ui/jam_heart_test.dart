@@ -1,5 +1,7 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/providers/jam_providers.dart';
+import 'package:codecore/services/jam/jam_online_adder.dart';
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:drift/drift.dart' show Value;
@@ -94,6 +96,19 @@ void main() {
     await _settle(tester);
     saved = (await _rows(tester, h)).where((t) => t.title == 'Dal tubo').single;
     expect(saved.isFavorite, isFalse);
+    await _close(tester, h);
+  });
+
+  testWidgets('a shadow row nobody saved goes into the library with the heart', (tester) async {
+    final (h, _) = await _open(
+      tester,
+      1,
+      seed: (h) async => StreamRowRepository(h.db).ensureStreamRow(jamYtResult(_items[1])),
+    );
+    await tester.tap(find.byTooltip(_add));
+    await _settle(tester);
+    final row = (await _rows(tester, h)).where((t) => t.title == 'Dal tubo').single;
+    expect((row.isFavorite, row.saved), (true, true));
     await _close(tester, h);
   });
 

@@ -99,7 +99,8 @@ class JamListenRecorder {
     if (item == null || !_mine || loadedItemId() != item.id) return;
     final length = item.durationMs;
     // A new round this phone did not complete itself (another output ended it first).
-    if (length > 0 && _last.inMilliseconds >= length - 3000 && p.inMilliseconds < 3000) {
+    // It must jump back: under 6 s every position is near both ends.
+    if (length > 0 && p < _last && _last.inMilliseconds >= length - 3000 && p.inMilliseconds < 3000) {
       _restart();
     }
     _last = p;

@@ -68,6 +68,14 @@ void main() {
     await out.dispose();
   });
 
+  test('a shared volume change during the sleep fade keeps this phone\'s gain', () async {
+    await out.apply(st());
+    await out.setGain(0.5);
+    await out.apply(st().copyWith(volume: 0.6));
+    expect(backend.volumes.last, closeTo(0.3, 0.001));
+    await out.dispose();
+  });
+
   for (final (name, state) in [('paused', st(playing: false)), ('no longer an output', st(output: 'peer'))]) {
     test('the gain comes back at once when this phone is already silent: $name', () async {
       await out.apply(st());
@@ -357,4 +365,5 @@ void syncTests() {
       await plain.dispose();
     });
   });
+
 }
