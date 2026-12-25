@@ -26,12 +26,12 @@ Regole: file ≤ 600 righe e `build` ≤ 150 (ratchet); errori con `AppLog`; tes
   - Passi: 1) `coverPaletteProvider(coverKey)` accanto a `coverTintProvider`, stessi 24×24 px e stessa cache `keepAlive`: 4 secchi per tonalità, i più popolosi, ordinati per peso, grigi = un solo secchio; 2) mai una lettura di file in più; 3) senza copertina o su errore (`AppLog`) restituisce lista vuota.
   - Comando mirato: `flutter test test/ui/cover_tint_test.dart` + `flutter analyze`
   - Fatto quando: copertina tinta unita → 1 colore; copertina a 4 zone → 4 colori; il tono di `coverTintProvider` non cambia.
-- [ ] 253.4 Pittori e animazione leggera (F-1590, F-1594)
+- [x] 253.4 Pittori e animazione leggera (F-1590, F-1594)
   - File: nuovo `lib/ui/theme/background_painters.dart` (mesh A «Morbido», B «A fasce»; blobs A «Nuvole», B «Gocce»; waves A «Strati», B «Linee di livello»; cover A «Colori sfumati», B «Copertina sfocata»), `theme_background.dart` (`_layer` diventa uno `switch` sul tipo), `test/ui/theme_background_test.dart`.
   - Passi: 1) ogni sfondo si disegna **una volta** su due immagini piccole (≈ 180×400 px, `ui.Image` in memoria, mai su disco) ingrandite con `FilterQuality.medium`; chiave di cache = tipo, versione, colori, intensità, luminosità del tema; 2) tutto dentro un `RepaintBoundary`; 3) con `animated` un solo `AnimationController` (18 s, avanti e indietro) sposta e dissolve le due immagini: nessun ridisegno in Dart ad ogni fotogramma; 4) il controller non esiste con `animated` falso; si ferma con `MediaQuery.disableAnimationsOf` (già include «Animazioni ridotte», `app.dart:222`), con l'app non in primo piano (`AppLifecycleListener`) e si ferma anche dietro lo schermo spento; il risparmio energetico di Android non viene letto (nessun canale nuovo); 5) anche Onde B (linee sottili) si anima, come approvato nel mockup: le sue due immagini si disegnano alla larghezza dello schermo (le linee ingrandite sfocherebbero), 10-20 MB stimati da misurare sul Redmi; se supera la soglia di RAM si dimezza la risoluzione, non si toglie l'animazione; 6) `cover` segue il brano in corso (`track?.coverKey` come in `now_playing_screen.dart`), dissolvenza 320 ms come `cover_backdrop.dart:30`; senza brano = tinta unita.
   - Comando mirato: `flutter test test/ui/theme_background_test.dart test/ui/custom_theme_test.dart` + `flutter analyze`
   - Fatto quando: con `animated` falso `tester.binding.transientCallbackCount == 0`; con `disableAnimations` o lifecycle `paused` il controller è fermo; animazione spenta di serie in ogni tema nuovo e nei v1.
-- [ ] 253.5 Player con lo sfondo del tema (F-1595)
+- [x] 253.5 Player con lo sfondo del tema (F-1595)
   - File: `now_playing_screen.dart:262-265`, `test/ui/now_playing_test.dart`.
   - Passi: con `coverBackdrop` acceso nulla cambia (colore pieno `resolvedHeroTint`); con `coverBackdrop` spento e `isCustom`, `Scaffold(backgroundColor: Colors.transparent)`; con `isCustom` falso resta `cc.bg`. Il golden `desktop_*_now_playing*` si rigenera solo se cambia (D-20).
   - Comando mirato: `flutter test test/ui/now_playing_test.dart test/ui/now_playing_contrast_test.dart` + `flutter analyze`
@@ -57,3 +57,5 @@ Guardare gli otto sfondi sul Redmi, con e senza animazione (volume 0); scegliere
 
 - 253.1: `ensureContrast` spostata in `palette.dart` (rompeva il ratchet dei cicli), modello in `theme_background_model.dart`.
 - 253.2: la misura del punto più chiaro dell'immagine è `worstPixel` (pura); decodifica e avviso nell'editor vanno in 253.6, il ritaglio dei canali (`clampChannels`) in 253.4.
+- 253.4: `colored_background.dart` accanto ai pittori; niente grana su mesh B (nessuna fusione additiva); «Copertina sfocata» comprime i canali sotto il tetto (come il mockup), le immagini nuove (`clamped`) li tagliano con il velo scuro già dentro.
+- Revisione W1: accento, accento chiaro ed errore dei temi a colori si schiariscono o scuriscono in `resolve()`; il testo principale entra nel limite.

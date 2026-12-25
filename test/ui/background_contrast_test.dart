@@ -111,9 +111,9 @@ void main() {
     expect(hasLowContrastText(c, background: g), isTrue);
     const img = ThemeBackground(kind: ThemeBackgroundKind.image, imagePath: 'x');
     final px = Uint8List.fromList([0, 0, 0, 255, 255, 255, 255, 255]);
-    expect(worstPixel(px, 0.5, c.textMuted), const Color(0xFF808080));
-    expect(worstPixel(px, 0, CcColors.chiaro.textMuted), const Color(0xFF000000));
-    expect(hasLowContrastText(c, background: img, imagePoint: worstPixel(px, 0, c.textMuted)), isTrue);
+    expect(worstPixel(px, 0.5, c.textMuted, c.bg), const Color(0xFF808080));
+    expect(worstPixel(px, 0, CcColors.chiaro.textMuted, CcColors.chiaro.bg), const Color(0xFF000000));
+    expect(hasLowContrastText(c, background: img, imagePoint: worstPixel(px, 0, c.textMuted, c.bg)), isTrue);
   });
 
   test('clamped channels of a picture stay within the limit, alpha kept', () {
@@ -121,11 +121,63 @@ void main() {
       const bg = ThemeBackground(kind: ThemeBackgroundKind.cover);
       final c = CustomTheme(id: 't', name: 'T', base: base, background: bg).resolve();
       final (:min, :max) = channelLimits(c);
-      final out = clampChannels((rgba: Uint8List.fromList([255, 255, 255, 7, 0, 0, 0, 9, 255, 0, 255, 255]), min: min, max: max));
+      final out = clampChannels((rgba: Uint8List.fromList([255, 255, 255, 7, 0, 0, 0, 9, 255, 0, 255, 255]), min: min, max: max, squeeze: false));
       expect([out[3], out[7]], [7, 9]);
       for (var i = 0; i < out.length; i += 4) {
         expect(contrastRatio(c.textMuted, Color.fromARGB(255, out[i], out[i + 1], out[i + 2])), greaterThanOrEqualTo(4.5));
       }
     }
+  });
+
+  test('accent, accentSoft and error read on the page of colour themes; buttons too', () {
+    const white = [Color(0xFFFFFFFF), Color(0xFF000000), Color(0xFFFFE94A)];
+    for (final base in AppThemeId.values) {
+      const bg = ThemeBackground(kind: ThemeBackgroundKind.mesh, colors: white, intensity: 1);
+      for (final accent in [null, const Color(0xFF200060), const Color(0xFFFFEE88)]) {
+        var theme = CustomTheme(id: 't', name: 'T', base: base, background: bg);
+        if (accent != null) theme = theme.withColor(CcToken.accent, accent);
+        final c = theme.resolve();
+        for (final w in _blends([...safeBackgroundColors(bg, c), c.bg])) {
+          for (final token in [c.accent, c.accentSoft, c.error]) {
+            expect(contrastRatio(token, w), greaterThanOrEqualTo(4.5), reason: '${base.name} $accent $token on $w');
+          }
+        }
+        expect(contrastRatio(c.onAccent, c.accent), greaterThanOrEqualTo(4.5), reason: '${base.name} $accent');
+      }
+    }
+  });
+
+  test('a weak primary text is within the limit of the colours too', () {
+    const bg = ThemeBackground(
+      kind: ThemeBackgroundKind.mesh,
+      colors: [Color(0xFFFF0000), Color(0xFFFFFF00)],
+      intensity: 1,
+    );
+    final theme = const CustomTheme(id: 't', name: 'T', background: bg)
+        .withColor(CcToken.bg, const Color(0xFF000000))
+        .withColor(CcToken.text, const Color(0xFF757575))
+        .withColor(CcToken.textMuted, const Color(0xFFFFFFFF));
+    final c = theme.resolve();
+    for (final w in _blends([...safeBackgroundColors(bg, c), c.bg])) {
+      expect(contrastRatio(c.text, w), greaterThanOrEqualTo(4.5), reason: '$w');
+    }
+    const g = ThemeBackground(kind: ThemeBackgroundKind.gradient, gradientEnd: Color(0xFF3A3A3A));
+    final dim = c.copyWith(textMuted: const Color(0xFFFFFFFF), bg: const Color(0xFF000000));
+    expect(hasLowContrastText(dim, background: g), isTrue, reason: 'muted reads, the primary text does not');
+  });
+
+  test('a see-through picture point shows the page colour', () {
+    final clear = Uint8List.fromList([0, 0, 0, 0]);
+    final c = CcColors.chiaro;
+    expect(worstPixel(clear, 0, c.textMuted, c.bg), c.bg);
+  });
+
+  test('«clamped» is written only for a new picture, and goes with it', () {
+    const old = ThemeBackground(kind: ThemeBackgroundKind.image, imagePath: 'x');
+    expect(old.toJson().containsKey('clamped'), isFalse);
+    final picked = old.copyWith(clamped: true);
+    expect(picked.toJson()['clamped'], isTrue);
+    expect(ThemeBackground.fromJson(picked.toJson()), picked);
+    expect(picked.copyWith(clearImage: true).clamped, isFalse);
   });
 }

@@ -41,6 +41,7 @@ import 'np_source_local.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/ring_progress.dart';
 import '../../theme/theme_providers.dart';
+import '../../theme/colored_background.dart' show CoversBackground;
 import '../../theme/cover_tint.dart';
 import '../../widgets/marquee_text.dart';
 import '../../widgets/action_catalog.dart';
@@ -232,11 +233,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final bigDesktop = (widget.desktop ?? isDesktop) && width >= _desktopBreakpoint;
     final wide = bigDesktop || width >= _wideBreakpoint;
     final reduce = MediaQuery.disableAnimationsOf(context);
-    // Option «tinta della copertina» (D-54): one flat colour, else `bg`.
-    final tinted = ref.watch(themeBackgroundProvider).coverBackdrop;
-    final scaffold = Scaffold(
+    // Option «tinta della copertina» (D-54): one flat colour, else the theme's
+    // own background behind the app, or `bg` when it has none.
+    final background = ref.watch(themeBackgroundProvider);
+    final tinted = background.coverBackdrop;
+    final scaffold = CoversBackground(active: tinted, child: Scaffold(
       backgroundColor: tinted
           ? resolvedHeroTint(context, ref, track?.coverKey)
+          : background.isCustom
+          ? Colors.transparent
           : cc.bg,
       body: SafeArea(
         child: ValueListenableBuilder<double>(
@@ -327,7 +332,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                 ),
         ),
       ),
-    );
+    ));
     if (!(widget.desktop ?? isDesktop)) return scaffold;
     // Desktop: Esc closes the full-screen player, like the arrow.
     return CallbackShortcuts(

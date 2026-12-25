@@ -1,11 +1,16 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../services/theme/background_image.dart';
 import '../../core/theme/custom_theme.dart';
 import '../../core/theme/cc_colors.dart';
+import '../../providers/player_streams.dart' show currentTrackProvider, liveCurrentTrackProvider;
+import '../widgets/cover_image.dart';
+import 'colored_background.dart';
+import 'cover_tint.dart';
 
 /// The gradient of [b] from the theme's background to its end colour, or null
 /// when [b] is not a gradient.
@@ -93,13 +98,27 @@ class _AppBackgroundState extends State<AppBackground> {
 
   Widget _layer(BuildContext context) {
     final background = widget.background;
-    final gradient = themeGradient(widget.colors, background);
-    if (gradient != null) {
-      return DecoratedBox(decoration: BoxDecoration(gradient: gradient));
-    }
+    return switch (background.kind) {
+      ThemeBackgroundKind.solid => const SizedBox.shrink(),
+      ThemeBackgroundKind.gradient => DecoratedBox(
+        decoration: BoxDecoration(gradient: themeGradient(widget.colors, background)),
+      ),
+      ThemeBackgroundKind.image => _picture(background),
+      ThemeBackgroundKind.mesh || ThemeBackgroundKind.blobs || ThemeBackgroundKind.waves => ColoredBackground(
+        colors: widget.colors,
+        background: background,
+      ),
+      ThemeBackgroundKind.cover => _CoverLayer(colors: widget.colors, background: background),
+    };
+  }
+
+  Widget _picture(ThemeBackground background) {
     final path = background.blur.round() > 0 ? _blurred : background.imagePath;
-    // The colour kinds are not painted yet: the plain colour, like a solid one.
-    if (background.kind != ThemeBackgroundKind.image || path == null) return const SizedBox.shrink();
+    // A new picture is shown from a copy held within the legibility limit.
+    if (background.clamped) {
+      return ColoredBackground(colors: widget.colors, background: background, picture: path);
+    }
+    if (path == null) return const SizedBox.shrink();
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -114,6 +133,30 @@ class _AppBackgroundState extends State<AppBackground> {
         if (background.dim > 0)
           ColoredBox(color: Colors.black.withValues(alpha: background.dim)),
       ],
+    );
+  }
+}
+
+/// The background made from the cover of the track playing; plain without one.
+class _CoverLayer extends ConsumerWidget {
+  const _CoverLayer({required this.colors, required this.background});
+
+  final CcColors colors;
+  final ThemeBackground background;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final key = (ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value)?.coverKey;
+    if (background.variant == 1) {
+      final file = key == null ? null : ref.watch(coverThumbProvider(key));
+      return ColoredBackground(colors: colors, background: background, picture: file?.path);
+    }
+    final palette = key == null ? const <Color>[] : ref.watch(coverPaletteProvider(key)).value;
+    return ColoredBackground(
+      colors: colors,
+      background: background,
+      cover: palette ?? const [],
+      waiting: palette == null,
     );
   }
 }

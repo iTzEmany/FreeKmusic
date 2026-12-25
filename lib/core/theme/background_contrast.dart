@@ -19,10 +19,16 @@ const _target = 4.6;
 Color strongMuted(Color muted, Color text, Color bg) =>
     ensureContrast(Color.lerp(muted, text, 0.5)!, bg, min: _target);
 
+/// The luminance of the weaker of the two texts, and whether they are light.
+({double m, bool light}) _weakest(Color muted, Color text, Color bg) {
+  final a = muted.computeLuminance(), b = text.computeLuminance();
+  final light = a > bg.computeLuminance();
+  return (m: light ? math.min(a, b) : math.max(a, b), light: light);
+}
+
 /// Light text wants a luminance ceiling behind it, dark text a floor.
-({bool ceiling, double y}) _limit(CcColors c) {
-  final m = c.textMuted.computeLuminance();
-  final ceiling = m > c.bg.computeLuminance();
+({bool ceiling, double y}) _limit(Color muted, Color text, Color bg) {
+  final (:m, light: ceiling) = _weakest(muted, text, bg);
   final y = ceiling ? (m + 0.05) / _target - 0.05 : _target * (m + 0.05) - 0.05;
   return (ceiling: ceiling, y: y.clamp(0.0, 1.0));
 }
@@ -34,17 +40,27 @@ Color strongMuted(Color muted, Color text, Color bg) =>
 List<Color> safeBackgroundColors(ThemeBackground b, CcColors c, {List<Color> cover = const []}) {
   if (!b.isColored) return const [];
   final source = b.kind == ThemeBackgroundKind.cover ? cover.take(4) : b.colors;
-  var (:ceiling, :y) = _limit(c);
+  var (:ceiling, :y) = _limit(c.textMuted, c.text, c.bg);
   while (true) {
     final out = [for (final x in source) Color.lerp(c.bg, _within(x, y, ceiling), b.intensity)!];
     if (ceiling || y >= 1) return out;
     // Under a floor a blend can be darker than both its ends: raise the floor
     // until the darkest blend reads too.
-    final m = c.textMuted.computeLuminance();
+    final m = _weakest(c.textMuted, c.text, c.bg).m;
     final short = 4.55 * (m + 0.05) - 0.05 - darkestBlend([...out, c.bg]);
     if (short <= 0) return out;
     y = math.min(1, y + math.max(short, 0.01));
   }
+}
+
+/// A grey as hard to read on as the hardest colour a painter can reach.
+Color worstColored(Color muted, Color text, Color bg) {
+  var (:ceiling, :y) = _limit(muted, text, bg);
+  // Over a floor the colours stop at the check of [safeBackgroundColors].
+  if (!ceiling) y = (4.55 * (_weakest(muted, text, bg).m + 0.05) - 0.05).clamp(0.0, 1.0);
+  final v = _unlin(y) * 255;
+  final x = (ceiling ? v.ceil() : v.floor()).clamp(0, 255);
+  return Color.fromARGB(255, x, x, x);
 }
 
 /// A lower bound (tight) of the luminance of any sRGB blend of [colors].
@@ -122,34 +138,36 @@ Color _fromOklab(double okL, double a, double b) {
 /// The range every channel of a picture under the text is held in («Copertina
 /// sfocata»): inside it the luminance is within the limit by construction.
 ({int min, int max}) channelLimits(CcColors c) {
-  final (:ceiling, :y) = _limit(c);
+  final (:ceiling, :y) = _limit(c.textMuted, c.text, c.bg);
   final v = _unlin(y) * 255;
   return ceiling ? (min: 0, max: v.floor()) : (min: v.ceil().clamp(0, 255), max: 255);
 }
 
-/// RGBA pixels with every colour channel held in [min]..[max], alpha kept. A
-/// top-level function of one argument, to run with `compute`.
-Uint8List clampChannels(({Uint8List rgba, int min, int max}) job) {
+/// RGBA pixels with every colour channel held in [min]..[max], alpha kept:
+/// cut there, or with [squeeze] the whole range mapped into it (keeps the
+/// detail of a blurred cover). A top-level function of one argument, to run
+/// with `compute`.
+Uint8List clampChannels(({Uint8List rgba, int min, int max, bool squeeze}) job) {
   final out = Uint8List.fromList(job.rgba);
   for (var i = 0; i < out.length; i++) {
-    if (i % 4 != 3) out[i] = out[i].clamp(job.min, job.max);
+    if (i % 4 == 3) continue;
+    out[i] = job.squeeze ? job.min + out[i] * (job.max - job.min) ~/ 255 : out[i].clamp(job.min, job.max);
   }
   return out;
 }
 
-/// The point of a picture [muted] reads worst on, after [dim] of black over it:
-/// the lightest under light text, the darkest under dark text.
-Color? worstPixel(Uint8List rgba, double dim, Color muted) {
+/// The point of a picture [muted] reads worst on, shown over the page colour
+/// [bg] with [dim] of black over both: the lightest under light text, the
+/// darkest under dark text.
+Color? worstPixel(Uint8List rgba, double dim, Color muted, Color bg) {
   final lightText = muted.computeLuminance() > 0.18;
+  final page = [bg.r * 255, bg.g * 255, bg.b * 255];
   Color? worst;
   var worstY = 0.0;
   for (var i = 0; i + 3 < rgba.length; i += 4) {
-    final c = Color.fromARGB(
-      255,
-      (rgba[i] * (1 - dim)).round(),
-      (rgba[i + 1] * (1 - dim)).round(),
-      (rgba[i + 2] * (1 - dim)).round(),
-    );
+    final a = rgba[i + 3] / 255;
+    int shown(int k) => ((rgba[i + k] * a + page[k] * (1 - a)) * (1 - dim)).round();
+    final c = Color.fromARGB(255, shown(0), shown(1), shown(2));
     final y = c.computeLuminance();
     if (worst == null || (lightText ? y > worstY : y < worstY)) {
       worst = c;

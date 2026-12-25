@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_log.dart';
+import '../../providers/cache_for.dart';
 import '../../core/theme/cc_colors.dart' show CcColors;
 import '../widgets/cover_image.dart';
 import 'tokens.dart';
@@ -54,7 +55,15 @@ List<Color> paletteFromPixels(Uint8List rgba) {
   }
   // Under 4 % is the blur between two areas, not a colour of the cover.
   final kept = sums.where((s) => s[3] > total * 0.04).toList()..sort((a, b) => b[3].compareTo(a[3]));
-  return [for (final s in kept.take(4)) Color.fromARGB(255, s[0] ~/ s[3], s[1] ~/ s[3], s[2] ~/ s[3])];
+  final out = <Color>[];
+  for (final s in kept) {
+    final r = s[0] ~/ s[3], g = s[1] ~/ s[3], b = s[2] ~/ s[3];
+    // A hue on the edge of a bucket falls in two: they are one colour.
+    bool same(Color x) =>
+        (x.r * 255 - r).abs() < 24 && (x.g * 255 - g).abs() < 24 && (x.b * 255 - b).abs() < 24;
+    if (out.length < 4 && !out.any(same)) out.add(Color.fromARGB(255, r, g, b));
+  }
+  return out;
 }
 
 /// Highest luminance that keeps the primary text (`#F4F0FA`) at ≥ 7:1.
@@ -125,26 +134,26 @@ Future<Uint8List?> readRgba(File file, int width) async {
 }
 
 /// One read per cover, shared by the tint and the palette.
-final _coverPixelsProvider = FutureProvider.family<Uint8List?, String>((ref, coverKey) async {
-  ref.keepAlive();
+final _coverPixelsProvider = FutureProvider.autoDispose.family<Uint8List?, String>((ref, coverKey) async {
+  ref.cacheFor(kFamilyCache);
   // 24 px are enough: the thumbnail is read, not the original.
   final file = ref.watch(coverThumbProvider(coverKey));
   return file == null ? null : readRgba(file, 24);
 });
 
-/// Tint of one cover, computed once per key and kept alive.
-final coverTintProvider = FutureProvider.family<Color?, String>((
+/// Tint of one cover, computed once per key and cached for a while.
+final coverTintProvider = FutureProvider.autoDispose.family<Color?, String>((
   ref,
   coverKey,
 ) async {
-  ref.keepAlive();
+  ref.cacheFor(kFamilyCache);
   final pixels = await ref.watch(_coverPixelsProvider(coverKey).future);
   return pixels == null ? null : tintFromPixels(pixels);
 });
 
 /// The colours of one cover for the «cover» background; empty without one.
-final coverPaletteProvider = FutureProvider.family<List<Color>, String>((ref, coverKey) async {
-  ref.keepAlive();
+final coverPaletteProvider = FutureProvider.autoDispose.family<List<Color>, String>((ref, coverKey) async {
+  ref.cacheFor(kFamilyCache);
   final pixels = await ref.watch(_coverPixelsProvider(coverKey).future);
   return pixels == null ? const [] : paletteFromPixels(pixels);
 });

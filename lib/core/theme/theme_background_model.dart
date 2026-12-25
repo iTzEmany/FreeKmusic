@@ -22,6 +22,7 @@ class ThemeBackground {
     this.variant = 0,
     this.animated = false,
     this.intensity = _baseIntensity,
+    this.clamped = false,
     this.rawKind,
   });
 
@@ -58,6 +59,10 @@ class ThemeBackground {
   /// 0.3..1: how far the colours go from the theme's background.
   final double intensity;
 
+  /// A picture picked since fase 253: its channels are held within the
+  /// legibility limit (older ones are shown as they are).
+  final bool clamped;
+
   /// The name of a kind this version does not know (painted solid), written
   /// back as it was until the user picks a kind.
   final String? rawKind;
@@ -88,6 +93,7 @@ class ThemeBackground {
     int? variant,
     bool? animated,
     double? intensity,
+    bool? clamped,
   }) => ThemeBackground(
     kind: kind ?? this.kind,
     gradientEnd: clearGradientEnd ? null : gradientEnd ?? this.gradientEnd,
@@ -100,6 +106,7 @@ class ThemeBackground {
     variant: variant ?? this.variant,
     animated: animated ?? this.animated,
     intensity: intensity ?? this.intensity,
+    clamped: !clearImage && (clamped ?? this.clamped),
     rawKind: kind == null ? rawKind : null,
   );
 
@@ -116,6 +123,7 @@ class ThemeBackground {
     if (variant != 0) 'variant': variant,
     if (animated) 'animated': true,
     if (intensity != _baseIntensity) 'intensity': intensity,
+    if (clamped) 'clamped': true,
   };
 
   static ThemeBackground fromJson(Object? j) {
@@ -136,6 +144,7 @@ class ThemeBackground {
       variant: j['variant'] == 1 ? 1 : 0,
       animated: j['animated'] == true,
       intensity: num01(j['intensity'], 0.3, 1, _baseIntensity),
+      clamped: j['clamped'] == true,
       gradientEnd: end is int ? _opaque(Color(end)) : null,
       angle: num01(j['angle'], 0, 360, 180),
       imagePath: path is String && path.isNotEmpty ? path : null,
@@ -161,6 +170,7 @@ class ThemeBackground {
       other.variant == variant &&
       other.animated == animated &&
       other.intensity == intensity &&
+      other.clamped == clamped &&
       other.rawKind == rawKind;
 
   @override
@@ -176,6 +186,7 @@ class ThemeBackground {
     variant,
     animated,
     intensity,
+    clamped,
     rawKind,
   );
 }

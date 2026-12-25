@@ -44,6 +44,11 @@ void main() {
     expect(paletteFromPixels(Uint8List.fromList([1, 2, 3, 0])), isEmpty);
   });
 
+  test('two shades astride a hue bucket edge are one colour', () {
+    final red = Uint8List.fromList([..._solid(220, 30, 34), ..._solid(220, 34, 30)]);
+    expect(paletteFromPixels(red), hasLength(1));
+  });
+
   test('palette and tint of a cover come from one read; no file gives empty', () async {
     final dir = tempDir();
     final file = File('${dir.path}/c.png');

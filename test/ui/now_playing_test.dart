@@ -302,9 +302,19 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('the player background is bg when the tint option is off', (
-    tester,
-  ) async {
+  for (final (name, background, expected) in [
+    ('a simple theme: bg', const ThemeBackground(coverBackdrop: false), CcColors.notte.bg),
+    (
+      'a background of its own: see-through, so it shows',
+      const ThemeBackground(
+        kind: ThemeBackgroundKind.mesh,
+        colors: [Color(0xFFFF7A59), Color(0xFF2B9EB3)],
+        coverBackdrop: false,
+      ),
+      Colors.transparent,
+    ),
+  ]) {
+  testWidgets('the player background with the tint off, $name', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -315,9 +325,7 @@ void main() {
       tester,
       const NowPlayingScreen(),
       extraOverrides: [
-        themeBackgroundProvider.overrideWithValue(
-          const ThemeBackground(coverBackdrop: false),
-        ),
+        themeBackgroundProvider.overrideWithValue(background),
       ],
     );
     final scaffold = tester.widget<Scaffold>(
@@ -328,9 +336,10 @@ void main() {
           )
           .first,
     );
-    expect(scaffold.backgroundColor, CcColors.notte.bg);
+    expect(scaffold.backgroundColor, expected);
     await h.dispose(tester);
   });
+  }
 
   group('seek ring on the screen', () {
     final seeks = <Duration>[];

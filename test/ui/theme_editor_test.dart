@@ -264,6 +264,7 @@ void main() {
       );
       await tester.tap(find.text('Scegli immagine…'));
       await _until(tester, () => seen.isNotEmpty);
+      expect(seen.last.clamped, isTrue, reason: 'a new picture is held within the limit');
       final path = seen.last.imagePath!;
       expect(File(path).existsSync(), isTrue);
       expect(path, contains('bg-sea-'));

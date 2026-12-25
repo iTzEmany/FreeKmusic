@@ -69,7 +69,7 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
       showMsg(context, l.bgImageFailed);
       return;
     }
-    widget.onChanged(_b.copyWith(kind: ThemeBackgroundKind.image, imagePath: path));
+    widget.onChanged(_b.copyWith(kind: ThemeBackgroundKind.image, imagePath: path, clamped: true));
   }
 
   @override

@@ -137,28 +137,40 @@ class CustomTheme {
     final accent = o(CcToken.accent) ?? b.accent;
     var textMuted = o(CcToken.textMuted) ?? (muted ? Color.lerp(text, bg, 0.35)! : b.textMuted);
     var textFaint = o(CcToken.textFaint) ?? (muted ? Color.lerp(text, bg, 0.6)! : b.textFaint);
-    // Over colours the secondary texts get stronger, so the colours can stay vivid.
+    var accentShown = accent;
+    var accentSoft =
+        o(CcToken.accentSoft) ?? (accentSet || bgSet ? accentSoftFor(accent, light) : b.accentSoft);
+    var onAccent = o(CcToken.onAccent) ?? (accentSet ? onAccentFor(accent) : b.onAccent);
+    var error = o(CcToken.error) ?? b.error;
+    // Over colours the secondary texts get stronger, so the colours can stay
+    // vivid, and every colour used as text on the page is made to read on them.
     if (background.isColored) {
       textMuted = textFaint = strongMuted(textMuted, text, bg);
+      final worst = worstColored(textMuted, text, bg);
+      // 4.6 like the muted text: room for the painters' rounding.
+      Color read(Color c) => ensureContrast(ensureContrast(c, worst, min: 4.6), bg, min: 4.6);
+      accentShown = read(accent);
+      accentSoft = read(accentSoft);
+      error = read(error);
+      if (accentShown != accent && contrastRatio(onAccent, accentShown) < 4.5) {
+        onAccent = onAccentFor(accentShown);
+      }
     }
     return CcColors(
       bg: bg,
       surface1: surface(CcToken.surface1, b.surface1, 0.05),
       surface2: surface(CcToken.surface2, b.surface2, 0.10),
       surface3: surface(CcToken.surface3, b.surface3, 0.17),
-      accent: accent,
-      accentSoft:
-          o(CcToken.accentSoft) ??
-          (accentSet || bgSet ? accentSoftFor(accent, light) : b.accentSoft),
-      onAccent:
-          o(CcToken.onAccent) ?? (accentSet ? onAccentFor(accent) : b.onAccent),
+      accent: accentShown,
+      accentSoft: accentSoft,
+      onAccent: onAccent,
       text: text,
       textMuted: textMuted,
       textFaint: textFaint,
       heroBase:
           o(CcToken.heroBase) ??
           (accentSet || bgSet ? heroFor(accent, light) : b.heroBase),
-      error: o(CcToken.error) ?? b.error,
+      error: error,
       isLight: light,
     );
   }
@@ -286,7 +298,7 @@ String? customThemeIdOf(String setting) =>
 /// True when any pair of the editor's contrast list (text, muted text, on-accent,
 /// accent) is under its minimum. Only a warning: colours are never changed (D-07, D-13).
 ///
-/// With [background] the muted text is also checked on its colours ([cover]:
+/// With [background] the primary and muted texts are also checked on its colours ([cover]:
 /// those of the cover, for that kind; [imagePoint]: see `worstPixel`).
 bool hasLowContrastText(
   CcColors c, {
@@ -302,4 +314,4 @@ bool hasLowContrastText(
       ...safeBackgroundColors(background, c, cover: cover),
       if (background.kind == ThemeBackgroundKind.gradient) ?background.gradientEnd,
       if (background.kind == ThemeBackgroundKind.image) ?imagePoint,
-    ].any((w) => contrastRatio(c.textMuted, w) < 4.5);
+    ].any((w) => contrastRatio(c.textMuted, w) < 4.5 || contrastRatio(c.text, w) < 4.5);
