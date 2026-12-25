@@ -4,10 +4,10 @@
 Quattro tipi di sfondo nuovi (3-4 colori, macchie sfumate, onde, dalla copertina), ognuno in due versioni A/B (otto in tutto), scelti nell'editor del tema. Animazione leggera facoltativa, spenta di serie. Il testo resta leggibile (≥ 4,5:1) su ogni punto dello sfondo. Nel player lo sfondo del tema si vede quando la «tinta copertina» è spenta. Restano fuori: Libreria, barre di frequenza, anello.
 
 ## Riferimenti
-Chiude F-1590, F-1591, F-1592, F-1593, F-1594, F-1595, F-1596, F-1597. Piano: `../refactor/giro-natale/analisi.md` (§13 Sfondi, «Rete» n. 7, «Metriche e comandi»).
+Chiude F-1590, F-1591, F-1592, F-1593, F-1594, F-1595, F-1596, F-1597. Piano: `../../refactor/giro-natale/analisi.md` (§13 Sfondi, «Rete» n. 7, «Metriche e comandi»).
 Decisioni: «Sfondi a colori (giro-natale)» (il vincolo «superfici piatte» non vale qui), «Mockup approvati (giro-natale)» (tutte e otto le versioni, animazione leggera con immagine precalcolata), «Vincoli di giro-natale» (nessun pacchetto nuovo, backup vecchi leggibili, 6 lingue), «Limite di consumo (giro-natale)». Da annotare: D-08, D-21, D-23 (l'anello resta l'unico segno di stato), D-54.
 Mockup: `docs/mockups/giro-natale/sfondi.html` — §1 tipi (A/B, 6 «suggerimenti»: Tramonto, Laguna, Bosco, Lampone, Carta, Brace), §2 animazione (a «immagine pronta che scorre», ciclo 18 s), §3 leggibilità (obiettivo 4,6:1), §4 editor, §5 player.
-Codice: `lib/core/theme/custom_theme.dart` (enum `:25`, `ThemeBackground :30`, `isCustom :62`, `fromJson :98-112`, `'v': 1 :288`, `forExport :202`, `CustomThemes.encode :367`, `hasLowContrastText :419`), `lib/ui/theme/theme_background.dart` (`AppBackground :31`, `_layer :94`), `lib/ui/theme/cover_tint.dart` (`tintFromPixels :13`, `heroTint :44`, `coverTintProvider :67`), `lib/services/theme/background_image.dart` (`blurredBackground :78`), `lib/ui/widgets/cover_backdrop.dart :20`, `lib/ui/screens/now_playing/now_playing_screen.dart:262-265`, `lib/app.dart:222` (`disableAnimations`) e `:231`, `lib/ui/screens/settings/theme_background_editor.dart` (230 righe), `theme_editor_screen.dart` (573 righe: non deve crescere, `:300` avviso contrasto, `:444` anteprima), `theme_swatch.dart`, `lib/services/backup/restore_service.dart:142-167`, `lib/data/sync/settings_sync.dart:204`. Area: `../architettura/ui-e-design.md`.
+Codice: `lib/core/theme/custom_theme.dart` (enum `:25`, `ThemeBackground :30`, `isCustom :62`, `fromJson :98-112`, `'v': 1 :288`, `forExport :202`, `CustomThemes.encode :367`, `hasLowContrastText :419`), `lib/ui/theme/theme_background.dart` (`AppBackground :31`, `_layer :94`), `lib/ui/theme/cover_tint.dart` (`tintFromPixels :13`, `heroTint :44`, `coverTintProvider :67`), `lib/services/theme/background_image.dart` (`blurredBackground :78`), `lib/ui/widgets/cover_backdrop.dart :20`, `lib/ui/screens/now_playing/now_playing_screen.dart:262-265`, `lib/app.dart:222` (`disableAnimations`) e `:231`, `lib/ui/screens/settings/theme_background_editor.dart` (230 righe), `theme_editor_screen.dart` (573 righe: non deve crescere, `:300` avviso contrasto, `:444` anteprima), `theme_swatch.dart`, `lib/services/backup/restore_service.dart:142-167`, `lib/data/sync/settings_sync.dart:204`. Area: `../../architettura/ui-e-design.md`.
 Regole: file ≤ 600 righe e `build` ≤ 150 (ratchet); errori con `AppLog`; testi nelle 6 lingue con `scripts/arb_add.py`; contrasto del testo ≥ 4,5:1 su ogni sfondo e tema; testo al 200 % senza overflow; nessuna chiave di preferenza rinominata.
 
 ## Task
@@ -63,3 +63,15 @@ Guardare gli otto sfondi sul Redmi, con e senza animazione (volume 0); scegliere
 - 253.6: `coverTintProvider` e `coverPaletteProvider` di nuovo `keepAlive`; `blurredBackground` unisce le richieste contemporanee; `CoversBackground` anche su modalità auto, video karaoke e trasferimento.
 - Revisione W2-3: l'accento dei temi a colori si adatta solo a 3:1 (testo con il nuovo `accentText` a 4,6:1); l'immagine vecchia si cancella solo al salvataggio; tinta e colori di copertina tengono le ultime 64; nell'editor i colori adattati accanto a quelli scelti (non per «Dalla copertina») e la riga sull'intensità.
 - Prova sul telefono: il player con la tinta spenta dipinge lo sfondo dell’app durante la transizione (`ThemeBackdrop`); `paletteFromPixels` pesa la saturazione e tiene i grigi solo per le copertine grigie; badge con il rapporto di contrasto; «Sfondo animato» prima di «Intensità».
+- Animazione: spostata da un timer 12 volte al secondo invece che da un `AnimationController` in moto (vedi misure sotto).
+- Chiavi di ridisegno confrontate per valore: nelle app compilate `Color` e `Size` perdono `toString`, quindi un cambio di colore non ridisegnava (visto solo sul telefono); lo vieta `no_stray_colors_test`.
+- «Dalla copertina»: i colori calcolati sono un po' meno accesi di quelli scelti a mano nel mockup.
+
+## Misure sul Redmi (25/12, APK profile, Home, nessuna musica)
+| Sfondo | CPU (di un core) | Memoria (PSS / grafica) |
+|---|---|---|
+| Fermo | 0,3 % | tinta unita: 238,5 / 58,4 MB |
+| «Onde B» animate, 60 al secondo (prima) | 41,6–43,3 % | 257,1 / 79,1 MB |
+| «Onde B» animate, 12 al secondo (dopo) | 10,7–10,9 % | non rimisurata |
+
+Dopo 30 cambi di tema la memoria si ferma a circa 282 MB. Non provati: tablet e computer, cursore «Oscura» sul telefono, testo al 200 % esatto.
