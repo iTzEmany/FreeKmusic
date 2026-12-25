@@ -37,14 +37,16 @@ void main() {
       for (final e in android.entries)
         if (e.key.startsWith('flutter.')) e.key.substring(8): e.value,
     };
-    expect(bare.length, android.length - kAsyncPrefsKeys.length);
+    final async = kAsyncPrefsKeys.where(android.containsKey).toList(); // 1.9.0 had no jamAlways
+    expect(async, hasLength(kAsyncPrefsKeys.length - 1));
+    expect(bare.length, android.length - async.length);
     SharedPreferences.setMockInitialValues(bare);
     await migrateMobileData(await SharedPreferences.getInstance());
     final read = (await SettingsStore.open()).readSettings();
     expect(await storedBy(read), await storedBy(migratedFromFixture()));
     // The same keys and values as the desktop fixture.
     final desktop = loadPrefsFixture();
-    expect({...bare, for (final k in kAsyncPrefsKeys) k: android[k]}, desktop);
+    expect({...bare, for (final k in async) k: android[k]}, desktop);
   });
 
   test('the fixture keeps the real types: string, bool, int, double and list are all there', () {
