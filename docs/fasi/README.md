@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 251 | Jam: casuale, ripeti, cuore, cronologia, equalizzatore, traduzione, timer |
 | 252 | Jam: richieste d'ingresso |
 | 253 | Sfondi a colori ed editor del tema |
 | 255 | Statistiche, foto degli artisti, Highlights |

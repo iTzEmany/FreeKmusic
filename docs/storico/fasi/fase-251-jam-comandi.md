@@ -4,7 +4,7 @@
 Nel player della Jam funzionano, per tutti gli ospiti: casuale e ripeti sulla coda condivisa, cuore, cronologia degli ascolti, equalizzatore sul proprio telefono, traduzione e traslitterazione dei testi e timer di spegnimento che ferma solo il proprio telefono. Una Jam con un telefono con la versione precedente resta utilizzabile, senza le funzioni nuove. Fuori: pannello delle richieste (fase 252).
 
 ## Riferimenti
-Piano: `../refactor/giro-natale/analisi.md` (§ Jam: F-1551..F-1557, «Protocollo», «Rete» punto 6). Chiude F-1551, F-1552, F-1553, F-1554, F-1555, F-1556, F-1557.
+Piano: `../../refactor/giro-natale/analisi.md` (§ Jam: F-1551..F-1557, «Protocollo», «Rete» punto 6). Chiude F-1551, F-1552, F-1553, F-1554, F-1555, F-1556, F-1557.
 Decisioni: «Jam: casuale e ripeti (giro-natale)», «Jam: cuore (giro-natale)», «Jam: cronologia (giro-natale)», «Jam: equalizzatore, timer, testi (giro-natale)», «Traduzione dei testi salvata (giro-natale)» (fase 246), «Vincoli di giro-natale (giro-natale)», «Limite di consumo (giro-natale)»; D-187 (modo «Insieme», `jam_turns.dart:14`), R-103, D-623.
 Specifica visiva: `docs/mockups/giro-natale/jam-condivisione.html` § a (frame «brano di YouTube», «modo Insieme», «Timer», menu ⋮ di chi ospita e di chi entra, «I pannelli nella Jam»). Dove il mockup e la Jam di oggi divergono vale la Jam di oggi. Il mockup disegna «casuale acceso»: la decisione dice che casuale rimescola **una volta** i brani che mancano, quindi è un'azione senza stato e il tasto non resta acceso (scelta semplice e reversibile).
 Codice: `lib/services/jam/jam_state.dart` (`applyCommand:19`, `_advance`, `move:141`), `jam_models.dart` (576 righe: `JamState:206`, `JamCommandType:387`, `JamCommand.tryParse:485`; `JamState.tryParse:330` ignora le chiavi sconosciute), `remote/jam_schema.dart:119`, `jam_host_routes.dart:118-121` (comando non riconosciuto = 400), `jam_guest.dart:238-255`, `lib/providers/jam_providers.dart` (599 righe, `send:424`, `jamBackendFactoryProvider:55`), `jam_media.dart` (`_localRow:137`, `localMeta`), `lib/ui/widgets/favorite_actions.dart:12` (`toggleFavorite`), `stream_row_repository.dart:353` (`saveStream`), `library_add_providers.dart:49` (`saveStreamNow`), `listen_tracker.dart`, `playback_events.dart:268-285` (conta dopo metà brano o 30 s), `play_context_kind.dart` (solo in coda), `track_kinds.dart:16`, `equalizer_providers.dart:29,35-75`, `just_audio_backend.dart:22` (`withEqualizer`), `main.dart:211`, `sleep_timer_provider.dart:75-94`, `play_controls.dart:160-173`, `translation_providers.dart:18-68`, `lyrics_translate_flow.dart:33`, `shuffle_plus/plus_allowed.dart:5` (`ShufflePlusBlock.jam`).
@@ -48,7 +48,7 @@ Regole di fase (compatibilità): `rep` è una chiave nuova facoltativa nello sta
   - Comando mirato: `flutter test test/ui/lyrics_translate_test.dart test/providers/translation_models_test.dart test/jam/jam_remote_meta_test.dart`
   - Fatto quando: cambiare brano pulisce, i due spazi non collidono e a fine Jam la traduzione altrui sparisce.
 - [x] 251.8 Documenti e chiusura
-  - File: `../architettura/sync-backup-jam.md` (comandi, `rep`, regole di compatibilità), analisi («Esito»).
+  - File: `../../architettura/sync-backup-jam.md` (comandi, `rep`, regole di compatibilità), analisi («Esito»).
   - Comando mirato: `flutter analyze && python3 scripts/check_docs_links.py && flutter test test/jam test/data/sync test/services/backup test/architecture/ratchet_test.dart test/l10n && node --test test/site && python3 scripts/arb_unused.py`
   - Fatto quando: tutto verde.
 
