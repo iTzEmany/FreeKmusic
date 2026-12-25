@@ -10,6 +10,7 @@ import '../services/spectrum/spectrum_codec.dart';
 import '../services/spectrum/spectrum_service.dart';
 import 'database_providers.dart' show trackRepositoryProvider;
 import 'import_providers.dart' show importedTrackProvider;
+import 'player_streams.dart' show currentTrackProvider, isPlayingProvider;
 import 'settings_providers.dart';
 
 final spectrumServiceProvider = Provider<SpectrumService>((ref) {
@@ -44,4 +45,14 @@ final _loadedProvider = FutureProvider.autoDispose.family<SpectrumData?, int>(re
 final spectrumProvider = Provider.autoDispose.family<SpectrumData?, int>((ref, id) {
   if (!ref.watch(settingsProvider.select((s) => s.playerBars))) return null;
   return ref.watch(_loadedProvider(id)).value;
+});
+
+/// Analyzes a track on its first listen, player closed too (D-1095): whatever
+/// starts playing is asked for. Watched once by the app; nothing but the switch is read while it is off.
+final spectrumWarmupProvider = Provider<void>((ref) {
+  if (!ref.watch(settingsProvider.select((s) => s.playerBars))) return;
+  if (!ref.watch(isPlayingProvider.select((p) => p.value ?? false))) return;
+  final id = ref.watch(currentTrackProvider.select((t) => t.value?.id));
+  // Negative ids are streamed queue entries: no file to read.
+  if (id != null && id > 0) ref.listen(spectrumProvider(id), (_, _) {});
 });

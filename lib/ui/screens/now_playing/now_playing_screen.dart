@@ -27,6 +27,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/track_art.dart';
 import 'suggested_info.dart';
 import 'player_panels.dart';
+import 'spectrum_bars.dart';
 import '../../widgets/show_msg.dart';
 import '../../../providers/radio_providers.dart' show onAirProvider;
 import '../../widgets/radio_now.dart';

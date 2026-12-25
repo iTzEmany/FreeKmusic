@@ -221,57 +221,58 @@ class _PlayerCover extends ConsumerWidget {
           builder: (_, c) {
             // The phone cover is a share of the screen height (F-710, F-1575).
             final cap = linearBar ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.42);
-            final s = c.biggest.shortestSide.clamp(80.0, math.max(80.0, cap)).toDouble();
-            const stroke = 12.0;
-            final inner = RingProgress.innerSize(s, stroke: stroke);
             if (video) {
               return Center(
                 child: KaraokeVideoView(track: track, width: c.maxWidth),
               );
             }
-            if (linearBar) {
-              return Center(
-                child: TrackArt(
-                  track: track,
+            return SpectrumBars(
+              track: track,
+              square: linearBar,
+              box: c.biggest,
+              cap: cap,
+              builder: (s) {
+                const stroke = 12.0;
+                final inner = RingProgress.innerSize(s, stroke: stroke);
+                if (linearBar) {
+                  return TrackArt(
+                    track: track,
+                    size: s,
+                    radius: CcDims.rSheet,
+                    semanticLabel: track.album ?? track.title,
+                    heroTag: coverHeroTagFor(MediaQuery.sizeOf(context).width),
+                  );
+                }
+                return RingProgress(
                   size: s,
-                  radius: CcDims.rSheet,
-                  semanticLabel: track.album ?? track.title,
-                  heroTag: coverHeroTagFor(MediaQuery.sizeOf(context).width),
-                ),
-              );
-            }
-            return Center(
-              child: RingProgress(
-                size: s,
-                stroke: stroke,
-                live: radio != null,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SpinWhilePlaying(
-                      trackKey: track.id,
-                      child: TrackArt(
-                        track: track,
-                        size: inner,
-                        radius: inner / 2,
-                        semanticLabel: track.album ?? track.title,
-                        heroTag: coverHeroTagFor(
-                          MediaQuery.sizeOf(context).width,
+                  stroke: stroke,
+                  live: radio != null,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SpinWhilePlaying(
+                        trackKey: track.id,
+                        child: TrackArt(
+                          track: track,
+                          size: inner,
+                          radius: inner / 2,
+                          semanticLabel: track.album ?? track.title,
+                          heroTag: coverHeroTagFor(MediaQuery.sizeOf(context).width),
                         ),
                       ),
-                    ),
-                    // The thumbnail stays (R-02); the ring turns over it.
-                    if (loading)
-                      SizedBox.square(
-                        dimension: inner,
-                        child: CircularProgressIndicator(
-                          key: const ValueKey('np-cover-loading'),
-                          semanticsLabel: context.l10n.playerLoading,
+                      // The thumbnail stays (R-02); the ring turns over it.
+                      if (loading)
+                        SizedBox.square(
+                          dimension: inner,
+                          child: CircularProgressIndicator(
+                            key: const ValueKey('np-cover-loading'),
+                            semanticsLabel: context.l10n.playerLoading,
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-              ),
+                    ],
+                  ),
+                );
+              },
             );
           },
         ),

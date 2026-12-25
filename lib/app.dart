@@ -37,6 +37,7 @@ import 'ui/screens/onboarding/onboarding_gate.dart';
 import 'providers/dislike_store_provider.dart' show dislikeStoreProvider;
 import 'providers/permission_providers.dart';
 import 'providers/releases_providers.dart' show releaseCheckControllerProvider;
+import 'providers/spectrum_providers.dart' show spectrumWarmupProvider;
 import 'ui/screens/settings/update_tiles.dart' show updateSnackBar;
 import 'ui/screens/settings/whats_new_page.dart' show showWhatsNew;
 import 'ui/shell/app_shell.dart';
@@ -88,6 +89,8 @@ class CodecoreApp extends ConsumerWidget {
     // Enriches a streamed track as soon as it has its row (D-351).
     ref.listen(streamEnrichTriggerProvider, (_, _) {});
     ref.watch(outputRouteSyncProvider);
+    // «Barre»: the track that plays is analyzed, player open or not (D-1095).
+    ref.watch(spectrumWarmupProvider);
     // A chosen Bluetooth device connects: the queue plays on (Android, R-340).
     ref.watch(resumeOnConnectProvider);
     ref.listen(volumeZeroPauseProvider, (_, _) {});
