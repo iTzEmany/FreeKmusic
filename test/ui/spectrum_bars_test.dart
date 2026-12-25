@@ -105,6 +105,29 @@ SpectrumBarsPainter? _painter(WidgetTester tester) =>
 
 double _frame(WidgetTester tester) => (tester.state(find.byType(SpectrumBars)) as dynamic).frame as double;
 
+/// Frames the app draws in [ms] of a 60 Hz screen: a frame is drawn only if one was asked for.
+Future<int> _frames(WidgetTester tester, [int ms = 1000]) async {
+  var n = 0, counting = true;
+  tester.binding.addPersistentFrameCallback((_) {
+    if (counting) n++;
+  });
+  for (var i = 0; i < ms * 60 ~/ 1000; i++) {
+    await tester.pump(const Duration(microseconds: 16667));
+  }
+  counting = false;
+  return n;
+}
+
+/// No frame asked for, and no timer left to ask for one.
+Future<void> _expectStopped(WidgetTester tester) async {
+  // A rebuild of the host animates the theme for a moment; a chain of bar frames would outlive it.
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 300));
+  expect(await _frames(tester, 200), 0);
+  expect(tester.binding.transientCallbackCount, 0);
+  expect(tester.binding.hasScheduledFrame, isFalse);
+}
+
 void main() {
   late _Host host;
   setUp(() => host = _Host());
@@ -164,10 +187,10 @@ void main() {
     expect(before.every((v) => v >= 0.2 && v <= 0.45), isTrue);
     await host.run(tester, 400);
     expect(_painter(tester)!.values, before);
-    expect(tester.binding.hasScheduledFrame, isFalse);
+    await _expectStopped(tester);
   });
 
-  testWidgets('pause: the rays go low, then the ticker stops', (tester) async {
+  testWidgets('pause: the rays go low, then no more frames', (tester) async {
     await host.pump(tester, data: _data);
     host.position.add(const Duration(seconds: 6));
     await tester.pump();
@@ -176,19 +199,38 @@ void main() {
     await tester.pump();
     await host.run(tester, 2000);
     expect(_painter(tester)!.values.every((v) => (v - 0.04).abs() < 0.001), isTrue);
-    expect(tester.binding.hasScheduledFrame, isFalse);
+    await _expectStopped(tester);
   });
 
-  testWidgets('TickerMode off: no frame scheduled', (tester) async {
+  testWidgets('while playing about 30 frames a second are asked for, not one per vsync', (tester) async {
+    await host.pump(tester, data: _data);
+    expect(await _frames(tester), inInclusiveRange(27, 31));
+  });
+
+  testWidgets('TickerMode off: no frames; on again: they restart, one chain only', (tester) async {
     await host.pump(tester, data: _data, visible: false);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.binding.hasScheduledFrame, isFalse);
+    await _expectStopped(tester);
+    await host.pump(tester, data: _data);
+    await host.pump(tester, data: _data, visible: false);
+    await _expectStopped(tester);
+    await host.pump(tester, data: _data);
+    await host.run(tester, 400);
+    expect(await _frames(tester), inInclusiveRange(27, 31));
+  });
+
+  testWidgets('analysis gone or widget removed: nothing left pending', (tester) async {
+    await host.pump(tester, data: _data);
+    await host.pump(tester);
+    await _expectStopped(tester);
+    await host.pump(tester, data: _data);
+    await tester.pumpWidget(const SizedBox());
+    await _expectStopped(tester);
   });
 
   testWidgets('app hidden or paused: no frame scheduled; inactive (window without focus): it runs', (tester) async {
     addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
     await host.pump(tester, data: _data);
-    expect(tester.binding.hasScheduledFrame, isTrue);
+    expect(await _frames(tester, 200), greaterThan(0));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     host.position.add(const Duration(seconds: 6));
     await tester.pump();
@@ -198,15 +240,15 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(s);
     }
     await tester.pump();
-    expect(tester.binding.hasScheduledFrame, isFalse);
+    await _expectStopped(tester);
     for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
       tester.binding.handleAppLifecycleStateChanged(s);
     }
     await tester.pump();
-    expect(tester.binding.hasScheduledFrame, isTrue);
+    expect(await _frames(tester, 200), greaterThan(0));
   });
 
-  testWidgets('a sheet or a dialog over the player stops the ticker until it closes', (tester) async {
+  testWidgets('a sheet or a dialog over the player stops the bars until it closes', (tester) async {
     await host.pump(tester, data: _data);
     final context = tester.element(find.byType(SpectrumBars));
     for (final open in [
@@ -215,10 +257,10 @@ void main() {
     ]) {
       unawaited(open());
       await host.run(tester, 1000);
-      expect(tester.binding.hasScheduledFrame, isFalse);
+      await _expectStopped(tester);
       Navigator.of(context).pop();
       await host.run(tester, 1000);
-      expect(tester.binding.hasScheduledFrame, isTrue);
+      expect(await _frames(tester, 200), greaterThan(0));
     }
   });
 

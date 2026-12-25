@@ -265,7 +265,7 @@ Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il mo
 - **I controlli del player non importano `player_panels.dart`** (ciclo di import): ricevono la callback, l'enum sta in `panel_ids.dart`.
 - **`showCcSheet` sul desktop largo è un dialogo**: ciò che presume il foglio (maniglia, altezza) va provato anche lì.
 - **I pannelli vanno provati a 800×360** (orizzontale, barra di stato 24): con l'involucro intero al testo non resta spazio.
-- **Barre, ticker sotto un foglio (fase 249)**: un foglio o un dialogo sopra il player lascia `TickerMode` acceso; `SpectrumBars` ferma il ticker guardando `ModalRoute.isCurrentOf`. Si ferma anche con l'app `hidden`, `paused` o `detached`; `inactive` no.
+- **Barre, frame sotto un foglio (fase 249)**: `SpectrumBars` non usa un `Ticker` (chiederebbe un frame a ogni vsync): un `Timer` singolo chiede il frame successivo, circa 30 al secondo. Un foglio o un dialogo sopra il player lascia `TickerMode` acceso, quindi si ferma guardando `ModalRoute.isCurrentOf`; `TickerMode` spento va letto in `build`. Si ferma anche con l'app `hidden`, `paused` o `detached`; `inactive` no.
 
 ## File e `build` grandi (fase 209, D-873)
 - Un file in `lib/ui` sta sotto le 600 righe e un `build` sotto le 150 (rule `size`/`build` di `test/architecture/ratchet_test.dart`; le eccezioni restano in `ratchet_exceptions.txt` e possono solo calare).
