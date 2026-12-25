@@ -6742,5 +6742,8 @@
   "creditRoleArtist": "Artista",
   "creditsType": "Tipo",
   "creditsCopyright": "Copyright",
-  "creditsContent": "Contenuto"
+  "creditsContent": "Contenuto",
+  "settingsPlayerBars": "Barre",
+  "settingsPlayerBarsHint": "Nel player, barre attorno alla copertina che seguono la musica",
+  "memorySpectra": "Analisi per le barre"
 }

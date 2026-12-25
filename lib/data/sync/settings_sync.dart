@@ -96,6 +96,7 @@ final Map<String, _Spec> _synced = {
     (s, v) => s.copyWith(reducedMotion: v),
   ),
   PrefKeys.spinCover: _flag((s) => s.spinCover, (s, v) => s.copyWith(spinCover: v)),
+  PrefKeys.playerBars: _flag((s) => s.playerBars, (s, v) => s.copyWith(playerBars: v)),
   PrefKeys.language: _choice(
     (s) => s.language,
     (s, v) => s.copyWith(language: v),

@@ -13,7 +13,7 @@ import '../theme_tiles.dart';
 List<SettingsGroup> appearanceGroups(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
   final s = ref.watch(
-    settingsProvider.select((c) => (blurredChrome: c.blurredChrome, fontScale: c.fontScale, compactMode: c.compactMode, reducedMotion: c.reducedMotion, spinCover: c.spinCover, language: c.language)),
+    settingsProvider.select((c) => (blurredChrome: c.blurredChrome, fontScale: c.fontScale, compactMode: c.compactMode, reducedMotion: c.reducedMotion, spinCover: c.spinCover, playerBars: c.playerBars, language: c.language)),
   );
   final notifier = ref.read(settingsProvider.notifier);
   return [
@@ -74,6 +74,12 @@ List<SettingsGroup> appearanceGroups(BuildContext context, WidgetRef ref) {
           subtitle: Text(l.settingsSpinCoverHint),
           value: s.spinCover,
           onChanged: (v) => notifier.update((c) => c.copyWith(spinCover: v)),
+        ),
+        SwitchListTile(
+          title: Text(l.settingsPlayerBars),
+          subtitle: Text(l.settingsPlayerBarsHint),
+          value: s.playerBars,
+          onChanged: (v) => notifier.update((c) => c.copyWith(playerBars: v)),
         ),
       ],
     ),

@@ -1,0 +1,47 @@
+import 'dart:ui' show AppLifecycleState;
+
+import 'package:flutter/widgets.dart' show AppLifecycleListener, WidgetsBinding;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/paths.dart';
+import '../services/spectrum/bridge_spectrum_analyzer.dart';
+import '../services/spectrum/spectrum_cache.dart';
+import '../services/spectrum/spectrum_codec.dart';
+import '../services/spectrum/spectrum_service.dart';
+import 'database_providers.dart' show trackRepositoryProvider;
+import 'import_providers.dart' show importedTrackProvider;
+import 'settings_providers.dart';
+
+final spectrumServiceProvider = Provider<SpectrumService>((ref) {
+  final state = WidgetsBinding.instance.lifecycleState;
+  final service = SpectrumService(
+    analyze: analyzeWithBridge,
+    cache: SpectrumCache(dir: spectraDir, liveIds: ref.read(trackRepositoryProvider).allIds),
+    enabled: () => ref.read(settingsProvider).playerBars,
+    foreground: state == null || state == AppLifecycleState.resumed,
+  );
+  final life = AppLifecycleListener(onStateChange: (s) => service.setForeground(s == AppLifecycleState.resumed));
+  ref.onDispose(life.dispose);
+  ref.listen(settingsProvider.select((s) => s.playerBars), (_, on) {
+    if (!on) service.stopWaiting();
+  });
+  return service;
+});
+
+final _loadedProvider = FutureProvider.autoDispose.family<SpectrumData?, int>(retry: (_, _) => null, (ref, id) {
+  // Only what changes the analysis: a play count update must not ask again.
+  ref.watch(
+    importedTrackProvider(id).select((t) {
+      final v = t.value;
+      return v == null ? null : (v.path, v.kind, v.durationMs, v.sizeBytes, v.mtimeMs);
+    }),
+  );
+  final track = ref.read(importedTrackProvider(id)).value;
+  return track == null ? null : ref.read(spectrumServiceProvider).request(track);
+});
+
+/// The bars of track [id]; null = not ready, not supported, or «Barre» off. Updates by itself when the analysis ends.
+final spectrumProvider = Provider.autoDispose.family<SpectrumData?, int>((ref, id) {
+  if (!ref.watch(settingsProvider.select((s) => s.playerBars))) return null;
+  return ref.watch(_loadedProvider(id)).value;
+});

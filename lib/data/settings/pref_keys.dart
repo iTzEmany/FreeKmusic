@@ -145,6 +145,7 @@ abstract final class PrefKeys {
   static const speakerJamEnabled = 'speakerJam.enabled';
   static const speakerJamPermissionAsked = 'speakerJam.permissionAsked';
   static const spinCover = 'spinCover';
+  static const playerBars = 'playerBars';
   static const storageMode = 'storageMode';
   static const storageModeD665 = 'storageModeD665';
   static const streamCacheMb = 'streamCacheMb';
@@ -252,6 +253,7 @@ const kSyncedKeys = {
   PrefKeys.compactMode,
   PrefKeys.reducedMotion,
   PrefKeys.spinCover,
+  PrefKeys.playerBars,
   PrefKeys.language,
   PrefKeys.autoEnrich,
   PrefKeys.autoLyrics,

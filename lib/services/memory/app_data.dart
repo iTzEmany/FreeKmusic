@@ -24,6 +24,7 @@ enum AppDataKind {
   log,
   podcasts,
   radio,
+  spectra,
 }
 
 /// Kinds that are made again by themselves when needed: the only ones
@@ -37,6 +38,7 @@ const clearableKinds = {
   AppDataKind.suggestions,
   AppDataKind.blurCopies,
   AppDataKind.radio,
+  AppDataKind.spectra,
 };
 
 class AppDataItem {
@@ -62,12 +64,16 @@ class AppDataPaths {
     required this.log,
     this.suggestionFiles = const [],
     this.radio,
+    this.spectra,
   });
 
   final Directory covers, jam, theme, tagBackups;
 
   /// `<appSupport>/radio`: the lists of stations (never the saved ones).
   final Directory? radio;
+
+  /// The analyses behind the player's frequency bars.
+  final Directory? spectra;
   final File database, searchCache, catalogCache, log;
 
   /// `suggestions.json` and `seed_ids.json` (Shuffle+), `daylist.json`.
@@ -139,6 +145,8 @@ Future<List<AppDataItem>> measureAppData(
     AppDataItem(AppDataKind.podcasts, podcastBytes),
     if (paths.radio != null)
       AppDataItem(AppDataKind.radio, await directorySize(paths.radio!.path)),
+    if (paths.spectra != null)
+      AppDataItem(AppDataKind.spectra, await directorySize(paths.spectra!.path)),
   ];
 }
 
@@ -170,6 +178,7 @@ class CacheCleaner {
     this.clearSuggestions,
     this.radioDir,
     this.clearRadioMemory,
+    this.spectraDir,
   });
 
   final Directory jamDir, themeDir;
@@ -187,6 +196,7 @@ class CacheCleaner {
   /// stations the user saved live in the database and are not touched.
   final Directory? radioDir;
   final void Function()? clearRadioMemory;
+  final Directory? spectraDir;
 
   /// Where the file picker copies the files it hands over (backups, CSVs…):
   /// `<cache dir>/file_picker`. Only copies, safe to delete.
@@ -225,6 +235,11 @@ class CacheCleaner {
       await _deleteTree(radio);
     }
     clearRadioMemory?.call();
+    final spectra = spectraDir;
+    if (spectra != null) {
+      freed += await directorySize(spectra.path);
+      await _deleteTree(spectra);
+    }
     final picker = pickerTempDir;
     if (picker != null) {
       freed += await directorySize(picker.path);

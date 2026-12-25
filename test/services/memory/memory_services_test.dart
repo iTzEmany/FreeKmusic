@@ -197,4 +197,37 @@ void main() {
     final items = await measureAppData(paths, podcastBytes: 0, imageMemoryBytes: 0);
     expect(items.firstWhere((i) => i.kind == AppDataKind.radio).bytes, 40);
   });
+
+  test('the bar analyses are measured and emptied by «Svuota cache»', () async {
+    final bin = put('cache/spectra/1-10-20.bin', 60);
+    final dir = Directory(p.join(root.path, 'cache/spectra'));
+    final paths = AppDataPaths(
+      covers: Directory(p.join(root.path, 'covers')),
+      database: File(p.join(root.path, 'db')),
+      jam: Directory(p.join(root.path, 'jam')),
+      theme: Directory(p.join(root.path, 'theme')),
+      tagBackups: Directory(p.join(root.path, 'tb')),
+      searchCache: File(p.join(root.path, 's')),
+      catalogCache: File(p.join(root.path, 'c')),
+      log: File(p.join(root.path, 'l')),
+      spectra: dir,
+    );
+    final items = await measureAppData(paths, podcastBytes: 0, imageMemoryBytes: 0);
+    expect(items.firstWhere((i) => i.kind == AppDataKind.spectra).bytes, 60);
+    final cleaner = CacheCleaner(
+      jamDir: paths.jam,
+      themeDir: paths.theme,
+      searchCacheFile: paths.searchCache,
+      clearSearchCache: () async {},
+      catalogCacheFile: paths.catalogCache,
+      clearCatalogCache: () async {},
+      clearImageMemory: () {},
+      imageMemoryBytes: () => 0,
+      jamActive: () => false,
+      spectraDir: dir,
+    );
+    expect((await cleaner.clear()).freedBytes, 60);
+    expect(bin.existsSync(), isFalse);
+    expect(clearableKinds, contains(AppDataKind.spectra));
+  });
 }

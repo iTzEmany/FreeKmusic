@@ -5695,5 +5695,8 @@
   "creditRoleArtist": "Artist",
   "creditsType": "Type",
   "creditsCopyright": "Copyright",
-  "creditsContent": "Content"
+  "creditsContent": "Content",
+  "settingsPlayerBars": "Bars",
+  "settingsPlayerBarsHint": "In the player, bars around the cover that follow the music",
+  "memorySpectra": "Bar analyses"
 }

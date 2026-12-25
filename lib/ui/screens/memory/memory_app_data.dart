@@ -31,6 +31,7 @@ String _label(AppLocalizations l, AppDataKind k) => switch (k) {
   AppDataKind.log => l.memoryLog,
   AppDataKind.podcasts => l.memoryPodcasts,
   AppDataKind.radio => l.memoryRadio,
+  AppDataKind.spectra => l.memorySpectra,
 };
 
 /// Rows under 1 MB are not listed.

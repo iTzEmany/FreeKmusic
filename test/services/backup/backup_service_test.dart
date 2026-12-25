@@ -126,6 +126,15 @@ void main() {
     );
   }
 
+  test('the bar analyses never travel', () async {
+    final spectra = Directory(p.join(dir.path, 'spectra'))..createSync();
+    File(p.join(spectra.path, '1-1-1.bin')).writeAsBytesSync(List.filled(251, 1));
+    final out = p.join(dir.path, 'spectra.zip');
+    await service().createBackup(out);
+    final zip = ZipDecoder().decodeBytes(File(out).readAsBytesSync());
+    expect(zip.files.where((f) => f.name.contains('spectra') || f.name.endsWith('1-1-1.bin')), isEmpty);
+  });
+
   test('the Offline folder never travels; after a restore reconcile(atStart) drops the rows left without a file (R-345)', () async {
     final off = Directory(p.join(dir.path, 'offline'))..createSync();
     final repo = OfflineRepository(db);
