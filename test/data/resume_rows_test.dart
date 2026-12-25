@@ -59,9 +59,14 @@ void main() {
       PlayContextKind.fromIndex(PlayContextKind.radio.index),
       PlayContextKind.radio,
     );
+    // Stored by index: a new kind goes last (jam, phase 251).
+    expect(
+      PlayContextKind.fromIndex(PlayContextKind.values.length - 2),
+      PlayContextKind.daylist,
+    );
     expect(
       PlayContextKind.fromIndex(PlayContextKind.values.length - 1),
-      PlayContextKind.daylist,
+      PlayContextKind.jam,
     );
     for (final raw in [null, -1, PlayContextKind.values.length, 9999]) {
       expect(
