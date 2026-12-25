@@ -254,7 +254,7 @@ class _TrackEditDialogState extends ConsumerState<_TrackEditDialog> {
           alignment: Alignment.centerLeft,
           child: Semantics(
             header: true,
-            child: Text(l.trimSection, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.cc.accent)),
+            child: Text(l.trimSection, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.cc.accentText)),
           ),
         ),
       ),

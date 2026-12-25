@@ -189,7 +189,7 @@ class _PendingRow extends ConsumerWidget {
       key: ValueKey('pending-${lookup.artistKey}'),
       leading: const CircleAvatar(child: Icon(Icons.help_outline_rounded)),
       title: Text(lookup.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(l.followedToConfirm, style: TextStyle(color: cc.accent)),
+      subtitle: Text(l.followedToConfirm, style: TextStyle(color: cc.accentText)),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => unawaited(_pick(context, ref)),
     );

@@ -134,6 +134,8 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
         shown: '${(_b.intensity * 100).round()}%',
         onChanged: (v) => widget.onChanged(_b.copyWith(intensity: v)),
       ),
+      Text(l.bgIntensityHint, style: Theme.of(context).textTheme.bodySmall),
+      if (_b.kind != ThemeBackgroundKind.cover) BackgroundAdapted(colors: widget.colors, background: _b),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(l.bgAnimated),
@@ -158,7 +160,8 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
         BackgroundKindGrid(
           colors: widget.colors,
           background: _b,
-          picked: _held ?? _b.colors,
+          // A colour added or removed shows at once, also with a picker open.
+          picked: _held?.length == _b.colors.length ? _held! : _b.colors,
           onPick: _setKind,
         ),
         if (_b.kind == ThemeBackgroundKind.gradient) ...[

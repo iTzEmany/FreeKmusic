@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/fire_and_log.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/custom_themes_providers.dart';
+import '../../../services/theme/background_image.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../../core/theme/cc_colors.dart';
@@ -82,9 +86,13 @@ List<ContrastCheck> contrastChecks(AppLocalizations l, CcColors c) => [
 
 /// Makes or changes one of the user's themes. Nothing is applied until «Salva».
 class ThemeEditorScreen extends ConsumerStatefulWidget {
-  const ThemeEditorScreen({super.key, required this.initial});
+  const ThemeEditorScreen({super.key, required this.initial, this.pickImage, this.imageDir});
 
   final CustomTheme initial;
+
+  /// See [ThemeBackgroundEditor]; only tests give them.
+  final Future<File?> Function()? pickImage;
+  final Future<Directory> Function()? imageDir;
 
   @override
   ConsumerState<ThemeEditorScreen> createState() => _ThemeEditorScreenState();
@@ -97,6 +105,8 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
   bool _saved = false;
   CcToken? _open;
   final _recent = <Color>[];
+  // Every picture this edit has seen: those no saved theme uses go when it closes.
+  late final _pictures = <String>{?widget.initial.background.imagePath};
 
   bool get _dirty => _t.copyWith(name: _name.text.trim()) != widget.initial;
 
@@ -106,7 +116,16 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
     super.dispose();
   }
 
-  void _set(CustomTheme next) => setState(() => _t = next);
+  void _set(CustomTheme next) => setState(() {
+    _t = next;
+    _pictures.addAll([?next.background.imagePath]);
+  });
+
+  void _tidyPictures() {
+    if (_pictures.isEmpty) return;
+    final used = {for (final t in ref.read(customThemesProvider).items) t.background.imagePath};
+    fireAndLog(deleteBackgroundPictures(_pictures.difference(used)), 'tidy theme pictures');
+  }
 
   void _pick(CcToken token, Color c) => _set(_t.withColor(token, c));
 
@@ -168,7 +187,7 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
     return PopScope(
       canPop: _saved || !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
+        if (didPop) return _tidyPictures();
         final nav = Navigator.of(context);
         if (await _confirmDiscard()) nav.pop();
       },
@@ -252,6 +271,8 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                   colors: colors,
                   background: _t.background,
                   recent: _recent,
+                  pickImage: widget.pickImage,
+                  imageDir: widget.imageDir,
                   onChanged: (b) => _set(_t.copyWith(background: b)),
                 ),
                 const SizedBox(height: CcDims.gap16),

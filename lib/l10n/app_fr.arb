@@ -6036,5 +6036,8 @@
   "bgDarkened": "Couleur assombrie pour la lisibilité",
   "bgLightened": "Couleur éclaircie pour la lisibilité",
   "themeColorAdapted": "adaptée pour la lisibilité",
-  "themeFaintAsMuted": "sur les fonds colorés, identique au texte secondaire"
+  "themeFaintAsMuted": "sur les fonds colorés, identique au texte secondaire",
+  "bgIntensityHint": "Plus basse : couleurs plus proches du thème. Le texte reste lisible à toute valeur.",
+  "bgAdapted": "Adaptées pour bien lire",
+  "bgNoneAdapted": "Aucune couleur à adapter"
 }

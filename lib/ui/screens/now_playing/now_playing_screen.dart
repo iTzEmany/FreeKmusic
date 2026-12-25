@@ -183,6 +183,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   bool _dragging = false;
   // The docked panels are built once the open transition is over.
   bool _cardsReady = false;
+  // False while the route opens or closes: a see-through page would show the
+  // pages below through the player.
+  bool _settled = true;
   // Tab of the docked panels (wide window).
   PlayerPanel _panel = PlayerPanel.lyrics;
   Animation<double>? _routeAnim;
@@ -200,19 +203,19 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_cardsReady || _routeAnim != null) return;
+    if (_routeAnim != null) return;
     final a = _routeAnim = ModalRoute.of(context)?.animation;
-    if (a == null || a.isCompleted) {
-      _cardsReady = true;
-    } else {
-      a.addStatusListener(_onRouteStatus);
-    }
+    _settled = a == null || a.isCompleted;
+    if (_settled) _cardsReady = true;
+    a?.addStatusListener(_onRouteStatus);
   }
 
   void _onRouteStatus(AnimationStatus s) {
-    if (s != AnimationStatus.completed) return;
-    _routeAnim?.removeStatusListener(_onRouteStatus);
-    if (mounted) setState(() => _cardsReady = true);
+    if (!mounted) return;
+    setState(() {
+      _settled = s == AnimationStatus.completed;
+      if (_settled) _cardsReady = true;
+    });
   }
 
   @override
@@ -240,7 +243,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final scaffold = CoversBackground(active: tinted, child: Scaffold(
       backgroundColor: tinted
           ? resolvedHeroTint(context, ref, track?.coverKey)
-          : background.isCustom
+          : background.isCustom && _settled
           ? Colors.transparent
           : cc.bg,
       body: SafeArea(

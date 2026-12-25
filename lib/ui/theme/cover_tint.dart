@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 import '../../core/app_log.dart';
 import '../../core/theme/cc_colors.dart' show CcColors;
@@ -132,28 +133,53 @@ Future<Uint8List?> readRgba(File file, int width) async {
   }
 }
 
+/// How many covers keep their colours once nothing shows them.
+const kKeptCovers = 64;
+
+/// What is kept of the last covers shown, the least recently used first.
+final _recentCoversProvider = Provider((ref) => <(String, String), KeepAliveLink>{});
+
+/// Keeps this result among the last [kKeptCovers] of its [kind]: not the usual
+/// 30 s cache (standards §1), an expired tint flashes the base colour back in the player.
+void _keepRecent(Ref ref, String kind, String coverKey) {
+  final recent = ref.read(_recentCoversProvider);
+  final key = (kind, coverKey);
+  final link = ref.keepAlive();
+  void touch() {
+    recent.remove(key);
+    recent[key] = link;
+    final same = [for (final k in recent.keys) if (k.$1 == kind) k];
+    final over = same.length - kKeptCovers;
+    for (final old in same.take(over > 0 ? over : 0)) {
+      recent.remove(old)!.close();
+    }
+  }
+
+  ref.onAddListener(touch);
+  touch();
+}
+
 /// One read per cover, shared by the tint and the palette.
-// keepAlive, not the usual 30 s cache (standards §1): an expired tint flashes the base colour back in the player.
-final _coverPixelsProvider = FutureProvider.family<Uint8List?, String>((ref, coverKey) async {
-  ref.keepAlive();
+final _coverPixelsProvider = FutureProvider.autoDispose.family<Uint8List?, String>((ref, coverKey) async {
+  _keepRecent(ref, 'pixels', coverKey);
   // 24 px are enough: the thumbnail is read, not the original.
   final file = ref.watch(coverThumbProvider(coverKey));
   return file == null ? null : readRgba(file, 24);
 });
 
-/// Tint of one cover, computed once per key and kept alive.
-final coverTintProvider = FutureProvider.family<Color?, String>((
+/// Tint of one cover, computed once while it is among the last ones shown.
+final coverTintProvider = FutureProvider.autoDispose.family<Color?, String>((
   ref,
   coverKey,
 ) async {
-  ref.keepAlive();
+  _keepRecent(ref, 'tint', coverKey);
   final pixels = await ref.watch(_coverPixelsProvider(coverKey).future);
   return pixels == null ? null : tintFromPixels(pixels);
 });
 
 /// The colours of one cover for the «cover» background; empty without one.
-final coverPaletteProvider = FutureProvider.family<List<Color>, String>((ref, coverKey) async {
-  ref.keepAlive();
+final coverPaletteProvider = FutureProvider.autoDispose.family<List<Color>, String>((ref, coverKey) async {
+  _keepRecent(ref, 'palette', coverKey);
   final pixels = await ref.watch(_coverPixelsProvider(coverKey).future);
   return pixels == null ? const [] : paletteFromPixels(pixels);
 });

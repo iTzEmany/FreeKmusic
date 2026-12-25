@@ -273,7 +273,7 @@ class _ContinueSuggestionPillState extends ConsumerState<ContinueSuggestionPill>
                         const SizedBox(width: CcDims.gap8),
                         Text(
                           l.continueSuggestionAction,
-                          style: style?.copyWith(color: cc.accent, fontWeight: FontWeight.w600),
+                          style: style?.copyWith(color: cc.accentText, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),

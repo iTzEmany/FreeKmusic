@@ -129,7 +129,17 @@ void main() {
     }
   });
 
-  test('accent, accentSoft and error read on the page of colour themes; buttons too', () {
+  test('on colour themes the default violet stays a violet; only its text use is lightened', () {
+    const bg = ThemeBackground(kind: ThemeBackgroundKind.mesh, colors: [Color(0xFFFF7A59), Color(0xFF2B9EB3)]);
+    final c = const CustomTheme(id: 't', name: 'T', background: bg).resolve();
+    expect(HSLColor.fromColor(c.accent).lightness, lessThan(HSLColor.fromColor(c.accentText).lightness));
+    expect(HSLColor.fromColor(c.accent).lightness, lessThan(0.85));
+    final plain = const CustomTheme(id: 't', name: 'T').resolve();
+    expect((plain.accent, plain.accentText), (CcColors.notte.accent, CcColors.notte.accent));
+    expect(const CustomTheme(id: 't', name: 'T', background: bg).encode(), isNot(contains('accentText')));
+  });
+
+  test('accent (fills) 3:1, accent text, accentSoft and error 4.5:1 on colour themes; buttons too', () {
     const white = [Color(0xFFFFFFFF), Color(0xFF000000), Color(0xFFFFE94A)];
     for (final base in AppThemeId.values) {
       const bg = ThemeBackground(kind: ThemeBackgroundKind.mesh, colors: white, intensity: 1);
@@ -138,7 +148,8 @@ void main() {
         if (accent != null) theme = theme.withColor(CcToken.accent, accent);
         final c = theme.resolve();
         for (final w in _blends([...safeBackgroundColors(bg, c), c.bg])) {
-          for (final token in [c.accent, c.accentSoft, c.error]) {
+          expect(contrastRatio(c.accent, w), greaterThanOrEqualTo(3), reason: '${base.name} $accent fill on $w');
+          for (final token in [c.accentText, c.accentSoft, c.error]) {
             expect(contrastRatio(token, w), greaterThanOrEqualTo(4.5), reason: '${base.name} $accent $token on $w');
           }
         }

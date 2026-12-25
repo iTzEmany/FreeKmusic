@@ -10845,4 +10845,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get themeFaintAsMuted =>
       'auf farbigen Hintergründen wie der Sekundärtext';
+
+  @override
+  String get bgIntensityHint =>
+      'Niedriger: Farben näher am Design. Der Text bleibt bei jedem Wert lesbar.';
+
+  @override
+  String get bgAdapted => 'Für gute Lesbarkeit angepasst';
+
+  @override
+  String get bgNoneAdapted => 'Keine Farbe anzupassen';
 }

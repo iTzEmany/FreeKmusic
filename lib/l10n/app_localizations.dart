@@ -16586,6 +16586,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'sugli sfondi a colori è uguale al testo secondario'**
   String get themeFaintAsMuted;
+
+  /// No description provided for @bgIntensityHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Più bassa: colori più vicini al tema. Il testo resta leggibile a qualunque valore.'**
+  String get bgIntensityHint;
+
+  /// No description provided for @bgAdapted.
+  ///
+  /// In it, this message translates to:
+  /// **'Adattati per leggere bene'**
+  String get bgAdapted;
+
+  /// No description provided for @bgNoneAdapted.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun colore da adattare'**
+  String get bgNoneAdapted;
 }
 
 class _AppLocalizationsDelegate

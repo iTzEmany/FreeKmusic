@@ -443,6 +443,35 @@ void main() {
     },
   );
 
+  testWidgets('a see-through player is opaque while it opens and closes', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    const background = ThemeBackground(
+      kind: ThemeBackgroundKind.mesh,
+      colors: [Color(0xFFFF7A59), Color(0xFF2B9EB3)],
+      coverBackdrop: false,
+    );
+    await h.pump(tester, const Scaffold(), extraOverrides: [themeBackgroundProvider.overrideWithValue(background)]);
+    Color? page() => tester
+        .widget<Scaffold>(find.descendant(of: find.byType(NowPlayingScreen), matching: find.byType(Scaffold)).first)
+        .backgroundColor;
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => const NowPlayingScreen())));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(page(), CcColors.notte.bg);
+    await _settle(tester);
+    expect(page(), Colors.transparent);
+    nav.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(page(), CcColors.notte.bg);
+    await _settle(tester);
+    await h.dispose(tester);
+  });
+
   testWidgets('the player grows out of the dock', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;

@@ -48,7 +48,7 @@ class FollowButton extends ConsumerWidget {
     }
     return OutlinedButton.icon(
       key: const ValueKey('following-button'),
-      style: OutlinedButton.styleFrom(foregroundColor: context.cc.accent),
+      style: OutlinedButton.styleFrom(foregroundColor: context.cc.accentText),
       onPressed: () async {
         final ok = await showConfirm(
           context,

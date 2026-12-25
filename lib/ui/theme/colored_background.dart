@@ -45,8 +45,10 @@ class _CoversBackgroundState extends State<CoversBackground> {
     _count();
   }
 
-  void _count([bool gone = false]) {
-    final now = !gone && widget.active;
+  void _count({bool gone = false}) {
+    // Tickers are off offstage (a hidden tab, or under a later page, see-through
+    // or not): such a page hides nothing.
+    final now = !gone && widget.active && TickerMode.valuesOf(context).enabled;
     if (now == _counted) return;
     _counted = now;
     final d = now ? 1 : -1;
@@ -56,7 +58,7 @@ class _CoversBackgroundState extends State<CoversBackground> {
 
   @override
   void dispose() {
-    _count(true);
+    _count(gone: true);
     super.dispose();
   }
 

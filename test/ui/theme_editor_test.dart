@@ -352,6 +352,95 @@ void main() {
     });
   });
 
+  testWidgets('the adapted colours are shown next to the picked ones, with the intensity hint', (tester) async {
+    await open(
+      tester,
+      theme: _theme.copyWith(
+        background: const ThemeBackground(kind: ThemeBackgroundKind.mesh, colors: [Color(0xFF201030), Color(0xFFFFFF00)]),
+      ),
+    );
+    expect(find.textContaining('Più bassa'), findsOneWidget);
+    expect(find.text('Adattati per leggere bene'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adapted-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('adapted-0')), findsNothing, reason: 'within the limit: not listed');
+    await h.dispose(tester);
+  });
+
+  testWidgets('the previews follow a colour added while a picker is open', (tester) async {
+    await open(
+      tester,
+      theme: _theme.copyWith(
+        background: const ThemeBackground(kind: ThemeBackgroundKind.mesh, colors: [Color(0xFFFF0000), Color(0xFF00FF00)]),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('bg-color-0')));
+    await _settle(tester);
+    await tester.tap(find.byTooltip('Aggiungi un colore'));
+    await _settle(tester);
+    final thumb = tester.widget<AppBackground>(
+      find.descendant(of: find.byKey(const ValueKey('bg-kind-blobs')), matching: find.byType(AppBackground)),
+    );
+    expect(thumb.background.colors, hasLength(3));
+    await h.dispose(tester);
+  });
+
+  for (final save in [false, true]) {
+    testWidgets('a new picture then ${save ? '«Salva»: the old file goes' : 'discard: the saved file stays'}', (tester) async {
+      final dir = tempDir();
+      final src = File('${dir.path}/src.png');
+      await tester.runAsync(() async {
+        final rec = ui.PictureRecorder();
+        ui.Canvas(rec).drawColor(const Color(0xFF203040), BlendMode.src);
+        final img = await rec.endRecording().toImage(8, 8);
+        src.writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+        img.dispose();
+      });
+      final old = src.copySync('${dir.path}/bg-sea-1.png');
+      final saved = _theme.copyWith(background: ThemeBackground(kind: ThemeBackgroundKind.image, imagePath: old.path, blur: 0));
+      tester.view.physicalSize = const Size(500, 4200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      h = await Harness.create(tester);
+      await h.pump(
+        tester,
+        Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => ThemeEditorScreen(initial: saved, pickImage: () async => src, imageDir: () async => dir),
+              )),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      final c = ProviderScope.containerOf(tester.element(find.text('open')));
+      c.read(customThemesProvider.notifier).put(saved);
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+      List<String> pictures() => [
+        for (final f in dir.listSync())
+          if (f.path.contains('bg-sea-') && !f.path.contains('-blur')) f.path,
+      ];
+      await tester.tap(find.text('Scegli immagine…'));
+      // The button spins until the editor has taken the new picture.
+      await _until(tester, () => pictures().length == 2 && find.byType(CircularProgressIndicator).evaluate().isEmpty);
+      await _settle(tester);
+      expect(old.existsSync(), isTrue, reason: 'nothing is saved yet');
+      final fresh = pictures().singleWhere((p) => p != old.path);
+      if (save) {
+        await tester.tap(saveButton());
+      } else {
+        await _back(tester);
+        await tester.tap(find.text('Scarta'));
+      }
+      await _settle(tester);
+      await _until(tester, () => pictures().length == 1);
+      expect(pictures(), [save ? fresh : old.path]);
+      await h.dispose(tester);
+    });
+  }
+
   testWidgets('every kind and both versions change the preview', (tester) async {
     await open(tester);
     ThemeBackground shown() => tester

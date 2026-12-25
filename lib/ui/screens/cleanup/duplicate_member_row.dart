@@ -115,7 +115,7 @@ class DuplicateMemberRow extends ConsumerWidget {
                     if (keep)
                       Text(
                         l.duplicatesKeepLabel,
-                        style: theme.labelSmall?.copyWith(color: cc.accent),
+                        style: theme.labelSmall?.copyWith(color: cc.accentText),
                       ),
                   ],
                 ),

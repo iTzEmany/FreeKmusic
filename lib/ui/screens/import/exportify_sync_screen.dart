@@ -241,7 +241,7 @@ class _ExportifySyncScreenState extends ConsumerState<ExportifySyncScreen> {
             color: e.failed
                 ? cc.error
                 : e.ambiguous
-                ? cc.accent
+                ? cc.accentText
                 : cc.textMuted,
           ),
         ),

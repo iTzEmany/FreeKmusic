@@ -10962,4 +10962,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get themeFaintAsMuted =>
       'em fundos coloridos é igual ao texto secundário';
+
+  @override
+  String get bgIntensityHint =>
+      'Mais baixa: cores mais próximas do tema. O texto continua legível em qualquer valor.';
+
+  @override
+  String get bgAdapted => 'Adaptadas para ler bem';
+
+  @override
+  String get bgNoneAdapted => 'Nenhuma cor a adaptar';
 }

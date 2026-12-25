@@ -5826,5 +5826,8 @@
   "bgDarkened": "Farbe zur Lesbarkeit abgedunkelt",
   "bgLightened": "Farbe zur Lesbarkeit aufgehellt",
   "themeColorAdapted": "zur Lesbarkeit angepasst",
-  "themeFaintAsMuted": "auf farbigen Hintergründen wie der Sekundärtext"
+  "themeFaintAsMuted": "auf farbigen Hintergründen wie der Sekundärtext",
+  "bgIntensityHint": "Niedriger: Farben näher am Design. Der Text bleibt bei jedem Wert lesbar.",
+  "bgAdapted": "Für gute Lesbarkeit angepasst",
+  "bgNoneAdapted": "Keine Farbe anzupassen"
 }

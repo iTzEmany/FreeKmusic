@@ -1,13 +1,16 @@
+import 'dart:async';
 // Fase 253 (F-1590, F-1592, F-1594): the eight coloured backgrounds as drawn pictures.
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:codecore/ui/screens/online/shared_page_parts.dart';
 import 'package:codecore/core/theme/background_contrast.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/ui/theme/background_painters.dart';
 import 'package:codecore/ui/theme/colored_background.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,12 +48,13 @@ void _expectReadable(Uint8List rgba, CcColors c, String what) {
   for (final (name, token) in [
     ('muted', c.textMuted),
     ('text', c.text),
-    ('accent', c.accent),
+    ('accentText', c.accentText),
     ('accentSoft', c.accentSoft),
     ('error', c.error),
   ]) {
     expect(contrastRatio(token, worst), greaterThanOrEqualTo(4.5), reason: '$what $name on $worst');
   }
+  expect(contrastRatio(c.accent, worst), greaterThanOrEqualTo(3), reason: '$what accent fill on $worst');
 }
 
 /// Four blocks of the preset, standing in for a cover.
@@ -194,6 +198,44 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     expect(tester.binding.transientCallbackCount, 0);
     expect(first.debugDisposed, isTrue);
+  });
+
+  testWidgets('a page that covers stops counting when offstage or under a see-through page', (tester) async {
+    final b = _mesh.copyWith(animated: true);
+    Widget app(bool tickers) => MaterialApp(
+      builder: (context, child) => AppBackground(colors: _resolved(AppThemeId.notte, b), background: b, child: child!),
+      home: TickerMode(enabled: tickers, child: const CoversBackground(active: true, child: SizedBox.expand())),
+    );
+    Future<void> frames() async {
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
+
+    await tester.pumpWidget(app(false));
+    await frames();
+    expect(tester.binding.transientCallbackCount, greaterThan(0), reason: 'a hidden tab covers nothing');
+    await tester.pumpWidget(app(true));
+    await frames();
+    expect(tester.binding.transientCallbackCount, 0);
+    unawaited(tester.state<NavigatorState>(find.byType(Navigator)).push(
+      MaterialPageRoute<void>(builder: (_) => const SizedBox.expand()),
+    ));
+    await frames();
+    await frames();
+    expect(tester.binding.transientCallbackCount, greaterThan(0), reason: 'the covering page is offstage');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a shared page covers the background behind the app', (tester) async {
+    await tester.pumpWidget(const ProviderScope(
+      child: MaterialApp(home: SharedPageScaffold(title: 'x', slivers: [])),
+    ));
+    await tester.pump();
+    expect(backgroundCovers.value, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(backgroundCovers.value, 0);
   });
 
   testWidgets('a new look replaces the pictures and frees the old ones; a resize too', (tester) async {

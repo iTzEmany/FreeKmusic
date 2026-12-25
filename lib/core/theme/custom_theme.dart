@@ -138,22 +138,27 @@ class CustomTheme {
     var textMuted = o(CcToken.textMuted) ?? (muted ? Color.lerp(text, bg, 0.35)! : b.textMuted);
     var textFaint = o(CcToken.textFaint) ?? (muted ? Color.lerp(text, bg, 0.6)! : b.textFaint);
     var accentShown = accent;
+    Color? accentText;
     var accentSoft =
         o(CcToken.accentSoft) ?? (accentSet || bgSet ? accentSoftFor(accent, light) : b.accentSoft);
     var onAccent = o(CcToken.onAccent) ?? (accentSet ? onAccentFor(accent) : b.onAccent);
     var error = o(CcToken.error) ?? b.error;
     // Over colours the secondary texts get stronger, so the colours can stay
-    // vivid, and every colour used as text on the page is made to read on them.
+    // vivid, and every colour used on the page is made to read on them: text at
+    // 4.5:1, the accent's fills only at 3:1 so it keeps its hue.
     if (background.isColored) {
       textMuted = textFaint = strongMuted(textMuted, text, bg);
       final worst = worstColored(textMuted, text, bg);
       // 4.6 like the muted text: room for the painters' rounding.
-      Color read(Color c) => ensureContrast(ensureContrast(c, worst, min: 4.6), bg, min: 4.6);
-      accentShown = read(accent);
+      Color read(Color c, [double min = 4.6]) => ensureContrast(ensureContrast(c, worst, min: min), bg, min: min);
+      accentShown = read(accent, 3);
+      accentText = read(accent);
       accentSoft = read(accentSoft);
       error = read(error);
       if (accentShown != accent && contrastRatio(onAccent, accentShown) < 4.5) {
         onAccent = onAccentFor(accentShown);
+        // A mid tone can be too close to both inks: pure black or white then.
+        if (contrastRatio(onAccent, accentShown) < 4.5) onAccent = readableOn(accentShown);
       }
     }
     return CcColors(
@@ -163,6 +168,7 @@ class CustomTheme {
       surface3: surface(CcToken.surface3, b.surface3, 0.17),
       accent: accentShown,
       accentSoft: accentSoft,
+      accentText: accentText,
       onAccent: onAccent,
       text: text,
       textMuted: textMuted,

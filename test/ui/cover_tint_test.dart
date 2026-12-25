@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -71,6 +72,30 @@ void main() {
     expect(await c.read(coverPaletteProvider('a').future), hasLength(1));
     expect(reads, 1);
     expect(await c.read(coverPaletteProvider('none').future), isEmpty);
+  });
+
+  test('colours of the last covers stay, older ones are freed', () async {
+    final c = ProviderContainer(overrides: [coverThumbProvider.overrideWith((ref, key) => null)]);
+    addTearDown(c.dispose);
+    Future<void> show(String key) async {
+      final tint = c.listen(coverTintProvider(key), (_, _) {});
+      final palette = c.listen(coverPaletteProvider(key), (_, _) {});
+      await c.read(coverTintProvider(key).future);
+      await c.read(coverPaletteProvider(key).future);
+      tint.close();
+      palette.close();
+      await c.pump();
+    }
+
+    for (var i = 0; i <= kKeptCovers; i++) {
+      await show('k$i');
+      if (i == kKeptCovers ~/ 2) await show('k0'); // used again: it stays
+    }
+    await c.pump();
+    expect(c.exists(coverTintProvider('k0')), isTrue);
+    expect(c.exists(coverTintProvider('k1')), isFalse);
+    expect(c.exists(coverPaletteProvider('k1')), isFalse);
+    expect(c.exists(coverTintProvider('k$kKeptCovers')), isTrue);
   });
 
   test('red cover gives a red tint', () {

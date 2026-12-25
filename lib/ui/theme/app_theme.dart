@@ -184,6 +184,12 @@ ThemeData buildThemeFromColors(
             : Colors.transparent,
       ),
       isDense: true,
+      // The focused label would take the accent, which as text is too faint over colours.
+      floatingLabelStyle: c.accentText == c.accent
+          ? null
+          : WidgetStateTextStyle.resolveWith(
+              (s) => s.contains(WidgetState.focused) && !s.contains(WidgetState.error) ? TextStyle(color: c.accentText) : const TextStyle(),
+            ),
       constraints: const BoxConstraints(minHeight: 56),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: CcDims.gap16,

@@ -275,7 +275,7 @@ class _SharedTrackScreenState extends ConsumerState<SharedTrackScreen> {
             widthFactor: 1,
             child: Text(
               t,
-              style: sharedText(context, 11.5, 700, color: accent ? (cc.isLight ? cc.accent : cc.accentSoft) : cc.textMuted, tabular: mono),
+              style: sharedText(context, 11.5, 700, color: accent ? (cc.isLight ? cc.accentText : cc.accentSoft) : cc.textMuted, tabular: mono),
             ),
           ),
         ),

@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/background_contrast.dart';
+import '../../../core/theme/cc_colors.dart';
+import '../../../core/theme/custom_theme.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../theme/background_presets.dart';
 import '../../theme/tokens.dart';
@@ -94,6 +97,7 @@ class BackgroundColorsEditor extends StatelessWidget {
         const SizedBox(height: CcDims.gap8),
         Wrap(
           spacing: CcDims.gap8,
+          runSpacing: CcDims.gap8,
           children: [
             for (final (name, preset) in presets)
               ChoiceChip(
@@ -110,6 +114,60 @@ class BackgroundColorsEditor extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The picked colours the legibility limit moves, each next to what is painted.
+class BackgroundAdapted extends StatelessWidget {
+  const BackgroundAdapted({super.key, required this.colors, required this.background});
+
+  /// The resolved theme.
+  final CcColors colors;
+  final ThemeBackground background;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final style = Theme.of(context).textTheme.bodySmall;
+    final picked = background.colors;
+    // At full intensity only the limit moves a colour; shown is what is painted.
+    final limited = safeBackgroundColors(background.copyWith(intensity: 1), colors);
+    final shown = safeBackgroundColors(background, colors);
+    final moved = [
+      for (var i = 0; i < limited.length; i++)
+        if (limited[i] != picked[i]) i,
+    ];
+    Widget dot(Color c) => Container(
+      width: CcDims.gap16,
+      height: CcDims.gap16,
+      decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: context.cc.textFaint)),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: CcDims.gap8),
+      child: moved.isEmpty
+          ? Text(l.bgNoneAdapted, style: style)
+          : Wrap(
+              spacing: CcDims.gap12,
+              runSpacing: CcDims.gap8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(l.bgAdapted, style: style),
+                for (final i in moved)
+                  Semantics(
+                    key: ValueKey('adapted-$i'),
+                    label: '${colorToHex(picked[i])} ${colorToHex(shown[i])}',
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        dot(picked[i]),
+                        Icon(Icons.arrow_forward_rounded, size: CcDims.gap16, color: context.cc.textMuted),
+                        dot(shown[i]),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }

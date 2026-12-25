@@ -6036,5 +6036,8 @@
   "bgDarkened": "Cor escurecida para facilitar a leitura",
   "bgLightened": "Cor clareada para facilitar a leitura",
   "themeColorAdapted": "adaptada para leitura",
-  "themeFaintAsMuted": "em fundos coloridos é igual ao texto secundário"
+  "themeFaintAsMuted": "em fundos coloridos é igual ao texto secundário",
+  "bgIntensityHint": "Mais baixa: cores mais próximas do tema. O texto continua legível em qualquer valor.",
+  "bgAdapted": "Adaptadas para ler bem",
+  "bgNoneAdapted": "Nenhuma cor a adaptar"
 }
