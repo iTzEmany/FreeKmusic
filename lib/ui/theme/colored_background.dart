@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_log.dart';
@@ -109,8 +109,9 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
   /// The limited colours: worked out on a change, not at every build.
   List<Color> _safe = const [];
 
-  /// What [_images] were drawn for, and what is wanted now.
-  String? _shown, _wanted;
+  /// What [_images] were drawn for, and what is wanted now. Compared by value, never as text: compiled apps
+  /// drop `toString` of `Color` and `Size`, so every colour would read the same.
+  Object? _shown, _wanted;
   List<ui.Image> _images = const [];
   int _generation = 0;
   double _margin = 1;
@@ -143,7 +144,7 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
     super.didUpdateWidget(old);
     if (old.background != widget.background ||
         old.colors != widget.colors ||
-        old.cover.join() != widget.cover.join()) {
+        !listEquals(old.cover, widget.cover)) {
       _limit();
     }
     _sync();
@@ -196,7 +197,7 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
     _images = const [];
   }
 
-  void _show(List<ui.Image> images, String key, double margin) {
+  void _show(List<ui.Image> images, Object key, double margin) {
     _drop();
     _images = images;
     _shown = key;
@@ -212,16 +213,16 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
     final margin = b.animated ? kBackgroundMargin : 1.0;
     final painted = size * margin;
     final pixels = backgroundPixels(b.kind, b.variant, painted, dpr, margin);
-    final key = _safe.isEmpty
+    final Object key = _safe.isEmpty
         ? ''
-        : '${b.kind.name} ${b.variant} ${b.animated} $pixels $size ${widget.colors.bg} ${_safe.join()}';
+        : (b.kind, b.variant, b.animated, pixels, size, widget.colors.bg, _safe.map((c) => c.toARGB32()).join(' '));
     // A picture wanted before this one is not wanted any more.
     _wanted = key;
     _job = null;
     if (key == _shown) return;
     final images = <ui.Image>[];
     try {
-      for (final t in [if (key.isNotEmpty) 0.0, if (key.isNotEmpty && b.animated) kBackgroundSecondTime]) {
+      for (final t in [if (_safe.isNotEmpty) 0.0, if (_safe.isNotEmpty && b.animated) kBackgroundSecondTime]) {
         images.add(
           renderBackground(
             kind: b.kind,
@@ -267,7 +268,7 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
             max: max,
             squeeze: isCover,
           );
-    final key = job == null ? '' : '$job ${c.bg}';
+    final Object key = job == null ? '' : (job, c.bg);
     if (key == _wanted) return;
     _wanted = key;
     _job = job == null ? null : (job, c.bg);
