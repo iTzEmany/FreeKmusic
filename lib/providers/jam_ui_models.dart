@@ -63,7 +63,6 @@ class JamUiState {
 
   /// A Jam with remote guests, seen from any device: [remote] is the remote guest
   /// itself, the inviting host and the LAN devices only see it in the roster.
-  bool get remoteJam => remote || inviting || (jam?.participants.any((p) => p.remote) ?? false);
 
   JamUiState copyWith({
     JamPhase? phase,

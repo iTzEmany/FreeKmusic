@@ -350,4 +350,10 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1605 | 254 | fatto | dimensioni sullo stesso bordo destro in cache, dati dell’app e cartelle |
 | F-1606 | 254 | fatto | «Svuota» e «Apri» sotto la dimensione, bersagli di 48 dp |
 | F-1607 | 254 | fatto | la colonna scende sotto il titolo se a questo restano meno di 120 dp (D-1187) |
+| F-1550 | 250 | fatto | un solo player con due sorgenti (`NpSource`); le schede doppie della Jam non ci sono più |
+| F-1558 | 250 | fatto | niente da togliere: nella Jam non c'è il microfono del karaoke (D-623), il video resta |
+| F-1559 | 250 | fatto | tolto il getter `remoteJam` e il suo cenno nel documento d'area |
+| F-1564 | 250 | fatto | «Invita» in testata e negli stati vuoti, azioni su coda vuota e «Nessuna Jam in corso», anello solo decorativo |
+| F-1565 | 250 | fatto | host solo: «Aspetti qualcuno?» con «Invita»; rifiuto, scadenza e rete persa chiudono con un messaggio |
+| F-1566 | 250 | fatto | testo sincronizzato e crediti nei pannelli, in sola lettura; niente traduzione fino alla 251 |
 

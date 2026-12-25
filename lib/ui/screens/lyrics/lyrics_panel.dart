@@ -30,7 +30,9 @@ class LyricsPanel extends ConsumerWidget {
     : meta = null,
       cover = null,
       position = null,
-      onSeek = null;
+      onSeek = null,
+      title = null,
+      artist = null;
 
   const LyricsPanel.shared({
     super.key,
@@ -38,6 +40,8 @@ class LyricsPanel extends ConsumerWidget {
     required Widget this.cover,
     required ValueListenable<Duration> this.position,
     this.onSeek,
+    this.title,
+    this.artist,
   }) : _track = null,
        embedded = false;
 
@@ -53,6 +57,9 @@ class LyricsPanel extends ConsumerWidget {
   final Widget? cover;
   final ValueListenable<Duration>? position;
   final ValueChanged<Duration>? onSeek;
+
+  /// Shown when the shared meta has none.
+  final String? title, artist;
 
   Widget _copy(BuildContext context, String text) => PanelAction(
     icon: Icons.copy_rounded,
@@ -121,8 +128,8 @@ class LyricsPanel extends ConsumerWidget {
         body: _body(
           context,
           cover: cover!,
-          title: meta.title ?? '',
-          artist: meta.artist,
+          title: meta.title ?? title ?? '',
+          artist: meta.artist ?? artist,
           view: LyricsView.shared(meta: meta, position: position!, onSeek: onSeek),
         ),
       );

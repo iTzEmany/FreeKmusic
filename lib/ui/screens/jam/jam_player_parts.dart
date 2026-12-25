@@ -157,7 +157,7 @@ class JamOutputRow extends ConsumerWidget {
     final rest = [
       if (here && names.isNotEmpty) ' ${l.jamStatHereAnd(names)}',
       if (!here) ' ${l.jamStatFrom(names)}',
-      if (delay != null) ' · ${l.jamStatDelay(delay.abs())}',
+      if (delay != null && jam.synced && here) ' · ${l.jamStatDelay(delay.abs())}',
     ].join();
     return InkWell(
       onTap: () => JamOutputsSheet.show(context),

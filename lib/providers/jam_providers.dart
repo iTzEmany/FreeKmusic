@@ -27,6 +27,7 @@ import '../services/jam/jam_transport.dart';
 import '../services/jam/remote/jam_invite.dart';
 import '../services/jam/speaker_jam.dart';
 import '../services/share/discovery.dart';
+import 'cache_for.dart';
 import 'database_providers.dart';
 import 'jam_local_queue.dart';
 import 'library_providers.dart' show libraryQueriesProvider;
@@ -577,11 +578,11 @@ final jamTrackCoverProvider = FutureProvider.autoDispose.family<Uint8List?, int>
   return item == null ? Future.value() : ref.read(jamProvider.notifier).fetchCover(item);
 });
 
-/// The meta of the queue item [id] for the info screen (47.6).
+/// The meta of item [id]: kept across the panels' tabs, dropped with the Jam (ids restart).
 final jamTrackMetaProvider = FutureProvider.autoDispose.family<TrackMeta, int>((ref, id) {
-  final ctrl = ref.read(jamProvider.notifier);
+  ref..cacheFor(kFamilyCache)..watch(jamProvider.select((s) => s.active));
   final item = ref.read(jamProvider).jam?.items.where((i) => i.id == id).firstOrNull;
-  return item == null ? Future.value(const TrackMeta()) : ctrl.fetchMeta(item);
+  return item == null ? Future.value(const TrackMeta()) : ref.read(jamProvider.notifier).fetchMeta(item);
 });
 
 final jamProvider = NotifierProvider<JamController, JamUiState>(

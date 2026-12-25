@@ -177,8 +177,10 @@ class _JamJoinSheetState extends ConsumerState<JamJoinSheet> {
   void _go(JamInvite? invite) {
     if (invite == null) return setState(() => _invalid = true);
     final nav = Navigator.of(context, rootNavigator: true);
-    unawaited(ref.read(jamProvider.notifier).requestRemote(invite));
+    final jam = ref.read(jamProvider.notifier);
+    // The sheet goes first: a refusal can be synchronous and pops the Jam screen.
     nav.pop();
+    unawaited(jam.requestRemote(invite));
     final screen = widget.screen;
     if (screen != null) nav.push(MaterialPageRoute<void>(builder: screen));
   }

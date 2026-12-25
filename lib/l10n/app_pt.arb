@@ -5963,5 +5963,21 @@
   "jamEndForAll": "Terminar a Jam para todos",
   "jamWaitingSomeone": "À espera de alguém?",
   "jamAddSongs": "Adicionar músicas",
-  "jamMetaLoading": "A carregar as informações…"
+  "jamMetaLoading": "A carregar as informações…",
+  "jamTurnsOrder": "Por turnos: {names}",
+  "@jamTurnsOrder": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamTurnsNext": "A vez é de {name}",
+  "@jamTurnsNext": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

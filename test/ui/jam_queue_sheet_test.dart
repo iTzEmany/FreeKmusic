@@ -163,6 +163,24 @@ void main() {
     await h2.dispose(tester);
   });
 
+  testWidgets('le sezioni del player: «In riproduzione», poi «Prossimi»', (tester) async {
+    final (_, h) = await _open(tester, _state(host: true));
+    final now = tester.getTopLeft(find.text('In riproduzione')).dy;
+    final next = tester.getTopLeft(find.text('Prossimi')).dy;
+    expect(now, lessThan(tester.getTopLeft(find.text('Prima')).dy));
+    expect(next, greaterThan(tester.getTopLeft(find.text('Prima')).dy));
+    expect(next, lessThan(tester.getTopLeft(find.text('Seconda')).dy));
+    expect(find.textContaining('A turno'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Coda insieme»: l’ordine dei turni e a chi tocca', (tester) async {
+    final s = _state(host: true, mode: JamMode.together);
+    final (_, h) = await _open(tester, s.copyWith(jam: s.jam!.copyWith(participants: const [_host, _peer])));
+    expect(find.text('A turno: PC → Mi A3\nTocca a Mi A3'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   group('«Scarica» nel ⋮ (D-181)', () {
     const online = JamItem(id: 1, ownerDeviceId: 'host', title: 'Web', ext: 'm4a',
         ref: 'yt:youtube:abcdefghijk', videoId: 'abcdefghijk');

@@ -10701,4 +10701,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get jamMetaLoading => 'Cargando la información…';
+
+  @override
+  String jamTurnsOrder(String names) {
+    return 'Por turnos: $names';
+  }
+
+  @override
+  String jamTurnsNext(String name) {
+    return 'Turno para $name';
+  }
 }

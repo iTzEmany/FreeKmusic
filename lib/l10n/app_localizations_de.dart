@@ -10717,4 +10717,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jamMetaLoading => 'Infos werden geladen…';
+
+  @override
+  String jamTurnsOrder(String names) {
+    return 'Abwechselnd: $names';
+  }
+
+  @override
+  String jamTurnsNext(String name) {
+    return 'Als Nächstes bei $name';
+  }
 }

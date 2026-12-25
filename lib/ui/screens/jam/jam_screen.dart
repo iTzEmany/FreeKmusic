@@ -45,10 +45,14 @@ class _JamScreenState extends ConsumerState<JamScreen> {
     _popped = true;
     final ctrl = ref.read(jamProvider.notifier);
     final nav = Navigator.of(context);
-    // Sheets and pages opened from the player go with it (invite, panels, menu).
+    // Sheets opened from the player go with it (invite, panels, menu); a page opened
+    // over this screen pauses the listener, so it stays. A screen already being
+    // popped is left alone.
     final route = ModalRoute.of(context);
-    if (route != null) nav.popUntil((r) => r == route);
-    nav.pop();
+    if (route?.isActive ?? false) {
+      nav.popUntil((r) => r == route);
+      nav.pop();
+    }
     if (message != null) {
       showMsg(context, message);
     }

@@ -5756,5 +5756,21 @@
   "jamEndForAll": "End the Jam for everyone",
   "jamWaitingSomeone": "Expecting someone?",
   "jamAddSongs": "Add tracks",
-  "jamMetaLoading": "Loading the info…"
+  "jamMetaLoading": "Loading the info…",
+  "jamTurnsOrder": "Taking turns: {names}",
+  "@jamTurnsOrder": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamTurnsNext": "Next turn: {name}",
+  "@jamTurnsNext": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

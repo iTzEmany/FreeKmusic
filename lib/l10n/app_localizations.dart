@@ -16358,6 +16358,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Carico le informazioni…'**
   String get jamMetaLoading;
+
+  /// No description provided for @jamTurnsOrder.
+  ///
+  /// In it, this message translates to:
+  /// **'A turno: {names}'**
+  String jamTurnsOrder(String names);
+
+  /// No description provided for @jamTurnsNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca a {name}'**
+  String jamTurnsNext(String name);
 }
 
 class _AppLocalizationsDelegate

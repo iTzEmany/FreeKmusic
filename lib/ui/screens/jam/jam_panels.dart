@@ -71,6 +71,9 @@ class _JamPanelsState extends ConsumerState<JamPanels> {
       PlayerPanel.lyrics => LyricsPanel.shared(
         key: key,
         meta: data,
+        // A peer's meta can lack them: the item has both.
+        title: item.title,
+        artist: item.artist,
         cover: JamCover(item: item, size: CcDims.gap48),
         position: widget.position,
         onSeek: widget.onSeek,

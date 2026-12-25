@@ -129,7 +129,8 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
     super.dispose();
   }
 
-  Future<void> _seek(Duration d) async {
+  /// [from] is where the answer is shown: the panels' sheet covers the player.
+  Future<void> _seek(Duration d, [BuildContext? from]) async {
     _seeking = true;
     final JamError? err;
     try {
@@ -141,28 +142,33 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
       _fedKey = (null, 0); // the Jam's answer wins over the dragged position
     }
     if (!mounted) return;
+    final at = from != null && from.mounted ? from : context;
+    if (!at.mounted) return; // the same test again: it is what the analyzer reads
     if (err == JamError.noSpeaker || err == JamError.unreachable) {
       _feed();
-      tellJamError(context, context.l10n, err);
+      tellJamError(at, at.l10n, err);
     }
     if (err != JamError.invalid) return;
     _feed(); // back to the Jam's position
-    showMsg(context, context.l10n.jamSeekInvalid);
+    showMsg(at, at.l10n.jamSeekInvalid);
   }
 
   void _openPanels(PlayerPanel initial) => showPanelsSheet(
     context,
     initial,
-    (_, panel, onPanel, docked, onClose) => JamPanels(
-      panel: panel,
-      onPanel: onPanel,
-      docked: docked,
-      onClose: onClose,
-      position: _smooth,
-      // The sheet may outlive this view by its closing animation.
-      onSeek: (d) {
-        if (mounted) _seek(d);
-      },
+    (_, panel, onPanel, docked, onClose) => Builder(
+      // Under the sheet's own messenger.
+      builder: (sheet) => JamPanels(
+        panel: panel,
+        onPanel: onPanel,
+        docked: docked,
+        onClose: onClose,
+        position: _smooth,
+        // The sheet may outlive this view by its closing animation.
+        onSeek: (d) {
+          if (mounted) _seek(d, sheet);
+        },
+      ),
     ),
     // No cover tint: that one follows the local player's track.
     theme: (child) => Builder(
@@ -233,7 +239,7 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
       // The ring is decoration only: the bar is the one slider (F-1564).
       seek: NpSeekRow(accessible: true, source: source),
       status: JamOutputRow(jam: jam),
-      onQueue: wide ? () => setState(() => _panel = PlayerPanel.queue) : () => showJamQueueSheet(context),
+      onQueue: wide ? () => setState(() => _panel = PlayerPanel.queue) : () => _openPanels(PlayerPanel.queue),
       footer: Column(
         children: [
           if (alone) const JamAloneRow(),
