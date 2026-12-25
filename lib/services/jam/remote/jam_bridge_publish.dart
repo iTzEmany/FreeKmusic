@@ -2,10 +2,17 @@ part of 'jam_bridge_host.dart';
 
 /// What the host says on the CODE and lobby topics, and when.
 extension _JamBridgePublish on JamBridgeHost {
+  /// [gap] has passed since [sent]; a clock moved back counts as passed.
+  bool _due(DateTime? sent, Duration gap) {
+    if (sent == null) return true;
+    final d = _now().difference(sent);
+    return d.isNegative || d >= gap;
+  }
+
   /// While a code exists, both are said again every [_repeatEvery].
   void _repeat() {
-    final c = _code, sent = _codeSentAt;
-    if (c != null && host.state?.ended != true && (sent == null || _now().difference(sent) >= _repeatEvery)) {
+    final c = _code;
+    if (c != null && host.state?.ended != true && _due(_codeSentAt, _repeatEvery)) {
       _publishCode(c, gone: false);
       _publishLobby();
     } else if (_lobbyWanted) {
@@ -15,8 +22,7 @@ extension _JamBridgePublish on JamBridgeHost {
 
   /// A guest asked for the lobby: at most one answer per [_lobbyGap], none lost.
   void _wake() {
-    final sent = _lobbySentAt;
-    _lobbyWanted = sent != null && _now().difference(sent) < _lobbyGap;
+    _lobbyWanted = !_due(_lobbySentAt, _lobbyGap);
     if (!_lobbyWanted) _publishLobby();
   }
 

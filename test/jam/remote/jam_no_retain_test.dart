@@ -177,6 +177,17 @@ void main() {
     expect(net[_entry].log.length, n);
   });
 
+  test('the clock moved back while the code is shown: the repeats go on', () async {
+    await bh.startCode();
+    final topic = await codeTopic();
+    clock = clock.subtract(const Duration(minutes: 1));
+    final before = published(topic);
+    for (var i = 0; i < 4; i++) {
+      await second();
+    }
+    expect(published(topic), greaterThanOrEqualTo(before + 2));
+  });
+
   test('a flood of wakes is answered at most once a second, the last one included', () async {
     final stranger = FakeMqttLink(net);
     await stranger.connect(_entry);
