@@ -10,7 +10,8 @@ class WikidataClient {
   final WebClient _web;
 
   /// For each item in [ids], its page title per language of [langs] (`it` →
-  /// «Pink Floyd»); items or languages without a page are absent.
+  /// «Pink Floyd»); items or languages without a page are absent. Strict: an
+  /// unreachable service throws [WebUnavailableException].
   Future<Map<String, Map<String, String>>> sitelinks(
     List<String> ids,
     List<String> langs, {
@@ -27,6 +28,7 @@ class WikidataClient {
         'format': 'json',
       },
       cancel: cancel,
+      strict: true,
     );
     final entities = data is Map ? data['entities'] : null;
     if (entities is! Map) return const {};

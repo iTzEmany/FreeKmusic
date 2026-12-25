@@ -17,6 +17,11 @@ void main() {
     expect(creditGroup('drumprogrammer'), CreditGroup.production);
   });
 
+  test('«artist» is translated', () {
+    expect(creditRoleLabel(lookupAppLocalizations(const Locale('it')), 'artist'), 'Artista');
+    expect(creditGroup('artist'), CreditGroup.other);
+  });
+
   test('an unknown role is shown raw, in the other group', () {
     final l = lookupAppLocalizations(const Locale('it'));
     expect(creditRoleLabel(l, 'drum machine drums'), 'drum machine drums');

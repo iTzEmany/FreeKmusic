@@ -21,6 +21,8 @@ final _musicWords = RegExp(
   r'musica|music|musique)\b',
 );
 
+/// Every lookup is strict: «no article» is null, an unreachable service (no
+/// network, 5xx) throws [WebUnavailableException].
 class WikipediaClient {
   WikipediaClient(this._web);
 
@@ -231,6 +233,7 @@ class WikipediaClient {
         'format': 'json',
       },
       cancel: cancel,
+      strict: true,
     );
     final q = found is Map ? found['query'] : null;
     final pages = q is Map ? q['pages'] : null;
@@ -315,6 +318,7 @@ class WikipediaClient {
         'format': 'json',
       },
       cancel: cancel,
+      strict: true,
     );
     final pages = (found is Map ? found['query'] : null) is Map
         ? ((found as Map)['query'] as Map)['pages']
