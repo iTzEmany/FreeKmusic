@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/db/app_database.dart' show Track;
+import '../../../data/sync/track_meta.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/curiosity_provider.dart';
 import '../../../providers/database_providers.dart';
@@ -13,14 +14,50 @@ import 'proposal_card.dart' show CoverLine;
 
 /// «Curiosità» panel: [top] (the player's proposal), then the saved trivia about
 /// the song and the artist, or why there is none. Searches only on a tap.
+/// [CuriosityPanel.shared] shows what a Jam item's owner sent: no search.
 class CuriosityPanel extends ConsumerWidget {
-  const CuriosityPanel({super.key, required this.track, this.top});
+  const CuriosityPanel({super.key, required this._track, this.top}) : meta = null;
 
-  final Track track;
+  const CuriosityPanel.shared({super.key, required TrackMeta this.meta, this.top}) : _track = null;
+
+  final Track? _track;
+
+  /// The library row; only a local panel has one.
+  Track get track => _track!;
+
+  final TrackMeta? meta;
   final Widget? top;
+
+  Widget _shared(BuildContext context, String? raw) {
+    final l = context.l10n;
+    // «text\nurl»; it comes from a peer, so only a real address counts as the source.
+    final idx = raw?.lastIndexOf('\n') ?? -1;
+    final url = idx > 0 && raw!.substring(idx + 1).startsWith('http') ? raw.substring(idx + 1) : null;
+    return PanelPage(
+      title: l.fieldCuriosity,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap16),
+        children: [
+          ?top,
+          if (raw == null || raw.isEmpty)
+            PanelState.empty(icon: Icons.info_outline_rounded, title: l.curiosityNoSong)
+          else
+            CuriosityText(
+              key: ValueKey(raw),
+              heading: PanelSection(title: l.curiositySong),
+              text: url == null ? raw : raw.substring(0, idx),
+              url: url,
+              lang: wikiLangOf(url),
+            ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final meta = this.meta;
+    if (meta != null) return _shared(context, meta.curiosities);
     final l = context.l10n;
     final t = track;
     void fetch() => fetchCuriosity(context, ref, t);

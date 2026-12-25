@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
+import '../../../data/sync/track_meta.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/lyrics_search_provider.dart';
 import '../../../providers/karaoke_providers.dart';
@@ -22,10 +23,25 @@ import 'lyrics_editor.dart';
 /// Synchronised lyrics that scroll by themselves (variable-height rows, the
 /// current one near the upper third), or the plain text, or the search states.
 /// The body of the «Testo» panel and of the desktop side panel.
+///
+/// [LyricsView.shared] is somebody else's text (a Jam item): read only, on the
+/// caller's clock, with no search, editor, translation or transliteration.
 class LyricsView extends ConsumerStatefulWidget {
-  const LyricsView({super.key, required this.track});
+  const LyricsView({super.key, required Track this.track}) : meta = null, position = null, onSeek = null;
 
-  final Track track;
+  const LyricsView.shared({
+    super.key,
+    required TrackMeta this.meta,
+    required ValueListenable<Duration> this.position,
+    this.onSeek,
+  }) : track = null;
+
+  final Track? track;
+  final TrackMeta? meta;
+  final ValueListenable<Duration>? position;
+
+  /// A tap on a line of the shared text; null: the lines are not tappable.
+  final ValueChanged<Duration>? onSeek;
 
   @override
   ConsumerState<LyricsView> createState() => _LyricsViewState();
@@ -46,7 +62,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     _index.value = -1;
     // Paused: no new event will come, so the held position sets the line.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _follow(ref.read(positionProvider).value);
+      if (mounted) _follow(widget.position != null ? widget.position!.value : ref.read(positionProvider).value);
     });
   }
 
@@ -56,8 +72,25 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     if (pos != null && (life == null || life == AppLifecycleState.resumed)) _onPosition(pos);
   }
 
+  void _onShared() => _follow(widget.position!.value);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.position?.addListener(_onShared);
+  }
+
+  @override
+  void didUpdateWidget(LyricsView old) {
+    super.didUpdateWidget(old);
+    if (old.position == widget.position) return;
+    old.position?.removeListener(_onShared);
+    widget.position?.addListener(_onShared);
+  }
+
   @override
   void dispose() {
+    widget.position?.removeListener(_onShared);
     _index.dispose();
     _scroll.dispose();
     super.dispose();
@@ -117,7 +150,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
   /// The row has a text: an old «failed» or «not found» must not come back
   /// if it is deleted again.
   void _dropStaleSearch() {
-    final t = widget.track;
+    final t = widget.track!;
     if (t.lyricsPlain == null && t.lyricsSynced == null) return;
     final search = lyricsSearchProvider(t.id);
     final s = ref.watch(search);
@@ -152,20 +185,27 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
-    final unsynced = ref.watch(unsyncedLyricsProvider);
-    final track = lyricsAsShown(widget.track, unsynced);
-    ref.listen(positionProvider, (_, next) => _follow(next.value));
-    _ensureParsed(track.lyricsSynced);
-    _dropStaleSearch();
-    final tr = ref.watch(lyricsTranslationProvider);
-    final translated = tr != null && tr.trackId == track.id ? tr : null;
-    final rom =
-        ref.watch(romanizationProvider(track.id)).value ??
-        RomanizationState.loading;
+    final own = widget.track;
+    final unsynced = own == null ? const <int>{} : ref.watch(unsyncedLyricsProvider);
+    // Null for a shared text: whatever is per track of this library is skipped.
+    final track = own == null ? null : lyricsAsShown(own, unsynced);
+    final shared = widget.meta;
+    if (track != null) {
+      ref.listen(positionProvider, (_, next) => _follow(next.value));
+      _dropStaleSearch();
+    }
+    final synced = track == null ? shared!.lyricsSynced : track.lyricsSynced;
+    final plain = track == null ? shared!.lyricsPlain : track.lyricsPlain;
+    _ensureParsed(synced);
+    final tr = track == null ? null : ref.watch(lyricsTranslationProvider);
+    final translated = tr != null && tr.trackId == track!.id ? tr : null;
+    final rom = track == null
+        ? RomanizationState.off
+        : ref.watch(romanizationProvider(track.id)).value ?? RomanizationState.loading;
     // Lines worked out for another text (the stream lags a frame) are not shown.
     final shownCount = _lines.isNotEmpty
         ? _lines.length
-        : plainLines(track.lyricsPlain ?? '').length;
+        : plainLines(plain ?? '').length;
     final romLines =
         rom.status == RomanizationStatus.ready && rom.lines.length == shownCount
         ? rom.lines
@@ -177,7 +217,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     };
 
     if (_lines.isNotEmpty) {
-      final ctrl = ref.read(playerControllerProvider);
+      final seek = track == null ? widget.onSeek : ref.read(playerControllerProvider).seek;
       final list = ListView.builder(
         controller: _scroll,
         // The rows pad themselves by 12: the text stays 18 dp from the edge.
@@ -187,7 +227,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
           key: _keys[i],
           index: i,
           current: _index,
-          onTap: () => ctrl.seek(_lines[i].time),
+          onTap: seek == null ? null : () => seek(_lines[i].time),
           text: _lines[i].text.isEmpty ? '♪' : _lines[i].text,
           romanization: i < romLines.length ? romLines[i] : null,
           translation:
@@ -205,14 +245,14 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
           notice == null
               ? const SizedBox.shrink()
               : _Notice(notice),
-          if (ref.watch(karaokePillPercentProvider) != null &&
+          if (track != null &&
+              ref.watch(karaokePillPercentProvider) != null &&
               !ref.watch(karaokeBypassProvider))
             const _KaraokePill(),
           Expanded(child: list),
         ],
       );
     }
-    final plain = track.lyricsPlain;
     if (plain != null) {
       final big = theme.titleLarge?.copyWith(fontWeight: FontWeight.w500);
       final lines = plainLines(plain);
@@ -247,8 +287,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
               )
             else
               SelectableText(plain, style: big, textAlign: TextAlign.center),
-            if (unsynced.contains(track.id) &&
-                widget.track.lyricsSynced != null) ...[
+            if (track != null && unsynced.contains(track.id) && own!.lyricsSynced != null) ...[
               const SizedBox(height: CcDims.gap16),
               Text(
                 l.lyricsSyncedKept,
@@ -269,7 +308,8 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         ),
       );
     }
-    return _NoLyrics(track: track, onWrite: () => openLyricsEditor(context, widget.track));
+    if (track == null) return PanelState.empty(icon: Icons.lyrics_rounded, title: l.noLyrics);
+    return _NoLyrics(track: track, onWrite: () => openLyricsEditor(context, own!));
   }
 }
 
@@ -346,7 +386,7 @@ class _LyricRow extends StatefulWidget {
 
   final int index;
   final ValueListenable<int> current;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final String text;
   final String? romanization, translation;
 

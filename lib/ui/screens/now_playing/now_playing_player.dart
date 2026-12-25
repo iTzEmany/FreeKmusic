@@ -10,8 +10,10 @@ class _Player extends ConsumerWidget {
     required this.linearBar,
     required this.onDragUpdate,
     required this.onDragEnd,
+    this.source,
   });
 
+  final NpSource? source;
   final Track track;
   /// The lyrics edge sits under the player: leave it the room of its target.
   final bool edge;
@@ -27,43 +29,39 @@ class _Player extends ConsumerWidget {
     final online = track.trackKind == TrackKind.online;
     final radio = radioOfTrack(ref, track);
     final onAir = radio == null ? null : ref.watch(onAirProvider).value;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-      child: Column(
-        children: [
-          _PlayerHeader(
-            track: track,
-            desktop: desktop,
-            onDragUpdate: onDragUpdate,
-            onDragEnd: onDragEnd,
-          ),
-          _PlayerCover(
-            track: track,
-            radio: radio,
-            linearBar: linearBar,
-            onDragUpdate: onDragUpdate,
-            onDragEnd: onDragEnd,
-          ),
-          const SizedBox(height: CcDims.gap16),
-          _TitleRow(track: track, radio: radio, onAir: onAir),
-          if (radio != null)
-            NpRadioActions(station: radio, onAir: onAir)
-          else if (online)
-            SuggestedInfo(
-              track: track,
-              onDislike: () => showDislikeSheet(context, ref, track.id),
-            ),
-          if (radio != null)
-            NpLiveRow(station: radio)
-          else
-            // The ring is decoration only: the bar is the one slider (F-1416, F-1407).
-            NpSeekRow(track: track, accessible: true),
-          const SizedBox(height: CcDims.gap8),
-          NpControls(live: radio != null),
-          NpBottomRow(karaoke: radio == null, onQueue: onQueue),
-          SizedBox(height: edge ? _edgeReserve : CcDims.gap8),
-        ],
+    final source = this.source ?? LocalNpSource(radio: radio != null);
+    return NpPlayerColumn(
+      source: source,
+      header: _PlayerHeader(
+        track: track,
+        desktop: desktop,
+        onDragUpdate: onDragUpdate,
+        onDragEnd: onDragEnd,
       ),
+      cover: _PlayerCover(
+        track: track,
+        radio: radio,
+        linearBar: linearBar,
+        onDragUpdate: onDragUpdate,
+        onDragEnd: onDragEnd,
+        source: source,
+      ),
+      info: [
+        _TitleRow(track: track, radio: radio, onAir: onAir, source: source),
+        if (radio != null)
+          NpRadioActions(station: radio, onAir: onAir)
+        else if (online)
+          SuggestedInfo(
+            track: track,
+            onDislike: () => showDislikeSheet(context, ref, track.id),
+          ),
+      ],
+      // The ring is decoration only: the bar is the one slider (F-1416, F-1407).
+      seek: radio != null
+          ? NpLiveRow(station: radio)
+          : NpSeekRow(track: track, accessible: true, source: source),
+      onQueue: onQueue,
+      footer: SizedBox(height: edge ? npEdgeReserve : CcDims.gap8),
     );
   }
 }
@@ -180,8 +178,10 @@ class _PlayerCover extends ConsumerWidget {
     required this.linearBar,
     required this.onDragUpdate,
     required this.onDragEnd,
+    required this.source,
   });
 
+  final NpSource source;
   final Track track;
   final RadioStation? radio;
   final bool linearBar;
@@ -226,54 +226,53 @@ class _PlayerCover extends ConsumerWidget {
                 child: KaraokeVideoView(track: track, width: c.maxWidth),
               );
             }
-            return SpectrumBars(
-              track: track,
-              square: linearBar,
-              box: c.biggest,
-              cap: cap,
-              builder: (s) {
-                const stroke = 12.0;
-                final inner = RingProgress.innerSize(s, stroke: stroke);
-                if (linearBar) {
-                  return TrackArt(
-                    track: track,
-                    size: s,
-                    radius: CcDims.rSheet,
-                    semanticLabel: track.album ?? track.title,
-                    heroTag: coverHeroTagFor(MediaQuery.sizeOf(context).width),
-                  );
-                }
-                return RingProgress(
+            Widget art(double s) {
+              const stroke = 12.0;
+              final inner = RingProgress.innerSize(s, stroke: stroke);
+              if (linearBar) {
+                return TrackArt(
+                  track: track,
                   size: s,
-                  stroke: stroke,
-                  live: radio != null,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SpinWhilePlaying(
-                        trackKey: track.id,
-                        child: TrackArt(
-                          track: track,
-                          size: inner,
-                          radius: inner / 2,
-                          semanticLabel: track.album ?? track.title,
-                          heroTag: coverHeroTagFor(MediaQuery.sizeOf(context).width),
+                  radius: CcDims.rSheet,
+                  semanticLabel: track.album ?? track.title,
+                  heroTag: coverHeroTagFor(MediaQuery.sizeOf(context).width),
+                );
+              }
+              return RingProgress(
+                size: s,
+                stroke: stroke,
+                live: radio != null,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SpinWhilePlaying(
+                      trackKey: track.id,
+                      child: TrackArt(
+                        track: track,
+                        size: inner,
+                        radius: inner / 2,
+                        semanticLabel: track.album ?? track.title,
+                        heroTag: coverHeroTagFor(MediaQuery.sizeOf(context).width),
+                      ),
+                    ),
+                    // The thumbnail stays (R-02); the ring turns over it.
+                    if (loading)
+                      SizedBox.square(
+                        dimension: inner,
+                        child: CircularProgressIndicator(
+                          key: const ValueKey('np-cover-loading'),
+                          semanticsLabel: context.l10n.playerLoading,
                         ),
                       ),
-                      // The thumbnail stays (R-02); the ring turns over it.
-                      if (loading)
-                        SizedBox.square(
-                          dimension: inner,
-                          child: CircularProgressIndicator(
-                            key: const ValueKey('np-cover-loading'),
-                            semanticsLabel: context.l10n.playerLoading,
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-              },
-            );
+                  ],
+                ),
+              );
+            }
+
+            if (!source.caps.contains(NpCap.bars)) {
+              return Center(child: art(c.biggest.shortestSide.clamp(80.0, cap)));
+            }
+            return SpectrumBars(track: track, square: linearBar, box: c.biggest, cap: cap, builder: art);
           },
         ),
       ),
@@ -286,8 +285,10 @@ class _TitleRow extends ConsumerWidget {
     required this.track,
     required this.radio,
     required this.onAir,
+    required this.source,
   });
 
+  final NpSource source;
   final Track track;
   final RadioStation? radio;
   final String? onAir;
@@ -335,7 +336,7 @@ class _TitleRow extends ConsumerWidget {
         ),
         if (radio != null)
           RadioStarButton(station: radio)
-        else
+        else if (source.caps.contains(NpCap.heart))
           IconButton(
             tooltip: fav?.isFavorite ?? false ? l.removeFromFavorites : l.bulkAddToFavorites,
             // A stream not yet bound to its library row has nothing to favourite: disabled until it is.

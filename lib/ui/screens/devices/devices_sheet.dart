@@ -297,7 +297,7 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.keyboard_rounded),
           title: Text(l.jamEnterCode),
-          onTap: () => _remote(JamJoinSheet.show),
+          onTap: () => _remote((c) => JamJoinSheet.show(c, screen: (_) => const JamScreen())),
         ),
     ];
   }

@@ -33,9 +33,22 @@ class SpectrumBars extends ConsumerStatefulWidget {
     required this.box,
     required this.cap,
     required this.builder,
+    this.position,
+    this.playing = false,
+    this.speed = 1,
+    this.startMs = 0,
   });
 
-  final Track track;
+  /// Null: nothing to analyze here; the room for the rays stays.
+  final Track? track;
+
+  /// Another source's clock (the Jam), with [playing], [speed] and [startMs]
+  /// (where its played part starts in the file). Null: the local player's.
+  final ValueListenable<Duration>? position;
+  final bool playing;
+  final double speed;
+  final int startMs;
+
   final bool square;
   /// The room of the cover zone, inside the player's side margins.
   final Size box;
@@ -79,6 +92,17 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> {
       _foreground = spectrumForeground(s);
       _sync();
     });
+    if (widget.position case final source?) {
+      _playing = widget.playing;
+      _speed = widget.speed;
+      _told = source.value;
+      source.addListener(_onTold);
+    } else {
+      _followPlayer();
+    }
+  }
+
+  void _followPlayer() {
     _playing = ref.read(isPlayingProvider).value ?? false;
     _speed = ref.read(playbackSpeedProvider).value ?? 1;
     _told = ref.read(positionProvider).value ?? Duration.zero;
@@ -97,8 +121,23 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> {
     });
   }
 
+  void _onTold() {
+    _told = widget.position!.value;
+    _rebase = true;
+  }
+
+  @override
+  void didUpdateWidget(SpectrumBars old) {
+    super.didUpdateWidget(old);
+    if (widget.position == null || (old.playing == widget.playing && old.speed == widget.speed)) return;
+    _playing = widget.playing;
+    _speed = widget.speed;
+    _rebase = true; // build runs `_sync`
+  }
+
   @override
   void dispose() {
+    widget.position?.removeListener(_onTold);
     _life.dispose();
     _stop();
     _repaint.dispose();
@@ -139,7 +178,8 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> {
     final data = _data!;
     final pos = _playing ? _base + (now - _baseAt) * _speed : _base;
     // shortcut: the clip comes from the row; a queue entry played whole this once reads it shifted.
-    frame = ((clipOf(widget.track)?.startMs ?? 0) + pos.inMicroseconds / 1000) * data.fps / 1000;
+    final startMs = widget.position != null ? widget.startMs : clipOf(widget.track!)?.startMs ?? 0;
+    frame = (startMs + pos.inMicroseconds / 1000) * data.fps / 1000;
     // Past the end of the data (shorter than the track): the last frame holds.
     final i = frame.floor().clamp(0, data.frameCount - 1);
     final next = math.min(i + 1, data.frameCount - 1);
@@ -189,7 +229,8 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> {
   @override
   Widget build(BuildContext context) {
     final on = ref.watch(settingsProvider.select((s) => s.playerBars));
-    final data = ref.watch(spectrumProvider(widget.track.id));
+    final id = widget.track?.id;
+    final data = id == null ? null : ref.watch(spectrumProvider(id));
     _take(data, MediaQuery.disableAnimationsOf(context));
     // A sheet or a dialog on top leaves `TickerMode` on: the route says it (and rebuilds us).
     _covered = !(ModalRoute.isCurrentOf(context) ?? true);

@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_log.dart';
+import '../../../core/online/credits.dart';
 import '../../../data/db/app_database.dart' show Track;
+import '../../../data/sync/track_meta.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/credits_providers.dart';
 import '../../../providers/settings_providers.dart';
@@ -13,13 +15,46 @@ import '../../widgets/skeleton.dart';
 
 /// «Crediti» panel of the playing track: details and people, with loading,
 /// empty and failed states. A failed refresh keeps the saved rows.
+/// [CreditsPanel.shared] shows what a Jam item's owner sent: no refresh.
 class CreditsPanel extends ConsumerWidget {
-  const CreditsPanel({super.key, required this.track});
+  const CreditsPanel({super.key, required this._track}) : meta = null;
 
-  final Track track;
+  const CreditsPanel.shared({super.key, required TrackMeta this.meta}) : _track = null;
+
+  final Track? _track;
+
+  /// The library row; only a local panel has one.
+  Track get track => _track!;
+
+  final TrackMeta? meta;
+
+  Widget _people(List<TrackCredit> credits, TrackDetails? details, {Key? key}) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+    child: CreditsSection(credits, details, key: key, panel: true),
+  );
+
+  Widget _shared(BuildContext context, TrackMeta meta) {
+    final l = context.l10n;
+    final people = CreditsSection.peopleCount(meta.credits);
+    return PanelPage(
+      title: l.enrichPartCredits,
+      subtitle: people > 0 ? l.creditsPeopleCount(people) : null,
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: CcDims.gap16),
+        children: [
+          if (CreditsSection.hasContent(meta.credits, meta.details))
+            _people(meta.credits, meta.details)
+          else
+            PanelState.empty(icon: Icons.groups_rounded, title: l.creditsEmpty),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final meta = this.meta;
+    if (meta != null) return _shared(context, meta);
     final l = context.l10n;
     final id = track.id;
     final refresh = ref.watch(creditsRefreshProvider(id));
@@ -67,11 +102,7 @@ class CreditsPanel extends ConsumerWidget {
             ),
           ] else if (!has)
             PanelState.empty(icon: Icons.groups_rounded, title: l.creditsEmpty),
-          if (has)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-              child: CreditsSection(data.credits, data.details, key: ValueKey(id), panel: true),
-            ),
+          if (has) _people(data.credits, data.details, key: ValueKey(id)),
         ],
       ),
     );

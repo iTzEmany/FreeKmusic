@@ -5698,5 +5698,79 @@
   "creditsContent": "Content",
   "settingsPlayerBars": "Bars",
   "settingsPlayerBarsHint": "In the player, bars around the cover that follow the music",
-  "memorySpectra": "Bar analyses"
+  "memorySpectra": "Bar analyses",
+  "jamOfHost": "{name}'s Jam",
+  "@jamOfHost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamInviteShort": "Invite",
+  "jamPeopleShort": "{n, plural, one{1 person} other{{n} people}}",
+  "@jamPeopleShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "jamPlayerAddedBy": "Added by {name}",
+  "@jamPlayerAddedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatHere": "Playing here",
+  "jamStatHereAnd": "and {names}",
+  "@jamStatHereAnd": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatNotHere": "Not playing here:",
+  "jamStatFrom": "the sound comes from {names}",
+  "@jamStatFrom": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatDelay": "delay {ms} ms",
+  "@jamStatDelay": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "jamOutputsShort": "Outputs",
+  "jamTrackDetails": "Track details",
+  "jamShareLink": "Share the link",
+  "jamEndForAll": "End the Jam for everyone",
+  "jamWaitingSomeone": "Expecting someone?",
+  "jamAddSongs": "Add tracks",
+  "jamMetaLoading": "Loading the info…",
+  "jamTurnsOrder": "Taking turns: {names}",
+  "@jamTurnsOrder": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamTurnsNext": "Next turn: {name}",
+  "@jamTurnsNext": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -250,9 +250,12 @@ class _RiseInState extends State<RiseIn> with SingleTickerProviderStateMixin {
 /// «Copertina che ruota» setting is on, never with «Riduci animazioni» and not
 /// while the page is still opening (Hero flight).
 class SpinWhilePlaying extends ConsumerStatefulWidget {
-  const SpinWhilePlaying({super.key, required this.trackKey, required this.child});
+  const SpinWhilePlaying({super.key, required this.trackKey, required this.child, this.playing});
 
   final Object trackKey;
+
+  /// Null: the local player's own state (the Jam gives its shared one).
+  final bool? playing;
   final Widget child;
 
   @override
@@ -262,12 +265,13 @@ class SpinWhilePlaying extends ConsumerStatefulWidget {
 class _SpinWhilePlayingState extends ConsumerState<SpinWhilePlaying>
     with SingleTickerProviderStateMixin {
   late final _c = AnimationController(vsync: this, duration: CcTiming.coverSpin);
-  late bool _playing = ref.read(isPlayingProvider).value ?? false;
+  late bool _playing = widget.playing ?? ref.read(isPlayingProvider).value ?? false;
 
   @override
   void initState() {
     super.initState();
     ref.listenManual(isPlayingProvider, (_, next) {
+      if (widget.playing != null) return;
       _playing = next.value ?? false;
       _sync();
     });
@@ -301,10 +305,11 @@ class _SpinWhilePlayingState extends ConsumerState<SpinWhilePlaying>
   @override
   void didUpdateWidget(SpinWhilePlaying old) {
     super.didUpdateWidget(old);
-    if (old.trackKey != widget.trackKey) {
-      _c.value = 0;
-      _sync();
-    }
+    final changed = old.trackKey != widget.trackKey;
+    if (changed) _c.value = 0;
+    final playing = widget.playing;
+    if (playing != null) _playing = playing;
+    if (changed || playing != old.playing) _sync();
   }
 
   void _sync() {

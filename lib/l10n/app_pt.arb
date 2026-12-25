@@ -5905,5 +5905,79 @@
   "creditsContent": "Conteúdo",
   "settingsPlayerBars": "Barras",
   "settingsPlayerBarsHint": "No player, barras ao redor da capa que acompanham a música",
-  "memorySpectra": "Análises para as barras"
+  "memorySpectra": "Análises para as barras",
+  "jamOfHost": "Jam de {name}",
+  "@jamOfHost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamInviteShort": "Convidar",
+  "jamPeopleShort": "{n, plural, =0{{n} pessoa} one{{n} pessoa} other{{n} pessoas}}",
+  "@jamPeopleShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "jamPlayerAddedBy": "Adicionado por {name}",
+  "@jamPlayerAddedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatHere": "Toca aqui",
+  "jamStatHereAnd": "e também {names}",
+  "@jamStatHereAnd": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatNotHere": "Não toca aqui:",
+  "jamStatFrom": "o som sai de {names}",
+  "@jamStatFrom": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamStatDelay": "atraso {ms} ms",
+  "@jamStatDelay": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "jamOutputsShort": "Saídas",
+  "jamTrackDetails": "Detalhes da faixa",
+  "jamShareLink": "Partilhar a ligação",
+  "jamEndForAll": "Terminar a Jam para todos",
+  "jamWaitingSomeone": "À espera de alguém?",
+  "jamAddSongs": "Adicionar músicas",
+  "jamMetaLoading": "A carregar as informações…",
+  "jamTurnsOrder": "Por turnos: {names}",
+  "@jamTurnsOrder": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "jamTurnsNext": "A vez é de {name}",
+  "@jamTurnsNext": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

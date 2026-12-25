@@ -12,20 +12,27 @@ import '../../core/audio/queue_id.dart';
 /// The credited artists of [track], one tappable zone per name; separators are
 /// plain text. Streamed tracks use the artists of their YouTube Music result.
 class ArtistLinks extends ConsumerWidget {
-  const ArtistLinks(this.track, {super.key, this.style, this.minHeight = 48});
+  const ArtistLinks(Track this.track, {super.key, this.style, this.minHeight = 48}) : names = null;
 
-  final Track track;
+  /// Already split names (a Jam item, which has no [Track]).
+  const ArtistLinks.names(List<ArtistName> this.names, {super.key, this.style, this.minHeight = 48}) : track = null;
+
+  final Track? track;
+  final List<ArtistName>? names;
   final TextStyle? style;
 
   /// Height of each tap target.
   final double minHeight;
 
+  List<ArtistName> _trackArtists(WidgetRef ref, Track track) => artistsOfTrack(
+    track,
+    ref.watch(onlineEntriesProvider)?[QueueId(track.id)]?.result,
+    isLibraryArtist: isLibraryArtistIn(ref.watch(artistsProvider).value ?? const []),
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final online = ref.watch(onlineEntriesProvider)?[QueueId(track.id)]?.result;
-    final inLibrary =
-        isLibraryArtistIn(ref.watch(artistsProvider).value ?? const []);
-    final artists = artistsOfTrack(track, online, isLibraryArtist: inLibrary);
+    final artists = names ?? _trackArtists(ref, track!);
     if (artists.isEmpty) {
       return Text(context.l10n.unknownArtist, maxLines: 1, style: style);
     }

@@ -149,20 +149,40 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
   );
 }
 
+/// The panels drawn inside the sheet; [docked] on a wide desktop window.
+typedef PanelsBuilder =
+    Widget Function(BuildContext context, PlayerPanel panel, ValueChanged<PlayerPanel> onPanel, bool docked, VoidCallback onClose);
+
 /// Opens the panels as a sheet (a dialog on a wide desktop window) on [initial].
 /// Header or handle drag, a tap outside, «Chiudi» and Back close it.
-Future<void> showPlayerPanels(BuildContext context, PlayerPanel initial) => showCcSheet<void>(
+Future<void> showPlayerPanels(BuildContext context, PlayerPanel initial) => showPanelsSheet(
+  context,
+  initial,
+  (_, panel, onPanel, docked, onClose) =>
+      PlayerPanels(panel: panel, onPanel: onPanel, docked: docked, onClose: onClose),
+  theme: (child) => PlayerTint(child: child),
+);
+
+/// The sheet of [showPlayerPanels], also for another source's [panels]; [theme] wraps it.
+Future<void> showPanelsSheet(
+  BuildContext context,
+  PlayerPanel initial,
+  PanelsBuilder panels, {
+  required Widget Function(Widget child) theme,
+}) => showCcSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: false,
   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(CcDims.rPanel))),
-  builder: (_) => _PanelsSheet(initial),
+  builder: (_) => _PanelsSheet(initial, panels, theme),
 );
 
 class _PanelsSheet extends StatefulWidget {
-  const _PanelsSheet(this.initial);
+  const _PanelsSheet(this.initial, this.panels, this.theme);
 
   final PlayerPanel initial;
+  final PanelsBuilder panels;
+  final Widget Function(Widget child) theme;
 
   @override
   State<_PanelsSheet> createState() => _PanelsSheetState();
@@ -175,8 +195,8 @@ class _PanelsSheetState extends State<_PanelsSheet> {
   Widget build(BuildContext context) {
     // The route removes the top padding: the status bar is read from the view.
     final top = MediaQueryData.fromView(View.of(context)).viewPadding.top;
-    return PlayerTint(
-      child: Builder(
+    return widget.theme(
+      Builder(
         builder: (context) => SizedBox(
           height: MediaQuery.sizeOf(context).height - top - _playerAbove,
           // The route paints the plain surface: the tinted one goes over it.
@@ -189,11 +209,12 @@ class _PanelsSheetState extends State<_PanelsSheet> {
             child: ScaffoldMessenger(
               child: Scaffold(
                 backgroundColor: Colors.transparent,
-                body: PlayerPanels(
-                  panel: _panel,
-                  onPanel: (p) => setState(() => _panel = p),
-                  docked: ccSheetIsDialog(context),
-                  onClose: () => Navigator.of(context).pop(),
+                body: widget.panels(
+                  context,
+                  _panel,
+                  (p) => setState(() => _panel = p),
+                  ccSheetIsDialog(context),
+                  () => Navigator.of(context).pop(),
                 ),
               ),
             ),

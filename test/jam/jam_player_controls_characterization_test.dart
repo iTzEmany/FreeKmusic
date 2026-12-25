@@ -1,11 +1,12 @@
 // Flipped by F-1551/F-1555/F-1557 (fase 250..252): the Jam gets shuffle, repeat, heart; the timer follows the Jam.
 // Characterization test (phase 243.4): the controls of the Jam player today.
-// - `NpControls(live: true)`: no shuffle button, no repeat button;
+// - `NpControls` on a `JamNpSource`: no shuffle button, no repeat button;
 // - no heart (favourite) on the Jam screen;
 // - the sleep timer chip is there and acts on the LOCAL player (`pauseAtTrackEnd` of the audio handler),
 //   whatever the Jam does.
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/services/jam/jam_models.dart';
+import 'package:codecore/ui/screens/jam/jam_np_source.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_controls.dart';
 import 'package:codecore/ui/widgets/shuffle_button.dart';
@@ -64,7 +65,7 @@ void main() {
     testWidgets('${host ? 'host' : 'guest'}: no shuffle, no repeat, no heart; previous, play, next are there', (tester) async {
       final h = await _open(tester, host: host);
       expect(find.byType(NpControls), findsOneWidget);
-      expect(tester.widget<NpControls>(find.byType(NpControls)).live, isTrue);
+      expect(tester.widget<NpControls>(find.byType(NpControls)).source, isA<JamNpSource>());
       expect(find.byType(ShuffleModeButton), findsNothing);
       expect(find.byIcon(Icons.repeat_rounded), findsNothing);
       expect(find.byIcon(Icons.repeat_one_rounded), findsNothing);

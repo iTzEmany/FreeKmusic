@@ -16262,6 +16262,114 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Analisi per le barre'**
   String get memorySpectra;
+
+  /// No description provided for @jamOfHost.
+  ///
+  /// In it, this message translates to:
+  /// **'Jam di {name}'**
+  String jamOfHost(String name);
+
+  /// No description provided for @jamInviteShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Invita'**
+  String get jamInviteShort;
+
+  /// No description provided for @jamPeopleShort.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 persona} other{{n} persone}}'**
+  String jamPeopleShort(int n);
+
+  /// No description provided for @jamPlayerAddedBy.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiunto da {name}'**
+  String jamPlayerAddedBy(String name);
+
+  /// No description provided for @jamStatHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Suona da qui'**
+  String get jamStatHere;
+
+  /// No description provided for @jamStatHereAnd.
+  ///
+  /// In it, this message translates to:
+  /// **'e {names}'**
+  String jamStatHereAnd(String names);
+
+  /// No description provided for @jamStatNotHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Non suona da qui:'**
+  String get jamStatNotHere;
+
+  /// No description provided for @jamStatFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'il suono esce da {names}'**
+  String jamStatFrom(String names);
+
+  /// No description provided for @jamStatDelay.
+  ///
+  /// In it, this message translates to:
+  /// **'ritardo {ms} ms'**
+  String jamStatDelay(int ms);
+
+  /// No description provided for @jamOutputsShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscite'**
+  String get jamOutputsShort;
+
+  /// No description provided for @jamTrackDetails.
+  ///
+  /// In it, this message translates to:
+  /// **'Dettagli del brano'**
+  String get jamTrackDetails;
+
+  /// No description provided for @jamShareLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Condividi il link'**
+  String get jamShareLink;
+
+  /// No description provided for @jamEndForAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Termina la Jam per tutti'**
+  String get jamEndForAll;
+
+  /// No description provided for @jamWaitingSomeone.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetti qualcuno?'**
+  String get jamWaitingSomeone;
+
+  /// No description provided for @jamAddSongs.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi brani'**
+  String get jamAddSongs;
+
+  /// No description provided for @jamMetaLoading.
+  ///
+  /// In it, this message translates to:
+  /// **'Carico le informazioni…'**
+  String get jamMetaLoading;
+
+  /// No description provided for @jamTurnsOrder.
+  ///
+  /// In it, this message translates to:
+  /// **'A turno: {names}'**
+  String jamTurnsOrder(String names);
+
+  /// No description provided for @jamTurnsNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca a {name}'**
+  String jamTurnsNext(String name);
 }
 
 class _AppLocalizationsDelegate

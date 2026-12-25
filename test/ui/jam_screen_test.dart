@@ -8,6 +8,7 @@ import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/services/jam/jam_guest.dart' show JamJoinOutcome;
 import 'package:codecore/services/jam/jam_host.dart';
 import 'package:codecore/services/jam/jam_models.dart';
+import 'package:codecore/ui/screens/jam/jam_queue_sheet.dart';
 import 'package:codecore/ui/screens/jam/jam_request_dialog.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:codecore/ui/widgets/empty_state.dart';
@@ -113,7 +114,8 @@ void main() {
       // Next and previous for everyone (D-160); the queue is in the «Coda» sheet.
       expect(find.byTooltip('Brano successivo'), findsOneWidget);
       expect(find.byTooltip('Brano precedente'), findsOneWidget);
-      expect(find.text(host ? 'Termina Jam' : 'Esci dalla Jam'), findsOneWidget);
+      // Ending and leaving live in ⋮ (250.3).
+      expect(find.text(host ? 'Termina la Jam per tutti' : 'Esci dalla Jam'), findsNothing);
       // Strict symmetry: Play sits at the screen centre for host and guest.
       expect(tester.getCenter(find.byTooltip('Pausa')).dx, closeTo(250, 1));
       expect(tester.takeException(), isNull);
@@ -209,7 +211,7 @@ void main() {
       ),
     ));
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Dispositivi'));
+    await tester.tap(find.text('Uscite'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Sincronizzato, scarto 12 ms'), findsOneWidget);
     expect(find.textContaining('Latenza di questa uscita'), findsOneWidget);
@@ -290,6 +292,15 @@ void main() {
     await h.dispose(tester);
   });
 
+  Finder inQueue(IconData icon) => find.descendant(of: find.byType(JamQueueSheet), matching: find.byIcon(icon));
+
+  Future<void> openEnd(WidgetTester tester, [String entry = 'Termina la Jam per tutti']) async {
+    await tester.tap(find.byTooltip('Altre azioni'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(entry));
+    await tester.pumpAndSettle();
+  }
+
   Future<(_FakeJam, Harness)> openJam(
     WidgetTester tester, {
     bool host = true,
@@ -313,18 +324,13 @@ void main() {
   }
 
   for (final host in [true, false]) {
-    testWidgets(
-        'seek dall\'anello nella Jam invia JamCommand.seek (${host ? 'host' : 'ospite'})',
-        (tester) async {
+    testWidgets('l\'anello della Jam è solo decorativo: non sposta (${host ? 'host' : 'ospite'})', (tester) async {
       final (fake, h) = await openJam(tester, host: host);
       final ring = tester.getRect(find.byType(RingProgress));
-      // A touch at the bottom of the ring seeks at 115/320 of the track.
       final g = await tester.startGesture(ring.center + Offset(0, ring.width * 0.48));
       await g.up();
       await tester.pump();
-      final seeks = fake.sent.where((c) => c.type == JamCommandType.seek);
-      expect(seeks, hasLength(1));
-      expect(seeks.single.positionMs, closeTo(180000 * 115 / 320, 2000));
+      expect(fake.sent.where((c) => c.type == JamCommandType.seek), isEmpty);
       await h.dispose(tester);
     });
   }
@@ -385,17 +391,21 @@ void main() {
     expect(find.text('0:01'), findsOneWidget);
     // The start is moved ahead by the lead: the shown position must not fall to 0:00.
     fake.setState(at(0, 1001500));
+    await tester.pump(); // the position is fed after the frame
     await tester.pump();
     expect(find.text('0:01'), findsOneWidget);
     // A seek moves it at once.
     fake.setState(at(60000, 1000000));
+    await tester.pump(); // the position is fed after the frame
     await tester.pump();
     expect(find.text('1:00'), findsOneWidget);
     // The same item restarting from 0 (repeat-one, jump here) is not held back.
     fake.setState(at(0, 850000));
+    await tester.pump(); // the position is fed after the frame
     await tester.pump();
     expect(find.text('2:30'), findsOneWidget);
     fake.setState(at(0, 1000000)); // same item and base, new positionAt
+    await tester.pump(); // the position is fed after the frame
     await tester.pump();
     expect(find.text('0:00'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
@@ -447,10 +457,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Seconda'), findsOneWidget);
     expect(find.byIcon(Icons.close), findsNothing);
-    expect(find.byIcon(Icons.more_vert_rounded), findsNWidgets(2));
+    expect(inQueue(Icons.more_vert_rounded), findsNWidgets(2));
     expect(find.byIcon(Icons.drag_handle_rounded), findsNWidgets(2));
     // ⋮ of the second row: «Salta qui» and «Rimuovi» (host: any item).
-    await tester.tap(find.byIcon(Icons.more_vert_rounded).last);
+    await tester.tap(inQueue(Icons.more_vert_rounded).last);
     await tester.pumpAndSettle();
     expect(find.text('Rimuovi'), findsOneWidget);
     await tester.tap(find.text('Salta qui'));
@@ -464,7 +474,7 @@ void main() {
     final (_, h) = await openJam(tester, host: false);
     await tester.tap(find.text('Coda'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await tester.tap(inQueue(Icons.more_vert_rounded).first);
     await tester.pumpAndSettle();
     expect(find.text('Salta qui'), findsOneWidget);
     expect(find.text('Rimuovi'), findsNothing);
@@ -487,8 +497,7 @@ void main() {
 
   testWidgets('Annulla non chiude la Jam', (tester) async {
     final (fake, h) = await openJam(tester, state: withPeople(true, 3));
-    await tester.tap(find.text('Termina Jam'));
-    await tester.pumpAndSettle();
+    await openEnd(tester);
     expect(find.text('Terminare la Jam per tutti?'), findsOneWidget);
     expect(find.text('I 2 ospiti verranno disconnessi e la coda condivisa verrà chiusa.'),
         findsOneWidget);
@@ -501,17 +510,15 @@ void main() {
 
   testWidgets('toccare fuori o il tasto indietro chiudono il dialogo senza terminare', (tester) async {
     final (fake, h) = await openJam(tester, state: withPeople(true, 3));
-    await tester.tap(find.text('Termina Jam'));
-    await tester.pumpAndSettle();
+    await openEnd(tester);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     expect(find.text('Terminare la Jam per tutti?'), findsNothing);
-    await tester.tap(find.text('Termina Jam'));
-    await tester.pumpAndSettle();
+    await openEnd(tester);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Terminare la Jam per tutti?'), findsNothing);
-    expect(find.text('Termina Jam'), findsOneWidget);
+    expect(find.byTooltip('Altre azioni'), findsOneWidget);
     expect(fake.ended, 0);
     await h.dispose(tester);
   });
@@ -564,8 +571,7 @@ void main() {
 
   testWidgets('Termina con conferma chiama end', (tester) async {
     final (fake, h) = await openJam(tester, state: withPeople(true, 3));
-    await tester.tap(find.text('Termina Jam'));
-    await tester.pumpAndSettle();
+    await openEnd(tester);
     expect(fake.ended, 0);
     final ok = find.widgetWithText(TextButton, 'Termina');
     expect(tester.getSize(ok).height, greaterThanOrEqualTo(48));
@@ -577,7 +583,9 @@ void main() {
 
   testWidgets('Esci dalla Jam (ospite) esce subito, senza conferma', (tester) async {
     final (fake, h) = await openJam(tester, host: false);
-    expect(find.text('Termina Jam'), findsNothing);
+    await tester.tap(find.byTooltip('Altre azioni'));
+    await tester.pumpAndSettle();
+    expect(find.text('Termina la Jam per tutti'), findsNothing);
     await tester.tap(find.text('Esci dalla Jam'));
     await tester.pumpAndSettle();
     expect(find.text('Terminare la Jam per tutti?'), findsNothing);
@@ -585,14 +593,19 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('+N con semantica: 6 partecipanti, +2 e una sola etichetta', (tester) async {
+  testWidgets('6 partecipanti: pila con +2, una sola etichetta e l\'elenco al tocco', (tester) async {
     final handle = tester.ensureSemantics();
     final (_, h) = await openJam(tester, state: withPeople(true, 6));
-    expect(find.textContaining('Emanuele (host), Ospite1, Ospite2, Ospite3 +2'), findsOneWidget);
+    expect(find.text('+2, 6 persone'), findsOneWidget);
+    expect(find.text('Jam di Emanuele'), findsOneWidget);
     expect(
-      find.bySemanticsLabel(RegExp(r'^6 partecipanti: Emanuele \(host\), Ospite1, .*Ospite5$')),
+      find.bySemanticsLabel(RegExp(r'^Jam di Emanuele\. 6 partecipanti: Emanuele \(host\), Ospite1, .*Ospite5$')),
       findsOneWidget,
     );
+    await tester.tap(find.text('+2, 6 persone'));
+    await tester.pumpAndSettle();
+    expect(find.text('Emanuele (host)'), findsOneWidget);
+    expect(find.text('Ospite5'), findsOneWidget);
     handle.dispose();
     await h.dispose(tester);
   });
@@ -605,10 +618,10 @@ void main() {
       textScale: 2,
     );
     expect(tester.takeException(), isNull);
-    final b = tester.getRect(find.text('Termina Jam'));
-    expect(b.left, greaterThanOrEqualTo(0));
-    expect(b.right, lessThanOrEqualTo(360));
-    expect(tester.getRect(find.text('Jam').first).right, lessThanOrEqualTo(360));
+    for (final f in [find.byTooltip('Invita'), find.byTooltip('Altre azioni'), find.text('Jam di Emanuele')]) {
+      expect(tester.getRect(f).left, greaterThanOrEqualTo(0));
+      expect(tester.getRect(f).right, lessThanOrEqualTo(360));
+    }
     await h.dispose(tester);
   });
 
