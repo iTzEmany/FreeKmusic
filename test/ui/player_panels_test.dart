@@ -466,6 +466,24 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('«Testo» has the labelled karaoke chip', (t) async {
+    debugIsDesktopOverride = false;
+    addTearDown(() => debugIsDesktopOverride = null);
+    t.view.physicalSize = const Size(411, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final h = await Harness.create(t, tracks: 1);
+    final rows = (await t.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    await t.runAsync(() => h.handler.playQueue([QueueId(rows.single.id)], 0));
+    await h.pump(t, const NowPlayingScreen(), extraOverrides: [karaokeButtonVisibleProvider.overrideWithValue(true)]);
+    await _settle(t);
+    await _tapEdge(t);
+    final chip = find.descendant(of: find.byType(PanelShell), matching: find.byType(KaraokeButton));
+    expect(find.descendant(of: chip, matching: find.text('Karaoke')), findsOneWidget);
+    expect(t.getSize(chip).height, greaterThanOrEqualTo(48));
+    await h.dispose(t);
+  });
+
   testWidgets('the cover tint colours the lyrics edge and the sheet', (t) async {
     debugIsDesktopOverride = false;
     addTearDown(() => debugIsDesktopOverride = null);

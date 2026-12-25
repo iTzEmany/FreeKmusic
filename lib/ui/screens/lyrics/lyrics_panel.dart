@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/text/lrc_parser.dart';
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/karaoke_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/translation_providers.dart';
 import '../../../services/lyrics/lyrics_shown.dart';
@@ -86,45 +85,12 @@ class LyricsPanel extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const _KaraokeChip(),
+                  const KaraokeButton(labelled: true),
                 ],
               ),
             ),
           Expanded(key: const ValueKey('lyrics-view'), child: LyricsView(track: track)),
         ],
-      ),
-    );
-  }
-}
-
-/// «Karaoke» as a labelled chip on the song row; same visibility and state as [KaraokeButton].
-class _KaraokeChip extends ConsumerWidget {
-  const _KaraokeChip();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(karaokeButtonVisibleProvider)) return const SizedBox.shrink();
-    final on = ref.watch(karaokeProvider.select((k) => k.on)) && !ref.watch(karaokeBypassProvider);
-    final name = context.l10n.karaoke;
-    final cc = context.cc;
-    return Semantics(
-      button: true,
-      excludeSemantics: true,
-      toggled: on,
-      label: name,
-      onTap: () => showKaraokeSheet(context),
-      child: TextButton.icon(
-        style: TextButton.styleFrom(
-          backgroundColor: cc.surface2,
-          foregroundColor: cc.text,
-          minimumSize: const Size.square(CcDims.gap48),
-          padding: const EdgeInsets.symmetric(horizontal: CcDims.gap16),
-          visualDensity: VisualDensity.standard,
-          tapTargetSize: MaterialTapTargetSize.padded,
-        ),
-        onPressed: () => showKaraokeSheet(context),
-        icon: Icon(on ? Icons.mic_rounded : Icons.mic_none_rounded, size: 18, color: on ? cc.accent : cc.text),
-        label: Text(name),
       ),
     );
   }

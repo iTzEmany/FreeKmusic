@@ -6,6 +6,8 @@ import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:codecore/ui/widgets/track_row_selection.dart';
+import 'package:codecore/ui/widgets/equalizer_bars.dart';
+import 'package:codecore/ui/widgets/ring_progress.dart' show NowPlayingDot;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +62,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
   }
+
+  testWidgets('a wide row shows the equalizer bars when asked, in place of the dot', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 1);
+    final track = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!.single;
+    await h.pump(
+      tester,
+      Scaffold(
+        body: SizedBox(height: 64, child: TrackRow(track: track, onTap: () {}, isCurrent: true, equalizer: true)),
+      ),
+    );
+    expect(find.byType(EqualizerBars), findsOneWidget);
+    expect(find.byType(NowPlayingDot), findsNothing);
+    await h.dispose(tester);
+  });
 
   testWidgets('a long press on a phone starts a selection with that row',
       (tester) async {

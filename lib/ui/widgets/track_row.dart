@@ -214,7 +214,8 @@ class _TrackRowState extends State<TrackRow> {
                   position: widget.selectedPosition,
                   size: 40,
                 )
-              : widget.isCurrent
+              // With the bars on the cover, the number stays.
+              : widget.isCurrent && !(widget.equalizer && widget.variant != TrackRowVariant.album)
               ? Center(child: const NowPlayingDot())
               : Center(
                   child: Text(
@@ -224,8 +225,8 @@ class _TrackRowState extends State<TrackRow> {
                 ),
         ),
         if (widget.variant != TrackRowVariant.album) ...[
-          // The dot already sits in the number column.
-          _leading(context, cover, dot: false),
+          // Without the bars the dot already sits in the number column.
+          _leading(context, cover, dot: widget.equalizer),
           const SizedBox(width: CcDims.gap12),
         ],
         Expanded(flex: 5, child: titleBlock),

@@ -263,11 +263,21 @@ void main() {
         expect(cc.surface1, pageLayer(colors.copyWith(bg: tint), 0));
         expect(theme.textTheme.bodyMedium!.color, cc.textMuted);
         for (final on in [cc.bg, cc.surface1, cc.surface2]) {
-          for (final fg in [cc.textMuted, cc.text, cc.accentSoft]) {
+          for (final fg in [cc.textMuted, cc.text, cc.accentSoft, cc.accent]) {
             expect(ratio(fg, on), greaterThanOrEqualTo(4.5), reason: '${colors.isLight} $cover $fg on $on');
           }
         }
         expect(cc.separator, isNot(cc.surface1));
+        // Lines follow the tint; the border is the only shape of an outlined button.
+        expect(theme.dividerTheme.color, cc.surface3);
+        expect(theme.textButtonTheme.style!.foregroundColor!.resolve({}), cc.accentSoft);
+        final border = theme.outlinedButtonTheme.style!.side!.resolve({})!.color;
+        for (final on in [cc.bg, cc.surface1, cc.surface2]) {
+          expect(ratio(border, on), greaterThanOrEqualTo(3), reason: '${colors.isLight} $cover border on $on');
+        }
+        // Filled buttons keep the theme's accent; a fill in the derived one still reads with onAccent.
+        expect(theme.filledButtonTheme, base.filledButtonTheme);
+        expect(ratio(cc.onAccent, cc.accent), greaterThanOrEqualTo(math.min(4.5, ratio(colors.onAccent, colors.accent))));
       }
     }
   });

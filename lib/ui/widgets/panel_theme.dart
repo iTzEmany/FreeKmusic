@@ -17,7 +17,7 @@ ThemeData panelTheme(ThemeData base, Color? tint) {
     surface1: l1,
     surface2: l2,
     surface3: l3,
-    accent: c.accent,
+    accent: mutedOnLayer(page.copyWith(textMuted: c.accent), l2),
     accentSoft: mutedOnLayer(page.copyWith(textMuted: c.accentSoft), l2),
     onAccent: c.onAccent,
     text: c.text,
@@ -31,6 +31,14 @@ ThemeData panelTheme(ThemeData base, Color? tint) {
   return base.copyWith(
     extensions: [cc],
     dividerColor: l3,
+    dividerTheme: base.dividerTheme.copyWith(color: l3),
+    textButtonTheme: TextButtonThemeData(
+      style: base.textButtonTheme.style?.copyWith(foregroundColor: TextButton.styleFrom(foregroundColor: cc.accentSoft).foregroundColor),
+    ),
+    // The border is the only shape of an outlined button: 3:1 at least.
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: base.outlinedButtonTheme.style?.copyWith(side: WidgetStatePropertyAll(BorderSide(color: muted))),
+    ),
     colorScheme: base.colorScheme.copyWith(
       surfaceContainerLow: l1,
       surfaceContainer: l1,

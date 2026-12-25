@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../net/http_client.dart';
 import '../search/query_cleaner.dart';
+import '../../../core/app_log.dart';
 import '../../../core/artist_key.dart';
 
 class Curiosity {
@@ -22,7 +23,8 @@ final _musicWords = RegExp(
 );
 
 /// Every lookup is strict: «no article» is null, an unreachable service (no
-/// network, 5xx) throws [WebUnavailableException].
+/// network, 5xx) throws [WebUnavailableException]. A search over several
+/// languages goes on past it and throws only when nothing is found.
 class WikipediaClient {
   WikipediaClient(this._web);
 
@@ -193,16 +195,23 @@ class WikipediaClient {
     required bool Function(String page, String extract) accept,
   }) async {
     final langs = lang == 'en' ? ['en'] : [lang, 'en'];
-    for (final l in langs) {
-      final c = await _byTitles(l, titlesFor(l), accept, cancel);
-      if (c != null) return c;
-    }
-    for (final l in langs) {
-      for (final q in searches(l)) {
-        final c = await _findIn(l, q, accept, cancel);
+    final attempts = [
+      for (final l in langs) () => _byTitles(l, titlesFor(l), accept, cancel),
+      for (final l in langs)
+        for (final q in searches(l)) () => _findIn(l, q, accept, cancel),
+    ];
+    (Object, StackTrace)? failure;
+    for (final attempt in attempts) {
+      // A refusal (RateLimitedException) or a cancel is not caught: stop asking.
+      try {
+        final c = await attempt();
         if (c != null) return c;
+      } on WebUnavailableException catch (e, st) {
+        AppLog.w('wikipedia did not answer, trying the next', e, st);
+        failure ??= (e, st);
       }
     }
+    if (failure case (final e, final st)) Error.throwWithStackTrace(e, st);
     return null;
   }
 

@@ -7,7 +7,7 @@ Con la casuale accesa, ogni tanto entra in coda un brano che **non hai**, simile
 2. Premi il pulsante della casuale in «In riproduzione»: **spenta → casuale → casuale+** (icona con «+»).
 3. Tieni premuto il pulsante per le impostazioni: quanto spesso (un suggerito ogni 3–10 brani, di serie **4**) e lo stato attuale (per esempio «In pausa: rete a consumo»).
 4. Sul brano suggerito (menu della riga o «In riproduzione»): **Scarica**, **Aggiungi a playlist** (lo scarica e lo aggiunge quando il file arriva), **Non mi piace** (salta e non te lo propone più), **Rimuovi dalla coda**.
-5. **Suggeriti di recente**: dal menu della Coda o dal foglio di Casuale+. Elenca ciò che è stato proposto, come è finita (in coda, saltato, ascoltato, scaricato, non mi piace) con Ascolta e Scarica; «Svuota registro» cancella la cronologia ma tiene i «Non mi piace».
+5. **Suggeriti recenti**: dal menu della Coda o dal foglio di Casuale+. Elenca ciò che è stato proposto, come è finita (in coda, saltato, ascoltato, scaricato, non mi piace) con Ascolta e Scarica; «Svuota registro» cancella la cronologia ma tiene i «Non mi piace».
 
 ## Dati e rete
 - È **spenta di serie**. La rete parte solo con Casuale+ attiva e mentre ascolti.

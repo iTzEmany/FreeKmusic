@@ -110,7 +110,8 @@ class CuriosityFinder {
   }
 
   /// What the first of [sources] finds. One that fails does not stop the next;
-  /// its error (or [error]) is reported only when nothing is found at all.
+  /// its error (or [error]) is reported only when nothing is found at all; a
+  /// refusal wins over any other error.
   Future<(Curiosity?, Object?)> _firstOf(
     Object? error,
     List<Future<Curiosity?> Function()> sources,
@@ -122,7 +123,7 @@ class CuriosityFinder {
         if (found != null) return (found, null);
       } on Object catch (e) {
         if (e is DioException && CancelToken.isCancel(e)) rethrow;
-        failure ??= e;
+        if (failure == null || (e is RateLimitedException && failure is! RateLimitedException)) failure = e;
       }
     }
     return (null, failure);
