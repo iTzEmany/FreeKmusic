@@ -2,8 +2,22 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../core/text/format_utils.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../theme/tokens.dart';
+
+/// Minutes a scale line can be worth: whole minutes up to 20, then whole hours.
+const _scaleSteps = [
+  1, 2, 5, 10, 15, 20, 60, 120, 180, 300, 600, 1200, 1800, 3000, 6000, 12000, 18000, 30000, 60000, 120000, 180000, //
+];
+
+/// The lines above zero behind the bars: the smallest round [step] (ms) that
+/// covers [peakMs] with three at most. Nothing played reads as 1 h, 2 h, 3 h.
+({int step, int lines}) statsScale(int peakMs) {
+  if (peakMs <= 0) return (step: 3600000, lines: 3);
+  final minutes = _scaleSteps.firstWhere((m) => m * 180000 >= peakMs, orElse: () => _scaleSteps.last);
+  return (step: minutes * 60000, lines: (peakMs / (minutes * 60000)).ceil());
+}
 
 /// Bars of the time played in each day or month, drawn by hand: no package.
 /// [axisOf] is the text under each bar; only every N-th is drawn, N chosen from
@@ -53,24 +67,93 @@ class _StatsBarsState extends State<StatsBars> {
     }
   }
 
+  /// The scale labels and the bars; the labels sit in a gutter left of the plot.
+  Widget _chart(BuildContext context, int selected) {
+    final l = context.l10n;
+    final cc = context.cc;
+    final scaler = MediaQuery.textScalerOf(context);
+    final style = Theme.of(context).textTheme.labelSmall!.copyWith(color: cc.textMuted);
+    final dir = Directionality.of(context);
+    final band = scaler.scale(22);
+    Size measure(String text) {
+      final p = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: dir,
+        textScaler: scaler,
+      )..layout();
+      final size = p.size;
+      p.dispose();
+      return size;
+    }
+
+    final scale = statsScale(widget.values.fold(0, (a, b) => b > a ? b : a));
+    final lineLabels = [
+      for (var k = 0; k <= scale.lines; k++)
+        switch (k * scale.step ~/ 60000) {
+          0 => '0',
+          final m when m < 60 => formatListened(l, m * 60000),
+          final m => l.statsScaleHours(m ~/ 60),
+        },
+    ];
+    final labelSizes = [for (final t in lineLabels) measure(t)];
+    final gutter = labelSizes.fold(0.0, (w, s) => s.width > w ? s.width : w) + CcDims.gap6;
+    // Half a label stands above the top line.
+    final head = labelSizes.first.height / 2;
+    // The widest axis text decides how many bars share one label.
+    final widest = widget.axisOf.fold('', (a, b) => b.length > a.length ? b : a);
+    final labelW = measure(widest).width + 6;
+    return SizedBox(
+      height: head + CcDims.statsBars + band,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final width = box.maxWidth - gutter;
+          final slot = width / widget.values.length;
+          final step = widget.steps.firstWhere(
+            (s) => s * slot >= labelW,
+            orElse: () => widget.steps.last,
+          );
+          return Padding(
+            padding: EdgeInsets.only(left: gutter, top: head),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // Tap on release, so a vertical scroll never selects a bar.
+              onTapUp: (d) => _pick(d.localPosition.dx, width),
+              onHorizontalDragStart: (d) => _pick(d.localPosition.dx, width),
+              onHorizontalDragUpdate: (d) => _pick(d.localPosition.dx, width),
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _BarsPainter(
+                  values: widget.values,
+                  top: scale.lines * scale.step,
+                  lineLabels: lineLabels,
+                  gridColor: cc.text.withValues(alpha: CcDims.statsGridAlpha),
+                  baseColor: cc.textMuted,
+                  color: cc.accent,
+                  emptyColor: cc.surface3,
+                  pickedColor: cc.text,
+                  axis: widget.axisOf,
+                  axisShown: [
+                    for (var i = 0; i < widget.values.length; i++) widget.showAxis(i, step),
+                  ],
+                  valueLabels: widget.valueOf,
+                  selected: selected,
+                  labelStyle: style,
+                  textDirection: dir,
+                  textScaler: scaler,
+                  band: band,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cc = context.cc;
     final theme = Theme.of(context).textTheme;
-    final scaler = MediaQuery.textScalerOf(context);
-    final style = theme.labelSmall!.copyWith(color: cc.textMuted);
-    final dir = Directionality.of(context);
-    final band = scaler.scale(22);
-    // The widest axis text decides how many bars share one label.
-    final widest = widget.axisOf.fold('', (a, b) => b.length > a.length ? b : a);
-    final probe = TextPainter(
-      text: TextSpan(text: widest, style: style),
-      textDirection: dir,
-      textScaler: scaler,
-    )..layout();
-    final labelW = probe.width + 6;
-    probe.dispose();
     final selected = _selected ?? _last;
     final shown = selected < 0 ? null : widget.valueOf[selected];
     return Column(
@@ -80,44 +163,7 @@ class _StatsBarsState extends State<StatsBars> {
           label: widget.semanticsLabel,
           container: true,
           image: true,
-          child: SizedBox(
-            height: CcDims.statsBars + band,
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final slot = box.maxWidth / widget.values.length;
-                final step = widget.steps.firstWhere(
-                  (s) => s * slot >= labelW,
-                  orElse: () => widget.steps.last,
-                );
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  // Tap on release, so a vertical scroll never selects a bar.
-                  onTapUp: (d) => _pick(d.localPosition.dx, box.maxWidth),
-                  onHorizontalDragStart: (d) => _pick(d.localPosition.dx, box.maxWidth),
-                  onHorizontalDragUpdate: (d) => _pick(d.localPosition.dx, box.maxWidth),
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: _BarsPainter(
-                      values: widget.values,
-                      color: cc.accent,
-                      emptyColor: cc.surface3,
-                      pickedColor: cc.text,
-                      axis: widget.axisOf,
-                      axisShown: [
-                        for (var i = 0; i < widget.values.length; i++) widget.showAxis(i, step),
-                      ],
-                      valueLabels: widget.valueOf,
-                      selected: selected,
-                      labelStyle: style,
-                      textDirection: dir,
-                      textScaler: scaler,
-                      band: band,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+          child: _chart(context, selected),
         ),
         // The same choice by buttons: keyboard and switch access.
         Row(
@@ -163,6 +209,10 @@ class _StatsBarsState extends State<StatsBars> {
 class _BarsPainter extends CustomPainter {
   _BarsPainter({
     required this.values,
+    required this.top,
+    required this.lineLabels,
+    required this.gridColor,
+    required this.baseColor,
     required this.color,
     required this.emptyColor,
     required this.pickedColor,
@@ -177,7 +227,11 @@ class _BarsPainter extends CustomPainter {
   });
 
   final List<int> values;
-  final Color color, emptyColor, pickedColor;
+
+  /// The value of the highest scale line, and the text of each from zero up.
+  final int top;
+  final List<String> lineLabels;
+  final Color gridColor, baseColor, color, emptyColor, pickedColor;
   final List<String> axis;
   final List<bool> axisShown;
   final List<String?> valueLabels;
@@ -193,15 +247,13 @@ class _BarsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty) return;
     final plotH = size.height - band;
-    final peak = values.reduce((a, b) => a > b ? a : b);
+    _paintScale(canvas, size.width, plotH);
     final slot = size.width / values.length;
     final barW = (slot * 0.62).clamp(2.0, 28.0);
     for (var i = 0; i < values.length; i++) {
       final x = slot * i + (slot - barW) / 2;
       // A day with nothing played still shows a stub, so the axis reads.
-      final h = peak == 0 || values[i] == 0
-          ? 3.0
-          : (values[i] / peak * (plotH - 4)).clamp(3.0, plotH);
+      final h = values[i] == 0 ? 3.0 : (values[i] / top * plotH).clamp(3.0, plotH);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(x, plotH - h, barW, h),
@@ -218,6 +270,27 @@ class _BarsPainter extends CustomPainter {
         tp.paint(canvas, Offset(slot * i + (slot - tp.width) / 2, plotH + 4));
         tp.dispose();
       }
+    }
+  }
+
+  void _paintScale(Canvas canvas, double width, double plotH) {
+    final gap = plotH / (lineLabels.length - 1);
+    for (var k = 0; k < lineLabels.length; k++) {
+      final y = plotH - gap * k;
+      canvas.drawRect(
+        Rect.fromLTWH(0, y, width, k == 0 ? 2 : 1),
+        Paint()..color = k == 0 ? baseColor : gridColor,
+      );
+      final tp = TextPainter(
+        text: TextSpan(text: lineLabels[k], style: labelStyle),
+        textDirection: textDirection,
+        textScaler: textScaler,
+      )..layout();
+      // Very large text: every second (third) label, never one over another.
+      if (k % (tp.height / gap).ceil() == 0) {
+        tp.paint(canvas, Offset(-CcDims.gap6 - tp.width, y - tp.height / 2));
+      }
+      tp.dispose();
     }
   }
 
@@ -245,6 +318,8 @@ class _BarsPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BarsPainter old) =>
       old.values != values ||
+      !listEquals(old.lineLabels, lineLabels) ||
+      old.gridColor != gridColor ||
       old.color != color ||
       old.emptyColor != emptyColor ||
       old.pickedColor != pickedColor ||

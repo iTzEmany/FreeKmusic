@@ -6113,5 +6113,21 @@
         "type": "String"
       }
     }
+  },
+  "statsScaleHours": "{hours} h",
+  "@statsScaleHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "statsToday": "{day} (hoje)",
+  "@statsToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   }
 }

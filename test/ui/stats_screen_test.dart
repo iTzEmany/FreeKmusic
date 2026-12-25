@@ -193,7 +193,8 @@ void main() {
       (tester) async {
     final sem = tester.ensureSemantics();
     await open(tester);
-    final box = tester.getRect(find.byType(StatsBars));
+    // The plot, right of the scale labels.
+    final box = tester.getRect(find.descendant(of: find.byType(StatsBars), matching: find.byType(CustomPaint)).first);
     final slot = box.width / 31;
     bool picked(String day) => find.semantics
         .byLabel(RegExp('^$day\\sott'))
@@ -293,10 +294,26 @@ void main() {
     await tester.tap(find.text('Vedi i dati come tabella'));
     await _settle(tester);
     expect(find.text('1 ott, 20 min'), findsOneWidget);
-    expect(find.text('16 ott, 0 min'), findsNWidgets(2), reason: 'the table and the line under the chart');
+    expect(find.text('16 ott (oggi), 0 min'), findsNWidgets(2), reason: 'the table and the line under the chart');
     expect(find.textContaining('17 ott'), findsNothing);
     sem.dispose();
     await h.dispose(tester);
+  });
+
+  test('the scale: round steps, at most three lines above zero, the top over the peak', () {
+    const min = 60000, h = 60 * min;
+    for (final (peak, step, lines) in [
+      (0, h, 3),
+      (40000, min, 1),
+      (12 * min, 5 * min, 3),
+      (h, 20 * min, 3),
+      (148 * min, h, 3),
+      (5 * h, 2 * h, 3),
+      (45 * h, 20 * h, 3),
+      (700 * h, 300 * h, 3),
+    ]) {
+      expect(statsScale(peak), (step: step, lines: lines), reason: '$peak');
+    }
   });
 
   testWidgets('the two buttons move along the bars, up to today', (tester) async {

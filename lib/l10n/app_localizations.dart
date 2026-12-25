@@ -16713,6 +16713,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{time} in meno'**
   String statsDeltaLess(String time);
+
+  /// No description provided for @statsScaleHours.
+  ///
+  /// In it, this message translates to:
+  /// **'{hours} h'**
+  String statsScaleHours(int hours);
+
+  /// No description provided for @statsToday.
+  ///
+  /// In it, this message translates to:
+  /// **'{day} (oggi)'**
+  String statsToday(String day);
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import '../../core/app_log.dart';
+import '../../core/online/google_thumb.dart';
 import 'http_factory.dart';
 import 'request_budget.dart';
 import 'retry_policy.dart';
@@ -131,7 +132,9 @@ class DioWebClient implements WebClient {
           options: Options(responseType: ResponseType.bytes));
       _checkRateLimit(res.statusCode);
       final data = res.data;
-      if (res.realUri.scheme != 'https') return null; // a redirect to plain http is no answer
+      // A redirect to plain http, or off the picture hosts, is no answer.
+      final end = uri.resolveUri(res.realUri);
+      if (end.scheme != 'https' || isPictureHost(uri) && !isPictureHost(end)) return null;
       if (res.statusCode == 404 || res.statusCode == 410 || (data != null && data.length > maxBytes)) {
         return null;
       }

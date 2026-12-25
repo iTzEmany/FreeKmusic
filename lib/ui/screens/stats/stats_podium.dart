@@ -144,7 +144,11 @@ class StatsPodium extends ConsumerWidget {
               null
             else
               l.statsBarValue(
-                p.isYear ? month(starts[i]) : DateFormat.MMMd(locale).format(starts[i]),
+                p.isYear
+                    ? month(starts[i])
+                    : DateUtils.isSameDay(starts[i], now)
+                    ? l.statsToday(DateFormat.MMMd(locale).format(starts[i]))
+                    : DateFormat.MMMd(locale).format(starts[i]),
                 formatListened(l, stats.msPerBucket[i]),
               ),
         ],
@@ -204,13 +208,23 @@ class StatsPodium extends ConsumerWidget {
   List<Widget> _albums(BuildContext context, WidgetRef ref) => stats.topAlbums.isEmpty
       ? const []
       : [
-          _head(context, context.l10n.statsTopAlbums, RankKind.albums, more: stats.topAlbums.length > (wide ? 5 : 4)),
-          Padding(
-            padding: _side,
-            child: AlbumGrid(
-              items: stats.topAlbums,
-              onTap: (i) => rankTap(context, ref, RankKind.albums, stats.topAlbums, i),
-            ),
+          // The button and the grid follow the same width.
+          LayoutBuilder(
+            builder: (context, box) => _column([
+              _head(
+                context,
+                context.l10n.statsTopAlbums,
+                RankKind.albums,
+                more: stats.topAlbums.length > AlbumGrid.shownFor(box.maxWidth - _side.horizontal),
+              ),
+              Padding(
+                padding: _side,
+                child: AlbumGrid(
+                  items: stats.topAlbums,
+                  onTap: (i) => rankTap(context, ref, RankKind.albums, stats.topAlbums, i),
+                ),
+              ),
+            ]),
           ),
         ];
 

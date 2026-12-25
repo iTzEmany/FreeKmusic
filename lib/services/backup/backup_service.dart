@@ -15,8 +15,7 @@ import '../../data/repositories/backup_queries.dart';
 import '../../data/repositories/track_kinds.dart';
 import '../../data/settings/pref_keys.dart';
 import '../../data/settings/settings_store.dart' show migrateMobileData;
-import '../../data/repositories/stats_queries.dart';
-import '../covers/artist_photo_service.dart';
+import '../covers/cover_store.dart';
 
 export '../../data/settings/pref_keys.dart' show isDeviceBound, kDeviceBoundKeys, kRetiredSettingKeys;
 
@@ -166,13 +165,10 @@ class BackupService {
           .writeAsStringSync(jsonEncode(data.toJson()));
 
       // Downloaded artist photos (and their thumbnails) are fetched again, not saved.
-      final photos = {
-        for (final k in await StatsQueries(db).artistKeys()) ArtistPhotoService.coverKeyOf(k),
-      };
       final covers = coversDir.existsSync()
           ? [
               for (final f in coversDir.listSync().whereType<File>())
-                if (!photos.contains(p.basenameWithoutExtension(f.path).split('_').first)) f.path,
+                if (!p.basename(f.path).startsWith(CoverStore.artistPhotoPrefix)) f.path,
             ]
           : <String>[];
       final themeImages = (themeDir?.existsSync() ?? false)

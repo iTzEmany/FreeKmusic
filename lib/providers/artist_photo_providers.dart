@@ -35,7 +35,7 @@ final artistPhotoServiceProvider = Provider<ArtistPhotoService?>((ref) {
       name,
       await ref
           .read(ytmCatalogProvider)
-          .searchArtists(name, ref.read(ytmLanguageProvider)),
+          .searchArtistsLive(name, ref.read(ytmLanguageProvider)),
     ),
     known: (name) async {
       final follow = ref.read(followRepositoryProvider);

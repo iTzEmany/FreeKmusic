@@ -46,8 +46,6 @@ abstract final class CcDims {
   static const gap20 = 20.0;
   static const gap48 = 48.0;
   static const highlightBars = 72.0; // day bars of the Home month
-  static const highlightFace = 64.0; // artist faces of the Home highlights
-  static const highlightFaceFirst = 72.0; // the top artist, a little larger
 
   /// Ranking rows and hero of the statistics (fase 255).
   static const rankImage = 48.0;
@@ -63,6 +61,7 @@ abstract final class CcDims {
   static const heroHeightSmall = 132.0;
   static const heroHeightWide = 400.0;
   static const statsBars = 128.0; // the plot and stubs, the axis text goes below
+  static const statsGridAlpha = 0.14; // the scale lines behind them
   static const statsFactLabel = 112.0;
   /// Body width from which the statistics take two columns (times the text scale).
   static const statsTwoColumns = 720.0;

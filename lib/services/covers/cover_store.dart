@@ -46,8 +46,15 @@ class CoverStore {
   static const _folderNames = {'cover', 'folder', 'front', 'album'};
   static const _folderExts = {'.jpg', '.jpeg', '.png'};
 
-  static String coverKeyFor(String albumKey) =>
-      sha1.convert(utf8.encode(albumKey)).toString();
+  /// Downloaded artist photos: their source name, and the start of their file
+  /// names, which is how the backup leaves them out (also of deleted artists).
+  static const artistPhotoSource = 'artistphoto:';
+  static const artistPhotoPrefix = 'artistphoto-';
+
+  static String coverKeyFor(String albumKey) {
+    final hash = sha1.convert(utf8.encode(albumKey)).toString();
+    return albumKey.startsWith(artistPhotoSource) ? '$artistPhotoPrefix$hash' : hash;
+  }
 
   /// Writes the image once per album and returns its `coverKey`.
   Future<String?> saveFromBytes(String albumKey, List<int> bytes, String? mime,

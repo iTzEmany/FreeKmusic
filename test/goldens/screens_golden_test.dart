@@ -295,8 +295,8 @@ void main() {
                 }
               });
               await s.show(StatsScreen(now: DateTime(2026, 10, 16, 9)), textScale: scale);
-              // Touch the bar of day 9.
-              final box = tester.getRect(find.byType(StatsBars));
+              // Touch the bar of day 9, in the plot right of the scale labels.
+              final box = tester.getRect(find.descendant(of: find.byType(StatsBars), matching: find.byType(CustomPaint)).first);
               await tester.tapAt(Offset(box.left + box.width / 31 * 8.5, box.center.dy));
               await s.settle();
               await s.expectGolden('${tag}_stats.png');

@@ -93,6 +93,7 @@ const _sameAsItalian = {
   'ytDlpVersion',
   'statsBarValue',
   'statsHoursMinutes',
+  'statsScaleHours',
   'homeShuffleAllSub',
   'playerResumeLastQueueSub',
   'smartName',

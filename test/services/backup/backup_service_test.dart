@@ -137,7 +137,7 @@ void main() {
   });
 
   test('downloaded artist photos never travel', () async {
-    await (db.update(db.tracks)..where((t) => t.id.equals(1))).write(const TracksCompanion(artist: Value('Ana')));
+    // No track of this artist is left: the photo still stays home.
     final photo = ArtistPhotoService.coverKeyOf('ana');
     final s = service();
     for (final name in ['$photo.jpg', '${photo}_t.png']) {

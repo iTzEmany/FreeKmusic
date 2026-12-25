@@ -287,7 +287,7 @@ Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il mo
 - **Pagina**: `screens/stats/stats_screen.dart` (periodo, stati) e `stats_podium.dart` (corpo): artista del periodo, tempo, confronto, barre, fatti, artisti, brani, album, ore, «Esclusi». Sotto `kStatsMinPlays` (10) solo tempo, barre e «Brani ascoltati». Due colonne da `CcDims.statsTwoColumns` (720, per la scala del testo) di larghezza del corpo; la colonna sinistra è il 40 %, fra 272 e 400, e la foto grande vi sta quadrata. Durante il cambio periodo il corpo precedente è al 50 % e inerte.
 - **Componenti** (`widgets/ranking/`, usati anche da Highlights): `RankingRow` (taglie `m` e `s`, un solo nodo), `ArtistHero` (272, 132 in Home, velo chiaro 0,60), `AlbumGrid`, `BigTime`.
 - **Tocchi** (`stats_actions.dart`): artista e album aprono la loro pagina, un brano suona la classifica da lì saltando i brani non più caricabili; ciò che non è più in libreria non è toccabile; `openOnce` apre una pagina sola al doppio tocco. «Mostra tutti» (`stats_full_list_screen.dart`, 10 righe) compare solo se la pagina ne lascia fuori.
-- **Barre**: tocco, trascinamento o i due pulsanti; la riga sotto dice giorno e tempo; «Vedi i dati come tabella» è l’alternativa accessibile.
+- **Barre**: dietro, al massimo tre linee di scala con etichetta (`statsScale`); tocco, trascinamento o i due pulsanti; la riga sotto dice giorno («(oggi)» per oggi) e tempo; «Vedi i dati come tabella» è l’alternativa accessibile.
 
 ## File e `build` grandi (fase 209, D-873)
 - Un file in `lib/ui` sta sotto le 600 righe e un `build` sotto le 150 (rule `size`/`build` di `test/architecture/ratchet_test.dart`; le eccezioni restano in `ratchet_exceptions.txt` e possono solo calare).

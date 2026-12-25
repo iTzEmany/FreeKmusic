@@ -11082,4 +11082,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String statsDeltaLess(String time) {
     return '$time de moins';
   }
+
+  @override
+  String statsScaleHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String statsToday(String day) {
+    return '$day (aujourd’hui)';
+  }
 }

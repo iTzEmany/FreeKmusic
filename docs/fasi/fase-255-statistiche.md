@@ -55,5 +55,5 @@ Aprire Statistiche sul Redmi con rete e vedere le foto arrivare (volume 0); dire
 
 ## Note di deviazione
 - 255.3/255.4: le foto scaricate si vedono solo in Highlights e Statistiche (`downloadedPhoto`), non in Libreria; «taglia `s`» come nel mockup (numero e «ascolti», senza tempo né barra); `formatListened` ora in `core/text/format_utils.dart`.
-- 255.5: barre senza linee di scala del mockup; «oggi» non è scritto accanto al giorno; «Mostra tutti» solo se restano voci fuori; due colonne da 720 px di corpo (non di finestra).
+- 255.5: «Mostra tutti» solo se restano voci fuori; due colonne da 720 px di corpo (non di finestra).
 - 255.7: la fila di quattro facce di Highlights è sostituita dalla foto piccola del primo artista, come nel mockup.

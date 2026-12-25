@@ -40,10 +40,12 @@ class _Web implements WebClient {
 class _Limiter extends RateLimiter {
   _Limiter() : super(minGap: Duration.zero);
   var waits = 0;
+  void Function()? onWait;
 
   @override
   Future<void> wait() {
     waits++;
+    onWait?.call();
     return super.wait();
   }
 }
@@ -168,6 +170,40 @@ void main() {
     });
   }
 
+  test('a 403 on one picture is «no photo» for that artist, not a pause', () async {
+    web.bytes = (_) async => web.asked.length == 1 ? throw const RateLimitedException(403) : _jpeg;
+    await visit(service(), ['ana', 'bea']);
+    expect((has('ana'), has('bea')), (false, true));
+    now = now.add(const Duration(days: 29));
+    await visit(service(), ['ana']);
+    expect(searched, ['ana', 'bea']);
+  });
+
+  test('a refused stored address is worth one search', () async {
+    const fresh = 'https://lh3.googleusercontent.com/new=w120-h120-p';
+    known = {'ana': _url, 'bea': _url};
+    search = (n) async => [_ref(n, thumb: n == 'ana' ? fresh : _url)];
+    web.bytes = (u) async => u.contains('/new=') ? _jpeg : throw const RateLimitedException(403);
+    await visit(service(), ['ana', 'bea']);
+    expect(searched, ['ana', 'bea']);
+    expect((has('ana'), has('bea')), (true, false));
+    expect(web.asked, hasLength(3)); // the same address is not asked twice
+  });
+
+  test('allowed again checked after the wait of the limiter', () async {
+    limiter.onWait = () => allowed = false;
+    await visit(service(), ['ana']);
+    expect([...searched, ...web.asked], isEmpty);
+  });
+
+  test('a picture host redirecting elsewhere is not followed', () async {
+    Future<List<int>?> get(String to) => DioWebClient(Dio()..httpClientAdapter = _Redirect(to))
+        .getBytes('https://lh3.googleusercontent.com/a');
+    expect(await get('https://evil.example/x.jpg'), isNull);
+    expect(await get('https://yt3.googleusercontent.com/b'), isNotNull);
+    expect(await get('/b'), isNotNull);
+  });
+
   test('not allowed (setting, offline, mobile data): no request', () async {
     allowed = false;
     known = {'ana': _url};
@@ -275,6 +311,18 @@ class _Chunks implements HttpClientAdapter {
 
     return ResponseBody(body(), 200);
   }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _Redirect implements HttpClientAdapter {
+  _Redirect(this.to);
+  final String to;
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async =>
+      ResponseBody(Stream.value(Uint8List.fromList(_jpeg)), 200, redirects: [RedirectRecord(302, 'GET', Uri.parse(to))]);
 
   @override
   void close({bool force = false}) {}

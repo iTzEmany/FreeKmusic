@@ -80,7 +80,7 @@ class ArtistPhotoService {
   final DateTime Function() _now;
   final JsonEntryStore<int> _store;
 
-  static String coverKeyOf(String artistKey) => CoverStore.coverKeyFor('artistphoto:$artistKey');
+  static String coverKeyOf(String artistKey) => CoverStore.coverKeyFor('${CoverStore.artistPhotoSource}$artistKey');
 
   static int _at(int at) => at;
 
@@ -172,18 +172,34 @@ class ArtistPhotoService {
     bool open(ArtistPhotoVisit v) => !v._closed && v._used < kArtistPhotosPerVisit;
     if (!visits.any(open)) return;
     await limiter.wait();
+    // The wait can be long (shared with the enrichment): the network may have changed.
+    if (!await allowed()) return;
     final visit = visits.where(open).firstOrNull;
     if (visit == null || _disposed) return; // the page left while waiting
     visit._used++;
-    final url = _picture(await known(name)) ?? _picture(await search(name));
-    final bytes = url == null
-        ? null
-        : await web.getBytes(googleThumbAt(url, 544), maxBytes: CoverStore.maxBytes);
+    final stored = _picture(await known(name));
+    var bytes = stored == null ? null : await _download(stored);
+    if (bytes == null) {
+      // No stored address, or one that no longer answers: one search.
+      final found = _picture(await search(name));
+      if (found != null && found != stored) bytes = await _download(found);
+    }
     final mime = bytes == null ? null : pictureMime(bytes);
     if (mime == null) {
       await _store.put(key, _now().millisecondsSinceEpoch);
     } else {
-      await covers.saveFromBytes('artistphoto:$key', bytes!, mime);
+      await covers.saveFromBytes('${CoverStore.artistPhotoSource}$key', bytes!, mime);
+    }
+  }
+
+  /// Null when there is no picture to have there. A refused one (403) is just
+  /// that; a 429 rests everything.
+  Future<List<int>?> _download(String url) async {
+    try {
+      return await web.getBytes(googleThumbAt(url, 544), maxBytes: CoverStore.maxBytes);
+    } on RateLimitedException catch (e) {
+      if (e.statusCode != 403) rethrow;
+      return null;
     }
   }
 

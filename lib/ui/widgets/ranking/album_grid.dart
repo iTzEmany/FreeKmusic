@@ -10,6 +10,9 @@ import '../cover_image.dart';
 class AlbumGrid extends StatelessWidget {
   const AlbumGrid({super.key, required this.items, this.onTap});
 
+  /// How many albums a grid [width] wide shows: the page offers the rest.
+  static int shownFor(double width) => width >= CcDims.sheetMaxWidth ? 5 : 4;
+
   final List<RankedItem> items;
 
   /// Null, or null for one album = not tappable.
@@ -18,9 +21,9 @@ class AlbumGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final wide = box.maxWidth >= CcDims.sheetMaxWidth;
-      final columns = wide ? 5 : 2;
-      final shown = items.take(wide ? 5 : 4).toList();
+      final count = shownFor(box.maxWidth);
+      final columns = count == 5 ? 5 : 2;
+      final shown = items.take(count).toList();
       return Column(
         children: [
           for (var row = 0; row < shown.length; row += columns)

@@ -343,9 +343,14 @@ class StatsQueries {
     final against = p.comparisonRange(
       DateTime.fromMillisecondsSinceEpoch(nowMs()),
     );
+    // Grouped by track first, as for the rankings: joining every listen of a
+    // year costs more than twice as much.
     final before = (await _q(
-      'SELECT COUNT(*) AS n, SUM(p.ms_played) AS ms FROM plays p '
-      'JOIN tracks t ON t.id = p.track_id WHERE $where AND ${statsIncludedSql('t')}',
+      'SELECT SUM(a.n) AS n, SUM(a.ms) AS ms '
+      'FROM (SELECT p.track_id AS tid, COUNT(*) AS n, SUM(p.ms_played) AS ms '
+      'FROM plays p ${p.isYear ? 'INDEXED BY plays_track ' : ''}'
+      'WHERE $where GROUP BY p.track_id) a '
+      'JOIN tracks t ON t.id = a.tid WHERE ${statsIncludedSql('t')}',
       [
         Variable.withInt(against.start.millisecondsSinceEpoch),
         Variable.withInt(against.end.millisecondsSinceEpoch),
@@ -362,7 +367,7 @@ class StatsQueries {
       topAlbums: topAlbums,
       msPerBucket: perBucket,
       perHour: perHour,
-      comparison: before.read<int>('n') == 0
+      comparison: before.read<int?>('n') == null
           ? null
           : (
               start: against.start,
