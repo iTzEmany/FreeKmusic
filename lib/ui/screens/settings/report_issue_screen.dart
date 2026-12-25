@@ -145,7 +145,6 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
                   labelText: l.reportTitleLabel,
-                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -162,7 +161,6 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
                   helperText: l.reportDescHelper(kIssueMinDescription),
                   helperMaxLines: 2,
                   alignLabelWithHint: true,
-                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setState(() {}),
               ),

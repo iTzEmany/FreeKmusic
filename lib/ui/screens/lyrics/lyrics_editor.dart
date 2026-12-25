@@ -146,9 +146,6 @@ class _LyricsEditorScreenState extends ConsumerState<LyricsEditorScreen> {
                   keyboardType: TextInputType.multiline,
                   decoration: InputDecoration(
                     hintText: l.lyricsEditorHint,
-                    border: _border(Colors.transparent),
-                    enabledBorder: _border(Colors.transparent),
-                    focusedBorder: _border(cc.accent),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -187,12 +184,6 @@ class _LyricsEditorScreenState extends ConsumerState<LyricsEditorScreen> {
       ),
     );
   }
-
-  // Small radius, not the theme's pill: a multi-line field.
-  OutlineInputBorder _border(Color c) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(CcDims.rCard),
-    borderSide: BorderSide(color: c),
-  );
 
   String _detection(AppLocalizations l) {
     final text = _ctrl.text;

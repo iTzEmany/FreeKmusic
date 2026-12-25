@@ -274,7 +274,11 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
             subtitle: l.tracksCount(g.totals.trackCount),
             bytes: g.totals.sizeBytes,
             fraction: shareOf(g.totals.sizeBytes, max),
-            trailing: Icon(Icons.chevron_right_rounded, color: context.cc.textMuted),
+            trailing: Icon(
+              Icons.chevron_right_rounded,
+              size: CcDims.gap20,
+              color: context.cc.textMuted,
+            ),
             semanticLabel: formatLabel(l, g.name),
             onTap: () => ShellNav.open<void>(
               context,
@@ -304,9 +308,19 @@ class _MemoryListState extends ConsumerState<_MemoryList> {
                       folderLabels(b.folders)[g.path] ?? g.name,
                       g.path!,
                     ),
+                    iconSize: CcDims.gap20,
+                    style: IconButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(
+                        kMinInteractiveDimension,
+                        CcDims.gap32,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                      alignment: Alignment.centerRight,
+                    ),
                     icon: Icon(
                       Icons.open_in_new_rounded,
-                      color: context.cc.accent,
+                      color: context.cc.accentSoft,
                     ),
                     onPressed: () => _openFolder(context, g.path!),
                   ),

@@ -80,10 +80,13 @@ class MemoryAppDataSection extends ConsumerWidget {
     bytes: bytes,
     trailing: TextButton(
       onPressed: bytes > 0 ? onClear : null,
+      // 32 high to see, 48 to touch.
       style: TextButton.styleFrom(
         padding: const EdgeInsets.only(left: CcDims.gap8),
-        minimumSize: const Size(trailingSlotWidth, trailingSlotWidth),
+        minimumSize: const Size(kMinInteractiveDimension, CcDims.gap32),
+        tapTargetSize: MaterialTapTargetSize.padded,
         alignment: Alignment.centerRight,
+        disabledForegroundColor: context.cc.textMuted,
       ),
       child: Text(context.l10n.streamCacheClear),
     ),

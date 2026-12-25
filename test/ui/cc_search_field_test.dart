@@ -46,6 +46,13 @@ Future<(TextEditingController, FocusNode)> _pump(
 }
 
 void main() {
+  testWidgets('the search box is a pill with the lens', (t) async {
+    await _pump(t);
+    final d = t.widget<TextField>(find.byType(TextField)).decoration!;
+    expect((d.enabledBorder! as OutlineInputBorder).borderRadius.topLeft.x, CcDims.rPill);
+    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+  });
+
   testWidgets('with text the ✕ clears it', (t) async {
     final (c, f) = await _pump(t);
     f.requestFocus();

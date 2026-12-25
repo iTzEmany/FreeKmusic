@@ -344,4 +344,10 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1588 | 249 | fatto | 24 bande × 10 quadri/s in `spectra/`, tetto 150 MiB |
 | F-1589 | 249 | fatto | niente barre senza file; indice che tiene conto del taglio; 48 raggi sulla copertina quadrata |
 | F-1659 | 249 | fatto | analisi al primo ascolto; ticker fermo a schermo spento, in background e sotto un foglio |
+| F-1602 | 254 | fatto | forma delle caselle nel tema (riquadro, raggio 12, bordo in ogni stato) |
+| F-1603 | 254 | fatto | pillola solo per le ricerche: `CcSearchField` e `searchInputDecoration` |
+| F-1604 | 254 | fatto | nessun bordo scritto dalle schermate; lo controlla `input_borders_test.dart` |
+| F-1605 | 254 | fatto | dimensioni sullo stesso bordo destro in cache, dati dell’app e cartelle |
+| F-1606 | 254 | fatto | «Svuota» e «Apri» sotto la dimensione, bersagli di 48 dp |
+| F-1607 | 254 | fatto | la colonna scende sotto il titolo se a questo restano meno di 120 dp (D-1187) |
 

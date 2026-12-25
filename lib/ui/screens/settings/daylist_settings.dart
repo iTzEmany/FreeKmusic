@@ -13,6 +13,7 @@ import '../../widgets/confirm.dart';
 import '../daylist/daylist_labels.dart';
 export 'daylist_settings/daylist_slot_editor.dart';
 import 'daylist_settings/daylist_slot_editor.dart';
+import '../../widgets/search_input_decoration.dart';
 
 String _summary(BuildContext context, DaylistSlot s) => s.enabled
     ? context.l10n.daylistSlotSummary(
@@ -228,10 +229,7 @@ class _DaylistMoodTableScreenState
             padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
             child: TextField(
               key: const ValueKey('daylist-genre-search'),
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded),
-                hintText: l.daylistGenreSearch,
-              ),
+              decoration: searchInputDecoration(context, hint: l.daylistGenreSearch),
               onChanged: (v) => setState(() => _q = v),
             ),
           ),

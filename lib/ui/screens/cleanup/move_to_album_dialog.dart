@@ -100,6 +100,7 @@ class _MoveDialogState extends State<_MoveDialog> {
               decoration: InputDecoration(labelText: l.albumFieldTitle),
               onChanged: (_) => setState(() {}),
             ),
+            const SizedBox(height: CcDims.gap12),
             TextField(
               key: const ValueKey('move-artist'),
               controller: _artist,

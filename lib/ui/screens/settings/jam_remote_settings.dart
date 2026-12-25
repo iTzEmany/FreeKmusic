@@ -192,6 +192,7 @@ class _AddBrokerSheetState extends ConsumerState<_AddBrokerSheet> {
       padding: EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, MediaQuery.viewInsetsOf(context).bottom + CcDims.gap16),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(controller: _host, decoration: InputDecoration(labelText: l.jamBrokerHost), autofocus: true),
+        const SizedBox(height: CcDims.gap12),
         TextField(
           controller: _port,
           decoration: InputDecoration(labelText: l.jamBrokerPort),

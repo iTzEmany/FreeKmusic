@@ -12,6 +12,8 @@ import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/ui/screens/memory/memory_screen.dart';
+import 'package:codecore/ui/screens/memory/memory_widgets.dart';
+import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/screens/podcast/podcast_detail_screen.dart';
@@ -23,6 +25,7 @@ import 'package:codecore/ui/screens/tags/tags_screen.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -137,6 +140,49 @@ void main() {
       expect(find.text('Mai ascoltati'), findsOneWidget);
       expect(find.text('Strumenti'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await h.dispose(tester);
+    });
+  }
+
+  // 2,0x (the cap, D-31) in the six languages: «Svuota» under a size on the right
+  // edge, a long title that wraps instead of being cut.
+  const long = 'Sicherungskopie vor der Wiederherstellung';
+  for (final lang in ['it', 'en', 'de', 'es', 'fr', 'pt']) {
+    testWidgets('Memory rows at 200 % in $lang', (tester) async {
+      tester.view.physicalSize = const Size(360, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = await Harness.create(tester);
+      final label = lookupAppLocalizations(Locale(lang)).streamCacheClear;
+      Widget clear() => TextButton(onPressed: () {}, child: Text(label));
+      await h.pump(
+        tester,
+        Scaffold(
+          body: ListView(
+            children: [
+              WeightRow(title: long, subtitle: long, bytes: 5, trailing: clear()),
+              WeightRow(leading: const IconBox(Icons.folder), title: long, bytes: 5, fraction: 1, trailing: clear()),
+              const WeightRow(title: 'a', bytes: 5),
+            ],
+          ),
+        ),
+        textScale: 2,
+        locale: Locale(lang),
+      );
+      expect(tester.takeException(), isNull);
+      final sizes = find.text('5 B');
+      expect(sizes, findsNWidgets(3));
+      for (var i = 0; i < 3; i++) {
+        expect(tester.getTopRight(sizes.at(i)).dx, 360 - 16);
+      }
+      final title = tester.renderObject<RenderParagraph>(find.text(long).first);
+      expect(title.didExceedMaxLines, isFalse);
+      expect(title.size.height, greaterThan(tester.getSize(sizes.first).height * 1.5));
+      // With the leading square the title has under 120 dp: the column drops below it.
+      expect(
+        tester.getTopLeft(sizes.at(1)).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text(long).at(2)).dy),
+      );
       await h.dispose(tester);
     });
   }

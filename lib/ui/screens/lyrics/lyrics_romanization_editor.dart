@@ -126,9 +126,6 @@ class _RomanizationEditorScreenState
                   keyboardType: TextInputType.multiline,
                   decoration: InputDecoration(
                     hintText: l.romanizationEditorHint,
-                    border: _border(Colors.transparent),
-                    enabledBorder: _border(Colors.transparent),
-                    focusedBorder: _border(cc.accent),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -162,10 +159,4 @@ class _RomanizationEditorScreenState
       ),
     );
   }
-
-  // Small radius, not the theme's pill: a multi-line field.
-  OutlineInputBorder _border(Color c) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(CcDims.rCard),
-    borderSide: BorderSide(color: c),
-  );
 }

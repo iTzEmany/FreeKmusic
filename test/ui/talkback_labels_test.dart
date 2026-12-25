@@ -612,6 +612,7 @@ void main() {
         final before = src.substring((m.start - 160).clamp(0, m.start), m.start);
         final named = body.contains('labelText:') ||
             body.contains('hintText:') ||
+            RegExp(r'searchInputDecoration\([^;]*\bhint:').hasMatch(body) ||
             RegExp(r'Semantics\(\s*(\n\s*)?label:').hasMatch(before);
         if (!named) bare.add('${f.path}:${src.substring(0, m.start).split('\n').length}');
       }

@@ -225,7 +225,6 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
         decoration: InputDecoration(
           labelText: l.shareAddress,
           helperText: l.shareAddressHelp,
-          border: const OutlineInputBorder(),
         ),
       ),
       const SizedBox(height: CcDims.gap12),
@@ -237,7 +236,6 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
         decoration: InputDecoration(
           labelText: l.sharePin,
           helperText: l.sharePinHelp,
-          border: const OutlineInputBorder(),
         ),
       ),
       if (isAndroid)
