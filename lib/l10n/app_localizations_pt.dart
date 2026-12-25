@@ -11050,6 +11050,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count pedidos para a tua Jam',
       one: '1 pedido para a tua Jam',
+      zero: '0 pedidos para a tua Jam',
     );
     return '$_temp0';
   }
@@ -11061,6 +11062,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count pedidos para entrar',
       one: '1 pedido para entrar',
+      zero: '0 pedidos para entrar',
     );
     return '$_temp0';
   }

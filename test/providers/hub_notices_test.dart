@@ -53,12 +53,14 @@ void main() {
   late List<(String, bool)> answered;
   late int opened;
   _Desktop? desktop;
+  late bool stuck; // the accept does not take effect (Jam full, another one starting)
   var now = DateTime(2026, 6, 1, 12);
 
   setUp(() {
     now = DateTime(2026, 6, 1, 12);
     platform = _Platform();
     desktop = null;
+    stuck = false;
     answered = [];
     opened = 0;
     service = OfferService(deviceId: 'me', deviceName: 'Me');
@@ -75,6 +77,7 @@ void main() {
       service: () => service,
       onJamAction: () => (r, accept) {
         answered.add((r.fromId, accept));
+        if (stuck) return;
         accept ? host.accept(r.id) : host.decline(r.id);
       },
       openRequests: () => opened++,
@@ -129,6 +132,43 @@ void main() {
     await tester.pump();
     expect(answered, [('Anna', true)]);
     expect(platform.log.last, 'jam ${b.id} ${l.jamNoticeJoinTitle('Bea')}');
+    host.dispose();
+  });
+
+  testWidgets('an accept that does not take effect posts the notification again', (tester) async {
+    start();
+    stuck = true;
+    final a = await ask(tester, 'Anna');
+    platform.log.clear();
+    notices.onAction(a.id, true); // the receiver has already cancelled it
+    await tester.pump();
+    expect(platform.log, ['jam ${a.id} ${l.jamIncomingTitle('Anna')}']);
+    host.dispose();
+  });
+
+  testWidgets('leaving the app with a request unanswered posts it; coming straight back clears it', (tester) async {
+    start();
+    notices.onPause();
+    expect(platform.log, isEmpty);
+    platform.foreground = true;
+    final a = await ask(tester, 'Anna');
+    platform.foreground = false;
+    notices.onPause();
+    notices.onResume();
+    expect(platform.log, ['jam ${a.id} ${l.jamIncomingTitle('Anna')}', 'clearJam']);
+    platform.log.clear();
+    notices.onPause(); // leaving again after having come back
+    host.decline(a.id);
+    await tester.pump();
+    expect(platform.log, ['jam ${a.id} ${l.jamIncomingTitle('Anna')}', 'clearJam']);
+    host.dispose();
+  });
+
+  testWidgets('to a guest of a Jam the request is to join it', (tester) async {
+    start();
+    host.attachGuest('sid', 'filetoken', () => null);
+    final a = await ask(tester, 'Anna');
+    expect(platform.log, ['jam ${a.id} ${l.jamNoticeJoinTitle('Anna')}']);
     host.dispose();
   });
 

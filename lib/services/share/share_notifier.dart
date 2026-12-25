@@ -44,6 +44,9 @@ abstract class ShareNotifier {
 
   /// Called when the app UI comes back to the foreground.
   void Function()? onAppResumed;
+
+  /// Called when the app UI leaves the screen (not for a rotation or the like).
+  void Function()? onAppPaused;
 }
 
 class NoopShareNotifier implements ShareNotifier {
@@ -53,6 +56,8 @@ class NoopShareNotifier implements ShareNotifier {
   void Function()? onDisableReceive;
   @override
   void Function()? onAppResumed;
+  @override
+  void Function()? onAppPaused;
 
   @override
   Future<void> startService(
@@ -98,6 +103,8 @@ class AndroidShareNotifier implements ShareNotifier {
   void Function()? onDisableReceive;
   @override
   void Function()? onAppResumed;
+  @override
+  void Function()? onAppPaused;
 
   Future<dynamic> _onCall(MethodCall call) async {
     switch (call.method) {
@@ -108,6 +115,8 @@ class AndroidShareNotifier implements ShareNotifier {
         onDisableReceive?.call();
       case 'appResumed':
         onAppResumed?.call();
+      case 'appPaused':
+        onAppPaused?.call();
     }
     return null;
   }

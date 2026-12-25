@@ -44,7 +44,10 @@ class MainActivity : AudioServiceActivity() {
     override fun onStop() {
         super.onStop()
         // Never while the user looks at the app, nor for a rotation or the like.
-        if (!isChangingConfigurations) IconBridge.apply(applicationContext)
+        if (!isChangingConfigurations) {
+            IconBridge.apply(applicationContext)
+            ShareBridge.channel?.invokeMethod("appPaused", null)
+        }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

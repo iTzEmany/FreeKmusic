@@ -146,6 +146,9 @@ class _RequestsSheetState extends ConsumerState<_RequestsSheet> with WidgetsBind
     final list = ref.watch(jamRequestListProvider);
     final s = ref.watch(jamProvider);
     final listed = {for (final r in list.requests) r.id};
+    // Who asked again has one card: the request replaced is dropped for good.
+    final asking = {for (final r in list.requests) r.fromId};
+    _drawn.removeWhere((id, r) => !listed.contains(id) && asking.contains(r.fromId));
     for (final r in list.requests) {
       _drawn[r.id] = r;
     }

@@ -6128,7 +6128,7 @@
       }
     }
   },
-  "jamNoticeSummary": "{count, plural, one{1 demande pour ta Jam} other{{count} demandes pour ta Jam}}",
+  "jamNoticeSummary": "{count, plural, =0{0 demande pour ta Jam} one{1 demande pour ta Jam} other{{count} demandes pour ta Jam}}",
   "@jamNoticeSummary": {
     "placeholders": {
       "count": {
@@ -6136,7 +6136,7 @@
       }
     }
   },
-  "jamNoticeDesktopTitle": "{count, plural, one{1 demande pour rejoindre} other{{count} demandes pour rejoindre}}",
+  "jamNoticeDesktopTitle": "{count, plural, =0{0 demande pour rejoindre} one{1 demande pour rejoindre} other{{count} demandes pour rejoindre}}",
   "@jamNoticeDesktopTitle": {
     "placeholders": {
       "count": {

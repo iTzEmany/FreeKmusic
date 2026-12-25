@@ -50,8 +50,9 @@ class _FakeJam extends JamController {
 
   int ended = 0, cancelled = 0, retried = 0;
 
+  Duration asked = const Duration(seconds: 13);
   @override
-  DateTime? get requestSentAt => jamTestNow.subtract(const Duration(seconds: 13));
+  DateTime? get requestSentAt => jamTestNow.subtract(asked);
   @override
   void cancelRequest() => cancelled++;
   @override
@@ -131,9 +132,11 @@ void main() {
     });
   }
 
-  Future<(Harness, _FakeJam)> openAsker(WidgetTester tester, JamUiState state, {double textScale = 1}) async {
+  Future<(Harness, _FakeJam)> openAsker(WidgetTester tester, JamUiState state,
+      {double textScale = 1, Duration? asked}) async {
     final h = await Harness.create(tester);
     final jam = _FakeJam(state);
+    if (asked != null) jam.asked = asked;
     await h.pump(
         tester,
         Builder(
@@ -193,6 +196,24 @@ void main() {
       await h.dispose(tester);
     });
   }
+
+  testWidgets('«Riprova» with the budget spent says to wait', (tester) async {
+    final (h, _) =
+        await openAsker(tester, const JamUiState(peerName: 'Telefono', outcome: JamJoinOutcome.tooSoon));
+    await tester.tap(find.text('Riprova'));
+    await tester.pump();
+    expect(find.text('Aspetta un momento prima di riprovare'), findsNWidgets(2));
+    await h.dispose(tester);
+  });
+
+  testWidgets('an old «no answer» is forgotten when the screen opens', (tester) async {
+    final (h, _) = await openAsker(tester, const JamUiState(peerName: 'Telefono', outcome: JamJoinOutcome.expired),
+        asked: const Duration(hours: 1));
+    await tester.pump();
+    expect(find.text('Riprova'), findsNothing);
+    expect(find.byType(JamScreen), findsOneWidget);
+    await h.dispose(tester);
+  });
 
   testWidgets('declined closes the screen with the message', (tester) async {
     final (h, _) = await openAsker(tester, const JamUiState(peerName: 'Telefono', outcome: JamJoinOutcome.declined));

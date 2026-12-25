@@ -11093,6 +11093,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count demandes pour ta Jam',
       one: '1 demande pour ta Jam',
+      zero: '0 demande pour ta Jam',
     );
     return '$_temp0';
   }
@@ -11104,6 +11105,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count demandes pour rejoindre',
       one: '1 demande pour rejoindre',
+      zero: '0 demande pour rejoindre',
     );
     return '$_temp0';
   }

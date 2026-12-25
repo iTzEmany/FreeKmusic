@@ -9,6 +9,9 @@ const jamRemoteRequestTtl = Duration(seconds: 60);
 /// Requests waiting at once before a stranger is told to wait (muted ones do not count).
 const jamMaxPendingRequests = 8;
 
+/// After this, the asker is no longer told about a request that got no answer.
+const jamOutcomeFresh = Duration(minutes: 6);
+
 enum JamRequestStatus { pending, accepted, declined, expired, cancelled }
 
 class JamRequest {

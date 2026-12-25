@@ -37,7 +37,12 @@ class _JamScreenState extends ConsumerState<JamScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final s = ref.read(jamProvider);
-      if (s.phase == JamPhase.idle && s.outcome != null && !jamRetryable(s.outcome)) {
+      final ctrl = ref.read(jamProvider.notifier);
+      final sentAt = ctrl.requestSentAt;
+      // An old «no answer» is not news, and its target may be gone.
+      if (s.phase == JamPhase.idle && jamRetryable(s.outcome) && sentAt != null) {
+        if (ref.read(jamClockProvider)().difference(sentAt) > jamOutcomeFresh) ctrl.reset();
+      } else if (s.phase == JamPhase.idle && s.outcome != null) {
         final t = _outcomeText(context.l10n, s);
         _leave(t.isEmpty ? null : t);
       }
@@ -96,7 +101,13 @@ class _JamScreenState extends ConsumerState<JamScreen> {
     if (s.phase == JamPhase.idle && jamRetryable(s.outcome)) {
       return JamRefused(
         message: _outcomeText(l, s),
-        onRetry: () => fireAndLog(ctrl.retryRequest(), 'jam: retry'),
+        onRetry: () {
+          fireAndLog(ctrl.retryRequest(), 'jam: retry');
+          // Budget spent: the same refusal again, say it or the button looks dead.
+          if (s.outcome == JamJoinOutcome.tooSoon && ref.read(jamProvider).outcome == s.outcome) {
+            showMsg(context, l.jamTooSoon);
+          }
+        },
         onClose: () => _leave(null),
         // Back, too, forgets the outcome: the next visit does not show it again.
         onLeft: () => fireAndLog(Future<void>.microtask(ctrl.reset), 'jam: reset'),

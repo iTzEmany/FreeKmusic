@@ -283,6 +283,7 @@ class ShareHubNotifier extends Notifier<ShareHubState> {
           .update((s) => s.copyWith(receiveFromLan: false));
     };
     platform.onAppResumed = _notices.onResume;
+    platform.onAppPaused = _notices.onPause;
     ref.listen(
       settingsProvider.select((s) => s.receiveFromLan),
       (_, on) => _applyReceiveSetting(on),

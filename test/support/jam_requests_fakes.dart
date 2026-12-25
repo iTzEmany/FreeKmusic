@@ -6,9 +6,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 final jamTestNow = DateTime(2026, 1, 1, 12);
 
-JamRequest jamTestRequest(String id, {String? name, bool friend = false, bool remote = false, int ago = 0}) => JamRequest(
+JamRequest jamTestRequest(String id, {String? name, bool friend = false, bool remote = false, int ago = 0, String? from}) => JamRequest(
       id: id,
-      fromId: 'from-$id',
+      fromId: 'from-${from ?? id}',
       fromName: name ?? id,
       fromHost: '10.0.0.2',
       fromPort: 1,

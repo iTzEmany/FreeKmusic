@@ -53,8 +53,8 @@ class HubNotices {
   void onAction(String offerId, bool accept) {
     final req = jam()?.requests[offerId];
     if (req != null) {
-      _jamShown = offerId; // only a single request has buttons
       if (req.status == JamRequestStatus.pending) onJamAction()?.call(req, accept);
+      _jamShown = null; // the button removed it: post it again if the request still waits
       _syncJam();
       return;
     }
@@ -63,6 +63,10 @@ class HubNotices {
     _notified.remove(offerId);
     accept ? acceptOffer(o) : declineOffer(o);
   }
+
+  /// The app leaves the screen: what still waits becomes a notification.
+  /// Synchronous, so that the clear of an immediate return always follows it.
+  void onPause() => _syncJam();
 
   void onResume() {
     // Offers that arrived while in the background become a normal dialog.
@@ -132,7 +136,9 @@ class HubNotices {
       ];
 
   String _jamTitle(AppLocalizations l, JamRequest r) =>
-      (jam()?.hosting ?? false) ? l.jamNoticeJoinTitle(r.fromName) : l.jamIncomingTitle(r.fromName);
+      (jam()?.hosting ?? false) || (jam()?.isGuest ?? false)
+          ? l.jamNoticeJoinTitle(r.fromName)
+          : l.jamIncomingTitle(r.fromName);
 
   void _syncJam() {
     final waiting = _waiting();

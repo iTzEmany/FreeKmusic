@@ -136,6 +136,21 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('somebody who asks again has one card, also after it is answered', (t) async {
+    final a = jamTestRequest('Paolo');
+    final list = FakeRequestList([a]);
+    final h = await pumpPage(t, list, FakeRequestsJam());
+    await openSheet(t);
+    a.status = JamRequestStatus.cancelled;
+    list.show([jamTestRequest('Paolo2', name: 'Paolo', from: 'Paolo')]);
+    await settle(t);
+    expect(find.byType(JamRequestCard), findsOneWidget);
+    await t.tap(find.text('Rifiuta'));
+    await settle(t);
+    expect(find.byType(JamRequestCard), findsNothing);
+    await h.dispose(t);
+  });
+
   testWidgets('«Accetta sempre» is offered for a friend only', (t) async {
     final list = FakeRequestList([jamTestRequest('Sara', friend: true), jamTestRequest('Paolo')]);
     final h = await pumpPage(t, list, FakeRequestsJam());

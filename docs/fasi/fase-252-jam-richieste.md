@@ -37,7 +37,7 @@ Regole di fase (compatibilità): il protocollo non cambia: un ospite 1.9.0 che c
   - Passi: 1. «In attesa»: testo che dice che l'host deve rispondere e per quanto (5 min in rete locale, 1 min a distanza), con «Annulla» (esiste). 2. Scadenza o «aspetta un momento»: la schermata non si chiude da sola ma offre «Riprova» (stesso bersaglio, tenuto in `JamRequests`) e «Chiudi». 3. Accettata: si collega da sola (come oggi). 4. `busy` da un host 1.9.0 si legge ancora e porta lo stesso «Riprova».
   - Comando mirato: `flutter test test/ui/jam_screen_test.dart test/ui/online_jam_guest_test.dart test/jam/jam_host_test.dart`
   - Fatto quando: i quattro esiti (attesa, rifiutata, scaduta con «Riprova», `busy` da host vecchio) hanno test.
-- [ ] 252.6 Documenti e chiusura
+- [x] 252.6 Documenti e chiusura
   - File: `../architettura/sync-backup-jam.md` (ammissione con elenco, tetto 8, notifiche), `ui-e-design.md`, analisi («Esito»).
   - Comando mirato: `flutter analyze && python3 scripts/check_docs_links.py && flutter test test/jam test/l10n test/architecture/ratchet_test.dart test/ui/no_hardcoded_strings_test.dart && node --test test/site && python3 scripts/arb_unused.py && bash scripts/guardie.sh`
   - Fatto quando: tutto verde.
@@ -54,3 +54,4 @@ Su Redmi e tablet (o Linux): tre richieste insieme da dispositivi diversi, una n
 - 252.2: aggiunta `acceptAlways`; `jam_providers.dart` non è cambiato (563 righe, niente da estrarre).
 - 252.3: il titolo è «Richieste d'ingresso (N)», la frase «entrare»/«avviare» sta sopra l'elenco; il nome mostrato è quello del dispositivo; contatori, ⋮ e «Vedi» passano da `jamRequestsOpenProvider` (file `jam_requests_open.dart`) per non allargare i cicli di import; l'avviso è un `MaterialBanner`.
 - 252.5: un 429 ora è «Aspetta un momento» (prima «ha già una Jam»); 409 resta `busy`.
+- Giro di correzioni: la notifica si ripubblica se l'accettazione non riesce e compare anche uscendo dall'app (`onStop`); a un ospite di una Jam il titolo dice «entrare»; un esito «Riprova» vecchio non si ripresenta; «Riprova» a budget esaurito mostra l'avviso.
