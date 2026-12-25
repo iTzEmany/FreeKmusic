@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:codecore/core/clock.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/stats_queries.dart';
@@ -250,6 +251,79 @@ void main() {
           .write(const TracksCompanion(playCount: Value(6)));
       final top = await stats.topArtistsSince(from);
       expect([for (final a in top) (a.name, a.plays)], [('Daft Punk', 8), ('Lucio Dalla', 6)]);
+    });
+  });
+
+  group('podium data', () {
+    void clock(int y, int m, int d, [int h = 12, int min = 0]) {
+      nowMsOverride = () => _ms(y, m, d, h, min);
+      addTearDown(() => nowMsOverride = null);
+    }
+
+    test('listens per local hour and different tracks per artist and album', () async {
+      await listen('One More Time', _ms(2026, 10, 3, 0, 0));
+      await listen('One More Time', _ms(2026, 10, 4, 23, 59));
+      await listen('Digital Love', _ms(2026, 10, 5, 23));
+      await listen('Get Lucky', _ms(2026, 10, 5, 23, 30));
+      final s = await stats.period(StatsPeriod.month(2026, 10));
+      expect(s.perHour, hasLength(24));
+      expect((s.perHour[0], s.perHour[23], s.perHour.reduce((a, b) => a + b)), (1, 3, 4));
+      expect(s.topArtists.single.distinctTracks, 3);
+      expect({for (final a in s.topAlbums) a.name: a.distinctTracks}, {'Discovery': 2, 'RAM': 1});
+      expect(s.topTracks.first.distinctTracks, isNull);
+    });
+
+    test('the longest day is the first of the biggest ones', () async {
+      await listen('Futura', _ms(2026, 10, 3), ms: 5000);
+      await listen('Futura', _ms(2026, 10, 9), ms: 5000);
+      final s = await stats.period(StatsPeriod.month(2026, 10));
+      expect(s.longestBucket, (start: DateTime(2026, 10, 3), ms: 5000));
+      expect((await stats.period(StatsPeriod.month(2026, 8))).longestBucket, isNull);
+    });
+
+    test('a running month compares the same number of days, to the midnight', () async {
+      clock(2026, 11, 19, 0, 0);
+      await listen('Futura', _ms(2026, 10, 1, 0, 0), ms: 1000);
+      await listen('Futura', _ms(2026, 10, 19, 23, 59, 59), ms: 2000);
+      await listen('Futura', _ms(2026, 10, 20, 0, 0), ms: 4000);
+      await listen('Futura', _ms(2026, 11, 2), ms: 9000);
+      final s = await stats.period(StatsPeriod.month(2026, 11));
+      expect(s.comparison, (start: DateTime(2026, 10), end: DateTime(2026, 10, 20), playedMs: 3000));
+    });
+
+    test('a closed month compares the whole one before', () async {
+      clock(2026, 12, 5);
+      await listen('Futura', _ms(2026, 10, 31, 23), ms: 4000);
+      await listen('Futura', _ms(2026, 11, 2), ms: 9000);
+      final s = await stats.period(StatsPeriod.month(2026, 11));
+      expect(s.comparison, (start: DateTime(2026, 10), end: DateTime(2026, 11), playedMs: 4000));
+    });
+
+    test('nothing in the compared stretch, or no earlier data: no comparison', () async {
+      clock(2026, 11, 10);
+      await listen('Futura', _ms(2026, 11, 2), ms: 9000);
+      expect((await stats.period(StatsPeriod.month(2026, 11))).comparison, isNull);
+      await listen('Futura', _ms(2026, 10, 25), ms: 9000); // after the 10th
+      expect((await stats.period(StatsPeriod.month(2026, 11))).comparison, isNull);
+    });
+
+    test('the compared stretch: shorter months, years, clock changes', () {
+      DateTime until(StatsPeriod p, DateTime now) => p.comparisonRange(now).end;
+      final march = StatsPeriod.month(2026, 3);
+      expect(until(march, DateTime(2026, 3, 31, 23, 59)), DateTime(2026, 3));
+      expect(until(march, DateTime(2026, 3, 1)), DateTime(2026, 2, 2));
+      // The first and last days of the European clock changes stay local midnights.
+      expect(until(StatsPeriod.month(2026, 4), DateTime(2026, 4, 29, 0, 30)), DateTime(2026, 3, 30));
+      expect(until(StatsPeriod.month(2026, 11), DateTime(2026, 11, 25)), DateTime(2026, 10, 26));
+      // Exactly the next midnight: the month is closed.
+      expect(until(march, DateTime(2026, 4)), DateTime(2026, 3));
+      expect(until(StatsPeriod.year(2026), DateTime(2026, 3, 15)), DateTime(2025, 4));
+      expect(until(StatsPeriod.year(2026), DateTime(2026, 12, 31)), DateTime(2026));
+      expect(until(StatsPeriod.year(2025), DateTime(2026, 3, 15)), DateTime(2025));
+    });
+
+    test('artist keys of the library are the ranking keys', () async {
+      expect(await stats.artistKeys(), {'daft punk', 'lucio dalla'});
     });
   });
 }
