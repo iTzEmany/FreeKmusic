@@ -12,8 +12,8 @@ const _sameAsItalian = {
   'creditsCopyright', // «Copyright» in every language
   'creditRoleArtist', // «Artista» in es, pt
   'creditsType', // «Tipo» in es, pt
-  'highlightsTopSemantics', // «{rank}, {title}, {artist}, {plays}», same in every language
-  'highlightsArtistSemantics', // «{name}, {plays}», same in every language
+  'statsRangeDays', // «{from}–{to} {month}», fr
+  'statsRangeMonths', // «{from}–{to} {year}», en, de, fr
   'moveIssueLine', // «{name}: {reason}», all but fr
   'offlineSection', // «Offline» in every language
   'offlineRowTitle', // «Offline: {size}», en/de/es/pt
@@ -93,7 +93,6 @@ const _sameAsItalian = {
   'ytDlpVersion',
   'statsBarValue',
   'statsHoursMinutes',
-  'statsFirstValue',
   'homeShuffleAllSub',
   'playerResumeLastQueueSub',
   'smartName',

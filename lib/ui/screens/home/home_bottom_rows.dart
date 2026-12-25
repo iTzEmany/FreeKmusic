@@ -57,7 +57,7 @@ class HomeBottomRows extends ConsumerWidget {
       ...redo,
       if (kEnableYoutube) const TopArtistsCard(),
     ];
-    const lead = [HighlightsMonth(), HighlightsTop(), HighlightsArtists()];
+    const lead = [HighlightsMonth(), HighlightsArtist(), HighlightsTop()];
     if (!wide) return Column(children: [...lead, ...rest]);
     // Desktop: the month and the ranking side by side (7 + 5), the rest below;
     // both are hidden together under ten listens in the month.
@@ -70,7 +70,7 @@ class HomeBottomRows extends ConsumerWidget {
             children: [
               Expanded(
                 flex: 7,
-                child: Column(children: [HighlightsMonth(), HighlightsArtists()]),
+                child: Column(children: [HighlightsMonth(), HighlightsArtist()]),
               ),
               SizedBox(width: CcDims.gap32),
               Expanded(flex: 5, child: HighlightsTop()),

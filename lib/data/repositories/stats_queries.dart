@@ -189,7 +189,7 @@ class StatsQueries {
     final topIds = [for (final t in tracks.take(top)) t.id];
     final info = {
       for (final r in await _q(
-        'SELECT id, title, artist, cover_key FROM tracks WHERE id IN '
+        'SELECT id, title, artist, cover_key, missing, ignored FROM tracks WHERE id IN '
         '(${List.filled(topIds.length, '?').join(',')})',
         [for (final id in topIds) Variable.withInt(id)],
       ))
@@ -204,6 +204,7 @@ class StatsQueries {
           playedMs: t.ms,
           artist: info[t.id]!.read<String?>('artist'),
           coverKey: info[t.id]!.read<String?>('cover_key'),
+          available: !info[t.id]!.read<bool>('missing') && !info[t.id]!.read<bool>('ignored'),
         ),
     ];
 
@@ -332,7 +333,8 @@ class StatsQueries {
     }
 
     final first = await _q(
-      'SELECT t.title AS title, p.played_at AS at FROM plays p '
+      'SELECT t.id AS id, t.title AS title, t.missing = 0 AND t.ignored = 0 AS here, '
+      'p.played_at AS at FROM plays p '
       'JOIN tracks t ON t.id = p.track_id WHERE $where AND ${statsIncludedSql('t')} '
       'ORDER BY p.played_at, p.id LIMIT 1',
       range,
@@ -369,6 +371,7 @@ class StatsQueries {
             ),
       favouriteHour: favouriteHour,
       firstTitle: first.isEmpty ? null : first.single.read<String>('title'),
+      firstId: first.isEmpty || !first.single.read<bool>('here') ? null : first.single.read<int>('id'),
       firstAt: first.isEmpty
           ? null
           : DateTime.fromMillisecondsSinceEpoch(first.single.read<int>('at')),

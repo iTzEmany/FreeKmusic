@@ -106,7 +106,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('Highlights «Artisti del mese» shows a hand-picked image as the Library does', (t) async {
+  testWidgets('Highlights «Artista del mese» shows a hand-picked image as the Library does', (t) async {
     final now = DateTime(2026, 12, 15, 9);
     nowMsOverride = () => now.millisecondsSinceEpoch;
     t.view.physicalSize = const Size(400, 800);
@@ -121,13 +121,12 @@ void main() {
       }
     });
     h.coversDir = covers(['picked-key']);
-    await h.pump(t, const HighlightsArtists(), extraOverrides: [picked]);
-    final c = ProviderScope.containerOf(t.element(find.byType(HighlightsArtists)));
+    await h.pump(t, const HighlightsArtist(), extraOverrides: [picked]);
+    final c = ProviderScope.containerOf(t.element(find.byType(HighlightsArtist)));
     await pumpUntil(t, () => c.read(monthPlaysProvider).hasValue);
     await pumpUntil(t, () => c.read(periodStatsProvider((year: false, y: 2026, m: 12))).hasValue);
     await t.pump();
-    final face = t.widget<ArtistAvatar>(find.byType(ArtistAvatar));
-    expect((face.artistKey, face.downloadedPhoto), (key, true));
+    expect(t.widget<ArtistPicture>(find.byType(ArtistPicture)).artistKey, key);
     expect(shown('picked-key'), findsOneWidget);
     await h.dispose(t);
   });

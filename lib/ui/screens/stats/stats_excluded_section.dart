@@ -8,6 +8,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/track_art.dart';
+import 'stats_actions.dart';
 
 /// The «Esclusi dalle statistiche (N)» entry at the foot of Statistiche (D-1047): opens the list. Hidden when none.
 class StatsExcludedEntry extends ConsumerWidget {
@@ -17,10 +18,18 @@ class StatsExcludedEntry extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final n = ref.watch(excludedFromStatsProvider).value?.length ?? 0;
     if (n == 0) return const SizedBox.shrink();
-    return ListTile(
-      title: Text(context.l10n.statsExcludedTitle(n)),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const StatsExcludedScreen())),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap12, CcDims.margin, 0),
+      child: Material(
+        color: context.cc.surface1,
+        borderRadius: BorderRadius.circular(CcDims.rCard),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          title: Text(context.l10n.statsExcludedTitle(n)),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => openOnce(context, const StatsExcludedScreen()),
+        ),
+      ),
     );
   }
 }

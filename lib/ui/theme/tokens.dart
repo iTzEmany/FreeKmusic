@@ -62,6 +62,10 @@ abstract final class CcDims {
   static const heroHeight = 272.0;
   static const heroHeightSmall = 132.0;
   static const heroHeightWide = 400.0;
+  static const statsBars = 128.0; // the plot and stubs, the axis text goes below
+  static const statsFactLabel = 112.0;
+  /// Body width from which the statistics take two columns (times the text scale).
+  static const statsTwoColumns = 720.0;
 
   /// Space between two blocks (24 dp phone, 32 px desktop); each block puts
   /// half of it above and half below, so the gap is the same on both sides.
@@ -102,6 +106,9 @@ abstract final class CcOnPicture {
   static final text = CcColors.notte.text;
   static final onText = CcColors.notte.onAccent;
   static final scrim = CcColors.notte.bg.withValues(alpha: 0.65);
+
+  /// Lighter, for the low Home picture; still 4.5:1 for [text] over white.
+  static final scrimLight = CcColors.notte.bg.withValues(alpha: 0.6);
 }
 
 /// The one motion scale (D-23): press 120, enter 180, sheet 250, page/hero 320

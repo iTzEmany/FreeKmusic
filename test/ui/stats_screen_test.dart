@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:codecore/core/clock.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/stats_queries.dart';
@@ -7,6 +8,8 @@ import 'package:codecore/providers/history_providers.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:codecore/ui/screens/stats/stats_charts.dart';
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
+import 'package:codecore/ui/widgets/ranking/artist_hero.dart';
+import 'package:codecore/ui/widgets/ranking/ranking_row.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,23 +58,27 @@ void main() {
     expect(find.textContaining('3 ascolti'), findsWidgets);
     expect(find.textContaining('2 brani diversi'), findsOneWidget);
     expect(find.byType(StatsBars), findsOneWidget);
-    expect(find.text('Brani più ascoltati'), findsOneWidget);
-    expect(find.text('Artisti più ascoltati'), findsOneWidget);
-    expect(find.text('Song 0'), findsOneWidget, reason: 'the most played track, twice');
-    expect(find.textContaining('2 ascolti'), findsWidgets);
-    expect(find.text('21:00–22:00'), findsOneWidget, reason: 'the favourite hour');
+    expect(find.text('Brani ascoltati'), findsOneWidget);
+    expect(find.byType(ArtistHero), findsNothing, reason: 'under ten listens');
+    expect(find.text('Artisti più ascoltati'), findsNothing);
+    expect(find.text('Album più ascoltati'), findsNothing);
+    expect(find.textContaining('rispetto a'), findsNothing);
+    expect(find.text('Song 0'), findsOneWidget);
+    expect(find.text('Con meno di 10 ascolti si vedono solo il tempo e i brani. Artisti, album e ore compaiono da 10 ascolti in su.'), findsOneWidget);
     await h.dispose(tester);
   });
 
   testWidgets('the arrows move between months and the next one stops at today', (tester) async {
     await open(tester);
-    final next = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_right_rounded));
+    final next = tester.widget<IconButton>(
+      find.ancestor(of: find.byTooltip('Periodo successivo'), matching: find.byType(IconButton)),
+    );
     expect(next.onPressed, isNull, reason: 'October is the current month');
     await tester.tap(find.byTooltip('Periodo precedente'));
     await _settle(tester);
     expect(find.text('settembre 2026'), findsOneWidget);
-    expect(find.text('10 min'), findsOneWidget);
-    expect(find.text('Song 2'), findsOneWidget);
+    expect(find.text('10 min'), findsWidgets);
+    expect(find.text('Song 2'), findsWidgets);
     await tester.tap(find.byTooltip('Periodo precedente'));
     await _settle(tester);
     expect(find.text('agosto 2026'), findsOneWidget);
@@ -104,10 +111,12 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('no history at all: an empty state, no chart', (tester) async {
+  testWidgets('no history at all: zero, an empty chart and the invitation', (tester) async {
     await open(tester, withData: false);
     expect(find.text('Nessun ascolto in questo periodo.'), findsOneWidget);
-    expect(find.byType(StatsBars), findsNothing);
+    expect(find.text('Ascolta un brano e torna qui.'), findsOneWidget);
+    expect(find.text('0 min'), findsOneWidget);
+    expect(find.byType(RankingRow), findsNothing);
     await h.dispose(tester);
   });
 
@@ -176,7 +185,7 @@ void main() {
     await h.pump(tester, StatsScreen(now: now), extraOverrides: [
       periodStatsProvider.overrideWith((ref, k) => const Stream<PeriodStats>.empty()),
     ]);
-    expect(find.byType(Skeleton), findsOneWidget);
+    expect(find.byType(Skeleton), findsWidgets);
     await h.dispose(tester);
   });
 
@@ -198,7 +207,7 @@ void main() {
     // 1.6 slots in: floor gives day 2, round would give day 3.
     await tester.tapAt(Offset(box.left + slot * 1.6, box.center.dy));
     await tester.pump();
-    expect(find.semantics.byLabel(RegExp(r'^2\sott,\s21\smin$')), findsOneWidget);
+    expect(find.text('2 ott, 21 min'), findsOneWidget, reason: 'the line under the chart');
     expect(picked('2'), isTrue);
     expect(picked('3'), isFalse);
     expect(picked('1'), isFalse);
@@ -208,7 +217,8 @@ void main() {
       Offset(slot * 23, 0),
     );
     await tester.pump();
-    expect(find.semantics.byLabel(RegExp(r'^16\sott')), findsOneWidget);
+    expect(find.textContaining(' ott, '), findsOneWidget);
+    expect(find.textContaining('25 ott'), findsNothing);
     sem.dispose();
     await h.dispose(tester);
   });
@@ -234,9 +244,95 @@ void main() {
     expect(find.text('Nessun ascolto in questo periodo.'), findsOneWidget);
     await tester.tap(find.byTooltip('Periodo precedente'));
     await tester.pump();
-    expect(find.text('10 min'), findsOneWidget, reason: 'September, not an empty state');
+    expect(find.text('10 min'), findsWidgets, reason: 'September, not an empty state');
     expect(find.text('Nessun ascolto in questo periodo.'), findsNothing);
     await _settle(tester);
+    await h.dispose(tester);
+  });
+
+  /// [n] ten-minute listens in October over the three tracks (track 0 the most)
+  /// and one of five hours on 2 September.
+  Future<void> openFull(WidgetTester tester, {int n = 12, Size size = const Size(400, 3200), double textScale = 1}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // The comparison range follows the app clock.
+    nowMsOverride = () => now.millisecondsSinceEpoch;
+    addTearDown(() => nowMsOverride = null);
+    h = await Harness.create(tester, tracks: 3);
+    tracks = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    final repo = PlayHistoryRepository(h.db);
+    await tester.runAsync(() async {
+      for (var i = 0; i < n; i++) {
+        await repo.start(tracks[i % 4 == 1 ? 1 : i % 4 == 3 ? 2 : 0].id, _ms(2026, 10, 1 + i % 9), msPlayed: 10 * 60000);
+      }
+      await repo.start(tracks[0].id, _ms(2026, 9, 2), msPlayed: 300 * 60000);
+    });
+    await h.pump(tester, StatsScreen(now: now), textScale: textScale);
+    await _settle(tester);
+  }
+
+  testWidgets('ten listens: hero, facts, rankings and hours; less than before says «−»', (tester) async {
+    final sem = tester.ensureSemantics();
+    await openFull(tester);
+    expect(find.byType(ArtistHero), findsOneWidget);
+    expect(find.text('2 h 0 min'), findsWidgets);
+    expect(find.textContaining('−3 h 0 min rispetto a 1–16 settembre (5 h 0 min)', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('3 h 0 min in meno rispetto a 1–16 settembre')), findsOneWidget);
+    expect(find.text('Giorno più lungo'), findsOneWidget);
+    expect(find.text('21:00–22:00, 12 ascolti, più di ogni altra ora'), findsOneWidget);
+    expect(find.text('Brani più ascoltati'), findsOneWidget);
+    expect(find.text('Album più ascoltati'), findsOneWidget);
+    expect(find.text('Artisti più ascoltati'), findsNothing, reason: 'only the hero: one artist');
+    expect(find.text('Mostra tutti'), findsNothing, reason: 'nothing is left out');
+    expect(
+      tester.getSemantics(find.text('Brani più ascoltati')).getSemanticsData().flagsCollection.isHeader,
+      isTrue,
+    );
+    await tester.ensureVisible(find.text('Vedi i dati come tabella'));
+    await tester.tap(find.text('Vedi i dati come tabella'));
+    await _settle(tester);
+    expect(find.text('1 ott, 20 min'), findsOneWidget);
+    expect(find.text('16 ott, 0 min'), findsNWidgets(2), reason: 'the table and the line under the chart');
+    expect(find.textContaining('17 ott'), findsNothing);
+    sem.dispose();
+    await h.dispose(tester);
+  });
+
+  testWidgets('the two buttons move along the bars, up to today', (tester) async {
+    await openFull(tester);
+    final next = find.byTooltip('Valore successivo');
+    expect(tester.widget<IconButton>(find.ancestor(of: next, matching: find.byType(IconButton))).onPressed, isNull);
+    await tester.tap(find.byTooltip('Valore precedente'));
+    await tester.pump();
+    expect(find.text('15 ott, 0 min'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a year says month and compares months', (tester) async {
+    await openFull(tester);
+    await tester.tap(find.text('Anno'));
+    await _settle(tester);
+    expect(find.text('Mese più lungo'), findsOneWidget);
+    expect(find.text('Giorno più lungo'), findsNothing);
+    expect(find.textContaining('rispetto a', findRichText: true), findsNothing, reason: 'nothing in 2025');
+    await h.dispose(tester);
+  });
+
+  testWidgets('wide window: two columns, the hero as tall as its column allows', (tester) async {
+    await openFull(tester, size: const Size(1200, 1400));
+    final hero = tester.getRect(find.byType(ArtistHero));
+    expect(hero.width, lessThanOrEqualTo(400));
+    expect(hero.height, greaterThanOrEqualTo(hero.width - 1), reason: 'no flat band');
+    expect(tester.getTopLeft(find.byType(StatsBars)).dx, greaterThan(hero.right));
+    expect(tester.takeException(), isNull);
+    await h.dispose(tester);
+  });
+
+  testWidgets('text at 200 % on a narrow phone: no overflow, down to the last section', (tester) async {
+    await openFull(tester, size: const Size(320, 640), textScale: 2);
+    await tester.scrollUntilVisible(find.text('A che ora ascolti'), 300, scrollable: find.byType(Scrollable).first);
+    expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });
 

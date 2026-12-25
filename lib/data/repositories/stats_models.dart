@@ -1,6 +1,9 @@
 /// The values the statistics are made of; read through `stats_queries.dart`.
 library;
 
+/// Under this many listens only time and tracks are worth showing.
+const kStatsMinPlays = 10;
+
 /// A month or a year, in local time: [start] inclusive, [end] exclusive.
 class StatsPeriod {
   const StatsPeriod._(this.start, this.end, this.isYear);
@@ -69,6 +72,7 @@ class RankedItem {
     this.artist,
     this.coverKey,
     this.distinctTracks,
+    this.available = true,
   });
 
   /// Track id, artist key or album key.
@@ -80,6 +84,9 @@ class RankedItem {
 
   /// Different tracks listened to (artists and albums; null for a track).
   final int? distinctTracks;
+
+  /// False for a track that is no longer in the library (missing or hidden).
+  final bool available;
 }
 
 class PeriodStats {
@@ -97,6 +104,7 @@ class PeriodStats {
     this.favouriteHour,
     this.firstTitle,
     this.firstAt,
+    this.firstId,
   });
 
   final StatsPeriod period;
@@ -131,6 +139,9 @@ class PeriodStats {
   /// The first listen of the period.
   final String? firstTitle;
   final DateTime? firstAt;
+
+  /// The first track's id, null when it can no longer be played.
+  final int? firstId;
 
   bool get isEmpty => plays == 0;
 }

@@ -31,17 +31,17 @@ Regole: nessuno schema nuovo (resta 31); errori con `AppLog`; testi nelle 6 ling
   - Passi: 1) `RankingRow` come nel mockup (taglie `m` e `s`): posizione, immagine 48/72/40, nome `bodyLarge`, sottotitolo `textMuted` (artista, o «N brani diversi»), a destra «N ascolti» e il tempo (omessi nella taglia `s`), barra sottile proporzionale al primo (non nella taglia `s`); 2) **un solo nodo Semantics** per riga: «1, Titolo, Artista, 52 ascolti, 1 h 4 min» (testo interno escluso); area da toccare ≥ 48 dp; 3) `ArtistHero` (primo artista, foto grande a piena larghezza, ripiego copertina o iniziali) e `AlbumGrid` (2×2 su telefono, 5 sul computer); 4) una funzione per formattare tempo e ascolti, usata da tutti.
   - Comando mirato: `flutter test test/ui/ranking_row_test.dart test/ui/a11y_guidelines_test.dart test/ui/text_scale_2x_test.dart` + `flutter analyze`
   - Fatto quando: una riga = un nodo; a scala 2,0 nessun overflow; contrasto del sottotitolo ≥ 4,5:1 su ogni tema.
-- [ ] 255.5 Pagina «Il podio» (F-1608, F-1611, F-1613)
+- [x] 255.5 Pagina «Il podio» (F-1608, F-1611, F-1613)
   - File: `stats_screen.dart` (≤ 600 righe: spostare i pezzi in `stats_podium.dart`, `stats_facts.dart`), `stats_charts.dart`, ARB, `test/ui/stats_screen_test.dart`.
   - Passi: 1) ordine del mockup A: Mese/Anno, periodo con frecce, `ArtistHero` (artista del periodo), tempo grande, «N ascolti, N brani diversi», confronto («+1 h 54 min rispetto a 1–19 novembre»), barre (150 dp, tocco = giorno e tempo), scheda «Ora preferita / Giorno più lungo / Primo ascolto», «Artisti più ascoltati» (righe 2-5), «Brani più ascoltati» (primo con riga grande, poi 2-5), «Album più ascoltati» (griglia 2×2), «A che ora ascolti» (24 barre e l'ora massima), «Esclusi dalle statistiche (N)»; 2) **stati**: caricamento = scheletri; vuoto = «Nessun ascolto in questo periodo.» + «Ascolta un brano e torna qui.»; errore con «Riprova»; **pochi dati** (< 10 ascolti, la stessa soglia di Highlights): solo tempo, barre e «Brani ascoltati» con la nota «Con meno di 10 ascolti si vedono solo il tempo e i brani. Artisti, album e ore compaiono da 10 ascolti in su.»; cambio periodo = corpo precedente al 50 % e inerte, come oggi; 3) computer: due colonne come il mockup; 4) la pagina chiama il servizio foto per gli artisti mostrati.
   - Comando mirato: `flutter test test/ui/stats_screen_test.dart test/ui/stats_excluded_test.dart test/ui/no_hardcoded_strings_test.dart test/ui/text_scale_2x_test.dart` + `flutter analyze`
   - Fatto quando: i 5 stati e Mese/Anno provati; un solo ascolto non mostra classifiche vuote; i numeri coincidono con `stats_snapshot_characterization_test`.
-- [ ] 255.6 Righe che si toccano e «Mostra tutti» (F-1611)
+- [x] 255.6 Righe che si toccano e «Mostra tutti» (F-1611)
   - File: nuova `lib/ui/screens/stats/stats_full_list_screen.dart`, `stats_screen.dart`, `test/ui/stats_navigation_test.dart`.
   - Passi: artista → `ArtistDetailScreen`, album → `AlbumDetailScreen`, brano → suona i 10 della classifica da quel punto (come `highlights_top.dart`, saltando i brani non più caricabili), «Primo ascolto» suona quel brano; «Mostra tutti» apre l'elenco di 10 righe (taglia `m`, con barra); voci non più in libreria (brano o album eliminato) = riga non toccabile, senza errori.
   - Comando mirato: `flutter test test/ui/stats_navigation_test.dart test/ui/highlights_top_test.dart` + `flutter analyze`
   - Fatto quando: ogni tipo di riga apre o suona la cosa giusta; riga di un elemento sparito non crasha.
-- [ ] 255.7 Highlights con gli stessi componenti (F-1614)
+- [x] 255.7 Highlights con gli stessi componenti (F-1614)
   - File: `highlights_month.dart`, `highlights_top.dart`, `test/ui/highlights_month_test.dart`, `test/ui/highlights_top_test.dart`.
   - Passi: mese con tempo e mini barre come oggi, `ArtistHero` piccolo (132 dp) con «Artista del mese», «I più ascoltati» con 3 `RankingRow` taglia `s` e «Tutti» che apre Statistiche; sotto 10 ascolti classifica e artisti spariscono insieme (invariato); i tocchi su brani suonano come oggi.
   - Comando mirato: `flutter test test/ui/highlights_month_test.dart test/ui/highlights_top_test.dart` + `flutter analyze`
@@ -55,3 +55,5 @@ Aprire Statistiche sul Redmi con rete e vedere le foto arrivare (volume 0); dire
 
 ## Note di deviazione
 - 255.3/255.4: le foto scaricate si vedono solo in Highlights e Statistiche (`downloadedPhoto`), non in Libreria; «taglia `s`» come nel mockup (numero e «ascolti», senza tempo né barra); `formatListened` ora in `core/text/format_utils.dart`.
+- 255.5: barre senza linee di scala del mockup; «oggi» non è scritto accanto al giorno; «Mostra tutti» solo se restano voci fuori; due colonne da 720 px di corpo (non di finestra).
+- 255.7: la fila di quattro facce di Highlights è sostituita dalla foto piccola del primo artista, come nel mockup.

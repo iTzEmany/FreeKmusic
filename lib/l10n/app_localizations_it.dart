@@ -2755,11 +2755,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get statsFirstListen => 'Primo ascolto';
 
   @override
-  String statsFirstValue(String title, String date) {
-    return '$title, $date';
-  }
-
-  @override
   String get statsYourMonth => 'Il tuo mese';
 
   @override
@@ -9917,24 +9912,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String highlightsTopSemantics(
-    int rank,
-    String title,
-    String artist,
-    String plays,
-  ) {
-    return '$rank, $title, $artist, $plays';
-  }
-
-  @override
-  String get highlightsArtistsMonth => 'Artisti del mese';
-
-  @override
-  String highlightsArtistSemantics(String name, String plays) {
-    return '$name, $plays';
-  }
-
-  @override
   String get excludeFromStats => 'Escludi dalle statistiche';
 
   @override
@@ -10826,4 +10803,79 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get statsArtistOfYear => 'Artista dell’anno';
+
+  @override
+  String get statsShowAll => 'Mostra tutti';
+
+  @override
+  String get statsShowAllArtists => 'Mostra tutti gli artisti';
+
+  @override
+  String get statsShowAllTracks => 'Mostra tutti i brani';
+
+  @override
+  String get statsShowAllAlbums => 'Mostra tutti gli album';
+
+  @override
+  String get statsPlayedTracks => 'Brani ascoltati';
+
+  @override
+  String get statsFewNote =>
+      'Con meno di 10 ascolti si vedono solo il tempo e i brani. Artisti, album e ore compaiono da 10 ascolti in su.';
+
+  @override
+  String get statsEmptyHelp => 'Ascolta un brano e torna qui.';
+
+  @override
+  String get statsTableToggle => 'Vedi i dati come tabella';
+
+  @override
+  String get statsBarPrevious => 'Valore precedente';
+
+  @override
+  String get statsBarNext => 'Valore successivo';
+
+  @override
+  String get statsLongestDay => 'Giorno più lungo';
+
+  @override
+  String get statsLongestMonth => 'Mese più lungo';
+
+  @override
+  String get statsHoursTitle => 'A che ora ascolti';
+
+  @override
+  String statsPeakHour(String range, String plays) {
+    return '$range, $plays, più di ogni altra ora';
+  }
+
+  @override
+  String statsRangeDays(String from, String to, String month) {
+    return '$from–$to $month';
+  }
+
+  @override
+  String statsRangeMonths(String from, String to, String year) {
+    return '$from–$to $year';
+  }
+
+  @override
+  String statsComparedTo(String range, String time) {
+    return 'rispetto a $range ($time)';
+  }
+
+  @override
+  String statsSameAs(String range, String time) {
+    return 'Stesso tempo di $range ($time)';
+  }
+
+  @override
+  String statsDeltaMore(String time) {
+    return '$time in più';
+  }
+
+  @override
+  String statsDeltaLess(String time) {
+    return '$time in meno';
+  }
 }

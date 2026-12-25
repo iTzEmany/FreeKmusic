@@ -33,7 +33,7 @@ class ArtistHero extends StatelessWidget {
     final title = year ? l.statsArtistOfYear : l.statsArtistOfMonth;
     final values = small ? l.statsPlays(item.plays) : playsAndTime(l, item.plays, item.playedMs);
     final ink = CcOnPicture.text;
-    final scrim = CcOnPicture.scrim;
+    final scrim = small ? CcOnPicture.scrimLight : CcOnPicture.scrim;
     final stack = ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: height ?? (small ? CcDims.heroHeightSmall : CcDims.heroHeight),
@@ -47,15 +47,29 @@ class ArtistHero extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The fade stops above the text, which sits on a flat scrim.
-              SizedBox(
-                height: small ? CcDims.gap16 : CcDims.gap48,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [scrim.withValues(alpha: 0), scrim],
+              // The badge has its own ground: it sits on the fade, so more
+              // picture shows; name and values sit on the flat scrim.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [scrim.withValues(alpha: 0), scrim],
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(CcDims.gap16, small ? CcDims.gap8 : CcDims.gap48, CcDims.gap16, 0),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(CcDims.rPill)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: CcDims.gap2),
+                        child: Text(
+                          small ? title : '1, $title',
+                          style: theme.labelMedium?.copyWith(color: CcOnPicture.onText),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -67,19 +81,6 @@ class ArtistHero extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: ink,
-                          borderRadius: BorderRadius.circular(CcDims.rPill),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: CcDims.gap2),
-                          child: Text(
-                            small ? title : '1, $title',
-                            style: theme.labelMedium?.copyWith(color: CcOnPicture.onText),
-                          ),
-                        ),
-                      ),
                       const SizedBox(height: CcDims.gap4),
                       Text(
                         name,

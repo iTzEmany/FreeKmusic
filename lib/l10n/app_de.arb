@@ -1357,17 +1357,6 @@
   "statsTopAlbums": "Meistgespielte Alben",
   "statsFavouriteHour": "Lieblingsstunde",
   "statsFirstListen": "Erste Wiedergabe",
-  "statsFirstValue": "{title}, {date}",
-  "@statsFirstValue": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "statsYourMonth": "Dein Monat",
   "ruleWarning": "„{term}“ verstehe ich nicht: ich suche es als Text.",
   "@ruleWarning": {
@@ -5250,35 +5239,6 @@
       }
     }
   },
-  "highlightsTopSemantics": "{rank}, {title}, {artist}, {plays}",
-  "@highlightsTopSemantics": {
-    "placeholders": {
-      "rank": {
-        "type": "int"
-      },
-      "title": {
-        "type": "String"
-      },
-      "artist": {
-        "type": "String"
-      },
-      "plays": {
-        "type": "String"
-      }
-    }
-  },
-  "highlightsArtistsMonth": "Künstler des Monats",
-  "highlightsArtistSemantics": "{name}, {plays}",
-  "@highlightsArtistSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "plays": {
-        "type": "String"
-      }
-    }
-  },
   "excludeFromStats": "Aus den Statistiken ausschließen",
   "includeInStats": "Wieder in die Statistiken aufnehmen",
   "statsExcludedDone": "{count, plural, one{1 Titel aus den Statistiken ausgeschlossen} other{{count} Titel aus den Statistiken ausgeschlossen}}",
@@ -5853,5 +5813,95 @@
     }
   },
   "statsArtistOfMonth": "Künstler des Monats",
-  "statsArtistOfYear": "Künstler des Jahres"
+  "statsArtistOfYear": "Künstler des Jahres",
+  "statsShowAll": "Alle anzeigen",
+  "statsShowAllArtists": "Alle Künstler anzeigen",
+  "statsShowAllTracks": "Alle Titel anzeigen",
+  "statsShowAllAlbums": "Alle Alben anzeigen",
+  "statsPlayedTracks": "Gehörte Titel",
+  "statsFewNote": "Bei weniger als 10 Wiedergaben siehst du nur die Zeit und die Titel. Künstler, Alben und Uhrzeiten erscheinen ab 10 Wiedergaben.",
+  "statsEmptyHelp": "Höre einen Titel und komm wieder her.",
+  "statsTableToggle": "Daten als Tabelle anzeigen",
+  "statsBarPrevious": "Vorheriger Wert",
+  "statsBarNext": "Nächster Wert",
+  "statsLongestDay": "Längster Tag",
+  "statsLongestMonth": "Längster Monat",
+  "statsHoursTitle": "Wann du hörst",
+  "statsPeakHour": "{range}, {plays}, mehr als in jeder anderen Stunde",
+  "@statsPeakHour": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "plays": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRangeDays": "{from}.–{to}. {month}",
+  "@statsRangeDays": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRangeMonths": "{from}–{to} {year}",
+  "@statsRangeMonths": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsComparedTo": "gegenüber {range} ({time})",
+  "@statsComparedTo": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSameAs": "Gleiche Zeit wie {range} ({time})",
+  "@statsSameAs": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDeltaMore": "{time} mehr",
+  "@statsDeltaMore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsDeltaLess": "{time} weniger",
+  "@statsDeltaLess": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

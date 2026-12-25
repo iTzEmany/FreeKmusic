@@ -9,17 +9,18 @@ import '../../../core/text/format_utils.dart';
 import '../../../data/repositories/stats_queries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/history_providers.dart';
-import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/artist_avatar.dart';
+import '../../widgets/ranking/artist_hero.dart';
+import '../../widgets/ranking/big_time.dart';
 import '../../widgets/section_header.dart';
+import '../stats/stats_actions.dart';
 import '../stats/stats_screen.dart';
 import 'home_row.dart';
 
 /// The month so far, once there are ten listens; null while it is not worth showing.
 PeriodStats? monthStats(WidgetRef ref) {
   final today = DateTime.fromMillisecondsSinceEpoch(nowMs());
-  if ((ref.watch(monthPlaysProvider).value ?? 0) < 10) return null;
+  if ((ref.watch(monthPlaysProvider).value ?? 0) < kStatsMinPlays) return null;
   final s = ref
       .watch(periodStatsProvider((year: false, y: today.year, m: today.month)))
       .value;
@@ -32,8 +33,7 @@ String monthTitle(String locale) {
   return name[0].toUpperCase() + name.substring(1);
 }
 
-void _openStats(BuildContext context) =>
-    ShellNav.open<void>(context, const StatsScreen());
+void _openStats(BuildContext context) => openOnce(context, const StatsScreen());
 
 /// «Il tuo mese»: the time listened as a big number, a bar per day and the
 /// difference from last month as text. A tap anywhere opens the stats.
@@ -96,7 +96,7 @@ class HighlightsMonth extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _BigTime(time),
+                  BigTime(time),
                   Padding(
                     padding: const EdgeInsets.only(top: CcDims.gap4),
                     child: Text(l.highlightsSoFar, style: muted),
@@ -180,43 +180,6 @@ class HighlightsMonth extends ConsumerWidget {
   }
 }
 
-/// «42 h 18 min»: digits big, the unit words small and muted.
-class _BigTime extends StatelessWidget {
-  const _BigTime(this.time);
-
-  final String time;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Text.rich(
-        TextSpan(
-          style: Theme.of(context).textTheme.displaySmall?.copyWith(
-            fontSize: 48,
-            fontWeight: FontWeight.w800,
-            height: 1,
-          ),
-          children: [
-            for (final m in RegExp(r'\d+|\D+').allMatches(time))
-              TextSpan(
-                text: m[0],
-                style: RegExp(r'\d').hasMatch(m[0]!)
-                    ? null
-                    : TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: context.cc.textMuted,
-                      ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// One flat bar per day, as tall as the time played; an empty day is a 4 dp stub
 /// and the longest day is drawn in [peakColor].
 class DayBarsPainter extends CustomPainter {
@@ -267,88 +230,23 @@ class DayBarsPainter extends CustomPainter {
       old.ms != ms;
 }
 
-/// «Artisti del mese»: a row of faces, shown with the month block.
-class HighlightsArtists extends ConsumerWidget {
-  const HighlightsArtists({super.key});
+/// «Artista del mese»: the month's first artist, shown with the month block.
+class HighlightsArtist extends ConsumerWidget {
+  const HighlightsArtist({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final month = monthStats(ref);
     if (month == null || month.topArtists.isEmpty) return const SizedBox.shrink();
-    final l = context.l10n;
-    final theme = Theme.of(context).textTheme;
     return HomeBlock(
-      header: SectionHeader(l.highlightsArtistsMonth),
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            CcDims.gap8,
-            0,
-            CcDims.gap8,
-            CcDims.gap12,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, a) in month.topArtists.take(4).indexed)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    excludeSemantics: true,
-                    label: l.highlightsArtistSemantics(
-                      a.name ?? l.unknownArtist,
-                      l.statsPlays(a.plays),
-                    ),
-                    child: InkWell(
-                      onTap: () => _openStats(context),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: CcDims.gap4,
-                          vertical: CcDims.gap8,
-                        ),
-                        child: Column(
-                          children: [
-                            // Scales down on a narrow phone instead of overflowing.
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: ArtistAvatar(
-                                name: a.name,
-                                size: i == 0
-                                    ? CcDims.highlightFaceFirst
-                                    : CcDims.highlightFace,
-                                coverKey: a.coverKey,
-                                artistKey: a.key,
-                                downloadedPhoto: true,
-                              ),
-                            ),
-                            const SizedBox(height: CcDims.gap6),
-                            Text(
-                              a.name ?? l.unknownArtist,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: theme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: context.cc.text,
-                              ),
-                            ),
-                            Text(
-                              l.statsPlays(a.plays),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: theme.labelSmall?.copyWith(
-                                color: context.cc.textMuted,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+          padding: const EdgeInsets.all(CcDims.gap12),
+          child: ArtistHero(
+            item: month.topArtists.first,
+            year: false,
+            small: true,
+            onTap: () => _openStats(context),
           ),
         ),
       ],

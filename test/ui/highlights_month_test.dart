@@ -3,7 +3,7 @@ import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/providers/history_providers.dart';
 import 'package:codecore/ui/screens/home/highlights_month.dart';
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
-import 'package:codecore/ui/widgets/artist_avatar.dart';
+import 'package:codecore/ui/widgets/ranking/artist_hero.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,7 +51,7 @@ void main() {
         await repo.start(tracks[0].id, DateTime(now.year, now.month - 1, 15, 12).millisecondsSinceEpoch, msPlayed: lastMs);
       }
     });
-    await h.pump(tester, const Column(children: [HighlightsMonth(), HighlightsArtists()]));
+    await h.pump(tester, const Column(children: [HighlightsMonth(), HighlightsArtist()]));
     final c = ProviderScope.containerOf(tester.element(find.byType(Column).first));
     await pumpUntil(tester, () => c.read(monthPlaysProvider).hasValue);
     if (plays >= 10) {
@@ -76,7 +76,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Artisti del mese'), findsOneWidget);
+    expect(find.text('Artista del mese'), findsOneWidget);
     await tester.tap(find.text('2 h 0 min'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -113,11 +113,11 @@ void main() {
   testWidgets('under ten listens the block is not there', (tester) async {
     await open(tester, plays: 9);
     expect(find.text('Il tuo mese'), findsNothing);
-    expect(find.text('Artisti del mese'), findsNothing);
+    expect(find.byType(ArtistHero), findsNothing);
     await h.dispose(tester);
   });
 
-  testWidgets('mockup A: header month, caption, longest-day fact, plays line, first face larger', (tester) async {
+  testWidgets('mockup A: header month, caption, longest-day fact, plays line, the month artist in a small hero', (tester) async {
     await open(tester, plays: 12, lastMs: 20 * 60000);
     expect(find.text('Il tuo mese  Dicembre', findRichText: true), findsOneWidget);
     expect(find.text('ascoltati finora'), findsOneWidget);
@@ -125,8 +125,8 @@ void main() {
     expect(find.text('1 dic'), findsOneWidget);
     expect(find.text('31 dic'), findsOneWidget);
     expect(find.text('12 ascolti'), findsOneWidget);
-    final faces = tester.widgetList<ArtistAvatar>(find.byType(ArtistAvatar)).toList();
-    expect(faces.first.size, 72);
+    expect(tester.widget<ArtistHero>(find.byType(ArtistHero)).small, isTrue);
+    expect(tester.getSize(find.byType(ArtistHero)).height, 132);
     await h.dispose(tester);
   });
 
@@ -145,6 +145,16 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pump();
     expect(tester.takeException(), isNull);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a tap on the artist opens the statistics, twice still one page', (tester) async {
+    await open(tester, plays: 12);
+    await tester.tap(find.byType(ArtistHero));
+    await tester.tap(find.byType(ArtistHero), warnIfMissed: false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(StatsScreen, skipOffstage: false), findsOneWidget);
     await h.dispose(tester);
   });
 
