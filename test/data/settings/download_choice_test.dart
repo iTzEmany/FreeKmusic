@@ -6,10 +6,15 @@ import 'package:codecore/core/online/download_choice.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/data/sync/settings_sync.dart';
+import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/ui/screens/settings/download_settings_tiles.dart';
 import 'package:codecore/services/backup/backup_service.dart' show applySettingsJson;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/app_harness.dart';
 import '../../support/settings_fixture.dart';
 
 const _o = DownloadFormat.original, _a = DownloadFormat.m4a, _h = DownloadFormat.mp3High, _l = DownloadFormat.mp3Low;
@@ -113,6 +118,37 @@ void main() {
     });
     expect(_shown(store.readSettings()), DownloadChoice.mp3Light);
     expect(_raw(prefs), ('mp3High', 'medium'));
+  });
+
+  testWidgets('picking Originale over an unknown pair stores it; saving something else does not', (t) async {
+    final h = await Harness.create(t);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('downloadFormat', 'flac');
+    await prefs.setString('downloadQuality', 'low');
+    await h.pump(t, const Scaffold(body: DownloadChoiceTile()));
+    final settings = ProviderScope.containerOf(t.element(find.byType(DownloadChoiceTile))).read(settingsProvider.notifier);
+    settings.update((s) => s.copyWith(theme: 'oled'));
+    await settings.flush();
+    expect(_raw(prefs), ('flac', 'low'));
+    await t.tap(find.byType(ListTile));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(ListTile, 'Originale').last);
+    await t.pumpAndSettle();
+    await settings.flush();
+    expect(_raw(prefs), ('original', 'high'));
+    await h.dispose(t);
+  });
+
+  test('a backup with the format and no quality (1.3.0-1.6.2) takes the default quality, not the local one', () async {
+    final (prefs, store) = await _open({'downloadFormat': 'original', 'downloadQuality': 'low'});
+    await applySettingsJson(prefs, {
+      'downloadFormat': {'t': 'string', 'v': 'mp3High'},
+    });
+    expect(_shown(store.readSettings()), DownloadChoice.mp3High);
+    await applySettingsJson(prefs, {
+      'theme': {'t': 'string', 'v': 'oled'},
+    });
+    expect(_shown(store.readSettings()), DownloadChoice.mp3High, reason: 'neither key: the pair stays');
   });
 
   test('a device sending an old pair: it arrives as sent, and shows the closest choice', () {

@@ -49,6 +49,12 @@ final Map<String, String Function(AppLocalizations)> syncSettingLabels = {
 String syncSettingLabel(AppLocalizations l, String key) =>
     syncSettingLabels[key]?.call(l) ?? key;
 
+/// F-1627: the download keys are one choice, read from the two of them (stored names).
+String syncDownloadLabel(AppLocalizations l, Object format, Object quality) => downloadChoiceLabel(
+  l,
+  DownloadChoice.of(DownloadFormat.values.byName('$format'), AudioQuality.values.byName('$quality')),
+);
+
 /// A synced setting's value as the Settings pages show it: on/off, the choice's label, numbers in the user's language.
 String syncSettingValue(AppLocalizations l, String key, Object? v) {
   if (v == null) return '—';
@@ -82,10 +88,6 @@ String syncSettingValue(AppLocalizations l, String key, Object? v) {
       LibrarySort.plays => l.sortMostPlayed,
       LibrarySort.duration => l.sortDuration,
       LibrarySort.trackCount => l.sortTrackCount,
-      null => '$v',
-    },
-    'downloadFormat' => switch (DownloadFormat.values.asNameMap()['$v']) {
-      final f? => downloadChoiceLabel(l, DownloadChoice.of(f, AudioQuality.high)),
       null => '$v',
     },
     'downloadQuality' || 'streamQuality' => switch (AudioQuality.values

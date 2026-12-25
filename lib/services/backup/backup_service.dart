@@ -91,6 +91,10 @@ Future<void> applySettingsJson(
         await prefs.setStringList(e.key, [for (final s in value) '$s']);
     }
   }
+  // 1.3.0-1.6.2 had the download format alone, at high quality: never pair it with the local quality.
+  if (json.containsKey(PrefKeys.downloadFormat) && !json.containsKey(PrefKeys.downloadQuality)) {
+    await prefs.remove(PrefKeys.downloadQuality);
+  }
   // A backup that carries new mobile-data keys wins over the old ones it also carries; a 1.9.0 one moves only what it carries.
   final newCarried = json.keys.any((k) => k == PrefKeys.mobileData || k.startsWith('${PrefKeys.mobileData}.'));
   await migrateMobileData(prefs, only: newCarried ? <String>{} : {for (final k in json.keys) if (_mobileOldKeys.contains(k)) k});

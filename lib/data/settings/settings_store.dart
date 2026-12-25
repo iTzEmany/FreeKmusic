@@ -16,6 +16,7 @@ import 'codecs/settings_reader.dart';
 import 'key_value_store.dart';
 import 'playback_session.dart';
 import 'playback_session_store.dart';
+import '../../core/online/yt_types.dart' show AudioQuality, DownloadFormat;
 import 'pref_keys.dart';
 
 export 'playback_session.dart' show SavedPlayback;
@@ -96,6 +97,13 @@ class SettingsStore {
   /// Saves [s] by writing only the keys whose value differs from [old] (default: what is stored now, so a
   /// stale copy of the settings in memory never decides what is written, F-202). False: a key was refused.
   Future<bool> writeSettings(AppSettings s, {AppSettings? old}) => _write(s, old ?? readSettings());
+
+  /// F-1627: a pick stores both keys itself: over an unknown stored value the pair reads the same
+  /// as before the pick, and a save by difference would write nothing.
+  Future<bool> writeDownloadPair(DownloadFormat format, AudioQuality quality) async => (await Future.wait([
+    _put(PrefKeys.downloadFormat, format.name),
+    _put(PrefKeys.downloadQuality, quality.name),
+  ])).every((ok) => ok);
 
   /// Writes every key of [s]: for a state with nothing stored to compare with (the fixtures of the settings tests).
   Future<bool> writeAllSettings(AppSettings s) => _write(s, null);

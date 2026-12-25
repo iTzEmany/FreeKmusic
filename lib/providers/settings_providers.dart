@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart' show AppLifecycleListener, AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/online/download_choice.dart';
 import '../core/app_log.dart';
 import '../core/fire_and_log.dart';
 import '../data/repositories/favorite_collections_repository.dart' show FavoriteCollectionsRepository;
@@ -53,6 +54,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
     }
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), _save);
+  }
+
+  void pickDownloadChoice(DownloadChoice c) {
+    update((s) => s.copyWith(downloadFormat: c.format, downloadQuality: c.quality));
+    fireAndLog(
+      persistOrWarn(ref, () => ref.read(settingsStoreProvider).writeDownloadPair(c.format, c.quality), 'settings'),
+      'save settings',
+    );
   }
 
   void setSuggestContinueHere(bool v) => update((s) => s.copyWith(suggestContinueHere: v));
