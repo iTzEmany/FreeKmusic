@@ -186,6 +186,14 @@ extension JamProtocolCodes on JamProtocol {
     hpk,
   ]);
 
+  /// A guest asks the host to say the lobby again (brokers that keep no retained
+  /// message). Never retained; older peers drop it by its length.
+  Uint8List lobbyWake() => _cat([
+    [JamWire.version, JamWire.tWake],
+  ]);
+
+  bool isLobbyWake(Uint8List b) => b.length == 2 && b[0] == JamWire.version && b[1] == JamWire.tWake;
+
   /// `Hpk`, or null for a cleared lobby (empty payload, not a drop), a bad one,
   /// or one whose fingerprint is not [fpH] (the Hpk the guest was told about).
   Uint8List? parseLobby(Uint8List bytes, {required Uint8List fpH}) {

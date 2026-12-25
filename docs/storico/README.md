@@ -281,6 +281,7 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 249 | [Barre di frequenza](fasi/fase-249-barre.md) | Barre «Corona» attorno alla copertina da un'analisi salvata in cache, interruttore «Barre» spento di serie |
 | 250 | [Jam: un solo player](fasi/fase-250-jam-player.md) | La Jam usa il player normale con una sorgente propria; persone, «Invita», riga delle uscite, quattro pannelli, stati vuoti con azioni |
 | 251 | [Jam: comandi del player](fasi/fase-251-jam-comandi.md) | Casuale e ripeti condivisi, cuore, ascolti in cronologia, equalizzatore, timer e traduzione sul proprio dispositivo; nascosti con un host vecchio |
+| 252 | [Jam: richieste d'ingresso](fasi/fase-252-jam-richieste.md) | Più richieste in elenco con una sola notifica, amici per primi, «aspetta» invece di «occupato», ingresso con il codice di nuovo funzionante |
 | 253 | [Sfondi a colori ed editor del tema](fasi/fase-253-sfondi.md) | Quattro tipi nuovi di sfondo in due stili, leggibilità garantita, animazione spenta di serie, sfondo del tema nel player, editor con tavolozze |
 | 254 | [Caselle di testo e Memoria](fasi/fase-254-caselle-memoria.md) | Un solo riquadro per le caselle di testo, pillola solo per le ricerche, righe di Memoria con la dimensione sul bordo destro |
 | 255 | [Statistiche e foto degli artisti](fasi/fase-255-statistiche.md) | Pagina «Il podio», foto degli artisti da YouTube Music tenute sul dispositivo, classifiche che si toccano, stessi componenti in Home |

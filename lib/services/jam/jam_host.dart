@@ -6,21 +6,20 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/app_log.dart';
+import '../../core/share/share_fragment.dart' show cleanShareText;
 import '../net/ranged_file_response.dart';
 import '../share/offer_node.dart';
 import '../share/offers.dart';
 import '../../data/sync/track_meta.dart';
 import 'jam_gate.dart';
 import 'jam_models.dart';
+import 'jam_request.dart';
 import 'jam_turns.dart';
 import 'jam_state.dart';
 
+export 'jam_request.dart';
+
 part 'jam_host_routes.dart';
-
-const jamRequestTtl = Duration(minutes: 5);
-
-/// A remote request nobody answers ends after this (R-150).
-const jamRemoteRequestTtl = Duration(seconds: 60);
 
 /// A remote guest silent this long shows «unreachable» (R-127).
 const jamRemoteUnreachable = Duration(seconds: 60);
@@ -44,47 +43,6 @@ typedef JamMetaResolver = Future<TrackMeta?> Function(JamItem item);
 /// Path of the cover image of an item this device owns (null: none).
 typedef JamCoverResolver = Future<String?> Function(JamItem item);
 
-enum JamRequestStatus { pending, accepted, declined, expired, cancelled }
-
-class JamRequest {
-  JamRequest({
-    required this.id,
-    required this.fromId,
-    required this.fromName,
-    required this.fromHost,
-    required this.fromPort,
-    required this.token,
-    required this.receivedAt,
-    this.silent = false,
-    this.remote = false,
-    this.friend = false,
-    this.ttl = jamRequestTtl,
-  });
-
-  final String id, fromId, fromName, fromHost, token;
-  final int fromPort;
-  final DateTime receivedAt;
-
-  /// Came through the remote bridge (no address, no token of its own).
-  final bool remote;
-
-  /// The requester proved to be a saved friend.
-  final bool friend;
-
-  /// Unanswered, the request expires after this.
-  final Duration ttl;
-
-  /// Sender is blocked or suspended: kept only so it expires unanswered.
-  final bool silent;
-  JamRequestStatus status = JamRequestStatus.pending;
-
-  /// Credentials handed to the requester once accepted.
-  String? sessionId, sessionToken, fileToken;
-
-  /// Where the requester must connect (set when a guest accepted for the host).
-  String? base;
-}
-
 class _Member {
   _Member(this.id, this.name, this.host, this.port, this.token, this.seen,
       {this.remote = false});
@@ -94,11 +52,6 @@ class _Member {
   final bool remote;
   DateTime seen;
 }
-
-enum JamAdmitStatus { accepted, full, busy, tooMany, bad }
-
-/// Outcome of [JamHost.admitRequest]; [request] is set when accepted.
-typedef JamAdmission = ({JamAdmitStatus status, JamRequest? request});
 
 /// Routes of the Jam protocol, mounted under `/jam` by [OfferNode].
 ///
@@ -115,6 +68,7 @@ class JamHost {
     this.maxRequestsPerMinute = 5,
     this.maxParticipants = maxJamParticipants,
     this.gate,
+    this.guestName = 'Ospite',
   }) : _now = now ?? DateTime.now;
 
   final String deviceId, deviceName;
@@ -123,6 +77,9 @@ class JamHost {
   final int maxRequestsPerMinute, maxParticipants;
   final DateTime Function() _now;
   final JamGate? gate;
+
+  /// Shown for a requester whose name is blank.
+  final String guestName;
 
   JamFileResolver? resolveFile;
   JamMetaResolver? resolveMeta;
@@ -136,6 +93,9 @@ class JamHost {
   FutureOr<void> Function(JamRequest request)? onAutoAccept;
 
   final requests = <String, JamRequest>{};
+
+  /// One single-shot timer per waiting request.
+  final _timers = <String, Timer>{};
   final _recent = <String, List<DateTime>>{};
   final _changes = StreamController<void>.broadcast();
 
@@ -167,22 +127,57 @@ class JamHost {
   }
 
   void dispose() {
+    for (final t in _timers.values) {
+      t.cancel();
+    }
+    _timers.clear();
     _changes.close();
+  }
+
+  /// What the user is shown: friends first, then by arrival, the expired ones last.
+  List<JamRequest> get pending => [
+        for (final status in [JamRequestStatus.pending, JamRequestStatus.expired])
+          for (final friend in [true, false])
+            // The map keeps the arrival order.
+            ...requests.values.where((r) => !r.silent && r.status == status && r.friend == friend),
+      ];
+
+  /// Somebody shown to the user still waits for an answer.
+  bool get waiting => pending.any((r) => r.status == JamRequestStatus.pending);
+
+  /// Ends a waiting request; false when it was already answered or gone.
+  bool _end(JamRequest r, JamRequestStatus status) {
+    if (r.status != JamRequestStatus.pending) return false;
+    r.status = status;
+    _timers.remove(r.id)?.cancel();
+    // Expired ones stay answerable to the requester until twice the TTL, then go by themselves.
+    if (status == JamRequestStatus.expired) {
+      _timers[r.id] = Timer(r.receivedAt.add(r.ttl * 2).difference(_now()), () => _forget(r));
+    }
+    _notify();
+    return true;
+  }
+
+  void _forget(JamRequest r) {
+    _timers.remove(r.id)?.cancel();
+    if (requests.remove(r.id) != null) _notify();
+  }
+
+  /// A guest forwarded the invitation: [r] is answered, the list changed.
+  void forwarded(JamRequest r) {
+    _timers.remove(r.id)?.cancel();
+    _notify();
   }
 
   void expire() {
     final now = _now();
-    var changed = false;
     for (final r in requests.values) {
-      if (r.status == JamRequestStatus.pending && r.receivedAt.isBefore(now.subtract(r.ttl))) {
-        r.status = JamRequestStatus.expired;
-        changed = true;
-      }
+      if (!now.isBefore(r.receivedAt.add(r.ttl))) _end(r, JamRequestStatus.expired);
     }
     // Answerable for a while after the TTL, then gone (silent or not alike).
     final before = requests.length;
     requests.removeWhere((_, r) => r.receivedAt.isBefore(now.subtract(r.ttl * 2)));
-    if (changed || requests.length != before) _notify();
+    if (requests.length != before) _notify();
   }
 
   // ---- host API ------------------------------------------------------------
@@ -266,20 +261,16 @@ class JamHost {
         port: r.fromPort,
         remote: r.remote);
     if (c == null) return null;
-    r.status = JamRequestStatus.accepted;
     r.sessionId = c.sid;
     r.sessionToken = c.token;
     r.fileToken = c.fileToken;
-    _notify();
+    _end(r, JamRequestStatus.accepted);
     return _state;
   }
 
   void decline(String id) {
     final r = requests[id];
-    if (r != null && r.status == JamRequestStatus.pending) {
-      r.status = JamRequestStatus.declined;
-      _notify();
-    }
+    if (r != null) _end(r, JamRequestStatus.declined);
   }
 
   /// Applies a command issued by the host itself (or an inbound one).
@@ -438,9 +429,13 @@ class JamHost {
   /// Validates and registers a join request. [ip] is null for requests that
   /// do not come from the LAN (the remote bridge, which passes [remote] and no
   /// [port]/[token]); the per-IP limit lives in the router. The gate comes
-  /// before full and busy: on the bridge every refusal costs an encryption.
+  /// first: on the bridge every refusal costs an encryption.
   /// Blocked or suspended senders get a normal acceptance but the request
-  /// stays silent: never shown, never "busy", it just expires.
+  /// stays silent: never shown, it just expires.
+  ///
+  /// Requests wait side by side, one per sender. Strangers get `tooMany` past
+  /// [jamMaxPendingRequests]; a proven [friend] is always listed (one each, so
+  /// bounded by the saved friends).
   JamAdmission admitRequest({
     required String id,
     required String name,
@@ -453,13 +448,14 @@ class JamHost {
     String? ip,
   }) {
     const bad = (status: JamAdmitStatus.bad, request: null);
-    if (id.isEmpty || id.length > 64) return bad;
+    if (id.isEmpty || id.length > 64 || id == deviceId) return bad;
     if (!remote && (port == null || token == null)) return bad;
     if (port != null && (port < 1 || port > 65535)) return bad;
     if (token != null && (token.length < 8 || token.length > 64)) return bad;
     expire();
-    // The gate runs before full/busy, LAN too (the LAN guest maps 409 and 429 to busy).
-    if (gate != null && !gate!.allow(id)) {
+    // The gate runs first, LAN too (the LAN guest maps 409 and 429 to busy).
+    // A proven friend has its own budget: an impostor cannot spend it.
+    if (gate != null && !gate!.allow(id, proven: friend)) {
       AppLog.i('jam: request dropped (rate) from ${id.substring(0, id.length < 8 ? id.length : 8)}');
       return (status: JamAdmitStatus.tooMany, request: null);
     }
@@ -467,24 +463,31 @@ class JamHost {
     if (hosting && _members.length + 1 >= maxParticipants) {
       return (status: JamAdmitStatus.full, request: null);
     }
-    // The slot is taken by a stranger: a friend (proof checked) goes first (R-144).
-    if (friend) {
-      for (final q in requests.values) {
-        if (q.status == JamRequestStatus.pending && !q.silent && !q.friend && q.fromId != id) {
-          q.status = JamRequestStatus.expired;
-        }
-      }
+    // The id alone proves nothing: without the friend proof only the same LAN address
+    // replaces its waiting request (every remote looks alike), and never a friend's.
+    bool same(JamRequest q) =>
+        q.fromId == id &&
+        (friend ||
+            !q.friend &&
+                q.remote == remote &&
+                (remote ? q.status != JamRequestStatus.pending : q.fromHost == (ip ?? '')));
+    var waiting = 0;
+    for (final q in requests.values) {
+      if (q.status != JamRequestStatus.pending || same(q)) continue;
+      if (q.fromId == id) return (status: JamAdmitStatus.tooMany, request: null);
+      if (!q.silent) waiting++;
     }
-    if (requests.values
-        .any((q) => q.status == JamRequestStatus.pending && (!q.silent || q.fromId == id))) {
-      return (status: JamAdmitStatus.busy, request: null);
+    if (!friend && waiting >= jamMaxPendingRequests) {
+      return (status: JamAdmitStatus.tooMany, request: null);
     }
+    // Their expired card goes too, whatever address it came from.
+    _makeRoom((q) => same(q) || q.fromId == id && q.status == JamRequestStatus.expired);
     final silent = gate?.isMuted(id) ?? false;
     if (silent) AppLog.i('jam: request dropped (muted) from ${id.substring(0, id.length < 8 ? id.length : 8)}');
     final req = JamRequest(
       id: newToken(),
       fromId: id,
-      fromName: name.length > 60 ? name.substring(0, 60) : name,
+      fromName: _requesterName(name),
       fromHost: ip ?? '',
       fromPort: port ?? 0,
       token: token ?? '',
@@ -495,17 +498,44 @@ class JamHost {
       ttl: ttl ?? (remote ? jamRemoteRequestTtl : jamRequestTtl),
     );
     requests[req.id] = req;
+    _timers[req.id] = Timer(req.ttl, () => _end(req, JamRequestStatus.expired));
     if (!silent) {
       _notify();
       // A friend with «Accetta gli amici senza chiedere» on skips the sheet.
       final auto = onAutoAccept;
-      if (friend && autoAccept && auto != null) {
+      if (friend && (autoAccept || (gate?.isAlways(id) ?? false)) && auto != null) {
         unawaited(_autoAccept(req, auto));
       } else {
         onRequest?.call(req);
       }
     }
     return (status: JamAdmitStatus.accepted, request: req);
+  }
+
+  /// One line of visible text, or [guestName].
+  String _requesterName(String raw) {
+    final name = cleanShareText(raw.replaceAll(_lineBreaks, ' '), 60).trim();
+    return name.replaceAll(_joiners, '').trim().isEmpty ? guestName : name;
+  }
+
+  static final _lineBreaks = RegExp('[\u2028\u2029\u061C]+');
+  static final _joiners = RegExp('[\u200C\u200D]');
+
+  /// Drops what a new request replaces, and the oldest unanswered leftovers so
+  /// that a flood of new ids cannot grow the map.
+  void _makeRoom(bool Function(JamRequest) replaced) {
+    final dead = [
+      for (final q in requests.values)
+        if (q.status == JamRequestStatus.expired || q.status == JamRequestStatus.cancelled) q,
+    ];
+    for (final q in [
+      ...requests.values.where((q) =>
+          replaced(q) && (q.status == JamRequestStatus.pending || q.status == JamRequestStatus.expired)),
+      ...dead.take(dead.length > jamMaxPendingRequests ? dead.length - jamMaxPendingRequests : 0),
+    ]) {
+      _end(q, JamRequestStatus.cancelled); // whoever still holds it sees it is over
+      _forget(q);
+    }
   }
 
   Future<void> _autoAccept(JamRequest req, FutureOr<void> Function(JamRequest) auto) async {

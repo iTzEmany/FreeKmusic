@@ -68,9 +68,14 @@ class JamRequests {
   /// When our requests left, per peer id (the host lets 2 per minute through).
   final _recentRequests = <String, List<DateTime>>{};
 
+  /// The last request, to send again, and when the one now waiting left.
+  Future<void> Function()? retry;
+  DateTime? sentAt;
+
   /// Asks [peer] to start a Jam with this device (this device is the guest).
   Future<void> request(Peer peer) async {
     if (state.phase == JamPhase.requesting || state.active) return;
+    retry = () => request(peer);
     // Third request within a minute: do not send it (the host would mute us anyway).
     final sentAt = _now();
     final recent = _recentFor(peer.id, sentAt);
@@ -80,6 +85,7 @@ class JamRequests {
       return;
     }
     speaker.giveUpWait();
+    this.sentAt = sentAt;
     state = JamUiState.requesting(peerName: peer.name, peerId: peer.id);
     await _hold();
     final host = _host, port = _getPort();
@@ -110,7 +116,7 @@ class JamRequests {
       _guest = null;
       await guest.dispose();
       await _release();
-      state = state.copyWith(phase: JamPhase.idle, outcome: outcome, remote: false);
+      state = state.copyWith(phase: JamPhase.idle, outcome: outcome, remote: false, searching: false);
       return;
     }
     await _attach(guest);
@@ -124,6 +130,7 @@ class JamRequests {
       state = const JamUiState.refused(JamJoinOutcome.codeInvalid);
       return;
     }
+    retry = () => requestRemote(invite);
     final sentAt = _now();
     final recent = _recentFor(_remoteKey, sentAt);
     if (recent.length >= 2) {
@@ -131,7 +138,8 @@ class JamRequests {
       return;
     }
     speaker.giveUpWait();
-    state = const JamUiState.requesting(remote: true);
+    this.sentAt = sentAt;
+    state = const JamUiState.requesting(remote: true, searching: true);
     _remoteCancelled = false;
     RemoteJamGuest? guest;
     final JamJoinOutcome outcome;
@@ -140,18 +148,23 @@ class JamRequests {
       final protocol = JamProtocol(await ref.read(jamCryptoProvider.future));
       if (_remoteCancelled) {
         await _release();
-        state = state.copyWith(phase: JamPhase.idle, remote: false);
+        state = state.copyWith(phase: JamPhase.idle, remote: false, searching: false);
         return;
       }
       guest = ref.read(remoteJamGuestFactoryProvider)(protocol);
       _guest = guest;
+      guest.onSent = () {
+        if (state.phase != JamPhase.requesting) return;
+        this.sentAt = _now();
+        state = state.copyWith(searching: false);
+      };
       outcome = await guest.join(invite, ownDeviceId: _ownId, ownName: _deviceName());
     } on Object catch (e, st) {
       AppLog.w('jam: remote request failed', e, st);
       _guest = null;
       await guest?.dispose();
       await _release();
-      state = state.copyWith(phase: JamPhase.idle, outcome: JamJoinOutcome.unreachable, remote: false);
+      state = state.copyWith(phase: JamPhase.idle, outcome: JamJoinOutcome.unreachable, remote: false, searching: false);
       return;
     }
     await _joined(guest, outcome, recent, sentAt);
@@ -181,10 +194,14 @@ class JamRequests {
   Future<void> acceptRequest(JamRequest req) async {
     final host = _host;
     if (host == null) return;
+    host.expire();
+    if (req.status != JamRequestStatus.pending) return; // answered or expired meanwhile
     if (state.active) {
       if (state.role == JamRole.host) {
         host.accept(req.id);
-      } else if (!await (_guest?.invite(req) ?? Future.value(false))) {
+      } else if (await (_guest?.invite(req) ?? Future.value(false))) {
+        host.forwarded(req);
+      } else {
         host.decline(req.id);
       }
       return;

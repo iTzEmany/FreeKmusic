@@ -15,7 +15,9 @@ class ShareActionReceiver : BroadcastReceiver() {
             when (intent.action) {
                 ShareNotifications.ACTION_ACCEPT, ShareNotifications.ACTION_DECLINE -> {
                     if (offerId != null) {
-                        ShareNotifications.clearOffer(context, offerId)
+                        if (intent.getBooleanExtra(ShareNotifications.EXTRA_JAM, false))
+                            ShareNotifications.clearJamRequests(context)
+                        else ShareNotifications.clearOffer(context, offerId)
                         val kind = if (intent.action == ShareNotifications.ACTION_ACCEPT)
                             "accept" else "decline"
                         ch?.invokeMethod("offerAction",

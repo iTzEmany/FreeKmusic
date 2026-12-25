@@ -5,11 +5,10 @@ import 'package:codecore/ui/screens/online/online_song_row.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/providers/jam_providers.dart';
+import 'package:codecore/providers/jam_request_list.dart';
 import 'package:codecore/services/jam/jam_guest.dart' show JamJoinOutcome;
-import 'package:codecore/services/jam/jam_host.dart';
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/ui/screens/jam/jam_queue_sheet.dart';
-import 'package:codecore/ui/screens/jam/jam_request_dialog.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:codecore/ui/widgets/empty_state.dart';
 import 'package:codecore/ui/widgets/ring_progress.dart';
@@ -20,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/jam_requests_fakes.dart' show jamTestNow;
 
 class _FakeJam extends JamController {
   _FakeJam(this.initial);
@@ -48,7 +48,15 @@ class _FakeJam extends JamController {
   @override
   bool get queueFull => false;
 
-  int ended = 0;
+  int ended = 0, cancelled = 0, retried = 0;
+
+  Duration asked = const Duration(seconds: 13);
+  @override
+  DateTime? get requestSentAt => jamTestNow.subtract(asked);
+  @override
+  void cancelRequest() => cancelled++;
+  @override
+  Future<void> retryRequest() async => retried++;
 
   void setState(JamUiState s) => state = s;
 
@@ -124,8 +132,11 @@ void main() {
     });
   }
 
-  testWidgets('a screen opened after «wait a moment» shows it and closes (R-147)', (tester) async {
+  Future<(Harness, _FakeJam)> openAsker(WidgetTester tester, JamUiState state,
+      {double textScale = 1, Duration? asked}) async {
     final h = await Harness.create(tester);
+    final jam = _FakeJam(state);
+    if (asked != null) jam.asked = asked;
     await h.pump(
         tester,
         Builder(
@@ -133,46 +144,90 @@ void main() {
                 body: TextButton(
                     onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const JamScreen())),
                     child: const Text('apri')))),
+        textScale: textScale,
         extraOverrides: [
-          jamProvider.overrideWith(() => _FakeJam(const JamUiState(
-              peerName: 'Telefono', outcome: JamJoinOutcome.tooSoon)))
+          jamProvider.overrideWith(() => jam),
+          jamClockProvider.overrideWithValue(() => jamTestNow),
         ]);
     await tester.tap(find.text('apri'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Aspetta un momento prima di riprovare'), findsOneWidget);
-    expect(find.byType(JamScreen), findsNothing);
+    return (h, jam);
+  }
+
+  for (final (remote, hint, left, later) in [
+    (false, 'Se accetta, entri da solo. Ha 5 minuti per rispondere.', 'Scade tra 4:47', 'Scade tra 3:47'),
+    (true, 'Se accetta, entri da solo. Ha 1 minuto per rispondere.', 'Scade tra 0:47', 'Scade tra 0:00'),
+  ]) {
+    testWidgets('the asker waits with the time left (${remote ? 'remote' : 'LAN'}) and can cancel', (tester) async {
+      final (h, jam) = await openAsker(tester, JamUiState.requesting(peerName: 'Telefono', remote: remote));
+      // Asked 13 s ago.
+      expect(find.text(hint), findsOneWidget);
+      expect(find.text(left), findsOneWidget);
+      await tester.pump(const Duration(seconds: 60));
+      expect(find.text(later), findsOneWidget);
+      await tester.tap(find.text('Annulla'));
+      expect(jam.cancelled, 1);
+      await h.dispose(tester);
+    });
+  }
+
+  for (final (outcome, text) in [
+    (JamJoinOutcome.expired, 'L’host non ha risposto'),
+    (JamJoinOutcome.tooSoon, 'Aspetta un momento prima di riprovare'),
+    (JamJoinOutcome.busy, 'Telefono ha già una Jam in corso'),
+  ]) {
+    testWidgets('after $outcome the screen stays with «Riprova» and «Chiudi»', (tester) async {
+      // Already set when the screen opens (R-147).
+      final (h, jam) = await openAsker(tester, JamUiState(peerName: 'Telefono', outcome: outcome), textScale: 2);
+      expect(tester.takeException(), isNull);
+      expect(find.text(text), findsOneWidget);
+      await tester.tap(find.text('Riprova'));
+      expect(jam.retried, 1);
+      // The same outcome arriving while the screen is up.
+      jam.setState(const JamUiState.requesting(peerName: 'Telefono'));
+      await tester.pump();
+      jam.setState(JamUiState(peerName: 'Telefono', outcome: outcome));
+      await tester.pump();
+      await tester.tap(find.text('Chiudi'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(JamScreen), findsNothing);
+      await h.dispose(tester);
+    });
+  }
+
+  testWidgets('while the code is looked up: «Cerco la Jam…», no countdown', (tester) async {
+    final (h, _) = await openAsker(tester, const JamUiState.requesting(remote: true, searching: true));
+    expect(find.text('Cerco la Jam…'), findsOneWidget);
+    expect(find.textContaining('Ha 1 minuto'), findsNothing);
+    expect(find.textContaining('Scade tra'), findsNothing);
+    expect(find.text('Annulla'), findsOneWidget);
     await h.dispose(tester);
   });
 
-  testWidgets(
-      'request dialog offers accept and decline, and closes by itself when '
-      'the requester cancels', (tester) async {
-    final h = await Harness.create(tester);
-    final req = JamRequest(
-        id: 'r', fromId: 'x', fromName: 'Telefono', fromHost: '10.0.0.2',
-        fromPort: 1, token: 'tttttttt', receivedAt: DateTime.now());
-    await h.pump(
-        tester,
-        Builder(
-            builder: (c) => Scaffold(
-                body: Center(
-                    child: TextButton(
-                        onPressed: () => showDialog<void>(
-                            context: c,
-                            builder: (_) => JamRequestDialog(request: req)),
-                        child: const Text('apri'))))));
-    await tester.tap(find.text('apri'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Telefono vuole avviare una Jam'), findsOneWidget);
-    expect(find.text('Accetta'), findsOneWidget);
-    expect(find.text('Rifiuta'), findsOneWidget);
-    req.status = JamRequestStatus.cancelled;
-    await tester.pump(const Duration(milliseconds: 1200));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Telefono vuole avviare una Jam'), findsNothing);
-    // the page underneath is still there
-    expect(find.text('apri'), findsOneWidget);
+  testWidgets('«Riprova» with the budget spent says to wait', (tester) async {
+    final (h, _) =
+        await openAsker(tester, const JamUiState(peerName: 'Telefono', outcome: JamJoinOutcome.tooSoon));
+    await tester.tap(find.text('Riprova'));
+    await tester.pump();
+    expect(find.text('Aspetta un momento prima di riprovare'), findsNWidgets(2));
+    await h.dispose(tester);
+  });
+
+  testWidgets('an old «no answer» is forgotten when the screen opens', (tester) async {
+    final (h, _) = await openAsker(tester, const JamUiState(peerName: 'Telefono', outcome: JamJoinOutcome.expired),
+        asked: const Duration(hours: 1));
+    await tester.pump();
+    expect(find.text('Riprova'), findsNothing);
+    expect(find.byType(JamScreen), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('declined closes the screen with the message', (tester) async {
+    final (h, _) = await openAsker(tester, const JamUiState(peerName: 'Telefono', outcome: JamJoinOutcome.declined));
+    expect(find.text('Telefono ha rifiutato la Jam'), findsOneWidget);
+    expect(find.byType(JamScreen), findsNothing);
     await h.dispose(tester);
   });
 

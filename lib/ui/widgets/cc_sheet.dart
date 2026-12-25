@@ -13,6 +13,9 @@ import '../theme/tokens.dart';
 bool ccSheetIsDialog(BuildContext context) =>
     isDesktop && MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
 
+/// Route name of the dialog that stands for a sheet on a wide desktop.
+const kCcSheetRoute = 'ccSheet';
+
 /// Every bottom sheet opens through here: 250 ms, none with «Riduci animazioni».
 Future<T?> showCcSheet<T>({
   required BuildContext context,
@@ -30,6 +33,7 @@ Future<T?> showCcSheet<T>({
     return showDialog<T>(
       context: context,
       useRootNavigator: true,
+      routeSettings: const RouteSettings(name: kCcSheetRoute),
       barrierLabel: barrierLabel ?? MaterialLocalizations.of(context).closeButtonLabel,
       builder: (dc) => Dialog(
         clipBehavior: Clip.antiAlias,

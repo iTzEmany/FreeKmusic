@@ -56,6 +56,7 @@ abstract final class PrefKeys {
   static const jamAside = 'jamAside';
   static const jamAutoAcceptFriends = 'jamAutoAcceptFriends';
   static const jamBlePermAsked = 'jamBlePermAsked';
+  static const jamAlways = 'jamAlways';
   static const jamBlocked = 'jamBlocked';
   static const jamBrokers = 'jamBrokers';
   static const jamFriends = 'jamFriends';
@@ -193,6 +194,7 @@ const kDeviceBoundKeys = {
   PrefKeys.deviceName,
   PrefKeys.trustedDevices,
   PrefKeys.jamBlocked,
+  PrefKeys.jamAlways,
   PrefKeys.jamSuspended,
   PrefKeys.jamFriends,
   PrefKeys.jamAnnounceKey,

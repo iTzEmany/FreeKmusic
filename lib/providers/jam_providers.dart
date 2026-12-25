@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import '../core/app_log.dart';
+import '../core/fire_and_log.dart';
 import '../core/paths.dart';
 import '../data/db/app_database.dart';
 import '../services/audio/audio_backend.dart';
@@ -76,7 +77,6 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   JamTransport? _transport;
   CodecoreAudioHandler? _attachedTo;
   StreamSubscription<void>? _hostSub, _guestSub, _lostSub, _linkSub;
-  StreamSubscription<JamRequest>? _reqSub;
   Timer? _alive;
   var _syncLogs = 0;
   int? _carried; // the local listen already counted that the Jam goes on with
@@ -101,12 +101,9 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   @visibleForTesting
   void debugState(JamState s) => _onState(s);
 
-  final _incoming = StreamController<JamRequest>.broadcast();
   /// Online tracks whose download failed after [addOnline] had accepted them.
   Stream<YtResult> get onlineFailures => _adds.onlineFailures;
 
-  /// Requests to show as a dialog (accept/decline).
-  Stream<JamRequest> get incomingRequests => _incoming.stream;
 
   // Captured in build(): `ref` must not be read while disposing.
   ShareHubNotifier? _hubCache;
@@ -120,7 +117,6 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
     final hub = _hubCache = ref.read<ShareHubNotifier>(shareHubProvider.notifier);
     // The hub gets its Jam after it starts: let SpeakerJam retry an open it could not do.
     ref.listen(shareHubProvider.select((s) => s.active), (_, _) => _speaker.notify());
-    _reqSub = hub.newJamRequests.listen(_incoming.add);
     hub.onJamEnd = end;
     hub.onJamAction = (req, accept) async {
       if (accept) {
@@ -133,9 +129,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   }
 
   Future<void> _dispose() async {
-    await _reqSub?.cancel();
     await _teardown(release: false);
-    await _incoming.close();
     await _adds.close();
   }
 
@@ -173,17 +167,35 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
 
   /// «Invita chi è vicino»: the bridge of this host runs until the Jam ends (or [stopInviting]).
   Future<void> invite() async {
+    _dropLinger();
     if (state.inviting || state.remote || state.phase == JamPhase.requesting || state.phase == JamPhase.ended) return;
     if (state.active && !state.isHost) return;
     state = state.copyWith(inviting: true);
     await _hold(); // the hub's Jam endpoint must be up for the bridge
   }
 
-  /// Closes the invitation before any Jam started; during a Jam it goes on.
+  /// Closes the invitation before any Jam started; during a Jam it goes on. While somebody waits for an
+  /// answer it stays (bridge and hub up, the code already stopped) and closes after the last one.
   Future<void> stopInviting() async {
-    if (!state.inviting || state.active) return;
+    if (!ref.mounted || !state.inviting || state.active || _speaker.starting) return;
+    final host = _host;
+    if (host != null && host.waiting) {
+      _linger ??= host.changes.listen((_) {
+        if (!host.waiting) fireAndLog(stopInviting(), 'jam: close the invitation');
+      });
+      return;
+    }
+    _dropLinger();
     state = state.copyWith(inviting: false);
     if (state.phase == JamPhase.idle) await _release(); // the bridge has its own hold
+  }
+
+  StreamSubscription<void>? _linger;
+
+  void _dropLinger() {
+    final s = _linger;
+    _linger = null;
+    if (s != null) fireAndLog(s.cancel(), 'jam: invitation listener');
   }
 
   /// This host's Jam is the speaker's, or waits to become so: the bridge is on (D-226).
@@ -203,6 +215,12 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   }
 
   void cancelRequest() => _requests.cancel();
+
+  /// When the request now waiting left.
+  DateTime? get requestSentAt => _requests.sentAt;
+
+  /// «Riprova»: the last request again, to the same target.
+  Future<void> retryRequest() => _requests.retry?.call() ?? Future.value();
 
   /// The user accepted [req]: the host admits it directly; a guest forwards
   /// the invitation to the host.
@@ -456,6 +474,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   Future<void> end() async {
     if (state.phase == JamPhase.idle) {
       // No Jam yet: a waiting speaker Jam or an open invitation.
+      _dropLinger();
       await closeSpeakerJamSilently();
       state = state.copyWith(inviting: false);
       await _release();
@@ -481,6 +500,7 @@ class JamController extends Notifier<JamUiState> with JamCaps, JamSound {
   }
 
   Future<void> _teardown({bool release = true}) async {
+    _dropLinger();
     _speaker.phoneOnly = false;
     _hub.speakerJamName = null;
     _alive?.cancel();
@@ -555,9 +575,4 @@ final jamOutputHereProvider = Provider<bool>((ref) {
 /// Online tracks the Jam accepted but could not download or add.
 final jamOnlineFailuresProvider = StreamProvider<YtResult>(
   (ref) => ref.watch(jamProvider.notifier).onlineFailures,
-);
-
-/// Requests to show as an accept/decline dialog.
-final jamRequestsProvider = StreamProvider<JamRequest>(
-  (ref) => ref.watch(jamProvider.notifier).incomingRequests,
 );

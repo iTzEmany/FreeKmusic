@@ -16,7 +16,9 @@ object ShareNotifications {
     const val ACTION_DECLINE = "com.codecore.player.OFFER_DECLINE"
     const val ACTION_DISABLE = "com.codecore.player.RECEIVE_DISABLE"
     const val EXTRA_OFFER_ID = "offerId"
+    const val EXTRA_JAM = "jam"
     const val SERVICE_ID = 4101
+    private const val JAM_ID = 4103
 
     fun ensureChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -44,10 +46,11 @@ object ShareNotifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    private fun broadcast(ctx: Context, action: String, offerId: String?, code: Int):
-        PendingIntent {
+    private fun broadcast(ctx: Context, action: String, offerId: String?, code: Int,
+                          jam: Boolean = false): PendingIntent {
         val i = Intent(ctx, ShareActionReceiver::class.java).setAction(action)
         if (offerId != null) i.putExtra(EXTRA_OFFER_ID, offerId)
+        if (jam) i.putExtra(EXTRA_JAM, true)
         return PendingIntent.getBroadcast(ctx, code, i,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
@@ -84,6 +87,39 @@ object ShareNotifications {
             .addAction(action(ctx, declineLabel, broadcast(ctx, ACTION_DECLINE, offerId, code + 1)))
             .build()
         ctx.getSystemService(NotificationManager::class.java).notify(code, n)
+    }
+
+    /**
+     * The one notification of the waiting Jam requests. The PendingIntent codes follow the
+     * request id, so a button can never carry the id of a later request.
+     */
+    fun showJamRequests(ctx: Context, requestId: String?, title: String, body: String,
+                        acceptLabel: String, declineLabel: String, openLabel: String,
+                        timeoutMs: Long, alert: Boolean) {
+        ensureChannels(ctx)
+        val b = builder(ctx, CHANNEL_OFFERS)
+            .setSmallIcon(R.drawable.ic_stat_codecore)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setAutoCancel(true)
+            .setContentIntent(openApp(ctx))
+            // An update rings only for a request not rung for yet.
+            .setOnlyAlertOnce(!alert)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setTimeoutAfter(timeoutMs)
+        if (requestId == null) {
+            b.addAction(action(ctx, openLabel, openApp(ctx)))
+        } else {
+            val code = requestId.hashCode()
+            b.addAction(action(ctx, acceptLabel,
+                broadcast(ctx, ACTION_ACCEPT, requestId, code, jam = true)))
+            b.addAction(action(ctx, declineLabel,
+                broadcast(ctx, ACTION_DECLINE, requestId, code + 1, jam = true)))
+        }
+        ctx.getSystemService(NotificationManager::class.java).notify(JAM_ID, b.build())
+    }
+
+    fun clearJamRequests(ctx: Context) {
+        ctx.getSystemService(NotificationManager::class.java).cancel(JAM_ID)
     }
 
     fun clearOffer(ctx: Context, offerId: String) {

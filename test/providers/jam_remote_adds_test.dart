@@ -44,6 +44,8 @@ import 'package:codecore/data/repositories/track_write_repository.dart';
 
 /// A remote guest whose host is the reducer: every command is applied and recorded.
 class _HostedGuest implements RemoteJamGuest {
+  @override
+  void Function()? onSent;
   final sent = <JamCommand>[];
   JamState _cur = const JamState(
     version: 1,

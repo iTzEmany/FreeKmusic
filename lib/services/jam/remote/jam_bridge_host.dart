@@ -12,9 +12,16 @@ import 'jam_friends.dart';
 import 'jam_protocol.dart';
 import 'jam_state_delivery.dart';
 
+part 'jam_bridge_publish.dart';
+
 const _codeLife = Duration(minutes: 2);
 const _pingEvery = Duration(seconds: 30);
 const _maxTriesPerSecond = 10;
+
+// A broker may keep no retained message: CODE and lobby are said again (a guest
+// waits 4 s per broker). A little under 2 s so that a jittery 1 s timer keeps the pace.
+const _repeatEvery = Duration(milliseconds: 1900);
+const _lobbyGap = Duration(seconds: 1);
 
 /// The code before a renewal still opens requests for this long.
 const _prevCodeGrace = Duration(seconds: 10);
@@ -79,6 +86,8 @@ class JamBridgeHost {
   String? _goneTopic;
   int _codeGen = 0;
   bool _codeBusy = false;
+  DateTime? _codeSentAt, _lobbySentAt;
+  bool _lobbyWanted = false; // a wake that came too soon after the last lobby
   int _advWindow = -1;
   bool _advOn = false; // believed to be announcing
   // STATE delivery (K-JD-09), see [JamStateDelivery].
@@ -142,7 +151,11 @@ class JamBridgeHost {
     _ownAk = friends == null ? protocol.crypto.randomBytes(32) : null;
     _lastPing = _now();
     _d.reset();
-    bridge.subscribe(JamProtocol.requestTopic(s.jamId));
+    bridge
+      ..subscribe(JamProtocol.requestTopic(s.jamId))
+      ..subscribe(JamProtocol.lobbyTopic(s.jamId));
+    _lobbySentAt = null;
+    _lobbyWanted = false;
     _subs
       ..add(bridge.messages.listen(_onMessage))
       ..add(bridge.connections.listen((_) => _republish()))
@@ -178,6 +191,7 @@ class JamBridgeHost {
     if (c != null && !_codeBusy && now.difference(c.madeAt) >= _codeLife) {
       unawaited(_newCode());
     }
+    _repeat();
   }
 
   // ---- code ----------------------------------------------------------------
@@ -228,47 +242,6 @@ class JamBridgeHost {
     _codeChanged.add(null);
   }
 
-  void _dropCode({required bool clear}) {
-    final c = _code;
-    if (c == null) return;
-    if (clear) _retain(c.topic, Uint8List(0));
-    c.keys.dispose();
-    _code = null;
-  }
-
-  void _dropPrev() {
-    _prev?.keys.dispose();
-    _prev = null;
-    _prevUntil = null;
-  }
-
-  void _clearGone() {
-    final t = _goneTopic;
-    if (t != null) _retain(t, Uint8List(0));
-    _goneTopic = null;
-  }
-
-  void _publishCode(_Code c, {required bool gone}) {
-    final s = _s;
-    if (s == null) return;
-    _retain(
-      c.topic,
-      protocol.sealCode(
-        c.keys.kc,
-        JamCodeInfo(
-          jamId: s.jamId,
-          hpk: s.hpk,
-          expMs: _ms + _codeLife.inMilliseconds,
-          brokers: _brokers(),
-          gone: gone,
-        ),
-      ),
-    );
-  }
-
-  void _retain(String topic, Uint8List bytes) =>
-      bridge.publish(topic, bytes, retain: true);
-
   /// The broker in use first (QR, CODE and ACCEPT).
   List<BrokerEntry> _brokers() {
     final cur = bridge.broker;
@@ -301,6 +274,10 @@ class JamBridgeHost {
     if (s == null) return;
     if (m.topic == JamProtocol.requestTopic(s.jamId)) {
       _onRequest(s, m.payload);
+      return;
+    }
+    if (m.topic == JamProtocol.lobbyTopic(s.jamId)) {
+      if (protocol.isLobbyWake(m.payload)) _wake(); // else our own lobby coming back
       return;
     }
     for (final e in _members.entries) {
@@ -365,7 +342,7 @@ class JamBridgeHost {
       case JamAdmitStatus.accepted:
         _pending[a.request!.id] = r.channel;
         if (friend) _proven[r.channel] = true;
-      case JamAdmitStatus.full || JamAdmitStatus.busy:
+      case JamAdmitStatus.full:
         _send(r.channel, JamMsg.no, {'why': 'busy'});
         r.channel.dispose();
       case JamAdmitStatus.tooMany || JamAdmitStatus.bad:
@@ -528,7 +505,7 @@ class JamBridgeHost {
   void _republish() {
     final s = _s;
     if (s == null) return;
-    _retain(JamProtocol.lobbyTopic(s.jamId), protocol.lobby(s.hpk));
+    _publishLobby();
     final c = _code;
     if (c != null) _publishCode(c, gone: false);
     // ACCEPT first: the guest takes envelopes in counter order.
@@ -571,6 +548,7 @@ class JamBridgeHost {
       }
     }
     _d.reset();
+    bridge.unsubscribe(JamProtocol.lobbyTopic(s.jamId));
     _retain(JamProtocol.lobbyTopic(s.jamId), Uint8List(0));
     _clearGone();
     _codeGen++;
@@ -580,8 +558,8 @@ class JamBridgeHost {
     for (final id in [..._members.keys]) {
       _release(id);
     }
-    for (final ch in _pending.values) {
-      ch.dispose();
+    for (final e in _pending.entries) {
+      host.decline(e.key); e.value.dispose();
     }
     _pending.clear();
     _ownAk?.fillRange(0, 32, 0);

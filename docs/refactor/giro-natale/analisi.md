@@ -378,4 +378,10 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1612 | 255 | fatto | un nodo per riga, titoli di sezione come intestazioni, pulsanti sulle barre |
 | F-1613 | 255 | fatto | ore, brani diversi, confronto e giorno più lungo, senza cambiare i numeri di prima |
 | F-1614 | 255 | fatto | Highlights e Statistiche con gli stessi componenti |
+| F-1560 | 252 | fatto | chiudere il foglio non risponde; si riapre da contatori, ⋮ e avviso |
+| F-1561 | 252 | fatto | elenco di richieste (tetto 8, amici prima); nessuno riceve «occupato» |
+| F-1562 | 252 | fatto | avviso di sistema sul computer; una notifica Android, anche uscendo dall'app |
+| F-1563 | 252 | fatto | testi distinti «avviare» ed «entrare» |
+
+Visto nella prova della 252 e non cambiato: in una Jam «Riproduci» su «Tutti i brani» mette in coda un solo brano. È la regola D-89 (`PlayerController.playMixed`), presente dalla fase 81: non è una regressione della 251/252.
 

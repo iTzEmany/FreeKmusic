@@ -38,6 +38,10 @@ class JamFriends extends ChangeNotifier {
   /// Completes when the saved list and `AK` are loaded.
   late final Future<void> ready;
 
+  /// A friendship with this id ended (from whatever screen) or begins: nothing
+  /// chosen for an earlier one carries over.
+  void Function(String id)? onRemoved;
+
   Uint8List? _ak;
   final _friends = <String, JamFriend>{};
   bool _disposed = false;
@@ -51,6 +55,7 @@ class JamFriends extends ChangeNotifier {
   /// Saves, or updates, the friend [id] (D-236).
   Future<void> save(String id, String name, Uint8List ak, Uint8List fkp) async {
     await ready; // before the load, the list written would lack the stored entries
+    if (!_friends.containsKey(id)) onRemoved?.call(id);
     _friends[id] = JamFriend(id, name, Uint8List.fromList(ak), Uint8List.fromList(fkp), _friends[id]?.since ?? _now());
     notifyListeners();
     await _saveList();
@@ -61,6 +66,7 @@ class JamFriends extends ChangeNotifier {
     await ready;
     if (_friends.remove(id) == null) return;
     _ak = _random(32);
+    onRemoved?.call(id);
     notifyListeners();
     await Future.wait([_saveList(), _store.write(jamAnnounceKeyKey, b64u(_ak!))]);
   }

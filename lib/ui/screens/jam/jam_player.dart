@@ -55,6 +55,8 @@ import 'jam_parts.dart';
 import 'jam_queue_sheet.dart';
 import 'jam_remote_sheets.dart';
 import 'jam_track_info_screen.dart';
+import '../../../providers/jam_request_list.dart';
+import 'jam_requests_counter.dart';
 
 part 'jam_header.dart';
 part 'jam_heart.dart';

@@ -57,7 +57,8 @@ Stato e orchestrazione:
 | `jam_host.dart` | `JamHost`, `jamTokenHeader`, `jamFileHeader` | Rotte `/jam` montate da `OfferNode`; long polling. Un metodo gestore per rotta in `jam_host_routes.dart` (`part`, estensione `JamHostRoutes`, `buildRouter`). |
 | `jam_guest.dart`, `jam_guest_link.dart` | `JamGuest`, `JamGuestLink` | Ospite in LAN; `JamGuestLink` è ciò che vede `JamController`. |
 | `jam_output.dart`, `jam_sync.dart`, `jam_clock.dart` | `JamOutput`, `JamSyncController`, `JamClock` | Uscita su un `AudioBackend` proprio e sincronia fra uscite. |
-| `jam_gate.dart` | `JamGate` | 2 richieste al minuto per id, Sospendi, Blocca. |
+| `jam_gate.dart` | `JamGate` | 2 richieste al minuto per id, Sospendi, Blocca, «Accetta sempre». |
+| `jam_request.dart` | `JamRequest`, `jamRequestTtl`, `jamMaxPendingRequests` | La richiesta d'ingresso, i suoi stati e le scadenze. |
 | `jam_turns.dart`, `jam_part_feeder.dart`, `jam_suggestion.dart` | `togetherOrder`, `JamPartFeeder`, `pickSuggestion` | Modalità «coda insieme». |
 | `jam_cache.dart`, `jam_online_adder.dart`, `jam_transport.dart` | | Cache temporanea, brani online, trasporto. |
 | `speaker_jam.dart` | `SpeakerJam`, `SpeakerJamPort` | Politica pura della Jam della cassa. |
@@ -65,7 +66,9 @@ Stato e orchestrazione:
 | `lib/providers/jam_providers.dart` | `JamController` | Orchestrazione. `openSpeakerJam()` apre la Jam in attesa. |
 | `lib/providers/jam_media.dart`, `jam_local_queue.dart` | `JamMedia`, `JamLocalQueue` | File, metadati, copertine e coda locale messa da parte. |
 | `lib/providers/speaker_providers.dart` | `speakerJamProvider`, `announcedJamProvider` | Cablaggio della cassa. |
-| `lib/ui/screens/jam/` | `jam_screen.dart`, `jam_remote_sheets.dart`, `speaker_sheets.dart` | UI. La cassa Bluetooth è la sezione «Jam sulla cassa» di `jam_outputs_sheet.dart`. |
+| `lib/providers/jam_request_list.dart`, `jam_requests_open.dart` | `jamRequestListProvider`, `jamRequestsOpenProvider` | Elenco delle richieste per la UI e apertura del foglio da contatori e avviso. |
+| `lib/providers/hub_notices.dart` | `HubNotices` | Notifica Android e avviso desktop per richieste e offerte di file. |
+| `lib/ui/screens/jam/` | `jam_screen.dart`, `jam_requests_sheet.dart`, `jam_remote_sheets.dart`, `speaker_sheets.dart` | UI. La cassa Bluetooth è la sezione «Jam sulla cassa» di `jam_outputs_sheet.dart`. |
 
 ### Jam a distanza (`lib/services/jam/remote/`)
 | File | Simbolo | Ruolo |
@@ -74,7 +77,8 @@ Stato e orchestrazione:
 | `jam_wire.dart` | `JamWire`, `JamMsg`, `JamProtocol`, `JamDropLog`, `JamHostSecrets` | Radice della libreria (puro, senza I/O): costanti, derivazioni, topic, normalizzazione del codice. Le altre sono `part`. |
 | `jam_channel.dart` | `JamChannel` | Coppia di direzioni di una sessione: contatori, chiavi, buste (seal/open). |
 | `jam_handshake.dart` | `JamPairKeys`, `JamHostRequest`, `JamGuestRequest` | Richiesta guest→host: costruzione, apertura con le prove, chiavi della coppia. |
-| `jam_codes.dart` | `JamQr`, `JamAdvert`, `JamCodeInfo`, `JamCodeKeys` | QR, annunci Bluetooth, lobby e CODE. |
+| `jam_codes.dart` | `JamQr`, `JamAdvert`, `JamCodeInfo`, `JamCodeKeys` | QR, annunci Bluetooth, lobby (con la sveglia) e CODE. |
+| `jam_bridge_publish.dart` | (`part` di `jam_bridge_host.dart`) | Quando l'host dice CODE e lobby. |
 | `jam_schema.dart` | `packState`, `packStateOffThread` | Corpo: padding, zlib, JSON, schema che costruisce il messaggio; dimensione dello STATE. |
 | `jam_message.dart` | `JamMessage` (`sealed`) e una sottoclasse per `JamMsg` (`JamAcceptMsg`, `JamStateMsg`, …) | Messaggio già tipizzato (parse, non validate); `switch` esaustivo in guest e ponte. `body` solo per i test. |
 | `jam_crypto.dart` | `JamCrypto`, `SodiumJamCrypto`, `JamKey` | Cifratura: X25519, HKDF, XChaCha20-Poly1305 (`sodium`, D-252). |
@@ -156,6 +160,17 @@ Backup automatico (R-241): `runAutoBackupIfDue` scrive `freekmusic-auto-<data>.z
 - **Video karaoke nella Jam (fase 148, D-710)**: con un item karaoke di YouTube ogni dispositivo mostra il video allineato alla posizione della Jam (dettagli in `online.md`, «Video karaoke»); il protocollo non cambia. Il karaoke col modello resta tolto (sotto).
 - **Karaoke tolto dalla Jam (D-623, fase 130)**: `JamState` non ha più il campo `'kar'` e non esistono i comandi `karaoke` e `karaokeGuests`. Compatibilità: uno stato di una versione vecchia con `kar` si legge normalmente (la chiave è ignorata, come ogni chiave sconosciuta); un comando `karaoke`/`karaokeGuests` non è più un tipo noto, quindi `JamCommand.tryParse` dà `null` e il canale lo scarta senza errori (la LAN risponde 400, il ponte lo lascia cadere). Una versione vecchia che riceve stati nuovi non vede `kar` e suona senza filtro. Il microfono non compare durante una Jam. Nessuna modifica alla crittografia.
 
+### Richieste d'ingresso (fase 252)
+- **Elenco, non «occupato».** Le richieste in attesa convivono in `JamHost.requests`; `pending` le ordina: amici provati, poi per arrivo, le scadute in coda. Si risponde dal foglio (`jam_requests_sheet.dart`); chiuderlo non risponde. Il protocollo non cambia: un ospite 1.9.0 riceve solo risposte che conosce, e il `busy` di un host 1.9.0 si legge ancora.
+- **Tetto.** 8 in attesa (`jamMaxPendingRequests`, le silenziose non contano): oltre, un estraneo riceve `tooMany`. Un amico provato entra in elenco anche oltre il tetto (una richiesta per amico) e ha un suo limite di 2 al minuto, che un impostore non può consumare. Una Jam piena risponde `full`.
+- **Chi può sostituire una richiesta** (una per mittente, scadenza ripartita): l'amico provato sostituisce la propria; senza prova si sostituisce solo la propria richiesta in LAN dallo stesso indirizzo, mai quella di un amico né una a distanza ancora in attesa (altrimenti `tooMany`; a distanza, dopo la scadenza sì). Il foglio mostra una sola scheda per mittente.
+- **«Accetta sempre»** (`JamGate.always`, salvata in `JamSecretStore`): vale solo se l'amicizia è provata in quella richiesta; bloccare, sospendere o togliere l'amico la leva. Bloccati e sospesi restano silenziosi e vedono la scadenza.
+- **Scadenza.** 5 min in LAN, 60 s a distanza, con un timer a scatto singolo per richiesta; scaduta resta fino al doppio del tempo, poi sparisce. Chiudere il ponte rifiuta gli ospiti a distanza in attesa.
+- **Lato di chi chiede.** Attesa con il tempo rimasto; scaduta, «aspetta un momento» (429) o `busy` (409) offrono «Riprova» e «Chiudi». Un esito più vecchio di 6 minuti non si ripresenta riaprendo la schermata.
+- **Notifiche.** Android, app non in primo piano (anche uscendone con richieste senza risposta, `MainActivity.onStop`, mai per un cambio di configurazione): una sola notifica con id fisso; con una richiesta ha «Accetta» e «Rifiuta», con più richieste il conteggio e solo «Apri». Suona solo per una richiesta nuova (`setOnlyAlertOnce` sugli aggiornamenti del conteggio); quando il hub si ferma (`JamHost.changes` si chiude) la notifica si toglie. Se l'accettazione non riesce la notifica torna. Tornando nell'app si toglie e si apre il foglio. Un pulsante ad app morta la chiude soltanto; `setTimeoutAfter` la toglie comunque alla scadenza. Computer, finestra non in primo piano: avviso di sistema col conteggio a ogni nuova richiesta, senza azioni.
+- **Avviso e modali.** Un banner sotto un foglio non si può toccare: se un foglio copre la pagina (foglio stretto o la sua finestra sul desktop, `kCcSheetRoute`), una richiesta nuova apre da sé il foglio richieste sopra, e rifiutata l'ultima si torna al foglio sotto. Sopra un dialogo o mentre si scrive aspetta che si chiuda, poi compare il banner (o il foglio, se sotto c'è ancora un foglio). Il banner si chiude con la ✕: la richiesta resta in elenco e nei contatori. La cima del navigatore radice è in `topRouteProvider` (`ui/widgets/top_route.dart`).
+- **Chi aspetta tiene acceso.** Chiudere «Invita chi è vicino» ferma subito il codice, ma invito, ponte e hub restano finché `JamHost.waiting` (`stopInviting` si richiama all'ultima risposta, scadenza o rinuncia); chiuso «Dispositivi», il hub non si spegne con una richiesta in attesa.
+
 ## «Continua qui» (I-09) — progetto
 Requisiti R-278…R-297 in [`storico/feature/feature-continua-qui.md`](../storico/feature/feature-continua-qui.md); aspetto: mockup A in `storico/feature/mockup-continua-qui/a-sezione-continua/`. Nessuna migrazione del DB: solo una chiave di impostazioni («Suggerisci di continuare qui», accesa di base).
 
@@ -231,6 +246,7 @@ Capacità: chiave `"continue": 1` nel JSON di `/hello` (`offer_node.dart`, prese
 - **Riverpod: `ref` in `State.dispose()` lancia `StateError`** (il contesto è già smontato): leggi in `initState` il notifier o il container e invia da quelli (foglio del karaoke, `flush` dello throttle). In un test il `dispose` con invio pendente si prova con `pumpWidget(const SizedBox())`, non con un pop animato (il timer da 250 ms scatta prima).
 - **`SharedPreferencesAsync` su desktop** scrive nello stesso `shared_preferences.json` delle preferenze, che finisce nel backup: i segreti della Jam stanno in `jam_secrets.json` con `FileJamSecretStore` (D-269).
 - **`mqtt_client` non ascolta l'errore `done` del socket**: `MqttClientLink.connect` gira in `runZonedGuarded` con un `Completer` esterno. `test.mosquitto.org:8886` chiude dopo il CONNECT.
+- **Un broker può non tenere i messaggi «retained»** (`broker.emqx.io` li conferma ma non li consegna a chi si iscrive dopo, provato il 25/12): finché c'è un codice l'host ripete CODE e lobby ogni 2 s (l'ospite aspetta 4 s per broker); per un invito senza codice (Bluetooth) l'ospite, dopo essersi iscritto, pubblica sulla lobby una sveglia di 2 byte (`tWake`, mai «retained»; un 1.9.x la scarta per lunghezza) e l'host risponde al massimo una volta al secondo. Non contare mai su «retained» per un messaggio nuovo. Un ospite nuovo verso un host 1.9.x resta come prima.
 - **Un `StreamProvider<void>` non notifica dopo il primo evento** (`AsyncData(null)` è uguale al precedente): per «ticchettare» emetti un contatore `int` (interruttore «Jam sulla cassa»).
 - **Prefisso di rete su Android**: `java.net.NetworkInterface`, non i `LinkProperties` di `ConnectivityManager`, che non elencano l'interfaccia dell'hotspot (D-227).
 - **Su UniBA (Wi-Fi /16) i telefoni non si scoprono**: broadcast filtrato. Per provare Jam e invii usa l'hotspot di un telefono.

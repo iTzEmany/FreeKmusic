@@ -10,6 +10,9 @@ class FakeBroker {
   FakeBroker(this.entry);
   final BrokerEntry entry;
   bool up = true;
+
+  /// False: a retained publish is delivered live but never to a later subscriber (broker.emqx.io).
+  bool keepsRetained = true;
   final retained = <String, Uint8List>{};
 
   /// Every publish seen, in order; later tests scan it for plaintext.
@@ -27,7 +30,7 @@ class FakeBroker {
 
   void _publish(String topic, Uint8List bytes, bool retain) {
     log.add((topic: topic, bytes: bytes, retain: retain));
-    if (retain) retained[topic] = bytes;
+    if (retain && keepsRetained) retained[topic] = bytes;
     for (final l in _links) {
       if (l.subscribed.contains(topic)) l._deliver(topic, bytes);
     }

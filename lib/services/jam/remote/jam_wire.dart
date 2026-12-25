@@ -21,7 +21,7 @@ part 'jam_schema.dart';
 /// is a new decision (K-JD-03).
 abstract final class JamWire {
   static const version = 1;
-  static const tLobby = 1, tRequest = 2, tCode = 3;
+  static const tLobby = 1, tRequest = 2, tCode = 3, tWake = 4;
   static const maxEnvelope = 65536, maxRequest = 2048, maxCode = 2048;
   static const lobbyLength = 34;
   static const maxInflated = 512 * 1024;

@@ -20,6 +20,20 @@ abstract class ShareNotifier {
   });
   Future<void> clearOffer(String offerId);
 
+  /// The one notification of the Jam requests, replaced at every call ([alert]: ring again). With [requestId]
+  /// it has Accept and Decline for that request, without it only [open].
+  Future<void> showJamRequests({
+    String? requestId,
+    required String title,
+    required String body,
+    required String accept,
+    required String decline,
+    required String open,
+    required Duration timeout,
+    bool alert = true,
+  });
+  Future<void> clearJamRequests();
+
   /// Whether the app UI is on screen (activity resumed).
   Future<bool> isForeground();
 
@@ -31,6 +45,9 @@ abstract class ShareNotifier {
 
   /// Called when the app UI comes back to the foreground.
   void Function()? onAppResumed;
+
+  /// Called when the app UI leaves the screen (not for a rotation or the like).
+  void Function()? onAppPaused;
 }
 
 class NoopShareNotifier implements ShareNotifier {
@@ -40,6 +57,8 @@ class NoopShareNotifier implements ShareNotifier {
   void Function()? onDisableReceive;
   @override
   void Function()? onAppResumed;
+  @override
+  void Function()? onAppPaused;
 
   @override
   Future<void> startService(
@@ -57,6 +76,19 @@ class NoopShareNotifier implements ShareNotifier {
   @override
   Future<void> clearOffer(String offerId) async {}
   @override
+  Future<void> showJamRequests({
+    String? requestId,
+    required String title,
+    required String body,
+    required String accept,
+    required String decline,
+    required String open,
+    required Duration timeout,
+    bool alert = true,
+  }) async {}
+  @override
+  Future<void> clearJamRequests() async {}
+  @override
   Future<bool> isForeground() async => true;
 }
 
@@ -73,6 +105,8 @@ class AndroidShareNotifier implements ShareNotifier {
   void Function()? onDisableReceive;
   @override
   void Function()? onAppResumed;
+  @override
+  void Function()? onAppPaused;
 
   Future<dynamic> _onCall(MethodCall call) async {
     switch (call.method) {
@@ -83,6 +117,8 @@ class AndroidShareNotifier implements ShareNotifier {
         onDisableReceive?.call();
       case 'appResumed':
         onAppResumed?.call();
+      case 'appPaused':
+        onAppPaused?.call();
     }
     return null;
   }
@@ -122,6 +158,31 @@ class AndroidShareNotifier implements ShareNotifier {
   @override
   Future<void> clearOffer(String offerId) =>
       _invoke('clearOffer', {'offerId': offerId});
+
+  @override
+  Future<void> showJamRequests({
+    String? requestId,
+    required String title,
+    required String body,
+    required String accept,
+    required String decline,
+    required String open,
+    required Duration timeout,
+    bool alert = true,
+  }) =>
+      _invoke('showJamRequests', {
+        'requestId': requestId,
+        'title': title,
+        'body': body,
+        'accept': accept,
+        'decline': decline,
+        'open': open,
+        'timeoutMs': timeout.inMilliseconds,
+        'alert': alert,
+      });
+
+  @override
+  Future<void> clearJamRequests() => _invoke('clearJamRequests');
 
   @override
   Future<bool> isForeground() async {

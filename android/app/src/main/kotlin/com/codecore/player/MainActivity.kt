@@ -44,7 +44,10 @@ class MainActivity : AudioServiceActivity() {
     override fun onStop() {
         super.onStop()
         // Never while the user looks at the app, nor for a rotation or the like.
-        if (!isChangingConfigurations) IconBridge.apply(applicationContext)
+        if (!isChangingConfigurations) {
+            IconBridge.apply(applicationContext)
+            ShareBridge.channel?.invokeMethod("appPaused", null)
+        }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -181,6 +184,24 @@ class MainActivity : AudioServiceActivity() {
                         call.argument<String>("accept") ?: "OK",
                         call.argument<String>("decline") ?: "No",
                     )
+                    result.success(null)
+                }
+                "showJamRequests" -> {
+                    ShareNotifications.showJamRequests(
+                        ctx,
+                        call.argument<String>("requestId"),
+                        call.argument<String>("title") ?: "",
+                        call.argument<String>("body") ?: "",
+                        call.argument<String>("accept") ?: "OK",
+                        call.argument<String>("decline") ?: "No",
+                        call.argument<String>("open") ?: "OK",
+                        call.argument<Number>("timeoutMs")?.toLong() ?: 300_000L,
+                        call.argument<Boolean>("alert") ?: true,
+                    )
+                    result.success(null)
+                }
+                "clearJamRequests" -> {
+                    ShareNotifications.clearJamRequests(ctx)
                     result.success(null)
                 }
                 "isForeground" -> result.success(ShareBridge.foreground)

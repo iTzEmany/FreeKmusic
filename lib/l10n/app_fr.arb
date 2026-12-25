@@ -472,7 +472,6 @@
     }
   },
   "jamIncomingBody": "Écoutez ensemble depuis une file d’attente partagée.",
-  "jamIncomingDialog": "La musique est diffusée depuis cet appareil et vous pouvez tous les deux ajouter des titres.",
   "jamQueue": "File d’attente partagée",
   "jamModeHost": "File de l’hôte",
   "jamModeTogether": "File commune",
@@ -677,7 +676,7 @@
   "jamHostTag": "hôte",
   "jamSeekInvalid": "Position non valide pour ce titre",
   "jamEndConfirmTitle": "Terminer la Jam pour tous ?",
-  "jamEndConfirmBody": "{n, plural, one{L’invité sera déconnecté et la file partagée sera fermée.} other{Les {n} invités seront déconnectés et la file partagée sera fermée.}}",
+  "jamEndConfirmBody": "{n, plural, =0{La file partagée sera fermée.} one{L’invité sera déconnecté et la file partagée sera fermée.} other{Les {n} invités seront déconnectés et la file partagée sera fermée.}}",
   "jamEndConfirmAction": "Terminer",
   "jamParticipantsLabel": "{n, plural, =0{0 participants : {names}} one{1 participant : {names}} other{{n} participants : {names}}}",
   "jamWaitingEmpty": "Aucune Jam en cours",
@@ -3206,7 +3205,6 @@
   "jamBrokerRestore": "Rétablir",
   "jamBrokerMoveUp": "Monter",
   "jamBrokerRemove": "Retirer",
-  "jamSuspend": "Suspendre",
   "jamBlock": "Bloquer",
   "jamSuspendTitle": "Suspendre pour combien de temps ?",
   "jamUntilJamEnds": "Jusqu’à la fin de la Jam",
@@ -6121,5 +6119,132 @@
         "type": "String"
       }
     }
-  }
+  },
+  "jamNoticeJoinTitle": "{name} veut rejoindre ta Jam",
+  "@jamNoticeJoinTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamNoticeSummary": "{count, plural, =0{0 demande pour ta Jam} one{1 demande pour ta Jam} other{{count} demandes pour ta Jam}}",
+  "@jamNoticeSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeDesktopTitle": "{count, plural, =0{0 demande pour rejoindre} one{1 demande pour rejoindre} other{{count} demandes pour rejoindre}}",
+  "@jamNoticeDesktopTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamNoticeOpen": "Ouvrir les demandes",
+  "jamRequestsTitle": "Demandes pour rejoindre",
+  "jamRequestsTitleCount": "Demandes pour rejoindre ({count})",
+  "@jamRequestsTitleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsCounter": "{count, plural, =0{0 demande pour rejoindre} one{{count} demande pour rejoindre} other{{count} demandes pour rejoindre}}",
+  "@jamRequestsCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsJoinHint": "{count, plural, one{Veut rejoindre votre Jam.} other{Ils veulent rejoindre votre Jam.}}",
+  "@jamRequestsJoinHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsStartHint": "{count, plural, one{Veut lancer une Jam : la musique part de cet appareil.} other{Ils veulent lancer une Jam : la musique part de cet appareil.}}",
+  "@jamRequestsStartHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsToStart": "{count, plural, =0{0 demande pour lancer une Jam} one{{count} demande pour lancer une Jam} other{{count} demandes pour lancer une Jam}}",
+  "@jamRequestsToStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamRequestsSee": "Voir",
+  "jamRequestsEmpty": "Aucune demande",
+  "jamRequestLan": "Réseau local",
+  "jamRequestRemote": "À distance",
+  "jamRequestLeft": "restantes",
+  "jamRequestEnding": "expire bientôt",
+  "jamRequestExpiredAt": "Expirée à {time}",
+  "@jamRequestExpiredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestRemove": "Retirer de la liste",
+  "jamRequestMore": "Plus sur {name}",
+  "@jamRequestMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestAccept": "Accepter {name}",
+  "@jamRequestAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestDecline": "Refuser {name}",
+  "@jamRequestDecline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamAcceptAlways": "Toujours accepter",
+  "jamDoNotDisturb": "Ne pas déranger un moment",
+  "jamAlwaysTitle": "Entrent sans demander",
+  "jamAlwaysRemove": "Retirer",
+  "jamAskHint": "{count, plural, =0{Si la demande est acceptée, vous entrez automatiquement.} one{Si la demande est acceptée, vous entrez automatiquement. Il reste {count} minute pour répondre.} other{Si la demande est acceptée, vous entrez automatiquement. Il reste {count} minutes pour répondre.}}",
+  "@jamAskHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "jamAskLeft": "Expire dans {time}",
+  "@jamAskLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jamRequestCancelled": "Demande annulée",
+  "jamLooking": "Recherche de la Jam…"
 }

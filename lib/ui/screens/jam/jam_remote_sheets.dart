@@ -70,8 +70,13 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
     super.dispose();
   }
 
+  /// Also from under the requests sheet: no stale invitation stays below.
   void _close() {
-    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Navigator.of(context).pop();
+    if (!mounted) return;
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isActive) return;
+    final nav = Navigator.of(context);
+    route.isCurrent ? nav.pop() : nav.removeRoute(route);
   }
 
   void _openSettings() {

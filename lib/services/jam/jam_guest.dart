@@ -101,7 +101,8 @@ class JamGuest implements JamGuestLink {
             'port': ownPort,
             'token': rtoken,
           });
-      if (r.statusCode == 409 || r.statusCode == 429) return JamJoinOutcome.busy;
+      if (r.statusCode == 409) return JamJoinOutcome.busy;
+      if (r.statusCode == 429) return JamJoinOutcome.tooSoon;
       if (r.statusCode != 202 || r.data is! Map) return JamJoinOutcome.unreachable;
       _requestId = (r.data as Map)['requestId'] as String?;
     } on DioException catch (e) {

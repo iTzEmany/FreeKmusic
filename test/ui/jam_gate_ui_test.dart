@@ -3,17 +3,19 @@ import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/jam_gate_providers.dart';
 import 'package:codecore/services/jam/jam_gate.dart';
 import 'package:codecore/services/jam/jam_host.dart';
-import 'package:codecore/ui/screens/jam/jam_request_dialog.dart';
+import 'package:codecore/providers/jam_request_list.dart';
+import 'package:codecore/ui/screens/jam/jam_requests_sheet.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/widgets/duration_choice_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/jam_requests_fakes.dart' show jamTestNow, jamTestRequest, jamTestHosting;
 
-/// Records the declined requests; [initial] decides whether a Jam is running.
-class _DialogJam extends JamController {
-  _DialogJam(this.initial);
+/// Records the declined requests.
+class _Jam extends JamController {
+  _Jam(this.initial);
   final JamUiState initial;
   final declined = <String>[];
   @override
@@ -22,79 +24,95 @@ class _DialogJam extends JamController {
   void decline(JamRequest req) => declined.add(req.id);
 }
 
+/// One waiting request; the actions are the real ones.
+class _List extends JamRequestListNotifier {
+  _List(this.request);
+  final JamRequest request;
+  @override
+  JamRequestList build() => (requests: [request], waiting: 1);
+}
+
 void main() {
   final now = DateTime(2026, 1, 1, 12);
   JamGate newGate() => JamGate(MemoryJamSecretStore(), now: () => now);
 
-  Future<void> openDialog(WidgetTester t, JamGate gate, _DialogJam jam) async {
+  Future<void> settle(WidgetTester t) async {
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump();
+  }
+
+  /// The requests sheet on one request, with the real list actions over [gate].
+  Future<_Jam> openSheet(WidgetTester t, JamGate gate, JamUiState state) async {
     final h = await Harness.create(t);
-    final req = JamRequest(
-        id: 'r', fromId: 'x', fromName: 'Telefono', fromHost: '10.0.0.2',
-        fromPort: 1, token: 'tttttttt', receivedAt: now);
+    final jam = _Jam(state);
     await h.pump(
         t,
         Builder(
             builder: (c) => Scaffold(
-                body: TextButton(
-                    onPressed: () => showDialog<void>(context: c, builder: (_) => JamRequestDialog(request: req)),
-                    child: const Text('apri')))),
-        extraOverrides: [jamGateProvider.overrideWithValue(gate), jamProvider.overrideWith(() => jam)]);
+                body: TextButton(onPressed: () => showJamRequestsSheet(c), child: const Text('apri')))),
+        extraOverrides: [
+          jamGateProvider.overrideWithValue(gate),
+          jamProvider.overrideWith(() => jam),
+          jamRequestListProvider.overrideWith(() => _List(jamTestRequest('x', name: 'Telefono'))),
+          jamClockProvider.overrideWithValue(() => jamTestNow),
+        ]);
     await t.tap(find.text('apri'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
+    await settle(t);
+    await t.tap(find.byTooltip('Altro su Telefono'));
+    await settle(t);
+    return jam;
   }
 
-  testWidgets('dialog: Sospendi asks for a duration and suspends the sender', (t) async {
+  testWidgets('⋮ «Non disturbare» asks for a duration and suspends the sender', (t) async {
     final gate = newGate();
-    final jam = _DialogJam(const JamUiState());
-    await openDialog(t, gate, jam);
-    for (final a in ['Accetta', 'Rifiuta', 'Sospendi', 'Blocca']) {
-      expect(find.text(a), findsOneWidget);
-    }
-    await t.tap(find.text('Sospendi'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
-    await t.tap(find.text('15 minuti'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
-    expect(gate.suspended.single.id, 'x');
-    expect(gate.suspended.single.when, now.add(const Duration(minutes: 15)));
-    expect(jam.declined, ['r']);
-    expect(find.text('Telefono vuole avviare una Jam'), findsNothing);
-  });
-
-  testWidgets('dialog: Blocca blocks the sender', (t) async {
-    final gate = newGate();
-    final jam = _DialogJam(const JamUiState());
-    await openDialog(t, gate, jam);
-    await t.tap(find.text('Blocca'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
-    expect(gate.blocked.single.name, 'Telefono');
-    expect(jam.declined, ['r']);
-    expect(find.text('Telefono vuole avviare una Jam'), findsNothing);
-  });
-
-  testWidgets('dialog: «until the Jam ends» is offered only with a Jam running, and suspends with no expiry', (t) async {
-    var gate = newGate();
-    await openDialog(t, gate, _DialogJam(const JamUiState()));
-    await t.tap(find.text('Sospendi'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
+    final jam = await openSheet(t, gate, const JamUiState());
+    await t.tap(find.text('Non disturbare per un po’'));
+    await settle(t);
+    // «Until the Jam ends» means nothing with no Jam running.
     expect(find.text('Fino alla fine della Jam'), findsNothing);
+    await t.tap(find.text('15 minuti'));
+    await settle(t);
+    expect(gate.suspended.single.id, 'from-x');
+    expect(gate.suspended.single.when, now.add(const Duration(minutes: 15)));
+    expect(jam.declined, ['x']);
+  });
 
-    gate = newGate();
-    await t.pumpWidget(const SizedBox());
-    await openDialog(t, gate, _DialogJam(const JamUiState(phase: JamPhase.active, role: JamRole.host)));
-    await t.tap(find.text('Sospendi'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
+  testWidgets('with a Jam running it can be suspended until the Jam ends', (t) async {
+    final gate = newGate();
+    await openSheet(t, gate, jamTestHosting());
+    await t.tap(find.text('Non disturbare per un po’'));
+    await settle(t);
     await t.tap(find.text('Fino alla fine della Jam'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 600));
+    await settle(t);
     expect(gate.suspended.single.when, isNull);
+  });
+
+  testWidgets('⋮ «Blocca» blocks the sender and declines', (t) async {
+    final gate = newGate();
+    final jam = await openSheet(t, gate, const JamUiState());
+    await t.tap(find.text('Blocca'));
+    await settle(t);
+    expect(gate.blocked.single.name, 'Telefono');
+    expect(jam.declined, ['x']);
+  });
+
+  testWidgets('settings list who joins without asking, and «Togli» removes them', (t) async {
+    final gate = newGate();
+    await gate.ready;
+    gate.alwaysAccept('a', 'Tablet');
+    t.view.physicalSize = const Size(400, 1600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final h = await Harness.create(t);
+    await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.network)),
+        extraOverrides: [jamGateProvider.overrideWithValue(gate)]);
+    expect(find.text('Entrano senza chiedere'), findsOneWidget);
+    await t.tap(find.text('Togli'));
+    await t.pump();
+    await t.pump();
+    expect(gate.always, isEmpty);
+    expect(find.text('Tablet'), findsNothing);
   });
 
   testWidgets('settings lists show blocked and suspended senders and Sblocca removes them', (t) async {
