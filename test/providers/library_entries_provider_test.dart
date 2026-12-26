@@ -57,7 +57,7 @@ void main() {
     expect(identical(c.read(libraryEntriesProvider(all)).value, first), isTrue);
   });
 
-  test('favourite count ignores the Favourites search text', () async {
+  test('favourite count counts only the favourites', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     for (var i = 0; i < 3; i++) {
@@ -75,7 +75,6 @@ void main() {
     final c = ProviderContainer(overrides: [databaseProvider.overrideWithValue(db)]);
     addTearDown(c.dispose);
     c.listen(favoriteCountProvider, (_, _) {});
-    c.read(trackQueryProvider(true).notifier).update((q) => q.copyWith(text: 'zzz'));
     expect(await c.read(favoriteCountProvider.future), 2);
   });
 

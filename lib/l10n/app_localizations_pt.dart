@@ -11780,4 +11780,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsKwL19 => 'lixeira arquivos substituídos restaurar';
+
+  @override
+  String noResultsFor(String query) {
+    return 'Nenhum resultado para “$query”';
+  }
 }

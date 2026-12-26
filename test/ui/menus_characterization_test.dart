@@ -1,3 +1,4 @@
+import 'package:codecore/providers/list_sort_providers.dart';
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 // Characterization (38.5): the PopupMenuButton menus of lib/ui, one enum per menu (42.5);
@@ -228,15 +229,6 @@ JamUiState _jam({required bool host}) => JamUiState(
 // ---- Expected entries, in order. ----
 const _sleepIdle = ['15', '30', '45', '60', '-1'];
 const _sleepActive = ['15', '30', '45', '60', '-1', '0'];
-const _favoritesSort = [
-  'personal:asc',
-  'title:asc',
-  'artist:asc',
-  'album:asc',
-  'year:desc',
-  'added:desc',
-  'duration:desc',
-];
 const _queueMenu = ['Suggeriti recenti'];
 const _jamHostRow = ['Salta qui', 'Vai all’artista', 'Rimuovi'];
 const _jamGuestRow = ['Salta qui', 'Vai all’artista'];
@@ -620,19 +612,26 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('favourites sort: seven orders; «Titolo» sets the query sort', (
+  testWidgets('favourites sort: the «Ordina per» sheet; «Titolo» is saved', (
     tester,
   ) async {
     _phone(tester);
     final h = await Harness.create(tester, tracks: 2);
+    await tester.runAsync(() => h.db.update(h.db.tracks).write(const TracksCompanion(isFavorite: Value(true))));
     await h.pump(tester, const FavoritesScreen());
     await _settle(tester);
-    expect(await _open(tester, find.byTooltip('Ordina per')), _favoritesSort);
-    await _choose(tester, 'Titolo');
+    await tester.tap(find.byKey(const ValueKey('sort-button')));
+    await tester.pumpAndSettle();
+    expect(
+      [for (final k in ListScreen.favorites.keys) find.byKey(ValueKey(k)).evaluate().length],
+      List.filled(ListScreen.favorites.keys.length, 1),
+    );
+    await tester.tap(find.byKey(const ValueKey(SortKey.title)));
+    await tester.pumpAndSettle();
     final c = ProviderScope.containerOf(
       tester.element(find.byType(FavoritesScreen)),
     );
-    expect(c.read(trackQueryProvider(true)).sort, SortSpec.title);
+    expect(c.read(listSortProvider(ListScreen.favorites)), SortSpec.title);
     await h.dispose(tester);
   });
 

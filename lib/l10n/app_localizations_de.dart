@@ -11670,4 +11670,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsKwL19 => 'Papierkorb ersetzte Dateien wiederherstellen';
+
+  @override
+  String noResultsFor(String query) {
+    return 'Keine Ergebnisse für „$query“';
+  }
 }

@@ -11620,4 +11620,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsKwL19 => 'cestino file sostituiti ripristina';
+
+  @override
+  String noResultsFor(String query) {
+    return 'Nessun risultato per “$query”';
+  }
 }

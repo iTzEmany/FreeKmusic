@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../widgets/track_table.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/text_utils.dart';
 import '../../../data/sort_spec.dart';
 import '../../../core/app_log.dart';
 import '../../../data/db/app_database.dart' show Track;
@@ -11,6 +12,7 @@ import '../../../data/repositories/playlist_repository.dart' show PlaylistSummar
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/favorite_collections_providers.dart';
 import '../../../providers/library_providers.dart';
+import '../../../providers/list_sort_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/list_shuffle_providers.dart' show listKeyOf;
@@ -21,7 +23,7 @@ import '../../shell/shell_nav.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/async_body.dart';
-import '../../widgets/cc_sheet.dart';
+import '../../widgets/cc_search_field.dart';
 import '../../widgets/collection_header.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
@@ -30,21 +32,12 @@ import '../../widgets/playlist_cover.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/selection_bar.dart';
 import '../../widgets/share_collection.dart';
+import '../../widgets/sort_bar.dart';
 import '../../widgets/track_row.dart';
 import '../../widgets/track_row_selection.dart';
 import '../playlists/playlist_detail_screen.dart';
 import 'album_detail_screen.dart' show AlbumDetailScreen, collectionMeta;
 import 'all_tracks_screen.dart';
-
-const _menuSorts = [
-  SortSpec.personal,
-  SortSpec.title,
-  SortSpec.artist,
-  SortSpec.album,
-  SortSpec.year,
-  SortSpec.added,
-  SortSpec.duration,
-];
 
 /// The favourites as a collection page (pinned in the Library).
 class FavoritesScreen extends ConsumerStatefulWidget {
@@ -55,21 +48,15 @@ class FavoritesScreen extends ConsumerStatefulWidget {
 }
 
 class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
-  // A new sort is a new provider: keep the old list until it loads.
-  AsyncValue<List<Track>>? _prev;
+  final _search = TextEditingController();
+  String _text = '';
+  // A new sort or text is a new provider: keep the old list until it loads.
+  AsyncValue<List<Track>>? _prevAll, _prev;
 
-  String _sortLabel(BuildContext context, SortSpec o) {
-    final l = context.l10n;
-    return switch (o.key) {
-      SortKey.personal => l.sortDefault,
-      SortKey.title => l.sortTitle,
-      SortKey.artist => l.sortArtist,
-      SortKey.album => l.sortAlbum,
-      SortKey.year => l.sortYear,
-      SortKey.added => l.sortAdded,
-      SortKey.duration => l.sortDuration,
-      _ => l.sortDefault, // not offered here
-    };
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   List<Widget> _albumSlivers(BuildContext context, List<AlbumSummary> albums) {
@@ -114,21 +101,30 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final query = ref.watch(trackQueryProvider(true));
+    final sort = ref.watch(listSortProvider(ListScreen.favorites));
+    final plain = TrackQuery(favoritesOnly: true, sort: sort);
+    final query = plain.copyWith(text: _text);
+    // Everything saved (header, share, download) and what the search shows.
+    final everything = keepWhileLoading(ref.watch(tracksProvider(plain)), _prevAll);
     final tracks = keepWhileLoading(ref.watch(tracksProvider(query)), _prev);
+    _prevAll = everything.hasError ? null : everything;
     _prev = tracks.hasError ? null : tracks;
     final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctrl = ref.read(playerControllerProvider);
-    final list = tracks.value ?? const [];
+    final list = tracks.value ?? const <Track>[];
+    final all = everything.value ?? const <Track>[];
     for (final p in [favoriteAlbumsProvider, favoritePlaylistsProvider]) {
       ref.listen(p, (_, n) {
         if (n.hasError) AppLog.w('favourite collections failed', n.error, n.stackTrace);
       });
     }
-    final albums = ref.watch(favoriteAlbumsProvider).value ?? const <AlbumSummary>[];
-    final playlists = ref.watch(favoritePlaylistsProvider).value ?? const <PlaylistSummary>[];
+    final allAlbums = ref.watch(favoriteAlbumsProvider).value ?? const <AlbumSummary>[];
+    final allPlaylists = ref.watch(favoritePlaylistsProvider).value ?? const <PlaylistSummary>[];
+    final albums = filterByText(allAlbums, _text, (AlbumSummary a) => [a.title, a.artist]);
+    final playlists = filterByText(allPlaylists, _text, (PlaylistSummary p) => [l.playlistLabel(p.playlist.name)]);
+    final nothingSaved = all.isEmpty && allAlbums.isEmpty && allPlaylists.isEmpty;
     const playCtx = PlayContext(PlayContextKind.favorites);
-    final durationMs = list.fold<int>(0, (a, t) => a + playedDurationMs(t));
+    final durationMs = all.fold<int>(0, (a, t) => a + playedDurationMs(t));
     final extent = trackRowExtentOf(context, compact);
     final key = SelectionKey.favorites.key;
     final selection = RowSelection(
@@ -171,9 +167,13 @@ SliverToBoxAdapter(
               ),
             );
 
+    final noResults = SliverToBoxAdapter(
+      child: EmptyState(icon: Icons.search_off_rounded, message: l.noResultsFor(_text)),
+    );
+
     // One key for the pill and Play: they must be the same list (D-534).
 
-    final shuffleKey = listKeyOf([for (final t in list) t.id]);
+    final shuffleKey = listKeyOf([for (final t in all) t.id]);
 
     return SelectionScope(
       listKey: key,
@@ -184,57 +184,45 @@ SliverToBoxAdapter(
         name: l.navFavorites,
         cover: (s) =>
             PlaylistCover(size: s, favorites: true, radius: CcDims.rGrid),
-        meta: collectionMeta(l, tracks: list.length, durationMs: durationMs),
-        onPlay: list.isEmpty
+        meta: collectionMeta(l, tracks: all.length, durationMs: durationMs),
+        // The header is the whole collection: the search only narrows the rows, so nothing here jumps while typing.
+        onPlay: all.isEmpty
             ? null
             : () => ctrl.playAll(
-                list,
+                all,
                 context: playCtx,
                 listKey: shuffleKey,
               ),
-        downloadTracks: list,
-        onShare: list.isEmpty
+        downloadTracks: all,
+        onShare: all.isEmpty
             ? null
-            : (r) => shareTracks(context, ref, SharedKind.playlist, l.navFavorites, list, origin: r),
+            : (r) => shareTracks(context, ref, SharedKind.playlist, l.navFavorites, all, origin: r),
         scrollerCount: albums.length + playlists.length + list.length,
-        shuffleIds: list.isEmpty ? null : [for (final t in list) t.id],
+        shuffleIds: all.isEmpty ? null : [for (final t in all) t.id],
         shuffleKey: shuffleKey,
-        menu: IconButton(
-          tooltip: l.sortBy,
-          icon: const Icon(Icons.sort_rounded),
-          onPressed: () async {
-            final s = await showCcActionSheet<SortSpec>(
-              context: context,
-              title: l.sortBy,
-              groups: [
-                [
-                  for (final o in _menuSorts)
-                    CcAction(
-                      icon: Icons.sort_rounded,
-                      label: _sortLabel(context, o),
-                      value: o,
-                      selected: o.key == query.sort.key,
-                    ),
-                ],
-              ],
-            );
-            if (s != null) {
-              ref
-                  .read(trackQueryProvider(true).notifier)
-                  .update((q) => q.copyWith(sort: s));
-            }
-          },
-        ),
         slivers: [
+          // First and always there, so typing never remounts it.
+          SliverToBoxAdapter(
+            child: PageSearchBar(controller: _search, name: l.navFavorites, onQuery: (v) => setState(() => _text = v)),
+          ),
           ..._albumSlivers(context, albums),
           ..._playlistSlivers(context, playlists),
-          if (list.isNotEmpty && (albums.isNotEmpty || playlists.isNotEmpty))
-            SliverToBoxAdapter(child: SectionHeader(l.tracks, count: '${list.length}')),
+          if (all.isNotEmpty)
+            SliverToBoxAdapter(
+              child: SortBar(
+                countLabel: l.tracksCount(list.length),
+                screen: ListScreen.favorites,
+                sort: sort,
+                onChanged: ref.read(listSortProvider(ListScreen.favorites).notifier).set,
+              ),
+            ),
           SliverAsyncBody(
             value: tracks,
             onRetry: () => ref.invalidate(tracksProvider(query)),
             loading: rows,
-            data: (_) => list.isEmpty && albums.isEmpty && playlists.isEmpty ? emptyState : rows,
+            data: (_) => list.isEmpty && albums.isEmpty && playlists.isEmpty
+                ? (nothingSaved ? emptyState : noResults)
+                : rows,
           ),
         ],
       ),

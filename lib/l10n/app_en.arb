@@ -6294,5 +6294,13 @@
       }
     }
   },
-  "settingsKwL19": "trash bin replaced files restore"
+  "settingsKwL19": "trash bin replaced files restore",
+  "noResultsFor": "No results for “{query}”",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }

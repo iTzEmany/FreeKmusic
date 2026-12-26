@@ -97,24 +97,6 @@ class TrackQuery {
   int get hashCode => Object.hash(text, sort, favoritesOnly, filter);
 }
 
-class TrackQueryNotifier extends Notifier<TrackQuery> {
-  TrackQueryNotifier(this.favoritesOnly);
-
-  final bool favoritesOnly;
-
-  @override
-  TrackQuery build() => TrackQuery(favoritesOnly: favoritesOnly);
-
-  void update(TrackQuery Function(TrackQuery) change) => state = change(state);
-}
-
-/// Argument: favoritesOnly. Each list (all tracks / favourites) keeps its own
-/// sort order; the search text lives in the screen that types it.
-final trackQueryProvider =
-    NotifierProvider.family<TrackQueryNotifier, TrackQuery, bool>(
-      TrackQueryNotifier.new,
-    );
-
 Iterable<String?> trackSearchFields(Track t) => [t.title, t.artist, t.album];
 
 /// [all] filtered by [text] (accents ignored, D-500). A big list gets its

@@ -6291,5 +6291,13 @@
       }
     }
   },
-  "settingsKwL19": "Papierkorb ersetzte Dateien wiederherstellen"
+  "settingsKwL19": "Papierkorb ersetzte Dateien wiederherstellen",
+  "noResultsFor": "Keine Ergebnisse für „{query}“",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }

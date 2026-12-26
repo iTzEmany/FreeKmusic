@@ -11826,4 +11826,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsKwL19 => 'corbeille fichiers remplacés restaurer';
+
+  @override
+  String noResultsFor(String query) {
+    return 'Aucun résultat pour « $query »';
+  }
 }

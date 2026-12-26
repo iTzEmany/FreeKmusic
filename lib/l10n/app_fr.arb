@@ -6501,5 +6501,13 @@
       }
     }
   },
-  "settingsKwL19": "corbeille fichiers remplacés restaurer"
+  "settingsKwL19": "corbeille fichiers remplacés restaurer",
+  "noResultsFor": "Aucun résultat pour « {query} »",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }

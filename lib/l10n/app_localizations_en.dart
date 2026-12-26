@@ -11572,4 +11572,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsKwL19 => 'trash bin replaced files restore';
+
+  @override
+  String noResultsFor(String query) {
+    return 'No results for “$query”';
+  }
 }

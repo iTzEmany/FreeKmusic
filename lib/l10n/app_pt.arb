@@ -6501,5 +6501,13 @@
       }
     }
   },
-  "settingsKwL19": "lixeira arquivos substituídos restaurar"
+  "settingsKwL19": "lixeira arquivos substituídos restaurar",
+  "noResultsFor": "Nenhum resultado para “{query}”",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }

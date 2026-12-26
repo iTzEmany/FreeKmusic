@@ -6291,5 +6291,13 @@
       }
     }
   },
-  "settingsKwL19": "papelera archivos sustituidos restaurar"
+  "settingsKwL19": "papelera archivos sustituidos restaurar",
+  "noResultsFor": "Sin resultados para «{query}»",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }

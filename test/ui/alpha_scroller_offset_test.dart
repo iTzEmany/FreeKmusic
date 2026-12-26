@@ -72,7 +72,7 @@ void main() {
     await t.sendEventToBinding(p.scroll(const Offset(0, 400)));
     await t.pump();
     await _settle(t);
-    expect(find.byType(TextField), findsNothing);
+    expect(_headerHeight(t), 0);
     await _expectJump(t, header);
     await h.dispose(t);
   });

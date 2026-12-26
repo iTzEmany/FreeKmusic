@@ -11649,4 +11649,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsKwL19 => 'papelera archivos sustituidos restaurar';
+
+  @override
+  String noResultsFor(String query) {
+    return 'Sin resultados para «$query»';
+  }
 }

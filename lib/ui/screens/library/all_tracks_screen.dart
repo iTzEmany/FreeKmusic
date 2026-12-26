@@ -10,6 +10,7 @@ import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/list_shuffle_providers.dart' show listKeyOf;
 import '../../../providers/settings_providers.dart';
+import '../../../providers/list_sort_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../../data/db/app_database.dart';
@@ -18,7 +19,7 @@ import '../../widgets/empty_state.dart';
 import '../../../data/repositories/track_kinds.dart' show LibraryFilter;
 import '../../widgets/library_filter_bar.dart';
 import '../../widgets/play_buttons.dart';
-import '../../widgets/segmented_blocks.dart';
+import '../../widgets/sort_bar.dart';
 import '../../widgets/shuffle_button.dart';
 import '../../widgets/selection_bar.dart';
 import '../../widgets/track_row.dart' show trackRowWide;
@@ -31,20 +32,6 @@ import '../../widgets/cc_app_bar.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/page_frame.dart';
-
-String _sortLabel(BuildContext context, SortSpec o) {
-  final l = context.l10n;
-  return switch (o.key) {
-    SortKey.personal => l.sortDefault,
-    SortKey.title => l.sortTitle,
-    SortKey.artist => l.sortArtist,
-    SortKey.album => l.sortAlbum,
-    SortKey.year => l.sortYear,
-    SortKey.added => l.sortAdded,
-    SortKey.duration => l.sortDuration,
-    _ => l.sortDefault, // not offered here
-  };
-}
 
 class _AllTracksHeader extends StatelessWidget {
   const _AllTracksHeader({
@@ -85,17 +72,11 @@ class _AllTracksHeader extends StatelessWidget {
                   title,
                   style: wide ? theme.displaySmall : theme.headlineSmall,
                 ),
-                // No «0 brani» while loading or on error.
-                if (loaded) ...[
+                // The count is in the «Ordina per» row; no «0 minuti» while loading or on error.
+                if (loaded && shown.isNotEmpty) ...[
                   const SizedBox(height: CcDims.gap4),
                   Text(
-                    l.tracksAndDuration(
-                      l.tracksCount(shown.length),
-                      durationWords(
-                        l,
-                        shown.fold<int>(0, (sum, t) => sum + playedDurationMs(t)),
-                      ),
-                    ),
+                    durationWords(l, shown.fold<int>(0, (sum, t) => sum + playedDurationMs(t))),
                     style: theme.bodyMedium?.copyWith(color: cc.textMuted),
                   ),
                 ],
@@ -117,15 +98,15 @@ class _AllTracksHeader extends StatelessWidget {
   }
 }
 
-/// Every track as a collection: a fixed row with count, Play and Shuffle; search
-/// and sort chips follow the scroll (gone going down, back going up).
+/// Every track as a collection: title, Play, Shuffle and search stay; the filter
+/// and «Ordina per» follow the scroll (gone going down, back going up).
 class AllTracksScreen extends ConsumerStatefulWidget {
   const AllTracksScreen({super.key, this.initialSort, this.downloadedNoPlaylist = false});
 
   /// Only the downloaded tracks that are in no playlist (D-485).
   final bool downloadedNoPlaylist;
 
-  /// Sort applied on open (null: keep the current one).
+  /// Order of this opening only (null: the saved one); never written.
   final SortSpec? initialSort;
 
   @override
@@ -136,36 +117,25 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
   static final _selectionKey = SelectionKey.all.key;
   final _controller = TextEditingController();
   final _scroll = ScrollController();
-  // Read at use time: the shell resets this provider when Library is left.
-  TrackQueryNotifier get _query => ref.read(trackQueryProvider(false).notifier);
   // Local: another AllTracksScreen open at the same time keeps its own text.
   String _text = '';
+  late SortSpec? _opening = widget.initialSort;
   // A new query is a new provider: keep the old list on screen until it loads.
   AsyncValue<List<Track>>? _prev;
   final _header = ShrinkingHeaderController();
-
-  @override
-  void initState() {
-    super.initState();
-    final sort = widget.initialSort;
-    if (sort != null) {
-      Future<void>.microtask(() {
-        // A list shown from the last row up stays so.
-        if (mounted) {
-          _query.update((q) {
-            final reversed = q.sort.ascending != q.sort.key.ascendingForTracks;
-            return q.copyWith(sort: reversed ? SortSpec(sort.key, !sort.ascending) : sort);
-          });
-        }
-      });
-    }
-  }
 
   @override
   void dispose() {
     _controller.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  ListScreen get _screen => widget.downloadedNoPlaylist ? ListScreen.downloaded : ListScreen.tracks;
+
+  void _choose(SortSpec spec) {
+    if (_opening != null) setState(() => _opening = null);
+    ref.read(listSortProvider(_screen).notifier).set(spec);
   }
 
   Widget _list(
@@ -186,11 +156,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
       sort: current,
       onSort: (c) {
         final next = current?.clicked(c) ?? TableSort(c);
-        _query.update(
-          (q) => q.copyWith(
-            sort: next.ascending ? c.sortSpec : SortSpec(c.sortSpec.key, !c.sortSpec.ascending),
-          ),
-        );
+        _choose(next.ascending ? c.sortSpec : SortSpec(c.sortSpec.key, !c.sortSpec.ascending));
       },
       // The queue is the list as shown, in the order of the sorted column.
       onPlay: (_, i) => ctrl.playFromList(list, i, context: ctx),
@@ -199,7 +165,12 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final query = ref.watch(trackQueryProvider(false)).copyWith(text: _text, filter: ref.watch(libraryFilterProvider(ListScreen.tracks)));
+    final saved = ref.watch(listSortProvider(_screen));
+    final query = TrackQuery(
+      text: _text,
+      sort: _opening ?? saved,
+      filter: widget.downloadedNoPlaylist ? LibraryFilter.all : ref.watch(libraryFilterProvider(ListScreen.tracks)),
+    );
     final fresh = widget.downloadedNoPlaylist
         ? ref.watch(downloadedNoPlaylistProvider(query))
         : ref.watch(tracksProvider(query));
@@ -242,6 +213,11 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
                 listKey: shuffleKey,
               ),
             ),
+            PageSearchBar(
+              controller: _controller,
+              name: widget.downloadedNoPlaylist ? context.l10n.downloadedNoPlaylist : context.l10n.allTracks,
+              onQuery: (v) => setState(() => _text = v),
+            ),
             Expanded(child: _scrollView(query, tracks, shown, compact, ctrl, ctx)),
           ],
         )),
@@ -262,7 +238,6 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
     // The A–Z strip only makes sense when the order is alphabetical; otherwise by position.
     final byTitle = query.sort.key == SortKey.title;
     final byArtist = query.sort.key == SortKey.artist;
-    // The table's headers sort and chips filter; the phone keeps its two bars.
     return LayoutBuilder(builder: (context, box) {
     final wide = trackRowWide(context, box.maxWidth);
     return AlphaScroller(
@@ -281,46 +256,15 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
           ShrinkingHeader(
             controller: _header,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PageSearchBar(
-                  controller: _controller,
-                  name: widget.downloadedNoPlaylist ? l.downloadedNoPlaylist : l.allTracks,
-                  onQuery: (v) => setState(() => _text = v),
+                if (!widget.downloadedNoPlaylist) const LibraryFilterBar(screen: ListScreen.tracks),
+                SortBar(
+                  countLabel: tracks.hasValue ? l.tracksCount(shown.length) : '',
+                  screen: _screen,
+                  sort: query.sort,
+                  onChanged: _choose,
                 ),
-                if (wide)
-                  _WideChips(
-                    query: query,
-                    showFilter: !widget.downloadedNoPlaylist,
-                    onAdded: (on) => _query.update(
-                      (q) => q.copyWith(
-                        sort: on ? SortSpec.added : SortSpec.personal,
-                      ),
-                    ),
-                  )
-                else ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    CcDims.margin,
-                    0,
-                    CcDims.margin,
-                    CcDims.gap8,
-                  ),
-                  child: SegmentedBlocks<SortSpec>(
-                    items: [
-                      for (final o in const [
-                        SortSpec.personal,
-                        SortSpec.title,
-                        SortSpec.artist,
-                        SortSpec.added,
-                      ])
-                        BlockItem(value: o, label: _sortLabel(context, o)),
-                    ],
-                    selected: SortSpec.tracks(query.sort.key),
-                    onChanged: (o) => _query.update((q) => q.copyWith(sort: o)),
-                  ),
-                ),
-                  if (!widget.downloadedNoPlaylist) const LibraryFilterBar(screen: ListScreen.tracks),
-                ],
               ],
             ),
           ),
@@ -340,7 +284,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
                           ? Icons.music_off
                           : Icons.search_off,
                       message: query.text.isNotEmpty
-                          ? l.noResults
+                          ? l.noResultsFor(query.text)
                           : widget.downloadedNoPlaylist
                               ? l.downloadedNoPlaylistEmpty
                               : query.filter == LibraryFilter.stream
@@ -355,63 +299,5 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
       ),
     );
     });
-  }
-}
-
-/// The wide window's filter: chips in one line (the sort is in the table's headers), plus «recently added», which has no column.
-class _WideChips extends ConsumerWidget {
-  const _WideChips({
-    required this.query,
-    required this.showFilter,
-    required this.onAdded,
-  });
-
-  final TrackQuery query;
-  final bool showFilter;
-  final ValueChanged<bool> onAdded;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final filter = ref.watch(libraryFilterProvider(ListScreen.tracks));
-    final names = {
-      LibraryFilter.all: l.showAll,
-      LibraryFilter.device: l.storageModeDevice,
-      LibraryFilter.stream: l.storageModeStream,
-    };
-    return Semantics(
-      container: true,
-      label: l.libraryFilterLabel,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          CcDims.margin,
-          0,
-          CcDims.margin,
-          CcDims.gap8,
-        ),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Wrap(
-            spacing: CcDims.gap8,
-            runSpacing: CcDims.gap4,
-            children: [
-              if (showFilter)
-                for (final f in LibraryFilter.values)
-                  ChoiceChip(
-                    label: Text(names[f]!),
-                    selected: filter == f,
-                    onSelected: (_) =>
-                        ref.read(libraryFilterProvider(ListScreen.tracks).notifier).set(f),
-                  ),
-              FilterChip(
-                label: Text(l.sortAdded),
-                selected: query.sort.key == SortKey.added,
-                onSelected: onAdded,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

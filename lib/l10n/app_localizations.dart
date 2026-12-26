@@ -17997,6 +17997,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'cestino file sostituiti ripristina'**
   String get settingsKwL19;
+
+  /// No description provided for @noResultsFor.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun risultato per “{query}”'**
+  String noResultsFor(String query);
 }
 
 class _AppLocalizationsDelegate

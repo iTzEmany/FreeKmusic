@@ -7341,5 +7341,13 @@
       }
     }
   },
-  "settingsKwL19": "cestino file sostituiti ripristina"
+  "settingsKwL19": "cestino file sostituiti ripristina",
+  "noResultsFor": "Nessun risultato per “{query}”",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }
