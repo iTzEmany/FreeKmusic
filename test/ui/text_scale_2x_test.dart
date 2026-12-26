@@ -16,6 +16,11 @@ import 'package:codecore/services/online/enrich/enrichment_service.dart' show En
 import 'package:codecore/services/online/enrich/second_opinion.dart';
 import 'package:codecore/ui/screens/import/import_detail_screen.dart';
 import 'package:codecore/ui/screens/library/search_section_screen.dart';
+import 'package:codecore/ui/screens/library/favorites_screen.dart';
+import 'package:codecore/ui/screens/library/library_genres_screen.dart';
+import 'package:codecore/ui/screens/releases/followed_artists_screen.dart';
+import 'package:codecore/ui/screens/search/genre_screen.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:codecore/ui/screens/library/second_opinion_log_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/podcast/podcast_detail_screen.dart';
@@ -95,6 +100,9 @@ void main() {
 
   // Fase 262.2: list rows grow with the text, on the narrowest phone.
   Future<int> seed(Harness h) async {
+    await h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'), isFavorite: Value(true)));
+    await h.db.into(h.db.followedArtists).insert(FollowedArtistsCompanion.insert(
+        ytmId: 'UCf', name: 'Un artista seguito dal nome piuttosto lungo', followedAt: const Value(0)));
     final pl = await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Viaggio in macchina', createdAt: 0));
     await PodcastRepository(h.db).subscribe(
       'https://example.test/feed',
@@ -116,6 +124,12 @@ void main() {
 
   final rows = <String, Widget Function(int importId)>{
     'library': (_) => const Scaffold(body: LibraryScreen()),
+    'all tracks': (_) => const AllTracksScreen(),
+    'downloaded': (_) => const AllTracksScreen(downloadedNoPlaylist: true),
+    'favorites': (_) => const FavoritesScreen(),
+    'followed artists': (_) => const FollowedArtistsScreen(),
+    'genres': (_) => const LibraryGenresScreen(),
+    'genre': (_) => const GenreScreen(genre: 'Rock'),
     'albums': (_) => const AlbumsScreen(),
     'artists': (_) => const ArtistsScreen(),
     'playlists': (_) => const PlaylistsScreen(),

@@ -75,7 +75,7 @@ Stream<List<T>> _stream<T>(bool fails) => fails ? Stream.error(_broken()) : Stre
 
 void main() {
   testWidgets('Generi', (t) => _errorRetryEmpty(t, const LibraryGenresScreen(),
-      (fails) => genresProvider.overrideWith((ref) => _stream(fails())), 'Nessun risultato'));
+      (fails) => genresProvider.overrideWith((ref) => _stream(fails())), 'Nessun genere'));
 
   testWidgets('Nuove uscite', (t) => _errorRetryEmpty(t, const NewReleasesScreen(),
       (fails) => recentReleasesProvider.overrideWith((ref, _) => _stream(fails())), 'Nessuna nuova uscita'));

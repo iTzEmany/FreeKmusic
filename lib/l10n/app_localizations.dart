@@ -18003,6 +18003,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun risultato per “{query}”'**
   String noResultsFor(String query);
+
+  /// No description provided for @genreEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano di questo genere'**
+  String get genreEmpty;
+
+  /// No description provided for @genresEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun genere'**
+  String get genresEmpty;
+
+  /// No description provided for @genreSuggestedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Suggeriti online'**
+  String get genreSuggestedTitle;
+
+  /// No description provided for @genreMixOnTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Casuale+ attivo'**
+  String get genreMixOnTitle;
+
+  /// No description provided for @genreMixOnHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Dopo i tuoi brani compaiono suggerimenti online, segnati «Suggerito». Non vengono salvati.'**
+  String get genreMixOnHelp;
 }
 
 class _AppLocalizationsDelegate

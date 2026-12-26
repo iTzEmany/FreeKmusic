@@ -7349,5 +7349,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "genreEmpty": "Nessun brano di questo genere",
+  "genresEmpty": "Nessun genere",
+  "genreSuggestedTitle": "Suggeriti online",
+  "genreMixOnTitle": "Casuale+ attivo",
+  "genreMixOnHelp": "Dopo i tuoi brani compaiono suggerimenti online, segnati «Suggerito». Non vengono salvati."
 }

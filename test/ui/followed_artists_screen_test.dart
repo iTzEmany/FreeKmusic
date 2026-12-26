@@ -71,7 +71,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'zz');
     await tester.pump(const Duration(seconds: 1)); // the field's debounce
     await tester.pumpAndSettle();
-    expect(find.text('Nessun risultato'), findsOneWidget);
+    expect(find.text('Nessun risultato per “zz”'), findsOneWidget);
     await h.dispose(tester);
   });
 

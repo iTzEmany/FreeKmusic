@@ -11654,4 +11654,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String noResultsFor(String query) {
     return 'Sin resultados para «$query»';
   }
+
+  @override
+  String get genreEmpty => 'No hay canciones de este género';
+
+  @override
+  String get genresEmpty => 'No hay géneros';
+
+  @override
+  String get genreSuggestedTitle => 'Sugerencias en línea';
+
+  @override
+  String get genreMixOnTitle => 'Casuale+ activado';
+
+  @override
+  String get genreMixOnHelp =>
+      'Después de tus canciones aparecen sugerencias en línea, marcadas «Sugerida». No se guardan.';
 }

@@ -352,6 +352,9 @@ Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il mo
 ## Telaio delle pagine desktop (fase 157, D-720)
 `PageFrame` (`widgets/page_frame.dart`) dà a ogni pagina desktop lo stesso bordo sinistro: contenuto al massimo 1136 px centrato, margine reale 32 px da 1168 px; sotto 840 px non fa nulla. La home desktop è a 5 + 7 colonne con scaffali (`ShelfScroller`); il player desktop ha la barra lineare e Testo/Coda a tutta altezza a destra; il pannello destro dello shell è chiuso di default e ricordato (`sidePanel`, fuori dal backup). Anello di focus: `FocusRing` solo in modalità tastiera; bersagli desktop 36 px (guideline di `a11y_guidelines_test`), telefono 48 dp.
 
+## Schermate della Libreria (fase 264)
+Preferiti, Artisti seguiti, Generi, pagina di un genere, Scaricati senza playlist e Tutti i brani: titolo, `PageSearchBar`, `SortBar` (conteggio e «Ordina per»), contenuto; caricamento, errore e vuoto da `AsyncBody`/`EmptyState`, ricerca senza risultati da `NoResultsState` («Cancella ricerca»). La pagina di un genere osserva `genreMixProvider` solo con Casuale+ acceso (chiave: `listKeyOf` degli id salvati, ordinati): spento, nessuna richiesta di rete (D-1130).
+
 ## Azioni complete (I-01, I-07, I-06, I-05)
 Requisiti R-298…R-314 in [`storico/feature/feature-azioni-complete.md`](../storico/feature/feature-azioni-complete.md). **Nessuna migrazione del DB**, nessuna chiave di impostazioni nuova, nessuna rotta nuova.
 

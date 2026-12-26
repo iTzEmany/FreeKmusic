@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/sort_spec.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/folder_actions.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/player_providers.dart';
@@ -225,6 +226,30 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
     );
   }
 
+  Widget _empty(TrackQuery query) {
+    final l = context.l10n;
+    if (query.text.isNotEmpty) {
+      return NoResultsState(
+        query: query.text,
+        onClear: () {
+          _controller.clear();
+          setState(() => _text = '');
+        },
+      );
+    }
+    if (widget.downloadedNoPlaylist) {
+      return EmptyState(icon: Icons.music_off, message: l.downloadedNoPlaylistEmpty);
+    }
+    final streamed = query.filter == LibraryFilter.stream;
+    final all = query.filter == LibraryFilter.all;
+    return EmptyState(
+      icon: Icons.music_off,
+      message: streamed ? l.noStreamedTracks : l.noTracks,
+      actionLabel: all ? l.addFolder : null,
+      onAction: all ? () => addFolderAndScan(ref) : null,
+    );
+  }
+
   Widget _scrollView(
     TrackQuery query,
     AsyncValue<List<Track>> tracks,
@@ -238,6 +263,8 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
     // The A–Z strip only makes sense when the order is alphabetical; otherwise by position.
     final byTitle = query.sort.key == SortKey.title;
     final byArtist = query.sort.key == SortKey.artist;
+    // Nothing saved at all: only the empty state, no filter and no «Ordina per».
+    final bare = tracks.hasValue && shown.isEmpty && query.text.isEmpty && query.filter == LibraryFilter.all;
     return LayoutBuilder(builder: (context, box) {
     final wide = trackRowWide(context, box.maxWidth);
     return AlphaScroller(
@@ -253,7 +280,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
       child: CustomScrollView(
         controller: _scroll,
         slivers: [
-          ShrinkingHeader(
+          if (!bare) ShrinkingHeader(
             controller: _header,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -279,18 +306,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
             data: (list) => list.isEmpty
                 ? SliverFillRemaining(
                     hasScrollBody: false,
-                    child: EmptyState(
-                      icon: query.text.isEmpty
-                          ? Icons.music_off
-                          : Icons.search_off,
-                      message: query.text.isNotEmpty
-                          ? l.noResultsFor(query.text)
-                          : widget.downloadedNoPlaylist
-                              ? l.downloadedNoPlaylistEmpty
-                              : query.filter == LibraryFilter.stream
-                                  ? l.noStreamedTracks
-                                  : l.noTracks,
-                    ),
+                    child: _empty(query),
                   )
                 : _list(list, query, compact, ctrl, ctx),
           ),

@@ -6509,5 +6509,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "genreEmpty": "Nenhuma faixa deste género",
+  "genresEmpty": "Nenhum género",
+  "genreSuggestedTitle": "Sugestões online",
+  "genreMixOnTitle": "Casuale+ ligado",
+  "genreMixOnHelp": "Depois das suas faixas aparecem sugestões online, marcadas «Sugerida». Não são guardadas."
 }

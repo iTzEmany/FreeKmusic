@@ -83,7 +83,13 @@ class _FollowedArtistsScreenState extends ConsumerState<FollowedArtistsScreen> {
           onChanged: ref.read(listSortProvider(ListScreen.followed).notifier).set,
         ),
         if (pending.isEmpty && shown.isEmpty)
-          EmptyState(icon: Icons.search_off_rounded, message: context.l10n.noResults),
+          NoResultsState(
+            query: _text,
+            onClear: () {
+              _search.clear();
+              setState(() => _text = '');
+            },
+          ),
       ],
     );
     return ListView.builder(

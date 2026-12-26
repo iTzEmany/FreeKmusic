@@ -6509,5 +6509,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "genreEmpty": "Aucun titre de ce genre",
+  "genresEmpty": "Aucun genre",
+  "genreSuggestedTitle": "Suggestions en ligne",
+  "genreMixOnTitle": "Casuale+ activé",
+  "genreMixOnHelp": "Après vos titres viennent des suggestions en ligne, marquées « Suggéré ». Elles ne sont pas enregistrées."
 }

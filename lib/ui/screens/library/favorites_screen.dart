@@ -37,7 +37,6 @@ import '../../widgets/track_row.dart';
 import '../../widgets/track_row_selection.dart';
 import '../playlists/playlist_detail_screen.dart';
 import 'album_detail_screen.dart' show AlbumDetailScreen, collectionMeta;
-import 'all_tracks_screen.dart';
 
 /// The favourites as a collection page (pinned in the Library).
 class FavoritesScreen extends ConsumerStatefulWidget {
@@ -155,20 +154,22 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                 ),
               ),
             );
-    final emptyState =
-SliverToBoxAdapter(
-              child: EmptyState(
-                icon: Icons.favorite_border_rounded,
-                message: l.favoritesEmptyTitle,
-                help: l.favoritesEmptyHelp,
-                actionLabel: l.openAllTracks,
-                onAction: () =>
-                    ShellNav.open<void>(context, const AllTracksScreen()),
-              ),
-            );
+    final emptyState = SliverToBoxAdapter(
+      child: EmptyState(
+        icon: Icons.favorite_border_rounded,
+        message: l.favoritesEmptyTitle,
+        help: l.favoritesEmptyHelp,
+      ),
+    );
 
     final noResults = SliverToBoxAdapter(
-      child: EmptyState(icon: Icons.search_off_rounded, message: l.noResultsFor(_text)),
+      child: NoResultsState(
+        query: _text,
+        onClear: () {
+          _search.clear();
+          setState(() => _text = '');
+        },
+      ),
     );
 
     // One key for the pill and Play: they must be the same list (D-534).
@@ -219,7 +220,7 @@ SliverToBoxAdapter(
           SliverAsyncBody(
             value: tracks,
             onRetry: () => ref.invalidate(tracksProvider(query)),
-            loading: rows,
+            loading: SliverToBoxAdapter(child: RowsLoading(rowHeight: extent)),
             data: (_) => list.isEmpty && albums.isEmpty && playlists.isEmpty
                 ? (nothingSaved ? emptyState : noResults)
                 : rows,

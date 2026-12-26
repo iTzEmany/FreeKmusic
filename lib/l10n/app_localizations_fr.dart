@@ -11831,4 +11831,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String noResultsFor(String query) {
     return 'Aucun résultat pour « $query »';
   }
+
+  @override
+  String get genreEmpty => 'Aucun titre de ce genre';
+
+  @override
+  String get genresEmpty => 'Aucun genre';
+
+  @override
+  String get genreSuggestedTitle => 'Suggestions en ligne';
+
+  @override
+  String get genreMixOnTitle => 'Casuale+ activé';
+
+  @override
+  String get genreMixOnHelp =>
+      'Après vos titres viennent des suggestions en ligne, marquées « Suggéré ». Elles ne sont pas enregistrées.';
 }

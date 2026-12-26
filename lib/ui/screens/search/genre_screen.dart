@@ -8,7 +8,11 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/selection_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
-import '../../../providers/list_shuffle_providers.dart' show listKeyOf;
+import '../../../core/constants.dart';
+import '../../../core/text_utils.dart';
+import '../../../data/sort_spec.dart';
+import '../../../providers/list_shuffle_providers.dart' show ShuffleMode, listKeyOf, listShuffleProvider;
+import '../../../providers/list_sort_providers.dart';
 import '../../../providers/library_add_providers.dart';
 import '../../../providers/track_state_providers.dart';
 import '../../../providers/youtube_providers.dart';
@@ -19,6 +23,11 @@ import '../../../providers/player_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/async_body.dart';
+import '../../widgets/cc_search_field.dart';
+import '../../widgets/page_frame.dart';
+import '../../widgets/section_header.dart';
+import '../../widgets/sort_bar.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/track_actions.dart' show downloadOnline, showOnlineActions;
 import '../online/online_song_row.dart';
@@ -95,41 +104,89 @@ List<Widget> mixSlivers(
   ];
 }
 
-/// Tracks of one genre, with an online suggestion every second one (D-356).
-class GenreScreen extends ConsumerWidget {
+/// The saved tracks of one genre, searched and sorted; the online suggestions
+/// only with Casuale+ on, under them (D-1130).
+class GenreScreen extends ConsumerStatefulWidget {
   const GenreScreen({super.key, required this.genre});
 
   final String genre;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GenreScreen> createState() => _GenreScreenState();
+}
+
+class _GenreScreenState extends ConsumerState<GenreScreen> {
+  final _search = TextEditingController();
+  String _text = '';
+  // A new order is a new read: keep the list until it arrives.
+  AsyncValue<List<Track>>? _prev;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// No list to show: loading, failed or no track.
+  Widget _noList(AsyncValue<List<Track>> value) {
     final l = context.l10n;
-    final tracks =
-        ref.watch(genreTracksProvider(genre)).value ?? const <Track>[];
-    final mix = ref.watch(genreMixProvider(genre)).value ?? GenreMixState.none;
-    final rows = interleave(tracks, mix);
-    final (:items, :itemAt) = mixItemsOf(rows);
+    return Scaffold(
+      appBar: CcAppBar(title: widget.genre),
+      body: PageFrame.list(
+        child: AsyncBody(
+          value: value,
+          onRetry: () => ref.invalidate(genreTracksProvider(widget.genre)),
+          isEmpty: (t) => t.isEmpty,
+          empty: EmptyState(
+            icon: Icons.music_note_rounded,
+            message: l.genreEmpty,
+            actionLabel: l.back,
+            onAction: () => Navigator.of(context).maybePop(),
+          ),
+          data: (_) => const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final genre = widget.genre;
+    final value = keepWhileLoading(ref.watch(genreTracksProvider(genre)), _prev);
+    _prev = value.hasError ? null : value;
+    final tracks = value.value;
+    if (tracks == null || tracks.isEmpty) return _noList(value);
+    // The saved tracks only, in any order: the mode survives a sort, a search and the suggestions.
+    final shuffleIds = [for (final t in tracks) t.id];
+    final shuffleKey = listKeyOf([...shuffleIds]..sort());
+    // Off (or the build without YouTube): the mix is never read, so nothing is asked to the network.
+    final plus = kEnableYoutube && ref.watch(listShuffleProvider(shuffleKey)) == ShuffleMode.plus;
+    final mix = plus ? ref.watch(genreMixProvider(genre)).value ?? GenreMixState.none : GenreMixState.none;
+    final shown = filterByText(tracks, _text, trackSearchFields);
+    final searching = _text.isNotEmpty;
+    final suggestions = <MixRow<Track>>[
+      if (!searching) ...[
+        for (final s in mix.suggested) (track: null, suggestion: s),
+        for (var i = 0; i < mix.incoming; i++) (track: null, suggestion: null),
+      ],
+    ];
+    List<MixItem> itemsOf(List<Track> list) =>
+        mixItemsOf([for (final t in list) (track: t, suggestion: null), ...suggestions]).items;
     final ctrl = ref.read(playerControllerProvider);
     final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctx = PlayContext(PlayContextKind.playlist, genre);
     final key = SelectionKey.genreOf(genre);
-    final shuffleIds = [for (final i in items) ?i.track?.id];
-    final shuffleKey = listKeyOf(shuffleIds);
     final selection = RowSelection(
       listKey: key,
-      visibleIds: [for (final t in tracks) t.id],
+      visibleIds: [for (final t in shown) t.id],
     );
-    if (tracks.isEmpty) {
-      return Scaffold(
-        appBar: CcAppBar(title: genre),
-        body: EmptyState(icon: Icons.music_note_rounded, message: l.noResults),
-      );
-    }
+    final rowItems = itemsOf(shown);
     return SelectionScope(
       listKey: key,
       visibleIds: selection.visibleIds,
       child: CollectionScaffold(
-        selectionBar: SelectionBarSlot(listKey: key, tracks: tracks),
+        selectionBar: SelectionBarSlot(listKey: key, tracks: shown),
         title: genre,
         name: genre,
         meta: collectionMeta(
@@ -138,32 +195,85 @@ class GenreScreen extends ConsumerWidget {
           durationMs: tracks.fold<int>(0, (sum, t) => sum + playedDurationMs(t)),
         ),
         downloadTracks: tracks,
-        // The list as shown: the suggested songs that have arrived, in place.
-        onPlay: () => ctrl.playMixed(items, context: ctx, listKey: shuffleKey),
-        // The ids of the list ▶ plays: the songs shown (a suggested one has no id yet).
+        // The whole genre, plus the suggested songs that have arrived: the search only narrows the rows.
+        onPlay: () => ctrl.playMixed(itemsOf(tracks), context: ctx, listKey: shuffleKey),
         shuffleIds: shuffleIds,
         shuffleKey: shuffleKey,
         // Suggested songs in the list: Shuffle+ would go off anyway (R-18).
-        shufflePlus: !items.any((i) => i.online != null),
+        shufflePlus: mix.suggested.isEmpty,
         slivers: [
-          ...mixSlivers(
-            context,
-            rows: rows,
-            mix: mix,
-            compact: compact,
-            trackRow: (t, i) => LiveTrackRow(
-              track: t,
-              compact: compact,
-              selection: selection,
-              onTap: () => ctrl.playMixed(
-                items,
-                index: itemAt[i],
-                context: ctx,
-                listKey: shuffleKey,
-              ),
+          SliverToBoxAdapter(
+            child: PageSearchBar(controller: _search, name: genre, onQuery: (v) => setState(() => _text = v)),
+          ),
+          SliverToBoxAdapter(
+            child: SortBar(
+              countLabel: l.tracksCount(shown.length),
+              screen: ListScreen.genre,
+              sort: ref.watch(listSortProvider(ListScreen.genre)),
+              onChanged: ref.read(listSortProvider(ListScreen.genre).notifier).set,
             ),
           ),
+          // Always there: a sliver that comes and goes would remount the rows below.
+          SliverToBoxAdapter(child: plus && !searching && mix.off == null ? const _MixOnNotice() : const SizedBox.shrink()),
+          if (shown.isEmpty)
+            SliverToBoxAdapter(
+              child: NoResultsState(
+                query: _text,
+                onClear: () {
+                  _search.clear();
+                  setState(() => _text = '');
+                },
+              ),
+            ),
+          SliverFixedExtentList.builder(
+            itemCount: shown.length,
+            itemExtent: trackRowExtentOf(context, compact),
+            itemBuilder: (_, i) => LiveTrackRow(
+              track: shown[i],
+              compact: compact,
+              selection: selection,
+              onTap: () => ctrl.playMixed(rowItems, index: i, context: ctx, listKey: shuffleKey),
+            ),
+          ),
+          if (!searching && (suggestions.isNotEmpty || mix.off != null)) ...[
+            if (suggestions.isNotEmpty)
+              SliverToBoxAdapter(
+                child: SectionHeader(
+                  l.genreSuggestedTitle,
+                  count: mix.suggested.isEmpty ? null : '${mix.suggested.length}',
+                ),
+              ),
+            ...mixSlivers(
+              context,
+              rows: suggestions,
+              mix: mix,
+              compact: compact,
+              trackRow: (_, _) => const SizedBox.shrink(), // no library row here
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// Says why other songs follow the saved ones.
+class _MixOnNotice extends StatelessWidget {
+  const _MixOnNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap8),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: ListTile(
+          leading: Icon(Icons.shuffle_rounded, color: context.cc.textMuted),
+          title: Text(l.genreMixOnTitle, style: text.titleSmall),
+          subtitle: Text(l.genreMixOnHelp, style: text.bodySmall),
+        ),
       ),
     );
   }

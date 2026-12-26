@@ -37,6 +37,7 @@ import '../core/paths.dart';
 import 'database_providers.dart';
 import 'playlist_delete_providers.dart';
 import 'smart_playlist_providers.dart';
+import 'list_sort_providers.dart';
 import 'settings_providers.dart';
 import 'youtube_providers.dart' show downloadIndexProvider;
 import 'cache_for.dart';
@@ -404,7 +405,8 @@ final genresProvider = StreamProvider<List<GenreSummary>>(
 final genreTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
   (ref, genre) {
     ref.cacheFor(kFamilyCache);
-    return ref.watch(libraryQueriesProvider).watchGenreTracks(genre);
+    final sort = ref.watch(listSortProvider(ListScreen.genre));
+    return ref.watch(libraryQueriesProvider).watchGenreTracks(genre, sort: sort);
   });
 
 /// Every visible track, normalised once per change of the

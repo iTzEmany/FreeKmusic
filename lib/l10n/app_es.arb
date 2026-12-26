@@ -6299,5 +6299,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "genreEmpty": "No hay canciones de este género",
+  "genresEmpty": "No hay géneros",
+  "genreSuggestedTitle": "Sugerencias en línea",
+  "genreMixOnTitle": "Casuale+ activado",
+  "genreMixOnHelp": "Después de tus canciones aparecen sugerencias en línea, marcadas «Sugerida». No se guardan."
 }

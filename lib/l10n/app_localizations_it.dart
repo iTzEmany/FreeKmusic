@@ -11625,4 +11625,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String noResultsFor(String query) {
     return 'Nessun risultato per “$query”';
   }
+
+  @override
+  String get genreEmpty => 'Nessun brano di questo genere';
+
+  @override
+  String get genresEmpty => 'Nessun genere';
+
+  @override
+  String get genreSuggestedTitle => 'Suggeriti online';
+
+  @override
+  String get genreMixOnTitle => 'Casuale+ attivo';
+
+  @override
+  String get genreMixOnHelp =>
+      'Dopo i tuoi brani compaiono suggerimenti online, segnati «Suggerito». Non vengono salvati.';
 }

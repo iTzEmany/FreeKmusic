@@ -75,6 +75,8 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
       _own!.dispose();
       _own = null;
     }
+    // The owner emptied the field itself («Cancella ricerca»): the same text typed again is a new query.
+    if (widget.controller.text.isEmpty) _last = _query = '';
   }
 
   @override
