@@ -9,6 +9,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/radio_ops.dart';
 import '../../../providers/radio_providers.dart';
 import '../../../providers/settings_providers.dart';
+import '../../../services/radio/country_names.dart';
 import '../../../services/radio/radio_catalog.dart';
 import '../../../core/radio/radio_station.dart';
 import '../../../services/radio/regions.dart';
@@ -333,6 +334,65 @@ class GenreResultsSection extends ConsumerWidget {
           () => ref.invalidate(radioGenreProvider(tag)),
         ),
       ],
+    );
+  }
+}
+
+/// Under the radio search field: name results from two characters, one genre,
+/// or the sections ([mine] puts «Le mie radio» first).
+List<Widget> radioDiscoverSlivers({
+  required String query,
+  required String? genre,
+  required ValueChanged<String?> onGenre,
+  bool mine = false,
+}) {
+  if (query.length >= 2) return [SearchResultsSection(query: query)];
+  if (genre != null) {
+    return [
+      GenresSection(selected: genre, onSelect: onGenre),
+      GenreResultsSection(tag: genre, onClose: () => onGenre(null)),
+    ];
+  }
+  return [
+    if (mine) const MineSection(),
+    GenresSection(selected: null, onSelect: onGenre),
+    const NearYouSection(),
+    const TopSection(),
+  ];
+}
+
+/// The «only my country» filter, shown with results and with a genre.
+class RadioOnlyCountryChip extends ConsumerWidget {
+  const RadioOnlyCountryChip({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final onlyCountry = ref.watch(
+      settingsProvider.select((s) => s.radioOnlyCountry),
+    );
+    final code = ref.watch(radioCountryProvider);
+    final countryName = countryNameIn(
+      code,
+      Localizations.localeOf(context).languageCode,
+      ref
+              .watch(radioCountriesProvider)
+              .value
+              ?.where((c) => c.code == code)
+              .map((c) => c.name)
+              .firstOrNull ??
+          code,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: CcDims.gap8),
+      child: FilterChip(
+        key: const ValueKey('radio-only-country'),
+        label: Text(l.radioOnlyCountry(countryName)),
+        selected: onlyCountry,
+        onSelected: (v) => ref
+            .read(settingsProvider.notifier)
+            .update((s) => s.copyWith(radioOnlyCountry: v)),
+      ),
     );
   }
 }

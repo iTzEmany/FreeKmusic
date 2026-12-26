@@ -206,6 +206,7 @@ class PageSearchBar extends StatelessWidget {
     this.onSubmitted,
     this.onClear,
     this.focusNode,
+    this.debounce = CcTiming.debounce,
   }) : assert(name != null || hint != null);
 
   final TextEditingController controller;
@@ -222,6 +223,9 @@ class PageSearchBar extends StatelessWidget {
   final VoidCallback? onClear;
   final FocusNode? focusNode;
 
+  /// See [CcSearchField.debounce].
+  final Duration debounce;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap8),
@@ -233,6 +237,7 @@ class PageSearchBar extends StatelessWidget {
         onQuery: onQuery,
         onSubmitted: onSubmitted,
         onClear: onClear,
+        debounce: debounce,
         hint: hint ?? context.l10n.searchInName(name!),
         clearOnEscape: true,
       ),

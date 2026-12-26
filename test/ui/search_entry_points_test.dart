@@ -10,6 +10,7 @@ import 'package:codecore/providers/online_collection_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/shazam_providers.dart';
 import 'package:codecore/providers/smart_search_providers.dart';
+import 'package:codecore/providers/ui_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/online/catalog/collection_matcher.dart';
@@ -19,6 +20,7 @@ import 'package:codecore/services/online/search/shared_text.dart' show ShazamSha
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
 import 'package:codecore/ui/screens/radio/radio_actions.dart';
+import 'package:codecore/ui/screens/releases/followed_artists_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/shell/bottom_bar.dart';
@@ -185,6 +187,25 @@ void main() {
     await t.tap(find.text('Cerca a mano'));
     await _settle(t);
     _expectSearch(t, 'Two Band');
+    await h.dispose(t);
+  }, skip: !kEnableYoutube);
+
+  // F-1866 (265.6): the one Search page, lit as a tab, with the Music field ready.
+  testWidgets('«Cerca» of an empty followed artists page', (t) async {
+    final h = await _shell(t);
+    _container(t).read(navIndexProvider.notifier).set(NavTab.library.index);
+    await _settle(t);
+    unawaited(_container(t)
+        .read(tabNavigatorKeysProvider)[NavTab.library.index]
+        .currentState!
+        .push(MaterialPageRoute<void>(builder: (_) => const FollowedArtistsScreen())));
+    await _settle(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Cerca'));
+    await _settle(t);
+    _expectSearch(t, '');
+    expect(find.byType(SearchScreen, skipOffstage: false), findsOneWidget);
+    expect(_container(t).read(searchSectionProvider), SearchSection.music);
+    expect(_container(t).read(searchFocusProvider(SearchSection.music)).hasFocus, isTrue);
     await h.dispose(t);
   }, skip: !kEnableYoutube);
 

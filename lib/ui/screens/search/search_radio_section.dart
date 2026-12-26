@@ -4,12 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/nav_providers.dart' show SearchSection;
 import '../../../providers/ui_providers.dart';
+import '../../theme/tokens.dart';
 import '../../widgets/cc_search_field.dart';
-import '../../widgets/empty_state.dart';
+import '../../widgets/offline_row.dart';
+import '../radio/radio_sections.dart';
 import 'search_section_bar.dart';
 
-/// Search › Radio: its own field, no network yet (265.5 brings the discovery here).
-class SearchRadioSection extends ConsumerWidget {
+/// Search › Radio: by name, by genre, near you and the most listened. Nothing is
+/// asked until the section is on screen; once hidden, Riverpod pauses what it
+/// watches (D-1108). The region sheet opens only from «Vicino a te».
+class SearchRadioSection extends ConsumerStatefulWidget {
   const SearchRadioSection({super.key, required this.bar, required this.oneRow});
 
   /// See [SearchHead].
@@ -17,21 +21,49 @@ class SearchRadioSection extends ConsumerWidget {
   final bool oneRow;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final hint = context.l10n.radioSearchHint;
+  ConsumerState<SearchRadioSection> createState() => _SearchRadioSectionState();
+}
+
+class _SearchRadioSectionState extends ConsumerState<SearchRadioSection> {
+  bool _seen = false;
+  String _query = '';
+  String? _genre;
+
+  @override
+  Widget build(BuildContext context) {
+    _seen = _seen || TickerMode.valuesOf(context).enabled;
     return Column(
       children: [
         SearchHead(
-          bar: bar,
-          oneRow: oneRow,
+          bar: widget.bar,
+          oneRow: widget.oneRow,
           field: PageSearchBar(
             controller: ref.watch(searchControllerProvider(SearchSection.radio)),
             focusNode: ref.watch(searchFocusProvider(SearchSection.radio)),
-            hint: hint,
+            hint: context.l10n.radioSearchHint,
+            debounce: CcTiming.radioDebounce,
+            onQuery: (q) => setState(() => _query = q),
           ),
         ),
-        Expanded(child: SingleChildScrollView(child: EmptyState(icon: Icons.radio_rounded, message: hint))),
+        if (_seen) ...[
+          const OfflineRow(),
+          Expanded(child: _list(context)),
+        ],
       ],
     );
   }
+
+  Widget _list(BuildContext context) => CustomScrollView(
+    slivers: [
+      if (_query.length >= 2 || _genre != null)
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: CcDims.margin),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: RadioOnlyCountryChip()),
+          ),
+        ),
+      ...radioDiscoverSlivers(query: _query, genre: _genre, onGenre: (t) => setState(() => _genre = t)),
+      SliverToBoxAdapter(child: SizedBox(height: CcDims.gap24 + context.dockInset)),
+    ],
+  );
 }

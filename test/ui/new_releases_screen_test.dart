@@ -1,4 +1,5 @@
 import 'package:codecore/ui/screens/search/search_screen.dart';
+import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
@@ -7,6 +8,7 @@ import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/online/online_album_screen.dart';
 import 'package:codecore/ui/screens/releases/followed_artists_screen.dart';
 import 'package:codecore/ui/screens/releases/new_releases_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -63,7 +65,11 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Cerca'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Cerca'));
     await _settle(tester);
-    expect(find.byType(SearchScreen), findsOneWidget);
+    // F-1866: the Search tab, not a second Search page (search_entry_points_test has the shell).
+    expect(find.byType(SearchScreen), findsNothing);
+    final container = ProviderScope.containerOf(tester.element(find.byType(NewReleasesScreen, skipOffstage: false)));
+    expect(container.read(navIndexProvider), NavTab.search.index);
+    expect(container.read(searchSectionProvider), SearchSection.music);
     await close(tester);
   });
 
