@@ -8750,7 +8750,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smartDeviceNone =>
-      'No device of yours: mark a trusted device as yours in Settings.';
+      'No device of yours: mark a paired device as yours in Settings.';
 
   @override
   String homeYearsAgoPlay(int count) {

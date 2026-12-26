@@ -4810,7 +4810,7 @@
   },
   "smartDeviceNeverSynced": "pas encore synchronisé",
   "smartDeviceUnknown": "appareil inconnu",
-  "smartDeviceNone": "Aucun appareil à vous : marquez un appareil de confiance comme le vôtre dans les réglages.",
+  "smartDeviceNone": "Aucun appareil à vous : marquez un appareil associé comme le vôtre dans les réglages.",
   "homeYearsAgoPlay": "{count, plural, =0{Lire les titres d’il y a 0 ans} one{Lire les titres d’il y a 1 an} other{Lire les titres d’il y a {count} ans}}",
   "@homeYearsAgoPlay": {
     "placeholders": {

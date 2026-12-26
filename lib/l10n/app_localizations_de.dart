@@ -8818,7 +8818,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get smartDeviceNone =>
-      'Kein eigenes Gerät: Markiere in den Einstellungen ein vertrauenswürdiges Gerät als deins.';
+      'Kein eigenes Gerät: Markiere in den Einstellungen ein gekoppeltes Gerät als deins.';
 
   @override
   String homeYearsAgoPlay(int count) {

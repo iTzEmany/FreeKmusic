@@ -8778,7 +8778,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get smartDeviceNone =>
-      'Nessun tuo dispositivo: in Impostazioni segna un dispositivo fidato come tuo.';
+      'Nessun tuo dispositivo: in Impostazioni segna un dispositivo abbinato come tuo.';
 
   @override
   String homeYearsAgoPlay(int count) {

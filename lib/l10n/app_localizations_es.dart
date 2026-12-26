@@ -8802,7 +8802,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get smartDeviceNone =>
-      'Ningún dispositivo tuyo: marca un dispositivo de confianza como tuyo en Ajustes.';
+      'Ningún dispositivo tuyo: marca un dispositivo emparejado como tuyo en Ajustes.';
 
   @override
   String homeYearsAgoPlay(int count) {

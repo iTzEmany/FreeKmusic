@@ -13585,7 +13585,7 @@ abstract class AppLocalizations {
   /// No description provided for @smartDeviceNone.
   ///
   /// In it, this message translates to:
-  /// **'Nessun tuo dispositivo: in Impostazioni segna un dispositivo fidato come tuo.'**
+  /// **'Nessun tuo dispositivo: in Impostazioni segna un dispositivo abbinato come tuo.'**
   String get smartDeviceNone;
 
   /// No description provided for @homeYearsAgoPlay.

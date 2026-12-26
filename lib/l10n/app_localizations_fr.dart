@@ -8947,7 +8947,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get smartDeviceNone =>
-      'Aucun appareil à vous : marquez un appareil de confiance comme le vôtre dans les réglages.';
+      'Aucun appareil à vous : marquez un appareil associé comme le vôtre dans les réglages.';
 
   @override
   String homeYearsAgoPlay(int count) {

@@ -8913,7 +8913,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get smartDeviceNone =>
-      'Nenhum dispositivo seu: marque um dispositivo confiável como seu nas configurações.';
+      'Nenhum dispositivo seu: marque um dispositivo emparelhado como seu nas Definições.';
 
   @override
   String homeYearsAgoPlay(int count) {
