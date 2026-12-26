@@ -245,6 +245,15 @@ void main() {
     expectStopped();
   });
 
+  test('removed with a request waiting: the hub goes away, everything stops', () async {
+    final host = await invited(['a']);
+    await remove();
+    hub().host = null; // as the hub's teardown does, in the same turn as the dispose
+    host.dispose();
+    await pumpEventQueue();
+    expectStopped();
+  });
+
   test('removed while requesting, then refused: stops', () async {
     final answer = Completer<JamJoinOutcome>();
     hub().host = JamHost(deviceId: 'h', deviceName: 'H');

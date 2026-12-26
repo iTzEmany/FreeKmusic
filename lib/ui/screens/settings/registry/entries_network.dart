@@ -138,7 +138,7 @@ final networkEntries = [
     title: (l) => l.jamBlockedTitle,
     shown: (ref) {
       final gate = ref.watch(jamGateProvider);
-      return gate.blocked.isNotEmpty || gate.suspended.isNotEmpty;
+      return gate.always.isNotEmpty || gate.blocked.isNotEmpty || gate.suspended.isNotEmpty;
     },
     ownGroups: true,
     builder: (_) => const JamGateTiles(),

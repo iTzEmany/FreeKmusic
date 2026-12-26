@@ -5077,7 +5077,7 @@
   "offlineForever": "Para siempre",
   "offlineManaged": "Gestionadas por la app",
   "offlineNone": "No guardar sin conexión",
-  "offlineAutoAsk": "¿Activar Descargar solas las canciones de las listas?",
+  "offlineAutoAsk": "¿Activar «Descargar solas las canciones de las listas»?",
   "offlineAutoAskBody": "Está desactivado: las canciones gestionadas no se descargarán hasta que lo actives. Vale para todas las listas gestionadas.",
   "offlineAutoAskYes": "Activar",
   "mobileDataTitle": "Usar datos móviles",

@@ -9544,7 +9544,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get offlineNone => 'Non tenere offline';
 
   @override
-  String get offlineAutoAsk => 'Accendere Scarica da solo i brani delle liste?';
+  String get offlineAutoAsk =>
+      'Accendere «Scarica da solo i brani delle liste»?';
 
   @override
   String get offlineAutoAskBody =>

@@ -147,9 +147,20 @@ void main() {
     stuck = true;
     final a = await ask(tester, 'Anna');
     platform.log.clear();
-    notices.onAction(a.id, true); // the receiver has already cancelled it
+    notices.onAction(a.id, true);
     await tester.pump();
-    expect(platform.log, ['jam ${a.id} ${l.jamIncomingTitle('Anna')}']);
+    expect(platform.log, ['clearJam', 'jam ${a.id} ${l.jamIncomingTitle('Anna')}']);
+    host.dispose();
+  });
+
+  testWidgets('a button of a request already gone clears the notification', (tester) async {
+    start();
+    await ask(tester, 'Anna');
+    current = JamHost(deviceId: 'me', deviceName: 'Me'); // the hub restarted
+    platform.log.clear();
+    notices.onAction('gone', true);
+    expect(platform.log, ['clearJam']);
+    current!.dispose();
     host.dispose();
   });
 

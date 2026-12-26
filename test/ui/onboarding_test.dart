@@ -98,7 +98,7 @@ void main() {
     }
     expect(_settings(tester).autoEnrich, isTrue);
     expect(_settings(tester).autoLyrics, isTrue);
-    await tester.tap(find.text('Arricchimento automatico'));
+    await tester.tap(find.text('Completa da solo i brani nuovi'));
     await _settle(tester);
     expect(_settings(tester).autoEnrich, isFalse);
     expect(_settings(tester).autoLyrics, isTrue);

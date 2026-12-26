@@ -9569,7 +9569,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get offlineAutoAsk =>
-      '¿Activar Descargar solas las canciones de las listas?';
+      '¿Activar «Descargar solas las canciones de las listas»?';
 
   @override
   String get offlineAutoAskBody =>

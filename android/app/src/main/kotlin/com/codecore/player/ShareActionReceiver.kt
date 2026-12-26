@@ -18,8 +18,8 @@ class ShareActionReceiver : BroadcastReceiver() {
                         val kind = if (intent.action == ShareNotifications.ACTION_ACCEPT)
                             "accept" else "decline"
                         ShareBridge.deliver("offerAction", mapOf("offerId" to offerId, "action" to kind)) {
-                            if (jam) ShareNotifications.clearJamRequests(context)
-                            else ShareNotifications.clearOffer(context, offerId)
+                            // The Jam notification is Dart's: it may have just posted it again.
+                            if (!jam) ShareNotifications.clearOffer(context, offerId)
                         }
                     }
                 }

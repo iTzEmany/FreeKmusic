@@ -40,8 +40,8 @@ object MediaDeleteBridge {
     fun detach(a: Activity) {
         if (activity !== a) return
         activity = null
-        // A recreated activity still gets the result.
-        if (pending != null && !a.isChangingConfigurations) fail(IllegalStateException("the app was closed"))
+        // A recreated activity (rotation, reclaimed behind the dialog) still gets the result.
+        if (pending != null && a.isFinishing) fail(IllegalStateException("the app was closed"))
     }
 
     fun register(messenger: BinaryMessenger, context: Context) {

@@ -15,6 +15,7 @@ class EngineBridges : FlutterPlugin {
     var audio: AudioChannel? = null
         private set
     private var activity: Activity? = null
+    private var keepOn = false // wanted by car mode: a new activity gets it again
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         val messenger = binding.binaryMessenger
@@ -42,10 +43,8 @@ class EngineBridges : FlutterPlugin {
         // Car mode: keep the screen on while it is open.
         MethodChannel(messenger, "codecore/screen").setMethodCallHandler { call, result ->
             if (call.method != "keepOn") return@setMethodCallHandler result.notImplemented()
-            val window = activity?.window
-                ?: return@setMethodCallHandler result.error("no_activity", "the app is not on screen", null)
-            if (call.arguments as? Boolean == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            keepOn = call.arguments as? Boolean == true
+            activity?.let(::applyKeepOn)
             result.success(null)
         }
     }
@@ -62,8 +61,15 @@ class EngineBridges : FlutterPlugin {
         JamBeaconBridge.detach()
     }
 
+    private fun applyKeepOn(a: Activity) {
+        val window = a.window ?: return
+        if (keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
     fun attach(a: Activity) {
         activity = a
+        applyKeepOn(a)
         audio?.activity = a
         MediaDeleteBridge.attach(a)
         SaveFileBridge.attach(a)
@@ -75,9 +81,12 @@ class EngineBridges : FlutterPlugin {
         SaveFileBridge.detach(a)
         JamBeaconBridge.onActivityDestroyed(a)
         if (activity !== a) return
-        audio?.answerPermissionRequests()
+        // A recreated activity still gets the dialogs' answers.
+        if (a.isFinishing) {
+            audio?.answerPermissionRequests()
+            CompanionResume.cancelPending()
+        }
         audio?.activity = null
-        CompanionResume.cancelPending()
         activity = null
     }
 }

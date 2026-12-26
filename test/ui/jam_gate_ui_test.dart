@@ -105,7 +105,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final h = await Harness.create(t);
-    await h.pump(t, const Scaffold(body: SettingsScreen(initial: SettingsPage.network)),
+    await h.pump(t, const Scaffold(body: SettingsPageView(SettingsPage.network, advanced: SettingsAdvanced.av9)),
         extraOverrides: [jamGateProvider.overrideWithValue(gate)]);
     expect(find.text('Entrano senza chiedere'), findsOneWidget);
     await t.tap(find.text('Togli'));

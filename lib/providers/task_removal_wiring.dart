@@ -23,12 +23,16 @@ AppLifecycleListener wireTaskRemoval(ProviderContainer c, CodecoreAudioHandler h
       final host = c.read(shareHubProvider.notifier).jamHost;
       final waiting = host?.waiting ?? false;
       if (waiting) {
+        void settled() {
+          answers = null;
+          fireAndLog(removal.recheck(), 'removed from recents: after the last request');
+        }
+
         answers ??= host!.changes.listen((_) {
           if (host.waiting) return;
           fireAndLog(answers!.cancel(), 'removed from recents: request listener');
-          answers = null;
-          fireAndLog(removal.recheck(), 'removed from recents: after the last request');
-        });
+          settled();
+        }, onDone: settled); // the hub stopped: nobody can answer any more
       }
       return waiting || s.active || s.phase == JamPhase.requesting || c.read(jamProvider.notifier).hostStarting ||
           (s.phase == JamPhase.ended && handler.hasRemote); // still tearing down

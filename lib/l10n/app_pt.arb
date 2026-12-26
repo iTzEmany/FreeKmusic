@@ -5287,7 +5287,7 @@
   "offlineForever": "Para sempre",
   "offlineManaged": "Geridas pela app",
   "offlineNone": "Não manter offline",
-  "offlineAutoAsk": "Ativar Descarregar sozinho as faixas das listas?",
+  "offlineAutoAsk": "Ativar «Descarregar sozinho as faixas das listas»?",
   "offlineAutoAskBody": "Está desligado: as músicas geridas não serão baixadas até você o ligar. Vale para todas as listas geridas.",
   "offlineAutoAskYes": "Ativar",
   "mobileDataTitle": "Usar dados móveis",

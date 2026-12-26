@@ -9585,7 +9585,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get offlineAutoAsk =>
-      'Titel der Listen automatisch laden einschalten?';
+      '„Titel der Listen automatisch laden“ einschalten?';
 
   @override
   String get offlineAutoAskBody =>

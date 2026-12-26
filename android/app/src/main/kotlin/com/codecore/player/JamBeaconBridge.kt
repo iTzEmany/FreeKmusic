@@ -36,8 +36,8 @@ import io.flutter.plugin.common.MethodChannel
 object JamBeaconBridge {
     private const val REQUEST = 4108
     private const val START_TIMEOUT_MS = 3000L
-    private val uuid = ParcelUuid.fromString("0000C0DE-0000-1000-8000-00805F9B34FB")
-    private val main = Handler(Looper.getMainLooper())
+    private val uuid by lazy { ParcelUuid.fromString("0000C0DE-0000-1000-8000-00805F9B34FB") }
+    private val main by lazy { Handler(Looper.getMainLooper()) }
 
     // The Activity is only for the permission dialog; Bluetooth services come from the
     // application context so the beacon outlives the Activity (the Jam goes on in background).

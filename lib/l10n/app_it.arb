@@ -6127,7 +6127,7 @@
   "offlineForever": "Per sempre",
   "offlineManaged": "Gestiti da soli",
   "offlineNone": "Non tenere offline",
-  "offlineAutoAsk": "Accendere Scarica da solo i brani delle liste?",
+  "offlineAutoAsk": "Accendere «Scarica da solo i brani delle liste»?",
   "offlineAutoAskBody": "È spento: i brani gestiti da soli non verranno scaricati finché non lo accendi. Vale per tutte le playlist gestite.",
   "offlineAutoAskYes": "Accendi",
   "mobileDataTitle": "Usa i dati mobili",

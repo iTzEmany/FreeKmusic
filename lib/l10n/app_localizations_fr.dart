@@ -9728,7 +9728,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get offlineAutoAsk =>
-      'Activer Télécharger seul les titres des listes ?';
+      'Activer « Télécharger seul les titres des listes » ?';
 
   @override
   String get offlineAutoAskBody =>

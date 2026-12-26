@@ -33,8 +33,8 @@ object SaveFileBridge {
     fun detach(a: Activity) {
         if (activity !== a) return
         activity = null
-        // A recreated activity still gets the result.
-        if (pending != null && !a.isChangingConfigurations) fail(IllegalStateException("the app was closed"))
+        // A recreated activity (rotation, reclaimed behind the dialog) still gets the result.
+        if (pending != null && a.isFinishing) fail(IllegalStateException("the app was closed"))
     }
 
     fun register(messenger: BinaryMessenger) {
@@ -90,8 +90,13 @@ object SaveFileBridge {
         pending = null
         pendingPath = ""
         val uri = data?.data
+        if (result == null) {
+            // Nothing to copy, and the document may be one the user chose to overwrite: leave it.
+            Log.w(TAG, "a picked document arrived with no request waiting")
+            return true
+        }
         if (resultCode != Activity.RESULT_OK || uri == null) {
-            result?.success(false)
+            result.success(false)
             return true
         }
         // The copy blocks: off the main thread.
@@ -101,17 +106,17 @@ object SaveFileBridge {
                 FileInputStream(path).use { input ->
                     val out = ctx.contentResolver.openOutputStream(uri)
                     if (out == null) {
-                        main.post { result?.error("no_output", "openOutputStream returned null", null) }
+                        main.post { result.error("no_output", "openOutputStream returned null", null) }
                         return@Thread
                     }
                     out.use { input.copyTo(it, 1 shl 16) }
                 }
-                main.post { result?.success(true) }
+                main.post { result.success(true) }
             } catch (e: Exception) {
                 Log.w(TAG, "copy failed", e)
                 // The user's chosen document may now be empty or partial: remove it.
                 try { DocumentsContract.deleteDocument(ctx.contentResolver, uri) } catch (d: Exception) { Log.w(TAG, "empty document not removed", d) }
-                main.post { result?.error("failed", e.message, null) }
+                main.post { result.error("failed", e.message, null) }
             }
         }.start()
         return true

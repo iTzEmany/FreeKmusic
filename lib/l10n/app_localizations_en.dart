@@ -9511,7 +9511,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineNone => 'Do not keep offline';
 
   @override
-  String get offlineAutoAsk => 'Turn on Download list tracks automatically?';
+  String get offlineAutoAsk => 'Turn on “Download list tracks automatically”?';
 
   @override
   String get offlineAutoAskBody =>

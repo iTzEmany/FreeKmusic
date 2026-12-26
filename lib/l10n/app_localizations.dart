@@ -14671,7 +14671,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineAutoAsk.
   ///
   /// In it, this message translates to:
-  /// **'Accendere Scarica da solo i brani delle liste?'**
+  /// **'Accendere «Scarica da solo i brani delle liste»?'**
   String get offlineAutoAsk;
 
   /// No description provided for @offlineAutoAskBody.

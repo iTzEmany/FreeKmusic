@@ -5287,7 +5287,7 @@
   "offlineForever": "Pour toujours",
   "offlineManaged": "Gérés par l’app",
   "offlineNone": "Ne pas garder hors ligne",
-  "offlineAutoAsk": "Activer Télécharger seul les titres des listes ?",
+  "offlineAutoAsk": "Activer « Télécharger seul les titres des listes » ?",
   "offlineAutoAskBody": "Il est désactivé : les titres gérés ne seront pas téléchargés tant que vous ne l’activez pas. Valable pour toutes les listes gérées.",
   "offlineAutoAskYes": "Activer",
   "mobileDataTitle": "Utiliser les données mobiles",

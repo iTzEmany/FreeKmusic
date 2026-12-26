@@ -5077,7 +5077,7 @@
   "offlineForever": "For good",
   "offlineManaged": "Managed by the app",
   "offlineNone": "Do not keep offline",
-  "offlineAutoAsk": "Turn on Download list tracks automatically?",
+  "offlineAutoAsk": "Turn on “Download list tracks automatically”?",
   "offlineAutoAskBody": "It is off: tracks managed by the app will not be downloaded until you turn it on. It applies to all managed playlists.",
   "offlineAutoAskYes": "Turn on",
   "mobileDataTitle": "Use mobile data",

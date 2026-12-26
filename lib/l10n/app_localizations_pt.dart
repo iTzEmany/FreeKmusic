@@ -9693,7 +9693,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get offlineAutoAsk =>
-      'Ativar Descarregar sozinho as faixas das listas?';
+      'Ativar «Descarregar sozinho as faixas das listas»?';
 
   @override
   String get offlineAutoAskBody =>

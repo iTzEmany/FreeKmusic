@@ -5077,7 +5077,7 @@
   "offlineForever": "Für immer",
   "offlineManaged": "Von der App verwaltet",
   "offlineNone": "Nicht offline halten",
-  "offlineAutoAsk": "Titel der Listen automatisch laden einschalten?",
+  "offlineAutoAsk": "„Titel der Listen automatisch laden“ einschalten?",
   "offlineAutoAskBody": "Es ist aus: Von der App verwaltete Titel werden erst geladen, wenn du es einschaltest. Gilt für alle verwalteten Playlists.",
   "offlineAutoAskYes": "Einschalten",
   "mobileDataTitle": "Mobile Daten verwenden",

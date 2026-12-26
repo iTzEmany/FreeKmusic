@@ -60,7 +60,7 @@ void main() {
     await tester.tap(find.text('Gestiti da soli'));
     await tester.pumpAndSettle();
     expect(cont(tester).read(settingsProvider).offlinePlaylists, ['p:${pl.uuid}']);
-    expect(find.text('Accendere Offline automatico?'), findsNothing);
+    expect(find.text('Accendere «Scarica da solo i brani delle liste»?'), findsNothing);
     await h.dispose(tester);
   });
 
@@ -73,7 +73,7 @@ void main() {
     await open(tester);
     await tester.tap(find.text('Gestiti da soli'));
     await tester.pumpAndSettle();
-    expect(find.text('Accendere Offline automatico?'), findsOneWidget);
+    expect(find.text('Accendere «Scarica da solo i brani delle liste»?'), findsOneWidget);
     await tester.tap(find.text('Annulla'));
     await tester.pumpAndSettle();
     expect(cont(tester).read(settingsProvider).offlineAuto, isFalse);

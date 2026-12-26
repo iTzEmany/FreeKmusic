@@ -55,14 +55,21 @@ class HubNotices {
     final req = jam()?.requests[offerId];
     if (req != null) {
       if (req.status == JamRequestStatus.pending) onJamAction()?.call(req, accept);
-      _jamShown = null; // the button removed it: post it again if the request still waits
-      _syncJam();
+      _repostJam();
       return;
     }
     final o = service()?.incoming[offerId];
-    if (o == null || o.status != OfferStatus.pending) return;
+    if (o == null) return _repostJam(); // not an offer: the button of a request gone meanwhile
+    if (o.status != OfferStatus.pending) return;
     _notified.remove(offerId);
     accept ? acceptOffer(o) : declineOffer(o);
+  }
+
+  /// After a button: Dart alone clears the Jam notification (the receiver does not) and posts what still waits.
+  void _repostJam() {
+    _jamShown = null;
+    platform().clearJamRequests();
+    _syncJam();
   }
 
   /// The app leaves the screen: what still waits becomes a notification.
