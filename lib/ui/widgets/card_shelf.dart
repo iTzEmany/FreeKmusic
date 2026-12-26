@@ -17,7 +17,8 @@ class ShelfCard {
 }
 
 /// A titled row of cards that scrolls sideways (arrows and wheel on desktop),
-/// built only as they show; its height follows the text size.
+/// built only as they show; its height follows the text size and the longest
+/// title of the whole row, so it does not jump while scrolling.
 class CardShelf extends StatelessWidget {
   const CardShelf({super.key, required this.title, required this.itemCount, required this.itemBuilder});
 
@@ -35,11 +36,29 @@ class CardShelf extends StatelessWidget {
     final titleStyle = theme.labelLarge!.copyWith(height: _titleHeight);
     final subtitleStyle = theme.bodySmall!.copyWith(height: _subtitleHeight, color: context.cc.textMuted);
     final scaler = MediaQuery.textScalerOf(context);
+    // As [Text] will lay the titles out.
+    var measured = DefaultTextStyle.of(context).style.merge(titleStyle);
+    if (MediaQuery.boldTextOf(context)) measured = measured.copyWith(fontWeight: FontWeight.bold);
+    final painter = TextPainter(maxLines: 1, textScaler: scaler, textDirection: Directionality.of(context));
+    var titleLines = 1;
+    var hasSubtitle = false;
+    // shortcut: reads every card at each build, fine for the dozens of followed shows.
+    for (var i = 0; i < itemCount && (titleLines < 2 || !hasSubtitle); i++) {
+      final card = itemBuilder(context, i);
+      hasSubtitle = hasSubtitle || card.subtitle != null;
+      if (titleLines < 2) {
+        painter
+          ..text = TextSpan(text: card.title, style: measured)
+          ..layout(maxWidth: CcDims.shelfCard);
+        if (painter.didExceedMaxLines) titleLines = 2;
+      }
+    }
+    painter.dispose();
     final height = CcDims.shelfCard +
         2 * _pad +
         CcDims.gap6 +
-        2 * (scaler.scale(titleStyle.fontSize!) * _titleHeight).ceil() +
-        (scaler.scale(subtitleStyle.fontSize!) * _subtitleHeight).ceil() +
+        titleLines * (scaler.scale(titleStyle.fontSize!) * _titleHeight).ceil() +
+        (hasSubtitle ? (scaler.scale(subtitleStyle.fontSize!) * _subtitleHeight).ceil() : 0) +
         CcDims.gap8;
     return Column(
       mainAxisSize: MainAxisSize.min,

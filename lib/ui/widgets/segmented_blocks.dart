@@ -24,6 +24,8 @@ class SegmentedBlocks<T> extends StatelessWidget {
     this.compact = false,
     this.radius = CcDims.chipRadius,
     this.idleWeight = FontWeight.w500,
+    this.track = false,
+    this.idleColor,
   });
 
   final List<BlockItem<T>> items;
@@ -33,16 +35,30 @@ class SegmentedBlocks<T> extends StatelessWidget {
   /// Text-only chips painted [_compactHeight] tall inside a 48 dp tap area.
   final bool compact;
 
-  /// Statistiche and Temi e sfondi keep 12 (their approved mockups).
+  /// Statistiche and Temi e sfondi keep 12 (their approved mockups), and with
+  /// it their own fill: none on one line, `surface1` when stacked.
   final double radius;
 
   /// Label weight of the blocks not picked; those two screens keep 700.
   final FontWeight idleWeight;
 
+  /// The mockups' `.seg`: the blocks sit on one `surface2` track, the picked
+  /// one raised to `surface3`, its label in the text colour.
+  final bool track;
+
+  /// Fill of the blocks not picked where `surface2` is already the ground.
+  final Color? idleColor;
+
   static const _compactHeight = 40.0;
   static const _compactInset = (48 - _compactHeight) / 2;
 
   static const _gap = 8.0;
+  static const _trackPad = 3.0;
+
+  double get _space => track ? 0 : _gap;
+
+  Color _idleFill(CcColors cc) =>
+      idleColor ?? (radius == CcDims.chipRadius ? cc.surface2 : cc.surface1);
 
   BorderRadius get _radius => BorderRadius.circular(radius);
 
@@ -53,7 +69,10 @@ class SegmentedBlocks<T> extends StatelessWidget {
   }) {
     final cc = context.cc;
     final on = item.value == selected;
-    final fg = on ? cc.bg : cc.text;
+    final fg = track ? (on ? cc.text : cc.textMuted) : (on ? cc.bg : cc.text);
+    final fill = track
+        ? (on ? cc.surface3 : Colors.transparent)
+        : (on ? cc.text : _idleFill(cc));
     final block = Semantics(
       button: true,
       selected: on,
@@ -64,7 +83,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
         child: FocusRing(
           radius: _radius,
           child: Material(
-            color: paint ? (on ? cc.text : cc.surface1) : Colors.transparent,
+            color: paint ? fill : Colors.transparent,
             borderRadius: _radius,
             child: InkWell(
               borderRadius: _radius,
@@ -87,7 +106,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
                         Icon(
                           item.icon,
                           size: 22,
-                          color: on ? cc.bg : cc.textMuted,
+                          color: on ? fg : cc.textMuted,
                         ),
                       Text(
                         item.label,
@@ -158,16 +177,16 @@ class SegmentedBlocks<T> extends StatelessWidget {
       );
     }
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    return LayoutBuilder(
+    final blocks = LayoutBuilder(
       builder: (context, c) {
         // 8 = horizontal padding of [_block]; a word wider than that would break.
         if (n > 1 &&
             ((n > 2 && c.maxWidth / n < 72 * scale) ||
-                _widestWord(context) > (c.maxWidth - _gap * (n - 1)) / n - 8)) {
+                _widestWord(context) > (c.maxWidth - _space * (n - 1)) / n - 8)) {
           Widget line(Iterable<BlockItem<T>> its) => Row(
             children: [
               for (final (i, it) in its.indexed) ...[
-                if (i > 0) const SizedBox(width: _gap),
+                if (i > 0) SizedBox(width: _space),
                 Expanded(child: _block(context, it, paint: true)),
               ],
             ],
@@ -182,44 +201,46 @@ class SegmentedBlocks<T> extends StatelessWidget {
           );
         }
         final cc = context.cc;
-        final w = (c.maxWidth - _gap * (n - 1)) / n;
+        final w = (c.maxWidth - _space * (n - 1)) / n;
         final index = items.indexWhere((e) => e.value == selected);
         return Stack(
           children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              top: compact ? _compactInset : 0,
-              bottom: compact ? _compactInset : 0,
-              child: Row(
-                children: [
-                  for (var i = 0; i < n; i++) ...[
-                    if (i > 0) const SizedBox(width: _gap),
-                    Expanded(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: cc.surface1,
-                          borderRadius: _radius,
+            if (!track)
+              Positioned.fill(
+                child: Row(
+                  // Stretched, or the childless boxes are 0 high; the giro-natale
+                  // screens keep them that way (no fill on one line).
+                  crossAxisAlignment: radius == CcDims.chipRadius
+                      ? CrossAxisAlignment.stretch
+                      : CrossAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < n; i++) ...[
+                      if (i > 0) const SizedBox(width: _gap),
+                      Expanded(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: _idleFill(cc),
+                            borderRadius: _radius,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
             if (index >= 0)
               Positioned(
                 left: 0,
-                top: compact ? _compactInset : 0,
-                bottom: compact ? _compactInset : 0,
+                top: 0,
+                bottom: 0,
                 width: w,
                 child: AnimatedSlide(
-                  offset: Offset(index * (w + _gap) / w, 0),
+                  offset: Offset(index * (w + _space) / w, 0),
                   duration: ccDuration(context, CcMotion.enter),
                   curve: CcMotion.curveIn,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: cc.text,
+                      color: track ? cc.surface3 : cc.text,
                       borderRadius: _radius,
                     ),
                   ),
@@ -230,7 +251,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < n; i++) ...[
-                    if (i > 0) const SizedBox(width: _gap),
+                    if (i > 0) SizedBox(width: _space),
                     Expanded(child: _block(context, items[i], paint: false)),
                   ],
                 ],
@@ -239,6 +260,14 @@ class SegmentedBlocks<T> extends StatelessWidget {
           ],
         );
       },
+    );
+    if (!track) return blocks;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.cc.surface2,
+        borderRadius: BorderRadius.circular(radius + 2),
+      ),
+      child: Padding(padding: const EdgeInsets.all(_trackPad), child: blocks),
     );
   }
 }

@@ -53,7 +53,7 @@ class SortBar extends StatelessWidget {
           child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.sort_rounded, size: 20, color: cc.textMuted),
+                Icon(Icons.swap_vert_rounded, size: 20, color: cc.textMuted),
                 const SizedBox(width: CcDims.gap8),
                 Flexible(
                   child: Text.rich(
@@ -75,6 +75,8 @@ class SortBar extends StatelessWidget {
       // The view switches bring their own air on the right.
       padding: EdgeInsets.fromLTRB(start, 0, trailing.isEmpty ? CcDims.margin : CcDims.gap4, 0),
       child: Row(
+        // On two lines the switches stay with the sort button, the lower one.
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
             child: Wrap(

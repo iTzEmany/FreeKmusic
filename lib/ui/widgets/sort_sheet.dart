@@ -80,9 +80,12 @@ Future<void> showSortSheet({
 }) {
   final l = context.l10n;
   var current = selected;
+  final isDialog = ccSheetIsDialog(context);
   return showCcSheet<void>(
     context: context,
     isScrollControlled: true,
+    // Own handle: the built-in one leaves 22 dp above the title, the mockup 12.
+    showDragHandle: false,
     barrierLabel: l.close,
     builder: (sheet) {
       final cc = sheet.cc;
@@ -94,18 +97,32 @@ Future<void> showSortSheet({
           namesRoute: true,
           label: l.sortBy,
           child: SafeArea(
-            child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!isDialog)
+                  Container(
+                    key: const ValueKey('sort-grab'),
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(top: CcDims.gap12, bottom: CcDims.gap8),
+                    decoration: BoxDecoration(color: cc.surface3, borderRadius: BorderRadius.circular(CcDims.gap2)),
+                  ),
+                Flexible(
+                  child: SingleChildScrollView(
               child: StatefulBuilder(
                 builder: (_, setState) {
                   // An order with no direction («Ordine personale») turns the switch off (D-410).
                   final hasDirection = current.key != SortKey.personal;
                   return Column(
                     mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Semantics(
                         header: true,
-                        child: ListTile(
-                          title: Text(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(CcDims.margin, isDialog ? CcDims.gap16 : CcDims.gap4, CcDims.margin, CcDims.gap6),
+                          child: Text(
                             l.sortBy,
                             style: Theme.of(sheet).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                           ),
@@ -124,6 +141,7 @@ Future<void> showSortSheet({
                           ),
                           title: Text(sortKeyName(l, key, screen)),
                           selected: key == current.key,
+                          selectedColor: cc.text,
                           onTap: () {
                             Navigator.of(sheet).pop();
                             if (key != current.key) {
@@ -134,7 +152,7 @@ Future<void> showSortSheet({
                           },
                         ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap8),
+                        padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap8, CcDims.margin, CcDims.gap24),
                         child: Semantics(
                           enabled: hasDirection,
                           container: true,
@@ -146,6 +164,7 @@ Future<void> showSortSheet({
                               child: ExcludeSemantics(
                                 excluding: !hasDirection,
                                 child: SegmentedBlocks<bool>(
+                                  track: true,
                                   items: [
                                     for (final asc in const [true, false])
                                       BlockItem(value: asc, label: sortDirectionName(l, current.key, asc)),
@@ -165,6 +184,9 @@ Future<void> showSortSheet({
                   );
                 },
               ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

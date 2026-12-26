@@ -450,6 +450,8 @@ class _KindTabs extends StatelessWidget {
     }
     return SegmentedBlocks<LibraryKind?>(
       key: const ValueKey('library-tabs'),
+      // The island itself is surface2.
+      idleColor: context.cc.surface3,
       items: items,
       selected: selected,
       onChanged: onChanged,
