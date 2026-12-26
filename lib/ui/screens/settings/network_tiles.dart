@@ -19,6 +19,7 @@ class DevicesTile extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     title: Text(context.l10n.devicesTitle),
     subtitle: Text(context.l10n.devicesSettingsHint),
+    trailing: const Icon(Icons.chevron_right_rounded),
     onTap: () => DevicesSheet.show(context),
   );
 }
@@ -32,6 +33,7 @@ class ManualConnectionTile extends ConsumerWidget {
     return ListTile(
       title: Text(context.l10n.shareTitle),
       subtitle: Text(on ? context.l10n.manualConnectionOn : context.l10n.devicesMore),
+      trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => ShareScreen(openDevices: () => DevicesSheet.show(context)),
@@ -59,6 +61,7 @@ class JamRemoteTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     title: Text(context.l10n.jamRemoteTitle),
+    trailing: const Icon(Icons.chevron_right_rounded),
     onTap: () => ShellNav.open<void>(context, const JamRemoteSettings()),
   );
 }

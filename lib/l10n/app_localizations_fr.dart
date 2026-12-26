@@ -725,7 +725,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareErrUnreachable =>
-      'Appareil injoignable : vérifiez l’adresse et le Wi‑Fi';
+      'Appareil injoignable : vérifiez l’adresse et le Wi-Fi';
 
   @override
   String get shareErrPin => 'PIN incorrect';
@@ -750,7 +750,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Sur le même Wi‑Fi, ouvrez « Connexion à la main avec adresse et PIN » sur l’autre appareil et saisissez l’adresse et le PIN.';
+      'Sur le même Wi-Fi, ouvrez « Connexion à la main avec adresse et PIN » sur l’autre appareil et saisissez l’adresse et le PIN.';
 
   @override
   String get shareAction => 'Partager';
@@ -8760,7 +8760,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get offlineNoNetwork => 'Pas de connexion : téléchargement impossible';
 
   @override
-  String get resumeSection => 'Reprendre à la connexion';
+  String get resumeSection => 'Reprendre quand je branche le casque';
 
   @override
   String get resumeHint =>
@@ -9746,7 +9746,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mobileDataOffHint =>
-      'Désactivé : tout attend le Wi‑Fi, sauf les exceptions choisies dans « Plus d’options ».';
+      'Désactivé : tout attend le Wi-Fi, sauf les exceptions choisies dans « Plus d’options ».';
 
   @override
   String get mobileDataExceptions => 'Aussi avec les données mobiles';
@@ -9781,11 +9781,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mobileDataNoteFree =>
-      'Seulement avec « Utiliser les données mobiles » désactivé : chaque fonction choisie utilise les données même hors Wi‑Fi.';
+      'Seulement avec « Utiliser les données mobiles » désactivé : chaque fonction choisie utilise les données même hors Wi-Fi.';
 
   @override
   String get mobileDataWhyWaiting =>
-      'Préchargement, enrichissement, suggestions et nouveautés ne démarrent pas avec les données mobiles : ils attendent le Wi‑Fi.';
+      'Préchargement, enrichissement, suggestions et nouveautés ne démarrent pas avec les données mobiles : ils attendent le Wi-Fi.';
 
   @override
   String get shufflePlusMobileDataHint =>

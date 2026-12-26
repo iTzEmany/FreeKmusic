@@ -130,7 +130,7 @@ LogText logText(AppLocalizations l, LogEntry e) {
     ActivityKind.offline => plain(l.offlineSection, ''),
     ActivityKind.ytDlp => plain(l.activityYtDlp, ''),
     ActivityKind.backup =>
-      e.failed ? LogText(l.logBackupFailed, '${e.detail?['error'] ?? ''}') : LogText(l.logBackup, l.logBackupSub),
+      e.failed ? LogText(l.logBackupFailed, _backupError(l, '${e.detail?['error'] ?? ''}')) : LogText(l.logBackup, l.logBackupSub),
     ActivityKind.vanished => LogText(e.failed ? l.logVanishedGone(name) : l.logVanishedReplaced(name), ''),
     ActivityKind.playbackFailed => LogText(l.logPlayFailed, l.logPlayFailedSub(name, playbackReasonText(l, PlaybackFailureReason.values.asNameMap()[e.detail?['reason']]))),
     ActivityKind.import =>
@@ -139,6 +139,10 @@ LogText logText(AppLocalizations l, LogEntry e) {
           : LogText(l.logImportDone(name), '', chips: songs),
   };
 }
+
+/// «No folder» is ours, not the system's: said in the app language (older entries too).
+String _backupError(AppLocalizations l, String error) =>
+    error.contains('no writable backup folder') ? l.autoBackupChooseFolder : error;
 
 LogText _importText(AppLocalizations l, LogEntry e) {
   final name = e.importName ?? '';

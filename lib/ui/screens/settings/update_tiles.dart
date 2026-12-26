@@ -32,6 +32,7 @@ class WhatsNewTile extends ConsumerWidget {
     if (ref.watch(releaseRepoProvider).isEmpty) return const SizedBox.shrink();
     return ListTile(
       title: Text(context.l10n.whatsNewTile),
+      trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () async {
         final info = await ref.read(whatsNewProvider).notes();
         if (context.mounted) await showWhatsNew(context, info);

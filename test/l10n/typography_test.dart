@@ -26,6 +26,13 @@ void main() {
     });
   }
 
+  test('no U+2011: the bundled fonts have no glyph for it', () {
+    for (final lang in _langs) {
+      final bad = _values(lang).entries.where((e) => e.value.contains('\u2011'));
+      expect(bad.map((e) => '$lang ${e.key}'), isEmpty);
+    }
+  });
+
   test('fr: no-break space before : ; ? ! » and after «', () {
     final bad = _values('fr').entries.where(
           (e) => RegExp(r'\S [:;?!»]|« ').hasMatch(e.value),

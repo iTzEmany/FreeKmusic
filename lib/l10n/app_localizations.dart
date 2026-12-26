@@ -1252,7 +1252,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareErrUnreachable.
   ///
   /// In it, this message translates to:
-  /// **'Dispositivo non raggiungibile: controlla indirizzo e Wi‑Fi'**
+  /// **'Dispositivo non raggiungibile: controlla indirizzo e Wi-Fi'**
   String get shareErrUnreachable;
 
   /// No description provided for @shareErrPin.
@@ -1294,7 +1294,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareHint.
   ///
   /// In it, this message translates to:
-  /// **'Sullo stesso Wi‑Fi, sull’altro dispositivo apri «Collega a mano con indirizzo e PIN» e inserisci indirizzo e PIN.'**
+  /// **'Sullo stesso Wi-Fi, sull’altro dispositivo apri «Collega a mano con indirizzo e PIN» e inserisci indirizzo e PIN.'**
   String get shareHint;
 
   /// No description provided for @shareAction.
@@ -13303,7 +13303,7 @@ abstract class AppLocalizations {
   /// No description provided for @resumeSection.
   ///
   /// In it, this message translates to:
-  /// **'Riprendi quando si collega'**
+  /// **'Riparti quando collego le cuffie'**
   String get resumeSection;
 
   /// No description provided for @resumeHint.
@@ -14701,7 +14701,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobileDataOffHint.
   ///
   /// In it, this message translates to:
-  /// **'Spento: tutto aspetta il Wi‑Fi, tranne le eccezioni scelte in «Altre opzioni».'**
+  /// **'Spento: tutto aspetta il Wi-Fi, tranne le eccezioni scelte in «Altre opzioni».'**
   String get mobileDataOffHint;
 
   /// No description provided for @mobileDataExceptions.
@@ -14761,13 +14761,13 @@ abstract class AppLocalizations {
   /// No description provided for @mobileDataNoteFree.
   ///
   /// In it, this message translates to:
-  /// **'Attivi solo con «Usa i dati mobili» spento: ogni funzione scelta usa i dati anche fuori dal Wi‑Fi.'**
+  /// **'Attivi solo con «Usa i dati mobili» spento: ogni funzione scelta usa i dati anche fuori dal Wi-Fi.'**
   String get mobileDataNoteFree;
 
   /// No description provided for @mobileDataWhyWaiting.
   ///
   /// In it, this message translates to:
-  /// **'Pre-carica, arricchimento, suggeriti e nuove uscite non partono con i dati mobili: aspettano il Wi‑Fi.'**
+  /// **'Pre-carica, arricchimento, suggeriti e nuove uscite non partono con i dati mobili: aspettano il Wi-Fi.'**
   String get mobileDataWhyWaiting;
 
   /// No description provided for @shufflePlusMobileDataHint.

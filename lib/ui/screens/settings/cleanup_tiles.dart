@@ -18,6 +18,7 @@ class LibraryCheckTile extends ConsumerWidget {
       title: Text(l.lcheckTitle),
       // Only a summary already there; opening Settings never starts a check.
       subtitle: Text(summary == null ? l.lcheckHint : l.lcheckEntryMeta(summary.withProblem)),
+      trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => LibraryCheckScreen.open(context, ref),
     );
   }
@@ -34,6 +35,7 @@ class HiddenTracksTile extends ConsumerWidget {
       title: Text(
         hidden == 0 ? l.hiddenTracksTitle : l.hiddenTracksCount(hidden),
       ),
+      trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const HiddenTracksScreen()),
       ),

@@ -713,7 +713,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareErrUnreachable =>
-      'Dispositivo non raggiungibile: controlla indirizzo e Wi‑Fi';
+      'Dispositivo non raggiungibile: controlla indirizzo e Wi-Fi';
 
   @override
   String get shareErrPin => 'PIN errato';
@@ -737,7 +737,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Sullo stesso Wi‑Fi, sull’altro dispositivo apri «Collega a mano con indirizzo e PIN» e inserisci indirizzo e PIN.';
+      'Sullo stesso Wi-Fi, sull’altro dispositivo apri «Collega a mano con indirizzo e PIN» e inserisci indirizzo e PIN.';
 
   @override
   String get shareAction => 'Condividi';
@@ -8592,7 +8592,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna connessione: impossibile scaricare ora';
 
   @override
-  String get resumeSection => 'Riprendi quando si collega';
+  String get resumeSection => 'Riparti quando collego le cuffie';
 
   @override
   String get resumeHint =>
@@ -9562,7 +9562,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mobileDataOffHint =>
-      'Spento: tutto aspetta il Wi‑Fi, tranne le eccezioni scelte in «Altre opzioni».';
+      'Spento: tutto aspetta il Wi-Fi, tranne le eccezioni scelte in «Altre opzioni».';
 
   @override
   String get mobileDataExceptions => 'Anche con i dati mobili';
@@ -9593,11 +9593,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mobileDataNoteFree =>
-      'Attivi solo con «Usa i dati mobili» spento: ogni funzione scelta usa i dati anche fuori dal Wi‑Fi.';
+      'Attivi solo con «Usa i dati mobili» spento: ogni funzione scelta usa i dati anche fuori dal Wi-Fi.';
 
   @override
   String get mobileDataWhyWaiting =>
-      'Pre-carica, arricchimento, suggeriti e nuove uscite non partono con i dati mobili: aspettano il Wi‑Fi.';
+      'Pre-carica, arricchimento, suggeriti e nuove uscite non partono con i dati mobili: aspettano il Wi-Fi.';
 
   @override
   String get shufflePlusMobileDataHint =>

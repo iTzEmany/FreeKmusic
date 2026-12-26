@@ -19,19 +19,24 @@ class IconFollowTile extends ConsumerWidget {
     }
     final on = ref.watch(settingsProvider.select((s) => s.iconFollow == IconFollow.on));
     return SwitchListTile(
-      title: Text(l.iconFollowTitle),
-      subtitle: Text(l.iconFollowSubtitle),
-      secondary: IconButton(
-        tooltip: l.iconAskTitle,
-        icon: const Icon(Icons.info_outline),
-        onPressed: () => showDialog<void>(
-          context: context,
-          builder: (c) => AlertDialog(
-            content: SingleChildScrollView(child: Text(l.iconProblems)),
-            actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(l.close))],
+      // The ⓘ sits after the title: as `secondary` it indented the row.
+      title: Row(
+        children: [
+          Flexible(child: Text(l.iconFollowTitle)),
+          IconButton(
+            tooltip: l.iconAskTitle,
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (c) => AlertDialog(
+                content: SingleChildScrollView(child: Text(l.iconProblems)),
+                actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(l.close))],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
+      subtitle: Text(l.iconFollowSubtitle),
       value: on,
       onChanged: (v) {
         ref.read(settingsProvider.notifier).update(

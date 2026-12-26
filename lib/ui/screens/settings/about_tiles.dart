@@ -42,6 +42,7 @@ class LicensesTile extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     title: Text(context.l10n.licenses),
     subtitle: Text(context.l10n.aboutLicenseGpl),
+    trailing: const Icon(Icons.chevron_right_rounded),
     onTap: () => showLicensePage(context: context),
   );
 }

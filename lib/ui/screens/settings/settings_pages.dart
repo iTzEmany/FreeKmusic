@@ -239,7 +239,9 @@ class SettingsPageView extends ConsumerWidget {
   Widget _frame(BuildContext context, List<(String?, Widget)> groups) {
     final list = SettingsSections(groups, chips: advanced == null);
     if (!isDesktop) {
-      return Center(
+      // Short pages start at the top.
+      return Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: list,

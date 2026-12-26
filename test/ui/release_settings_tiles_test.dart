@@ -6,7 +6,7 @@ import '../support/releases_support.dart';
 import '../support/settings_groups.dart';
 
 void main() {
-  testWidgets('the switches write the options; «Controlla solo su Wi‑Fi» moved to Settings > Network (185.2)', (tester) async {
+  testWidgets('the switches write the options; «Controlla solo su Wi-Fi» moved to Settings > Network (185.2)', (tester) async {
     tester.view.physicalSize = const Size(500, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

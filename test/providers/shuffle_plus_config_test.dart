@@ -31,7 +31,7 @@ NetworkProbe _probe(Map<String, Object?> answer) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('the engine config follows the settings, off and Wi‑Fi only by default', () async {
+  test('the engine config follows the settings, off and Wi-Fi only by default', () async {
     final c = await _container();
     final cfg = c.read(shufflePlusConfigProvider);
     expect((cfg.enabled, cfg.every, cfg.unmeteredOnly), (false, 4, true));
@@ -42,7 +42,7 @@ void main() {
     expect((now.enabled, now.every, now.unmeteredOnly), (true, 6, false));
   });
 
-  test('on mobile data the metered answer is true, on Wi‑Fi false, with no network true', () async {
+  test('on mobile data the metered answer is true, on Wi-Fi false, with no network true', () async {
     Future<bool> asked(Map<String, Object?> answer) async {
       final c = await _container(overrides: [
         networkProbeProvider.overrideWithValue(_probe(answer)),

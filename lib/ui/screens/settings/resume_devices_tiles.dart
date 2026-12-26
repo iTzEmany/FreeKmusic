@@ -45,7 +45,7 @@ class ResumeDeviceListTile extends ConsumerWidget {
 
     return Column(
       children: [
-        ListTile(dense: true, title: Text(l.resumeHint)),
+        ListTile(title: Text(l.resumeSection), subtitle: Text(l.resumeHint)),
         if (!snap.permission)
           ListTile(
             leading: const Icon(Icons.bluetooth_disabled_rounded),

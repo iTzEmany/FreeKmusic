@@ -13,6 +13,7 @@ class ReportIssueTile extends StatelessWidget {
     return ListTile(
       title: Text(l.reportIssue),
       subtitle: Text(l.reportIssueHint),
+      trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const ReportIssueScreen()),
       ),

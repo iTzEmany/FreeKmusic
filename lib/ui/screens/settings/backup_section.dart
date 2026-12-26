@@ -72,6 +72,7 @@ class MoveTile extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     title: Text(context.l10n.moveSection),
     subtitle: Text(context.l10n.moveSectionHint),
+    trailing: const Icon(Icons.chevron_right_rounded),
     onTap: () => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const MoveRolesScreen()),
     ),

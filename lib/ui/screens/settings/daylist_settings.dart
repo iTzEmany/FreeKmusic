@@ -106,7 +106,7 @@ class DaylistSlotsTiles extends ConsumerWidget {
                             Text(name, style: text.bodyLarge),
                             Text(
                               _summary(context, s),
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: text.bodySmall?.copyWith(
                                 color: cc.textMuted,

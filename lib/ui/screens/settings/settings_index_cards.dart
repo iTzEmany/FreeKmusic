@@ -85,7 +85,7 @@ class _Card extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(card.icon, color: cc.accentText),
+                    Icon(card.icon, color: cc.accentSoft),
                     const SizedBox(height: CcDims.gap12),
                     Text(card.title, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     if (card.summary.isNotEmpty) ...[

@@ -8631,7 +8631,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Verbindung: Download jetzt nicht möglich';
 
   @override
-  String get resumeSection => 'Fortsetzen beim Verbinden';
+  String get resumeSection => 'Weiter, wenn ich Kopfhörer verbinde';
 
   @override
   String get resumeHint =>

@@ -57,6 +57,7 @@ class TagBackupsTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
     title: Text(context.l10n.tagBackupsCount(ref.watch(tagBackupsProvider).value?.length ?? 0)),
+    trailing: const Icon(Icons.chevron_right_rounded),
     onTap: () => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const TagBackupsScreen()),
     ),

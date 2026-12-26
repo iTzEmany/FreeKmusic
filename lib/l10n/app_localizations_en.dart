@@ -713,7 +713,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareErrUnreachable =>
-      'Device unreachable: check address and Wi‑Fi';
+      'Device unreachable: check address and Wi-Fi';
 
   @override
   String get shareErrPin => 'Wrong PIN';
@@ -737,7 +737,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'On the same Wi‑Fi, open “Connect by hand with address and PIN” on the other device and enter address and PIN.';
+      'On the same Wi-Fi, open “Connect by hand with address and PIN” on the other device and enter address and PIN.';
 
   @override
   String get shareAction => 'Share';
@@ -8566,7 +8566,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineNoNetwork => 'No connection: can’t download now';
 
   @override
-  String get resumeSection => 'Resume when it connects';
+  String get resumeSection => 'Resume when I connect headphones';
 
   @override
   String get resumeHint =>
@@ -9528,7 +9528,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mobileDataOffHint =>
-      'Off: everything waits for Wi‑Fi, except the exceptions chosen in “More options”.';
+      'Off: everything waits for Wi-Fi, except the exceptions chosen in “More options”.';
 
   @override
   String get mobileDataExceptions => 'Also on mobile data';
@@ -9560,11 +9560,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mobileDataNoteFree =>
-      'Only with «Use mobile data» off: each chosen feature uses data even away from Wi‑Fi.';
+      'Only with «Use mobile data» off: each chosen feature uses data even away from Wi-Fi.';
 
   @override
   String get mobileDataWhyWaiting =>
-      'Pre-loading, enrichment, suggestions and new releases do not start on mobile data: they wait for Wi‑Fi.';
+      'Pre-loading, enrichment, suggestions and new releases do not start on mobile data: they wait for Wi-Fi.';
 
   @override
   String get shufflePlusMobileDataHint =>

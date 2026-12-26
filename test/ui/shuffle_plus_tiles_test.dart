@@ -33,7 +33,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(Slider), findsOneWidget);
-      expect(find.byType(Switch), findsNothing); // «Solo su Wi‑Fi» moved to Settings > Network (185.2)
+      expect(find.byType(Switch), findsNothing); // «Solo su Wi-Fi» moved to Settings > Network (185.2)
       expect(find.text('Si regola in Rete e dispositivi, Altre opzioni, Dati mobili: eccezioni'), findsOneWidget);
       c
           .read(settingsProvider.notifier)

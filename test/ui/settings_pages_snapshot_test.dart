@@ -204,7 +204,7 @@ final _android = <String>[
   'R13 playback › sound › Stesso volume per tutti i brani',
   'R2 playback › transition › Tra un brano e l’altro',
   'R3 playback › transition › Durata della dissolvenza',
-  'R15 playback › headphones › Riprendi quando si collega',
+  'R15 playback › headphones › Riparti quando collego le cuffie',
   'R16 playback › headphones › Riprendi da solo',
   'R10 playback › player › Mostra il karaoke',
   'R4 playback/av2 › transition › Non sfumare nello stesso album',
