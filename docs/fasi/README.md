@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 257 | Impostazioni: ricerca con salto alla voce |
 | 258 | Misure «dopo», documenti, chiusura |
 
 **Refactor «libreria-e-ricerca» pianificato** (fasi 259–271, una PR per fase, in ordine, **dopo la 258**): richiesta in [`../refactor/libreria-e-ricerca/richiesta.md`](../refactor/libreria-e-ricerca/richiesta.md), piano in [`../refactor/libreria-e-ricerca/analisi.md`](../refactor/libreria-e-ricerca/analisi.md), mockup scelti in [`../mockups/libreria-e-ricerca/`](../mockups/libreria-e-ricerca/) (`libreria.html` B, `cerca.html` A, `podcast-radio.html` A, `cronologia.html` B, `registro.html` A). Cambia lo schema dei dati (32: le Etichette spariscono): la 259 fissa le prove e le misure «prima».
