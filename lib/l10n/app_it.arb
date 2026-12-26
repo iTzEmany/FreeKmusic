@@ -7331,5 +7331,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "followedNoNews": "Nessuna novità",
+  "followedNewReleases": "{count, plural, one{1 uscita nuova} other{{count} uscite nuove}}",
+  "@followedNewReleases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwL19": "cestino file sostituiti ripristina"
 }

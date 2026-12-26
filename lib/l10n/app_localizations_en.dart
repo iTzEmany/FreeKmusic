@@ -11555,4 +11555,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String showAllOf(String group) {
     return 'All: $group';
   }
+
+  @override
+  String get followedNoNews => 'Nothing new';
+
+  @override
+  String followedNewReleases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new releases',
+      one: '1 new release',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwL19 => 'trash bin replaced files restore';
 }

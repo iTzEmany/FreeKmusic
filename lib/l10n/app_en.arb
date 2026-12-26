@@ -6284,5 +6284,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "followedNoNews": "Nothing new",
+  "followedNewReleases": "{count, plural, one{1 new release} other{{count} new releases}}",
+  "@followedNewReleases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwL19": "trash bin replaced files restore"
 }

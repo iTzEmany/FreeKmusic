@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/settings_providers.dart';
 import '../../../../providers/library_providers.dart';
 import '../../../../providers/permission_providers.dart';
+import '../../library/app_trash_tile.dart';
 import '../advanced_section.dart';
 import '../cleanup_tiles.dart';
 import '../library_tiles.dart';
@@ -78,6 +79,13 @@ final libraryEntries = [
     section: SettingsSection.spaceChecks,
     title: (l) => l.lcheckTitle,
     builder: (_) => const LibraryCheckTile(),
+  ),
+  SettingsEntry(
+    id: 'L19',
+    page: SettingsPage.library,
+    section: SettingsSection.spaceChecks,
+    title: (l) => l.trashTitle,
+    builder: (_) => const AppTrashTile(),
   ),
   SettingsEntry(
     id: 'L15',

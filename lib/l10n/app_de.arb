@@ -6281,5 +6281,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "followedNoNews": "Nichts Neues",
+  "followedNewReleases": "{count, plural, one{1 Neuerscheinung} other{{count} Neuerscheinungen}}",
+  "@followedNewReleases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwL19": "Papierkorb ersetzte Dateien wiederherstellen"
 }

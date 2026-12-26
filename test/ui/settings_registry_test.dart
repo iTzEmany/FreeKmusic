@@ -9,9 +9,9 @@ const _desktopFull = SettingsContext(android: false, desktop: true, full: true);
 const _androidLite = SettingsContext(android: true, desktop: false, full: false);
 const _desktopLite = SettingsContext(android: false, desktop: true, full: false);
 
-/// The three «Casuale+» notes (R5, R7, R8) are part of the R6 row, O17 (format) is part of O14; A13 (player bars) is newer than the table.
+/// The three «Casuale+» notes (R5, R7, R8) are part of the R6 row, O17 (format) is part of O14; A13 (player bars) and L19 (Cestino, F-1742) are newer than the table.
 const _merged = {'R5', 'R7', 'R8', 'O17'};
-const _added = {'A13'};
+const _added = {'A13', 'L19'};
 
 List<SettingsEntry> _visible(SettingsContext ctx) => [
   for (final p in SettingsPage.values)
@@ -49,7 +49,7 @@ void main() {
     expect({for (final p in SettingsPage.values) p: visibleEntries(p, null, _androidFull).length}, {
       SettingsPage.appearance: 5,
       SettingsPage.playback: 7,
-      SettingsPage.library: 9,
+      SettingsPage.library: 10,
       SettingsPage.daylist: 1,
       SettingsPage.online: 6,
       SettingsPage.network: 4,
@@ -57,17 +57,17 @@ void main() {
       SettingsPage.about: 8,
       SettingsPage.shortcuts: 0,
     });
-    // 105 rows - 3 notes - O17 + 1 newer row.
-    expect(settingsEntries, hasLength(102));
-    expect(settingsEntries.where((e) => e.advanced == null), hasLength(48));
+    // 105 rows - 3 notes - O17 + 2 newer rows.
+    expect(settingsEntries, hasLength(103));
+    expect(settingsEntries.where((e) => e.advanced == null), hasLength(49));
     // Android only: 11; desktop only: 2; YouTube only: 8.
     expect(settingsEntries.where((e) => e.platform == SettingsPlatform.android), hasLength(11));
     expect(settingsEntries.where((e) => e.platform == SettingsPlatform.desktop).map((e) => e.id), ['I1', 'S1']);
     expect(settingsEntries.where((e) => e.full), hasLength(8));
-    expect(_visible(_androidFull), hasLength(100));
-    expect(_visible(_desktopFull), hasLength(91));
-    expect(_visible(_androidLite), hasLength(92));
-    expect(_visible(_desktopLite), hasLength(83));
+    expect(_visible(_androidFull), hasLength(101));
+    expect(_visible(_desktopFull), hasLength(92));
+    expect(_visible(_androidLite), hasLength(93));
+    expect(_visible(_desktopLite), hasLength(84));
   });
 
   test('every entry has a title', () {

@@ -5,9 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
+import '../../../core/text_utils.dart';
 import '../../../data/db/app_database.dart' show ArtistLookup, FollowedArtist;
 import '../../../data/repositories/follow_repository.dart';
+import '../../../data/repositories/release_repository.dart' show RecentRelease;
+import '../../../data/sort_spec.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/list_sort_providers.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../providers/ytm_catalog_providers.dart';
 import '../../../core/online/ytm_artist.dart';
@@ -25,19 +29,87 @@ import '../online/artist_picker_sheet.dart' show ArtistPickerSheet;
 import 'new_releases_screen.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../widgets/cc_search_field.dart';
+import '../../widgets/sort_bar.dart';
+
+/// The order of the followed rows: the muted ones stay last whatever the choice.
+List<FollowedArtist> sortFollowed(List<FollowedArtist> rows, SortSpec sort) {
+  int name(FollowedArtist a, FollowedArtist b) => searchFold(a.name).compareTo(searchFold(b.name));
+  int chosen(FollowedArtist a, FollowedArtist b) =>
+      sort.key == SortKey.followed ? a.followedAt.compareTo(b.followedAt) : name(a, b);
+  return [...rows]..sort((a, b) {
+    if (a.muted != b.muted) return a.muted ? 1 : -1;
+    final c = chosen(a, b);
+    return c == 0 ? name(a, b) : (sort.ascending ? c : -c);
+  });
+}
 
 /// The artists whose new releases are checked: followed by hand and the most
 /// listened (automatic), each with its bell and «Non seguire più».
-class FollowedArtistsScreen extends ConsumerWidget {
+class FollowedArtistsScreen extends ConsumerStatefulWidget {
   const FollowedArtistsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FollowedArtistsScreen> createState() => _FollowedArtistsScreenState();
+}
+
+class _FollowedArtistsScreenState extends ConsumerState<FollowedArtistsScreen> {
+  final _search = TextEditingController();
+  String _text = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Widget _list(List<FollowedArtist> rows, List<ArtistLookup> toConfirm) {
+    final sort = ref.watch(listSortProvider(ListScreen.followed));
+    // Only what is already saved: no page is read to say whether there is news.
+    final news = ref.watch(recentReleasesProvider(90));
+    final fresh = <String, int>{};
+    for (final r in news.value ?? const <RecentRelease>[]) {
+      if (r.release.isNew) fresh.update(r.release.artistId, (n) => n + 1, ifAbsent: () => 1);
+    }
+    final pending = filterByText(toConfirm, _text, (ArtistLookup p) => [p.name]);
+    final shown = sortFollowed(filterByText(rows, _text, (FollowedArtist a) => [a.name]), sort);
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SortBar(
+          countLabel: context.l10n.artistsCount(shown.length),
+          screen: ListScreen.followed,
+          sort: sort,
+          onChanged: ref.read(listSortProvider(ListScreen.followed).notifier).set,
+        ),
+        if (pending.isEmpty && shown.isEmpty)
+          EmptyState(icon: Icons.search_off_rounded, message: context.l10n.noResults),
+      ],
+    );
+    return ListView.builder(
+      padding: EdgeInsets.zero.withDock(context),
+      itemCount: 1 + pending.length + shown.length,
+      itemBuilder: (_, i) {
+        if (i == 0) return header;
+        if (i <= pending.length) return _PendingRow(lookup: pending[i - 1]);
+        final artist = shown[i - 1 - pending.length];
+        return _FollowedRow(artist: artist, newReleases: news.hasValue ? fresh[artist.ytmId] ?? 0 : null);
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    // The list still shows without the names to confirm: logged, once.
+    // The list still shows without the names to confirm or the news: logged, once.
     ref.listen(pendingArtistsProvider, (_, next) {
       if (next.hasError && !next.isLoading) {
         AppLog.e('pending artists failed', next.error, next.stackTrace);
+      }
+    });
+    ref.listen(recentReleasesProvider(90), (_, next) {
+      if (next.hasError && !next.isLoading) {
+        AppLog.e('followed artists news failed', next.error, next.stackTrace);
       }
     });
     final followed = ref.watch(followedArtistsProvider);
@@ -51,7 +123,7 @@ class FollowedArtistsScreen extends ConsumerWidget {
     ];
     return Scaffold(
       appBar: CcAppBar(
-        title: l.releasesFollowedTitle(rows.length),
+        title: l.releasesFollowedLibrary,
         actions: [
           // The page is also the way to «Controlla ora» when the shelf is hidden.
           IconButton(
@@ -63,25 +135,30 @@ class FollowedArtistsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: PageFrame(
-        child: AsyncBody(
-          value: followed,
-          onRetry: () => ref.invalidate(followedArtistsProvider),
-          isEmpty: (_) => rows.isEmpty && toConfirm.isEmpty,
-          empty: EmptyState(
-            icon: Icons.notifications_none_rounded,
-            message: l.followedEmpty,
-            actionLabel: l.navSearch,
-            onAction: () =>
-                ShellNav.open<void>(context, const SearchScreen()),
-          ),
-          data: (_) => ListView.builder(
-            padding: EdgeInsets.zero.withDock(context),
-            itemCount: toConfirm.length + rows.length,
-            itemBuilder: (_, i) => i < toConfirm.length
-                ? _PendingRow(lookup: toConfirm[i])
-                : _FollowedRow(artist: rows[i - toConfirm.length]),
-          ),
+      body: PageFrame.list(
+        child: Column(
+          children: [
+            PageSearchBar(
+              controller: _search,
+              name: l.releasesFollowedLibrary,
+              onQuery: (v) => setState(() => _text = v),
+            ),
+            Expanded(
+              child: AsyncBody(
+                value: followed,
+                onRetry: () => ref.invalidate(followedArtistsProvider),
+                isEmpty: (_) => rows.isEmpty && toConfirm.isEmpty,
+                empty: EmptyState(
+                  icon: Icons.notifications_none_rounded,
+                  message: l.followedEmpty,
+                  actionLabel: l.navSearch,
+                  onAction: () =>
+                      ShellNav.open<void>(context, const SearchScreen()),
+                ),
+                data: (_) => _list(rows, toConfirm),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -89,47 +166,55 @@ class FollowedArtistsScreen extends ConsumerWidget {
 }
 
 class _FollowedRow extends ConsumerWidget {
-  const _FollowedRow({required this.artist});
+  const _FollowedRow({required this.artist, required this.newReleases});
 
   final FollowedArtist artist;
+
+  /// Saved releases not opened yet; null while they are not read.
+  final int? newReleases;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
     final ops = ref.read(followOpsProvider);
-    final subtitle = artist.notFound
-        ? l.followedNotFound
-        : artist.isAuto
-        ? l.followedTopListened
-        : null;
+    // Never checked: nothing is known about its releases yet.
+    final news = artist.notFound || artist.lastCheckedAt == null ? null : newReleases;
     return ListTile(
       key: ValueKey('followed-${artist.ytmId}'),
       leading: NetThumbnail(
-        url: thumbAt(context, artist.thumbUrl, 48),
-        width: 48,
-        height: 48,
+        url: thumbAt(context, artist.thumbUrl, CcDims.rowCover),
+        width: CcDims.rowCover,
+        height: CcDims.rowCover,
         icon: Icons.person_rounded,
         circle: true,
       ),
-      title: Text(artist.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: subtitle == null
+      title: Text(artist.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: !artist.notFound && !artist.isAuto && news == null
           ? null
-          : Text(
-              subtitle,
-              style: TextStyle(
-                color: artist.notFound ? cc.error : cc.textMuted,
-              ),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (artist.notFound) ...[
+                  Text(l.followedNotFound, style: TextStyle(color: cc.error)),
+                  // Under the text, not beside the bell: at 200 % the row has no room for both.
+                  TextButton(
+                    key: ValueKey('retry-${artist.ytmId}'),
+                    onPressed: () => ops.retry(artist.ytmId),
+                    child: Text(l.followedRetry),
+                  ),
+                ] else if (artist.isAuto)
+                  Text(l.followedTopListened, style: TextStyle(color: cc.textMuted)),
+                if (news != null)
+                  Text(
+                    news == 0 ? l.followedNoNews : l.followedNewReleases(news),
+                    style: TextStyle(color: news == 0 ? cc.textMuted : cc.accentText),
+                  ),
+              ],
             ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (artist.notFound)
-            TextButton(
-              key: ValueKey('retry-${artist.ytmId}'),
-              onPressed: () => ops.retry(artist.ytmId),
-              child: Text(l.followedRetry),
-            ),
           IconButton(
             key: ValueKey('mute-${artist.ytmId}'),
             tooltip: artist.muted ? l.followUnmute : l.followMute,

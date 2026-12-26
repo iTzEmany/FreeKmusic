@@ -11603,4 +11603,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String showAllOf(String group) {
     return 'Tutti: $group';
   }
+
+  @override
+  String get followedNoNews => 'Nessuna novità';
+
+  @override
+  String followedNewReleases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uscite nuove',
+      one: '1 uscita nuova',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwL19 => 'cestino file sostituiti ripristina';
 }

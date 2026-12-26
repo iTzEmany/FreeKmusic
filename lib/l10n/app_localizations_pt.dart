@@ -11762,4 +11762,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String showAllOf(String group) {
     return 'Todos: $group';
   }
+
+  @override
+  String get followedNoNews => 'Sem novidades';
+
+  @override
+  String followedNewReleases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lançamentos novos',
+      one: '1 lançamento novo',
+      zero: '0 lançamentos novos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwL19 => 'lixeira arquivos substituídos restaurar';
 }

@@ -11653,4 +11653,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String showAllOf(String group) {
     return 'Alle: $group';
   }
+
+  @override
+  String get followedNoNews => 'Nichts Neues';
+
+  @override
+  String followedNewReleases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Neuerscheinungen',
+      one: '1 Neuerscheinung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwL19 => 'Papierkorb ersetzte Dateien wiederherstellen';
 }

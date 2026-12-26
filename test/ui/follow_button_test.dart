@@ -99,7 +99,7 @@ void main() {
 
   testWidgets('followed artists: empty state', (tester) async {
     await open(tester, const FollowedArtistsScreen());
-    expect(find.text('Artisti seguiti (0)'), findsOneWidget);
+    expect(find.text('Artisti seguiti'), findsOneWidget);
     expect(
       find.textContaining('Non segui ancora nessun artista'),
       findsOneWidget,
@@ -122,7 +122,7 @@ void main() {
           await checks.follows.followAuto(_muse);
         },
       );
-      expect(find.text('Artisti seguiti (2)'), findsOneWidget);
+      expect(find.text('2 artisti'), findsOneWidget);
       expect(find.text('Più ascoltato'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('mute-UCq')));
