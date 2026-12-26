@@ -11404,7 +11404,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsKwA1 => 'escuro claro noite preto modo';
 
   @override
-  String get settingsKwA2 => 'cores personalizar criar meu tema';
+  String get settingsKwA2 => 'cores personalizar criar meu tema fundo';
 
   @override
   String get settingsKwA3 => 'copiar salvar arquivo apagar tema mudar cores';
@@ -11619,7 +11619,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsKwO22 => 'redefinir daylist';
 
   @override
-  String get settingsKwO23 => 'tradução chinês karaoke modelos';
+  String get settingsKwO23 => 'tradução chinês karaoke modelos traduzir';
 
   @override
   String get settingsKwN1 => '4g 5g wifi economia de dados gigas tráfego';
@@ -11637,7 +11637,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsKwN5 => 'novidades artistas gigas dados móveis';
 
   @override
-  String get settingsKwN6 => 'outro celular enviar faixas sincronizar jam';
+  String get settingsKwN6 =>
+      'outro celular enviar faixas sincronizar jam compartilhar';
 
   @override
   String get settingsKwN7 => 'ip pin código receber';
@@ -11676,10 +11677,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsKwB2 => 'salvar biblioteca exportar tudo';
 
   @override
-  String get settingsKwB3 => 'recuperar celular novo importar';
+  String get settingsKwB3 => 'recuperar celular novo importar restauração';
 
   @override
-  String get settingsKwB4 => 'arquivo de playlist m3u';
+  String get settingsKwB4 => 'arquivo de playlist m3u compartilhar';
 
   @override
   String get settingsKwB5 => 'spotify csv carregar playlist';

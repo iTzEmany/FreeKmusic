@@ -17227,7 +17227,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwA2.
   ///
   /// In it, this message translates to:
-  /// **'colori personalizza creare tema mio'**
+  /// **'colori personalizza creare tema mio sfondo'**
   String get settingsKwA2;
 
   /// No description provided for @settingsKwA3.
@@ -17263,7 +17263,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwA8.
   ///
   /// In it, this message translates to:
-  /// **'testo grande caratteri ingrandire leggere meglio font'**
+  /// **'testo grande caratteri ingrandire leggere meglio font carattere'**
   String get settingsKwA8;
 
   /// No description provided for @settingsKwA9.
@@ -17365,13 +17365,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwR15.
   ///
   /// In it, this message translates to:
-  /// **'cuffie auto bluetooth riprendere cassa'**
+  /// **'cuffie auto bluetooth riprendere cassa cuffia auricolari'**
   String get settingsKwR15;
 
   /// No description provided for @settingsKwR16.
   ///
   /// In it, this message translates to:
-  /// **'automatico bluetooth conferma cuffie'**
+  /// **'automatico bluetooth conferma cuffie cuffia auricolari'**
   String get settingsKwR16;
 
   /// No description provided for @settingsKwI1.
@@ -17503,7 +17503,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwL10.
   ///
   /// In it, this message translates to:
-  /// **'scarica subito'**
+  /// **'scarica subito scaricamento'**
   String get settingsKwL10;
 
   /// No description provided for @settingsKwL11.
@@ -17593,7 +17593,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwO14.
   ///
   /// In it, this message translates to:
-  /// **'qualità kbps dimensione file mp3 m4a formato'**
+  /// **'qualità kbps dimensione file mp3 m4a formato scaricamento'**
   String get settingsKwO14;
 
   /// No description provided for @settingsKwO15.
@@ -17641,7 +17641,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwO23.
   ///
   /// In it, this message translates to:
-  /// **'traduzione cinese karaoke modelli'**
+  /// **'traduzione cinese karaoke modelli traduci'**
   String get settingsKwO23;
 
   /// No description provided for @settingsKwN1.
@@ -17677,7 +17677,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwN6.
   ///
   /// In it, this message translates to:
-  /// **'altro telefono inviare brani sincronizzare jam'**
+  /// **'altro telefono inviare brani sincronizzare jam condividi'**
   String get settingsKwN6;
 
   /// No description provided for @settingsKwN7.
@@ -17749,31 +17749,31 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwB2.
   ///
   /// In it, this message translates to:
-  /// **'salva libreria esporta tutto'**
+  /// **'salva libreria esporta tutto esportare'**
   String get settingsKwB2;
 
   /// No description provided for @settingsKwB3.
   ///
   /// In it, this message translates to:
-  /// **'recupera nuovo telefono importa'**
+  /// **'recupera nuovo telefono importa importare ripristino'**
   String get settingsKwB3;
 
   /// No description provided for @settingsKwB4.
   ///
   /// In it, this message translates to:
-  /// **'file playlist m3u'**
+  /// **'file playlist m3u esportare condividi'**
   String get settingsKwB4;
 
   /// No description provided for @settingsKwB5.
   ///
   /// In it, this message translates to:
-  /// **'spotify csv carica playlist'**
+  /// **'spotify csv carica playlist importare'**
   String get settingsKwB5;
 
   /// No description provided for @settingsKwB6.
   ///
   /// In it, this message translates to:
-  /// **'trasloco cambio telefono trasferire'**
+  /// **'trasloco cambio telefono trasferire trasferimento'**
   String get settingsKwB6;
 
   /// No description provided for @settingsKwI6.

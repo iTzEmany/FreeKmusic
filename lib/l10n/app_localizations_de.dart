@@ -11301,7 +11301,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsKwA8 =>
-      'große Schrift Schriftgröße vergrößern besser lesen';
+      'große Schrift Schriftgröße vergrößern besser lesen Schriftart';
 
   @override
   String get settingsKwA9 =>
@@ -11356,10 +11356,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsKwR15 =>
-      'Kopfhörer Auto Bluetooth fortsetzen Lautsprecher';
+      'Kopfhörer Auto Bluetooth fortsetzen Lautsprecher Ohrhörer';
 
   @override
-  String get settingsKwR16 => 'automatisch Bluetooth Bestätigung Kopfhörer';
+  String get settingsKwR16 =>
+      'automatisch Bluetooth Bestätigung Kopfhörer Ohrhörer';
 
   @override
   String get settingsKwI1 =>
@@ -11497,11 +11498,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsKwO22 => 'Daylist zurücksetzen';
 
   @override
-  String get settingsKwO23 => 'Übersetzung Chinesisch Karaoke Modelle';
+  String get settingsKwO23 =>
+      'Übersetzung Chinesisch Karaoke Modelle übersetzen';
 
   @override
   String get settingsKwN1 =>
-      '4G 5G WLAN Datensparen Gigabyte Mobilfunk Datenverbrauch';
+      '4G 5G WLAN WiFi Datensparen Gigabyte Mobilfunk Datenverbrauch';
 
   @override
   String get settingsKwN2 => 'vorladen Titel Gigabyte mobile Daten';
@@ -11516,7 +11518,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsKwN5 => 'Neuheiten Künstler Gigabyte mobile Daten';
 
   @override
-  String get settingsKwN6 => 'anderes Handy Titel senden synchronisieren Jam';
+  String get settingsKwN6 =>
+      'anderes Handy Titel senden synchronisieren Jam teilen';
 
   @override
   String get settingsKwN7 => 'IP PIN Code empfangen';
@@ -11555,16 +11558,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsKwB2 => 'Bibliothek sichern alles exportieren';
 
   @override
-  String get settingsKwB3 => 'wiederherstellen neues Handy importieren';
+  String get settingsKwB3 =>
+      'wiederherstellen neues Handy importieren Wiederherstellung';
 
   @override
-  String get settingsKwB4 => 'Playlist-Datei m3u';
+  String get settingsKwB4 => 'Playlist-Datei m3u teilen';
 
   @override
   String get settingsKwB5 => 'Spotify CSV Playlist laden';
 
   @override
-  String get settingsKwB6 => 'Umzug Handywechsel übertragen';
+  String get settingsKwB6 => 'Umzug Handywechsel übertragen Übertragung';
 
   @override
   String get settingsKwI6 => 'Versionsnummer';

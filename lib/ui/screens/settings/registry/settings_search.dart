@@ -70,6 +70,9 @@ class SettingsHit {
 
 final _separators = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
+/// «wi-fi» and «wi fi» are the one word of the synonyms, not two that find nothing.
+final _wifi = RegExp(r'\bwi[\s-]+fi\b');
+
 List<String> _words(String folded) => [
   for (final w in folded.split(_separators))
     if (w.isNotEmpty) w,
@@ -116,7 +119,9 @@ class _Doc {
     if (name.text.length != title.length) return null;
     final found = <(int, int)>[
       for (final t in terms)
-        for (var k = name.text.indexOf(t); k >= 0; k = name.text.indexOf(t, k + t.length)) (k, k + t.length),
+        for (var k = name.text.indexOf(t); k >= 0; k = name.text.indexOf(t, k + t.length))
+          // As they match: 1-2 letters only at the start of a word.
+          if (t.length >= 3 || k == 0 || _separators.hasMatch(name.text[k - 1])) (k, k + t.length),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     final apart = <(int, int)>[];
     for (final (start, end) in found) {
@@ -155,7 +160,7 @@ List<_Doc> _build(List<SettingsEntry> entries, AppLocalizations l) {
 /// What [q] finds among [entries] visible in [ctx] and among [settingsSearchExtras]: every word of
 /// [q] must match something. Best score first, then the order of the registry.
 List<SettingsHit> searchSettings(String q, List<SettingsEntry> entries, AppLocalizations l, SettingsContext ctx) {
-  final terms = _words(searchFold(q));
+  final terms = _words(searchFold(q).replaceAll(_wifi, 'wifi'));
   if (terms.isEmpty) return const [];
   final docs = (_index[entries] ??= {})[l.localeName] ??= _build(entries, l);
   final hits = <(int, SettingsHit)>[];

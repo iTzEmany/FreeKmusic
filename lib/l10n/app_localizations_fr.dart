@@ -11663,7 +11663,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsKwO22 => 'réinitialiser daylist';
 
   @override
-  String get settingsKwO23 => 'traduction chinois karaoké modèles';
+  String get settingsKwO23 => 'traduction chinois karaoké modèles traduire';
 
   @override
   String get settingsKwN1 => '4g 5g wifi économie de données giga trafic';
@@ -11682,7 +11682,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsKwN6 =>
-      'autre téléphone envoyer des titres synchroniser jam';
+      'autre téléphone envoyer des titres synchroniser jam partager';
 
   @override
   String get settingsKwN7 => 'ip pin code recevoir';
@@ -11721,16 +11721,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsKwB2 => 'enregistrer bibliothèque tout exporter';
 
   @override
-  String get settingsKwB3 => 'récupérer nouveau téléphone importer';
+  String get settingsKwB3 =>
+      'récupérer nouveau téléphone importer restauration';
 
   @override
-  String get settingsKwB4 => 'fichier de playlist m3u';
+  String get settingsKwB4 => 'fichier de playlist m3u partager';
 
   @override
   String get settingsKwB5 => 'spotify csv charger playlist';
 
   @override
-  String get settingsKwB6 => 'déménagement changer de téléphone transférer';
+  String get settingsKwB6 =>
+      'déménagement changer de téléphone transférer transfert';
 
   @override
   String get settingsKwI6 => 'numéro de version';

@@ -11236,7 +11236,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsKwA1 => 'scuro chiaro notte nero modalità scura';
 
   @override
-  String get settingsKwA2 => 'colori personalizza creare tema mio';
+  String get settingsKwA2 => 'colori personalizza creare tema mio sfondo';
 
   @override
   String get settingsKwA3 => 'copia salva file cancella tema cambia colori';
@@ -11255,7 +11255,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsKwA8 =>
-      'testo grande caratteri ingrandire leggere meglio font';
+      'testo grande caratteri ingrandire leggere meglio font carattere';
 
   @override
   String get settingsKwA9 => 'righe spazi più brani insieme densità compatta';
@@ -11307,10 +11307,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsKwR14 => 'muto silenzio volume zero';
 
   @override
-  String get settingsKwR15 => 'cuffie auto bluetooth riprendere cassa';
+  String get settingsKwR15 =>
+      'cuffie auto bluetooth riprendere cassa cuffia auricolari';
 
   @override
-  String get settingsKwR16 => 'automatico bluetooth conferma cuffie';
+  String get settingsKwR16 =>
+      'automatico bluetooth conferma cuffie cuffia auricolari';
 
   @override
   String get settingsKwI1 => 'pc computer tray sottofondo chiudere finestra';
@@ -11377,7 +11379,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsKwL9 => 'memoria limite';
 
   @override
-  String get settingsKwL10 => 'scarica subito';
+  String get settingsKwL10 => 'scarica subito scaricamento';
 
   @override
   String get settingsKwL11 => 'cancella offline libera spazio';
@@ -11423,7 +11425,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsKwO13 => 'cartella scheda sd memoria interna';
 
   @override
-  String get settingsKwO14 => 'qualità kbps dimensione file mp3 m4a formato';
+  String get settingsKwO14 =>
+      'qualità kbps dimensione file mp3 m4a formato scaricamento';
 
   @override
   String get settingsKwO15 => 'yt-dlp aggiornare non scarica';
@@ -11447,7 +11450,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsKwO22 => 'reimposta daylist';
 
   @override
-  String get settingsKwO23 => 'traduzione cinese karaoke modelli';
+  String get settingsKwO23 => 'traduzione cinese karaoke modelli traduci';
 
   @override
   String get settingsKwN1 => '4g 5g wifi risparmio dati giga traffico';
@@ -11465,7 +11468,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsKwN5 => 'novità artisti giga dati mobili';
 
   @override
-  String get settingsKwN6 => 'altro telefono inviare brani sincronizzare jam';
+  String get settingsKwN6 =>
+      'altro telefono inviare brani sincronizzare jam condividi';
 
   @override
   String get settingsKwN7 => 'ip pin codice ricevere';
@@ -11501,19 +11505,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsKwB1 => 'copia di sicurezza salvataggio cartella';
 
   @override
-  String get settingsKwB2 => 'salva libreria esporta tutto';
+  String get settingsKwB2 => 'salva libreria esporta tutto esportare';
 
   @override
-  String get settingsKwB3 => 'recupera nuovo telefono importa';
+  String get settingsKwB3 =>
+      'recupera nuovo telefono importa importare ripristino';
 
   @override
-  String get settingsKwB4 => 'file playlist m3u';
+  String get settingsKwB4 => 'file playlist m3u esportare condividi';
 
   @override
-  String get settingsKwB5 => 'spotify csv carica playlist';
+  String get settingsKwB5 => 'spotify csv carica playlist importare';
 
   @override
-  String get settingsKwB6 => 'trasloco cambio telefono trasferire';
+  String get settingsKwB6 =>
+      'trasloco cambio telefono trasferire trasferimento';
 
   @override
   String get settingsKwI6 => 'numero versione';

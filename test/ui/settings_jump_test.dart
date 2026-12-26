@@ -1,4 +1,7 @@
 import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/core/theme/palette.dart';
+import 'package:codecore/providers/permission_providers.dart';
+import 'package:codecore/ui/screens/settings/settings_jump.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +33,11 @@ void _expectVisible(WidgetTester t, String id) {
   expect(row.bottom, lessThanOrEqualTo(t.view.physicalSize.height), reason: id);
 }
 
+class _Missing extends AudioPermission {
+  @override
+  bool build() => false;
+}
+
 void main() {
   testWidgets('phone: the row of an «Altre opzioni» screen is in view and lit', (t) async {
     final h = await pumpSettings(t, size: const Size(400, 500));
@@ -53,16 +61,29 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('going back and opening the page again does not jump again', (t) async {
-    final h = await pumpSettings(t);
-    await _jump(t, 'cuffie', 'R15');
+  testWidgets('a view built again with the same jump does not jump again', (t) async {
+    final jump = SettingsJump('R15');
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    final h = await pumpSettings(
+      t,
+      wrap: (_) => Scaffold(
+        body: ValueListenableBuilder<bool>(
+          valueListenable: shown,
+          builder: (_, on, _) => on ? SettingsPageView(SettingsPage.playback, jump: jump) : const SizedBox(),
+        ),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 500));
+    expect(_lit(t, _setting('R15')), isTrue);
     // Leaving before the 2.7 s: the timer goes with the page (the test fails on a pending one).
-    await t.binding.handlePopRoute();
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Cancella ricerca'));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('settings-card-playback')));
-    await t.pumpAndSettle();
+    shown.value = false;
+    await t.pump();
+    shown.value = true;
+    // Two frames after the first: a tint would be fading in during them.
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
     expect(_lit(t, _setting('R15')), isFalse);
     await h.dispose(t);
   });
@@ -106,17 +127,32 @@ void main() {
     await h.dispose(t);
   });
 
-  test('text stays readable on the tint in the two main palettes', () {
-    double ratio(Color a, Color b) {
-      final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
-      return x > y ? x / y : y / x;
-    }
-
-    for (final cc in [CcColors.notte, CcColors.chiaro]) {
-      final bg = Color.alphaBlend(cc.accent.withValues(alpha: 0.18), cc.surface1);
-      for (final fg in [cc.text, cc.textMuted]) {
-        expect(ratio(fg, bg), greaterThanOrEqualTo(4.5));
+  test('text stays readable on the tint in every built-in theme and accent', () {
+    for (final theme in AppThemeId.values) {
+      for (final accent in CcAccent.values) {
+        final cc = buildPalette(theme, accent);
+        final bg = Color.alphaBlend(cc.accent.withValues(alpha: HighlightOnJump.tint), cc.surface1);
+        // In the light theme accent text is near 4.5 with no tint at all: the lit row writes it
+        // in the text colour instead (tested below).
+        for (final fg in [cc.text, cc.textMuted, if (!cc.isLight) cc.accentText]) {
+          expect(contrastRatio(fg, bg), greaterThanOrEqualTo(4.5), reason: '${theme.name} ${accent.name} $fg');
+        }
       }
     }
+  });
+
+  testWidgets('light theme: the button of a lit row is written in the text colour', (t) async {
+    final h = await pumpSettings(t, colors: CcColors.chiaro, overrides: [audioPermissionProvider.overrideWith(_Missing.new)]);
+    Color button() => t
+        .widget<RichText>(find.descendant(of: find.descendant(of: _setting('L1'), matching: find.byType(TextButton)), matching: find.byType(RichText)))
+        .text
+        .style!
+        .color!;
+    await _jump(t, 'permessi', 'L1');
+    expect(button(), CcColors.chiaro.text);
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    expect(button(), isNot(CcColors.chiaro.text));
+    await h.dispose(t);
   });
 }

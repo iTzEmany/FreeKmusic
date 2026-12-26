@@ -1,6 +1,8 @@
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/providers/nav_providers.dart';
+import 'package:codecore/providers/permission_providers.dart';
+import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/ui/screens/memory/memory_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
@@ -39,6 +41,11 @@ Future<void> _tapResult(WidgetTester t, String id) async {
   await t.pumpAndSettle();
 }
 
+class _Granted extends AudioPermission {
+  @override
+  bool build() => true;
+}
+
 void main() {
   testWidgets('empty field: the index; typing: results by page with their path; nothing is saved', (t) async {
     final semantics = t.ensureSemantics();
@@ -48,15 +55,66 @@ void main() {
     await searchFor(t, 'cuffie');
     expect(_index(), findsNothing);
     expect(searchResult('R15'), findsOneWidget);
-    expect(searchResult('R16'), findsOneWidget);
-    expect(find.textContaining('Riproduzione \u203a '), findsNWidgets(2));
-    expect(t.getSemantics(find.text('2 risultati')), isSemantics(isLiveRegion: true));
+    expect(searchResult('R16'), findsNothing, reason: 'no device chosen: the row is not there');
+    expect(find.textContaining('Riproduzione \u203a '), findsOneWidget);
+    expect(t.getSemantics(find.text('1 risultato')), isSemantics(isLiveRegion: true));
     expect(t.getSize(searchResult('R15')).height, greaterThanOrEqualTo(48));
     expect(await _prefs(), before);
     await t.tap(find.byTooltip('Cancella ricerca'));
     await t.pumpAndSettle();
     expect(_index(), findsOneWidget);
     semantics.dispose();
+    await h.dispose(t);
+  });
+
+  testWidgets('a row not shown now is not offered; an exception of AV5 still is', (t) async {
+    final h = await pumpSettings(t, overrides: [audioPermissionProvider.overrideWith(_Granted.new)]);
+    ProviderScope.containerOf(t.element(find.byType(SettingsScreen)))
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(mobileData: true));
+    await searchFor(t, 'permessi');
+    expect(searchResult('L1'), findsNothing);
+    await searchFor(t, 'anticipare');
+    expect(searchResult('N2'), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('order: a guarded page of the Library tab is asked, not dropped', (t) async {
+    var asked = 0;
+    final h = await pumpSettings(
+      t,
+      wrap: (screen) => Consumer(
+        builder: (_, ref, _) => Stack(
+          children: [
+            Offstage(
+              child: Navigator(
+                key: ref.watch(tabNavigatorKeysProvider)[NavTab.library.index],
+                onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+              ),
+            ),
+            screen,
+          ],
+        ),
+      ),
+    );
+    final container = ProviderScope.containerOf(t.element(find.byType(SettingsScreen)));
+    container.read(tabNavigatorKeysProvider)[NavTab.library.index].currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) asked++;
+          },
+          child: const Text('editor'),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await searchFor(t, 'ordine');
+    await _tapResult(t, 'LibrarySort');
+    expect(find.text('editor', skipOffstage: false), findsOneWidget);
+    expect(asked, 1);
+    expect(container.read(navIndexProvider), NavTab.library.index);
     await h.dispose(t);
   });
 

@@ -11263,7 +11263,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsKwA1 => 'oscuro claro noche negro modo';
 
   @override
-  String get settingsKwA2 => 'colores personalizar crear tema propio';
+  String get settingsKwA2 => 'colores personalizar crear tema propio fondo';
 
   @override
   String get settingsKwA3 =>
@@ -11336,10 +11336,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsKwR14 => 'silenciar silencio volumen cero';
 
   @override
-  String get settingsKwR15 => 'auriculares coche bluetooth reanudar altavoz';
+  String get settingsKwR15 =>
+      'auriculares coche bluetooth reanudar altavoz cascos';
 
   @override
-  String get settingsKwR16 => 'automático bluetooth confirmación auriculares';
+  String get settingsKwR16 =>
+      'automático bluetooth confirmación auriculares cascos';
 
   @override
   String get settingsKwI1 =>
@@ -11478,7 +11480,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsKwO22 => 'restablecer daylist';
 
   @override
-  String get settingsKwO23 => 'traducción chino karaoke modelos';
+  String get settingsKwO23 => 'traducción chino karaoke modelos traducir';
 
   @override
   String get settingsKwN1 => '4g 5g wifi ahorro de datos gigas tráfico';
@@ -11496,7 +11498,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsKwN5 => 'novedades artistas gigas datos móviles';
 
   @override
-  String get settingsKwN6 => 'otro teléfono enviar canciones sincronizar jam';
+  String get settingsKwN6 =>
+      'otro teléfono enviar canciones sincronizar jam compartir';
 
   @override
   String get settingsKwN7 => 'ip pin código recibir';
@@ -11535,16 +11538,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsKwB2 => 'guardar biblioteca exportar todo';
 
   @override
-  String get settingsKwB3 => 'recuperar teléfono nuevo importar';
+  String get settingsKwB3 => 'recuperar teléfono nuevo importar restauración';
 
   @override
-  String get settingsKwB4 => 'archivo de lista m3u';
+  String get settingsKwB4 => 'archivo de lista m3u compartir';
 
   @override
   String get settingsKwB5 => 'spotify csv cargar lista';
 
   @override
-  String get settingsKwB6 => 'mudanza cambio de teléfono transferir';
+  String get settingsKwB6 =>
+      'mudanza cambio de teléfono transferir transferencia';
 
   @override
   String get settingsKwI6 => 'número de versión';

@@ -11194,7 +11194,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKwA1 => 'dark light night black mode theme';
 
   @override
-  String get settingsKwA2 => 'colors customize create own theme';
+  String get settingsKwA2 => 'colors customize create own theme wallpaper';
 
   @override
   String get settingsKwA3 => 'copy save file delete theme change colors';
@@ -11263,10 +11263,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKwR14 => 'mute silent volume zero';
 
   @override
-  String get settingsKwR15 => 'headphones car bluetooth resume speaker';
+  String get settingsKwR15 =>
+      'headphones car bluetooth resume speaker earphones earbuds';
 
   @override
-  String get settingsKwR16 => 'automatic bluetooth confirm headphones';
+  String get settingsKwR16 =>
+      'automatic bluetooth confirm headphones earphones earbuds';
 
   @override
   String get settingsKwI1 => 'pc computer tray background close window';
@@ -11332,7 +11334,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKwL9 => 'storage limit';
 
   @override
-  String get settingsKwL10 => 'download now';
+  String get settingsKwL10 => 'download now downloading';
 
   @override
   String get settingsKwL11 => 'delete offline free space';
@@ -11377,7 +11379,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKwO13 => 'folder sd card internal storage';
 
   @override
-  String get settingsKwO14 => 'quality kbps file size mp3 m4a format';
+  String get settingsKwO14 =>
+      'quality kbps file size mp3 m4a format downloading';
 
   @override
   String get settingsKwO15 => 'yt-dlp update download fails';
@@ -11401,7 +11404,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKwO22 => 'reset daylist';
 
   @override
-  String get settingsKwO23 => 'translation Chinese karaoke models';
+  String get settingsKwO23 => 'translation Chinese karaoke models translate';
 
   @override
   String get settingsKwN1 => '4g 5g wifi data saver gigabytes cellular traffic';
@@ -11419,7 +11422,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKwN5 => 'new releases artists gigabytes mobile data';
 
   @override
-  String get settingsKwN6 => 'other phone send tracks sync jam';
+  String get settingsKwN6 => 'other phone send tracks sync jam share';
 
   @override
   String get settingsKwN7 => 'ip pin code receive';
@@ -11461,7 +11464,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKwB3 => 'recover new phone import';
 
   @override
-  String get settingsKwB4 => 'playlist file m3u';
+  String get settingsKwB4 => 'playlist file m3u share';
 
   @override
   String get settingsKwB5 => 'spotify csv load playlist';

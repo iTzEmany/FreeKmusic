@@ -54,6 +54,40 @@ void main() {
     });
   }
 
+  for (final lang in _langs) {
+    test('$lang: every spelling of wi-fi finds the mobile data row', () {
+      for (final q in ['wi-fi', 'Wi Fi', 'wifi']) {
+        expect(_search(q, l: l10nFor(lang)).map((h) => h.id), contains('N1'), reason: q);
+      }
+    });
+  }
+
+  test('terms of 1-2 letters mark only the start of a word', () {
+    final letter = RegExp(r'\p{L}', unicode: true);
+    for (final q in ['a', 'di']) {
+      for (final h in _search(q)) {
+        for (final (start, _) in h.marks ?? const <(int, int)>[]) {
+          expect(start == 0 || !letter.hasMatch(h.title[start - 1]), isTrue, reason: '$q in ${h.title}');
+        }
+      }
+    }
+  });
+
+  const everyday = {
+    'it': 'cuffia auricolari sfondo carattere importare esportare ripristino condividi trasferimento scaricamento traduci',
+    'en': 'headphone earphones earbuds wallpaper background font import export restore share transfer downloading translate',
+    'de': 'Kopfhörer Ohrhörer Hintergrund Schrift Schriftart importieren exportieren Wiederherstellung teilen Übertragung Download übersetzen',
+    'es': 'auricular cascos fondo letra importar exportar restauración compartir transferencia descarga traducir',
+    'fr': 'casque écouteur fond police importer exporter restauration partager transfert téléchargement traduire',
+    'pt': 'fone fundo fonte importar exportar restauração compartilhar transferência download traduzir',
+  };
+  for (final lang in _langs) {
+    test('$lang: everyday words find something', () {
+      final l = l10nFor(lang);
+      expect([for (final w in everyday[lang]!.split(' ')) if (_search(w, l: l).isEmpty) w], isEmpty);
+    });
+  }
+
   test('the examples of the mockup', () {
     expect(_ids('cuffie'), {'R15', 'R16'});
     expect(_ids('caratteri'), {'A8'});

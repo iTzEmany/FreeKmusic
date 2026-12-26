@@ -25,6 +25,9 @@ class HighlightOnJump extends StatefulWidget {
   /// The child paints its own panels, which would hide a background: tint over it.
   final bool over;
 
+  /// Share of the accent behind a lit row.
+  static const tint = 0.14;
+
   @override
   State<HighlightOnJump> createState() => _HighlightOnJumpState();
 }
@@ -66,11 +69,18 @@ class _HighlightOnJumpState extends State<HighlightOnJump> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = context.cc.accent;
+    final cc = context.cc;
+    final buttons = Theme.of(context).textButtonTheme;
     return TweenAnimationBuilder<Color?>(
-      tween: ColorTween(end: accent.withValues(alpha: _on ? 0.18 : 0)),
+      tween: ColorTween(end: cc.accent.withValues(alpha: _on ? HighlightOnJump.tint : 0)),
       duration: ccDuration(context, CcMotion.page),
-      child: widget.child,
+      // In a light theme accent text is near 4.5:1 with no tint at all: on it, the text colour.
+      child: TextButtonTheme(
+        data: _on && cc.isLight
+            ? TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: cc.text).merge(buttons.style))
+            : buttons,
+        child: widget.child,
+      ),
       builder: (_, color, child) => widget.over
           ? DecoratedBox(position: DecorationPosition.foreground, decoration: BoxDecoration(color: color), child: child)
           // A Material, not a box: the ink of the row stays visible on it.

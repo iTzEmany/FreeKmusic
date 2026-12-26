@@ -108,11 +108,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Widget _results(bool wide) {
+  /// Its own consumer: what each row watches to be shown rebuilds the results alone.
+  Widget _results(bool wide) => Consumer(builder: (context, ref, _) {
     final l = context.l10n;
     final entries = ref.watch(settingsEntriesProvider);
     final ctx = ref.watch(settingsContextProvider);
-    final hits = searchSettings(_query, entries, l, ctx);
+    // A row not there right now is not offered; an exception of AV5 is, its jump lights the note.
+    List<SettingsHit> find(String q) => [
+      for (final h in searchSettings(q, entries, l, ctx))
+        if (h.entry == null || h.advanced == SettingsAdvanced.av5 || (h.entry!.shown?.call(ref) ?? true)) h,
+    ];
+    final hits = find(_query);
     return SettingsSearchResults(
       query: _query.trim(),
       hits: hits,
@@ -120,11 +126,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       pages: visibleSettingsPages,
       tries: hits.isNotEmpty
           ? const []
-          : [for (final w in settingsSearchTries(l)) if (searchSettings(w, entries, l, ctx).isNotEmpty) w],
+          : [for (final w in settingsSearchTries(l)) if (find(w).isNotEmpty) w],
       onTap: (hit) => _pick(hit, wide),
       onTry: (word) => _search.value = TextEditingValue(text: word, selection: TextSelection.collapsed(offset: word.length)),
     );
-  }
+  });
 
   /// The pages, with the Memory and the Log screens in their place (mockup B).
   List<SettingsCard> _cards(bool wide) {

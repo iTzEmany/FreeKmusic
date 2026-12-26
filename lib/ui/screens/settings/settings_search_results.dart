@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/nav_providers.dart';
 import '../../../providers/player_streams.dart' show audioHandlerProvider;
+import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/show_msg.dart';
 import '../now_playing/now_playing_screen.dart' show openPlayer;
@@ -147,7 +148,8 @@ class SettingsSearchResults extends StatelessWidget {
 /// lyrics need a song.
 void openSettingsShortcut(BuildContext context, WidgetRef ref, String id) {
   if (id == 'LibrarySort') {
-    ref.read(tabNavigatorKeysProvider)[NavTab.library.index].currentState?.popUntil((r) => r.isFirst);
+    // Asks first if a page there guards unsaved edits.
+    ShellNav.popToRoot(ref.read(tabNavigatorKeysProvider)[NavTab.library.index].currentState);
     ref.read(navIndexProvider.notifier).set(NavTab.library.index);
     return;
   }

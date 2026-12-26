@@ -3,6 +3,7 @@ import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/providers/karaoke_providers.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'app_harness.dart';
@@ -16,6 +17,7 @@ Future<Harness> pumpSettings(
   bool reducedMotion = false,
   CcColors colors = CcColors.notte,
   Widget Function(Widget screen)? wrap,
+  List<Override> overrides = const [],
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -39,7 +41,7 @@ Future<Harness> pumpSettings(
     textScale: textScale,
     colors: colors,
     // The karaoke row of Riproduzione (Android) would open the stream cache.
-    extraOverrides: [separationServiceProvider.overrideWithValue(null)],
+    extraOverrides: [separationServiceProvider.overrideWithValue(null), ...overrides],
   );
   return h;
 }
