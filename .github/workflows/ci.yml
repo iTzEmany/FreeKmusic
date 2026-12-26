@@ -207,12 +207,16 @@ jobs:
   # locking, line endings. It runs in parallel with `check` (F-500: in series the PR took
   # ~60 min); not on a push to master, the PR already ran it (F-501).
   test-windows:
-    name: Test (Windows)
+    name: Test (Windows, shard ${{ matrix.shard }})
     needs: scope
     if: needs.scope.outputs.suite == 'true'
     runs-on: windows-latest
-    # The suite takes ~28 min on a slow runner: 30 cut run 47153229046 short.
-    timeout-minutes: 45
+    # A third of the suite: ~15 min, more on a slow runner.
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -223,8 +227,12 @@ jobs:
       - run: flutter pub get
       # Golden tests, the POSIX-shell ones and the symlink one skip themselves here.
       # sqlite3 brings its own native library through its build hook.
+      # flutter.bat goes through cmd.exe (8191 characters at most) and a shard's paths are ~15k:
+      # xargs runs them in batches and exits non-zero if any batch failed (-eo pipefail keeps it past tee).
       - shell: bash
-        run: flutter test --reporter expanded 2>&1 | tee flutter-test.log
+        run: |
+          files=$(bash scripts/test_shard.sh ${{ strategy.job-index }} ${{ strategy.job-total }})
+          echo "$files" | xargs -s 7000 flutter test --reporter expanded 2>&1 | tee flutter-test.log
       - if: always()
         shell: bash
         run: bash scripts/report_retries.sh flutter-test.log
