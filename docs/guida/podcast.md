@@ -9,7 +9,7 @@ Iscriviti a un feed, scarica gli episodi e ascoltali con la ripresa automatica.
 4. Per ogni podcast puoi attivare la pulizia degli episodi ascoltati dopo 1, 7 o 30 giorni.
 
 ## Aggiornati in background
-Una volta l'ora FreeKmusic controlla da solo i podcast che non sono stati controllati da almeno 24 ore, come fa con le nuove uscite. Lo trovi in Impostazioni → **Online** → **Aggiorna i podcast in background** (acceso di default; vale solo per questo dispositivo).
+Una volta l'ora FreeKmusic controlla da solo i podcast che non sono stati controllati da almeno 24 ore, come fa con le nuove uscite. Lo trovi in Impostazioni → **Online e download** → Altre opzioni → **Aggiorna i podcast in background** (acceso di default; vale solo per questo dispositivo).
 
 ## Da sapere
 - Sui dati mobili il controllo in background parte solo se è acceso **Usa i dati mobili**.

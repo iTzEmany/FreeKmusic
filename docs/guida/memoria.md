@@ -1,6 +1,6 @@
 # Memoria
 
-Quanto spazio occupa la tua musica e cosa conserva l'app, in una sola pagina. È la quarta scheda in basso (Home · Cerca · Libreria · Memoria) e l'ultima voce della barra laterale su desktop.
+Quanto spazio occupa la tua musica e cosa conserva l'app, in una sola pagina. Si apre dalla scheda «Memoria» di Impostazioni.
 
 ## Cosa trovi
 1. **Riepilogo**: peso totale della musica, numero di brani e durata. Dove il sistema lo permette (Android e Linux) c'è anche una barra «musica · altro · libero» con lo spazio libero del dispositivo; su Windows non compare.
@@ -9,14 +9,14 @@ Quanto spazio occupa la tua musica e cosa conserva l'app, in una sola pagina. È
 4. **Per cartella**: peso di ognuna delle cartelle musicali scelte nelle impostazioni.
 5. **I più pesanti**: i 10 brani (tocca per il menu del brano) e i 10 album (tocca per aprirlo) che occupano di più.
 6. **Mai ascoltati**: quanta musica non è mai stata riprodotta. Tocca per l'elenco: tieni premuto un brano per selezionarne più d'uno e usa «Elimina dal dispositivo» per liberare spazio (chiede conferma).
-7. **Dati dell'app**: database, immagini in memoria, cache Jam, cache delle ricerche, catalogo online (pagine di artisti e album), suggeriti di Casuale+, sfondi sfocati, backup dei tag, registro ed episodi dei podcast e gli elenchi delle stazioni radio («Radio (elenco stazioni)»).
-8. **Strumenti**: «Statistiche» (ascolti del mese o dell'anno, i più ascoltati; non sta più nelle Impostazioni), «Duplicati» e «Brani non trovati».
+7. **Dati dell'app**: database, immagini in memoria, cache Jam, cache delle ricerche, catalogo online (pagine di artisti e album), suggeriti di Casuale+, sfondi sfocati, copie dei file prima della modifica, registro ed episodi dei podcast e gli elenchi delle stazioni radio («Radio (elenco stazioni)»).
+8. **Strumenti**: «Statistiche» (ascolti del mese o dell'anno, i più ascoltati; non sta più nelle Impostazioni), «Controllo libreria».
 
 ## Cache
-Sotto «Dati dell'app» c'è un elenco con una riga per cache, ognuna con il suo «Svuota» (disattivato se è vuota). Prima di svuotare l'app chiede conferma e dice cosa succede; «Annulla» non tocca nulla.
+Sotto «Dati dell'app» c'è un elenco con una riga per cache, ognuna con il suo «Svuota» sotto la dimensione (disattivato se è vuota). Prima di svuotare l'app chiede conferma e dice cosa succede; «Annulla» non tocca nulla.
 - **Cache generale**: immagini in memoria, cache Jam, ricerche, catalogo online, registro dei suggeriti di Casuale+, sfondi sfocati, elenchi delle stazioni radio. Si riscarica quando serve; dice quanto spazio ha liberato. La cache Jam resta se una Jam è in corso.
 - **Copertine**: le copertine automatiche si ricreano alla prossima scansione; quelle scelte a mano restano.
-- **Brani in streaming**: i brani ascoltati online si riscaricano quando li riascolti; il brano in corso e la coda restano. La dimensione massima si regola nelle Impostazioni.
+- **Brani in streaming**: i brani ascoltati online si riscaricano quando li riascolti; il brano in corso e la coda restano. La dimensione massima si regola in Impostazioni → Libreria.
 Brani, database (le radio salvate comprese), ascolti e backup non si toccano.
 
 ## Aggiornamento

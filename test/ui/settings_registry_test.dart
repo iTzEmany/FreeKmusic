@@ -21,7 +21,7 @@ List<SettingsEntry> _visible(SettingsContext ctx) => [
 /// id -> AV number (0: not on an AV screen), from the table and the AV list of the plan.
 Set<String> _tableIds() => {
   for (final m in RegExp(r'^\| ([A-Z]\d+) \|', multiLine: true)
-      .allMatches(File('docs/refactor/giro-natale/impostazioni.md').readAsStringSync()))
+      .allMatches(File('docs/storico/refactor/giro-natale/impostazioni.md').readAsStringSync()))
     m.group(1)!,
 };
 

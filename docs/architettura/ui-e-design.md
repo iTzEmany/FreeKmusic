@@ -128,7 +128,7 @@ Sul desktop e sulle finestre larghe (`CcDims.wideBreakpoint`, 840) la shell dive
 ### Righe dei brani, swipe e sfocatura (fase 119)
 - **Swipe per la coda** (`SwipeToQueue` in `track_row.dart`): in ogni lista di brani, compresi quelli online, la daylist e i Suggeriti; restano senza le varianti coda e scelta. È un `GestureDetector` orizzontale, non un `Dismissible`. Lo spostamento si ferma al 60 % della riga e mette in coda oltre il 30 %. Un trascinamento che parte dal bordo dello schermo resta al gesto «indietro». Per TalkBack c'è l'azione «Aggiungi alla coda».
 - **Selezione**: la `SelectionBox` sta sopra la copertina, con un velo `cc.bg` al 45 %, sia in `TrackRow` sia in `OnlineSongRow`.
-- **Sfocatura**: `BlurredChrome` (`lib/ui/widgets/blurred_chrome.dart`) è l'unico effetto vetro, usato dal dock e da `LibraryIsland`. Segue «Dock e intestazioni sfocati»: sfocatura 20, con `surface2` all'alfa del tema × 0,78.
+- **Sfocatura**: `BlurredChrome` (`lib/ui/widgets/blurred_chrome.dart`) è l'unico effetto vetro, usato dal dock e da `LibraryIsland`. Segue «Barre sfocate» (Aspetto, Altre opzioni): sfocatura 20, con `surface2` all'alfa del tema × 0,78.
 - **Superfici trasparenti**: nell'editor del tema solo Superficie 1, 2 e 3 hanno l'alfa, con minimo 20 % (`hasAlphaToken`, `_fit` in `custom_theme.dart`). Il contrasto si calcola sul colore composto sopra lo sfondo (`Color.alphaBlend`).
 - **Registro**: con un tema con immagine o gradiente l'intestazione fissa dei giorni non dipinge `cc.bg` ma sfoca la pagina sotto. Gli errori di riproduzione sono una voce `playbackFailed`, una sola se lo stesso brano fallisce di fila. Il testo del motivo viene da `playbackReasonText`.
 - **Registro, importazioni**: in cima alla lista «Ferma tutto» e «Annulla tutto» (D-698) compaiono solo se c'è almeno un'importazione in corso («Ferma tutto» solo se una è `running`; `unfinishedImportsProvider`); agiscono su ogni catena con `pauseAll`/`cancelAll` del servizio, «Annulla tutto» chiede conferma.
@@ -281,6 +281,8 @@ Ogni testo visibile viene da un ARB (`context.l10n.<chiave>`). Italiano è il mo
 - **`showCcSheet` sul desktop largo è un dialogo**: ciò che presume il foglio (maniglia, altezza) va provato anche lì.
 - **I pannelli vanno provati a 800×360** (orizzontale, barra di stato 24): con l'involucro intero al testo non resta spazio.
 - **Barre, frame sotto un foglio (fase 249)**: `SpectrumBars` non usa un `Ticker` (chiederebbe un frame a ogni vsync): un `Timer` singolo chiede il frame successivo, circa 30 al secondo. Un foglio o un dialogo sopra il player lascia `TickerMode` acceso, quindi si ferma guardando `ModalRoute.isCurrentOf`; `TickerMode` spento va letto in `build`. Si ferma anche con l'app `hidden`, `paused` o `detached`; `inactive` no.
+- **Tema con sfondo nuovo** (formato v2, [Sfondi](#sfondi-fase-253)): un `kind` sconosciuto si dipinge a tinta unita ma si riscrive com’era (`rawKind`). Non normalizzarlo al salvataggio: chi ha una versione più vecchia perderebbe lo sfondo.
+- **Voce delle Impostazioni fuori dal registro**: non si trova con la ricerca e non conta in «Altre opzioni». Ogni riga passa da `settings/registry/`.
 
 
 ## Statistiche «Il podio» (fase 255)

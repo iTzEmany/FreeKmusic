@@ -103,7 +103,7 @@ void main() {
       'Scorciatoie (PC)': 'shortcuts',
     };
     final table = <String, String>{};
-    for (final line in File('docs/refactor/giro-natale/impostazioni.md').readAsLinesSync()) {
+    for (final line in File('docs/storico/refactor/giro-natale/impostazioni.md').readAsLinesSync()) {
       final cells = line.split('|').map((c) => c.trim()).toList();
       if (cells.length < 9 || !RegExp(r'^[A-Z]\d+$').hasMatch(cells[1])) continue;
       final proposed = cells[7];

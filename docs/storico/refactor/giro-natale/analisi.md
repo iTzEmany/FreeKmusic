@@ -251,7 +251,7 @@ Diagnosi confermata dall'utente il 2026-12-19. Dettaglio nelle righe «giro-nata
 - **Ambizione**: ridisegno di pannelli del player, Statistiche e Impostazioni; player unico per la Jam; ritocchi altrove.
 
 ## Obiettivo
-Una sola direzione: il segno resta l'anello spezzato, le superfici piatte non sono più un vincolo per player, sfondi e Statistiche. Mockup approvati il 2026-12-19, specifica visiva per `/pilot` (cartella `docs/mockups/giro-natale/`):
+Una sola direzione: il segno resta l'anello spezzato, le superfici piatte non sono più un vincolo per player, sfondi e Statistiche. Mockup approvati il 2026-12-19, specifica visiva per `/pilot` (cartella `docs/storico/refactor/giro-natale/mockup/`):
 
 | Area | Mockup | Variante | Punti |
 |---|---|---|---|
@@ -284,7 +284,7 @@ Dal `test-strategist` del 2026-12-19. Regole anti-instabilità: cartella tempora
 
 **Test nuovi per reperto (uno per riga, solo quando il finding è fatto)**
 - Link: FK1/FK2 reali decodificano per sempre (fixture `fk_old.txt`); FK3 round trip con metadati vuoti, unicode, emoji sul taglio; FK3 oltre 2000 car. scarta titolo→artista→durata riga per riga e poi passa al m3u8; FK3 ostile (righe con `\t` extra, durata negativa/enorme/non numerica, 51 righe, 64 KB±1, bomba gzip, id malformati) → `ShareFragmentError` mai eccezione; stesso vettore in `fragment.test.mjs` (pagina nuova, con FK1/FK2/FK3).
-- m3u8: `.m3u8` ostile (50.000 righe, riga da 1 MB, `#EXTINF` senza URL, percorsi `../`, `file://`, URL non-YouTube, BOM, CRLF) → tetto 50 righe, nessun accesso a percorsi locali, righe non valide saltate; round trip `shareM3u8Body` → lettore → stesse righe; testi nei commenti con `\n` e `#` non escono dal commento; file di un altro lettore (senza estensioni) si importa; `IncomingBridge` e `OpenFiles` accettano `.m3u/.m3u8` e MIME `audio/x-mpegurl` (unit su `isM3u`).
+- m3u8: `.m3u8` ostile (50.000 righe, riga da 1 MB, `#EXTINF` senza URL, percorsi `../../../refactor/`, `file://`, URL non-YouTube, BOM, CRLF) → tetto 50 righe, nessun accesso a percorsi locali, righe non valide saltate; round trip `shareM3u8Body` → lettore → stesse righe; testi nei commenti con `\n` e `#` non escono dal commento; file di un altro lettore (senza estensioni) si importa; `IncomingBridge` e `OpenFiles` accettano `.m3u/.m3u8` e MIME `audio/x-mpegurl` (unit su `isM3u`).
 - Brano `music.youtube.com/watch?v=` classificato come video; lite mostra `shareImportNeedsYoutube` per il brano e per la lista.
 - Pagina link (F-1524): offline → snackbar e nessun salvataggio; riga non trovata resta grigia con «Cerca»; salvataggio solo dal pulsante.
 - Sync: `TextEntry` con `credits`/`details` round trip; **un payload 1.9.0 (fixture `wire/1.9.0/sync`) si legge identico**; chiavi sconosciute ignorate; `saveIfNone` non sovrascrive crediti locali; righe `kind 2` salvate viaggiano, non salvate no.
@@ -322,10 +322,49 @@ Dal `test-strategist` del 2026-12-19. Regole anti-instabilità: cartella tempora
 | Schermate/performance dati | invariate | `flutter test test/data/performance_stats_test.dart test/data/stats_snapshot_characterization_test.dart` |
 
 ## Esito
-Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). Prove e misure sul Redmi della 248 e della 249 fatte il 25/12 ([`misure.md`](misure.md), «Barre»).
+Stato reale di ogni reperto (fasi 243-256 in `docs/storico/fasi/`, 257 in `docs/fasi/`; note di deviazione nel file di ciascuna). Prove e misure sul Redmi della 248 e della 249 fatte il 25/12 ([`misure.md`](misure.md), «Barre»). Le misure finali (F-1650..F-1664) sono del 26/12 (`misure.md`, «Dopo» e «Stesso giorno»). Le prove non fatte sui dispositivi restano scritte nelle fasi.
 
 | F-NN | Fase | Stato | Note |
 |---|---|---|---|
+| F-1524 | 244 | fatto | un link di lista apre una pagina ascoltabile; si salva solo col tasto |
+| F-1525 | 244 | fatto | la pagina web resta un elenco (scelta), e legge FK1, FK2, FK3 |
+| F-1526 | 244 | fatto | `music.youtube.com/watch` riconosciuto come brano |
+| F-1527 | 244 | fatto | pagina del brano; la versione lite su Linux non raggiunge le pagine |
+| F-1528 | 244 | fatto | FK3 con durata, artista e titolo, che cadono se il link è troppo lungo |
+| F-1529 | 244 | fatto | FK1/FK2 restano letti; le app vecchie non leggono FK3 (scelta) |
+| F-1530 | 245 | fatto | `.m3u8` con metadati e testi (`#FK-META`, al più 6 MB) |
+| F-1531 | 245 | fatto | i testi ricevuti riempiono solo ciò che manca, non segnati come scritti a mano |
+| F-1532 | 245 | parziale | filtri Android e «Apri con» fatti; non riprovato sul Redmi il `.m3u8` con MIME generico (`cmd package query-activities`) |
+| F-1533 | 245 | fatto | righe con indirizzo YouTube riconosciute |
+| F-1534 | 246 | fatto | crediti e dettagli nella sincronizzazione (D-1158); non provato fra Redmi e tablet |
+| F-1535 | 246 | fatto | anche i brani in streaming salvati; non provato fra Redmi e tablet |
+| F-1536 | 246 | fatto | `translation_cache.json` (D-1159); non provata sul telefono dopo un riavvio |
+| F-1537 | 246 | fatto | chiave con lingua e hash del testo; «Traduci di nuovo» |
+| F-1538 | 246 | parziale | miniatura salvata (D-1160); i brani ricevuti da sincronizzazione, invio o backup non ce l’hanno, li copre solo l’arricchimento |
+| F-1539 | 246 | fatto | test di persistenza; nessuna colonna nuova |
+| F-1540 | 244 | fatto | offline e righe non trovate restano in pagina |
+| F-1541 | 245 | fatto | una sola pagina «ricevuto»; le tre vie per mandare restano, descritte in FE-185 |
+| F-1542 | 244 | fatto | con FK3 si scartano i campi prima di passare al file |
+| F-1550 | 250 | fatto | un solo player con due sorgenti (`NpSource`); le schede doppie della Jam non ci sono più |
+| F-1551 | 251 | fatto | tasti casuale e ripeti nel player della Jam; spariscono se l'host è vecchio |
+| F-1552 | 251 | fatto | comandi `shuffle` e `repeat`, `rep` nello stato; 1.9.0 invariata |
+| F-1553 | 251 | fatto | equalizzatore solo sul telefono che è uscita |
+| F-1554 | 251 | fatto | traduzione e traslitterazione: propri salvati, altrui fino a fine Jam |
+| F-1555 | 251 | fatto | cuore sui propri e sui YouTube; spento con «file di» sugli altri |
+| F-1556 | 251 | fatto | ascolti contati sui telefoni che suonano |
+| F-1557 | 251 | fatto | il timer ferma solo il proprio telefono |
+| F-1558 | 250 | fatto | niente da togliere: nella Jam non c'è il microfono del karaoke (D-623), il video resta |
+| F-1559 | 250 | fatto | tolto il getter `remoteJam` e il suo cenno nel documento d'area |
+| F-1560 | 252 | fatto | chiudere il foglio non risponde; si riapre da contatori, ⋮ e avviso |
+| F-1561 | 252 | fatto | elenco di richieste (tetto 8, amici prima); nessuno riceve «occupato» |
+| F-1562 | 252 | fatto | avviso di sistema sul computer; una notifica Android, anche uscendo dall'app |
+| F-1563 | 252 | fatto | testi distinti «avviare» ed «entrare» |
+| F-1564 | 250 | fatto | «Invita» in testata e negli stati vuoti, azioni su coda vuota e «Nessuna Jam in corso», anello solo decorativo |
+| F-1565 | 250 | fatto | host solo: «Aspetti qualcuno?» con «Invita»; rifiuto, scadenza e rete persa chiudono con un messaggio |
+| F-1566 | 250 | fatto | testo sincronizzato e crediti nei pannelli, in sola lettura; niente traduzione fino alla 251 |
+| F-1570 | 247 | fatto | coda, Daylist, album e playlist hanno un valore |
+| F-1571 | 247 | fatto | anello vivo a passi dell’1 %, senza timer |
+| F-1572 | 247 | fatto | coda = indice/lunghezza, album e playlist = ultimo brano raggiunto (D-1163) |
 | F-1573 | 248 | fatto | bordo di 26 dp; assente quando l'altezza non basta (sotto 560 dp a scala 1), D-1168 |
 | F-1574 | 248 | fatto | tetto della copertina al 42 % dell'altezza |
 | F-1575 | 248 | fatto | maniglia e suggerimento per lettore di schermo; tocco o trascinamento in su; nessuna animazione d'invito |
@@ -338,31 +377,11 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1582 | 248 | fatto | «Cerca testo» a un tocco, con ricerca, errore e risultato nel pannello (D-1170) |
 | F-1583 | 248 | fatto | tocco sulla riga della coda = salto; la scheda «Prossimi» non c'è più |
 | F-1584 | 248 | fatto | stati di caricamento, vuoto ed errore dei crediti; un aggiornamento fallito lascia i dati |
-| F-1585 | 249 | fatto | analisi salvata e barre nel player; interruttore «Barre», spento di serie |
+| F-1585 | 249 | fatto | analisi salvata e barre nel player, interruttore «Barre» spento di serie; 249.5 aperta (7 fotogrammi in ritardo su 618 durante l’analisi) |
 | F-1586 | 249 | fatto | Opus e WebM senza barre |
 | F-1587 | 249 | fatto | funzione Rust `spectrum` con FFT a mano, una analisi alla volta |
 | F-1588 | 249 | fatto | 24 bande × 10 quadri/s in `spectra/`, tetto 150 MiB |
 | F-1589 | 249 | fatto | niente barre senza file; indice che tiene conto del taglio; 48 raggi sulla copertina quadrata |
-| F-1659 | 249 | fatto | analisi al primo ascolto; ticker fermo a schermo spento, in background e sotto un foglio |
-| F-1602 | 254 | fatto | forma delle caselle nel tema (riquadro, raggio 12, bordo in ogni stato) |
-| F-1603 | 254 | fatto | pillola solo per le ricerche: `CcSearchField` e `searchInputDecoration` |
-| F-1604 | 254 | fatto | nessun bordo scritto dalle schermate; lo controlla `input_borders_test.dart` |
-| F-1605 | 254 | fatto | dimensioni sullo stesso bordo destro in cache, dati dell’app e cartelle |
-| F-1606 | 254 | fatto | «Svuota» e «Apri» sotto la dimensione, bersagli di 48 dp |
-| F-1607 | 254 | fatto | la colonna scende sotto il titolo se a questo restano meno di 120 dp (D-1187) |
-| F-1550 | 250 | fatto | un solo player con due sorgenti (`NpSource`); le schede doppie della Jam non ci sono più |
-| F-1558 | 250 | fatto | niente da togliere: nella Jam non c'è il microfono del karaoke (D-623), il video resta |
-| F-1559 | 250 | fatto | tolto il getter `remoteJam` e il suo cenno nel documento d'area |
-| F-1564 | 250 | fatto | «Invita» in testata e negli stati vuoti, azioni su coda vuota e «Nessuna Jam in corso», anello solo decorativo |
-| F-1565 | 250 | fatto | host solo: «Aspetti qualcuno?» con «Invita»; rifiuto, scadenza e rete persa chiudono con un messaggio |
-| F-1566 | 250 | fatto | testo sincronizzato e crediti nei pannelli, in sola lettura; niente traduzione fino alla 251 |
-| F-1551 | 251 | fatto | tasti casuale e ripeti nel player della Jam; spariscono se l'host è vecchio |
-| F-1552 | 251 | fatto | comandi `shuffle` e `repeat`, `rep` nello stato; 1.9.0 invariata |
-| F-1553 | 251 | fatto | equalizzatore solo sul telefono che è uscita |
-| F-1554 | 251 | fatto | traduzione e traslitterazione: propri salvati, altrui fino a fine Jam |
-| F-1555 | 251 | fatto | cuore sui propri e sui YouTube; spento con «file di» sugli altri |
-| F-1556 | 251 | fatto | ascolti contati sui telefoni che suonano |
-| F-1557 | 251 | fatto | il timer ferma solo il proprio telefono |
 | F-1590 | 253 | fatto | quattro tipi nuovi (3-4 colori, macchie, onde, dalla copertina), due stili ciascuno, un solo punto di pittura |
 | F-1591 | 253 | fatto | modello v2: chiavi nuove solo quando servono; un tipo sconosciuto resta com'era al salvataggio |
 | F-1592 | 253 | fatto | i colori si adattano in `resolve()`: testo ≥ 4,5:1 nel punto peggiore, con il rapporto nell'anteprima |
@@ -371,6 +390,16 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1595 | 253 | fatto | con la tinta spenta il player mostra lo sfondo del tema, anche mentre si apre e si chiude |
 | F-1596 | 253 | fatto | regole riscritte in `ui-e-design.md` e nelle decisioni D-08, D-21, D-23, D-54 |
 | F-1597 | 253 | fatto | editor con tipi, stili, 3-4 colori, sei tavolozze, animazione, intensità e colori adattati |
+| F-1598 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1599 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1600 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1601 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1602 | 254 | fatto | forma delle caselle nel tema (riquadro, raggio 12, bordo in ogni stato) |
+| F-1603 | 254 | fatto | pillola solo per le ricerche: `CcSearchField` e `searchInputDecoration` |
+| F-1604 | 254 | fatto | nessun bordo scritto dalle schermate; lo controlla `input_borders_test.dart` |
+| F-1605 | 254 | fatto | dimensioni sullo stesso bordo destro in cache, dati dell’app e cartelle |
+| F-1606 | 254 | fatto | «Svuota» e «Apri» sotto la dimensione, bersagli di 48 dp |
+| F-1607 | 254 | fatto | la colonna scende sotto il titolo se a questo restano meno di 120 dp (D-1187) |
 | F-1608 | 255 | fatto | pagina «Il podio»: foto grande, tempo, confronto, barre con tabella, fatti, ore |
 | F-1609 | 255 | fatto | foto degli artisti da YouTube Music, scaricate una volta e tenute sul dispositivo |
 | F-1610 | 255 | fatto | in Highlights e Statistiche vince l’immagine scelta a mano |
@@ -378,10 +407,41 @@ Stato reale dei reperti chiusi (note di deviazione nel file di ciascuna fase). P
 | F-1612 | 255 | fatto | un nodo per riga, titoli di sezione come intestazioni, pulsanti sulle barre |
 | F-1613 | 255 | fatto | ore, brani diversi, confronto e giorno più lungo, senza cambiare i numeri di prima |
 | F-1614 | 255 | fatto | Highlights e Statistiche con gli stessi componenti |
-| F-1560 | 252 | fatto | chiudere il foglio non risponde; si riapre da contatori, ⋮ e avviso |
-| F-1561 | 252 | fatto | elenco di richieste (tetto 8, amici prima); nessuno riceve «occupato» |
-| F-1562 | 252 | fatto | avviso di sistema sul computer; una notifica Android, anche uscendo dall'app |
-| F-1563 | 252 | fatto | testi distinti «avviare» ed «entrare» |
+| F-1620 | 257 | fatto | campo di ricerca nell’indice; i sottotitoli non si cercano (li coprono i sinonimi) |
+| F-1621 | 257 | fatto | salto alla voce con evidenziazione |
+| F-1622 | 256 | fatto | registro unico, con test |
+| F-1623 | 257 | fatto | sinonimi negli ARB, eccezione dichiarata nel glossario |
+| F-1624 | 257 | fatto | «Si cambia da: …» per traslitterazione, velocità, ordinamento e verso |
+| F-1625 | 256 | fatto | essenziali in pagina, il resto in tre schermate avanzate |
+| F-1626 | 256 | fatto | «Informazioni e aiuto»; soglie in «Gestione file e importazione» |
+| F-1627 | 256 | fatto | una scelta sola, stesse due chiavi salvate |
+| F-1628 | 256 | fatto | eccezioni visibili solo a dati mobili spenti |
+| F-1629 | 256 | fatto | solo nomi nuovi, nessuna unione |
+| F-1630 | 256 | fatto | riga spenta con «Animazioni ridotte» |
+| F-1631 | 256 | fatto | sottotitoli nuovi, Casuale+ in una riga |
+| F-1632 | 256 | fatto | nomi comprensibili nelle 6 lingue |
+| F-1633 | 256 | fatto | glossario: «Casuale+» |
+| F-1634 | 256 | fatto | Daylist pagina propria |
+| F-1635 | 256 | fatto | due ripristini separati con nome chiaro |
+| F-1636 | 256 | parziale | equalizzatore spiegato solo sul computer; su Android senza motore resta nascosto |
+| F-1637 | 258 | fatto | [`features.md`](../../../features.md) aggiornato (258.4) |
+| F-1650 | 247 | fatto | timer fermo in background; pausa in background 0,44 % di CPU contro 0,52 % della base |
+| F-1651 | 247 | fatto | in riproduzione si scrive la posizione, la coda se cambia; suono a schermo spento 23,8 % di CPU contro 26,5 % della base |
+| F-1652 | 247 | fatto | consumo in pausa e in riproduzione sotto la base ([`misure.md`](misure.md), «Dopo») |
+| F-1653 | 247 | fatto | annuncio ogni 30 s in background (D-1166: con un’app vecchia l’elenco può sfarfallare); il periodo è provato nei test, sul telefono non è stato misurato |
+| F-1654 | 247 | verificato senza modifiche | solo misura; lo scenario S4 (Jam) è stato saltato, anche nel giro finale |
+| F-1655 | 247 | parziale | scadenze karaoke solo con file da far scadere; il controllo orario delle uscite non si ferma in background; nessun allarme nel giro finale |
+| F-1656 | 247 | Verificato, nessuna modifica | vedi [`misure.md`](misure.md); invariato nel giro finale |
+| F-1657 | 247 | Verificato, nessuna modifica | vedi [`misure.md`](misure.md); invariato nel giro finale |
+| F-1658 | 247 | parziale | `am kill` provato dopo una pausa (recupero in 3,7 s); telefonata e focus perso 30 s non risultano provati |
+| F-1659 | 249 | fatto | analisi al primo ascolto; ticker fermo a schermo spento (0 fotogrammi, misurato), in background e sotto un foglio; durante l’analisi 7 fotogrammi lenti su 618, non ripetuto (249.5) |
+| F-1660 | 247 | fatto | regole applicate in 247, 249 e 253; giro finale entro le soglie con gli effetti spenti |
+| F-1661 | 251 | fatto | equalizzatore solo sull’uscita locale, senza timer né messaggi (con F-1553); consumo in Jam non misurato |
+| F-1662 | 246 | fatto | crediti nello stesso giro di sincronizzazione, nessun giro periodico nuovo; i byte in più non sono stati misurati |
+| F-1663 | 243 | fatto | `scripts/perf_background.py`, seguito dalle Impostazioni nuove in 258.1 |
+| F-1664 | 243 | parziale | confronto solo relativo fra APK `.perf`, fatto lo stesso giorno in 258.1b; il giro `--real` non si fa (sul Redmi manca l’app vera) |
+| F-1875 | 256 | fatto | barra in basso e testate seguono la scala del testo |
 
 Visto nella prova della 252 e non cambiato: in una Jam «Riproduci» su «Tutti i brani» mette in coda un solo brano. È la regola D-89 (`PlayerController.playMixed`), presente dalla fase 81: non è una regressione della 251/252.
 
+Dati salvati toccati (stato finale): schema 31, nessuna colonna nuova né migrazione. File nuovi fuori dal backup: `translation_cache.json`, `artist_photos.json` (le foto stanno nella cartella copertine), cache `spectra/`. Preferenze: `playerBars` nuova; `customThemes` con chiavi nuove solo per i tipi nuovi di sfondo; i download restano sulle due chiavi di prima. Link `FK3` nuovo (FK1/FK2 letti). Sincronizzazione: chiavi opzionali `credits`/`details`.

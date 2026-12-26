@@ -1,4 +1,3 @@
-// Flipped by F-1651 (fase 247)
 // Characterization test (phase 243.3): how often and what PlaybackPersistence writes while a
 // track plays. Today every position event arms a 2 s debounce and each flush writes the WHOLE
 // queue (ids, index, context) again, even when only the position moved.

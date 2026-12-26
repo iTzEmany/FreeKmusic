@@ -3,12 +3,12 @@
 Esporta ciò che hai creato (preferiti, playlist, modifiche, testi) e riportalo su un altro dispositivo.
 
 ## Come si fa
-1. Impostazioni → Avanzate → Esporta: crea un file con i tuoi dati (non la musica).
+1. Impostazioni → Backup → «Crea backup»: crea un file con i tuoi dati (non la musica).
 2. Su un altro dispositivo: Importa dal file; i brani si riconoscono per percorso, titolo e durata.
 3. «Importa il vecchio database» riporta i dati della vecchia app Python.
 
 ## Backup automatico
-Impostazioni → Backup → «Salva e ripristina» (prima riga, «Backup automatico»). Una volta a settimana salva un backup, tenendo gli ultimi 3. Su un'installazione nuova è acceso di serie; chi aggiorna un'installazione esistente lo trova com'era.
+Impostazioni → Backup → «Backup automatico». Una volta a settimana salva un backup, tenendo gli ultimi 3. Su un'installazione nuova è acceso di serie; chi aggiorna un'installazione esistente lo trova com'era.
 - Telefono: la cartella è fissa, Documenti/FreeKmusic (non si sceglie).
 - Computer: di serie `<Documenti>/FreeKmusic/Backup`; puoi cambiarla dalla riga della cartella.
 - Se la cartella non è scrivibile, il backup non parte e il motivo finisce nel Registro.
@@ -21,7 +21,8 @@ Impostazioni → Backup → «Salva e ripristina» (prima riga, «Backup automat
 - Un telefono ripristinato (o con il backup di sistema di Android) riparte con una nuova identità: abbina di nuovo i dispositivi.
 - Se un ripristino resta a metà, l'avviso è nel Registro e l'app riprova al prossimo avvio (al massimo 3).
 
-## Trasloco
+## Sposta tutto su un altro dispositivo
+Impostazioni → Backup → «Sposta tutto su un altro dispositivo».
 Un file già presente sul nuovo telefono (stessa dimensione e impronta) non si copia di nuovo: nel riepilogo risulta «già lì», senza doppioni «(2)».
 
 [← Indice](README.md)

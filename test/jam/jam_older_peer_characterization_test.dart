@@ -1,4 +1,4 @@
-// Flipped by D-1089 (fase 251): a new command (repeat) joins the protocol; the cases below stay true for a 1.9.0 peer.
+// A new command (repeat) joins the protocol; the cases below stay true for a 1.9.0 peer.
 // Characterization test (phase 243.4): what a Jam peer of 1.9.0 and today's code read from each other.
 // - the 1.9.0 STATE of the wire fixture is read and written back as it came;
 // - keys it does not know (`rep`, `extra`) are ignored without error;

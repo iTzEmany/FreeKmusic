@@ -42,7 +42,7 @@ Il file di test sta nella cartella del codice che pinna (`test/services/share/`,
   - Comando mirato: `python3 scripts/perf_background.py --selftest && python3 scripts/perf_background.py 8bbad1cd --label prova --scale 0.1 --scenarios S2`
   - Fatto quando: selftest verde; la prova breve scrive il `.md`, e dopo `settings get` dei tre valori e `dumpsys battery` il telefono è com'era.
 - [x] 243.7 Misure «prima» sul Redmi
-  - File: `docs/refactor/giro-natale/misure.md` (nuovo).
+  - File: `docs/storico/refactor/giro-natale/misure.md` (nuovo).
   - Passi: 1) `ListAgents`, avvisa le chat; `device.sh preflight/take/snapshot/unlock 8bbad1cd`; batteria > 40 %, volume 0; 2) APK `.perf` dal commit `afb3a046` (da un worktree se `master` è andato avanti nel codice); libreria `scripts/perf_library.py`; 3) `scripts/perf_background.py 8bbad1cd --label prima`; 4) `scripts/perf_device.py 8bbad1cd --no-push --playback --only "In riproduzione,Apertura player,Lettore dal dock" --label prima` e un giro `--real` con l'APK `CODECORE_PERF_REAL` (solo lettura, F-1664); 5) in `misure.md`: ambiente (Android, commit, sha APK, libreria), tabelle S1/S2/S3 con i due giri, mediana, spread, elenco di servizi/allarmi/wakelock, frame p95 e jank, e una tabella «Soglie» (mediana + oscillazione misurata) che la fase 258 userà; spread ≥ 10 % = «non concludente», ripetere il giro; 6) `device.sh restore/release`, rimuovi l'APK `.perf` se non c'era e i brani copiati, `scripts/pulizia-auto.sh`.
   - Comando mirato: nessuno (misura); poi `python3 scripts/check_docs_links.py`
   - Fatto quando: `misure.md` ha S1, S2, S3 e frame con spread < 10 % (o la nota «non concludente» e il giro ripetuto); `git status` mostra solo test, fixture, `scripts/perf_background.py` e docs.

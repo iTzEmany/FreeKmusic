@@ -1,4 +1,4 @@
-// Flipped by F-1556 (fase 251): what the phone plays in a Jam counts as a listen.
+// What the phone plays in a Jam counts as a listen.
 // The local player counts a play (`registerPlay`) after 30 s or half of a track, and since 251.4 the Jam
 // does the same for what this phone plays: the count moves once, on the track the Jam played.
 import 'dart:io';
