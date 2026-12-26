@@ -203,7 +203,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
         shuffleKey: shuffleKey,
         slivers: [
           // First and always there, so typing never remounts it.
-          SliverToBoxAdapter(
+          PageSearchSliver(
             child: PageSearchBar(controller: _search, name: l.navFavorites, onQuery: (v) => setState(() => _text = v)),
           ),
           ..._albumSlivers(context, albums),

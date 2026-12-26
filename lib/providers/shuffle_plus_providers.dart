@@ -435,6 +435,16 @@ Stream<GenreMixState> _mixOf(
   bool Function(SuggestionCandidate c)? accept,
 }) {
   ref.cacheFor(const Duration(minutes: 5));
+  // Nobody watching (Casuale+ off, page covered): no more requests until someone does.
+  Completer<void>? away;
+  void back() {
+    away?.complete();
+    away = null;
+  }
+
+  ref.onCancel(() => away ??= Completer<void>());
+  ref.onResume(back);
+  ref.onDispose(back);
   final resolver = ref.read(seedResolverProvider.future);
   final downloads = ref.read(downloadIndexProvider.future);
   final tool = ref.read(ytDlpStatusProvider.future);
@@ -466,6 +476,7 @@ Stream<GenreMixState> _mixOf(
         ? ref.read(libraryIndexProvider.future)
         : LibraryIndex(const []),
     cancelled: () => !ref.mounted,
+    unwatched: () => away?.future,
   );
 }
 

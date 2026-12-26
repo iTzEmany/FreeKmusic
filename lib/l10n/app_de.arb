@@ -6304,5 +6304,6 @@
   "genresEmpty": "Keine Genres",
   "genreSuggestedTitle": "Online-Vorschläge",
   "genreMixOnTitle": "Casuale+ ist an",
-  "genreMixOnHelp": "Nach deinen Titeln folgen Online-Vorschläge mit dem Hinweis „Vorgeschlagen“. Sie werden nicht gespeichert."
+  "genreMixOnHelp": "Nach deinen Titeln folgen Online-Vorschläge mit dem Hinweis „Vorgeschlagen“. Sie werden nicht gespeichert.",
+  "genreMixNone": "Keine Vorschläge für dieses Genre gefunden"
 }

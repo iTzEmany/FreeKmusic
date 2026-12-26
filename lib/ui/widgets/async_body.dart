@@ -123,6 +123,37 @@ class SliverAsyncBody<T> extends StatelessWidget {
   );
 }
 
+/// The states of a list inside a scroll view: [data]'s slivers, or one that fills
+/// what is left (loading, error, [empty]) and scrolls when it does not fit.
+List<Widget> sliverStates<T>({
+  required AsyncValue<T> value,
+  required List<Widget> Function(T data) data,
+  required bool Function(T data) isEmpty,
+  required Widget Function() empty,
+  required VoidCallback onRetry,
+}) {
+  final shown = value.value;
+  if (shown != null && !isEmpty(shown)) {
+    // Draws nothing: it logs a failed refresh hidden behind the data, as on any page.
+    final log = AsyncBody<T>(value: value, loading: const SizedBox.shrink(), data: (_) => const SizedBox.shrink());
+    return [SliverToBoxAdapter(child: log), ...data(shown)];
+  }
+  return [
+    SliverFillRemaining(
+      hasScrollBody: false,
+      child: AsyncBody<T>(
+        value: value,
+        onRetry: onRetry,
+        isEmpty: isEmpty,
+        empty: empty(),
+        // A fixed height: the fill asks for one, the skeleton cannot tell its own.
+        loading: const SizedBox(height: CcDims.shortViewport, child: RowsLoading()),
+        data: (_) => const SizedBox.shrink(),
+      ),
+    ),
+  ];
+}
+
 /// Row skeleton, shown only if the data takes longer than
 /// [CcMotion.skeletonDelay] (a fast screen never flashes it). Clipped at the
 /// bottom when the height is bounded, natural height (8 rows) when unbounded

@@ -68,7 +68,10 @@ mixin _PlayerShuffle {
     final locked = key == libraryListKey;
     if (isPlayingList(key)) {
       ShufflePlusBlock? block;
-      if (plus) {
+      if (key is GenreShuffleKey) {
+        // From what its control shows, which may not be what the player does.
+        block = await _cycleShuffle(ids, from: listMode?.call(key));
+      } else if (plus) {
         block = await _cycleShuffle(ids);
       } else {
         await toggleShuffle();
@@ -104,8 +107,8 @@ mixin _PlayerShuffle {
     return run;
   }
 
-  Future<ShufflePlusBlock?> _cycleShuffle(List<int>? ids) async {
-    final cur = _realMode;
+  Future<ShufflePlusBlock?> _cycleShuffle(List<int>? ids, {ShuffleMode? from}) async {
+    final cur = from ?? _realMode;
     final block = cur == ShuffleMode.shuffle ? await plusBlock?.call(ids) : null;
     final next = nextShuffleMode(
       cur,
@@ -113,7 +116,7 @@ mixin _PlayerShuffle {
       neverOff: isPlayingList(libraryListKey),
     );
     setShufflePlus?.call(next == ShuffleMode.plus);
-    if ((next == ShuffleMode.off) != (cur == ShuffleMode.off)) {
+    if ((next != ShuffleMode.off) != _handler.shuffleEnabled) {
       await setShuffle(next != ShuffleMode.off);
     }
     return block; // null when a stored plus goes off: no skip

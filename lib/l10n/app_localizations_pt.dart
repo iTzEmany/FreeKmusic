@@ -11801,4 +11801,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get genreMixOnHelp =>
       'Depois das suas faixas aparecem sugestões online, marcadas «Sugerida». Não são guardadas.';
+
+  @override
+  String get genreMixNone => 'Nenhuma sugestão encontrada para este género';
 }

@@ -125,6 +125,8 @@ void main() {
     await _settle(tester);
     expect(find.textContaining('Nessun brano in streaming'), findsOneWidget);
     expect(find.textContaining('Scegli una cartella'), findsNothing);
+    // The filter must stay: it is the only way out.
+    expect(find.text('In streaming'), findsOneWidget);
     await h.dispose(tester);
   });
 

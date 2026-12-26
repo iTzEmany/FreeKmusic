@@ -11847,4 +11847,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get genreMixOnHelp =>
       'Après vos titres viennent des suggestions en ligne, marquées « Suggéré ». Elles ne sont pas enregistrées.';
+
+  @override
+  String get genreMixNone => 'Aucune suggestion trouvée pour ce genre';
 }

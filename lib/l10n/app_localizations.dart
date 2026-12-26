@@ -18033,6 +18033,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Dopo i tuoi brani compaiono suggerimenti online, segnati «Suggerito». Non vengono salvati.'**
   String get genreMixOnHelp;
+
+  /// No description provided for @genreMixNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun suggerimento trovato per questo genere'**
+  String get genreMixNone;
 }
 
 class _AppLocalizationsDelegate

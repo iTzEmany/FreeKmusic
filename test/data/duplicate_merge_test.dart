@@ -116,6 +116,28 @@ void main() {
     expect(k.ignored, isFalse);
   });
 
+  for (final (kept, dup) in const [(100, 200), (200, 100)]) {
+    test('the merged favourite keeps the latest date (kept $kept, duplicate $dup)', () async {
+      await build();
+      Future<void> heart(int id, int at) => (db.update(db.tracks)..where((t) => t.id.equals(id)))
+          .write(TracksCompanion(isFavorite: const Value(true), favoritedAt: Value(at)));
+      await heart(keep, kept);
+      await heart(dupA, dup);
+      await repo.merge(keep, [dupA, dupB]);
+      expect((await tracks.getById(keep))!.favoritedAt, 200);
+    });
+  }
+
+  test('a heart moved by a merge keeps its date', () async {
+    await build();
+    await (db.update(db.tracks)..where((t) => t.id.equals(keep))).write(const TracksCompanion(isFavorite: Value(false)));
+    await trackWrites.setFavorite(dupB, true);
+    await repo.merge(keep, [dupA, dupB]);
+    final k = (await tracks.getById(keep))!;
+    expect(k.isFavorite, isTrue);
+    expect(k.favoritedAt, isNotNull);
+  });
+
   test('a kept track that was edited keeps its own edit and cover', () async {
     await build();
     await (db.update(db.tracks)..where((t) => t.id.equals(keep))).write(

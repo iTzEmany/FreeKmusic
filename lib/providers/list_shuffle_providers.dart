@@ -33,6 +33,19 @@ class PlaylistShuffleKey {
   int get hashCode => Object.hash(id, smart);
 }
 
+/// The key of a genre page's «Casuale»: its name as the genres are grouped, so a scan or a deletion keeps the mode.
+/// Its control shows its own mode also while its queue plays (R-18 turns Shuffle+ off for a genre mix); the player
+/// writes into it the changes the user makes meanwhile.
+class GenreShuffleKey {
+  GenreShuffleKey(String name) : name = name.trim().toLowerCase();
+  final String name;
+
+  @override
+  bool operator ==(Object other) => other is GenreShuffleKey && other.name == name;
+  @override
+  int get hashCode => name.hashCode;
+}
+
 /// The mode a list page's «Casuale» control holds for the list's own next Play
 /// (D-534): saved in the settings for a playlist ([PlaylistShuffleKey]), in
 /// memory (off by default) for any other key.

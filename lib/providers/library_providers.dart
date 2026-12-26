@@ -409,6 +409,11 @@ final genreTracksProvider = StreamProvider.autoDispose.family<List<Track>, Strin
     return ref.watch(libraryQueriesProvider).watchGenreTracks(genre, sort: sort);
   });
 
+/// The genre's tracks that match the text of its page's field (D-500).
+final genreSearchProvider = FutureProvider.autoDispose.family<List<Track>, ({String genre, String text})>(
+  (ref, q) async => searchTracks(await ref.watch(genreTracksProvider(q.genre).future), q.text),
+);
+
 /// Every visible track, normalised once per change of the
 /// library (not at every key typed).
 final _indexTracksProvider = StreamProvider<List<Track>>(

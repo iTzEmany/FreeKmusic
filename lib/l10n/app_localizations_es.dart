@@ -11670,4 +11670,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get genreMixOnHelp =>
       'Después de tus canciones aparecen sugerencias en línea, marcadas «Sugerida». No se guardan.';
+
+  @override
+  String get genreMixNone =>
+      'No se han encontrado sugerencias para este género';
 }

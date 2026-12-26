@@ -20,7 +20,6 @@ import 'package:codecore/services/radio/radio_catalog.dart';
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show genreMixProvider;
 import 'package:codecore/providers/list_shuffle_providers.dart';
-import 'package:codecore/providers/library_providers.dart' show genreTracksProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/shuffle_plus/genre_mix.dart' show GenreMixState;
@@ -288,8 +287,7 @@ void main() {
                 ]);
                 // The suggestions show only with Casuale+ on (D-1130).
                 final c = ProviderScope.containerOf(tester.element(find.byType(GenreScreen)));
-                final ids = [for (final t in c.read(genreTracksProvider('Pop')).value!) t.id]..sort();
-                c.read(listShuffleProvider(listKeyOf(ids)).notifier).set(ShuffleMode.plus);
+                c.read(listShuffleProvider(GenreShuffleKey('Pop')).notifier).set(ShuffleMode.plus);
                 await s.settle();
                 await s.expectGolden('${tag}_genre.png');
               }));

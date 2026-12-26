@@ -116,9 +116,8 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 150)),
     );
     await tester.pump(const Duration(milliseconds: 300));
-    final ids = await tester.runAsync(() => h.db.select(h.db.tracks).map((t) => t.id).get());
     ProviderScope.containerOf(tester.element(find.byType(GenreScreen)))
-        .read(listShuffleProvider(listKeyOf(ids!..sort())).notifier)
+        .read(listShuffleProvider(GenreShuffleKey('Rock')).notifier)
         .set(ShuffleMode.plus);
     await tester.pump();
     return h;
@@ -202,8 +201,9 @@ void main() {
         );
         await tester.pump();
       }
-      final kinds = [for (final id in h.handler.queueIds) QueueId(id.value).isOnline];
-      expect(kinds..sort((a, b) => a == b ? 0 : (a ? 1 : -1)), [false, false, false, false, true, true]);
+      final kinds = [for (final id in h.handler.sourceIds!) QueueId(id.value).isOnline];
+      expect(kinds, [false, false, false, false, true, true]);
+      expect([for (final id in h.handler.sourceIds!.take(4)) id.value], [1, 3, 2, 4]); // the page's order: artist, album
       expect(
         [
           for (final id in h.handler.queueIds)

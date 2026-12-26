@@ -58,65 +58,66 @@ class _LibraryGenresScreenState extends ConsumerState<LibraryGenresScreen> {
     );
   }
 
-  Widget _list(List<GenreSummary> genres) {
+  List<Widget> _list(List<GenreSummary> genres) {
     final l = context.l10n;
     final sort = ref.watch(listSortProvider(ListScreen.genres));
     final shown = sortGenres(filterByText(genres, _text, (GenreSummary g) => [g.name]), sort);
-    final header = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SortBar(
+    return [
+      SliverToBoxAdapter(
+        child: SortBar(
           countLabel: l.genresCount(shown.length),
           screen: ListScreen.genres,
           sort: sort,
           onChanged: ref.read(listSortProvider(ListScreen.genres).notifier).set,
         ),
-        if (shown.isEmpty)
-          NoResultsState(
+      ),
+      if (shown.isEmpty)
+        SliverToBoxAdapter(
+          child: NoResultsState(
             query: _text,
             onClear: () {
               _search.clear();
               setState(() => _text = '');
             },
           ),
-      ],
-    );
-    return ListView.builder(
-      padding: EdgeInsets.zero.withDock(context),
-      itemCount: 1 + shown.length,
-      itemBuilder: (_, i) {
-        if (i == 0) return header;
-        final g = shown[i - 1];
-        return ListTile(
-          key: ValueKey('genre-${g.name}'),
-          leading: CoverImage(coverKey: g.coverKey, size: CcDims.rowCover, radius: CcDims.rGrid),
-          title: Text(g.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-          subtitle: Text(l.tracksCount(g.trackCount)),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => ShellNav.open<void>(context, GenreScreen(genre: g.name)),
-        );
-      },
-    );
+        ),
+      SliverList.builder(
+        itemCount: shown.length,
+        itemBuilder: (_, i) {
+          final g = shown[i];
+          return ListTile(
+            key: ValueKey('genre-${g.name}'),
+            leading: CoverImage(coverKey: g.coverKey, size: CcDims.rowCover, radius: CcDims.rGrid),
+            title: Text(g.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text(l.tracksCount(g.trackCount)),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => ShellNav.open<void>(context, GenreScreen(genre: g.name)),
+          );
+        },
+      ),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final genres = ref.watch(genresProvider);
     return Scaffold(
       appBar: CcAppBar(title: l.genresTitle),
       body: PageFrame.list(
-        child: Column(
-          children: [
-            PageSearchBar(controller: _search, name: l.genresTitle, onQuery: (v) => setState(() => _text = v)),
-            Expanded(
-              child: AsyncBody(
-                value: ref.watch(genresProvider),
-                onRetry: () => ref.invalidate(genresProvider),
-                isEmpty: (genres) => genres.isEmpty,
-                empty: _empty(),
-                data: _list,
-              ),
+        child: CustomScrollView(
+          slivers: [
+            PageSearchSliver(
+              child: PageSearchBar(controller: _search, name: l.genresTitle, onQuery: (v) => setState(() => _text = v)),
             ),
+            ...sliverStates(
+              value: genres,
+              onRetry: () => ref.invalidate(genresProvider),
+              isEmpty: (g) => g.isEmpty,
+              empty: _empty,
+              data: _list,
+            ),
+            SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
           ],
         ),
       ),

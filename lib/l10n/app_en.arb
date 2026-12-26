@@ -6307,5 +6307,6 @@
   "genresEmpty": "No genres",
   "genreSuggestedTitle": "Online suggestions",
   "genreMixOnTitle": "Casuale+ is on",
-  "genreMixOnHelp": "Online suggestions follow your tracks, marked “Suggested”. They are not saved."
+  "genreMixOnHelp": "Online suggestions follow your tracks, marked “Suggested”. They are not saved.",
+  "genreMixNone": "No suggestions found for this genre"
 }

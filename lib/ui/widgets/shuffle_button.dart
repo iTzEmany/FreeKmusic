@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n_ext.dart';
 import '../../providers/player_providers.dart';
-import '../../providers/list_shuffle_providers.dart' show libraryListKey, listKeyOf, listShuffleProvider;
+import '../../providers/list_shuffle_providers.dart' show GenreShuffleKey, libraryListKey, listKeyOf, listShuffleProvider;
 import '../../providers/shuffle_plus_providers.dart';
 import 'shuffle_plus_text.dart';
 import '../screens/now_playing/shuffle_plus_sheet.dart';
@@ -21,11 +21,12 @@ void resetShuffleExplained() => _explained = false;
 
 /// What a shuffle control shows: the player's mode, or for a list page's
 /// control [key] its own mode unless that list is the one playing (D-534).
+/// A genre page's control always shows its own, which follows the player.
 ShuffleMode _modeOf(WidgetRef ref, Object? key) {
   final real = ref.watch(shuffleModeProvider);
   if (key == null) return real;
   final own = ref.watch(listShuffleProvider(key));
-  return (ref.watch(listPlayingProvider(key))) ? real : own;
+  return key is! GenreShuffleKey && ref.watch(listPlayingProvider(key)) ? real : own;
 }
 
 /// A tap of a shuffle control: the next state for the list it plays ([ids],

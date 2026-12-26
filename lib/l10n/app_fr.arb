@@ -6514,5 +6514,6 @@
   "genresEmpty": "Aucun genre",
   "genreSuggestedTitle": "Suggestions en ligne",
   "genreMixOnTitle": "Casuale+ activé",
-  "genreMixOnHelp": "Après vos titres viennent des suggestions en ligne, marquées « Suggéré ». Elles ne sont pas enregistrées."
+  "genreMixOnHelp": "Après vos titres viennent des suggestions en ligne, marquées « Suggéré ». Elles ne sont pas enregistrées.",
+  "genreMixNone": "Aucune suggestion trouvée pour ce genre"
 }

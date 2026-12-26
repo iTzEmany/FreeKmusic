@@ -76,7 +76,11 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
       _own = null;
     }
     // The owner emptied the field itself («Cancella ricerca»): the same text typed again is a new query.
-    if (widget.controller.text.isEmpty) _last = _query = '';
+    // A query still waiting for its debounce goes with the text.
+    if (widget.controller.text.isEmpty) {
+      _debounce?.cancel();
+      _last = _query = '';
+    }
   }
 
   @override
@@ -221,5 +225,35 @@ class PageSearchBar extends StatelessWidget {
         clearOnEscape: true,
       ),
     ),
+  );
+}
+
+/// Under this height (times the text scale) a page's search field scrolls with the page instead of staying fixed.
+bool shortViewport(BuildContext context, double height) =>
+    height < CcDims.shortViewport * MediaQuery.textScalerOf(context).scale(1);
+
+/// The search of a sliver page: pinned under the title, or scrolling away on a short viewport.
+class PageSearchSliver extends StatefulWidget {
+  const PageSearchSliver({super.key, required this.child});
+
+  /// A [PageSearchBar].
+  final Widget child;
+
+  @override
+  State<PageSearchSliver> createState() => _PageSearchSliverState();
+}
+
+class _PageSearchSliverState extends State<PageSearchSliver> {
+  // The field keeps its focus and text when the keyboard changes which sliver holds it.
+  final _key = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => SliverLayoutBuilder(
+    builder: (context, constraints) {
+      final child = KeyedSubtree(key: _key, child: widget.child);
+      return shortViewport(context, constraints.viewportMainAxisExtent)
+          ? SliverToBoxAdapter(child: child)
+          : PinnedHeaderSliver(child: ColoredBox(color: Theme.of(context).canvasColor, child: child));
+    },
   );
 }

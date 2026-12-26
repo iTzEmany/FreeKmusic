@@ -118,6 +118,21 @@ class PlayerController with _PlayFromSearch, _PlayerShuffle {
   Object? _listKey;
   List<int>? _listKeySource;
 
+  /// The genre page whose queue plays, and the player's mode last seen for it.
+  GenreShuffleKey? _followed;
+  ShuffleMode? _seen;
+
+  /// The player's shuffle or Shuffle+ may have changed (button, notification, MPRIS):
+  /// while a genre page's queue plays, the change is that page's choice too.
+  void followShuffle() {
+    final key = _followed;
+    if (key == null) return;
+    final mode = _realMode;
+    if (mode == _seen || !isPlayingList(key)) return;
+    _seen = mode;
+    setListMode?.call(key, mode);
+  }
+
   /// The saved queue of the Home's list is back: its lock with it (D-767).
   /// Only for the queue that was restored: [ids] must still be the source (the
   /// user may have started another one while it loaded).
@@ -185,6 +200,7 @@ class PlayerController with _PlayFromSearch, _PlayerShuffle {
     Object? listKey,
   }) async {
     _similar.stop();
+    _followed = null; // the modes set below are this start's, not the user's
     _handler.setPlayContext(context?.kind.index, context?.name, context?.uuid);
     _requestNotificationPermissionOnce();
     final load = _handler.playQueue([for (final i in ids) QueueId(i)], at);
@@ -192,6 +208,8 @@ class PlayerController with _PlayFromSearch, _PlayerShuffle {
     _listKeySource = _handler.sourceIds?.map((q) => q.value).toList();
     if (plus != null) setShufflePlus?.call(plus);
     if (shuffle != null) await setShuffle(shuffle);
+    _followed = listKey is GenreShuffleKey ? listKey : null;
+    _seen = _realMode;
     await load;
   }
 
@@ -249,7 +267,7 @@ class PlayerController with _PlayFromSearch, _PlayerShuffle {
     // that plays keeps what is really applied, not an older stored mode.
     final mode = listKey == null || shuffle != null || index != null
         ? null
-        : isPlayingList(listKey)
+        : isPlayingList(listKey) && listKey is! GenreShuffleKey
         ? _realMode
         : (listMode?.call(listKey) ?? ShuffleMode.off);
     if (mode != null) shuffle = mode != ShuffleMode.off;

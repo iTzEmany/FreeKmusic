@@ -68,6 +68,8 @@ const _maxRequests = 4;
 /// the genre's songs, their radios, the same pool rules) but outside the
 /// queue: emits [GenreMixState.incoming] first, then each song as it is found.
 /// A failure keeps what was found and stops (it goes to `AppLog`).
+/// [unwatched]: null while someone watches; else completes when someone does
+/// again, and nothing is asked meanwhile.
 Stream<GenreMixState> genreMix({
   required List<Track> tracks,
   required Future<GenreMixOff?> Function() offReason,
@@ -79,6 +81,7 @@ Stream<GenreMixState> genreMix({
   required RadioGate gate,
   required Future<bool Function(YtResult r)> Function() loadInLibrary,
   bool Function()? cancelled,
+  Future<void>? Function()? unwatched,
   bool Function(SuggestionCandidate c)? accept,
   Random? random,
   SuggestionPool? pool,
@@ -100,6 +103,7 @@ Stream<GenreMixState> genreMix({
   yield GenreMixState(incoming: want);
   final found = <MixSuggestion>[];
   GenreMixOff? stopped;
+  var asked = 0;
   try {
     await log.load();
     await filter.load();
@@ -108,25 +112,34 @@ Stream<GenreMixState> genreMix({
         for (final t in chooseSeeds(tracks, random: random)) RadioSeed(t),
       ],
       resolver: resolver,
-      radioPage: radioPage,
+      radioPage: (id, {continuation}) {
+        asked++;
+        return radioPage(id, continuation: continuation);
+      },
       log: log,
       filter: filter,
       gate: gate,
       inLibrary: await loadInLibrary(),
       pool: pool,
     );
-    await for (final c in fill.take(
-      want,
-      inQueue: (id) => found.any((s) => s.result.id == id),
-      cancelled: cancelled,
-      maxRequests: _maxRequests,
-      accept: accept,
-    )) {
-      found.add((result: c.result, seedTitle: c.seedTitle));
-      yield GenreMixState(
-        suggested: List.of(found),
-        incoming: want - found.length,
-      );
+    while (true) {
+      await for (final c in fill.take(
+        want - found.length,
+        inQueue: (id) => found.any((s) => s.result.id == id),
+        cancelled: () => (cancelled?.call() ?? false) || unwatched?.call() != null,
+        maxRequests: max(0, _maxRequests - asked),
+        accept: accept,
+      )) {
+        found.add((result: c.result, seedTitle: c.seedTitle));
+        yield GenreMixState(
+          suggested: List.of(found),
+          incoming: want - found.length,
+        );
+      }
+      final back = unwatched?.call();
+      if (back == null || found.length >= want) break;
+      await back;
+      if (cancelled?.call() ?? false) break;
     }
   } on YtException catch (e, st) {
     AppLog.w('genre mix stopped', e, st);
@@ -155,6 +168,7 @@ Stream<GenreMixState> genreMixOf({
   required Future<GenreMixOff?> Function() offReason,
   required Future<LibraryIndex> Function() library,
   required bool Function() cancelled,
+  Future<void>? Function()? unwatched,
   bool Function(SuggestionCandidate c)? accept,
 }) async* {
   final List<Track> list;
@@ -179,6 +193,7 @@ Stream<GenreMixState> genreMixOf({
     filter: filter,
     gate: gate,
     cancelled: cancelled,
+    unwatched: unwatched,
     accept: accept,
     offReason: offReason,
     loadInLibrary: () async =>

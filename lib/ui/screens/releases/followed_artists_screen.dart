@@ -63,7 +63,7 @@ class _FollowedArtistsScreenState extends ConsumerState<FollowedArtistsScreen> {
     super.dispose();
   }
 
-  Widget _list(List<FollowedArtist> rows, List<ArtistLookup> toConfirm) {
+  List<Widget> _list(List<FollowedArtist> rows, List<ArtistLookup> toConfirm) {
     final sort = ref.watch(listSortProvider(ListScreen.followed));
     // Only what is already saved: no page is read to say whether there is news.
     final news = ref.watch(recentReleasesProvider(90));
@@ -73,35 +73,34 @@ class _FollowedArtistsScreenState extends ConsumerState<FollowedArtistsScreen> {
     }
     final pending = filterByText(toConfirm, _text, (ArtistLookup p) => [p.name]);
     final shown = sortFollowed(filterByText(rows, _text, (FollowedArtist a) => [a.name]), sort);
-    final header = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SortBar(
+    return [
+      SliverToBoxAdapter(
+        child: SortBar(
           countLabel: context.l10n.artistsCount(shown.length),
           screen: ListScreen.followed,
           sort: sort,
           onChanged: ref.read(listSortProvider(ListScreen.followed).notifier).set,
         ),
-        if (pending.isEmpty && shown.isEmpty)
-          NoResultsState(
+      ),
+      if (pending.isEmpty && shown.isEmpty)
+        SliverToBoxAdapter(
+          child: NoResultsState(
             query: _text,
             onClear: () {
               _search.clear();
               setState(() => _text = '');
             },
           ),
-      ],
-    );
-    return ListView.builder(
-      padding: EdgeInsets.zero.withDock(context),
-      itemCount: 1 + pending.length + shown.length,
-      itemBuilder: (_, i) {
-        if (i == 0) return header;
-        if (i <= pending.length) return _PendingRow(lookup: pending[i - 1]);
-        final artist = shown[i - 1 - pending.length];
-        return _FollowedRow(artist: artist, newReleases: news.hasValue ? fresh[artist.ytmId] ?? 0 : null);
-      },
-    );
+        ),
+      SliverList.builder(
+        itemCount: pending.length + shown.length,
+        itemBuilder: (_, i) {
+          if (i < pending.length) return _PendingRow(lookup: pending[i]);
+          final artist = shown[i - pending.length];
+          return _FollowedRow(artist: artist, newReleases: news.hasValue ? fresh[artist.ytmId] ?? 0 : null);
+        },
+      ),
+    ];
   }
 
   @override
@@ -142,28 +141,28 @@ class _FollowedArtistsScreenState extends ConsumerState<FollowedArtistsScreen> {
         ],
       ),
       body: PageFrame.list(
-        child: Column(
-          children: [
-            PageSearchBar(
-              controller: _search,
-              name: l.releasesFollowedLibrary,
-              onQuery: (v) => setState(() => _text = v),
-            ),
-            Expanded(
-              child: AsyncBody(
-                value: followed,
-                onRetry: () => ref.invalidate(followedArtistsProvider),
-                isEmpty: (_) => rows.isEmpty && toConfirm.isEmpty,
-                empty: EmptyState(
-                  icon: Icons.notifications_none_rounded,
-                  message: l.followedEmpty,
-                  actionLabel: l.navSearch,
-                  onAction: () =>
-                      ShellNav.open<void>(context, const SearchScreen()),
-                ),
-                data: (_) => _list(rows, toConfirm),
+        child: CustomScrollView(
+          slivers: [
+            PageSearchSliver(
+              child: PageSearchBar(
+                controller: _search,
+                name: l.releasesFollowedLibrary,
+                onQuery: (v) => setState(() => _text = v),
               ),
             ),
+            ...sliverStates(
+              value: followed,
+              onRetry: () => ref.invalidate(followedArtistsProvider),
+              isEmpty: (_) => rows.isEmpty && toConfirm.isEmpty,
+              empty: () => EmptyState(
+                icon: Icons.notifications_none_rounded,
+                message: l.followedEmpty,
+                actionLabel: l.navSearch,
+                onAction: () => ShellNav.open<void>(context, const SearchScreen()),
+              ),
+              data: (_) => _list(rows, toConfirm),
+            ),
+            SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
           ],
         ),
       ),

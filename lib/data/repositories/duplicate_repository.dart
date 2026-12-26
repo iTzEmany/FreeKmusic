@@ -5,6 +5,9 @@ import '../library/duplicate_finder.dart';
 import '../db/app_database.dart';
 import 'credits_repository.dart';
 import 'track_marks_repository.dart';
+import '../db/tables.dart' show TombstoneKind;
+import 'stream_key.dart';
+import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
 
 /// Reads for the duplicate search, and the merge of the user's data.
@@ -130,9 +133,20 @@ class DuplicateRepository {
     final coverFrom = keep.hasCover
         ? null
         : dups.where((d) => d.hasCover && d.coverKey != null).firstOrNull;
+    // The heart as `setFavorite` writes it: the latest date of the hearted ones, no «unhearted» tombstone.
+    final hearted = [keep, ...dups].where((t) => t.isFavorite).toList();
+    final favoritedAt = hearted
+        .map((t) => t.favoritedAt)
+        .whereType<int>()
+        .fold<int?>(null, (a, b) => a == null || b > a ? b : a);
+    final streamKey = keep.kind == kStreamKind ? keyOfStreamPath(keep.path) : null;
+    if (hearted.isNotEmpty && streamKey != null) {
+      await SyncTombstoneRepository(_db).clear(TombstoneKind.favoriteStream, streamKey);
+    }
     await (_db.update(_db.tracks)..where((t) => t.id.equals(keep.id))).write(
       TracksCompanion(
-        isFavorite: Value(keep.isFavorite || dups.any((d) => d.isFavorite)),
+        isFavorite: Value(hearted.isNotEmpty),
+        favoritedAt: favoritedAt == null ? const Value.absent() : Value(favoritedAt),
         playCount:
             Value(keep.playCount + dups.fold<int>(0, (n, d) => n + d.playCount)),
         lastPlayedAt: Value(lastPlayed),

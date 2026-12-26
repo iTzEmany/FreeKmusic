@@ -11691,4 +11691,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get genreMixOnHelp =>
       'Nach deinen Titeln folgen Online-Vorschläge mit dem Hinweis „Vorgeschlagen“. Sie werden nicht gespeichert.';
+
+  @override
+  String get genreMixNone => 'Keine Vorschläge für dieses Genre gefunden';
 }

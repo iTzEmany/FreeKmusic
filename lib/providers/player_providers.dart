@@ -21,8 +21,9 @@ export 'player_controller.dart' show MixItem, PlayerController;
 typedef LastQueue = ({int count, Track first});
 
 final playerControllerProvider = Provider<PlayerController>((ref) {
+  final handler = ref.watch(audioHandlerProvider);
   final c = PlayerController(
-    ref.watch(audioHandlerProvider),
+    handler,
     ref.watch(playbackPersistenceProvider),
     shufflePlus: () => ref.read(settingsProvider).shufflePlus,
     setShufflePlus: (on) => ref
@@ -50,6 +51,10 @@ final playerControllerProvider = Provider<PlayerController>((ref) {
           : ref.read(trackRepositoryProvider).idForPath(path);
     },
   );
+  // A genre page's mode follows what the user does to the player's while its queue plays.
+  final shuffle = handler.playbackState.map((s) => s.shuffleMode).distinct().listen((_) => c.followShuffle());
+  ref.listen(settingsProvider.select((s) => s.shufflePlus), (_, _) => c.followShuffle());
+  ref.onDispose(shuffle.cancel);
   ref.onDispose(c.dispose);
   return c;
 });

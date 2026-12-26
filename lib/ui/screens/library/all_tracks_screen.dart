@@ -124,6 +124,8 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
   // A new query is a new provider: keep the old list on screen until it loads.
   AsyncValue<List<Track>>? _prev;
   final _header = ShrinkingHeaderController();
+  // Title and field move into the scroll view on a short screen without losing focus.
+  final _top = GlobalKey();
 
   @override
   void dispose() {
@@ -197,31 +199,36 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
           tracks: shown,
           normal: const CcAppBar(),
         ),
-        body: PageFrame(child: Column(
-          children: [
-            const ScanStatus(),
-            _AllTracksHeader(
-              title: widget.downloadedNoPlaylist
-                  ? context.l10n.downloadedNoPlaylist
-                  : context.l10n.allTracks,
-              loaded: tracks.hasValue,
-              shown: shown,
-              shuffleKey: shuffleKey,
-              wide: wide,
-              onPlay: () => ctrl.playAll(
-                shown,
-                context: ctx,
-                listKey: shuffleKey,
+        body: PageFrame(child: LayoutBuilder(builder: (context, box) {
+          final short = shortViewport(context, box.maxHeight);
+          final name = widget.downloadedNoPlaylist ? context.l10n.downloadedNoPlaylist : context.l10n.allTracks;
+          final top = Column(
+            key: _top,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ScanStatus(),
+              _AllTracksHeader(
+                title: name,
+                loaded: tracks.hasValue,
+                shown: shown,
+                shuffleKey: shuffleKey,
+                wide: wide,
+                onPlay: () => ctrl.playAll(
+                  shown,
+                  context: ctx,
+                  listKey: shuffleKey,
+                ),
               ),
-            ),
-            PageSearchBar(
-              controller: _controller,
-              name: widget.downloadedNoPlaylist ? context.l10n.downloadedNoPlaylist : context.l10n.allTracks,
-              onQuery: (v) => setState(() => _text = v),
-            ),
-            Expanded(child: _scrollView(query, tracks, shown, compact, ctrl, ctx)),
-          ],
-        )),
+              PageSearchBar(controller: _controller, name: name, onQuery: (v) => setState(() => _text = v)),
+            ],
+          );
+          return Column(
+            children: [
+              if (!short) top,
+              Expanded(child: _scrollView(query, tracks, shown, compact, ctrl, ctx, short ? top : null)),
+            ],
+          );
+        })),
       ),
     );
   }
@@ -257,6 +264,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
     bool compact,
     PlayerController ctrl,
     PlayContext ctx,
+    Widget? top, // the fixed part, when it has to scroll
   ) {
     final l = context.l10n;
     final rowHeight = trackRowExtentOf(context, compact);
@@ -274,12 +282,14 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
       topInset: () => _header.visible,
       start: () => _header.extent + (wide ? kTableHeaderHeight : 0),
       letters: [
-        if (byTitle || byArtist)
+        // No A–Z strip on a short screen: its offsets assume the list starts the view.
+        if (top == null && (byTitle || byArtist))
           for (final t in shown) leadingLetter(byTitle ? t.title : t.artist),
       ],
       child: CustomScrollView(
         controller: _scroll,
         slivers: [
+          if (top != null) SliverToBoxAdapter(child: top),
           if (!bare) ShrinkingHeader(
             controller: _header,
             child: Column(
