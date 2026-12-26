@@ -5,6 +5,7 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/selection_providers.dart';
 import 'package:codecore/ui/widgets/bulk_actions.dart';
+import 'package:codecore/ui/widgets/cc_app_bar.dart';
 import 'package:codecore/ui/widgets/selection_bar.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:codecore/ui/widgets/track_row_selection.dart';
@@ -125,6 +126,32 @@ void main() {
     expect(find.text('List'), findsOneWidget);
     await h.dispose(tester);
   });
+
+  // Fase 262: the bar is as tall as the header it covers, so the list stays still.
+  for (final (scale, title) in [(1.0, 'Brani'), (2.0, 'Un titolo di pagina lungo da due righe')]) {
+    testWidgets('a selection does not move the body at ${(scale * 100).round()}% text', (tester) async {
+      _phone(tester);
+      h = await Harness.create(tester);
+      await h.pump(
+        tester,
+        Scaffold(
+          appBar: SelectableAppBar(listKey: _key, tracks: const [], normal: CcAppBar(title: title)),
+          body: const SizedBox.expand(key: ValueKey('body')),
+        ),
+        textScale: scale,
+      );
+      double top() => tester.getTopLeft(find.byKey(const ValueKey('body'))).dy;
+      final before = top();
+      if (scale == 2) expect(before, greaterThan(kToolbarHeight), reason: 'the title takes two lines');
+      ProviderScope.containerOf(tester.element(find.byType(Scaffold)))
+          .read(selectionProvider(_key).notifier)
+          .selectAll([1]);
+      await settle(tester);
+      expect(find.byType(SelectionBar), findsOneWidget);
+      expect(top(), before);
+      await h.dispose(tester);
+    });
+  }
 
   testWidgets('the ⋮ sheet is titled «N selezionati»', (tester) async {
     await open(tester);

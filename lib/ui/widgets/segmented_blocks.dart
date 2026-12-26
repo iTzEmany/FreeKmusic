@@ -23,6 +23,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
     required this.onChanged,
     this.compact = false,
     this.radius = CcDims.chipRadius,
+    this.idleWeight = FontWeight.w500,
   });
 
   final List<BlockItem<T>> items;
@@ -34,6 +35,9 @@ class SegmentedBlocks<T> extends StatelessWidget {
 
   /// Statistiche and Temi e sfondi keep 12 (their approved mockups).
   final double radius;
+
+  /// Label weight of the blocks not picked; those two screens keep 700.
+  final FontWeight idleWeight;
 
   static const _compactHeight = 40.0;
   static const _compactInset = (48 - _compactHeight) / 2;
@@ -93,8 +97,8 @@ class SegmentedBlocks<T> extends StatelessWidget {
                         // Weight too, not only the fill, marks the choice.
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: fg,
-                          fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                          fontVariations: [FontVariation.weight(on ? 700 : 500)],
+                          fontWeight: on ? FontWeight.w700 : idleWeight,
+                          fontVariations: [FontVariation.weight((on ? FontWeight.w700 : idleWeight).value.toDouble())],
                         ),
                       ),
                     ],

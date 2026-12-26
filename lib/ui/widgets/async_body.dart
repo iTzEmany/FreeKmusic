@@ -46,6 +46,10 @@ class AsyncBody<T> extends StatefulWidget {
 }
 
 class _AsyncBodyState<T> extends State<AsyncBody<T>> {
+  /// A dependency changed (not a refresh or a retry): the data on screen
+  /// answers the old question, so a failure of the new one is shown.
+  bool _otherQuery = false;
+
   @override
   void initState() {
     super.initState();
@@ -55,22 +59,28 @@ class _AsyncBodyState<T> extends State<AsyncBody<T>> {
   @override
   void didUpdateWidget(AsyncBody<T> old) {
     super.didUpdateWidget(old);
+    final v = widget.value;
+    if (v.isReloading && !old.value.isLoading && !old.value.hasError) {
+      _otherQuery = true;
+    } else if (!v.isLoading && !v.hasError) {
+      _otherQuery = false;
+    }
     _logStale(old.value);
   }
 
   /// The error hidden behind the old data (not while a retry is running).
   void _logStale(AsyncValue<T>? old) {
     final v = widget.value;
-    if (!v.hasError || !v.hasValue || v.isLoading) return;
+    if (_otherQuery || !v.hasError || !v.hasValue || v.isLoading) return;
     if (old != null && !old.isLoading && old.error == v.error) return;
     AppLog.e('load failed', v.error, v.stackTrace);
   }
 
   @override
   Widget build(BuildContext context) => widget.value.when(
-    skipError: true,
+    skipError: !_otherQuery,
     // Riverpod's automatic retry of a failed refresh is a «reload».
-    skipLoadingOnReload: widget.value.hasValue && widget.value.hasError,
+    skipLoadingOnReload: !_otherQuery && widget.value.hasValue && widget.value.hasError,
     loading: () => widget.loading ?? RowsLoading(rowHeight: widget.rowHeight),
     error: (e, st) =>
         LoadError(e, st, onRetry: widget.onRetry, message: widget.errorMessage),

@@ -76,7 +76,7 @@ class TagBackupsScreen extends ConsumerWidget {
     final fmt = DateFormat.yMd(Localizations.localeOf(context).toString())
         .add_Hm();
     return Scaffold(
-      appBar: CcAppBar(title: l.tagBackupsTitle),
+      appBar: CcAppBar(compactTitle: true, title: l.tagBackupsTitle),
       body: PageFrame.list(
         child: AsyncBody(
           value: saved,

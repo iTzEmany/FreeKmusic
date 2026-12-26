@@ -209,9 +209,23 @@ class SelectableAppBar extends ConsumerWidget implements PreferredSizeWidget {
     final active = ref.watch(
       selectionProvider(listKey).select((s) => s.active),
     );
-    return active
-        ? SelectionBar(listKey: listKey, tracks: tracks, bulk: bulk)
-        : normal;
+    // [normal] stays laid out under the bar: its height follows the title and
+    // the text scale, and the list below must not move when a selection starts.
+    return Stack(
+      children: [
+        Visibility(
+          visible: !active,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: normal,
+        ),
+        if (active)
+          Positioned.fill(
+            child: SelectionBar(listKey: listKey, tracks: tracks, bulk: bulk),
+          ),
+      ],
+    );
   }
 }
 

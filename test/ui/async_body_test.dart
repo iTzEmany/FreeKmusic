@@ -1,5 +1,6 @@
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/ui/widgets/async_body.dart';
+import 'package:codecore/ui/widgets/error_state.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,4 +82,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('su misura'), findsOneWidget);
   });
+
+  testWidgets('a failed reload after a dependency change shows the error, not the old data', (tester) async {
+    final country = NotifierProvider<_Country, String>(_Country.new);
+    final regions = FutureProvider<List<int>>((ref) async {
+      if (ref.watch(country) == 'fr') throw Exception('offline');
+      return [1];
+    }, retry: (_, _) => null);
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('it'),
+        home: Scaffold(
+          body: Consumer(builder: (_, ref, _) => AsyncBody<List<int>>(
+            value: ref.watch(regions),
+            data: (d) => Text('dati ${d.length}'),
+          )),
+        ),
+      ),
+    ));
+    await tester.pump();
+    expect(find.text('dati 1'), findsOneWidget);
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold))).read(country.notifier).set('fr');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('dati 1'), findsNothing);
+    expect(find.byType(LoadError), findsOneWidget);
+  });
+}
+
+class _Country extends Notifier<String> {
+  @override
+  String build() => 'it';
+  void set(String v) => state = v;
 }

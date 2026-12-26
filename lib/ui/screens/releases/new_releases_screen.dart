@@ -94,23 +94,19 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                FilledButton.tonalIcon(
-                  key: const ValueKey('check-now'),
-                  onPressed: running ? null : _checkNow,
-                  icon: running
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.refresh_rounded),
-                  label: Text(
-                    running ? l.releasesChecking : l.releasesCheckNow,
-                  ),
-                ),
-              ],
+            FilledButton.tonalIcon(
+              key: const ValueKey('check-now'),
+              onPressed: running ? null : _checkNow,
+              icon: running
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh_rounded),
+              label: Text(
+                running ? l.releasesChecking : l.releasesCheckNow,
+              ),
             ),
             const SizedBox(height: CcDims.gap8),
             Text(

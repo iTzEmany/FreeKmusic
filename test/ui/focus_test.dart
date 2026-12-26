@@ -1,4 +1,10 @@
 import 'dart:ui' as ui;
+import 'package:codecore/core/radio/radio_station.dart';
+import 'package:codecore/data/repositories/library_entries.dart';
+import 'package:codecore/data/repositories/library_queries.dart' show ArtistSummary;
+import 'package:codecore/ui/screens/library/library_grid.dart';
+import 'package:codecore/ui/screens/library/library_list.dart';
+import 'package:codecore/ui/screens/radio/radio_station_row.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/podcast_discover_providers.dart';
 import 'package:codecore/ui/screens/library/library_shortcuts.dart';
@@ -11,6 +17,8 @@ import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/app_harness.dart';
 
 void main() {
   testWidgets('keyboard focus on an icon button draws an accent outline', (t) async {
@@ -130,6 +138,37 @@ void main() {
           w.position == DecorationPosition.foreground &&
           (w.decoration as BoxDecoration).border?.top.color == CcColors.notte.accent);
       expect(find.descendant(of: ring, matching: find.text('Voce')), findsOneWidget);
+    });
+  }
+
+  const artist = ArtistEntry(ArtistSummary(key: 'voce', name: 'Voce', trackCount: 1, albumCount: 1));
+  final rows = <String, Widget>{
+    'radio row': Column(children: [
+      RadioStationRow(
+        station: const RadioStation(id: 'r', name: 'Voce', streamUrl: 'http://radio.test/r'),
+        onTap: () {},
+        onMore: () {},
+      ),
+    ]),
+    'library list row': LibraryList(
+      header: null, topInset: 0, entries: const [artist], onOpen: (_) {}, onMenu: (_, _) {}, showLetters: false),
+    'library grid tile': LibraryGrid(
+      header: null, topInset: 0, entries: const [artist], onOpen: (_) {}, onMenu: (_, _) {}, density: 1),
+  };
+  for (final e in rows.entries) {
+    testWidgets('Tab draws the accent ring on a ${e.key}', (t) async {
+      FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
+      final h = await Harness.create(t);
+      await h.pump(t, Scaffold(body: e.value));
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pump(const Duration(seconds: 1));
+      final ring = find.byWidgetPredicate((w) =>
+          w is DecoratedBox &&
+          w.position == DecorationPosition.foreground &&
+          (w.decoration as BoxDecoration).border?.top.color == CcColors.notte.accent);
+      expect(find.descendant(of: ring, matching: find.text('Voce')), findsOneWidget);
+      await h.dispose(t);
     });
   }
 }

@@ -270,6 +270,14 @@ ThemeData buildThemeFromColors(
         minimumSize: const WidgetStatePropertyAll(Size(48, 40)),
         tapTargetSize: MaterialTapTargetSize.padded,
         side: const WidgetStatePropertyAll(BorderSide.none),
+        // Weight too, not only the fill, marks the choice.
+        textStyle: WidgetStateProperty.resolveWith((s) {
+          final weight = s.contains(WidgetState.selected) ? 700 : 500;
+          return text.labelLarge?.copyWith(
+            fontWeight: FontWeight.values[weight ~/ 100 - 1],
+            fontVariations: [FontVariation.weight(weight.toDouble())],
+          );
+        }),
         backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.text : c.surface2,
         ),

@@ -72,7 +72,7 @@ class HiddenTracksScreen extends ConsumerWidget {
                   ],
                 ),
               )
-            : CcAppBar(title: l.hiddenTracksTitle),
+            : CcAppBar(compactTitle: true, title: l.hiddenTracksTitle),
         body: PageFrame.list(
           child: AsyncBody(
             value: hidden,
