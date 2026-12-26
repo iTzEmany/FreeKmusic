@@ -68,6 +68,7 @@ void main() {
   late _Radio radio;
   late ProviderContainer container;
   late DownloadIndex downloads;
+  late ProviderSubscription<Object?> listening;
 
   /// [libraryIds]: radio rows that are already in the library (downloaded).
   Future<void> open({
@@ -116,7 +117,7 @@ void main() {
       if (jam) jamProvider.overrideWith(_ActiveJam.new),
     ]);
     addTearDown(container.dispose);
-    final sub = container.listen(genreMixProvider('Rock'), (_, _) {});
+    final sub = listening = container.listen(genreMixProvider('Rock'), (_, _) {});
     addTearDown(sub.close);
   }
 
@@ -142,6 +143,16 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(radio.calls, calls, reason: 'no new requests');
     expect(container.read(genreMixProvider('Rock')).value?.suggested, first.suggested);
+  });
+
+  test('no listener (Casuale+ off): no request; listened again it goes on', () async {
+    await open();
+    listening.close();
+    await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait
+    expect(radio.calls, 0);
+    final again = container.listen(genreMixProvider('Rock'), (_, _) {});
+    addTearDown(again.close);
+    expect((await settled())?.suggested, hasLength(3));
   });
 
   // «Solo su Wi-Fi» is on by default.

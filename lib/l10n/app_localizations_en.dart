@@ -11555,4 +11555,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String showAllOf(String group) {
     return 'All: $group';
   }
+
+  @override
+  String get followedNoNews => 'Nothing new';
+
+  @override
+  String followedNewReleases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new releases',
+      one: '1 new release',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwL19 => 'trash bin replaced files restore';
+
+  @override
+  String noResultsFor(String query) {
+    return 'No results for “$query”';
+  }
+
+  @override
+  String get genreEmpty => 'No tracks in this genre';
+
+  @override
+  String get genresEmpty => 'No genres';
+
+  @override
+  String get genreSuggestedTitle => 'Online suggestions';
+
+  @override
+  String get genreMixOnTitle => 'Casuale+ is on';
+
+  @override
+  String get genreMixOnHelp =>
+      'Online suggestions follow your tracks, marked “Suggested”. They are not saved.';
+
+  @override
+  String get genreMixNone => 'No suggestions found for this genre';
 }

@@ -11603,4 +11603,45 @@ class AppLocalizationsIt extends AppLocalizations {
   String showAllOf(String group) {
     return 'Tutti: $group';
   }
+
+  @override
+  String get followedNoNews => 'Nessuna novità';
+
+  @override
+  String followedNewReleases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uscite nuove',
+      one: '1 uscita nuova',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwL19 => 'cestino file sostituiti ripristina';
+
+  @override
+  String noResultsFor(String query) {
+    return 'Nessun risultato per “$query”';
+  }
+
+  @override
+  String get genreEmpty => 'Nessun brano di questo genere';
+
+  @override
+  String get genresEmpty => 'Nessun genere';
+
+  @override
+  String get genreSuggestedTitle => 'Suggeriti online';
+
+  @override
+  String get genreMixOnTitle => 'Casuale+ attivo';
+
+  @override
+  String get genreMixOnHelp =>
+      'Dopo i tuoi brani compaiono suggerimenti online, segnati «Suggerito». Non vengono salvati.';
+
+  @override
+  String get genreMixNone => 'Nessun suggerimento trovato per questo genere';
 }

@@ -6491,5 +6491,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "followedNoNews": "Sem novidades",
+  "followedNewReleases": "{count, plural, =0{0 lançamentos novos} one{1 lançamento novo} other{{count} lançamentos novos}}",
+  "@followedNewReleases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwL19": "lixeira arquivos substituídos restaurar",
+  "noResultsFor": "Nenhum resultado para “{query}”",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "genreEmpty": "Nenhuma faixa deste género",
+  "genresEmpty": "Nenhum género",
+  "genreSuggestedTitle": "Sugestões online",
+  "genreMixOnTitle": "Casuale+ ligado",
+  "genreMixOnHelp": "Depois das suas faixas aparecem sugestões online, marcadas «Sugerida». Não são guardadas.",
+  "genreMixNone": "Nenhuma sugestão encontrada para este género"
 }

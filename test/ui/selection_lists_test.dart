@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/settings/settings_store.dart' show StorageMode;
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -20,7 +19,6 @@ import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/library/favorites_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
 import 'package:codecore/ui/screens/youtube/online_results.dart';
-import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
@@ -117,7 +115,8 @@ void main() {
       tester.widget<Text>(title).style,
       Theme.of(tester.element(title)).textTheme.headlineSmall,
     );
-    final meta = find.text('4 brani, 13 minuti');
+    expect(find.text('4 brani'), findsOneWidget);
+    final meta = find.text('13 minuti');
     expect(meta, findsOneWidget);
     expect(tester.getTopLeft(meta).dx, tester.getTopLeft(title).dx);
     expect(find.byTooltip('Riproduci'), findsOneWidget);
@@ -150,21 +149,6 @@ void main() {
       await h.dispose(tester);
     },
   );
-
-  testWidgets('all tracks sort is a block row', (tester) async {
-    _phone(tester);
-    final h = await Harness.create(tester, tracks: 4);
-    await h.pump(tester, const AllTracksScreen());
-    await _settle(tester);
-    SegmentedBlocks<SortSpec> blocks() =>
-        tester.widget(find.byType(SegmentedBlocks<SortSpec>));
-    expect(blocks().items, hasLength(4));
-    expect(blocks().selected, SortSpec.personal);
-    await tester.tap(find.text('Artista'));
-    await _settle(tester);
-    expect(blocks().selected, SortSpec.artist);
-    await h.dispose(tester);
-  });
 
   testWidgets(
     'searching text that hides a picked track drops it from the selection',

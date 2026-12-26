@@ -6281,5 +6281,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "followedNoNews": "Nichts Neues",
+  "followedNewReleases": "{count, plural, one{1 Neuerscheinung} other{{count} Neuerscheinungen}}",
+  "@followedNewReleases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwL19": "Papierkorb ersetzte Dateien wiederherstellen",
+  "noResultsFor": "Keine Ergebnisse für „{query}“",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "genreEmpty": "Keine Titel in diesem Genre",
+  "genresEmpty": "Keine Genres",
+  "genreSuggestedTitle": "Online-Vorschläge",
+  "genreMixOnTitle": "Casuale+ ist an",
+  "genreMixOnHelp": "Nach deinen Titeln folgen Online-Vorschläge mit dem Hinweis „Vorgeschlagen“. Sie werden nicht gespeichert.",
+  "genreMixNone": "Keine Vorschläge für dieses Genre gefunden"
 }

@@ -46,6 +46,18 @@ Future<(TextEditingController, FocusNode)> _pump(
   return (c, f);
 }
 
+Future<void> _pumpAgain(WidgetTester t, TextEditingController c, List<String> queries) => t.pumpWidget(
+  ProviderScope(
+    overrides: [userActivityProvider.overrideWithValue(_activity)],
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('it'),
+      home: Scaffold(body: CcSearchField(controller: c, hint: 'Cerca', onQuery: queries.add)),
+    ),
+  ),
+);
+
 void main() {
   testWidgets('the page search bar: named hint, 16 px sides, ✕ and Esc clear', (t) async {
     final c = TextEditingController();
@@ -280,5 +292,17 @@ void main() {
     await t.enterText(find.byType(TextField), 'ab');
     await t.pump(CcTiming.debounce);
     expect(got, ['ab', 'abc', 'ab']);
+  });
+
+  testWidgets('text cleared by the owner drops the query still waiting', (t) async {
+    final queries = <String>[];
+    final (c, _) = await _pump(t, onQuery: queries.add);
+    await t.enterText(find.byType(TextField), 'zz');
+    await t.pump(const Duration(milliseconds: 20));
+    c.clear();
+    // The owner rebuilds, as after «Cancella ricerca».
+    await _pumpAgain(t, c, queries);
+    await t.pump(const Duration(seconds: 1));
+    expect(queries, isEmpty);
   });
 }

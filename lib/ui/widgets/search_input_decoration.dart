@@ -17,6 +17,8 @@ InputDecoration searchInputDecoration(
   );
   return InputDecoration(
     hintText: hint,
+    // Large text wraps the hint instead of cutting it.
+    hintMaxLines: 3,
     prefixIcon: const Icon(Icons.search_rounded),
     suffixIcon: suffix,
     filled: true,

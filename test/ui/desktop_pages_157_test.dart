@@ -6,6 +6,7 @@ import 'package:codecore/ui/screens/library/favorites_screen.dart';
 import 'package:codecore/ui/screens/library/library_genres_screen.dart';
 import 'package:codecore/ui/screens/releases/followed_artists_screen.dart';
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/page_frame.dart';
 import 'package:codecore/ui/widgets/track_table.dart';
 import 'package:drift/drift.dart' show Value;
@@ -52,7 +53,7 @@ void main() {
           .descendant(of: find.byType(PageFrame), matching: find.byType(ConstrainedBox))
           .first;
       final r = tester.getRect(box);
-      expect(r.width, PageFrame.maxWidth);
+      expect(r.width, const ['followed artists', 'genres'].contains(key) ? CcDims.listWidth : PageFrame.maxWidth);
       expect(r.center.dx, 720);
       if (key == 'favorites') expect(find.byType(TrackTable), findsOneWidget);
       await h.dispose(tester);

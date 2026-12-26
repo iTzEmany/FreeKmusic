@@ -11653,4 +11653,45 @@ class AppLocalizationsDe extends AppLocalizations {
   String showAllOf(String group) {
     return 'Alle: $group';
   }
+
+  @override
+  String get followedNoNews => 'Nichts Neues';
+
+  @override
+  String followedNewReleases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Neuerscheinungen',
+      one: '1 Neuerscheinung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwL19 => 'Papierkorb ersetzte Dateien wiederherstellen';
+
+  @override
+  String noResultsFor(String query) {
+    return 'Keine Ergebnisse für „$query“';
+  }
+
+  @override
+  String get genreEmpty => 'Keine Titel in diesem Genre';
+
+  @override
+  String get genresEmpty => 'Keine Genres';
+
+  @override
+  String get genreSuggestedTitle => 'Online-Vorschläge';
+
+  @override
+  String get genreMixOnTitle => 'Casuale+ ist an';
+
+  @override
+  String get genreMixOnHelp =>
+      'Nach deinen Titeln folgen Online-Vorschläge mit dem Hinweis „Vorgeschlagen“. Sie werden nicht gespeichert.';
+
+  @override
+  String get genreMixNone => 'Keine Vorschläge für dieses Genre gefunden';
 }

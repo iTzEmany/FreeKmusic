@@ -1,3 +1,5 @@
+import 'package:codecore/providers/better_version_providers.dart';
+import 'package:codecore/services/library/app_trash.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/providers/nav_providers.dart';
@@ -47,6 +49,20 @@ class _Granted extends AudioPermission {
 }
 
 void main() {
+  testWidgets('the search finds the trash, and opening it offers «Ripristina»', (t) async {
+    final entry = AppTrashEntry(
+      dir: '/t/1', trackId: 1, originalPath: '/m/a.mp3', title: 'Vecchio file',
+      deletedAt: DateTime.now(), meta: const {},
+    );
+    final h = await pumpSettings(t, overrides: [appTrashProvider.overrideWithValue(_Trash([entry])), audioPermissionProvider.overrideWith(_Granted.new)]);
+    await searchFor(t, 'cestino');
+    await _tapResult(t, 'L19');
+    await t.tap(find.text('Cestino dell’app'));
+    await t.pumpAndSettle();
+    expect(find.text('Ripristina'), findsOneWidget);
+    await h.dispose(t);
+  });
+
   testWidgets('empty field: the index; typing: results by page with their path; nothing is saved', (t) async {
     final semantics = t.ensureSemantics();
     final h = await pumpSettings(t);
@@ -281,4 +297,13 @@ void main() {
     expect(find.byType(OutlinedButton), findsWidgets);
     await h.dispose(t);
   });
+}
+
+class _Trash implements AppTrash {
+  _Trash(this.entries);
+  final List<AppTrashEntry> entries;
+  @override
+  Future<List<AppTrashEntry>> list() async => entries;
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }

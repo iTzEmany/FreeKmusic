@@ -1,3 +1,5 @@
+import 'package:codecore/data/repositories/track_kinds.dart' show LibraryFilter;
+import 'package:codecore/providers/list_sort_providers.dart';
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/nav_providers.dart';
@@ -210,22 +212,22 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('leaving Library keeps the Favorites sort, resets All tracks', (
+  testWidgets('leaving Library keeps every chosen order, resets the filter', (
     t,
   ) async {
     final h = await _open(t, tracks: 4);
     final c = ProviderScope.containerOf(t.element(find.byType(AppShell)));
-    for (final fav in [true, false]) {
-      c
-          .read(trackQueryProvider(fav).notifier)
-          .update((q) => q.copyWith(sort: SortSpec.title));
+    for (final screen in [ListScreen.favorites, ListScreen.tracks]) {
+      c.read(listSortProvider(screen).notifier).set(SortSpec.title);
     }
+    c.read(libraryFilterProvider(ListScreen.tracks).notifier).set(LibraryFilter.stream);
     await t.tap(_bar('Libreria'));
     await _settle(t);
     await t.tap(_bar('Home'));
     await _settle(t);
-    expect(c.read(trackQueryProvider(true)).sort, SortSpec.title);
-    expect(c.read(trackQueryProvider(false)).sort, SortSpec.personal);
+    expect(c.read(listSortProvider(ListScreen.favorites)), SortSpec.title);
+    expect(c.read(listSortProvider(ListScreen.tracks)), SortSpec.title);
+    expect(c.read(libraryFilterProvider(ListScreen.tracks)), LibraryFilter.all);
     await h.dispose(t);
   });
 

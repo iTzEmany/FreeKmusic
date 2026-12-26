@@ -6284,5 +6284,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "followedNoNews": "Nothing new",
+  "followedNewReleases": "{count, plural, one{1 new release} other{{count} new releases}}",
+  "@followedNewReleases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwL19": "trash bin replaced files restore",
+  "noResultsFor": "No results for “{query}”",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "genreEmpty": "No tracks in this genre",
+  "genresEmpty": "No genres",
+  "genreSuggestedTitle": "Online suggestions",
+  "genreMixOnTitle": "Casuale+ is on",
+  "genreMixOnHelp": "Online suggestions follow your tracks, marked “Suggested”. They are not saved.",
+  "genreMixNone": "No suggestions found for this genre"
 }

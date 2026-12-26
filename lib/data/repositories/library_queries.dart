@@ -3,6 +3,8 @@ import 'track_trim.dart';
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import '../sort_spec.dart';
+import 'track_order_sql.dart';
 import 'light_tracks.dart';
 import 'favorite_collections_repository.dart' show favoriteAlbumKey;
 import 'track_kinds.dart';
@@ -42,10 +44,13 @@ class AlbumSummary {
 }
 
 class GenreSummary {
-  const GenreSummary(this.name, this.trackCount);
+  const GenreSummary(this.name, this.trackCount, [this.coverKey]);
 
   final String name;
   final int trackCount;
+
+  /// The cover of one of its tracks (null: none).
+  final String? coverKey;
 }
 
 class ArtistSummary {
@@ -335,7 +340,7 @@ ORDER BY g.k COLLATE NOCASE
   Stream<List<GenreSummary>> watchGenres() {
     return _db
         .customSelect(
-          'SELECT trim(genre) AS g, COUNT(*) AS n FROM tracks '
+          'SELECT trim(genre) AS g, COUNT(*) AS n, MAX(cover_key) AS c FROM tracks '
           "WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} AND genre IS NOT NULL AND trim(genre) <> '' "
           'GROUP BY lower(trim(genre)) ORDER BY n DESC, g COLLATE NOCASE',
           readsFrom: {_db.tracks},
@@ -343,17 +348,20 @@ ORDER BY g.k COLLATE NOCASE
         .watch()
         .map((rows) => [
               for (final r in rows)
-                GenreSummary(r.read<String>('g'), r.read<int>('n')),
+                GenreSummary(r.read<String>('g'), r.read<int>('n'), r.readNullable<String>('c')),
             ]);
   }
 
-  Stream<List<Track>> watchGenreTracks(String genre) {
+  /// [sort] «Predefinito»: artist, album, disc order.
+  Stream<List<Track>> watchGenreTracks(String genre, {SortSpec sort = SortSpec.personal}) {
+    final order = sort.key == SortKey.personal
+        ? 'artist COLLATE NOCASE, album COLLATE NOCASE, disc_number, track_number, title COLLATE NOCASE'
+        : trackOrderSql(sort, null);
     return _db
         .customSelect(
           'SELECT ${lightTrackColumns(_db)} FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} '
           'AND lower(trim(genre)) = lower(trim(?)) '
-          'ORDER BY artist COLLATE NOCASE, album COLLATE NOCASE, '
-          'disc_number, track_number, title COLLATE NOCASE',
+          'ORDER BY $order',
           variables: [Variable<String>(genre)],
           readsFrom: {_db.tracks},
         )

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n_ext.dart';
 import '../theme/tokens.dart';
 
 /// Quiet empty view: icon, text and optional action at the top left.
@@ -53,4 +54,20 @@ class EmptyState extends StatelessWidget {
       ),
     );
   }
+}
+
+/// «Nessun risultato per “x”» with «Cancella ricerca».
+class NoResultsState extends StatelessWidget {
+  const NoResultsState({super.key, required this.query, required this.onClear});
+
+  final String query;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) => EmptyState(
+    icon: Icons.search_off_rounded,
+    message: context.l10n.noResultsFor(query),
+    actionLabel: context.l10n.clearSearch,
+    onAction: onClear,
+  );
 }

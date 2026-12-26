@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:codecore/providers/library_providers.dart';
+import 'package:codecore/providers/list_sort_providers.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/widgets/play_buttons.dart';
 import 'package:codecore/ui/widgets/shrinking_header.dart';
@@ -61,6 +61,14 @@ Future<void> _insertSaved(Harness h) => h.db.into(h.db.tracks).insert(
   ),
 );
 
+Future<void> _sortBy(WidgetTester tester, String name) async {
+  await tester.tap(find.byKey(const ValueKey('sort-button')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(ListTile, name));
+  await tester.pumpAndSettle();
+  await _settle(tester);
+}
+
 /// Titles of the rows on screen, top to bottom.
 List<String> _visibleTitles(WidgetTester t) {
   final rows = find.byType(TrackRow).evaluate().map((e) => e.widget as TrackRow).toList();
@@ -117,6 +125,8 @@ void main() {
     await _settle(tester);
     expect(find.textContaining('Nessun brano in streaming'), findsOneWidget);
     expect(find.textContaining('Scegli una cartella'), findsNothing);
+    // The filter must stay: it is the only way out.
+    expect(find.text('In streaming'), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -150,7 +160,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await _settle(tester);
     expect(find.byType(TrackRow), findsNothing);
-    expect(find.text('Nessun risultato'), findsOneWidget);
+    expect(find.textContaining('Nessun risultato per “'), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -275,7 +285,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('an active search survives the block scrolling away and back', (
+  testWidgets('the search field stays while filters and «Ordina per» scroll away and back', (
     tester,
   ) async {
     final h = await _open(tester, tracks: 40);
@@ -283,10 +293,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await _settle(tester);
     await wheel(tester, 600);
-    expect(find.byType(TextField), findsNothing);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Song');
+    expect(find.byKey(const ValueKey('sort-button')).hitTestable(), findsNothing);
     expect(find.byType(TrackRow), findsWidgets);
     await wheel(tester, -600);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Song');
+    expect(find.byKey(const ValueKey('sort-button')).hitTestable(), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -303,13 +314,19 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('initialSort keeps a list shown from the last row up that way', (tester) async {
+  testWidgets('initialSort orders that opening only and never writes the saved order', (tester) async {
     final h = await _open(tester);
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    c.read(trackQueryProvider(false).notifier).update((q) => q.copyWith(sort: const SortSpec(SortKey.title, false)));
+    const saved = SortSpec(SortKey.title, false);
+    c.read(listSortProvider(ListScreen.tracks).notifier).set(saved);
     await h.pump(tester, const AllTracksScreen(key: ValueKey('again'), initialSort: SortSpec.added));
     await _settle(tester);
-    expect(c.read(trackQueryProvider(false)).sort, const SortSpec(SortKey.added, true));
+    expect(_visibleTitles(tester), ['Song 3', 'Song 2', 'Song 1', 'Song 0']);
+    expect(c.read(listSortProvider(ListScreen.tracks)), saved);
+    // A choice made on this opening is saved and takes over.
+    await _sortBy(tester, 'Titolo');
+    expect(c.read(listSortProvider(ListScreen.tracks)), SortSpec.title);
+    expect(_visibleTitles(tester), ['Song 0', 'Song 1', 'Song 2', 'Song 3']);
     await h.dispose(tester);
   });
 
@@ -317,14 +334,10 @@ void main() {
     tester,
   ) async {
     final h = await _open(tester, sort: SortSpec.title);
-    final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    expect(c.read(trackQueryProvider(false)).sort, SortSpec.title);
     await tester.enterText(find.byType(TextField), 'Song 2');
     await tester.pump(const Duration(milliseconds: 400));
     await _settle(tester);
     expect(find.byType(TrackRow), findsOneWidget);
-    // The text is the screen's own: nothing shared to clean up.
-    expect(c.read(trackQueryProvider(false)).text, isEmpty);
     await h.dispose(tester);
   });
 
@@ -334,31 +347,20 @@ void main() {
     expect(y('Song 0'), lessThan(y('Song 1'))); // default: by album
     expect(y('Song 2'), lessThan(y('Song 1')));
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    c.read(trackQueryProvider(false).notifier).update((q) => q.copyWith(sort: SortSpec.added));
+    c.read(listSortProvider(ListScreen.tracks).notifier).set(SortSpec.added);
     await _settle(tester);
     expect(y('Song 3'), lessThan(y('Song 2'))); // newest first
     expect(y('Song 1'), lessThan(y('Song 0')));
     await h.dispose(tester);
   });
-  testWidgets('the sort blocks order by title', (tester) async {
+  testWidgets('«Ordina per» orders by title and saves it for this screen only', (tester) async {
     final h = await _open(tester);
-    await tester.tap(find.text('Titolo'));
-    await _settle(tester);
+    await _sortBy(tester, 'Titolo');
     expect(_visibleTitles(tester), ['Song 0', 'Song 1', 'Song 2', 'Song 3']);
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    expect(c.read(trackQueryProvider(false)).sort, SortSpec.title);
-    await h.dispose(tester);
-  });
-
-  testWidgets('a sort block of the phone starts ascending, whatever the wide table left', (tester) async {
-    final h = await _open(tester);
-    final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    c.read(trackQueryProvider(false).notifier).update((q) => q.copyWith(sort: const SortSpec(SortKey.added, true)));
-    await _settle(tester);
-    await tester.tap(find.text('Titolo'));
-    await _settle(tester);
-    expect(c.read(trackQueryProvider(false)).sort, SortSpec.title);
-    expect(_visibleTitles(tester), ['Song 0', 'Song 1', 'Song 2', 'Song 3']);
+    expect(c.read(listSortProvider(ListScreen.tracks)), SortSpec.title);
+    // Flipped by F-1755: «Scaricati senza playlist» keeps its own.
+    expect(c.read(listSortProvider(ListScreen.downloaded)), SortSpec.personal);
     await h.dispose(tester);
   });
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,6 +17,7 @@ import 'package:codecore/services/shuffle_plus/suggestion_pool.dart' show Sugges
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import '../../support/temp_dir.dart';
+import '../../support/wait_until.dart';
 
 Track track(int id) => Track(hiddenByFolder: false, excludeFromStats: false, saved: false, 
   coverSource: 0,
@@ -198,12 +200,40 @@ void main() {
     },
   );
 
-  test('a radio that fails ends with nothing incoming and no error', () async {
+  test('nobody watching: no request until someone does, then it goes on', () async {
+    Completer<void>? away = Completer<void>();
+    final states = <GenreMixState>[];
+    final done = genreMix(
+      tracks: [for (var i = 1; i <= 6; i++) track(i)],
+      offReason: () async => null,
+      resolver: resolver,
+      radioPage: (id, {continuation}) async {
+        asked.add(id);
+        return page(id);
+      },
+      log: log,
+      filter: testGate(),
+      gate: gate,
+      loadInLibrary: () async => (r) => false,
+      unwatched: () => away?.future,
+    ).forEach(states.add);
+    await waitUntil(() => states.isNotEmpty);
+    await Future<void>.delayed(const Duration(milliseconds: 50)); // negative wait
+    expect(asked, isEmpty);
+    expect(states, hasLength(1));
+    away.complete();
+    away = null;
+    await done;
+    expect(asked, isNotEmpty);
+    expect(states.last.suggested, hasLength(3));
+  });
+
+  test('a radio that fails ends with nothing incoming and a stop reason', () async {
     radioFails = true;
     final states = await run(6);
     expect(states.last.incoming, 0);
     expect(states.last.suggested, isEmpty);
-    expect(states.last.off, isNull);
+    expect(states.last.off, GenreMixOff.offline, reason: 'failed, not «nothing found»');
   });
 
   test('an offReason that throws ends in a stop state, not in silence', () async {
@@ -221,7 +251,8 @@ void main() {
   });
 
   test('fewer than 2 library songs: no slot at all', () async {
-    expect(await run(1), isEmpty);
+    final only = (await run(1)).single;
+    expect((only.incoming, only.suggested.length, only.off), (0, 0, null));
   });
 
   test('a rate limit keeps what was found and says why', () async {

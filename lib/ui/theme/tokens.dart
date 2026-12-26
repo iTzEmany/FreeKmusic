@@ -52,6 +52,7 @@ abstract final class CcDims {
   static const gap18 = 18.0;
   static const gap20 = 20.0;
   static const gap48 = 48.0;
+  static const shortViewport = 240.0; // below it (times the text scale) a page's fixed top scrolls
   static const highlightBars = 72.0; // day bars of the Home month
 
   /// Ranking rows and hero of the statistics (fase 255).

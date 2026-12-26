@@ -7331,5 +7331,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "followedNoNews": "Nessuna novità",
+  "followedNewReleases": "{count, plural, one{1 uscita nuova} other{{count} uscite nuove}}",
+  "@followedNewReleases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwL19": "cestino file sostituiti ripristina",
+  "noResultsFor": "Nessun risultato per “{query}”",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "genreEmpty": "Nessun brano di questo genere",
+  "genresEmpty": "Nessun genere",
+  "genreSuggestedTitle": "Suggeriti online",
+  "genreMixOnTitle": "Casuale+ attivo",
+  "genreMixOnHelp": "Dopo i tuoi brani compaiono suggerimenti online, segnati «Suggerito». Non vengono salvati.",
+  "genreMixNone": "Nessun suggerimento trovato per questo genere"
 }

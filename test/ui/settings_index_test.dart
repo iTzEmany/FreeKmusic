@@ -1,3 +1,5 @@
+import 'package:codecore/data/repositories/track_kinds.dart' show LibraryFilter;
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/ui/screens/settings/playback_tiles.dart';
 import 'package:codecore/ui/screens/settings/icon_follow_tile.dart';
 import 'package:codecore/providers/karaoke_providers.dart';
@@ -295,9 +297,8 @@ void main() {
     final h = await Harness.create(t, tracks: 3);
     await h.pump(t, const Scaffold(body: SettingsScreen()));
     expect(find.textContaining('3 brani'), findsOneWidget);
-    _container(t)
-        .read(trackQueryProvider(false).notifier)
-        .update((q) => q.copyWith(text: 'zzz-no-match'));
+    // A list filter that leaves nothing to show does not change the summary.
+    _container(t).read(libraryFilterProvider(ListScreen.tracks).notifier).set(LibraryFilter.stream);
     await t.pumpAndSettle();
     expect(find.textContaining('3 brani'), findsOneWidget);
     await h.dispose(t);

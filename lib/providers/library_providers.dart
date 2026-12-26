@@ -37,6 +37,7 @@ import '../core/paths.dart';
 import 'database_providers.dart';
 import 'playlist_delete_providers.dart';
 import 'smart_playlist_providers.dart';
+import 'list_sort_providers.dart';
 import 'settings_providers.dart';
 import 'youtube_providers.dart' show downloadIndexProvider;
 import 'cache_for.dart';
@@ -96,24 +97,6 @@ class TrackQuery {
   @override
   int get hashCode => Object.hash(text, sort, favoritesOnly, filter);
 }
-
-class TrackQueryNotifier extends Notifier<TrackQuery> {
-  TrackQueryNotifier(this.favoritesOnly);
-
-  final bool favoritesOnly;
-
-  @override
-  TrackQuery build() => TrackQuery(favoritesOnly: favoritesOnly);
-
-  void update(TrackQuery Function(TrackQuery) change) => state = change(state);
-}
-
-/// Argument: favoritesOnly. Each list (all tracks / favourites) keeps its own
-/// sort order; the search text lives in the screen that types it.
-final trackQueryProvider =
-    NotifierProvider.family<TrackQueryNotifier, TrackQuery, bool>(
-      TrackQueryNotifier.new,
-    );
 
 Iterable<String?> trackSearchFields(Track t) => [t.title, t.artist, t.album];
 
@@ -422,8 +405,14 @@ final genresProvider = StreamProvider<List<GenreSummary>>(
 final genreTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
   (ref, genre) {
     ref.cacheFor(kFamilyCache);
-    return ref.watch(libraryQueriesProvider).watchGenreTracks(genre);
+    final sort = ref.watch(listSortProvider(ListScreen.genre));
+    return ref.watch(libraryQueriesProvider).watchGenreTracks(genre, sort: sort);
   });
+
+/// The genre's tracks that match the text of its page's field (D-500).
+final genreSearchProvider = FutureProvider.autoDispose.family<List<Track>, ({String genre, String text})>(
+  (ref, q) async => searchTracks(await ref.watch(genreTracksProvider(q.genre).future), q.text),
+);
 
 /// Every visible track, normalised once per change of the
 /// library (not at every key typed).

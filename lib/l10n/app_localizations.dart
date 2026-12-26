@@ -17979,6 +17979,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tutti: {group}'**
   String showAllOf(String group);
+
+  /// No description provided for @followedNoNews.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna novità'**
+  String get followedNoNews;
+
+  /// No description provided for @followedNewReleases.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 uscita nuova} other{{count} uscite nuove}}'**
+  String followedNewReleases(int count);
+
+  /// No description provided for @settingsKwL19.
+  ///
+  /// In it, this message translates to:
+  /// **'cestino file sostituiti ripristina'**
+  String get settingsKwL19;
+
+  /// No description provided for @noResultsFor.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun risultato per “{query}”'**
+  String noResultsFor(String query);
+
+  /// No description provided for @genreEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano di questo genere'**
+  String get genreEmpty;
+
+  /// No description provided for @genresEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun genere'**
+  String get genresEmpty;
+
+  /// No description provided for @genreSuggestedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Suggeriti online'**
+  String get genreSuggestedTitle;
+
+  /// No description provided for @genreMixOnTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Casuale+ attivo'**
+  String get genreMixOnTitle;
+
+  /// No description provided for @genreMixOnHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Dopo i tuoi brani compaiono suggerimenti online, segnati «Suggerito». Non vengono salvati.'**
+  String get genreMixOnHelp;
+
+  /// No description provided for @genreMixNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun suggerimento trovato per questo genere'**
+  String get genreMixNone;
 }
 
 class _AppLocalizationsDelegate

@@ -2,7 +2,9 @@ import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
 
+import 'package:codecore/providers/list_shuffle_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -114,11 +116,15 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 150)),
     );
     await tester.pump(const Duration(milliseconds: 300));
+    ProviderScope.containerOf(tester.element(find.byType(GenreScreen)))
+        .read(listShuffleProvider(GenreShuffleKey('Rock')).notifier)
+        .set(ShuffleMode.plus);
+    await tester.pump();
     return h;
   }
 
   testWidgets(
-    'mix: skeleton rows for the incoming ones, then the suggested ones, 2 to 1',
+    'mix: skeleton rows for the incoming ones, then the suggested ones, under the library',
     (tester) async {
       final c = StreamController<GenreMixState>();
       addTearDown(c.close);
@@ -137,7 +143,7 @@ void main() {
       expect(find.byType(Skeleton), findsNothing);
       expect(find.text('Suggerito'), findsNWidgets(2));
       expect(find.byIcon(Icons.public_rounded), findsNWidgets(2));
-      // library, library, suggested, library, library, suggested
+      // the four library songs, then the two suggested
       final titles = [
         for (final t in [
           'Song 0',
@@ -151,7 +157,7 @@ void main() {
       ]..sort((a, b) => a.$2.compareTo(b.$2));
       expect(
         [for (final t in titles) t.$1.startsWith('Online')],
-        [false, false, true, false, false, true],
+        [false, false, false, false, true, true],
       );
       await h.dispose(tester);
     },
@@ -173,7 +179,7 @@ void main() {
   });
 
   testWidgets(
-    'mix: Play queues library, library, suggested in the order shown',
+    'mix: Play queues the library songs, then the suggested ones',
     (tester) async {
       final dir = tempDir();
       final h = await mixPage(
@@ -195,14 +201,15 @@ void main() {
         );
         await tester.pump();
       }
-      final kinds = [for (final id in h.handler.queueIds) QueueId(id.value).isOnline];
-      expect(kinds, [false, false, true, false, false, true]);
+      final kinds = [for (final id in h.handler.sourceIds!) QueueId(id.value).isOnline];
+      expect(kinds, [false, false, false, false, true, true]);
+      expect([for (final id in h.handler.sourceIds!.take(4)) id.value], [1, 3, 2, 4]); // the page's order: artist, album
       expect(
         [
           for (final id in h.handler.queueIds)
             if (QueueId(id.value).isOnline) h.handler.online!.entryOf(id)!.result.id,
         ],
-        ['a', 'b'],
+        unorderedEquals(['a', 'b']),
       );
       // In the queue they carry the «Suggerito» badge, with the song they came from.
       final entries = [
@@ -210,7 +217,7 @@ void main() {
           if (QueueId(id.value).isOnline) h.handler.online!.entryOf(id)!,
       ];
       expect([for (final e in entries) e.suggested], [true, true]);
-      expect([for (final e in entries) e.seedTitle], ['Song 0', 'Song 3']);
+      expect([for (final e in entries) e.seedTitle], unorderedEquals(['Song 0', 'Song 3']));
       await h.dispose(tester);
     },
   );
@@ -229,7 +236,7 @@ void main() {
       ],
     );
     await tester.pump(const Duration(milliseconds: 50));
-    // The fourth row shown: the library song after the first suggestion.
+    // The fourth row shown: the last library song.
     final rows = [
       for (final t in ['Song 0', 'Song 1', 'Song 2', 'Song 3', 'Online a'])
         (t, tester.getTopLeft(find.text(t)).dy),
@@ -241,14 +248,7 @@ void main() {
       );
       await tester.pump();
     }
-    expect([for (final id in h.handler.queueIds) QueueId(id.value).isOnline], [
-      false,
-      false,
-      true,
-      false,
-      false,
-      true,
-    ]);
+    expect([for (final id in h.handler.queueIds) QueueId(id.value).isOnline], [false, false, false, false, true, true]);
     expect(h.handler.currentIndex, 3);
     await h.dispose(tester);
   });

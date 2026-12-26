@@ -6491,5 +6491,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "followedNoNews": "Rien de nouveau",
+  "followedNewReleases": "{count, plural, =0{0 nouvelle sortie} one{1 nouvelle sortie} other{{count} nouvelles sorties}}",
+  "@followedNewReleases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwL19": "corbeille fichiers remplacés restaurer",
+  "noResultsFor": "Aucun résultat pour « {query} »",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "genreEmpty": "Aucun titre de ce genre",
+  "genresEmpty": "Aucun genre",
+  "genreSuggestedTitle": "Suggestions en ligne",
+  "genreMixOnTitle": "Casuale+ activé",
+  "genreMixOnHelp": "Après vos titres viennent des suggestions en ligne, marquées « Suggéré ». Elles ne sont pas enregistrées.",
+  "genreMixNone": "Aucune suggestion trouvée pour ce genre"
 }

@@ -1,3 +1,6 @@
+import 'package:codecore/providers/library_providers.dart';
+import 'package:codecore/providers/releases_providers.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/core/import_row.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
@@ -16,6 +19,11 @@ import 'package:codecore/services/online/enrich/enrichment_service.dart' show En
 import 'package:codecore/services/online/enrich/second_opinion.dart';
 import 'package:codecore/ui/screens/import/import_detail_screen.dart';
 import 'package:codecore/ui/screens/library/search_section_screen.dart';
+import 'package:codecore/ui/screens/library/favorites_screen.dart';
+import 'package:codecore/ui/screens/library/library_genres_screen.dart';
+import 'package:codecore/ui/screens/releases/followed_artists_screen.dart';
+import 'package:codecore/ui/screens/search/genre_screen.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:codecore/ui/screens/library/second_opinion_log_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/podcast/podcast_detail_screen.dart';
@@ -95,6 +103,9 @@ void main() {
 
   // Fase 262.2: list rows grow with the text, on the narrowest phone.
   Future<int> seed(Harness h) async {
+    await h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'), isFavorite: Value(true)));
+    await h.db.into(h.db.followedArtists).insert(FollowedArtistsCompanion.insert(
+        ytmId: 'UCf', name: 'Un artista seguito dal nome piuttosto lungo', followedAt: const Value(0)));
     final pl = await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Viaggio in macchina', createdAt: 0));
     await PodcastRepository(h.db).subscribe(
       'https://example.test/feed',
@@ -116,6 +127,12 @@ void main() {
 
   final rows = <String, Widget Function(int importId)>{
     'library': (_) => const Scaffold(body: LibraryScreen()),
+    'all tracks': (_) => const AllTracksScreen(),
+    'downloaded': (_) => const AllTracksScreen(downloadedNoPlaylist: true),
+    'favorites': (_) => const FavoritesScreen(),
+    'followed artists': (_) => const FollowedArtistsScreen(),
+    'genres': (_) => const LibraryGenresScreen(),
+    'genre': (_) => const GenreScreen(genre: 'Rock'),
     'albums': (_) => const AlbumsScreen(),
     'artists': (_) => const ArtistsScreen(),
     'playlists': (_) => const PlaylistsScreen(),
@@ -213,4 +230,79 @@ void main() {
       checks.dispose();
     });
   }
+
+  // Fase 264: short screens, with the keyboard open.
+  Future<void> settleShort(WidgetTester tester) async {
+    // fixed wait: the database answers on real time
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  for (final (size, scale, keyboard) in const [
+    (Size(360, 640), 2.0, 0.0),
+    (Size(360, 640), 1.3, 300.0),
+    (Size(800, 360), 1.0, 200.0),
+  ]) {
+    for (final (name, screen, override) in <(String, Widget, Override)>[
+      ('followed', const FollowedArtistsScreen(), followedArtistsProvider.overrideWith((ref) => Stream.value(const []))),
+      ('genres', const LibraryGenresScreen(), genresProvider.overrideWith((ref) => Stream.value(const []))),
+    ]) {
+      testWidgets('$name empty fits $size x$scale keyboard $keyboard', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        final h = await Harness.create(tester);
+        await h.pump(tester, screen, textScale: scale, extraOverrides: [override]);
+        await settleShort(tester);
+        expect(tester.takeException(), isNull);
+        await h.dispose(tester);
+      });
+    }
+  }
+
+  for (final (name, screen) in <(String, Widget)>[
+    ('all tracks', const AllTracksScreen()),
+    ('downloaded', const AllTracksScreen(downloadedNoPlaylist: true)),
+    ('favorites', const FavoritesScreen()),
+    ('genres', const LibraryGenresScreen()),
+  ]) {
+    for (final (size, scale, keyboard) in const [(Size(800, 360), 1.0, 200.0), (Size(360, 800), 2.0, 320.0)]) {
+      testWidgets('$name $size x$scale with the keyboard: rows and «Cancella ricerca» are reachable', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final h = await Harness.create(tester, tracks: 3);
+        await tester.runAsync(
+          () => h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'), isFavorite: Value(true))),
+        );
+        final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
+        await h.pump(tester, screen, textScale: scale, extraOverrides: [
+          downloadedNoPlaylistProvider.overrideWith((ref, q) => Stream.value(q.text.isEmpty ? rows! : const [])),
+        ]);
+        await settleShort(tester);
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        await settleShort(tester);
+        expect(tester.takeException(), isNull);
+        final row = find.text(name == 'genres' ? 'Rock' : 'Song 0');
+        // Not a drag: a row is draggable on the desktop the tests run on.
+        await tester.ensureVisible(find.text(name == 'genres' ? 'Rock' : 'Song 0', skipOffstage: false));
+        await settleShort(tester);
+        expect(tester.getTopLeft(row).dy, lessThan(size.height - keyboard));
+        await tester.ensureVisible(find.byType(TextField, skipOffstage: false));
+        await settleShort(tester);
+        await tester.enterText(find.byType(TextField), 'zzz');
+        await tester.pump(const Duration(milliseconds: 400));
+        await settleShort(tester);
+        final clear = find.widgetWithText(FilledButton, 'Cancella ricerca');
+        await tester.ensureVisible(find.widgetWithText(FilledButton, 'Cancella ricerca', skipOffstage: false));
+        await settleShort(tester);
+        expect(clear.hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await h.dispose(tester);
+      });
+    }
+  }
+
 }
