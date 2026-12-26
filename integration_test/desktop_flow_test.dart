@@ -48,7 +48,7 @@ void main() {
     }
 
     // Every entry of the sidebar, then back to the library.
-    for (final label in [l.navHome, l.navSearch, l.navMemory, l.yourLibrary]) {
+    for (final label in [l.navHome, l.navSearch, l.navSettings, l.yourLibrary]) {
       await tester.tap(find.descendant(of: find.byType(DesktopSidebar), matching: find.text(label)));
       await settle(tester);
     }

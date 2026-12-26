@@ -41,6 +41,7 @@ import 'package:codecore/ui/widgets/track_actions.dart' show TrackMenuHost;
 import 'fake_backend.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import 'package:codecore/ui/screens/settings/registry/settings_registry.dart';
 
 class Harness {
   Harness._(this.db, this.handler, this.backend, this.store);
@@ -100,6 +101,7 @@ class Harness {
         databaseProvider.overrideWithValue(db),
         audioHandlerProvider.overrideWithValue(handler),
         settingsStoreProvider.overrideWithValue(store),
+        settingsEntriesProvider.overrideWithValue(settingsEntries),
         coversDirProvider.overrideWithValue(coversDir),
         // No two-second wait in widget tests.
         startupSettledProvider.overrideWith((ref) async {}),

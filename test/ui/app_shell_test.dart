@@ -139,9 +139,9 @@ void main() {
     await _settle(t);
     expect(find.byType(CircularProgressIndicator), findsWidgets);
     expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0));
-    await t.tap(_bar('Memoria'));
+    await t.tap(_bar('Impostazioni'));
     await _settle(t);
-    await _settle(t); // Memoria's own queries land late and ask for one more frame
+    await _settle(t); // late queries ask for one more frame
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
     await t.tap(_bar('Home'));
     await _settle(t);
@@ -340,7 +340,7 @@ void main() {
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Cerca'), findsWidgets);
     expect(find.text('Libreria'), findsWidgets);
-    expect(find.text('Memoria'), findsWidgets);
+    expect(find.text('Impostazioni'), findsWidgets);
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
     await h.dispose(tester);
   });
@@ -352,12 +352,14 @@ void main() {
     musicDiskSpaceProvider.overrideWith((_) async => null),
   ];
 
-  testWidgets('Memoria tab opens the storage page', (tester) async {
+  testWidgets('the Memoria card of the settings tab opens the storage page', (tester) async {
     _phone(tester);
     final h = await Harness.create(tester, tracks: 3);
     await h.pump(tester, const AppShell(), extraOverrides: memoryOverrides);
-    // Nothing is measured until the tab is shown.
-    expect(find.text('Formati'), findsNothing);
+    // Nothing is measured until the screen is opened.
+    expect(find.text('Formati', skipOffstage: false), findsNothing);
+    await tester.tap(_bar('Impostazioni'));
+    await _settle(tester);
     await tester.tap(find.text('Memoria'));
     await _settle(tester);
     expect(find.text('Formati'), findsOneWidget);
@@ -372,14 +374,16 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('sidebar has a Memoria entry that opens the same page', (tester) async {
+  testWidgets('sidebar has a settings entry with the Memoria card', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester);
     await h.pump(tester, const AppShell(), extraOverrides: memoryOverrides);
     await tester.tap(find.descendant(
-        of: find.byType(DesktopSidebar), matching: find.text('Memoria')));
+        of: find.byType(DesktopSidebar), matching: find.text('Impostazioni')));
+    await _settle(tester);
+    await tester.tap(find.text('Memoria'));
     await _settle(tester);
     expect(find.text('Formati'), findsOneWidget);
     await h.dispose(tester);
@@ -503,7 +507,7 @@ void main() {
     await _settle(tester);
     expect(find.text('Dispositivi'), findsWidgets);
     expect(find.text('Ricevi dalla rete locale'), findsOneWidget);
-    expect(find.text('Collegamento manuale'), findsWidgets);
+    expect(find.text('Collega a mano con indirizzo e PIN'), findsWidgets);
     expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });
@@ -848,7 +852,7 @@ void main() {
     await _settle(tester);
     await tester.binding.handlePopRoute(); // closes the field, tabs return
     await _settle(tester);
-    await tester.tap(_bar('Memoria'));
+    await tester.tap(_bar('Impostazioni'));
     await _settle(tester);
     await tester.tap(_bar('Libreria'));
     await _settle(tester);

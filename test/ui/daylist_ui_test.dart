@@ -293,6 +293,8 @@ void main() {
       await open(tester);
       await tester.tap(find.byKey(const ValueKey('daylist-switch-1')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Ripristina i valori di serie'),
         200,
@@ -315,6 +317,8 @@ void main() {
       tester,
     ) async {
       await open(tester);
+      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Genere e umore'));
       await tester.pumpAndSettle();
       expect(find.text('20 di 20 generi'), findsOneWidget);

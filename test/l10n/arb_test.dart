@@ -101,9 +101,17 @@ const _sameAsItalian = {
   'searchSourceYoutube',
   'searchSourceYoutubeMusic',
   'searchSourceSoundcloud',
-  'downloadFormatMp3High',
+  'downloadChoiceM4a',
+  'downloadChoiceMp3High', // es and pt
   'importPhaseDownloading',
   'activityLog',
+  'shufflePlusTitle', // «Casuale+» in every language (glossary)
+  'settingsSecPlayer',
+  'settingsSecVolume',
+  'settingsSecStreaming',
+  'settingsSecMotion', // pt
+  'summaryWifiOnly', // es
+  'summaryDownload',
   'importPhaseDownloadStart',
   'memoryCache',
   'radioTitle',

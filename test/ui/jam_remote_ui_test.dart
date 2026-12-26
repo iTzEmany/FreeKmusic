@@ -84,8 +84,8 @@ void main() {
       jamProvider.overrideWith(_FakeJam.new),
       jamBridgeProvider.overrideWith(() => _FakeBridge(const JamBridgeState(on: true, status: JamBridgeStatus.unreachable))),
     ]);
-    expect(find.text('Broker irraggiungibile'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Jam a distanza'), findsOneWidget);
+    expect(find.text('Server irraggiungibile'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Jam via internet'), findsOneWidget);
     expect(find.byType(QrImageView), findsNothing);
     await h.dispose(t);
   });
@@ -169,7 +169,7 @@ void main() {
   for (final (link, text) in [
     (JamLinkState.reconnecting, 'Connessione persa, riprovo…'),
     (JamLinkState.hostSilent, 'Host non raggiungibile, riprovo…'),
-    (JamLinkState.unreachable, 'Broker irraggiungibile: controlla la rete o esci dalla Jam'),
+    (JamLinkState.unreachable, 'Server irraggiungibile: controlla la rete o esci dalla Jam'),
   ]) {
     testWidgets('a remote guest with link $link sees «$text»', (t) async {
       final h = await open(t, const JamLinkNotice(), [

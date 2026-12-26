@@ -11,6 +11,7 @@ import '../services/jam/remote/jam_protocol.dart';
 import '../services/jam/remote/remote_jam_guest.dart' show RemoteJamGuest;
 import '../services/share/discovery.dart';
 import 'database_providers.dart' show trackRepositoryProvider;
+import 'jam_hold.dart' show jamSettledProvider;
 import 'jam_broker_providers.dart' show jamCryptoProvider, remoteJamGuestFactoryProvider;
 import 'jam_helpers.dart' show jamSeedTracks;
 import 'jam_speaker.dart';
@@ -213,6 +214,7 @@ class JamRequests {
     } finally {
       speaker.starting = false;
       speaker.notify(); // the bridge re-evaluates (it may stay on)
+      if (!state.active) await ref.read(jamSettledProvider)?.call();
     }
   }
 

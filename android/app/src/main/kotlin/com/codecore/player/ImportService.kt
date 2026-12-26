@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
@@ -26,6 +27,7 @@ import io.flutter.plugin.common.MethodChannel
 class ImportService : Service() {
     private var wake: PowerManager.WakeLock? = null
     private var wifi: TimedWifiLock? = null
+    private val engine = AudioEngineHold(this)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -37,6 +39,7 @@ class ImportService : Service() {
             startForeground(ImportNotifications.ID, n)
         }
         running = true
+        engine.take()
         if (wake == null) {
             wake = (getSystemService(POWER_SERVICE) as PowerManager)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "codecore:import")
@@ -53,6 +56,7 @@ class ImportService : Service() {
         running = false
         wake?.takeIf { it.isHeld }?.release()
         wifi?.release()
+        engine.drop()
         super.onDestroy()
     }
 
@@ -151,7 +155,9 @@ object ImportNotifications {
 class ImportActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ImportNotifications.ACTION_PAUSE) return
-        Handler(Looper.getMainLooper()).post { ImportBridge.channel?.invokeMethod("pause", null) }
+        Handler(Looper.getMainLooper()).post {
+            ImportBridge.channel?.invokeMethod("pause", null) ?: Log.w("Codecore", "import pause not delivered: no Dart side")
+        }
     }
 }
 

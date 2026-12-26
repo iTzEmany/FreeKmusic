@@ -5,6 +5,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../services/radio/country_names.dart' show countryNameIn;
 import '../../widgets/cc_sheet.dart';
+import 'settings_value_tile.dart';
 
 /// Countries of Apple's feed offered for the Top 20 (D-614); Deezer's chart follows the IP.
 const _chartCountries = [
@@ -23,11 +24,10 @@ class ChartCountryTile extends ConsumerWidget {
     final chosen = ref.watch(settingsProvider.select((s) => s.chartCountry));
     String name(String c) => countryNameIn(c, lang, c);
     void set(String c) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(chartCountry: c));
-    return ListTile(
+    return SettingsValueTile(
       key: const ValueKey('chart-country'),
-      leading: const Icon(Icons.public_rounded),
-      title: Text(l.chartCountryTitle),
-      subtitle: Text(chosen.isEmpty ? l.chartCountryAuto : name(chosen)),
+      title: l.chartCountryTitle,
+      value: chosen.isEmpty ? l.chartCountryAuto : name(chosen),
       onTap: () => showCcActionSheet<String>(
         context: context,
         title: l.chartCountryTitle,

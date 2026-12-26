@@ -14,12 +14,21 @@ class ChannelArgsTest {
 
     @Test
     fun noForcedUnwrapOnChannelArguments() {
-        assertEquals(0, Regex("""call\.argument[s]?<[^>]*>\([^)]*\)!!""").findAll(src("MainActivity.kt")).count())
+        for (f in listOf("ShareBridge.kt", "AudioChannel.kt")) {
+            assertEquals(f, 0, Regex("""call\.argument[s]?<[^>]*>\([^)]*\)!!""").findAll(src(f)).count())
+        }
     }
 
     @Test
     fun missingArgumentIsATypedError() {
-        assertTrue(src("MainActivity.kt").contains("""result.error("bad_args""""))
+        for (f in listOf("ShareBridge.kt", "AudioChannel.kt")) assertTrue(f, src(f).contains("""result.error("bad_args""""))
+    }
+
+    /** Source guard: the engine outlives the activity, so the activity must not register or drop channels. */
+    @Test
+    fun theActivityOwnsNoChannel() {
+        val s = src("MainActivity.kt")
+        for (banned in listOf("MethodChannel", "channel = null", "unregister", ".register(")) assertTrue(banned, !s.contains(banned))
     }
 
     @Test

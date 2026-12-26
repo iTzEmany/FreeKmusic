@@ -106,7 +106,7 @@ class DaylistSlotsTiles extends ConsumerWidget {
                             Text(name, style: text.bodyLarge),
                             Text(
                               _summary(context, s),
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: text.bodySmall?.copyWith(
                                 color: cc.textMuted,
@@ -150,40 +150,42 @@ class DaylistSlotsTiles extends ConsumerWidget {
   }
 }
 
-/// Genre-to-mood entry and the reset of everything (with a confirmation).
-class DaylistExtraTiles extends ConsumerWidget {
-  const DaylistExtraTiles({super.key});
+/// Opens the genre-to-mood table.
+class DaylistMoodTile extends StatelessWidget {
+  const DaylistMoodTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    title: Text(context.l10n.daylistMoodTable),
+    subtitle: Text(context.l10n.daylistMoodTableSub),
+    trailing: const Icon(Icons.chevron_right_rounded),
+    onTap: () => ShellNav.open<void>(context, const DaylistMoodTableScreen()),
+  );
+}
+
+/// The reset of everything, with a confirmation.
+class DaylistResetTile extends ConsumerWidget {
+  const DaylistResetTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
-    return Column(
-      children: [
-        ListTile(
-          title: Text(l.daylistMoodTable),
-          subtitle: Text(l.daylistMoodTableSub),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () =>
-              ShellNav.open<void>(context, const DaylistMoodTableScreen()),
-        ),
-        ListTile(
-          leading: Icon(Icons.restart_alt_rounded, color: cc.danger),
-          title: Text(l.daylistResetAll, style: TextStyle(color: cc.danger)),
-          onTap: () async {
-            final ok = await showConfirm(
-              context,
-              title: l.daylistResetTitle,
-              body: l.daylistResetBody,
-              confirmLabel: l.daylistResetGo,
-              destructive: true,
-            );
-            if (!ok) return;
-            ref.read(daylistConfigProvider.notifier).reset();
-            ref.read(moodTableProvider.notifier).reset();
-          },
-        ),
-      ],
+    return ListTile(
+      leading: Icon(Icons.restart_alt_rounded, color: cc.danger),
+      title: Text(l.daylistResetAll, style: TextStyle(color: cc.danger)),
+      onTap: () async {
+        final ok = await showConfirm(
+          context,
+          title: l.daylistResetTitle,
+          body: l.daylistResetBody,
+          confirmLabel: l.daylistResetGo,
+          destructive: true,
+        );
+        if (!ok) return;
+        ref.read(daylistConfigProvider.notifier).reset();
+        ref.read(moodTableProvider.notifier).reset();
+      },
     );
   }
 }

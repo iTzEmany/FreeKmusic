@@ -9,7 +9,6 @@ import 'package:codecore/services/offline/offline_runner.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import 'package:codecore/ui/screens/activity/offline_section.dart';
-import 'package:codecore/ui/screens/settings/offline_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -18,6 +17,7 @@ import 'package:path/path.dart' as p;
 
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
+import '../support/settings_groups.dart';
 
 class _Net extends NetworkProbe {
   _Net(this.metered) : super(android: false);
@@ -88,7 +88,7 @@ void main() {
     );
     await settle(tester);
     expect(find.byType(Slider), findsNothing);
-    await tester.tap(find.text('Offline automatico'));
+    await tester.tap(find.text('Scarica da solo i brani delle liste'));
     await tester.pump();
     expect(cont(tester).read(settingsProvider).offlineAuto, isTrue);
     expect(find.byType(Slider), findsOneWidget);
@@ -113,15 +113,15 @@ void main() {
       extraOverrides: roots(),
     );
     await settle(tester);
-    await tester.tap(find.text('Offline automatico'));
+    await tester.tap(find.text('Scarica da solo i brani delle liste'));
     await tester.pump();
     expect(find.text('Scaricare in automatico consuma batteria'), findsOneWidget);
     expect(cont(tester).read(settingsProvider).offlineBatteryNoticeSeen, isTrue);
     ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first)).clearSnackBars();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Offline automatico')); // off
+    await tester.tap(find.text('Scarica da solo i brani delle liste')); // off
     await tester.pump();
-    await tester.tap(find.text('Offline automatico')); // on again
+    await tester.tap(find.text('Scarica da solo i brani delle liste')); // on again
     await tester.pump();
     expect(find.text('Scaricare in automatico consuma batteria'), findsNothing);
     await h.dispose(tester);

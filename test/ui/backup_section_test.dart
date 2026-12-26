@@ -4,7 +4,6 @@ import 'package:codecore/providers/app_restart_provider.dart';
 import 'package:codecore/services/restart/app_restart.dart';
 import 'package:codecore/providers/ui_providers.dart';
 import 'package:codecore/ui/screens/playlists/export_dialog.dart';
-import 'package:codecore/ui/screens/settings/backup_section.dart';
 import 'package:codecore/ui/screens/settings/merge_report_dialog.dart';
 import 'package:codecore/ui/screens/settings/restore_dialog.dart';
 import 'dart:io';
@@ -19,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
+import '../support/settings_groups.dart';
 
 class _FakeRestart implements AppRestart {
   _FakeRestart(this.result, {this.throws = false});
@@ -103,7 +103,7 @@ void main() {
 
     final l = AppLocalizationsIt();
     final h = await Harness.create(tester);
-    await h.pump(tester, Scaffold(body: Consumer(builder: (c, ref, _) => ListView(children: backupTiles(c, ref)))));
+    await h.pump(tester, Scaffold(body: ListView(children: backupTiles)));
     for (final (manifest, msg) in [
       ('{"backupFormat": 99}', l.restoreNewerApp),
       ('{"backupFormat": 1, "schemaVersion": 99999}', l.restoreNewerApp),
@@ -168,10 +168,9 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('backup tiles: what it holds, export opens its dialog', (tester) async {
+  testWidgets('backup tiles: import row and export dialog', (tester) async {
     final h = await Harness.create(tester);
-    await h.pump(tester, Scaffold(body: Consumer(builder: (c, ref, _) => ListView(children: [...backupTiles(c, ref), ...playlistFileTiles(c, ref)]))));
-    expect(find.textContaining('Il backup contiene'), findsOneWidget);
+    await h.pump(tester, Scaffold(body: ListView(children: const [...backupTiles, ...playlistFileTiles])));
     expect(find.text('Importa playlist'), findsOneWidget);
     await tester.tap(find.text('Esporta playlist'));
     await tester.pumpAndSettle();

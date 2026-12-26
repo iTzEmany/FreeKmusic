@@ -31,6 +31,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
+import 'package:codecore/ui/screens/settings/registry/settings_registry.dart';
 
 /// A mono 16-bit WAV of a sine wave, [seconds] long: a real audio file that
 /// every platform decoder reads, small and made on the spot.
@@ -107,6 +108,7 @@ class AppUnderTest {
         systemDeviceNameProvider.overrideWithValue('Test'),
         databaseProvider.overrideWithValue(db),
         settingsStoreProvider.overrideWithValue(store),
+        settingsEntriesProvider.overrideWithValue(settingsEntries),
         audioHandlerProvider.overrideWithValue(handler),
         playerErrorsProvider.overrideWithValue(const Stream.empty()),
         coversDirProvider.overrideWithValue(coversDir),

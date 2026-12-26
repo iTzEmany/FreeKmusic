@@ -9,7 +9,6 @@ import 'package:codecore/services/tags/tag_backups.dart';
 import 'package:codecore/core/tags/tag_reader.dart';
 import 'package:codecore/services/tags/tag_writer.dart';
 import 'package:codecore/ui/screens/cleanup/tag_backups_screen.dart';
-import 'package:codecore/ui/screens/settings/tag_write_tiles.dart';
 import 'package:codecore/ui/screens/track_edit_dialog.dart';
 import 'package:codecore/ui/widgets/tag_write_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/menu_support.dart';
+import '../support/settings_groups.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
@@ -33,7 +33,7 @@ class _Tiles extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      Scaffold(body: ListView(children: tagWriteTiles(context, ref)));
+      Scaffold(body: ListView(children: tagWriteTiles));
 }
 
 void main() {
@@ -67,24 +67,24 @@ void main() {
     await open(tester, const _Tiles());
     expect(optionNow(tester), isFalse);
 
-    await tester.tap(find.text('Scrivi le modifiche nei file'));
+    await tester.tap(find.text('Salva le modifiche dentro i file musicali'));
     await _settle(tester);
     expect(find.text('Scrivere le modifiche nei file?'), findsOneWidget);
-    expect(find.textContaining('Backup dei tag'), findsWidgets);
+    expect(find.textContaining('Copie dei file prima della modifica'), findsWidgets);
     expect(find.textContaining('gli ultimi 200 o 2 GB'), findsOneWidget);
 
     await tester.tap(find.text('Annulla'));
     await _settle(tester);
     expect(optionNow(tester), isFalse);
 
-    await tester.tap(find.text('Scrivi le modifiche nei file'));
+    await tester.tap(find.text('Salva le modifiche dentro i file musicali'));
     await _settle(tester);
     await tester.tap(find.text('Attiva'));
     await _settle(tester);
     expect(optionNow(tester), isTrue);
 
     // Turning it off needs no warning.
-    await tester.tap(find.text('Scrivi le modifiche nei file'));
+    await tester.tap(find.text('Salva le modifiche dentro i file musicali'));
     await _settle(tester);
     expect(optionNow(tester), isFalse);
     await h.dispose(tester);
@@ -175,7 +175,7 @@ void main() {
           ),
         ],
       );
-      expect(find.text('Backup dei tag'), findsOneWidget);
+      expect(find.text('Copie dei file prima della modifica'), findsOneWidget);
       expect(find.text('song.mp3'), findsOneWidget);
       expect(find.textContaining('4,0 MB'), findsOneWidget);
 

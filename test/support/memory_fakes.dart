@@ -1,6 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/memory_providers.dart';
-import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/stream_providers.dart';
 import 'package:codecore/services/memory/app_data.dart';
 import 'package:codecore/services/memory/disk_space.dart';
@@ -9,11 +8,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 const gb = 1073741824, mb = 1048576;
 
-/// The Memoria tab is shown (its tab index is selected).
-class MemoryTab extends NavIndexNotifier {
-  @override
-  int build() => NavTab.memory.index;
-}
 
 class FakeMemoryActions implements MemoryActions {
   int calls = 0, coverCalls = 0, streamCalls = 0;
@@ -60,7 +54,6 @@ Future<void> seedMemory(AppDatabase db, {String playlistName = 'Gym', String suf
 }
 
 List<Override> memoryOverrides(FakeMemoryActions actions, DiskSpace? disk, {List<AppDataItem> moreAppData = const []}) => [
-      navIndexProvider.overrideWith(MemoryTab.new),
       memoryActionsProvider.overrideWithValue(actions),
       musicDiskSpaceProvider.overrideWith((ref) async => disk),
       streamCacheUsedProvider.overrideWith((ref) async => 30 * mb),

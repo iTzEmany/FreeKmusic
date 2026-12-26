@@ -57,7 +57,7 @@ void main() {
     await h.pump(t, const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: MiniPlayer())));
     await _settle(t);
     expect(find.text('Scegli un brano per iniziare'), findsOneWidget);
-    await _tapTooltip(t, 'Shuffle+ della libreria');
+    await _tapTooltip(t, 'Casuale+ della libreria');
     expect(h.handler.queueIds, hasLength(3));
     expect(h.handler.shuffleEnabled, isTrue);
     expect(h.handler.currentTrack, isNotNull);
@@ -76,7 +76,7 @@ void main() {
     await h.pump(t, const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: MiniPlayer())));
     await _settle(t);
     expect(find.text('Scegli un brano per iniziare'), findsOneWidget);
-    await _tapTooltip(t, 'Shuffle+ della libreria');
+    await _tapTooltip(t, 'Casuale+ della libreria');
     expect(h.handler.queueIds, hasLength(2));
     await t.pumpWidget(const SizedBox());
     await h.dispose(t);
@@ -89,7 +89,7 @@ void main() {
     await h.pump(t, const NowPlayingScreen());
     await _settle(t);
     expect(find.text("Riprendi l’ultima coda"), findsOneWidget);
-    expect(find.text('Shuffle+ della libreria'), findsOneWidget);
+    expect(find.text('Casuale+ della libreria'), findsOneWidget);
     expect(find.text('Ultimi aggiunti'), findsOneWidget);
     expect(t.getSemantics(find.text('Niente in riproduzione')), isSemantics(isLiveRegion: true));
 
@@ -108,7 +108,7 @@ void main() {
     await h.pump(t, const NowPlayingScreen());
     await _settle(t);
     expect(find.text("Riprendi l’ultima coda"), findsNothing);
-    await t.tap(find.text('Shuffle+ della libreria'));
+    await t.tap(find.text('Casuale+ della libreria'));
     await _settle(t);
     expect(h.handler.queueIds, hasLength(2));
     await t.pumpWidget(const SizedBox());

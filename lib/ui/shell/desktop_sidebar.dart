@@ -103,12 +103,12 @@ class DesktopSidebar extends ConsumerWidget {
             Expanded(child: _SidebarPlaylists(collapsed: collapsed)),
             const Divider(height: 1),
             item(
-              index == NavTab.memory.index
-                  ? Icons.storage_rounded
-                  : Icons.storage_outlined,
-              l.navMemory,
-              index == NavTab.memory.index,
-              () => select(NavTab.memory),
+              index == NavTab.settings.index
+                  ? Icons.settings_rounded
+                  : Icons.settings_outlined,
+              l.navSettings,
+              index == NavTab.settings.index,
+              () => select(NavTab.settings),
             ),
             const SizedBox(height: CcDims.gap4),
           ],

@@ -20,7 +20,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester);
     await h.pump(tester, const Scaffold(body: SettingsScreen(initial: SettingsPage.appearance)));
-    expect(find.text('Aspetto'), findsOneWidget);
+    expect(find.text('Tema'), findsOneWidget);
     expect(find.text('Italiano'), findsOneWidget);
     expect(find.text('Notte viola'), findsOneWidget);
     await tester.tap(find.text('Nero puro'));
@@ -39,13 +39,13 @@ void main() {
       debugIsDesktopOverride = null;
     });
     final h = await Harness.create(tester);
-    await h.pump(tester, const Scaffold(body: SettingsScreen(initial: SettingsPage.appearance)));
+    await h.pump(tester, const Scaffold(body: SettingsPageView(SettingsPage.appearance, advanced: SettingsAdvanced.av1)));
     final row = find.byKey(const ValueKey('blurred-chrome'));
     expect(h.store.readSettings().blurredChrome, isFalse);
     expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
     expect(
       tester.getSemantics(row).label,
-      'Dock e intestazioni sfocati\nPuò rallentare sui telefoni meno potenti',
+      'Barre sfocate\nDock e intestazioni con effetto vetro',
     );
     await tester.tap(row);
     await tester.pump();
@@ -59,7 +59,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester);
-    await h.pump(tester, const Scaffold(body: SettingsScreen(initial: SettingsPage.playback)));
+    await h.pump(tester, const Scaffold(body: SettingsPageView(SettingsPage.playback, advanced: SettingsAdvanced.av2)));
     expect(h.store.readSettings().pauseOnZeroVolume, isFalse);
     await tester.tap(find.byKey(const ValueKey('pause-on-zero-volume')));
     await tester.pump();
@@ -68,7 +68,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('settings has «Pulizia libreria»: one library check entry opens it, hidden tracks are counted',
+  testWidgets('library settings: one library check entry opens it, hidden tracks are counted',
       (tester) async {
     tester.view.physicalSize = const Size(500, 2400);
     tester.view.devicePixelRatio = 1;
@@ -78,8 +78,12 @@ void main() {
     await h.pump(tester, const Scaffold(body: SettingsScreen(initial: SettingsPage.library)));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Pulizia libreria'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('settings-more-av3')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // fixed wait: the hidden tracks query needs real time
+    await tester.pumpAndSettle();
     expect(find.text('Brani nascosti (1)'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(SettingsPageView).last)).pop();
+    await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Controllo libreria'));
     await tester.tap(find.text('Controllo libreria'));

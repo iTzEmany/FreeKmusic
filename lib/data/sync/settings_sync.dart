@@ -2,6 +2,7 @@ import '../repositories/library_entries.dart' show LibrarySort;
 import '../settings/pref_keys.dart';
 import '../settings/settings_store.dart';
 import '../../core/match_thresholds.dart';
+import '../../core/online/download_choice.dart';
 import '../../core/audio/audio_prefs.dart' show TransitionMode;
 import '../../core/online/yt_types.dart' show AudioQuality, DownloadFormat;
 /// One setting that may travel: how to read it, write it and tell a valid value from a hostile one.
@@ -214,15 +215,24 @@ const _sure = PrefKeys.importSureThreshold, _review = PrefKeys.importReviewThres
 bool _incoherent(num? sure, num? review) =>
     sure != null && review != null && !MatchThresholds(sure: sure.toDouble(), review: review.toDouble()).isLegal;
 
+const _downloadKeys = [PrefKeys.downloadFormat, PrefKeys.downloadQuality];
+
 /// What came from the other device, cut to the allowed keys with valid values: anything else is dropped.
-Map<String, Object> parseSyncedSettings(Object? json) => {
-  if (json is Map)
+/// The two download keys are one choice: one of them unknown here drops both.
+Map<String, Object> parseSyncedSettings(Object? json) {
+  if (json is! Map) return {};
+  final ok = <String, Object>{
     for (final e in json.entries)
       if (e.key is String &&
           e.value != null &&
           (_synced[e.key]?.valid(e.value as Object) ?? false))
         e.key as String: e.value as Object,
-};
+  };
+  if (_downloadKeys.any((k) => json.containsKey(k) && !ok.containsKey(k))) {
+    _downloadKeys.forEach(ok.remove);
+  }
+  return ok;
+}
 
 /// A setting the other device has otherwise than this one.
 class SettingChange {
@@ -235,6 +245,18 @@ class SettingChange {
   final Object remote;
 }
 
+/// Both sides hold a pair that reads as the same «Qualità dei download»: nothing to choose.
+bool _sameDownloadChoice(Map<String, Object> local, Map<String, Object> remote) {
+  DownloadChoice? read(Map<String, Object> m) {
+    final format = DownloadFormat.values.asNameMap()[m[PrefKeys.downloadFormat]];
+    final quality = AudioQuality.values.asNameMap()[m[PrefKeys.downloadQuality]];
+    return format == null || quality == null ? null : DownloadChoice.of(format, quality);
+  }
+
+  final here = read(local);
+  return here != null && here == read({...local, ...remote});
+}
+
 /// Every allowed setting whose value differs. Settings have no date, so nothing wins: the user chooses which
 /// changes to apply ([applySettings]).
 List<SettingChange> planSettings(
@@ -245,10 +267,11 @@ List<SettingChange> planSettings(
     (remote[_sure] ?? local[_sure]) as num?,
     (remote[_review] ?? local[_review]) as num?,
   );
+  final skipDownload = _sameDownloadChoice(local, remote);
   return [
     for (final e in remote.entries)
       if (_synced[e.key]?.valid(e.value) ?? false)
-        if (local[e.key] != e.value)
+        if (local[e.key] != e.value && !(skipDownload && _downloadKeys.contains(e.key)))
           if (!(skipThresholds && (e.key == _sure || e.key == _review)))
             if (!(e.key == PrefKeys.theme && !local.containsKey(PrefKeys.theme)))
               SettingChange(e.key, local[e.key], e.value),

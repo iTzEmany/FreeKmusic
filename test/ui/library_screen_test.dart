@@ -556,19 +556,17 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('the activity log and the lens are in the title row; every target is 48 dp', (t) async {
+  testWidgets('the lens is in the title row, no Registro; every target is 48 dp', (t) async {
     final h = await open(t, width: 900);
     final title = t.getCenter(find.text('Libreria')).dy;
-    // Registro is always there, between the title and the lens, next to the running-tasks pill.
-    final log = find.byTooltip('Registro');
-    expect(log, findsOneWidget);
-    expect(t.getCenter(log).dx, lessThan(t.getCenter(find.byIcon(Icons.search_rounded)).dx));
-    for (final f in [log, find.byIcon(Icons.search_rounded), find.byTooltip('Altre azioni')]) {
+    // The log opens from the settings (256.8).
+    expect(find.byTooltip('Registro'), findsNothing);
+    for (final f in [find.byIcon(Icons.search_rounded), find.byTooltip('Altre azioni')]) {
       expect((t.getCenter(f).dy - title).abs(), lessThan(1));
     }
     final isl = t.getRect(find.byType(LibraryIsland));
     expect(isl.left, 8);
-    expect(t.getRect(log).bottom, lessThan(t.getTopLeft(find.byKey(const ValueKey('library-tabs'))).dy));
+    expect(t.getRect(find.byTooltip('Altre azioni')).bottom, lessThan(t.getTopLeft(find.byKey(const ValueKey('library-tabs'))).dy));
     for (final f in [
       find.descendant(of: find.byType(LibraryIsland), matching: find.byType(IconButton)),
       find.ancestor(of: find.text('Recenti'), matching: find.byType(InkWell)),

@@ -107,7 +107,7 @@ class _LibraryCheckScreenState extends ConsumerState<LibraryCheckScreen> {
                   context,
                   const SecondOpinionLogScreen(),
                 ),
-                child: Text(l.activityLog),
+                child: Text(l.secondOpinionLogTitle),
               ),
           ],
         ),

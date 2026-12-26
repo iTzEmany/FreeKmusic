@@ -7,7 +7,6 @@ import 'package:codecore/providers/custom_themes_providers.dart';
 import 'package:codecore/ui/screens/settings/theme_background_editor.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
 import 'package:codecore/ui/screens/settings/theme_preview.dart';
-import 'package:codecore/ui/screens/settings/theme_tiles.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/ui/theme/background_presets.dart';
 import 'package:flutter/services.dart' show MethodChannel;
@@ -21,6 +20,7 @@ import 'package:path/path.dart' as p;
 
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
+import '../support/settings_groups.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));

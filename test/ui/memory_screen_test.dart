@@ -1,7 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/library_check_providers.dart' show libraryCheckSummaryProvider;
 import 'package:codecore/providers/memory_providers.dart';
-import 'package:codecore/ui/screens/settings/cleanup_tiles.dart' show cleanupTiles;
 import 'package:codecore/providers/playlist_delete_providers.dart';
 import 'package:codecore/providers/stream_providers.dart' show streamCacheUsedProvider;
 import 'package:codecore/services/memory/app_data.dart';
@@ -27,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/memory_fakes.dart';
 import '../support/temp_dir.dart';
+import '../support/settings_groups.dart';
 
 class _NoTags implements TagReader, TagWriter {
   @override
@@ -490,7 +490,7 @@ void main() {
     h = await Harness.create(tester);
     await h.pump(
       tester,
-      Scaffold(body: Consumer(builder: (c, r, _) => ListView(children: cleanupTiles(c, r)))),
+      Scaffold(body: Consumer(builder: (c, r, _) => ListView(children: cleanupTiles))),
       extraOverrides: [
         libraryCheckSummaryProvider.overrideWith((ref) async {
           scans++;

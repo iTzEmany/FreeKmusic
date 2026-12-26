@@ -1,6 +1,6 @@
 {
   "@@locale": "pt",
-  "tagsLibraryOnly": "As alterações ficam apenas na biblioteca; os ficheiros não são tocados. Pode alterá-lo em Definições, «Gravar as alterações nos ficheiros».",
+  "tagsLibraryOnly": "As alterações ficam apenas na biblioteca; os ficheiros não são tocados. Pode alterá-lo em Definições, «Guardar as alterações nos ficheiros de música».",
   "appName": "FreeKmusic",
   "scan": "Analisar",
   "noTracks": "Nenhuma faixa. Escolha uma pasta e analise.",
@@ -162,7 +162,6 @@
   "fieldGenre": "Género",
   "restoreFromFile": "Restaurar a partir das tags do ficheiro",
   "titleRequired": "O título não pode estar vazio",
-  "settingsAppearance": "Aspeto",
   "settingsTheme": "Tema",
   "themeNotte": "Noite violeta",
   "themeOled": "Preto puro",
@@ -170,31 +169,29 @@
   "textSmall": "Pequeno",
   "textNormal": "Normal",
   "textLarge": "Grande",
-  "settingsCompact": "Modo compacto",
+  "settingsCompact": "Listas mais compactas",
   "settingsReducedMotion": "Animações reduzidas",
   "settingsLanguage": "Idioma",
-  "settingsLibrary": "Biblioteca",
-  "rescanNow": "Analisar novamente",
+  "rescanNow": "Procurar faixas novas",
   "coverCacheCleared": "Cache das capas limpa",
   "settingsOnline": "Online",
-  "settingsPageAppearance": "Aspeto e idioma",
+  "settingsPageAppearance": "Aspeto",
   "settingsPagePlayback": "Reprodução",
   "settingsPageLibrary": "Biblioteca",
   "settingsPageOnline": "Online e transferências",
   "settingsPageNetwork": "Rede e dispositivos",
   "settingsPageBackup": "Cópia de segurança",
-  "settingsPageAdvanced": "Avançado e informações",
+  "settingsPageAdvanced": "Informações e ajuda",
   "summaryLibrary": "{folders, plural, =0{0 pasta} one{1 pasta} other{{folders} pastas}}, {tracks, plural, =0{0 faixa} one{1 faixa} other{{tracks} faixas}}",
-  "summaryTrusted": "{count, plural, =1{1 dispositivo de confiança} other{{count} dispositivos de confiança}}",
-  "summaryNormalizeOn": "normalização ativada",
+  "summaryTrusted": "{count, plural, =0{0 dispositivos} =1{1 dispositivo} other{{count} dispositivos}}",
+  "summaryNormalizeOn": "mesmo volume",
   "summaryBackup": "Exportar e restaurar a biblioteca",
   "summaryCrossfade": "{seconds} s",
   "openPlaybackSettings": "Abrir Reprodução",
-  "autoEnrich": "Enriquecimento automático",
+  "autoEnrich": "Completar sozinho as faixas novas",
   "autoEnrichHint": "Pesquisa metadados e capas online para as faixas novas",
   "autoLyrics": "Letras automáticas",
   "autoLyricsHint": "Descarrega as letras do LRCLIB para as faixas novas",
-  "settingsAbout": "Acerca de",
   "appVersion": "Versão {version}",
   "@appVersion": {
     "placeholders": {
@@ -242,7 +239,7 @@
   "fieldLyrics": "Letra",
   "fieldCuriosity": "Curiosidades",
   "enrichAlbum": "Enriquecer álbum",
-  "enrichLibrary": "Enriquecer toda a biblioteca",
+  "enrichLibrary": "Completar os dados de todas as faixas",
   "enrichResult": "{updated} atualizadas, {notFound} não encontradas",
   "@enrichResult": {
     "placeholders": {
@@ -292,7 +289,7 @@
     }
   },
   "allSongsInPlaylist": "Todas as faixas já estão na playlist",
-  "shareTitle": "Ligação manual",
+  "shareTitle": "Ligar à mão com endereço e PIN",
   "shareAll": "Toda a biblioteca",
   "sharePick": "Escolher faixas",
   "shareStart": "Iniciar partilha",
@@ -336,14 +333,14 @@
       }
     }
   },
-  "shareErrUnreachable": "Dispositivo inacessível: verifique o endereço e o Wi‑Fi",
+  "shareErrUnreachable": "Dispositivo inacessível: verifique o endereço e o Wi-Fi",
   "shareErrPin": "PIN incorreto",
   "shareErrBlocked": "Demasiadas tentativas: tente novamente dentro de um minuto",
   "shareErrNotCodecore": "Não é um dispositivo FreeKmusic",
   "shareErrFailed": "Falha na transferência. Verifique a ligação e tente novamente.",
   "shareNoNetwork": "Nenhuma rede local encontrada",
   "shareFirewall": "O Windows pode pedir autorização da firewall na primeira partilha.",
-  "shareHint": "Na mesma rede Wi‑Fi, abra «Ligação manual» no outro dispositivo e introduza o endereço e o PIN.",
+  "shareHint": "Na mesma rede Wi-Fi, abra «Ligar à mão com endereço e PIN» no outro dispositivo e introduza o endereço e o PIN.",
   "shareAction": "Partilhar",
   "shareCopied": "Texto copiado para a área de transferência",
   "sendToDeviceMenu": "Enviar para um dispositivo",
@@ -368,9 +365,8 @@
   "repeatModeOne": "Repetir: faixa",
   "back": "Voltar",
   "seekPosition": "Posição na faixa",
-  "settingsPlayback": "Reprodução",
-  "normalizeVolume": "Normalizar volume",
-  "normalizeVolumeHint": "Usa o ReplayGain dos ficheiros para reduzir as faixas demasiado altas",
+  "normalizeVolume": "O mesmo volume para todas as faixas",
+  "normalizeVolumeHint": "Nivela as faixas gravadas mais alto",
   "nearbyDevices": "Dispositivos próximos",
   "searchingDevices": "A procurar dispositivos na rede…",
   "noDevicesHint": "Nenhum dispositivo encontrado. No outro dispositivo, abra a app na mesma rede e ative lá «Receber da rede local».",
@@ -752,7 +748,6 @@
       }
     }
   },
-  "settingsLocalNetwork": "Rede local",
   "removeAll": "Remover todas",
   "csvImportMenu": "Importar do Exportify (CSV)",
   "csvImportIntroTitle": "Importar uma playlist",
@@ -909,7 +904,7 @@
   },
   "csvImportDownload": "Descarregar",
   "csvImportCancelGo": "Cancelar importação",
-  "exportLog": "Exportar registo",
+  "exportLog": "Guardar o registo de erros",
   "exportLogHint": "Ficheiro de texto sem caminhos pessoais, endereços de rede nem PIN",
   "exportLogDebugOnly": "Disponível apenas na versão instalada (em debug o registo não é gravado em ficheiro)",
   "exportLogNone": "Ainda não há nenhum registo para exportar",
@@ -926,7 +921,7 @@
   "exportSaved": "Playlist exportada",
   "exportEmpty": "A playlist está vazia",
   "exportFailed": "Não foi possível exportar a playlist",
-  "ytErrToolOutdated": "O yt-dlp é demasiado antigo: atualize-o (Definições, Online e transferências, Atualizar) e tente novamente",
+  "ytErrToolOutdated": "O yt-dlp é demasiado antigo: atualize-o (Definições, Online e transferências, Transferências do YouTube, Atualizar) e tente novamente",
   "ytDlpOutdatedBanner": "O yt-dlp {version} é demasiado antigo: as transferências podem não funcionar",
   "@ytDlpOutdatedBanner": {
     "placeholders": {
@@ -935,7 +930,6 @@
       }
     }
   },
-  "settingsDownloads": "Transferências",
   "ytDlpVersion": "yt-dlp {version}",
   "@ytDlpVersion": {
     "placeholders": {
@@ -1003,15 +997,6 @@
       }
     }
   },
-  "downloadFormat": "Formato das transferências",
-  "downloadFormatOriginal": "Original (qualidade máxima)",
-  "downloadFormatOriginalHint": "O áudio do YouTube sem recodificação, normalmente Opus ~160 kbps. Nem todos os leitores e autorrádios o leem.",
-  "downloadFormatM4a": "M4A (recomendado)",
-  "downloadFormatM4aHint": "Quase igual ao original, sem recodificação: rápido, leve (~1 MB/min), lê-se em todo o lado.",
-  "downloadFormatMp3High": "MP3 320 kbps",
-  "downloadFormatMp3HighHint": "Compatível com tudo. Recodificado: ligeira perda, ficheiros grandes (~2,4 MB/min), transferência mais lenta.",
-  "downloadFormatMp3Low": "MP3 192 kbps (qualidade mínima)",
-  "downloadFormatMp3LowHint": "Compatível com tudo, metade do espaço do MP3 320 (~1,4 MB/min), mas a qualidade mais baixa.",
   "searchCacheClear": "Esvaziar cache de pesquisas",
   "searchCacheCount": "{count, plural, =0{Vazia} one{1 pesquisa guardada} other{{count} pesquisas guardadas}}",
   "@searchCacheCount": {
@@ -1061,11 +1046,11 @@
     }
   },
   "settingsAdvanced": "Avançadas",
-  "importSureThreshold": "Correspondência segura a partir de",
+  "importSureThreshold": "Importação: quando confiar sem perguntar",
   "importSureThresholdHint": "Acima desta pontuação, uma faixa da importação é descarregada sem perguntar",
-  "importReviewThreshold": "Por verificar a partir de",
+  "importReviewThreshold": "Importação: quando pedir confirmação",
   "importReviewThresholdHint": "Entre esta pontuação e a segura, a faixa vai para «Por verificar»; abaixo, para «Não encontradas»",
-  "importThresholdsReset": "Repor os valores predefinidos",
+  "importThresholdsReset": "Valores predefinidos da importação",
   "csvImportEstimateHours": "Tempo estimado: cerca de {hours} h {minutes} min",
   "@csvImportEstimateHours": {
     "placeholders": {
@@ -1185,7 +1170,7 @@
   "eqReset": "Repor",
   "eqWaiting": "As bandas aparecem quando a primeira faixa começa.",
   "eqUnavailable": "O equalizador não está disponível neste dispositivo.",
-  "transitionMode": "Transição entre faixas",
+  "transitionMode": "Entre uma faixa e outra",
   "transitionNormal": "Normal",
   "transitionGapless": "Sem pausas",
   "transitionCrossfade": "Fusão cruzada",
@@ -1208,7 +1193,7 @@
   "showLess": "Mostrar menos",
   "curiosityNoSong": "Nenhuma página sobre esta música",
   "curiosityNoArtist": "Nenhuma página sobre o artista",
-  "themeNew": "Novo tema",
+  "themeNew": "Criar o teu tema",
   "themeEdit": "Editar",
   "themeDuplicate": "Duplicar",
   "themeDelete": "Excluir",
@@ -1269,8 +1254,8 @@
   "bgDim": "Escurecimento",
   "bgBlur": "Desfoque",
   "bgCoverBackdrop": "Tocando: tom da capa",
-  "blurredChrome": "Dock e cabeçalhos desfocados",
-  "blurredChromeHint": "Pode deixar mais lento em telemóveis menos potentes",
+  "blurredChrome": "Barras desfocadas",
+  "blurredChromeHint": "Dock e cabeçalhos com efeito de vidro",
   "bgImageFailed": "Não foi possível usar a imagem. Escolha outra.",
   "themeCopyName": "{name} (cópia)",
   "selectedCount": "{count, plural, =0{0 selecionados} one{1 selecionado} other{{count} selecionados}}",
@@ -1445,12 +1430,12 @@
   "historyToday": "Hoje",
   "historyYesterday": "Ontem",
   "historyEmpty": "O que ouvir aparecerá aqui.",
-  "historyOff": "O histórico está desligado: ative-o em Definições, Reprodução.",
+  "historyOff": "O histórico está desligado: ative-o em Definições, Reprodução, Mais opções.",
   "historyClear": "Esvaziar histórico",
   "historyClearTitle": "Esvaziar o histórico?",
   "historyClearBody": "Apenas a lista de reproduções é esvaziada: os contadores, os favoritos e as playlists ficam como estão.",
   "historyCleared": "Histórico limpo",
-  "settingsRecordHistory": "Guardar o histórico de reprodução",
+  "settingsRecordHistory": "Lembrar o que ouço",
   "settingsRecordHistoryHint": "Fica no dispositivo. Desligado, nada mais é adicionado à lista.",
   "statsTitle": "Estatísticas",
   "statsMonth": "Mês",
@@ -1573,7 +1558,6 @@
     }
   },
   "tagNoneToRemove": "As faixas escolhidas não têm etiquetas.",
-  "cleanupSection": "Limpeza da biblioteca",
   "duplicatesTitle": "Duplicados",
   "duplicatesExactBadge": "Idênticos",
   "duplicatesProbableBadge": "Prováveis",
@@ -1940,7 +1924,7 @@
       }
     }
   },
-  "trustedSection": "Dispositivos de confiança",
+  "trustedSection": "Dispositivos emparelhados",
   "trustedFingerprint": "Impressão digital {fingerprint}",
   "@trustedFingerprint": {
     "placeholders": {
@@ -2250,14 +2234,14 @@
   "scanNotCodecore": "Este código não é do FreeKmusic.",
   "scanCameraDenied": "É preciso a permissão da câmara para ler o código.",
   "scanOpenSettings": "Abrir definições",
-  "ownFingerprint": "Impressão digital deste dispositivo",
+  "ownFingerprint": "Código de controlo deste dispositivo",
   "ownFingerprintHint": "Compara-a com a do outro ecrã ao emparelhar.",
-  "writeTagsToFiles": "Gravar as alterações nos ficheiros",
+  "writeTagsToFiles": "Guardar as alterações nos ficheiros de música",
   "writeTagsToFilesHint": "O título, artista, álbum, ano, género e faixa editados aqui são também gravados nos ficheiros MP3, FLAC, M4A e OGG. O original de cada ficheiro é guardado. Desligado por defeito.",
   "writeTagsAfterDownload": "Gravar as etiquetas nos ficheiros descarregados",
   "writeTagsAfterDownloadHint": "Apenas nos ficheiros que o FreeKmusic descarregou ou recebeu. O ISRC fica na aplicação.",
   "writeTagsWarnTitle": "Gravar as alterações nos ficheiros?",
-  "writeTagsWarnBody": "Ao guardar uma alteração, as etiquetas são também reescritas no ficheiro de música (MP3, FLAC, M4A, OGG). Trabalha-se sobre uma cópia, verifica-se o resultado e o ficheiro só é substituído se tudo coincidir; antes, o original é guardado em «Cópias das etiquetas» (as últimas 200 ou 2 GB). A capa, as letras e o ReplayGain não são tocados. Antes de ativar, convém fazer uma cópia de segurança da biblioteca (Definições, Cópia de segurança).",
+  "writeTagsWarnBody": "Ao guardar uma alteração, as etiquetas são também reescritas no ficheiro de música (MP3, FLAC, M4A, OGG). Trabalha-se sobre uma cópia, verifica-se o resultado e o ficheiro só é substituído se tudo coincidir; antes, o original é guardado em «Cópias dos ficheiros antes da alteração» (as últimas 200 ou 2 GB). A capa, as letras e o ReplayGain não são tocados. Antes de ativar, convém fazer uma cópia de segurança da biblioteca (Definições, Cópia de segurança).",
   "writeTagsEnable": "Ativar",
   "tagsAlsoInFile": "Gravar também no ficheiro",
   "tagsNoWriteUnsupported": "Formato não editável ({format}): só a biblioteca muda",
@@ -2288,8 +2272,8 @@
   "tagReasonWriteFailed": "a gravação falhou, o ficheiro ficou como estava",
   "tagReasonBackupFailed": "não foi possível guardar o original, o ficheiro ficou como estava",
   "tagReasonIoError": "erro de disco ou de permissões",
-  "tagBackupsTitle": "Cópias das etiquetas",
-  "tagBackupsCount": "{count, plural, =0{Cópias das etiquetas} one{Cópias das etiquetas (1)} other{Cópias das etiquetas ({count})}}",
+  "tagBackupsTitle": "Cópias dos ficheiros antes da alteração",
+  "tagBackupsCount": "{count, plural, =0{Cópias dos ficheiros antes da alteração} one{Cópias dos ficheiros antes da alteração (1)} other{Cópias dos ficheiros antes da alteração ({count})}}",
   "@tagBackupsCount": {
     "placeholders": {
       "count": {
@@ -2429,7 +2413,7 @@
   "memorySearchCache": "Cache de buscas",
   "memoryCatalogCache": "Catálogo online",
   "memoryBlurCopies": "Fundos desfocados",
-  "memoryTagBackups": "Backups das tags",
+  "memoryTagBackups": "Cópias dos ficheiros antes da alteração",
   "memoryLog": "Registro de log",
   "memoryPodcasts": "Episódios de podcast",
   "memoryCleared": "{size} liberados",
@@ -2552,7 +2536,7 @@
       }
     }
   },
-  "dislikesTitle": "Não gosto",
+  "dislikesTitle": "Faixas e artistas excluídos",
   "dislikesHint": "O que não queres entre as sugestões. As músicas só voltam se forem muito parecidas com o que ouves; os artistas, nunca.",
   "dislikesTracksTab": "Músicas {count}",
   "@dislikesTracksTab": {
@@ -2590,7 +2574,7 @@
       }
     }
   },
-  "dislikesTileHint": "Músicas e artistas excluídos das sugestões",
+  "dislikesTileHint": "Os que marcaste com «Não gosto»",
   "dislikePlayerLabel": "Não gosto: música ou artista",
   "dislikeSheetTitle": "Não gostas da música ou do artista?",
   "dislikeSheetTrack": "Só esta música",
@@ -2632,8 +2616,8 @@
   "removeFromQueueAction": "Remover da fila",
   "shuffleModeOff": "Aleatório: desligado",
   "shuffleModeOn": "Aleatório: ligado",
-  "shuffleModePlus": "Aleatório+: ligado (prima longamente para definições)",
-  "shufflePlusTitle": "Aleatório+",
+  "shuffleModePlus": "Casuale+: ligado (prima longamente para definições)",
+  "shufflePlusTitle": "Casuale+",
   "shufflePlusNote": "Ativa-se pelo botão aleatório (terceiro toque). Indisponível para álbuns em streaming, Jam e rádio",
   "shufflePlusEvery": "Uma sugestão a cada {n} faixas",
   "@shufflePlusEvery": {
@@ -2656,7 +2640,7 @@
   "shufflePlusNoticeRateLimited": "O YouTube pede para abrandar: sugestões em pausa durante 15 minutos",
   "shufflePlusNoticeTooManyErrors": "Demasiados erros de reprodução: sugestões desligadas até reiniciar",
   "suggestionsRecentTitle": "Sugeridos recentemente",
-  "suggestionsRecentEmpty": "Ainda não há sugestões. Aparecem aqui quando usas o Aleatório+.",
+  "suggestionsRecentEmpty": "Ainda não há sugestões. Aparecem aqui quando usas o Casuale+.",
   "suggestionsClear": "Esvaziar histórico",
   "suggestionsClearBody": "Esquece as sugestões e os «Não gosto»: as músicas podem voltar.",
   "suggestionsRowNote": "parecido com «{seed}», {outcome}",
@@ -2675,7 +2659,7 @@
   "suggestionOutcomeHeard": "Ouvido",
   "suggestionOutcomeDownloaded": "Transferido",
   "suggestionOutcomeDisliked": "Não gosto",
-  "memorySuggestions": "Sugestões do Aleatório+",
+  "memorySuggestions": "Sugestões do Casuale+",
   "searchOnline": "Pesquisar «{query}» online",
   "onlineBestResults": "Melhores resultados",
   "onlineOthersChip": "Outros resultados ({count})",
@@ -2968,7 +2952,7 @@
   "iconChange": "Mudar o ícone",
   "iconKeep": "Deixar como está",
   "iconDontAsk": "Não perguntar de novo",
-  "iconFollowTitle": "Ícone do tema",
+  "iconFollowTitle": "O ícone da app muda de cor",
   "iconFollowSubtitle": "O ícone acompanha o tema e a cor quando você sai do app",
   "exportifySyncTitle": "Sincronizar do Spotify",
   "exportifySyncChanges": "+{added} novas, −{removed} removidas",
@@ -2986,13 +2970,13 @@
   "exportifySyncFailed": "Falha na sincronização. Verifique o ZIP e tente novamente.",
   "exportifySyncEntryFailed": "Não foi possível ler esta playlist",
   "exportifySyncLoadFailed": "Não foi possível ler as playlists do ZIP",
-  "deezerMeta": "Metadados do Deezer",
+  "deezerMeta": "Capas e números de faixa do Deezer",
   "deezerMetaHint": "Só dados (capas, números de faixa), nunca música",
   "deezerMetaNote": "Uso privado e não comercial. Os termos do Deezer proíbem promover o download não autorizado, e o FreeKmusic baixa do YouTube: o risco é seu.",
-  "acoustId": "Reconhecer pelo som (AcoustID)",
+  "acoustId": "Reconhecer as faixas pelo som",
   "acoustIdHint": "Só a impressão digital da faixa é enviada, nunca o áudio",
   "settingsSpinCover": "Capa giratória",
-  "settingsSpinCoverHint": "No player, enquanto a música toca",
+  "settingsSpinCoverHint": "No leitor, como um disco",
   "themeLowContrastWarning": "Algumas cores de texto ficam difíceis de ler sobre o fundo (abaixo de 4,5:1). O tema fica como está.",
   "streamCacheTitle": "Espaço para streaming",
   "streamCacheUsage": "{used} de {limit}",
@@ -3015,7 +2999,7 @@
   "addedToLibrary": "Adicionada à biblioteca",
   "promoteNoSpace": "Espaço insuficiente para transferir a faixa",
   "promoteFailed": "Não foi possível mover a faixa. Tente novamente.",
-  "creditsDetails": "Créditos e detalhes",
+  "creditsDetails": "Autores e produtores das faixas",
   "creditsDetailsHint": "Autores, produtores e detalhes das faixas",
   "creditsDetailsNote": "Usa também uma API não oficial do Deezer",
   "creditRoleVocals": "Voz",
@@ -3177,13 +3161,13 @@
   "speakerContinueOnPhoneLabel": "Continuar no telemóvel: a Jam toca no altifalante deste telemóvel, sem a coluna",
   "speakerOfferTitle": "Tocar a Jam na tua coluna?",
   "speakerOfferBody": "A tua coluna está ligada e a Jam está parada. Se quiseres, a música continua a partir daqui.",
-  "jamRemoteTitle": "Jam à distância",
-  "jamRemoteHint": "Os brokers (servidores) da Jam à distância, por ordem de preferência.",
-  "jamBrokerAdd": "Adicionar broker",
+  "jamRemoteTitle": "Jam pela internet",
+  "jamRemoteHint": "Os servidores da Jam pela internet, por ordem de preferência.",
+  "jamBrokerAdd": "Adicionar servidor",
   "jamBrokerHost": "Endereço",
   "jamBrokerPort": "Porta",
-  "jamBrokerTls": "Ligação cifrada (TLS)",
-  "jamBrokerNoTls": "Sem TLS, qualquer pessoa na rede pode ler o que passa pelo broker. Usa só se souberes o que fazes.",
+  "jamBrokerTls": "Ligação protegida",
+  "jamBrokerNoTls": "Sem ligação protegida, qualquer pessoa na rede pode ler o que passa pelo servidor. Usa só se souberes o que fazes.",
   "jamBrokerInvalid": "Endereço ou porta inválidos",
   "jamBrokerTest": "Testar ligação",
   "jamBrokerTestOk": "{broker}: ligação bem-sucedida",
@@ -3267,7 +3251,7 @@
   "jamInviteHint": "Quem ler o QR ou digitar o código entra na Jam.",
   "jamBridgeConnecting": "Conectando…",
   "jamBridgeRetrying": "Conexão interrompida, tentando de novo…",
-  "jamBridgeUnreachable": "Broker inacessível",
+  "jamBridgeUnreachable": "Servidor inacessível",
   "jamCodeExpiresIn": "Expira em {seconds} s",
   "@jamCodeExpiresIn": {
     "placeholders": {
@@ -3283,9 +3267,9 @@
   "jamCodeInvalid": "Código inválido",
   "jamCodeExpired": "Código expirado, peça um novo",
   "jamHostNoAnswer": "O anfitrião não respondeu",
-  "jamCustomBroker": "Esta Jam usa um broker personalizado: leia o QR",
+  "jamCustomBroker": "Esta Jam usa um servidor personalizado: leia o QR",
   "jamLinkReconnecting": "Conexão perdida, tentando de novo…",
-  "jamLinkUnreachable": "Broker inacessível: verifica a rede ou sai da Jam",
+  "jamLinkUnreachable": "Servidor inacessível: verifica a rede ou sai da Jam",
   "jamHostSilent": "Anfitrião inacessível, tentando de novo…",
   "jamMemberUnreachable": "inacessível",
   "jamRemoteActive": "Jam remota ativa",
@@ -3321,7 +3305,7 @@
   "streamCardsUnavailableBody": "A letra, as curiosidades e os créditos desta faixa não chegaram. Pode ser da rede ou da fonte.",
   "closeKeyboard": "Fechar teclado",
   "loadingContent": "Carregando…",
-  "shufflePlusChoosing": "{count, plural, =0{Shuffle+ está escolhendo 0 faixas…} one{Shuffle+ está escolhendo 1 faixa…} other{Shuffle+ está escolhendo {count} faixas…}}",
+  "shufflePlusChoosing": "{count, plural, =0{Casuale+ está escolhendo 0 faixas…} one{Casuale+ está escolhendo 1 faixa…} other{Casuale+ está escolhendo {count} faixas…}}",
   "homeRadioLive": "Ao vivo",
   "statsBarValue": "{when}, {time}",
   "closeSearch": "Fechar a pesquisa",
@@ -3338,7 +3322,7 @@
   "playerLastQueue": "Última fila: {name}",
   "playerResumeLastQueue": "Retomar a última fila",
   "playerResumeLastQueueSub": "{name}, {tracks}",
-  "playerShufflePlusLibrary": "Shuffle+ da biblioteca",
+  "playerShufflePlusLibrary": "Casuale+ da biblioteca",
   "playerShufflePlusLibrarySub": "A tua biblioteca aleatória, com sugestões",
   "playerRecentlyAdded": "Adicionadas há pouco",
   "recogTitle": "Por confirmar",
@@ -3830,11 +3814,10 @@
   "chartGridTitle": "Top 20 por género",
   "chartCountryTitle": "País das tabelas",
   "chartCountryAuto": "Automático (região do dispositivo)",
-  "storageGroupTitle": "Memória e streaming",
   "storageWhere": "Onde guardas a música",
   "storageModeDevice": "No dispositivo",
   "storageModeStream": "Em streaming",
-  "downloadFolder": "Pasta dos downloads",
+  "downloadFolder": "Onde guardar os downloads",
   "downloadFolderDefault": "A pasta Música (predefinida)",
   "downloadFolderReset": "Voltar à pasta predefinida",
   "downloadMemory": "Memória dos downloads",
@@ -3957,7 +3940,7 @@
   "karaokeHighQualityWaiting": "Aguardando o download da faixa",
   "karaokeHighQualityFailed": "Separação falhou: continua o original.",
   "showKaraoke": "Mostrar o karaokê",
-  "showKaraokeHint": "O microfone aparece em «A tocar» e na letra (Android).",
+  "showKaraokeHint": "O botão do microfone no leitor",
   "karaokeCostModel": "Baixa {mb} MB na primeira vez",
   "@karaokeCostModel": {
     "placeholders": {
@@ -4023,7 +4006,7 @@
       }
     }
   },
-  "modelsTitle": "Modelos e dicionários",
+  "modelsTitle": "Traduções e dicionários descarregados",
   "modelsSummary": "{count, plural, =0{Nenhum instalado} one{1 instalado, {size}} other{{count} instalados, {size}}}",
   "@modelsSummary": {
     "placeholders": {
@@ -4233,9 +4216,9 @@
   },
   "syncOn": "ativado",
   "syncOff": "desativado",
-  "syncSettingUndo": "Aviso para desfazer após uma ação",
+  "syncSettingUndo": "Mostrar «Anular» depois de uma ação",
   "syncSettingSortDirection": "Direção da ordenação",
-  "syncSettingShuffleEvery": "Aleatório+: a cada quantas músicas um sugerido",
+  "syncSettingShuffleEvery": "Casuale+: a cada quantas músicas um sugerido",
   "syncSettingCrossfade": "Duração do crossfade",
   "syncRemovalNote": "Alguns itens serão removidos da biblioteca deste dispositivo. Os arquivos nunca são eliminados.",
   "syncApplyRemoving": "Aplicar e remover {count, plural, =0{0 itens} one{1 item} other{{count} itens}}",
@@ -4394,7 +4377,7 @@
   "trayNext": "Seguinte",
   "trayShowHide": "Mostrar/Ocultar",
   "trayQuit": "Sair",
-  "closeToTray": "Fechar na bandeja do sistema",
+  "closeToTray": "Ao fechar a janela a música continua",
   "closeToTrayHint": "Fechar a janela deixa a música tocando em segundo plano, com o menu na bandeja do sistema. Desligado no Linux: o GNOME só mostra a bandeja com a extensão AppIndicator.",
   "closeToTrayUnavailable": "Este ambiente não tem bandeja do sistema: a janela sempre fecha.",
   "dropHint": "Solte para ouvir",
@@ -4698,7 +4681,7 @@
     }
   },
   "podcastActionFailed": "A ação falhou em alguns episódios",
-  "offlineAutoTitle": "Offline automático",
+  "offlineAutoTitle": "Descarregar sozinho as faixas das listas",
   "offlineAutoSub": "Baixa sozinho as músicas das listas escolhidas, sem dados móveis",
   "offlineBatteryNotice": "Baixar automaticamente consome bateria",
   "offlineListFavorites": "Favoritos",
@@ -4731,7 +4714,7 @@
   "offlineClearFailed": "Não foi possível esvaziar a área Offline",
   "offlineClearAsk": "Esvaziar a área Offline? As músicas voltam ao streaming.",
   "offlineNoNetwork": "Sem ligação: não é possível transferir agora",
-  "resumeSection": "Retomar ao conectar",
+  "resumeSection": "Retomar quando conecto os fones",
   "resumeHint": "A fila continua de onde parou quando o dispositivo escolhido se conecta",
   "resumeNoDevices": "Nenhum dispositivo Bluetooth emparelhado: emparelha um nas definições do Android",
   "resumePermission": "A permissão de Bluetooth é necessária para ver os dispositivos",
@@ -4836,7 +4819,7 @@
       }
     }
   },
-  "moveSection": "Mudança",
+  "moveSection": "Passar tudo para outro dispositivo",
   "moveSectionHint": "Passa tudo para outro dispositivo na mesma rede. Este fica como está.",
   "moveSend": "Enviar daqui",
   "moveSendHint": "Este é o antigo: os dados e os ficheiros saem daqui.",
@@ -4844,14 +4827,14 @@
   "moveReceiveHint": "Este é o novo: espera por outro dispositivo.",
   "moveOfferTitle": "Vens de outro dispositivo?",
   "moveOfferBody": "Traz para aqui a biblioteca, as playlists, os podcasts e os ficheiros de áudio do telemóvel ou computador antigo. Basta a mesma rede Wi-Fi.",
-  "moveOfferNote": "O dispositivo antigo não perde nada. Encontras isto depois em Definições, em Mudança.",
+  "moveOfferNote": "O dispositivo antigo não perde nada. Encontras isto depois em Definições, em Passar tudo para outro dispositivo.",
   "moveSkip": "Saltar",
   "movePhasePair": "Emparelhar",
   "movePhaseCheck": "Verificar",
   "movePhaseCopy": "Transferir",
   "movePhaseDone": "Concluído",
   "movePinTitle": "Escreve este PIN no antigo",
-  "movePinBody": "No antigo abre Definições, Mudança, Enviar daqui e escolhe este dispositivo.",
+  "movePinBody": "No antigo abre Definições, Cópia de segurança, Passar tudo para outro dispositivo, Enviar daqui e escolhe este dispositivo.",
   "moveWaitingPin": "À espera do dispositivo antigo",
   "movePickTitle": "Escolhe o novo dispositivo",
   "movePickBody": "O PIN está no dispositivo que recebe.",
@@ -5281,7 +5264,7 @@
       }
     }
   },
-  "jamBrokerRemoveTitle": "Remover o broker {broker}?",
+  "jamBrokerRemoveTitle": "Remover o servidor {broker}?",
   "@jamBrokerRemoveTitle": {
     "placeholders": {
       "broker": {
@@ -5297,34 +5280,31 @@
   "shareManualIntro": "Para quando os dispositivos não se encontram sozinhos. Enviar, Continuar aqui, Jam e Sincronizar estão em Dispositivos.",
   "shareOpenDevices": "Abrir Dispositivos",
   "shareConnectTitle": "Ligue com IP e PIN",
-  "shareAddressHelp": "Vê-o na sua «Ligação manual».",
+  "shareAddressHelp": "Vê-o na sua «Ligar à mão com endereço e PIN».",
   "sharePinHelp": "Muda a cada pedido.",
   "shareMineTitle": "Deixe outro dispositivo ligar-se",
   "offlineChoiceHint": "Escolha como manter estas músicas sem rede",
   "offlineForever": "Para sempre",
   "offlineManaged": "Geridas pela app",
   "offlineNone": "Não manter offline",
-  "offlineAutoAsk": "Ativar Offline automático?",
+  "offlineAutoAsk": "Ativar «Descarregar sozinho as faixas das listas»?",
   "offlineAutoAskBody": "Está desligado: as músicas geridas não serão baixadas até você o ligar. Vale para todas as listas geridas.",
   "offlineAutoAskYes": "Ativar",
-  "mobileDataSection": "Dados móveis",
   "mobileDataTitle": "Usar dados móveis",
   "mobileDataOnHint": "Ligado: tudo pode usar dados móveis.",
-  "mobileDataOffHint": "Desligado: tudo espera pelo Wi‑Fi, exceto as funções escolhidas abaixo.",
+  "mobileDataOffHint": "Desligado: tudo espera pelo Wi-Fi, exceto as exceções escolhidas em «Mais opções».",
   "mobileDataExceptions": "Também com dados móveis",
-  "mobileDataPrefetch": "Pré-carregar",
+  "mobileDataPrefetch": "Pré-carregar as músicas da fila",
   "mobileDataPrefetchHint": "Até 3 músicas à frente",
-  "mobileDataEnrich": "Enriquecer os dados",
+  "mobileDataEnrich": "Completar os dados também com dados móveis",
   "mobileDataEnrichHint": "Capas, letras e tags da rede",
-  "mobileDataSuggestions": "Sugeridos, Aleatório+, Daylist",
+  "mobileDataSuggestions": "Sugestões, Casuale+ e Daylist",
   "mobileDataSuggestionsHint": "Propostas que descarregam da rede",
   "mobileDataReleases": "Novos lançamentos",
   "mobileDataReleasesHint": "Verificação de novidades dos artistas",
-  "mobileDataNoteLocked": "Desativados: com «Usar dados móveis» ligado, tudo já os usa. Ativam-se desligando o interruptor principal.",
-  "mobileDataNoteFree": "Só com «Usar dados móveis» desligado: cada função escolhida usa dados mesmo fora do Wi‑Fi.",
-  "mobileDataWhyWaiting": "Pré-carregamento, enriquecimento, sugeridos e novidades não começam com dados móveis: esperam pelo Wi‑Fi.",
-  "shufflePlusMobileData": "Dados móveis",
-  "shufflePlusMobileDataHint": "Definidos em Rede e dispositivos › Dados móveis",
+  "mobileDataNoteFree": "Só com «Usar dados móveis» desligado: cada função escolhida usa dados mesmo fora do Wi-Fi.",
+  "mobileDataWhyWaiting": "Pré-carregamento, enriquecimento, sugeridos e novidades não começam com dados móveis: esperam pelo Wi-Fi.",
+  "shufflePlusMobileDataHint": "Definido em Rede e dispositivos, Mais opções, Dados móveis: exceções",
   "offlineManagedOn": "Geridas pela app, ativo",
   "offlineMenuOn": "Offline, ativo",
   "offlineMenuOff": "Offline, desativado",
@@ -5337,13 +5317,8 @@
   "memoryClearStreamTitle": "Esvaziar o cache de streaming?",
   "memoryClearStreamBody": "As músicas ouvidas online serão baixadas de novo ao tocá-las. A música atual e a fila ficam.",
   "themeSystem": "Sistema",
-  "settingsGroupLook": "Aparência e reprodução",
-  "settingsGroupMusic": "Música",
-  "settingsGroupOnline": "Online e rede",
-  "settingsGroupData": "Dados e informações",
-  "backupGroupTitle": "Guardar e restaurar",
   "autoBackupChooseFolder": "Escolhe onde guardar",
-  "rememberedValuesReset": "Repor os valores memorizados",
+  "rememberedValuesReset": "Repor velocidade, atraso e karaoke como no início",
   "rememberedValuesHint": "A velocidade de reprodução, a latência da Jam e o nível do karaoke voltam ao valor inicial.",
   "rememberedValuesDone": "Valores repostos",
   "searchOnlineRow": "Pesquisar online: {query}",
@@ -6246,5 +6221,142 @@
     }
   },
   "jamRequestCancelled": "Pedido cancelado",
-  "jamLooking": "A procurar a Jam…"
+  "jamLooking": "A procurar a Jam…",
+  "settingsMoreOptions": "Mais opções",
+  "settingsMoreTitle": "{page}: mais opções",
+  "@settingsMoreTitle": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAvFiles": "Gestão de ficheiros e importação",
+  "settingsAvExceptions": "Dados móveis: exceções",
+  "settingsAvSongData": "Dados das faixas online",
+  "settingsAvReleases": "Novidades e podcasts",
+  "settingsAvDownloader": "Transferências do YouTube",
+  "settingsAvConnections": "Ligações avançadas",
+  "mobileDataNotNeeded": "As exceções não são precisas agora: já usas os dados móveis para tudo",
+  "mobileDataTurnOff": "Desligar os dados móveis",
+  "settingsCompactHint": "Linhas sem subtítulo",
+  "settingsReducedMotionHint": "Para os efeitos e as animações",
+  "settingsSpinCoverReduced": "Desligada por Animações reduzidas",
+  "showUndoHint": "Para repor o que acabaste de mudar",
+  "karaokeUnavailable": "O karaoke não está disponível neste dispositivo",
+  "iconFollowUnavailable": "O ecrã principal deste telemóvel não o permite",
+  "downloadChoiceOriginal": "Original",
+  "downloadChoiceOriginalHint": "Mantém o ficheiro como está no YouTube Music, sem o converter. Melhor qualidade, ficheiros maiores.",
+  "downloadChoiceM4a": "M4A",
+  "downloadChoiceM4aHint": "Converte para M4A. Boa qualidade, ficheiros médios, abre em quase todo o lado.",
+  "downloadChoiceMp3High": "MP3 alta",
+  "downloadChoiceMp3HighHint": "Converte para MP3 de alta qualidade. Abre em qualquer leitor, ficheiros um pouco maiores que M4A.",
+  "downloadChoiceMp3Light": "MP3 leve",
+  "downloadChoiceMp3LightHint": "Converte para MP3 de qualidade mais baixa. Ficheiros pequenos, com bons auscultadores nota-se a diferença.",
+  "downloadChoiceSaveSpace": "Poupar espaço",
+  "downloadChoiceSaveSpaceHint": "O ficheiro mais pequeno possível. Serve para ouvir, não para guardar a música.",
+  "settingsSecThemeColors": "Tema e cores",
+  "settingsSecTextLanguage": "Texto e idioma",
+  "settingsSecMotion": "Movimento",
+  "settingsSecBarsIcon": "Barras e ícone",
+  "settingsSecLists": "Listas",
+  "settingsSecMyThemes": "Os teus temas",
+  "settingsSecSound": "Som",
+  "settingsSecHeadphones": "Auscultadores e Bluetooth",
+  "settingsSecPlayer": "Leitor",
+  "settingsSecComputer": "No computador",
+  "settingsSecExcluded": "Faixas excluídas",
+  "settingsSecHistory": "Histórico",
+  "settingsSecVolume": "Volume",
+  "settingsSecFolders": "Pastas",
+  "settingsSecStreaming": "Streaming",
+  "settingsSecSpaceChecks": "Espaço e verificações",
+  "settingsSecImporting": "Importação",
+  "settingsSecSongData": "Dados das faixas",
+  "settingsSecCharts": "Tabelas",
+  "settingsSecDownload": "Downloads",
+  "settingsSecOnlineData": "Dados online",
+  "settingsSecPodcast": "Podcasts",
+  "settingsSecMobileData": "Dados móveis",
+  "settingsSecOtherDevices": "Outros dispositivos",
+  "settingsSecConnection": "Ligação",
+  "settingsSecThisDevice": "Este dispositivo",
+  "settingsSecBackupCopy": "Cópia de segurança",
+  "settingsSecPlaylists": "Playlists",
+  "settingsSecOtherDevice": "Outro dispositivo",
+  "settingsSecVersion": "Versão",
+  "settingsSecHelp": "Ajuda",
+  "settingsSecKeyboard": "Teclado",
+  "audioPermissionTitle": "Permissão para ler o áudio",
+  "crossfadeDurationTitle": "Duração da transição",
+  "offlineListsTitle": "Listas a manter offline",
+  "offlineSpaceUsedTitle": "Offline: espaço usado",
+  "shuffleEveryTitle": "Casuale+: a cada quantas faixas",
+  "ytDlpTitle": "Programa de download",
+  "daylistSlotsTitle": "Partes do dia",
+  "settingsMoreRare": "{count, plural, =0{0 definições pouco usadas.} =1{1 definição pouco usada.} other{{count} definições pouco usadas.}}",
+  "@settingsMoreRare": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadChoiceFooter": "Vale para todos os downloads. Antes havia duas escolhas, «Qualidade» e «Formato», que se contradiziam.",
+  "summaryTextSize": "Texto {size}",
+  "@summaryTextSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryDownload": "Download: {choice}",
+  "@summaryDownload": {
+    "placeholders": {
+      "choice": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMobileOn": "Dados móveis ligados",
+  "summaryWifiOnly": "Apenas Wi-Fi",
+  "summaryBackupLast": "Última cópia: {date}",
+  "@summaryBackupLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryShortcuts": "Atalhos de teclado (só computador)",
+  "summaryMemory": "{size} de música",
+  "@summaryMemory": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryMemoryIdle": "Espaço ocupado pela música",
+  "summaryLog": "Última entrada: {when}",
+  "@summaryLog": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryLogToday": "hoje, {time}",
+  "@summaryLogToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryLogIdle": "O que a app fez",
+  "freeSpaceHint": "Vê o que ocupa espaço",
+  "lcheckHint": "Duplicados, erros, faixas sem capa",
+  "qualityDownloadHint": "Uma só escolha para qualidade e formato"
 }

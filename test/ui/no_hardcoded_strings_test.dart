@@ -15,9 +15,9 @@ void main() {
     'lib/ui/screens/jam/jam_outputs_sheet.dart|+50 ms': 'unit, same in every language',
     'lib/ui/screens/jam/jam_remote_sheets.dart|XXXX-XXXX': 'input format of the join code',
     'lib/ui/screens/radio/add_station_dialog.dart|https://': 'input format of a URL',
-    'lib/ui/screens/settings/settings_pages/advanced_page.dart|CC-CEDICT': 'name of the dictionary',
+    'lib/ui/screens/settings/about_tiles.dart|CC-CEDICT': 'name of the dictionary',
     r'lib/ui/screens/settings/equalizer_screen.dart|${gains[i].round()} dB': 'unit, same in every language',
-    r'lib/ui/screens/settings/transition_settings_tiles.dart|${s.crossfadeSeconds} s': 'unit, same in every language',
+    r'lib/ui/screens/settings/transition_settings_tiles.dart|${s.seconds} s': 'unit, same in every language',
   };
 
   // A quoted literal (either quote, escapes allowed), then the places that show text to the user:

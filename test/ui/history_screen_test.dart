@@ -121,8 +121,9 @@ void main() {
     await open(tester, withData: false, recordHistory: false);
     await tester.tap(find.widgetWithText(FilledButton, 'Apri Riproduzione'));
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsPageView), findsOneWidget);
-    expect(find.text('Registra la cronologia di ascolto'), findsOneWidget);
+    // «Riproduzione: altre opzioni» (AV2), where the history switch is.
+    expect(tester.widget<SettingsPageView>(find.byType(SettingsPageView)).advanced, SettingsAdvanced.av2);
+    expect(find.text('Ricorda cosa ascolto'), findsOneWidget);
     await h.dispose(tester);
   });
 }

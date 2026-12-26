@@ -432,4 +432,15 @@ void main() {
     expect(const MatchThresholds(sure: 0.31, review: 0.1).clamped().sure, 0.35);
     expect(const MatchThresholds(sure: 0.6, review: 0.6).isLegal, isFalse);
   });
+
+  test('one download value unknown here drops both keys, never half a pair', () {
+    for (final theirs in [
+      {'downloadFormat': 'm4a', 'downloadQuality': 'studio'},
+      {'downloadFormat': 'flac', 'downloadQuality': 'low'},
+      {'downloadFormat': 'm4a', 'downloadQuality': null},
+    ]) {
+      expect(parseSyncedSettings({...theirs, 'theme': 'oled'}), {'theme': 'oled'}, reason: '$theirs');
+    }
+    expect(parseSyncedSettings({'downloadFormat': 'm4a'}), {'downloadFormat': 'm4a'});
+  });
 }

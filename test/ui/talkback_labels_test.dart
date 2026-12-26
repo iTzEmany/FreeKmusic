@@ -8,9 +8,6 @@ import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/continue_providers.dart';
 import 'package:codecore/ui/screens/activity/offline_section.dart';
 import 'package:codecore/ui/screens/devices/continue_ui.dart';
-import 'package:codecore/ui/screens/settings/advanced_section.dart';
-import 'package:codecore/ui/screens/settings/offline_tiles.dart';
-import 'package:codecore/ui/screens/settings/resume_devices_tiles.dart';
 import 'package:codecore/ui/widgets/offline_choice.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/ui/screens/home/cover_fan.dart';
@@ -50,6 +47,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/settings_groups.dart';
 
 void main() {
   late SemanticsHandle handle;
@@ -380,9 +378,9 @@ void main() {
         tester,
         const Scaffold(body: SingleChildScrollView(child: OfflineTiles())),
       );
-      final sw = tester.getSemantics(find.bySemanticsLabel(RegExp('Offline automatico')).first);
+      final sw = tester.getSemantics(find.bySemanticsLabel(RegExp('Scarica da solo i brani')).first);
       expect(sw.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-      tester.semantics.tap(find.semantics.byLabel(RegExp('Offline automatico')).first);
+      tester.semantics.tap(find.semantics.byLabel(RegExp('Scarica da solo i brani')).first);
       await tester.pump(const Duration(milliseconds: 300));
       for (final l in ['Preferiti', 'Daylist del momento', 'Ultimi 50 ascoltati']) {
         final n = tester.getSemantics(find.bySemanticsLabel(l));

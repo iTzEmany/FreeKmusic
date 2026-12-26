@@ -6,31 +6,39 @@ import '../../../providers/duplicate_providers.dart';
 import '../../../providers/library_check_providers.dart' show libraryCheckSummaryIfAny;
 import '../library/library_check_screen.dart';
 import '../cleanup/hidden_tracks_screen.dart';
-import 'tag_write_tiles.dart';
 
-/// The «Pulizia libreria» entries of Settings: library check, hidden tracks and writing tags into files.
-List<Widget> cleanupTiles(BuildContext context, WidgetRef ref) {
-  final l = context.l10n;
-  final hidden = ref.watch(hiddenTracksProvider).value?.length ?? 0;
-  final summary = libraryCheckSummaryIfAny(ref);
-  void open(Widget screen) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => screen));
-  return [
-    ListTile(
-      leading: const Icon(Icons.fact_check_outlined),
+class LibraryCheckTile extends ConsumerWidget {
+  const LibraryCheckTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final summary = libraryCheckSummaryIfAny(ref);
+    return ListTile(
       title: Text(l.lcheckTitle),
       // Only a summary already there; opening Settings never starts a check.
-      subtitle: summary == null ? null : Text(l.lcheckEntryMeta(summary.withProblem)),
+      subtitle: Text(summary == null ? l.lcheckHint : l.lcheckEntryMeta(summary.withProblem)),
+      trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => LibraryCheckScreen.open(context, ref),
-    ),
-    ListTile(
-      leading: const Icon(Icons.visibility_off_outlined),
+    );
+  }
+}
+
+class HiddenTracksTile extends ConsumerWidget {
+  const HiddenTracksTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final hidden = ref.watch(hiddenTracksProvider).value?.length ?? 0;
+    return ListTile(
       title: Text(
         hidden == 0 ? l.hiddenTracksTitle : l.hiddenTracksCount(hidden),
       ),
-      onTap: () => open(const HiddenTracksScreen()),
-    ),
-    ...tagWriteTiles(context, ref),
-  ];
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const HiddenTracksScreen()),
+      ),
+    );
+  }
 }

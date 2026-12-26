@@ -11,7 +11,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tagsLibraryOnly =>
-      'Änderungen bleiben nur in der Bibliothek; die Dateien werden nicht verändert. Das lässt sich in den Einstellungen unter „Änderungen in die Dateien schreiben“ ändern.';
+      'Änderungen bleiben nur in der Bibliothek; die Dateien werden nicht verändert. Das lässt sich in den Einstellungen unter „Änderungen in den Musikdateien speichern“ ändern.';
 
   @override
   String get appName => 'FreeKmusic';
@@ -365,9 +365,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleRequired => 'Der Titel darf nicht leer sein';
 
   @override
-  String get settingsAppearance => 'Darstellung';
-
-  @override
   String get settingsTheme => 'Design';
 
   @override
@@ -389,7 +386,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get textLarge => 'Groß';
 
   @override
-  String get settingsCompact => 'Kompaktmodus';
+  String get settingsCompact => 'Engere Listen';
 
   @override
   String get settingsReducedMotion => 'Animationen reduzieren';
@@ -398,10 +395,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLanguage => 'Sprache';
 
   @override
-  String get settingsLibrary => 'Bibliothek';
-
-  @override
-  String get rescanNow => 'Jetzt neu scannen';
+  String get rescanNow => 'Nach neuen Titeln suchen';
 
   @override
   String get coverCacheCleared => 'Cover-Cache geleert';
@@ -410,7 +404,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsOnline => 'Online';
 
   @override
-  String get settingsPageAppearance => 'Darstellung und Sprache';
+  String get settingsPageAppearance => 'Darstellung';
 
   @override
   String get settingsPagePlayback => 'Wiedergabe';
@@ -428,7 +422,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsPageBackup => 'Backup';
 
   @override
-  String get settingsPageAdvanced => 'Erweitert und Info';
+  String get settingsPageAdvanced => 'Info und Hilfe';
 
   @override
   String summaryLibrary(int folders, int tracks) {
@@ -452,14 +446,14 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count vertraute Geräte',
-      one: '1 vertrautes Gerät',
+      other: '$count Geräte',
+      one: '1 Gerät',
     );
     return '$_temp0';
   }
 
   @override
-  String get summaryNormalizeOn => 'Normalisierung an';
+  String get summaryNormalizeOn => 'gleiche Lautstärke';
 
   @override
   String get summaryBackup => 'Bibliothek exportieren und wiederherstellen';
@@ -473,7 +467,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get openPlaybackSettings => 'Wiedergabe öffnen';
 
   @override
-  String get autoEnrich => 'Automatische Anreicherung';
+  String get autoEnrich => 'Neue Titel automatisch ergänzen';
 
   @override
   String get autoEnrichHint =>
@@ -484,9 +478,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get autoLyricsHint => 'Songtexte von LRCLIB für neue Titel laden';
-
-  @override
-  String get settingsAbout => 'Informationen';
 
   @override
   String appVersion(String version) {
@@ -566,7 +557,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enrichAlbum => 'Album anreichern';
 
   @override
-  String get enrichLibrary => 'Gesamte Bibliothek anreichern';
+  String get enrichLibrary => 'Daten aller Titel ergänzen';
 
   @override
   String enrichResult(int notFound, int updated) {
@@ -675,7 +666,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get allSongsInPlaylist => 'Alle Titel sind bereits in der Playlist';
 
   @override
-  String get shareTitle => 'Manuelle Verbindung';
+  String get shareTitle => 'Manuell mit Adresse und PIN verbinden';
 
   @override
   String get shareAll => 'Ganze Bibliothek';
@@ -748,7 +739,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Im selben WLAN auf dem anderen Gerät „Manuelle Verbindung“ öffnen und Adresse und PIN eingeben.';
+      'Im selben WLAN auf dem anderen Gerät „Manuell mit Adresse und PIN verbinden“ öffnen und Adresse und PIN eingeben.';
 
   @override
   String get shareAction => 'Teilen';
@@ -804,14 +795,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get seekPosition => 'Position im Titel';
 
   @override
-  String get settingsPlayback => 'Wiedergabe';
+  String get normalizeVolume => 'Gleiche Lautstärke für alle Titel';
 
   @override
-  String get normalizeVolume => 'Lautstärke normalisieren';
-
-  @override
-  String get normalizeVolumeHint =>
-      'Nutzt ReplayGain der Dateien, um zu laute Titel zu senken';
+  String get normalizeVolumeHint => 'Gleicht lauter aufgenommene Titel an';
 
   @override
   String get nearbyDevices => 'Geräte in der Nähe';
@@ -1521,9 +1508,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settingsLocalNetwork => 'Lokales Netzwerk';
-
-  @override
   String get removeAll => 'Alle entfernen';
 
   @override
@@ -1686,7 +1670,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get csvImportCancelGo => 'Import abbrechen';
 
   @override
-  String get exportLog => 'Protokoll exportieren';
+  String get exportLog => 'Fehlerprotokoll speichern';
 
   @override
   String get exportLogHint =>
@@ -1741,15 +1725,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ytErrToolOutdated =>
-      'yt-dlp ist zu alt: aktualisiere es (Einstellungen, Online und Downloads, Aktualisieren) und versuche es erneut';
+      'yt-dlp ist zu alt: aktualisiere es (Einstellungen, Online und Downloads, Downloads von YouTube, Aktualisieren) und versuche es erneut';
 
   @override
   String ytDlpOutdatedBanner(String version) {
     return 'yt-dlp $version ist zu alt: Downloads funktionieren möglicherweise nicht';
   }
-
-  @override
-  String get settingsDownloads => 'Downloads';
 
   @override
   String ytDlpVersion(String version) {
@@ -1819,37 +1800,6 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return 'Download, $title, neuer Versuch in $seconds s ($attempt/$max)';
   }
-
-  @override
-  String get downloadFormat => 'Download-Format';
-
-  @override
-  String get downloadFormatOriginal => 'Original (beste Qualität)';
-
-  @override
-  String get downloadFormatOriginalHint =>
-      'Das Audio von YouTube ohne Neukodierung, meist Opus ~160 kbps. Nicht jeder Player und jedes Autoradio spielt es ab.';
-
-  @override
-  String get downloadFormatM4a => 'M4A (empfohlen)';
-
-  @override
-  String get downloadFormatM4aHint =>
-      'Fast wie das Original, ohne Neukodierung: schnell, klein (~1 MB/min), läuft überall.';
-
-  @override
-  String get downloadFormatMp3High => 'MP3 320 kbps';
-
-  @override
-  String get downloadFormatMp3HighHint =>
-      'Läuft auf allem. Neu kodiert: leichter Verlust, große Dateien (~2,4 MB/min), langsamerer Download.';
-
-  @override
-  String get downloadFormatMp3Low => 'MP3 192 kbps (niedrigste Qualität)';
-
-  @override
-  String get downloadFormatMp3LowHint =>
-      'Läuft auf allem, halb so groß wie MP3 320 (~1,4 MB/min), aber die niedrigste Qualität.';
 
   @override
   String get searchCacheClear => 'Suchcache leeren';
@@ -1937,21 +1887,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAdvanced => 'Erweitert';
 
   @override
-  String get importSureThreshold => 'Sicherer Treffer ab';
+  String get importSureThreshold => 'Import: wann ohne Nachfrage vertrauen';
 
   @override
   String get importSureThresholdHint =>
       'Über dieser Punktzahl wird ein importierter Titel ohne Rückfrage geladen';
 
   @override
-  String get importReviewThreshold => 'Zur Prüfung ab';
+  String get importReviewThreshold => 'Import: wann nach Bestätigung fragen';
 
   @override
   String get importReviewThresholdHint =>
       'Zwischen dieser und der sicheren Punktzahl landet der Titel in «Zu prüfen», darunter in «Nicht gefunden»';
 
   @override
-  String get importThresholdsReset => 'Standardwerte wiederherstellen';
+  String get importThresholdsReset => 'Standardwerte für den Import';
 
   @override
   String csvImportEstimateHours(int hours, int minutes) {
@@ -2158,7 +2108,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Equalizer ist auf diesem Gerät nicht verfügbar.';
 
   @override
-  String get transitionMode => 'Übergang zwischen Titeln';
+  String get transitionMode => 'Zwischen zwei Titeln';
 
   @override
   String get transitionNormal => 'Normal';
@@ -2213,7 +2163,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get curiosityNoArtist => 'Keine Seite zum Künstler';
 
   @override
-  String get themeNew => 'Neues Design';
+  String get themeNew => 'Eigenes Design erstellen';
 
   @override
   String get themeEdit => 'Bearbeiten';
@@ -2398,10 +2348,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get bgCoverBackdrop => 'Wiedergabe: Farbton des Covers';
 
   @override
-  String get blurredChrome => 'Unscharfes Dock und Kopfzeilen';
+  String get blurredChrome => 'Unscharfe Leisten';
 
   @override
-  String get blurredChromeHint => 'Kann auf schwächeren Handys bremsen';
+  String get blurredChromeHint => 'Dock und Kopfzeilen mit Glaseffekt';
 
   @override
   String get bgImageFailed =>
@@ -2677,7 +2627,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get historyOff =>
-      'Der Verlauf ist aus: Schalte ihn unter Einstellungen, Wiedergabe ein.';
+      'Der Verlauf ist aus: Schalte ihn unter Einstellungen, Wiedergabe, Weitere Optionen ein.';
 
   @override
   String get historyClear => 'Verlauf leeren';
@@ -2693,7 +2643,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historyCleared => 'Verlauf geleert';
 
   @override
-  String get settingsRecordHistory => 'Hörverlauf speichern';
+  String get settingsRecordHistory => 'Merken, was ich höre';
 
   @override
   String get settingsRecordHistoryHint =>
@@ -2896,9 +2846,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tagNoneToRemove => 'Die gewählten Titel haben keine Labels.';
-
-  @override
-  String get cleanupSection => 'Mediathek aufräumen';
 
   @override
   String get duplicatesTitle => 'Duplikate';
@@ -3442,7 +3389,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get trustedSection => 'Vertrauenswürdige Geräte';
+  String get trustedSection => 'Gekoppelte Geräte';
 
   @override
   String trustedFingerprint(String fingerprint) {
@@ -3895,14 +3842,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scanOpenSettings => 'Einstellungen öffnen';
 
   @override
-  String get ownFingerprint => 'Fingerabdruck dieses Geräts';
+  String get ownFingerprint => 'Prüfcode dieses Geräts';
 
   @override
   String get ownFingerprintHint =>
       'Vergleiche ihn beim Koppeln mit dem auf dem anderen Bildschirm.';
 
   @override
-  String get writeTagsToFiles => 'Änderungen in die Dateien schreiben';
+  String get writeTagsToFiles => 'Änderungen in den Musikdateien speichern';
 
   @override
   String get writeTagsToFilesHint =>
@@ -3921,7 +3868,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get writeTagsWarnBody =>
-      'Beim Speichern einer Änderung werden die Tags auch in die Musikdatei geschrieben (MP3, FLAC, M4A, OGG). Es wird auf einer Kopie gearbeitet, das Ergebnis geprüft und die Datei nur ersetzt, wenn alles stimmt; vorher wird das Original unter „Tag-Backups“ gesichert (die letzten 200 oder 2 GB). Cover, Liedtexte und ReplayGain bleiben unberührt. Vor dem Aktivieren sollten Sie ein Bibliotheks-Backup erstellen (Einstellungen, Backup).';
+      'Beim Speichern einer Änderung werden die Tags auch in die Musikdatei geschrieben (MP3, FLAC, M4A, OGG). Es wird auf einer Kopie gearbeitet, das Ergebnis geprüft und die Datei nur ersetzt, wenn alles stimmt; vorher wird das Original unter „Dateikopien vor der Änderung“ gesichert (die letzten 200 oder 2 GB). Cover, Liedtexte und ReplayGain bleiben unberührt. Vor dem Aktivieren sollten Sie ein Bibliotheks-Backup erstellen (Einstellungen, Backup).';
 
   @override
   String get writeTagsEnable => 'Aktivieren';
@@ -3978,16 +3925,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tagReasonIoError => 'Festplatten- oder Berechtigungsfehler';
 
   @override
-  String get tagBackupsTitle => 'Tag-Backups';
+  String get tagBackupsTitle => 'Dateikopien vor der Änderung';
 
   @override
   String tagBackupsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Tag-Backups ($count)',
-      one: 'Tag-Backups (1)',
-      zero: 'Tag-Backups',
+      other: 'Dateikopien vor der Änderung ($count)',
+      one: 'Dateikopien vor der Änderung (1)',
+      zero: 'Dateikopien vor der Änderung',
     );
     return '$_temp0';
   }
@@ -4225,7 +4172,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get memoryBlurCopies => 'Unscharfe Hintergründe';
 
   @override
-  String get memoryTagBackups => 'Tag-Sicherungen';
+  String get memoryTagBackups => 'Dateikopien vor der Änderung';
 
   @override
   String get memoryLog => 'Protokoll';
@@ -4382,7 +4329,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get dislikesTitle => 'Gefällt mir nicht';
+  String get dislikesTitle => 'Ausgeschlossene Titel und Künstler';
 
   @override
   String get dislikesHint =>
@@ -4423,7 +4370,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dislikesTileHint =>
-      'Von Vorschlägen ausgeschlossene Titel und Künstler';
+      'Alles, was du mit „Gefällt mir nicht“ markiert hast';
 
   @override
   String get dislikePlayerLabel => 'Gefällt mir nicht: Titel oder Künstler';
@@ -4444,10 +4391,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shuffleModeOn => 'Zufall: an';
 
   @override
-  String get shuffleModePlus => 'Zufall+: an (lange drücken für Einstellungen)';
+  String get shuffleModePlus =>
+      'Casuale+: an (lange drücken für Einstellungen)';
 
   @override
-  String get shufflePlusTitle => 'Shuffle+';
+  String get shufflePlusTitle => 'Casuale+';
 
   @override
   String get shufflePlusNote =>
@@ -4506,7 +4454,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get suggestionsRecentEmpty =>
-      'Noch nichts vorgeschlagen. Titel erscheinen hier, sobald du Shuffle+ nutzt.';
+      'Noch nichts vorgeschlagen. Titel erscheinen hier, sobald du Casuale+ nutzt.';
 
   @override
   String get suggestionsClear => 'Verlauf leeren';
@@ -4536,7 +4484,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get suggestionOutcomeDisliked => 'Gefällt mir nicht';
 
   @override
-  String get memorySuggestions => 'Shuffle+-Vorschläge';
+  String get memorySuggestions => 'Casuale+-Vorschläge';
 
   @override
   String searchOnline(String query) {
@@ -5123,7 +5071,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get iconDontAsk => 'Nicht mehr fragen';
 
   @override
-  String get iconFollowTitle => 'Symbol passend zum Thema';
+  String get iconFollowTitle => 'Das App-Symbol ändert die Farbe';
 
   @override
   String get iconFollowSubtitle =>
@@ -5190,7 +5138,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Playlists der ZIP-Datei können nicht gelesen werden';
 
   @override
-  String get deezerMeta => 'Metadaten von Deezer';
+  String get deezerMeta => 'Cover und Titelnummern von Deezer';
 
   @override
   String get deezerMetaHint => 'Nur Daten (Cover, Titelnummern), nie Musik';
@@ -5200,7 +5148,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nur privat und nicht kommerziell. Die Bedingungen von Deezer verbieten die Förderung nicht autorisierter Downloads, und FreeKmusic lädt von YouTube: das Risiko trägst du.';
 
   @override
-  String get acoustId => 'Per Klang erkennen (AcoustID)';
+  String get acoustId => 'Titel am Klang erkennen';
 
   @override
   String get acoustIdHint =>
@@ -5210,7 +5158,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSpinCover => 'Drehendes Cover';
 
   @override
-  String get settingsSpinCoverHint => 'Im Player, während Musik läuft';
+  String get settingsSpinCoverHint => 'Im Player, wie eine Schallplatte';
 
   @override
   String get themeLowContrastWarning =>
@@ -5254,7 +5202,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Titel konnte nicht verschoben werden. Versuche es erneut.';
 
   @override
-  String get creditsDetails => 'Credits und Details';
+  String get creditsDetails => 'Autoren und Produzenten der Titel';
 
   @override
   String get creditsDetailsHint => 'Autoren, Produzenten und Titeldetails';
@@ -5563,14 +5511,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dein Lautsprecher ist verbunden und der Jam pausiert. Wenn du möchtest, startet die Musik von hier.';
 
   @override
-  String get jamRemoteTitle => 'Jam aus der Ferne';
+  String get jamRemoteTitle => 'Jam über das Internet';
 
   @override
   String get jamRemoteHint =>
-      'Die Broker (Server) für die Jam aus der Ferne, nach Vorrang geordnet.';
+      'Die Server für die Jam über das Internet, nach Vorrang geordnet.';
 
   @override
-  String get jamBrokerAdd => 'Broker hinzufügen';
+  String get jamBrokerAdd => 'Server hinzufügen';
 
   @override
   String get jamBrokerHost => 'Adresse';
@@ -5579,11 +5527,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get jamBrokerPort => 'Port';
 
   @override
-  String get jamBrokerTls => 'Verschlüsselte Verbindung (TLS)';
+  String get jamBrokerTls => 'Geschützte Verbindung';
 
   @override
   String get jamBrokerNoTls =>
-      'Ohne TLS kann jeder im Netzwerk mitlesen, was über den Broker läuft. Nur nutzen, wenn du weißt, was du tust.';
+      'Ohne geschützte Verbindung kann jeder im Netzwerk mitlesen, was über den Server läuft. Nur nutzen, wenn du weißt, was du tust.';
 
   @override
   String get jamBrokerInvalid => 'Ungültige Adresse oder ungültiger Port';
@@ -5740,7 +5688,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get jamBridgeRetrying => 'Verbindung unterbrochen, neuer Versuch…';
 
   @override
-  String get jamBridgeUnreachable => 'Broker nicht erreichbar';
+  String get jamBridgeUnreachable => 'Server nicht erreichbar';
 
   @override
   String jamCodeExpiresIn(int seconds) {
@@ -5770,14 +5718,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jamCustomBroker =>
-      'Diese Jam nutzt einen eigenen Broker: QR-Code scannen';
+      'Diese Jam nutzt einen eigenen Server: QR-Code scannen';
 
   @override
   String get jamLinkReconnecting => 'Verbindung verloren, neuer Versuch…';
 
   @override
   String get jamLinkUnreachable =>
-      'Broker nicht erreichbar: Netzwerk prüfen oder die Jam verlassen';
+      'Server nicht erreichbar: Netzwerk prüfen oder die Jam verlassen';
 
   @override
   String get jamHostSilent => 'Host nicht erreichbar, neuer Versuch…';
@@ -5877,8 +5825,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Shuffle+ wählt $count Titel aus…',
-      one: 'Shuffle+ wählt 1 Titel aus…',
+      other: 'Casuale+ wählt $count Titel aus…',
+      one: 'Casuale+ wählt 1 Titel aus…',
     );
     return '$_temp0';
   }
@@ -5938,7 +5886,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get playerShufflePlusLibrary => 'Shuffle+ der Bibliothek';
+  String get playerShufflePlusLibrary => 'Casuale+ der Bibliothek';
 
   @override
   String get playerShufflePlusLibrarySub =>
@@ -7393,9 +7341,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chartCountryAuto => 'Automatisch (Region des Geräts)';
 
   @override
-  String get storageGroupTitle => 'Speicher und Streaming';
-
-  @override
   String get storageWhere => 'Wo du deine Musik aufbewahrst';
 
   @override
@@ -7405,7 +7350,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storageModeStream => 'Streaming';
 
   @override
-  String get downloadFolder => 'Download-Ordner';
+  String get downloadFolder => 'Wo Downloads gespeichert werden';
 
   @override
   String get downloadFolderDefault => 'Der Musik-Ordner (Standard)';
@@ -7686,8 +7631,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showKaraoke => 'Karaoke anzeigen';
 
   @override
-  String get showKaraokeHint =>
-      'Das Mikrofon erscheint in „Aktuelle Wiedergabe“ und bei den Songtexten (Android).';
+  String get showKaraokeHint => 'Die Mikrofontaste im Player';
 
   @override
   String karaokeCostModel(int mb) {
@@ -7807,7 +7751,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get modelsTitle => 'Modelle und Wörterbücher';
+  String get modelsTitle => 'Geladene Übersetzungen und Wörterbücher';
 
   @override
   String modelsSummary(int count, String size) {
@@ -8033,13 +7977,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get syncOff => 'aus';
 
   @override
-  String get syncSettingUndo => 'Rückgängig-Hinweis nach einer Aktion';
+  String get syncSettingUndo => 'Nach einer Aktion „Rückgängig“ zeigen';
 
   @override
   String get syncSettingSortDirection => 'Sortierrichtung';
 
   @override
-  String get syncSettingShuffleEvery => 'Shuffle+: wie oft ein Vorschlag';
+  String get syncSettingShuffleEvery => 'Casuale+: wie oft ein Vorschlag';
 
   @override
   String get syncSettingCrossfade => 'Länge der Überblendung';
@@ -8292,7 +8236,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trayQuit => 'Beenden';
 
   @override
-  String get closeToTray => 'In den Infobereich schließen';
+  String get closeToTray =>
+      'Beim Schließen des Fensters läuft die Musik weiter';
 
   @override
   String get closeToTrayHint =>
@@ -8628,7 +8573,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get podcastActionFailed => 'Aktion bei einigen Folgen fehlgeschlagen';
 
   @override
-  String get offlineAutoTitle => 'Automatisch offline';
+  String get offlineAutoTitle => 'Titel der Listen automatisch laden';
 
   @override
   String get offlineAutoSub =>
@@ -8686,7 +8631,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Verbindung: Download jetzt nicht möglich';
 
   @override
-  String get resumeSection => 'Fortsetzen beim Verbinden';
+  String get resumeSection => 'Weiter, wenn ich Kopfhörer verbinde';
 
   @override
   String get resumeHint =>
@@ -8887,7 +8832,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get moveSection => 'Umzug';
+  String get moveSection => 'Alles auf ein anderes Gerät übertragen';
 
   @override
   String get moveSectionHint =>
@@ -8916,7 +8861,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moveOfferNote =>
-      'Das alte Gerät verliert nichts. Du findest das später in den Einstellungen unter Umzug.';
+      'Das alte Gerät verliert nichts. Du findest das später in den Einstellungen unter Alles auf ein anderes Gerät übertragen.';
 
   @override
   String get moveSkip => 'Überspringen';
@@ -8938,7 +8883,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get movePinBody =>
-      'Öffne auf dem alten Gerät Einstellungen, Umzug, Von hier senden und wähle dieses Gerät.';
+      'Öffne auf dem alten Gerät Einstellungen, Backup, Alles auf ein anderes Gerät übertragen, Von hier senden und wähle dieses Gerät.';
 
   @override
   String get moveWaitingPin => 'Warte auf das alte Gerät';
@@ -9586,7 +9531,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String jamBrokerRemoveTitle(String broker) {
-    return 'Broker $broker entfernen?';
+    return 'Server $broker entfernen?';
   }
 
   @override
@@ -9618,7 +9563,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareAddressHelp =>
-      'Du siehst sie dort unter „Manuelle Verbindung“.';
+      'Du siehst sie dort unter „Manuell mit Adresse und PIN verbinden“.';
 
   @override
   String get sharePinHelp => 'Ändert sich bei jeder Anfrage.';
@@ -9639,7 +9584,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get offlineNone => 'Nicht offline halten';
 
   @override
-  String get offlineAutoAsk => 'Automatisch offline einschalten?';
+  String get offlineAutoAsk =>
+      '„Titel der Listen automatisch laden“ einschalten?';
 
   @override
   String get offlineAutoAskBody =>
@@ -9649,9 +9595,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get offlineAutoAskYes => 'Einschalten';
 
   @override
-  String get mobileDataSection => 'Mobile Daten';
-
-  @override
   String get mobileDataTitle => 'Mobile Daten verwenden';
 
   @override
@@ -9659,25 +9602,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mobileDataOffHint =>
-      'Aus: alles wartet auf WLAN, außer den unten gewählten Funktionen.';
+      'Aus: alles wartet auf WLAN, außer den unter «Weitere Optionen» gewählten Ausnahmen.';
 
   @override
   String get mobileDataExceptions => 'Auch mit mobilen Daten';
 
   @override
-  String get mobileDataPrefetch => 'Vorladen';
+  String get mobileDataPrefetch => 'Titel in der Warteschlange vorladen';
 
   @override
   String get mobileDataPrefetchHint => 'Bis zu 3 Titel im Voraus';
 
   @override
-  String get mobileDataEnrich => 'Daten anreichern';
+  String get mobileDataEnrich => 'Daten auch über Mobilfunk ergänzen';
 
   @override
   String get mobileDataEnrichHint => 'Cover, Texte und Tags aus dem Netz';
 
   @override
-  String get mobileDataSuggestions => 'Vorschläge, Zufall+, Daylist';
+  String get mobileDataSuggestions => 'Vorschläge, Casuale+ und Daylist';
 
   @override
   String get mobileDataSuggestionsHint => 'Vorschläge, die aus dem Netz laden';
@@ -9689,10 +9632,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mobileDataReleasesHint => 'Prüfung auf neue Titel der Künstler';
 
   @override
-  String get mobileDataNoteLocked =>
-      'Deaktiviert: Bei eingeschaltetem «Mobile Daten verwenden» nutzt alles sie schon. Zum Aktivieren den Hauptschalter ausschalten.';
-
-  @override
   String get mobileDataNoteFree =>
       'Nur bei ausgeschaltetem «Mobile Daten verwenden»: jede gewählte Funktion nutzt Daten auch ohne WLAN.';
 
@@ -9701,11 +9640,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Vorladen, Anreichern, Vorschläge und Neuerscheinungen starten nicht mit mobilen Daten: sie warten auf WLAN.';
 
   @override
-  String get shufflePlusMobileData => 'Mobile Daten';
-
-  @override
   String get shufflePlusMobileDataHint =>
-      'Eingestellt unter Netzwerk und Geräte › Mobile Daten';
+      'Eingestellt unter Netzwerk und Geräte, Weitere Optionen, Mobile Daten: Ausnahmen';
 
   @override
   String get offlineManagedOn => 'Von der App verwaltet, an';
@@ -9746,25 +9682,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get themeSystem => 'System';
 
   @override
-  String get settingsGroupLook => 'Aussehen und Wiedergabe';
-
-  @override
-  String get settingsGroupMusic => 'Musik';
-
-  @override
-  String get settingsGroupOnline => 'Online und Netzwerk';
-
-  @override
-  String get settingsGroupData => 'Daten und Infos';
-
-  @override
-  String get backupGroupTitle => 'Sichern und wiederherstellen';
-
-  @override
   String get autoBackupChooseFolder => 'Speicherort wählen';
 
   @override
-  String get rememberedValuesReset => 'Gemerkte Werte zurücksetzen';
+  String get rememberedValuesReset =>
+      'Tempo, Verzögerung und Karaoke zurücksetzen';
 
   @override
   String get rememberedValuesHint =>
@@ -11079,4 +11001,279 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jamLooking => 'Jam wird gesucht…';
+
+  @override
+  String get settingsMoreOptions => 'Weitere Optionen';
+
+  @override
+  String settingsMoreTitle(String page) {
+    return '$page: weitere Optionen';
+  }
+
+  @override
+  String get settingsAvFiles => 'Dateiverwaltung und Import';
+
+  @override
+  String get settingsAvExceptions => 'Mobile Daten: Ausnahmen';
+
+  @override
+  String get settingsAvSongData => 'Titeldaten aus dem Netz';
+
+  @override
+  String get settingsAvReleases => 'Neuerscheinungen und Podcasts';
+
+  @override
+  String get settingsAvDownloader => 'Downloads von YouTube';
+
+  @override
+  String get settingsAvConnections => 'Erweiterte Verbindungen';
+
+  @override
+  String get mobileDataNotNeeded =>
+      'Die Ausnahmen sind jetzt nicht nötig: Du nutzt mobile Daten bereits für alles';
+
+  @override
+  String get mobileDataTurnOff => 'Mobile Daten ausschalten';
+
+  @override
+  String get settingsCompactHint => 'Zeilen ohne Untertitel';
+
+  @override
+  String get settingsReducedMotionHint => 'Stoppt Effekte und Animationen';
+
+  @override
+  String get settingsSpinCoverReduced =>
+      'Durch «Reduzierte Animationen» ausgeschaltet';
+
+  @override
+  String get showUndoHint => 'Um das gerade Geänderte zurückzuholen';
+
+  @override
+  String get karaokeUnavailable =>
+      'Karaoke ist auf diesem Gerät nicht verfügbar';
+
+  @override
+  String get iconFollowUnavailable =>
+      'Der Startbildschirm dieses Telefons erlaubt das nicht';
+
+  @override
+  String get downloadChoiceOriginal => 'Original';
+
+  @override
+  String get downloadChoiceOriginalHint =>
+      'Behält die Datei so, wie sie bei YouTube Music ist, ohne Umwandlung. Beste Qualität, größere Dateien.';
+
+  @override
+  String get downloadChoiceM4a => 'M4A';
+
+  @override
+  String get downloadChoiceM4aHint =>
+      'Wandelt in M4A um. Gute Qualität, mittelgroße Dateien, läuft fast überall.';
+
+  @override
+  String get downloadChoiceMp3High => 'MP3 hoch';
+
+  @override
+  String get downloadChoiceMp3HighHint =>
+      'Wandelt in MP3 mit hoher Qualität um. Läuft auf jedem Player, Dateien etwas größer als M4A.';
+
+  @override
+  String get downloadChoiceMp3Light => 'MP3 klein';
+
+  @override
+  String get downloadChoiceMp3LightHint =>
+      'Wandelt in MP3 mit geringerer Qualität um. Kleine Dateien, mit guten Kopfhörern hört man den Unterschied.';
+
+  @override
+  String get downloadChoiceSaveSpace => 'Platz sparen';
+
+  @override
+  String get downloadChoiceSaveSpaceHint =>
+      'Die kleinstmögliche Datei. Gut zum Hören, nicht zum Aufbewahren der Musik.';
+
+  @override
+  String get settingsSecThemeColors => 'Design und Farben';
+
+  @override
+  String get settingsSecTextLanguage => 'Text und Sprache';
+
+  @override
+  String get settingsSecMotion => 'Bewegung';
+
+  @override
+  String get settingsSecBarsIcon => 'Leisten und Symbol';
+
+  @override
+  String get settingsSecLists => 'Listen';
+
+  @override
+  String get settingsSecMyThemes => 'Deine Designs';
+
+  @override
+  String get settingsSecSound => 'Klang';
+
+  @override
+  String get settingsSecHeadphones => 'Kopfhörer und Bluetooth';
+
+  @override
+  String get settingsSecPlayer => 'Player';
+
+  @override
+  String get settingsSecComputer => 'Am Computer';
+
+  @override
+  String get settingsSecExcluded => 'Ausgeschlossene Titel';
+
+  @override
+  String get settingsSecHistory => 'Verlauf';
+
+  @override
+  String get settingsSecVolume => 'Lautstärke';
+
+  @override
+  String get settingsSecFolders => 'Ordner';
+
+  @override
+  String get settingsSecStreaming => 'Streaming';
+
+  @override
+  String get settingsSecSpaceChecks => 'Speicher und Prüfungen';
+
+  @override
+  String get settingsSecImporting => 'Import';
+
+  @override
+  String get settingsSecSongData => 'Titeldaten';
+
+  @override
+  String get settingsSecCharts => 'Charts';
+
+  @override
+  String get settingsSecDownload => 'Downloads';
+
+  @override
+  String get settingsSecOnlineData => 'Online-Daten';
+
+  @override
+  String get settingsSecPodcast => 'Podcasts';
+
+  @override
+  String get settingsSecMobileData => 'Mobile Daten';
+
+  @override
+  String get settingsSecOtherDevices => 'Andere Geräte';
+
+  @override
+  String get settingsSecConnection => 'Verbindung';
+
+  @override
+  String get settingsSecThisDevice => 'Dieses Gerät';
+
+  @override
+  String get settingsSecBackupCopy => 'Sicherungskopie';
+
+  @override
+  String get settingsSecPlaylists => 'Playlists';
+
+  @override
+  String get settingsSecOtherDevice => 'Anderes Gerät';
+
+  @override
+  String get settingsSecVersion => 'Version';
+
+  @override
+  String get settingsSecHelp => 'Hilfe';
+
+  @override
+  String get settingsSecKeyboard => 'Tastatur';
+
+  @override
+  String get audioPermissionTitle => 'Berechtigung zum Lesen von Audio';
+
+  @override
+  String get crossfadeDurationTitle => 'Dauer der Überblendung';
+
+  @override
+  String get offlineListsTitle => 'Offline zu haltende Listen';
+
+  @override
+  String get offlineSpaceUsedTitle => 'Offline: belegter Speicher';
+
+  @override
+  String get shuffleEveryTitle => 'Casuale+: wie oft';
+
+  @override
+  String get ytDlpTitle => 'Download-Programm';
+
+  @override
+  String get daylistSlotsTitle => 'Tageszeiten';
+
+  @override
+  String settingsMoreRare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selten benötigte Einstellungen.',
+      one: '1 selten benötigte Einstellung.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadChoiceFooter =>
+      'Gilt für alle Downloads. Früher gab es zwei Auswahlen, „Qualität“ und „Format“, die sich widersprachen.';
+
+  @override
+  String summaryTextSize(String size) {
+    return 'Text $size';
+  }
+
+  @override
+  String summaryDownload(String choice) {
+    return 'Download: $choice';
+  }
+
+  @override
+  String get summaryMobileOn => 'Mobile Daten an';
+
+  @override
+  String get summaryWifiOnly => 'Nur WLAN';
+
+  @override
+  String summaryBackupLast(String date) {
+    return 'Letztes Backup: $date';
+  }
+
+  @override
+  String get summaryShortcuts => 'Tastenkürzel (nur Computer)';
+
+  @override
+  String summaryMemory(String size) {
+    return '$size Musik';
+  }
+
+  @override
+  String get summaryMemoryIdle => 'Von der Musik belegter Speicher';
+
+  @override
+  String summaryLog(String when) {
+    return 'Letzter Eintrag: $when';
+  }
+
+  @override
+  String summaryLogToday(String time) {
+    return 'heute, $time';
+  }
+
+  @override
+  String get summaryLogIdle => 'Was die App getan hat';
+
+  @override
+  String get freeSpaceHint => 'Sieh, was Platz belegt';
+
+  @override
+  String get lcheckHint => 'Duplikate, Fehler, Titel ohne Cover';
+
+  @override
+  String get qualityDownloadHint => 'Eine Wahl für Qualität und Format';
 }

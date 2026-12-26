@@ -1,4 +1,8 @@
+import 'package:codecore/core/online/yt_types.dart' show AudioQuality, DownloadFormat;
 import 'package:codecore/data/db/tables.dart' show TombstoneKind;
+import 'package:codecore/data/settings/settings_store.dart';
+import 'package:codecore/providers/settings_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/data/backup/user_data.dart';
 import 'package:codecore/data/sync/settings_sync.dart';
 import 'package:codecore/data/sync/tables_sync.dart';
@@ -185,6 +189,46 @@ void main() {
     await h.dispose(tester);
   });
 
+  for (final ticked in [true, false]) {
+    testWidgets('the download pair is one row, ${ticked ? 'ticked: the pair of the other device' : 'unticked: nothing'}',
+        (tester) async {
+      final h = await Harness.create(tester);
+      const here = AppSettings(downloadFormat: DownloadFormat.original, downloadQuality: AudioQuality.low);
+      const there = AppSettings(downloadFormat: DownloadFormat.m4a, downloadQuality: AudioQuality.high);
+      final changes = planSettings(syncedSettings(here), syncedSettings(there));
+      SyncChoice? result;
+      await open(tester, h, SyncPlan([], CollectionPlan(settings: changes)), (c) => result = c);
+      ProviderScope.containerOf(tester.element(find.byType(SyncPreviewDialog)))
+          .read(settingsProvider.notifier)
+          .update((_) => here);
+      await tester.tap(find.text('Annulla'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckboxListTile), findsOneWidget);
+      expect(find.text('qui: Risparmia spazio, lì: M4A'), findsOneWidget);
+      if (ticked) await tester.tap(find.byType(CheckboxListTile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Applica'));
+      await tester.pumpAndSettle();
+      final got = applySettings(here, [for (final c in changes) if (result!.settings.contains(c.key)) c]);
+      expect(
+        (got.downloadFormat, got.downloadQuality),
+        ticked ? (DownloadFormat.m4a, AudioQuality.high) : (DownloadFormat.original, AudioQuality.low),
+      );
+      await h.dispose(tester);
+    });
+  }
+
+  testWidgets('the other device differs in one download key: the local other one completes the label', (tester) async {
+    final h = await Harness.create(tester);
+    // Here the default (m4a, high); there only the format differs.
+    await open(tester, h, SyncPlan([], CollectionPlan(settings: const [SettingChange('downloadFormat', 'm4a', 'mp3Low')])),
+        (_) {});
+    expect(find.text('qui: M4A, lì: MP3 leggera'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   testWidgets('own device but only playlists arrive: a line explains it', (tester) async {
     final h = await Harness.create(tester);
     final only = planSync([], [_remote('u1', 'Road', 5, ['a'])], _resolve);
@@ -195,5 +239,52 @@ void main() {
     await open(tester, h, only, (_) {}, mine: false);
     expect(find.textContaining('Arrivano solo le playlist'), findsNothing);
     await h.dispose(tester);
+  });
+
+  Future<(Harness, List<SyncChoice?>)> openSettings(WidgetTester t, Map<String, Object> theirs) async {
+    final h = await Harness.create(t);
+    final results = <SyncChoice?>[];
+    await h.pump(
+      t,
+      Consumer(
+        builder: (context, ref, _) => TextButton(
+          onPressed: () async => results.add(
+            await showSyncPreview(
+              context,
+              SyncPlan(
+                const [],
+                CollectionPlan(settings: planSettings(syncedSettings(ref.read(settingsProvider)), theirs)),
+              ),
+            ),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+    return (h, results);
+  }
+
+  testWidgets('download pairs that read as the same choice: no row, as with no settings', (t) async {
+    // The default here is (m4a, high): (m4a, medium) reads «M4A» too.
+    final (h, _) = await openSettings(t, {'downloadFormat': 'm4a', 'downloadQuality': 'medium'});
+    expect(find.byType(CheckboxListTile), findsNothing);
+    expect(find.text('Impostazioni'), findsNothing);
+    expect(find.text('Applica'), findsNothing);
+    expect(find.text('Chiudi'), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('tick then untick of the download row leaves nothing picked', (t) async {
+    final (h, results) = await openSettings(t, {'downloadFormat': 'mp3High', 'downloadQuality': 'medium'});
+    await t.tap(find.byType(CheckboxListTile));
+    await t.pump();
+    await t.tap(find.byType(CheckboxListTile));
+    await t.pump();
+    await t.tap(find.text('Applica'));
+    await t.pumpAndSettle();
+    expect(results.single!.settings, isEmpty);
+    await h.dispose(t);
   });
 }

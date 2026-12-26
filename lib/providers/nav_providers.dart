@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'settings_providers.dart';
 
-enum NavTab { home, search, library, memory }
+enum NavTab { home, search, library, settings }
 
 /// Remembers the pages the user closed with «back» (Alt+Left, the mouse's back
 /// button) so «forward» can reopen them (the page is rebuilt, its state is not

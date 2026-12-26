@@ -51,7 +51,6 @@ class _RemoveOldTile extends ConsumerWidget {
     final kept = group.where((d) => d.id != keep.id && d.mine).length;
     if (old.isEmpty) return const SizedBox.shrink();
     return ListTile(
-      leading: const Icon(Icons.cleaning_services_outlined),
       title: Text(l.trustedRemoveOld(keep.name, old.length)),
       onTap: () async {
         final ok = await showConfirm(
@@ -139,17 +138,30 @@ class _DeviceTile extends ConsumerWidget {
 }
 
 /// «Impronta di questo dispositivo»: what to compare when pairing.
-Widget ownFingerprintTile(BuildContext context, WidgetRef ref) {
-  final l = context.l10n;
-  final fp = ref.watch(ownIdentityProvider).value?.fingerprint;
-  return ListTile(
-    leading: const Icon(Icons.fingerprint_rounded),
-    title: Text(l.ownFingerprint),
-    subtitle: Text(
-      fp == null
-          ? l.ownFingerprintHint
-          : '${formatFingerprint(fp, groups: 8)}\n${l.ownFingerprintHint}',
-    ),
-    isThreeLine: fp != null,
-  );
+class OwnFingerprintTile extends ConsumerWidget {
+  const OwnFingerprintTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final fp = ref.watch(ownIdentityProvider).value?.fingerprint;
+    return ListTile(
+      title: Text(l.ownFingerprint),
+      subtitle: Text(
+        fp == null
+            ? l.ownFingerprintHint
+            : '${formatFingerprint(fp, groups: 8)}\n${l.ownFingerprintHint}',
+      ),
+      isThreeLine: fp != null,
+    );
+  }
+}
+
+/// One row per paired device, plus «remove the old ones» for same names.
+class TrustedDevicesTiles extends ConsumerWidget {
+  const TrustedDevicesTiles({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      Column(children: trustedDevicesTiles(context, ref));
 }

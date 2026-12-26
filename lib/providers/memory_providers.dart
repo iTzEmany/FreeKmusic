@@ -37,7 +37,7 @@ final memoryTotalsProvider = StreamProvider.autoDispose<SizeTotals>(
 );
 
 /// Per playlist, format, folder…; read again on a refresh (the page
-/// invalidates it when its tab is opened and on pull-to-refresh).
+/// invalidates it on pull-to-refresh; opening the screen reads it anew).
 final memoryBreakdownProvider = FutureProvider.autoDispose<MemoryBreakdown>((ref) async {
   // Read again when a pending delete starts, is undone or commits (R102).
   final pending = ref.watch(pendingPlaylistDeletesProvider);

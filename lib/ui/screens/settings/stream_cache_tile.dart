@@ -29,7 +29,6 @@ class _StreamCacheTileState extends ConsumerState<StreamCacheTile> {
     return Column(
       children: [
         ListTile(
-          leading: const Icon(Icons.cloud_download_outlined),
           title: Text(l.streamCacheTitle),
           subtitle: Text(l.streamCacheUsage(
             formatBytes(used, locale),

@@ -1,12 +1,12 @@
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;
-import 'package:codecore/ui/screens/settings/transition_settings_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/settings_groups.dart';
 
 void main() {
   testWidgets('the section shows the three modes and only a crossfade has options',
@@ -16,7 +16,7 @@ void main() {
             tester.element(find.byType(TransitionSettingsTiles)))
         .read(settingsProvider);
     await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: TransitionSettingsTiles())));
-    expect(find.text('Passaggio tra i brani'), findsOneWidget);
+    expect(find.text('Tra un brano e l’altro'), findsOneWidget);
     expect(find.textContaining('stesso formato'), findsOneWidget);
     expect(find.text('Normale'), findsOneWidget);
     expect(find.text('Senza pause'), findsOneWidget);

@@ -7,24 +7,19 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/daylist_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/permission_providers.dart';
+import '../../../providers/clock_provider.dart';
+export '../../../providers/clock_provider.dart';
 import '../../../providers/resume_providers.dart';
-import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/activity_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/page_frame.dart';
 import '../../../providers/folder_actions.dart';
-import '../activity/activity_log_screen.dart';
-import '../settings/settings_screen.dart';
 import '../daylist/daylist_card.dart';
 import 'home_blocks.dart';
 import 'home_bottom_rows.dart';
 import 'resume_rows.dart';
-import '../../widgets/cc_app_bar.dart';
 import 'audio_permission_banner.dart';
-
-/// The clock of the greeting; tests override it to be independent of the time of day.
-final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
 String _greeting(AppLocalizations l, int hour) =>
     switch (greetingForHour(hour)) {
@@ -61,23 +56,6 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           const ActivityButton(),
-          IconButton(
-            tooltip: l.activityLog,
-            icon: const Icon(Icons.receipt_long_rounded),
-            onPressed: () =>
-                ShellNav.open<void>(context, const ActivityLogScreen()),
-          ),
-          IconButton(
-            tooltip: l.navSettings,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => ShellNav.open<void>(
-              context,
-              Scaffold(
-                appBar: CcAppBar(title: l.navSettings),
-                body: const SettingsScreen(),
-              ),
-            ),
-          ),
         ],
       ),
     );

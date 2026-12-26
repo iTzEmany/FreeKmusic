@@ -56,7 +56,6 @@ class LogExportTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     return ListTile(
-      leading: const Icon(Icons.bug_report_outlined),
       title: Text(l.exportLog),
       subtitle: Text(kDebugMode ? l.exportLogDebugOnly : l.exportLogHint),
       enabled: !kDebugMode,

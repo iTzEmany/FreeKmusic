@@ -8,162 +8,116 @@ import '../../../providers/import_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/youtube_providers.dart';
 import '../../../providers/yt_dlp_update_providers.dart';
-import '../../../core/online/yt_types.dart' show DownloadFormat;
-import '../../theme/tokens.dart';
-import '../../widgets/choice_dialog.dart';
-import '../../widgets/segmented_blocks.dart';
+import '../../../core/online/download_choice.dart';
 import '../../widgets/yt_dlp_update_button.dart';
 import '../../widgets/show_msg.dart';
+import 'settings_choice_sheet.dart';
+import 'settings_value_tile.dart';
 
-String downloadFormatLabel(AppLocalizations l, DownloadFormat f) => switch (f) {
-  DownloadFormat.original => l.downloadFormatOriginal,
-  DownloadFormat.m4a => l.downloadFormatM4a,
-  DownloadFormat.mp3High => l.downloadFormatMp3High,
-  DownloadFormat.mp3Low => l.downloadFormatMp3Low,
+String downloadChoiceLabel(AppLocalizations l, DownloadChoice c) => switch (c) {
+  DownloadChoice.original => l.downloadChoiceOriginal,
+  DownloadChoice.m4a => l.downloadChoiceM4a,
+  DownloadChoice.mp3High => l.downloadChoiceMp3High,
+  DownloadChoice.mp3Light => l.downloadChoiceMp3Light,
+  DownloadChoice.saveSpace => l.downloadChoiceSaveSpace,
 };
 
-String downloadFormatHint(AppLocalizations l, DownloadFormat f) => switch (f) {
-  DownloadFormat.original => l.downloadFormatOriginalHint,
-  DownloadFormat.m4a => l.downloadFormatM4aHint,
-  DownloadFormat.mp3High => l.downloadFormatMp3HighHint,
-  DownloadFormat.mp3Low => l.downloadFormatMp3LowHint,
+String _choiceHint(AppLocalizations l, DownloadChoice c) => switch (c) {
+  DownloadChoice.original => l.downloadChoiceOriginalHint,
+  DownloadChoice.m4a => l.downloadChoiceM4aHint,
+  DownloadChoice.mp3High => l.downloadChoiceMp3HighHint,
+  DownloadChoice.mp3Light => l.downloadChoiceMp3LightHint,
+  DownloadChoice.saveSpace => l.downloadChoiceSaveSpaceHint,
 };
 
-const _formatIcons = {
-  DownloadFormat.original: Icons.high_quality_outlined,
-  DownloadFormat.m4a: Icons.audiotrack_outlined,
-  DownloadFormat.mp3High: Icons.graphic_eq,
-  DownloadFormat.mp3Low: Icons.data_saver_on_outlined,
-};
-
-/// The formats from best to lowest quality, each with what it is good for.
-Future<void> _pickFormat(
-  BuildContext context,
-  WidgetRef ref,
-  DownloadFormat current,
-) async {
-  final picked = await showDialog<DownloadFormat>(
-    context: context,
-    builder: (dialogContext) {
-      final l = dialogContext.l10n;
-      var sel = current;
-      return StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: Text(l.downloadFormat),
-          content: SizedBox(
-            width: 420,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SegmentedBlocks<DownloadFormat>(
-                    items: [
-                      for (final f in DownloadFormat.values)
-                        BlockItem(
-                          value: f,
-                          icon: _formatIcons[f]!,
-                          label: downloadFormatLabel(l, f),
-                        ),
-                    ],
-                    selected: sel,
-                    onChanged: (f) => setState(() => sel = f),
-                  ),
-                  const SizedBox(height: CcDims.gap12),
-                  // Blocks may ellipsize the long labels: the full one is here.
-                  Text(
-                    downloadFormatLabel(l, sel),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: CcDims.gap4),
-                  Text(
-                    downloadFormatHint(l, sel),
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: context.cc.textMuted),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, sel),
-              child: Text(l.apply),
-            ),
-          ],
-        ),
-      );
-    },
+/// The bottom sheet with the five choices. Picking the ticked one counts: it turns a stored «≈»
+/// pair into the exact one.
+Future<DownloadChoice?> _pickChoice(BuildContext context, DownloadChoice current) {
+  final l = context.l10n;
+  return showSettingsChoice<DownloadChoice>(
+    context,
+    title: l.qualityDownload,
+    current: current,
+    options: [
+      for (final c in DownloadChoice.values) (value: c, label: downloadChoiceLabel(l, c), hint: _choiceHint(l, c)),
+    ],
+    footer: l.downloadChoiceFooter,
   );
-  if (picked == null || picked == current) return;
-  ref
-      .read(settingsProvider.notifier)
-      .update((c) => c.copyWith(downloadFormat: picked));
 }
 
-/// Rows of the «Download» group in the settings.
-class DownloadSettingsTiles extends ConsumerWidget {
-  const DownloadSettingsTiles({super.key});
+/// F-1627: quality and format of the downloads, one choice.
+class DownloadChoiceTile extends ConsumerWidget {
+  const DownloadChoiceTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final choice = ref.watch(settingsProvider.select((s) => DownloadChoice.of(s.downloadFormat, s.downloadQuality)));
+    return SettingsValueTile(
+      title: l.qualityDownload,
+      value: downloadChoiceLabel(l, choice),
+      hint: l.qualityDownloadHint,
+      onTap: () async {
+        final settings = ref.read(settingsProvider.notifier);
+        final picked = await _pickChoice(context, choice);
+        if (picked == null) return;
+        settings.pickDownloadChoice(picked);
+      },
+    );
+  }
+}
+
+class DownloadParallelTile extends ConsumerWidget {
+  const DownloadParallelTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final n = ref.watch(settingsProvider.select((s) => s.downloadParallel));
-    final format = ref.watch(settingsProvider.select((s) => s.downloadFormat));
+    return SettingsValueTile(
+      title: l.downloadParallel,
+      value: '$n',
+      hint: l.downloadParallelHint,
+      onTap: () async {
+        final v = await showSettingsChoice<int>(
+          context,
+          title: l.downloadParallel,
+          options: [for (final v in const [1, 2, 3]) (value: v, label: '$v', hint: null)],
+          current: n,
+        );
+        if (v != null) {
+          ref.read(settingsProvider.notifier).update((c) => c.copyWith(downloadParallel: v));
+        }
+      },
+    );
+  }
+}
+
+class DownloadRateTile extends ConsumerWidget {
+  const DownloadRateTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final rate = ref.watch(
       settingsProvider.select((s) => s.downloadRateLimitKBps),
     );
-    return Column(
-      children: [
-        const _YtDlpTile(),
-        ListTile(
-          leading: const Icon(Icons.stacked_line_chart),
-          title: Text(l.downloadParallel),
-          subtitle: Text(l.downloadParallelHint),
-          trailing: Text('$n'),
-          onTap: () async {
-            final v = await showChoiceDialog<int>(
-              context,
-              title: l.downloadParallel,
-              options: [for (final v in const [1, 2, 3]) (value: v, label: '$v')],
-              current: n,
-            );
-            if (v != null) {
-              ref.read(settingsProvider.notifier).update((c) => c.copyWith(downloadParallel: v));
-            }
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.high_quality_outlined),
-          title: Text(l.downloadFormat),
-          subtitle: Text(downloadFormatLabel(l, format)),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _pickFormat(context, ref, format),
-        ),
-        const _SearchCacheTile(),
-        ListTile(
-          leading: const Icon(Icons.speed),
-          title: Text(l.downloadRateLimit),
-          trailing: Text(_rateLabel(l, _rateChoices.contains(rate) ? rate : 0)),
-          onTap: () async {
-            final v = await showChoiceDialog<int>(
-              context,
-              title: l.downloadRateLimit,
-              options: [for (final v in _rateChoices) (value: v, label: _rateLabel(l, v))],
-              current: _rateChoices.contains(rate) ? rate : 0,
-            );
-            if (v != null) {
-              ref
-                  .read(settingsProvider.notifier)
-                  .update((c) => c.copyWith(downloadRateLimitKBps: v));
-            }
-          },
-        ),
-      ],
+    return SettingsValueTile(
+      title: l.downloadRateLimit,
+      value: _rateLabel(l, _rateChoices.contains(rate) ? rate : 0),
+      onTap: () async {
+        final v = await showSettingsChoice<int>(
+          context,
+          title: l.downloadRateLimit,
+          options: [for (final v in _rateChoices) (value: v, label: _rateLabel(l, v), hint: null)],
+          current: _rateChoices.contains(rate) ? rate : 0,
+        );
+        if (v != null) {
+          ref
+              .read(settingsProvider.notifier)
+              .update((c) => c.copyWith(downloadRateLimitKBps: v));
+        }
+      },
     );
   }
 }
@@ -176,15 +130,14 @@ String _rateLabel(AppLocalizations l, int kb) => kb == 0
     ? l.downloadRateMb(kb ~/ 1000)
     : l.downloadRateKb(kb);
 
-class _SearchCacheTile extends ConsumerWidget {
-  const _SearchCacheTile();
+class SearchCacheTile extends ConsumerWidget {
+  const SearchCacheTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final n = ref.watch(searchCacheCountProvider).value ?? 0;
     return ListTile(
-      leading: const Icon(Icons.manage_search),
       title: Text(l.searchCacheClear),
       subtitle: Text(l.searchCacheCount(n)),
       enabled: n > 0,
@@ -198,8 +151,8 @@ class _SearchCacheTile extends ConsumerWidget {
   }
 }
 
-class _YtDlpTile extends ConsumerWidget {
-  const _YtDlpTile();
+class YtDlpTile extends ConsumerWidget {
+  const YtDlpTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -211,7 +164,6 @@ class _YtDlpTile extends ConsumerWidget {
         ytDlpUpdateMessage(l, update) ??
         (status.value?.outdated ?? false ? l.ytDlpTooOld : null);
     return ListTile(
-      leading: const Icon(Icons.download_for_offline_outlined),
       title: Text(
         status.isLoading
             ? 'yt-dlp …'

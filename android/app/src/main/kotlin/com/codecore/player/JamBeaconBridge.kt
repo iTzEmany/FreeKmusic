@@ -36,8 +36,8 @@ import io.flutter.plugin.common.MethodChannel
 object JamBeaconBridge {
     private const val REQUEST = 4108
     private const val START_TIMEOUT_MS = 3000L
-    private val uuid = ParcelUuid.fromString("0000C0DE-0000-1000-8000-00805F9B34FB")
-    private val main = Handler(Looper.getMainLooper())
+    private val uuid by lazy { ParcelUuid.fromString("0000C0DE-0000-1000-8000-00805F9B34FB") }
+    private val main by lazy { Handler(Looper.getMainLooper()) }
 
     // The Activity is only for the permission dialog; Bluetooth services come from the
     // application context so the beacon outlives the Activity (the Jam goes on in background).
@@ -54,9 +54,12 @@ object JamBeaconBridge {
     private var startResult: MethodChannel.Result? = null
     private val startTimeout = Runnable { stopAdvertising() }
 
-    fun register(messenger: BinaryMessenger, activity: Activity) {
-        this.activity = activity
-        appContext = activity.applicationContext
+    fun attach(a: Activity) {
+        activity = a
+    }
+
+    fun register(messenger: BinaryMessenger, context: Context) {
+        appContext = context
         val ch = MethodChannel(messenger, "codecore/jam_beacon")
         channel = ch
         registerStateReceiver()
@@ -79,8 +82,9 @@ object JamBeaconBridge {
         }
     }
 
-    /** The engine goes away. The advertising is left to Dart's `stopAdvertising`. */
+    /** The engine goes away: no Dart side is left to stop anything. */
     fun detach() {
+        stopAdvertising()
         stopScan()
         answer()
         channel?.setMethodCallHandler(null)

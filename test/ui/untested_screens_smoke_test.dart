@@ -28,7 +28,7 @@ class _FakeJam extends JamController {
 }
 
 void main() {
-  testWidgets('settings_pages: the Appearance page shows its group title', (tester) async {
+  testWidgets('settings_pages: the Appearance page shows its essential rows', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -36,7 +36,7 @@ void main() {
     await h.pump(tester, const Scaffold(body: SettingsPageView(SettingsPage.appearance)));
     await _settle(tester);
     expect(tester.takeException(), isNull);
-    expect(find.text(_l(tester).settingsAppearance), findsWidgets);
+    expect(find.text(_l(tester).settingsTextSize), findsOneWidget);
     await h.dispose(tester);
   });
 

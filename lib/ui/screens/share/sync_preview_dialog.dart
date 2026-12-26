@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/tables.dart' show TombstoneKind;
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../data/settings/pref_keys.dart';
+import '../../../data/sync/settings_sync.dart';
+import '../../../providers/settings_providers.dart';
 import '../../../data/sync/playlist_sync.dart';
 import 'sync_setting_labels.dart';
 import '../../theme/tokens.dart';
@@ -22,7 +27,7 @@ Future<SyncChoice?> showSyncPreview(BuildContext context, SyncPlan plan,
 
 /// «3 new, 1 removed, 2 favorites removed…» and the list behind it. Nothing is written before the confirm button,
 /// which says how many items it removes.
-class SyncPreviewDialog extends StatefulWidget {
+class SyncPreviewDialog extends ConsumerStatefulWidget {
   const SyncPreviewDialog({super.key, required this.plan, this.canAsk = false, this.mine = false});
 
   final SyncPlan plan;
@@ -33,13 +38,38 @@ class SyncPreviewDialog extends StatefulWidget {
   final bool mine;
 
   @override
-  State<SyncPreviewDialog> createState() => _SyncPreviewDialogState();
+  ConsumerState<SyncPreviewDialog> createState() => _SyncPreviewDialogState();
 }
 
-class _SyncPreviewDialogState extends State<SyncPreviewDialog> {
+const _downloadKeys = {PrefKeys.downloadFormat, PrefKeys.downloadQuality};
+
+class _SyncPreviewDialogState extends ConsumerState<SyncPreviewDialog> {
   final _picked = <String>{};
 
   SyncChoice _choice(SyncDecision d) => (decision: d, settings: {..._picked});
+
+  Widget _settingRow(Set<String> keys, String title, String values) => CheckboxListTile(
+    dense: true,
+    contentPadding: EdgeInsets.zero,
+    controlAffinity: ListTileControlAffinity.leading,
+    value: _picked.containsAll(keys),
+    onChanged: (v) => setState(() => v == true ? _picked.addAll(keys) : _picked.removeAll(keys)),
+    title: Text(title),
+    subtitle: Text(values),
+  );
+
+  /// A key that does not differ, or that the other device did not send, is the local one.
+  Widget _downloadRow(AppLocalizations l, List<SettingChange> changes) {
+    final here = syncedSettings(ref.read(settingsProvider));
+    final there = {...here, for (final s in changes) s.key: s.remote};
+    String label(Map<String, Object> m) =>
+        syncDownloadLabel(l, m[PrefKeys.downloadFormat]!, m[PrefKeys.downloadQuality]!);
+    return _settingRow(
+      {for (final s in changes) s.key},
+      syncSettingLabel(l, PrefKeys.downloadQuality),
+      l.syncSettingValues(label(here), label(there)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +103,8 @@ class _SyncPreviewDialogState extends State<SyncPreviewDialog> {
       if (gone(TombstoneKind.favoriteStream) > 0) l.syncHeartRemoved(gone(TombstoneKind.favoriteStream)),
       if (incoming.isNotEmpty) l.syncIncoming(incoming.join(', ')),
     ];
+    // F-1627: the two download keys are one choice, so one row and one tick.
+    final download = [for (final s in c.settings) if (_downloadKeys.contains(s.key)) s];
     final muted = Theme.of(context).textTheme.bodySmall;
     final removals = c.deletes.length;
     return AlertDialog(
@@ -108,15 +140,13 @@ class _SyncPreviewDialogState extends State<SyncPreviewDialog> {
                 const SizedBox(height: CcDims.gap12),
                 Text(l.syncSettingsTitle, style: Theme.of(context).textTheme.titleSmall),
                 for (final s in c.settings)
-                  CheckboxListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _picked.contains(s.key),
-                    onChanged: (v) => setState(() => v == true ? _picked.add(s.key) : _picked.remove(s.key)),
-                    title: Text(syncSettingLabel(l, s.key)),
-                    subtitle: Text(l.syncSettingValues(syncSettingValue(l, s.key, s.local), syncSettingValue(l, s.key, s.remote))),
-                  ),
+                  if (!_downloadKeys.contains(s.key))
+                    _settingRow(
+                      {s.key},
+                      syncSettingLabel(l, s.key),
+                      l.syncSettingValues(syncSettingValue(l, s.key, s.local), syncSettingValue(l, s.key, s.remote)),
+                    ),
+                if (download.isNotEmpty) _downloadRow(l, download),
               ],
             ],
           ),

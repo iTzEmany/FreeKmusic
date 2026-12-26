@@ -162,6 +162,8 @@ class _Tabs extends StatelessWidget {
       builder: (context, box) => Stack(
         children: [
           Row(
+            // From the top: a shrunk label must not move its icon away from the others.
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final i in tabs)
                 Expanded(
@@ -180,6 +182,7 @@ class _Tabs extends StatelessWidget {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
+                            horizontal: CcDims.gap2,
                             vertical: _tabTop,
                           ),
                           child: Column(
@@ -193,16 +196,19 @@ class _Tabs extends StatelessWidget {
                                 color: i == selected ? cc.text : cc.textMuted,
                               ),
                               const SizedBox(height: CcDims.gap2),
-                              Text(
-                                items[i].label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelMedium
-                                    ?.copyWith(
-                                      color: i == selected
-                                          ? cc.text
-                                          : cc.textMuted,
-                                    ),
+                              // A long name in large text shrinks to its tab, it is never cut.
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  items[i].label,
+                                  maxLines: 1,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: i == selected
+                                            ? cc.text
+                                            : cc.textMuted,
+                                      ),
+                                ),
                               ),
                             ],
                           ),

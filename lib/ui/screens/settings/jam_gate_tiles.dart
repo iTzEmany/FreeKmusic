@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/jam_gate_providers.dart';
 import '../../../services/jam/jam_gate.dart';
 import 'settings_group.dart';
 
@@ -34,4 +36,21 @@ List<SettingsGroup> jamGateGroups(BuildContext context, JamGate gate) {
     if (suspended.isNotEmpty)
       SettingsGroup(title: l.jamSuspendedTitle, children: [for (final e in suspended) tile(e, until(e), gate.unsuspend)]),
   ];
+}
+
+/// The two lists as one row of the settings.
+class JamGateTiles extends ConsumerWidget {
+  const JamGateTiles({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gate = ref.watch(jamGateProvider);
+    return ListenableBuilder(
+      listenable: gate,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: jamGateGroups(context, gate),
+      ),
+    );
+  }
 }

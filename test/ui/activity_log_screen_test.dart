@@ -151,6 +151,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
+  testWidgets('a backup with no folder says it in the app language', (tester) async {
+    await pump(tester, only: [
+      LogEntry(
+        id: 9,
+        at: noon,
+        item: const ActivityItem(kind: ActivityKind.backup, key: 'b', name: null, running: false, failed: true),
+        detail: const {'error': "FileSystemException: no writable backup folder, path = ''"},
+      ),
+    ]);
+    expect(find.textContaining('Scegli dove salvarlo'), findsOneWidget);
+    expect(find.textContaining('FileSystemException'), findsNothing);
+  });
+
   testWidgets('Ferma tutto and Annulla tutto are hidden without imports', (tester) async {
     await pump(tester);
     expect(find.text('Ferma tutto'), findsNothing);

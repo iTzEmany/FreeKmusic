@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../core/audio/audio_prefs.dart';
 import '../../core/audio/queue_id.dart';
@@ -14,6 +13,7 @@ import '../stream/stream_preparer.dart';
 import 'audio_backend.dart';
 import 'episode_bookmarks.dart';
 import 'equalizer.dart';
+import 'handler_queue_edits.dart';
 import 'karaoke_link.dart';
 import 'listen_tracker.dart';
 import 'load_failure_policy.dart';
@@ -35,6 +35,7 @@ import 'remote_link.dart';
 import 'remote_transport.dart';
 import 'resume_restorer.dart';
 import 'stream_loader.dart';
+import 'task_removal.dart';
 import 'track_loader.dart';
 import 'volume_control.dart';
 import 'window_control.dart';
@@ -46,7 +47,7 @@ export 'playback_failure.dart';
 /// The player the system and the app talk to. A facade: each group of behavior (loading, failures,
 /// the session shown to the system, the queue edits, the backend's events, the transport buttons,
 /// volume, the next-track window, restore, the Jam link) lives in its own collaborator in this folder.
-class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
+class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQueueEdits {
   CodecoreAudioHandler(
     AudioBackend backend,
     this._queue,
@@ -345,6 +346,13 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     now: () => _clock(), onRadioStart: onRadioStart,
   );
 
+  @override
+  QueueEditor get queueEditor => _edit;
+  @override
+  ListenTracker get listenTracker => _listen;
+  @override
+  EpisodeBookmarks get episodeBookmarks => _bookmarks;
+
   /// The station playing now, if the current entry is a radio.
   RadioEntry? get _radioNow {
     final id = _ps.current?.id;
@@ -461,18 +469,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> restore(List<QueueId> ids, int index, Duration position, {int userAhead = 0, bool counted = false}) =>
       _restorer.restore([for (final q in ids) q.value], index, position, userAhead: userAhead).then((_) => _ps.playCounted |= counted);
 
-  /// Where the listen being recorded came from (`PlayContextKind.index`).
-  void setPlayContext(int? kind, String? name, [String? uuid]) => _listen.setContext(kind, name, uuid);
-
-  /// Uuid of the playlist the context is (F-313), when it is one.
-  String? get playContextUuid => _listen.contextUuid;
-
-  /// The context of the list started last (null: none).
-  ({int kind, String? name})? get playContext => _listen.context;
-
-  /// [playContext] as a listenable, for the providers that follow it.
-  ValueListenable<({int kind, String? name})?> get playContextListenable => _listen.contextListenable;
-
   /// The notification subtitle while a stream loads (the app sets the localized text).
   String Function() loadingLabel = () => 'Caricamento…';
 
@@ -526,6 +522,14 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> stop() => _ctl.stop();
   @override
   Future<void> seek(Duration position) => _ctl.seek(position);
+
+  /// Wired by `wireTaskRemoval`. Parking (not [stop]) ends the service and keeps track and place.
+  late final taskRemoval = TaskRemoval(pause: pause, park: () {
+    if (_ps.backend == BackendState.playing) _ev.onBackendState(BackendState.paused); // the player's event is late
+    _session.park();
+  });
+  @override
+  Future<void> onTaskRemoved() => taskRemoval.removed();
   @override
   Future<void> skipToNext() => _ctl.skipToNext();
   @override
@@ -533,24 +537,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> skipToQueueItem(int index) => _ctl.skipToQueueItem(index);
   Future<void> skipToQueueItemFull(int index) => _ctl.skipToQueueItemFull(index); // «Ascolta intero»
-  Future<void> removeFromQueue(int index) => _edit.removeFromQueue(index);
-  Future<void> removeTracks(Set<int> ids) => _edit.removeTracks(ids);
-  int insertAt(int index, QueueId id) => _edit.insertAt(index, id);
-  bool replaceQueueId(QueueId old, QueueId replacement) => _edit.replaceQueueId(old, replacement);
-  Future<void> removeQueueId(QueueId id) => _edit.removeQueueId(id);
-  void moveInQueue(int from, int to) => _edit.moveInQueue(from, to);
-
-  /// «Svuota»: everything after the current track is dropped (D-865).
-  /// Returns the queue as it was, for an undo; null with nothing playing.
-  QueueState? clearUpcoming() => _edit.clearUpcoming();
-
-  /// Undoes [clearUpcoming] while the same track still plays.
-  void restoreQueue(QueueState state) => _edit.restoreQueue(state);
-
-  /// Undo of a queue removal: see [PlayQueue.putBack].
-  void putBackInQueue(int index, QueueId id, {required bool user}) => _edit.putBackInQueue(index, id, user: user);
-  void addToQueue(QueueId id) => _edit.addToQueue(id);
-
   @override
   Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) => _ctl.setShuffleMode(shuffleMode);
 
@@ -572,12 +558,6 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler {
     _ps.current = null;
     _trackController.add(null);
   }
-
-  /// The user marked the episode [trackId] as heard by hand (see [EpisodeBookmarks.heardByHand]).
-  void episodeHeardByHand(int trackId) => _bookmarks.heardByHand(trackId);
-
-  /// The user took the heard mark off [trackId].
-  void episodeUnheardByHand(int trackId) => _bookmarks.unheardByHand(trackId);
 
   Future<void> dispose() async {
     _disposed = true;

@@ -44,7 +44,9 @@ import 'data/settings/settings_store.dart';
 import 'providers/external_share_actions.dart' show shareCardPainterProvider;
 import 'ui/widgets/share_card_maker.dart' show shareCardMaker;
 import 'providers/database_providers.dart';
+import 'providers/jam_hold.dart' show jamReleasedProvider, jamSettledProvider;
 import 'providers/jam_providers.dart' show jamProvider;
+import 'providers/task_removal_wiring.dart';
 import 'providers/jam_ui_models.dart' show JamRole;
 import 'providers/online_providers.dart' show coverFetcherProvider;
 import 'providers/startup_providers.dart' show startupSettledProvider;
@@ -95,6 +97,7 @@ import 'services/perf/perf_probe.dart';
 import 'ui/screens/database_error_app.dart';
 import 'data/repositories/stream_row_repository.dart';
 import 'data/repositories/track_write_repository.dart';
+import 'ui/screens/settings/registry/settings_registry.dart';
 
 Future<void> main(List<String> args) async {
   final sinceMain = Stopwatch()..start();
@@ -387,10 +390,13 @@ Future<void> main(List<String> args) async {
       offlineRepositoryProvider.overrideWithValue(offline),
       radioRepositoryProvider.overrideWithValue(radioRepo),
       settingsStoreProvider.overrideWithValue(settingsStore),
+      settingsEntriesProvider.overrideWithValue(settingsEntries),
       audioHandlerProvider.overrideWithValue(handler),
       radioClientProvider.overrideWithValue(radioClient),
       ytDlpServiceProvider.overrideWithValue(ytDlp),
       playbackPersistenceProvider.overrideWithValue(persistence),
+      jamReleasedProvider.overrideWithValue(handler.taskRemoval.jamOver),
+      jamSettledProvider.overrideWithValue(handler.taskRemoval.recheck),
       playerErrorsProvider.overrideWithValue(errors.stream),
       coversDirProvider.overrideWithValue(covers.dir),
       streamCacheProvider.overrideWithValue(streamCache),
@@ -398,6 +404,7 @@ Future<void> main(List<String> args) async {
     ],
   );
   language.bind(() => container.read(settingsProvider).language);
+  if (isAndroid) wireTaskRemoval(container, handler, save: persistence.flush); // the listener lives as long as the app
   // A language chosen later shows at once: buttons, loading subtitle, browse folders, tray menu.
   container.listen(settingsProvider.select((s) => s.language), (_, code) {
     handler.languageChanged(code);

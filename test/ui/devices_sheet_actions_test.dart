@@ -117,9 +117,9 @@ void main() {
     // The section where a Jam starts is named too.
     expect(find.text('Jam'), findsNWidgets(2));
     expect(find.text('Entra con un codice'), findsOneWidget);
-    await t.scrollUntilVisible(find.text('Trasloco'), 200, scrollable: find.byType(Scrollable).last);
-    expect(find.text('Trasloco'), findsOneWidget);
-    expect(find.text('Collegamento manuale'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Sposta tutto su un altro dispositivo'), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Sposta tutto su un altro dispositivo'), findsOneWidget);
+    expect(find.text('Collega a mano con indirizzo e PIN'), findsOneWidget);
     expect(find.text('Condivisione'), findsNothing);
     await t.pumpAndSettle(const Duration(seconds: 10));
     await h.dispose(t);

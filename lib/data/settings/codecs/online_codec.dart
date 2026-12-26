@@ -6,6 +6,20 @@ import 'settings_reader.dart';
 
 /// Streaming, downloads, mobile data and radio/charts.
 abstract final class OnlineCodec {
+  /// A value this version does not know (a newer one wrote it) makes the pair read as «Originale»;
+  /// it stays stored until the user picks a choice.
+  static (DownloadFormat, AudioQuality) _downloadPair(SettingsReader r) {
+    final format = r.get<String>(PrefKeys.downloadFormat), quality = r.get<String>(PrefKeys.downloadQuality);
+    if ((format != null && !DownloadFormat.values.asNameMap().containsKey(format)) ||
+        (quality != null && !AudioQuality.values.asNameMap().containsKey(quality))) {
+      return (DownloadFormat.original, AudioQuality.high);
+    }
+    return (
+      r.enumOf(DownloadFormat.values, PrefKeys.downloadFormat, DownloadFormat.m4a),
+      r.enumOf(AudioQuality.values, PrefKeys.downloadQuality, AudioQuality.high),
+    );
+  }
+
   static AppSettings read(SettingsReader r, AppSettings a) => a.copyWith(
     downloadParallel: r.get<int>(PrefKeys.downloadParallel) ?? 2,
     downloadRateLimitKBps: r.get<int>(PrefKeys.downloadRateLimitKBps) ?? 0,
@@ -21,8 +35,8 @@ abstract final class OnlineCodec {
     mobileDataReleases: r.get<bool>(PrefKeys.mobileDataReleases) ?? true,
     // The old «downloadOriginal» switch is not read: MP3 was only ever the
     // default, so everyone moves to M4A.
-    downloadFormat: r.enumOf(DownloadFormat.values, PrefKeys.downloadFormat, DownloadFormat.m4a),
-    downloadQuality: r.enumOf(AudioQuality.values, PrefKeys.downloadQuality, AudioQuality.high),
+    downloadFormat: _downloadPair(r).$1,
+    downloadQuality: _downloadPair(r).$2,
     streamQuality: r.enumOf(AudioQuality.values, PrefKeys.streamQuality, AudioQuality.high),
     radioCountry: r.get<String>(PrefKeys.radioCountry) ?? '',
     radioRegion: r.get<String>(PrefKeys.radioRegion) ?? '',

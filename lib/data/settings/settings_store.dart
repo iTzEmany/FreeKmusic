@@ -16,6 +16,7 @@ import 'codecs/settings_reader.dart';
 import 'key_value_store.dart';
 import 'playback_session.dart';
 import 'playback_session_store.dart';
+import '../../core/online/yt_types.dart' show AudioQuality, DownloadFormat;
 import 'pref_keys.dart';
 
 export 'playback_session.dart' show SavedPlayback;
@@ -97,15 +98,26 @@ class SettingsStore {
   /// stale copy of the settings in memory never decides what is written, F-202). False: a key was refused.
   Future<bool> writeSettings(AppSettings s, {AppSettings? old}) => _write(s, old ?? readSettings());
 
+  /// F-1627: a pick stores both keys itself: over an unknown stored value the pair reads the same
+  /// as before the pick, and a save by difference would write nothing.
+  Future<bool> writeDownloadPair(DownloadFormat format, AudioQuality quality) async => (await Future.wait([
+    _put(PrefKeys.downloadFormat, format.name),
+    _put(PrefKeys.downloadQuality, quality.name),
+  ])).every((ok) => ok);
+
   /// Writes every key of [s]: for a state with nothing stored to compare with (the fixtures of the settings tests).
   Future<bool> writeAllSettings(AppSettings s) => _write(s, null);
 
   Future<bool> _write(AppSettings s, AppSettings? old) async {
     var ok = true; final was = old == null ? null : AppSettingsCodec.encode(old);
-    for (final e in AppSettingsCodec.encode(s).entries) {
+    final now = AppSettingsCodec.encode(s);
+    // The two download keys are one choice: a change to either stores both.
+    const pair = [PrefKeys.downloadFormat, PrefKeys.downloadQuality];
+    final pairChanged = was != null && pair.any((k) => was[k] != now[k]);
+    for (final e in now.entries) {
       // Also an absent or wrong-typed key: the first save stores every setting (as 1.9.0 did, so a backup
       // carries them all) and heals a damaged value.
-      if (was == null || !_same(was[e.key], e.value) || !_stored(e.key, e.value)) {
+      if (was == null || (pairChanged && pair.contains(e.key)) || !_same(was[e.key], e.value) || !_stored(e.key, e.value)) {
         if (!await _put(e.key, _keepUnknown(e.key, e.value))) ok = false;
       }
     }
