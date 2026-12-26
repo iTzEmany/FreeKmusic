@@ -6,11 +6,11 @@ Le misure uguali per tutta l'app stanno in pochi componenti, usati subito dalle 
 ## Riferimenti
 Chiude F-1780, F-1781, F-1783, F-1785, F-1786, F-1787, F-1788, F-1791, F-1793, F-1794, F-1795, F-1801. Prepara F-1782 (il campo comune; lo collegano 263-268) e F-1797 (268).
 F-1784 (una riga comune per ciò che non è un brano) non si fa: con copertina e altezza comuni la differenza residua non si vede.
-Piano: `../refactor/libreria-e-ricerca/analisi.md` (§5 sui mockup, «Rete» n. 8).
+Piano: `../../refactor/libreria-e-ricerca/analisi.md` (§5 sui mockup, «Rete» n. 8).
 Decisioni: «Misure comuni (libreria-e-ricerca)», «Mockup: Libreria (libreria-e-ricerca)», «Mockup approvati (giro-natale)».
 Mockup: `../mockups/libreria-e-ricerca/libreria.html` (`#misure`) e `base.css` nella stessa cartella.
 Codice: `lib/ui/theme/tokens.dart` (`CcDims`, `buildTextTheme`), `lib/ui/theme/app_theme.dart`, `lib/ui/theme/theme_background.dart` (`AppBackground`), in `lib/ui/widgets/`: `cc_app_bar.dart`, `page_frame.dart`, `section_header.dart`, `segmented_blocks.dart`, `cc_search_field.dart`, `shelf_scroller.dart`, `async_body.dart`, `error_state.dart`, `focus_ring_button.dart`. **Ricontrolla i numeri di riga e le schermate rifatte da 255-257.**
-Area: `../architettura/ui-e-design.md`.
+Area: `../../architettura/ui-e-design.md`.
 Regole: file ≤ 600 righe, `build` ≤ 150; errori con `AppLog`; testi nelle 6 lingue; contrasto ≥ 4,5:1 per i testi e 3:1 per i bordi; bersagli ≥ 48 dp; testo al 200 %; nessun pacchetto nuovo. Immagini di riferimento: si rigenerano solo quelle delle schermate cambiate, guardandole una per una (D-20).
 
 **Se un mockup approvato di giro-natale dà un'altra misura, vince lui e la schermata non si tocca.** Scontri trovati:
@@ -80,3 +80,4 @@ Passa tra Home, Cerca e Libreria sul telefono: il titolo deve restare fermo. Gua
 - 262.3: la scelta senza colore è la spunta per i chip (tema) e il peso 700 per `SegmentedBlocks`; il conteggio dell'isola della Libreria parte dallo stesso bordo di titolo e schede (`SortBar.start`).
 - 262.5: l'anello è anche sulle righe in elenco della Libreria; il `GestureDetector` del ventaglio della Home è fuori dalla semantica (con l'intestazione separata restava un bersaglio senza nome).
 - 262.7: con lo sfondo vero e i componenti nuovi le immagini di riferimento sono aggiornate; i ritocchi dopo la revisione non ne hanno cambiata nessuna. I blocchi compatti sono alti 40 invece di 36.
+- Prova sul Redmi (26/12, dopo le ultime correzioni solo golden e test): titoli alla stessa posizione in Home, Cerca e Libreria, copertine 48, filtri rettangolari con spunta, selezione che non sposta la lista, tema chiaro, testo fino a 1,84 (il telefono non permette 2,0). Corretti rispetto al mockup: fondo dei blocchi non scelti, riga «Ordina per» su due righe, foglio, vuoto sotto «I tuoi podcast». Le righe «Scopri» dei podcast tagliate a testo grande passano alla 266.
