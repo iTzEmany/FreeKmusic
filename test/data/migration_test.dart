@@ -177,7 +177,7 @@ void main() {
     await db.close();
   });
 
-  test('v6 database gets the history, smart playlist and tag tables and keeps its data', () async {
+  test('v6 database gets the history and smart playlist tables and keeps its data', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -218,7 +218,7 @@ void main() {
             .map((r) => r.read<String>('name'));
     expect(
       tables,
-      containsAll(['plays', 'smart_playlists', 'user_tags', 'track_tags']),
+      containsAll(['plays', 'smart_playlists']),
     );
     expect(
       await db.select(db.plays).get(),
@@ -226,8 +226,7 @@ void main() {
       reason: 'new tables start empty',
     );
     expect(await db.select(db.smartPlaylists).get(), isEmpty);
-    expect(await db.select(db.userTags).get(), isEmpty);
-    expect(await db.select(db.trackTags).get(), isEmpty);
+    expect(tables, isNot(anyOf(contains('user_tags'), contains('track_tags'))));
     final indexes =
         (await db
                 .customSelect(
@@ -448,7 +447,7 @@ void main() {
     await db.close();
   });
 
-  test('deleting a track takes its listens and its tag links with it, and a tag name is unique ignoring case', () async {
+  test('deleting a track takes its listens with it', () async {
     final db = AppDatabase(NativeDatabase.memory());
     await db
         .into(db.tracks)
@@ -464,27 +463,11 @@ void main() {
           ),
         );
     final trackId = (await db.select(db.tracks).getSingle()).id;
-    final tagId = await db
-        .into(db.userTags)
-        .insert(UserTagsCompanion.insert(name: 'Live'));
-    await db
-        .into(db.trackTags)
-        .insert(TrackTagsCompanion.insert(trackId: trackId, tagId: tagId));
     await db
         .into(db.plays)
         .insert(PlaysCompanion.insert(trackId: trackId, playedAt: 5));
-    await expectLater(
-      db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'LIVE')),
-      throwsA(anything),
-    );
     await (db.delete(db.tracks)..where((t) => t.id.equals(trackId))).go();
     expect(await db.select(db.plays).get(), isEmpty);
-    expect(await db.select(db.trackTags).get(), isEmpty);
-    expect(
-      await db.select(db.userTags).get(),
-      hasLength(1),
-      reason: 'the label stays',
-    );
     await db.close();
   });
 

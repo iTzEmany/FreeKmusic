@@ -1508,56 +1508,6 @@
     }
   },
   "smartAutoNote": "La liste se met à jour toute seule.",
-  "tagsTitle": "Étiquettes",
-  "tagsCount": "{count, plural, =0{0 étiquette} one{1 étiquette} other{{count} étiquettes}}",
-  "@tagsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tagsEllipsis": "Étiquettes…",
-  "tagNew": "Nouvelle étiquette",
-  "tagRename": "Renommer l’étiquette",
-  "tagColor": "Couleur",
-  "tagNoColor": "Aucune couleur",
-  "tagNameTaken": "Une étiquette porte déjà ce nom",
-  "tagDeleteTitle": "Supprimer l’étiquette « {name} » ?",
-  "@tagDeleteTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagDeleteBody": "Seule l’étiquette est retirée des titres : ils restent dans la bibliothèque.",
-  "tagsEmpty": "Pas encore d’étiquettes : créez-en une depuis le menu d’un titre.",
-  "tagAddToSelection": "Ajouter une étiquette…",
-  "tagRemoveFromSelection": "Retirer une étiquette…",
-  "tagAssigned": "{count, plural, =0{0 titre étiqueté « {name} »} one{1 titre étiqueté « {name} »} other{{count} titres étiquetés « {name} »}}",
-  "@tagAssigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagUnassigned": "{count, plural, =0{« {name} » retirée de 0 titre} one{« {name} » retirée de 1 titre} other{« {name} » retirée de {count} titres}}",
-  "@tagUnassigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagNoneToRemove": "Les titres choisis n’ont pas d’étiquettes.",
   "duplicatesTitle": "Doublons",
   "duplicatesExactBadge": "Identiques",
   "duplicatesProbableBadge": "Probables",
@@ -2074,14 +2024,6 @@
       }
     }
   },
-  "restoreMergeTags": "{count, plural, =0{0 tags ajoutés} one{1 tag ajouté} other{{count} tags ajoutés}}",
-  "@restoreMergeTags": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoreMergeSmart": "{count, plural, =0{0 playlists intelligentes ajoutées} one{1 playlist intelligente ajoutée} other{{count} playlists intelligentes ajoutées}}",
   "@restoreMergeSmart": {
     "placeholders": {
@@ -2114,7 +2056,7 @@
       }
     }
   },
-  "restoreMergeDbUnreadable": "La base de données de la sauvegarde est illisible : historique, tags, playlists intelligentes et podcasts n’ont pas été fusionnés.",
+  "restoreMergeDbUnreadable": "La base de données de la sauvegarde est illisible : historique, playlists intelligentes et podcasts n’ont pas été fusionnés.",
   "restoreNotFound": "Titres introuvables",
   "restoreCopyList": "Copier la liste",
   "restoreFailed": "Échec de la restauration. Réessayez avec une autre sauvegarde.",
@@ -3432,7 +3374,6 @@
   "smartGroupMusic": "Musique",
   "smartGroupListening": "Écoute",
   "smartGroupFile": "Fichier",
-  "smartFieldTag": "Tags",
   "smartFieldAlbumArtist": "Artiste de l’album",
   "smartFieldCountry": "Nationalité",
   "smartFieldPlays": "Écoutes",
@@ -3965,7 +3906,7 @@
   "karaokeIdleReminder": "Karaoké activé depuis 20 minutes sans être utilisé",
   "karaokeTurnOff": "Désactiver",
   "instrumentalTrack": "Morceau instrumental",
-  "backupContents": "La sauvegarde contient : bibliothèque, pochettes, playlists (intelligentes aussi) et favoris, écoutes, étiquettes, paroles, radios, podcasts, artistes suivis, réglages et thèmes. La musique n’y est pas.",
+  "backupContents": "La sauvegarde contient : bibliothèque, pochettes, playlists (intelligentes aussi) et favoris, écoutes, paroles, radios, podcasts, artistes suivis, réglages et thèmes. La musique n’y est pas.",
   "backupExportPlaylists": "Exporter les playlists",
   "backupExportPlaylistsHint": "Un fichier par playlist, à utiliser ailleurs.",
   "backupImportPlaylists": "Importer des playlists",
@@ -4180,14 +4121,6 @@
   },
   "syncPlays": "{count, plural, =0{0 écoutes} one{1 écoute} other{{count} écoutes}}",
   "@syncPlays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncTags": "{count, plural, =0{0 tags} one{1 tag} other{{count} tags}}",
-  "@syncTags": {
     "placeholders": {
       "count": {
         "type": "int"

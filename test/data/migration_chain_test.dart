@@ -12,6 +12,9 @@ import '../support/temp_dir.dart';
 // (test/fixtures/db/schema_v*.json) were produced by the code of the commit that introduced each
 // schema version, on synthetic data (shadow rows, discs, streams, tombstones, offline files...).
 
+// Dropped by the v32 step (F-1871): migration_v32_user_tags_test.dart.
+const _labels = {'user_tags', 'track_tags'};
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -42,7 +45,7 @@ void main() {
       test('keeps every row, value by value', () async {
         final rows = f['rows'] as Map<String, dynamic>;
         expect(rows['tracks'], isNotEmpty, reason: 'the fixture is not empty');
-        for (final table in rows.keys) {
+        for (final table in rows.keys.where((t) => !_labels.contains(t))) {
           final before = fixtureRows(f, table);
           if (before.isEmpty) continue;
           final cols = before.first.keys.join(', ');
@@ -113,7 +116,7 @@ void main() {
       r['missing'] = 1;
     }
     for (final t in tables) {
-      if (before[t]!.isEmpty) continue;
+      if (before[t]!.isEmpty || _labels.contains(t)) continue;
       final after = await db.customSelect('SELECT ${before[t]!.first.keys.join(', ')} FROM $t ORDER BY rowid').get();
       expect(after.map((r) => r.data).toList(), before[t], reason: 'table $t');
     }

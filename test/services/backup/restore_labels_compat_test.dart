@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/smart_playlist_repository.dart';
+import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -14,6 +16,16 @@ import '../../support/temp_dir.dart';
 // and merged. Two groups: what the labels removal must never change, and the labels themselves (flipped by 260).
 final _zip = File('test/fixtures/backup/v31_labels_backup.zip');
 
+const _labelTables = "SELECT name FROM sqlite_master WHERE name IN ('user_tags', 'track_tags')";
+
+/// Opening a smart playlist runs its saved rules: it must not fail on a `tag:` one.
+Future<void> _opensEverySmartPlaylist(AppDatabase db) async {
+  final smart = SmartPlaylistRepository(db, TrackRepository(db));
+  for (final s in await db.select(db.smartPlaylists).get()) {
+    await smart.watchTracks(s).first;
+  }
+}
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late Directory dir;
@@ -22,10 +34,10 @@ void main() {
     SharedPreferences.setMockInitialValues({'deviceId': 'this-device'});
   });
 
-  Future<AppDatabase> replace() async {
+  Future<AppDatabase> replace([File? zip]) async {
     final prefs = await SharedPreferences.getInstance();
     final staging = Directory(p.join(dir.path, 'restore'));
-    await stageFullRestore(_zip, staging);
+    await stageFullRestore(zip ?? _zip, staging);
     final dbFile = File(p.join(dir.path, 'codecore.sqlite'));
     expect(
       await applyPendingRestore(dbFile: dbFile, staging: staging, prefs: prefs, coversDir: Directory(p.join(dir.path, 'covers')), schemaVersion: kSchemaVersion),
@@ -37,7 +49,7 @@ void main() {
   }
 
   /// A library with the backup's four files elsewhere, plus a favourite and a listen the backup does not have.
-  Future<AppDatabase> merge() async {
+  Future<AppDatabase> merge([File? zip]) async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     var id = 0;
@@ -48,7 +60,7 @@ void main() {
           addedAt: 1, durationMs: Value(180000 + id * 1000), isFavorite: Value(title == 'Four')));
     }
     await db.into(db.plays).insert(PlaysCompanion.insert(trackId: 4, playedAt: 7));
-    await mergeBackup(_zip, db, Directory(p.join(dir.path, 'covers')), prefs: await SharedPreferences.getInstance());
+    await mergeBackup(zip ?? _zip, db, Directory(p.join(dir.path, 'covers')), prefs: await SharedPreferences.getInstance());
     return db;
   }
 
@@ -89,18 +101,26 @@ void main() {
 
   // Flipped by F-1871 (fase 260)
   group('labels', () {
-    const tagSql = 'SELECT name, color FROM user_tags ORDER BY name';
-    const taggedSql = 'SELECT t.title, u.name FROM track_tags x JOIN tracks t ON t.id = x.track_id '
-        'JOIN user_tags u ON u.id = x.tag_id ORDER BY t.title, u.name';
     const ruleSql = "SELECT name, rules FROM smart_playlists WHERE rules LIKE '%tag:%' ORDER BY name";
 
     for (final (name, load) in [('Sostituisci', replace), ('Unisci', merge)]) {
-      test('$name keeps labels, links and label rules', () async {
+      test('$name leaves the labels out, the label rules come in and open', () async {
         final db = await load();
-        expect(await lines(db, tagSql), ['Calm|null', 'Gym|3']);
-        expect(await lines(db, taggedSql), ['One|Calm', 'One|Gym', 'Two|Gym']);
+        expect(await lines(db, _labelTables), isEmpty);
         expect(await lines(db, ruleSql), ['With gym|tag:gym', 'Without gym|-tag:gym']);
+        await _opensEverySmartPlaylist(db);
       });
+    }
+
+    for (final old in ['v14_backup', 'v28_backup']) {
+      for (final (name, load) in [('Sostituisci', replace), ('Unisci', merge)]) {
+        test('$old, $name: no label tables, every smart playlist opens', () async {
+          final db = await load(File('test/fixtures/backup/$old.zip'));
+          expect(await lines(db, _labelTables), isEmpty);
+          expect(await lines(db, 'SELECT title FROM tracks'), isNotEmpty);
+          await _opensEverySmartPlaylist(db);
+        });
+      }
     }
   });
 }

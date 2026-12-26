@@ -121,19 +121,6 @@ class _Dev {
         ),
       );
 
-  Future<void> tag(String name, List<String> on) async {
-    final tagId = await db
-        .into(db.userTags)
-        .insert(UserTagsCompanion.insert(name: name));
-    for (final n in on) {
-      await db
-          .into(db.trackTags)
-          .insert(
-            TrackTagsCompanion.insert(trackId: await id(n), tagId: tagId),
-          );
-    }
-  }
-
   Future<void> save(String k) => streamRows.saveStream(_yt(k));
 
   Future<void> unsave(String k) => streamRows.setSaved('youtube:$k', false);
@@ -169,14 +156,7 @@ class _Dev {
       for (final r in await db.select(db.plays).get())
         '${(await tracks.getById(r.trackId))!.title}@${r.playedAt}',
     ]..sort();
-    final tg =
-        (await sync.tags()).tagged
-            .map((t) => '${t.ref.title}:${(t.tags.toList()..sort()).join("+")}')
-            .toList()
-          ..sort();
-    final tags = [for (final t in await db.select(db.userTags).get()) t.name]
-      ..sort();
-    return 'PL=$pl FAV=$fav SAVED=$saved HEART=$hearts TEXT=$tx PLAYS=$plays TAGGED=$tg TAGS=$tags SET=${syncedSettings(settings)}';
+    return 'PL=$pl FAV=$fav SAVED=$saved HEART=$hearts TEXT=$tx PLAYS=$plays SET=${syncedSettings(settings)}';
   }
 
   /// The library rows (kind 0) without the lyrics, which a sync may legitimately fill.
@@ -200,7 +180,6 @@ Future<SyncPlan> _plan(_Dev me, _Dev other, {required bool mine}) async {
   // The other device's data as the routes send it: through JSON (and, as the client does for a device that is not
   // «mine», nothing but the playlists is read).
   Object? wire(Object? j) => jsonDecode(jsonEncode(j));
-  final tags = await other.sync.tags();
   final side = !mine
       ? const SyncSide()
       : SyncSide(
@@ -211,8 +190,6 @@ Future<SyncPlan> _plan(_Dev me, _Dev other, {required bool mine}) async {
           tables: TablesBundle(
             texts: [for (final t in (await other.sync.texts(0)).texts) ?TextEntry.tryParse(wire(t.toJson()))],
             plays: [for (final x in await other.sync.plays()) ?PlayEntry.tryParse(wire(x.toJson()))],
-            tags: [for (final t in tags.tags) ?TagEntry.tryParse(wire(t.toJson()))],
-            tagged: [for (final t in tags.tagged) ?TaggedTrack.tryParse(wire(t.toJson()))],
             excluded: parseExcluded(wire([for (final e in await other.sync.excluded()) e.toJson()])),
             trims: parseTrims(wire([for (final e in await other.sync.trims()) e.toJson()])),
           ),
@@ -327,7 +304,6 @@ void main() {
       await a.heart(_s1, true);
       await a.setLyrics('a', 'lyrics of a');
       await a.play('a', 1000);
-      await a.tag('rock', ['a']);
     });
     await b.at(() async {
       await b.favorites.toggle('album', 'art|alb1');
@@ -335,7 +311,6 @@ void main() {
       await b.heart(_s2, true);
       await b.setLyrics('b', 'lyrics of b');
       await b.play('b', 2000);
-      await b.tag('sera', ['b', 'c']);
     });
     b.settings = b.settings.copyWith(theme: 'oled');
     await twoRoundsThenQuiet('phase 1');
@@ -555,7 +530,6 @@ void main() {
           exportTombstones: b.sync.tombstones,
           exportSettings: () async => <String, Object>{},
           exportPlays: b.sync.plays,
-          exportTags: b.sync.tags,
           exportExcluded: b.sync.excluded,
           exportTrims: b.sync.trims,
           exportTexts: b.sync.texts,
@@ -647,8 +621,6 @@ void main() {
       'HEART',
       'TEXT',
       'PLAYS',
-      'TAGGED',
-      'TAGS',
       'SET',
     ]) {
       for (var i = 0; i < 2; i++) {
@@ -725,7 +697,6 @@ void main() {
       await b.save(_s3);
       await b.setLyrics('b', 'lyrics of b');
       await b.play('b', 2000);
-      await b.tag('sera', ['b']);
     });
     b.settings = b.settings.copyWith(theme: 'oled', accent: 'rosso');
     final node = OfferNode(
@@ -740,7 +711,6 @@ void main() {
           exportTombstones: b.sync.tombstones,
           exportSettings: () async => syncedSettings(b.settings),
           exportPlays: b.sync.plays,
-          exportTags: b.sync.tags,
           exportExcluded: b.sync.excluded,
           exportTrims: b.sync.trims,
           exportTexts: b.sync.texts,
@@ -771,7 +741,7 @@ void main() {
     // The user picks only the theme: no setting is applied by itself.
     a.settings = applySettings(a.settings, [for (final c in plan.collections.settings) if (c.key == 'theme') c]);
     final state = await a.state();
-    for (final w in ['PB', 'art|alb1', 'youtube:$_s3', 'lyrics of b', 'b@2000', 'sera']) {
+    for (final w in ['PB', 'art|alb1', 'youtube:$_s3', 'lyrics of b', 'b@2000']) {
       expect(state, contains(w));
     }
     expect(a.settings.theme, 'oled');

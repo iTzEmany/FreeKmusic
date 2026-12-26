@@ -91,12 +91,6 @@ void main() {
     await db.into(db.plays).insert(PlaysCompanion.insert(trackId: dupA, playedAt: 20));
     await db.into(db.plays).insert(PlaysCompanion.insert(trackId: dupB, playedAt: 30));
     await db.into(db.plays).insert(PlaysCompanion.insert(trackId: keep, playedAt: 40));
-    final rock = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'rock'));
-    final live = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'live'));
-    final chill = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'chill'));
-    for (final (t, g) in [(keep, rock), (dupA, rock), (dupA, live), (dupB, chill)]) {
-      await db.into(db.trackTags).insert(TrackTagsCompanion.insert(trackId: t, tagId: g));
-    }
     final imp = await db.into(db.playlistImports).insert(PlaylistImportsCompanion.insert(
         playlistId: p1, sourceName: 'x.csv', createdAt: 1));
     await db.into(db.playlistImportItems).insert(PlaylistImportItemsCompanion.insert(
@@ -180,16 +174,13 @@ void main() {
     expect((await tracks.getById(b))!.ignored, isTrue);
   });
 
-  test('listens, tags and import rows move to the kept track', () async {
+  test('listens and import rows move to the kept track', () async {
     await build();
     await repo.merge(keep, [dupA, dupB]);
 
     final plays = await db.select(db.plays).get();
     expect(plays.map((p) => p.trackId).toSet(), {keep});
     expect(plays, hasLength(4));
-    final links = await db.select(db.trackTags).get();
-    expect(links.map((l) => l.trackId).toSet(), {keep});
-    expect(links, hasLength(3), reason: 'rock once, live and chill moved');
     final item = await db.select(db.playlistImportItems).getSingle();
     expect(item.trackId, keep);
   });
@@ -255,7 +246,7 @@ void main() {
 
   test('an error half way through leaves everything as it was', () async {
     await build(onStep: (step) {
-      if (step == 'tags') throw StateError('disk full');
+      if (step == 'imports') throw StateError('disk full');
     });
     final before = {
       'p1': await listOf(p1),
@@ -274,7 +265,6 @@ void main() {
     expect(await listOf(p1), before['p1']);
     expect(await listOf(p4), before['p4']);
     expect((await db.select(db.plays).get()).map((p) => '${p.trackId}:${p.playedAt}').toList()..sort(), before['plays']);
-    expect((await db.select(db.trackTags).get()).map((l) => l.trackId).toSet(), {keep, dupA, dupB});
     expect((await db.select(db.playlistImportItems).getSingle()).trackId, dupA);
   });
 

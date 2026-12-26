@@ -33,7 +33,7 @@ const kMaxWantedTracks = 500;
 /// * `GET /playlists` — every playlist in the portable format.
 /// * `GET /collections` — everything else but the lyrics, mine only: favourite albums and playlists, streamed tracks
 ///   saved or hearted (`StreamEntry`, with dates), deletions (`{kind, key, deletedAt}`), the settings that do not
-///   depend on the device ([syncedSettings]), the latest listens, the tags and the tags of each track. Any other
+///   depend on the device ([syncedSettings]), the latest listens. Any other
 ///   trusted caller gets every list empty (and the server reads nothing), so nothing is deleted there.
 /// * `GET /inventory` — the music this device holds (`{v: 1, at, tracks}`, at most [kMaxSyncItems]), mine only (403 to
 ///   any other trusted caller).
@@ -48,7 +48,6 @@ Router buildSyncRouter({
   required Future<List<TombstoneData>> Function() exportTombstones,
   required Future<Map<String, Object>> Function() exportSettings,
   required Future<List<PlayEntry>> Function() exportPlays,
-  required Future<({List<TagEntry> tags, List<TaggedTrack> tagged})> Function() exportTags,
   required Future<List<ExcludeEntry>> Function() exportExcluded,
   Future<List<TrimEntry>> Function()? exportTrims,
   required Future<({List<TextEntry> texts, int? next})> Function(int after) exportTexts,
@@ -73,21 +72,21 @@ Router buildSyncRouter({
   router.get('/collections', (Request r) async {
     final fp = trustedCaller(r);
     if (fp == null) return json(403, {'error': 'not trusted'});
+    // 1.8.0-1.9.2 fail without the `tags` and `tagged` keys: they travel empty.
     if (!isMine(fp)) {
       return json(200, {
         'favorites': const [], 'streams': const [], 'tombstones': const [], 'settings': const {},
         'plays': const [], 'tags': const [], 'tagged': const [], 'excluded': const [], 'trims': const [],
       });
     }
-    final tags = await exportTags();
     final body = {
       'favorites': [for (final f in await exportFavorites()) f.toJson()],
       'streams': [for (final e in await exportStreams()) e.toJson()],
       'tombstones': [for (final t in await exportTombstones()) t.toJson()],
       'settings': await exportSettings(),
       'plays': [for (final p in await exportPlays()) p.toJson()],
-      'tags': [for (final t in tags.tags) t.toJson()],
-      'tagged': [for (final t in tags.tagged) t.toJson()],
+      'tags': const [],
+      'tagged': const [],
       'excluded': [for (final e in await exportExcluded()) e.toJson()],
       'trims': [for (final e in await exportTrims?.call() ?? const <TrimEntry>[]) e.toJson()],
     };

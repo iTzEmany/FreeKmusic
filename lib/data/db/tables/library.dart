@@ -175,26 +175,6 @@ class SmartPlaylists extends Table {
   IntColumn get createdAt => integer()();
 }
 
-/// The user's own labels for tracks (distinct from the file tags).
-class UserTags extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get name =>
-      text().customConstraint('NOT NULL UNIQUE COLLATE NOCASE')();
-
-  /// Index of one of the eight accent tokens; null = none.
-  IntColumn get color => integer().nullable()();
-}
-
-class TrackTags extends Table {
-  IntColumn get trackId =>
-      integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
-  IntColumn get tagId =>
-      integer().references(UserTags, #id, onDelete: KeyAction.cascade)();
-
-  @override
-  Set<Column> get primaryKey => {trackId, tagId};
-}
-
 /// A credit (writer, producer, ...) of a track, from an online source.
 @TableIndex(name: 'track_credits_name_key', columns: {#nameKey})
 @DataClassName('TrackCreditRow')

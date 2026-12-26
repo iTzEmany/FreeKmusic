@@ -86,7 +86,6 @@ void main() {
           exportTombstones: sync.tombstones,
           exportSettings: () async => {},
           exportPlays: sync.plays,
-          exportTags: sync.tags,
           exportExcluded: sync.excluded,
           exportTexts: sync.texts,
           isTrusted: (fp) => fp == idA.fingerprint,

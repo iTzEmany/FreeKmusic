@@ -33,7 +33,6 @@ Map<String, Handler> hubSecureRoutes({
         exportSettings: () async => syncedSettings(read(settingsProvider)),
         // With the history off here nothing is sent: the listens of this device are not recorded, nor shared.
         exportPlays: () async => read(settingsProvider).recordHistory ? sync.plays() : const [],
-        exportTags: sync.tags,
         exportExcluded: sync.excluded,
         exportTrims: sync.trims,
         exportTexts: sync.texts,

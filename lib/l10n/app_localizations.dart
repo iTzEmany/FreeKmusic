@@ -4543,102 +4543,6 @@ abstract class AppLocalizations {
   /// **'L’elenco si aggiorna da solo.'**
   String get smartAutoNote;
 
-  /// No description provided for @tagsTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Etichette'**
-  String get tagsTitle;
-
-  /// No description provided for @tagsCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 etichetta} other{{count} etichette}}'**
-  String tagsCount(int count);
-
-  /// No description provided for @tagsEllipsis.
-  ///
-  /// In it, this message translates to:
-  /// **'Etichette…'**
-  String get tagsEllipsis;
-
-  /// No description provided for @tagNew.
-  ///
-  /// In it, this message translates to:
-  /// **'Nuova etichetta'**
-  String get tagNew;
-
-  /// No description provided for @tagRename.
-  ///
-  /// In it, this message translates to:
-  /// **'Rinomina etichetta'**
-  String get tagRename;
-
-  /// No description provided for @tagColor.
-  ///
-  /// In it, this message translates to:
-  /// **'Colore'**
-  String get tagColor;
-
-  /// No description provided for @tagNoColor.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun colore'**
-  String get tagNoColor;
-
-  /// No description provided for @tagNameTaken.
-  ///
-  /// In it, this message translates to:
-  /// **'Esiste già un’etichetta con questo nome'**
-  String get tagNameTaken;
-
-  /// No description provided for @tagDeleteTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Eliminare l’etichetta «{name}»?'**
-  String tagDeleteTitle(String name);
-
-  /// No description provided for @tagDeleteBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Si rimuove solo l’etichetta dai brani: i brani restano nella libreria.'**
-  String get tagDeleteBody;
-
-  /// No description provided for @tagsEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna etichetta: creane una dal menu di un brano.'**
-  String get tagsEmpty;
-
-  /// No description provided for @tagAddToSelection.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi etichetta…'**
-  String get tagAddToSelection;
-
-  /// No description provided for @tagRemoveFromSelection.
-  ///
-  /// In it, this message translates to:
-  /// **'Rimuovi etichetta…'**
-  String get tagRemoveFromSelection;
-
-  /// No description provided for @tagAssigned.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano etichettato «{name}»} other{{count} brani etichettati «{name}»}}'**
-  String tagAssigned(int count, String name);
-
-  /// No description provided for @tagUnassigned.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{«{name}» rimossa da 1 brano} other{«{name}» rimossa da {count} brani}}'**
-  String tagUnassigned(int count, String name);
-
-  /// No description provided for @tagNoneToRemove.
-  ///
-  /// In it, this message translates to:
-  /// **'I brani scelti non hanno etichette.'**
-  String get tagNoneToRemove;
-
   /// No description provided for @duplicatesTitle.
   ///
   /// In it, this message translates to:
@@ -5634,12 +5538,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 ascolto aggiunto allo storico} other{{count} ascolti aggiunti allo storico}}'**
   String restoreMergePlays(int count);
 
-  /// No description provided for @restoreMergeTags.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 tag aggiunto} other{{count} tag aggiunti}}'**
-  String restoreMergeTags(int count);
-
   /// No description provided for @restoreMergeSmart.
   ///
   /// In it, this message translates to:
@@ -5667,7 +5565,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreMergeDbUnreadable.
   ///
   /// In it, this message translates to:
-  /// **'Il database del backup non si legge: storico, tag, playlist smart e podcast non sono stati uniti.'**
+  /// **'Il database del backup non si legge: storico, playlist smart e podcast non sono stati uniti.'**
   String get restoreMergeDbUnreadable;
 
   /// No description provided for @restoreNotFound.
@@ -9940,12 +9838,6 @@ abstract class AppLocalizations {
   /// **'File'**
   String get smartGroupFile;
 
-  /// No description provided for @smartFieldTag.
-  ///
-  /// In it, this message translates to:
-  /// **'Tag'**
-  String get smartFieldTag;
-
   /// No description provided for @smartFieldAlbumArtist.
   ///
   /// In it, this message translates to:
@@ -12091,7 +11983,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupContents.
   ///
   /// In it, this message translates to:
-  /// **'Il backup contiene: libreria, copertine, playlist (anche intelligenti) e preferiti, ascolti, etichette, testi, radio, podcast, artisti seguiti, impostazioni e temi. La musica non c’è.'**
+  /// **'Il backup contiene: libreria, copertine, playlist (anche intelligenti) e preferiti, ascolti, testi, radio, podcast, artisti seguiti, impostazioni e temi. La musica non c’è.'**
   String get backupContents;
 
   /// No description provided for @backupExportPlaylists.
@@ -12369,12 +12261,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{1 ascolto} other{{count} ascolti}}'**
   String syncPlays(int count);
-
-  /// No description provided for @syncTags.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 tag} other{{count} tag}}'**
-  String syncTags(int count);
 
   /// No description provided for @syncIncoming.
   ///

@@ -15,8 +15,6 @@ class BackupDbData {
   BackupDbData({
     this.tracks = const [],
     this.plays = const [],
-    this.userTags = const [],
-    this.trackTags = const [],
     this.smartPlaylists = const [],
     this.podcasts = const [],
     this.podcastEpisodes = const [],
@@ -27,8 +25,6 @@ class BackupDbData {
   /// Rows with `id`, `cover_key`, `cover_source`, `has_cover`.
   final List<BackupRow> tracks;
   final List<BackupRow> plays;
-  final List<BackupRow> userTags;
-  final List<BackupRow> trackTags;
   final List<BackupRow> smartPlaylists;
   final List<BackupRow> podcasts;
   final List<BackupRow> podcastEpisodes;
@@ -44,8 +40,6 @@ class BackupDbData {
 
 const _columns = <String, List<String>>{
   'plays': ['track_id', 'played_at', 'ms_played', 'context', 'context_name', 'context_uuid'],
-  'user_tags': ['id', 'name', 'color'],
-  'track_tags': ['track_id', 'tag_id'],
   'smart_playlists': ['name', 'rules', 'sort', 'limit_count', 'created_at'],
   'podcasts': [
     'id', 'feed_url', 'title', 'author', 'image_url', 'cover_key',
@@ -75,8 +69,6 @@ BackupDbData readBackupDb(File file) {
     return BackupDbData(
       tracks: tracks,
       plays: rows('plays'),
-      userTags: rows('user_tags'),
-      trackTags: rows('track_tags'),
       smartPlaylists: rows('smart_playlists'),
       podcasts: rows('podcasts'),
       podcastEpisodes: rows('podcast_episodes'),

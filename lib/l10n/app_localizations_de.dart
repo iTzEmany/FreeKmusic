@@ -2772,82 +2772,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get smartAutoNote => 'Die Liste aktualisiert sich von selbst.';
 
   @override
-  String get tagsTitle => 'Labels';
-
-  @override
-  String tagsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Labels',
-      one: '1 Label',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tagsEllipsis => 'Labels …';
-
-  @override
-  String get tagNew => 'Neues Label';
-
-  @override
-  String get tagRename => 'Label umbenennen';
-
-  @override
-  String get tagColor => 'Farbe';
-
-  @override
-  String get tagNoColor => 'Keine Farbe';
-
-  @override
-  String get tagNameTaken => 'Ein Label mit diesem Namen gibt es schon';
-
-  @override
-  String tagDeleteTitle(String name) {
-    return 'Das Label „$name“ löschen?';
-  }
-
-  @override
-  String get tagDeleteBody =>
-      'Nur das Label wird von den Titeln entfernt: Sie bleiben in der Bibliothek.';
-
-  @override
-  String get tagsEmpty =>
-      'Noch keine Labels: Lege eines im Menü eines Titels an.';
-
-  @override
-  String get tagAddToSelection => 'Label hinzufügen …';
-
-  @override
-  String get tagRemoveFromSelection => 'Label entfernen …';
-
-  @override
-  String tagAssigned(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Titel mit „$name“ versehen',
-      one: '1 Titel mit „$name“ versehen',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String tagUnassigned(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '„$name“ von $count Titeln entfernt',
-      one: '„$name“ von 1 Titel entfernt',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tagNoneToRemove => 'Die gewählten Titel haben keine Labels.';
-
-  @override
   String get duplicatesTitle => 'Duplikate';
 
   @override
@@ -3617,17 +3541,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String restoreMergeTags(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Tags hinzugefügt',
-      one: '1 Tag hinzugefügt',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String restoreMergeSmart(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3673,7 +3586,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get restoreMergeDbUnreadable =>
-      'Die Datenbank des Backups ist nicht lesbar: Verlauf, Tags, Smart-Playlists und Podcasts wurden nicht zusammengeführt.';
+      'Die Datenbank des Backups ist nicht lesbar: Verlauf, Smart-Playlists und Podcasts wurden nicht zusammengeführt.';
 
   @override
   String get restoreNotFound => 'Nicht gefundene Titel';
@@ -6301,9 +6214,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get smartGroupFile => 'Datei';
 
   @override
-  String get smartFieldTag => 'Tags';
-
-  @override
   String get smartFieldAlbumArtist => 'Albuminterpret';
 
   @override
@@ -7678,7 +7588,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get backupContents =>
-      'Das Backup enthält: Bibliothek, Cover, Playlists (auch intelligente) und Favoriten, Wiedergaben, Tags, Songtexte, Radios, Podcasts, gefolgte Künstler, Einstellungen und Designs. Die Musik selbst ist nicht dabei.';
+      'Das Backup enthält: Bibliothek, Cover, Playlists (auch intelligente) und Favoriten, Wiedergaben, Songtexte, Radios, Podcasts, gefolgte Künstler, Einstellungen und Designs. Die Musik selbst ist nicht dabei.';
 
   @override
   String get backupExportPlaylists => 'Playlists exportieren';
@@ -7941,17 +7851,6 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$count Wiedergaben',
       one: '1 Wiedergabe',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncTags(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Tags',
-      one: '1 Tag',
     );
     return '$_temp0';
   }

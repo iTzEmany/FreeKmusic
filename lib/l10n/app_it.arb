@@ -1703,56 +1703,6 @@
     }
   },
   "smartAutoNote": "L’elenco si aggiorna da solo.",
-  "tagsTitle": "Etichette",
-  "tagsCount": "{count, plural, one{1 etichetta} other{{count} etichette}}",
-  "@tagsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tagsEllipsis": "Etichette…",
-  "tagNew": "Nuova etichetta",
-  "tagRename": "Rinomina etichetta",
-  "tagColor": "Colore",
-  "tagNoColor": "Nessun colore",
-  "tagNameTaken": "Esiste già un’etichetta con questo nome",
-  "tagDeleteTitle": "Eliminare l’etichetta «{name}»?",
-  "@tagDeleteTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagDeleteBody": "Si rimuove solo l’etichetta dai brani: i brani restano nella libreria.",
-  "tagsEmpty": "Nessuna etichetta: creane una dal menu di un brano.",
-  "tagAddToSelection": "Aggiungi etichetta…",
-  "tagRemoveFromSelection": "Rimuovi etichetta…",
-  "tagAssigned": "{count, plural, one{1 brano etichettato «{name}»} other{{count} brani etichettati «{name}»}}",
-  "@tagAssigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagUnassigned": "{count, plural, one{«{name}» rimossa da 1 brano} other{«{name}» rimossa da {count} brani}}",
-  "@tagUnassigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagNoneToRemove": "I brani scelti non hanno etichette.",
   "duplicatesTitle": "Duplicati",
   "duplicatesExactBadge": "Identici",
   "duplicatesProbableBadge": "Probabili",
@@ -2276,14 +2226,6 @@
       }
     }
   },
-  "restoreMergeTags": "{count, plural, one{1 tag aggiunto} other{{count} tag aggiunti}}",
-  "@restoreMergeTags": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoreMergeSmart": "{count, plural, one{1 playlist smart aggiunta} other{{count} playlist smart aggiunte}}",
   "@restoreMergeSmart": {
     "placeholders": {
@@ -2316,7 +2258,7 @@
       }
     }
   },
-  "restoreMergeDbUnreadable": "Il database del backup non si legge: storico, tag, playlist smart e podcast non sono stati uniti.",
+  "restoreMergeDbUnreadable": "Il database del backup non si legge: storico, playlist smart e podcast non sono stati uniti.",
   "restoreNotFound": "Brani non trovati",
   "restoreCopyList": "Copia elenco",
   "restoreFailed": "Ripristino non riuscito. Riprova con un altro backup.",
@@ -4013,7 +3955,6 @@
   "smartGroupMusic": "Musica",
   "smartGroupListening": "Ascolto",
   "smartGroupFile": "File",
-  "smartFieldTag": "Tag",
   "smartFieldAlbumArtist": "Artista dell’album",
   "smartFieldCountry": "Nazionalità",
   "smartFieldPlays": "Ascolti",
@@ -4805,7 +4746,7 @@
   "karaokeIdleReminder": "Karaoke acceso da 20 minuti senza usarlo",
   "karaokeTurnOff": "Spegni",
   "instrumentalTrack": "Brano strumentale",
-  "backupContents": "Il backup contiene: libreria, copertine, playlist (anche intelligenti) e preferiti, ascolti, etichette, testi, radio, podcast, artisti seguiti, impostazioni e temi. La musica non c’è.",
+  "backupContents": "Il backup contiene: libreria, copertine, playlist (anche intelligenti) e preferiti, ascolti, testi, radio, podcast, artisti seguiti, impostazioni e temi. La musica non c’è.",
   "backupExportPlaylists": "Esporta playlist",
   "backupExportPlaylistsHint": "Un file per playlist, per usarle altrove.",
   "backupImportPlaylists": "Importa playlist",
@@ -5020,14 +4961,6 @@
   },
   "syncPlays": "{count, plural, one{1 ascolto} other{{count} ascolti}}",
   "@syncPlays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncTags": "{count, plural, one{1 tag} other{{count} tag}}",
-  "@syncTags": {
     "placeholders": {
       "count": {
         "type": "int"

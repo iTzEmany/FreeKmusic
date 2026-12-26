@@ -2799,85 +2799,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get smartAutoNote => 'A lista atualiza-se sozinha.';
 
   @override
-  String get tagsTitle => 'Etiquetas';
-
-  @override
-  String tagsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count etiquetas',
-      one: '1 etiqueta',
-      zero: '0 etiquetas',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tagsEllipsis => 'Etiquetas…';
-
-  @override
-  String get tagNew => 'Nova etiqueta';
-
-  @override
-  String get tagRename => 'Mudar o nome da etiqueta';
-
-  @override
-  String get tagColor => 'Cor';
-
-  @override
-  String get tagNoColor => 'Sem cor';
-
-  @override
-  String get tagNameTaken => 'Já existe uma etiqueta com este nome';
-
-  @override
-  String tagDeleteTitle(String name) {
-    return 'Eliminar a etiqueta «$name»?';
-  }
-
-  @override
-  String get tagDeleteBody =>
-      'Apenas a etiqueta é removida das faixas: continuam na biblioteca.';
-
-  @override
-  String get tagsEmpty =>
-      'Ainda não há etiquetas: crie uma no menu de uma faixa.';
-
-  @override
-  String get tagAddToSelection => 'Adicionar etiqueta…';
-
-  @override
-  String get tagRemoveFromSelection => 'Remover etiqueta…';
-
-  @override
-  String tagAssigned(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count faixas etiquetadas «$name»',
-      one: '1 faixa etiquetada «$name»',
-      zero: '0 faixas etiquetadas «$name»',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String tagUnassigned(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '«$name» removida de $count faixas',
-      one: '«$name» removida de 1 faixa',
-      zero: '«$name» removida de 0 faixas',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tagNoneToRemove => 'As faixas escolhidas não têm etiquetas.';
-
-  @override
   String get duplicatesTitle => 'Duplicados';
 
   @override
@@ -3663,18 +3584,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String restoreMergeTags(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count etiquetas adicionadas',
-      one: '1 etiqueta adicionada',
-      zero: '0 etiquetas adicionadas',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String restoreMergeSmart(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3724,7 +3633,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get restoreMergeDbUnreadable =>
-      'A base de dados da cópia não pode ser lida: histórico, etiquetas, playlists inteligentes e podcasts não foram unidos.';
+      'A base de dados da cópia não pode ser lida: histórico, playlists inteligentes e podcasts não foram unidos.';
 
   @override
   String get restoreNotFound => 'Faixas não encontradas';
@@ -6359,9 +6268,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get smartGroupFile => 'Ficheiro';
 
   @override
-  String get smartFieldTag => 'Tags';
-
-  @override
   String get smartFieldAlbumArtist => 'Artista do álbum';
 
   @override
@@ -7749,7 +7655,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get backupContents =>
-      'O backup contém: biblioteca, capas, playlists (também inteligentes) e favoritos, reproduções, etiquetas, letras, rádios, podcasts, artistas seguidos, definições e temas. A música não está incluída.';
+      'O backup contém: biblioteca, capas, playlists (também inteligentes) e favoritos, reproduções, letras, rádios, podcasts, artistas seguidos, definições e temas. A música não está incluída.';
 
   @override
   String get backupExportPlaylists => 'Exportar playlists';
@@ -8022,18 +7928,6 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$count reproduções',
       one: '1 reprodução',
       zero: '0 reproduções',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncTags(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count etiquetas',
-      one: '1 etiqueta',
-      zero: '0 etiquetas',
     );
     return '$_temp0';
   }
