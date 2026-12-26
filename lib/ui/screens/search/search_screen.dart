@@ -12,6 +12,7 @@ import '../../../data/db/app_database.dart' show Track;
 import '../../../services/online/catalog/chart_genres.dart';
 import '../../../services/online/search/shared_text.dart' show InvalidShareLink, SharedCollection, routeSharedText;
 import '../../../providers/settings_providers.dart';
+import '../../../providers/nav_providers.dart' show SearchSection;
 import '../../../providers/ui_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../../core/theme/palette.dart' show chartGenreColors;
@@ -40,7 +41,7 @@ class SearchScreen extends ConsumerStatefulWidget {
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   // Shared with the shell, which clears it when Search is left.
-  late final _controller = ref.read(searchControllerProvider);
+  late final _controller = ref.read(searchControllerProvider(SearchSection.music));
   Timer? _debounce;
   late String _text = _controller.text.trim();
   int _submitted = 0;
@@ -158,7 +159,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
             child: CcSearchField(
               controller: _controller,
-              focusNode: ref.watch(searchFocusProvider),
+              focusNode: ref.watch(searchFocusProvider(SearchSection.music)),
               hint: l.ytHint,
               onSubmitted: _submit,
               onClear: () {

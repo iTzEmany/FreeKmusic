@@ -47,7 +47,7 @@ class DesktopSidebar extends ConsumerWidget {
       // Desktop only (D-667): the phone's Search button opens without the keyboard.
       if (t == NavTab.search) {
         WidgetsBinding.instance.addPostFrameCallback(
-          (_) => ref.read(searchFocusProvider).requestFocus(),
+          (_) => ref.read(searchFocusProvider(ref.read(searchSectionProvider))).requestFocus(),
         );
       }
     }

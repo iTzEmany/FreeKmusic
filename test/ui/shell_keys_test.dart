@@ -213,7 +213,7 @@ void main() {
     await tap(t, LogicalKeyboardKey.keyL, mod: LogicalKeyboardKey.controlLeft);
     await t.pump(const Duration(milliseconds: 300));
     expect(c.read(navIndexProvider), NavTab.search.index);
-    expect(c.read(searchControllerProvider).text, 'https://example.com/x');
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, 'https://example.com/x');
     await h.dispose(t);
   });
 
@@ -376,8 +376,8 @@ void main() {
     await tap(t, LogicalKeyboardKey.keyL, mod: LogicalKeyboardKey.controlLeft);
     await t.pump(const Duration(milliseconds: 300));
     expect(c.read(navIndexProvider), NavTab.search.index);
-    expect(c.read(searchControllerProvider).text, isEmpty);
-    expect(c.read(searchFocusProvider).hasFocus, isTrue);
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, isEmpty);
+    expect(c.read(searchFocusProvider(SearchSection.music)).hasFocus, isTrue);
     await h.dispose(t);
   });
 

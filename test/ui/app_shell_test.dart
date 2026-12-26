@@ -182,7 +182,7 @@ void main() {
     c.read(navIndexProvider.notifier).set(NavTab.search.index);
     await _settle(t);
     expect(c.read(navIndexProvider), NavTab.search.index);
-    expect(c.read(searchControllerProvider).text, 'Song 1');
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, 'Song 1');
     await h.dispose(t);
   });
 
@@ -205,7 +205,7 @@ void main() {
     expect(find.text('PUSHED'), findsOneWidget);
     shared.add(IncomingText('some words'));
     await _settle(t);
-    expect(c.read(searchControllerProvider).text, 'some words');
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, 'some words');
     await _settle(t);
     expect(find.text('PUSHED'), findsNothing);
     await h.dispose(t);
@@ -222,11 +222,11 @@ void main() {
     final c = _container(t);
     shared.add(IncomingText('some words'));
     await _settle(t);
-    expect(c.read(searchControllerProvider).text, 'some words');
-    c.read(searchControllerProvider).clear();
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, 'some words');
+    c.read(searchControllerProvider(SearchSection.music)).clear();
     shared.add(IncomingText('some words'));
     await _settle(t);
-    expect(c.read(searchControllerProvider).text, 'some words');
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, 'some words');
     await h.dispose(t);
   });
 
@@ -242,7 +242,7 @@ void main() {
     shared.add(IncomingText('https://itzemany.github.io/FreeKmusic/#xx!!'));
     await _settle(t);
     expect(find.text('Link di condivisione non valido'), findsOneWidget);
-    expect(_container(t).read(searchControllerProvider).text, isEmpty);
+    expect(_container(t).read(searchControllerProvider(SearchSection.music)).text, isEmpty);
     await h.dispose(t);
   });
 
@@ -593,7 +593,7 @@ void main() {
     final container =
         ProviderScope.containerOf(tester.element(find.byType(AppShell)));
     expect(container.read(navIndexProvider), NavTab.search.index);
-    expect(container.read(searchFocusProvider).hasFocus, isTrue);
+    expect(container.read(searchFocusProvider(SearchSection.music)).hasFocus, isTrue);
     await h.dispose(tester);
   });
 
@@ -608,7 +608,7 @@ void main() {
     final container =
         ProviderScope.containerOf(tester.element(find.byType(AppShell)));
     expect(container.read(navIndexProvider), NavTab.search.index);
-    expect(container.read(searchFocusProvider).hasFocus, isTrue);
+    expect(container.read(searchFocusProvider(SearchSection.music)).hasFocus, isTrue);
     await h.dispose(tester);
   });
 
@@ -632,7 +632,7 @@ void main() {
     await _settle(t);
     expect(_container(t).read(navIndexProvider), NavTab.library.index);
     expect(find.byKey(const ValueKey('library-search-bar')), findsOneWidget);
-    expect(_container(t).read(searchFocusProvider).hasFocus, isFalse);
+    expect(_container(t).read(searchFocusProvider(SearchSection.music)).hasFocus, isFalse);
     await h.dispose(t);
   });
 
@@ -749,7 +749,7 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await _settle(t);
     expect(_dockField(), findsOneWidget);
-    expect(_container(t).read(searchFocusProvider).hasFocus, isTrue);
+    expect(_container(t).read(searchFocusProvider(SearchSection.music)).hasFocus, isTrue);
     await h.dispose(t);
   });
 
@@ -916,7 +916,7 @@ void main() {
     await tester.enterText(_dockField(), 'Song 2');
     await _settle(tester);
     final c = _container(tester);
-    c.read(searchFocusProvider).unfocus(); // keyboard dismissed, not Back
+    c.read(searchFocusProvider(SearchSection.music)).unfocus(); // keyboard dismissed, not Back
     await _settle(tester);
     // The field stays, the tabs are visible with the keyboard down.
     expect(_bar('Home'), findsOneWidget);
@@ -942,8 +942,8 @@ void main() {
     await _settle(t);
     final c = _container(t);
     expect(c.read(navIndexProvider), NavTab.search.index);
-    expect(c.read(searchControllerProvider).text, isEmpty);
-    expect(c.read(searchFocusProvider).hasFocus, isTrue); // keyboard stays
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, isEmpty);
+    expect(c.read(searchFocusProvider(SearchSection.music)).hasFocus, isTrue); // keyboard stays
     expect(_dockField(), findsOneWidget);
     await h.dispose(t);
   });
@@ -961,7 +961,7 @@ void main() {
     await t.tap(x);
     await t.pump();
     expect(find.byTooltip('Chiudi tastiera'), findsOneWidget);
-    expect(_container(t).read(searchControllerProvider).text, isEmpty);
+    expect(_container(t).read(searchControllerProvider(SearchSection.music)).text, isEmpty);
     await h.dispose(t);
   });
 
@@ -981,7 +981,7 @@ void main() {
     // Leaving Search cleared it (89.4).
     await t.tap(_bar('Cerca'));
     await _settle(t);
-    expect(c.read(searchControllerProvider).text, isEmpty);
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, isEmpty);
     await h.dispose(t);
   });
 
@@ -1021,8 +1021,8 @@ void main() {
     await _settle(t);
     expect(c.read(navIndexProvider), NavTab.search.index);
     expect(_dockField(), findsOneWidget);
-    expect(c.read(searchControllerProvider).text, 'Song');
-    expect(c.read(searchFocusProvider).hasFocus, isFalse);
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, 'Song');
+    expect(c.read(searchFocusProvider(SearchSection.music)).hasFocus, isFalse);
     await h.dispose(t);
   });
 

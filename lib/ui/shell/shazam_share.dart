@@ -10,11 +10,11 @@ import '../../services/online/search/shared_text.dart' show ShazamShare;
 import '../widgets/show_msg.dart';
 import 'shell_nav.dart';
 
-/// Cerca with [query] already typed, on top of whatever is open in its tab.
+/// Search › Music with [query] already typed; nothing without Music (lite).
+/// The one writer of [searchPrefillProvider].
 void openSearchWith(BuildContext context, WidgetRef ref, String query) {
+  if (!ref.read(searchHasMusicProvider)) return;
   ref.read(searchPrefillProvider.notifier).set(query);
-  // A page pushed in the Search tab would hide the field.
-  ref.read(tabNavigatorKeysProvider)[NavTab.search.index].currentState?.popUntil((r) => r.isFirst);
   ShellNav.showSearch(context, ref);
 }
 
@@ -44,10 +44,9 @@ Future<void> handleShazamShare(BuildContext context, WidgetRef ref, ShazamShare 
       showMsgOn(
         messenger,
         l.shazamNotFound(shortTitle(s.title)),
-        action: SnackBarAction(
-          label: l.searchHint,
-          onPressed: () => openSearchWith(context, ref, '${s.title} ${s.artist}'),
-        ),
+        action: ref.read(searchHasMusicProvider)
+            ? SnackBarAction(label: l.searchHint, onPressed: () => openSearchWith(context, ref, '${s.title} ${s.artist}'))
+            : null,
         persist: true,
       );
     case ShazamRetry():

@@ -14,15 +14,14 @@ import '../../../providers/online_collection_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/shared_lookup_providers.dart';
-import '../../../providers/ui_providers.dart' show searchPrefillProvider;
 import '../../../services/online/catalog/external_collection.dart';
 import '../../shell/shazam_share.dart' show shortTitle;
-import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/show_msg.dart';
 import 'shared_page_parts.dart';
 import 'shared_playlist_rows.dart';
+import '../../shell/shazam_share.dart' show openSearchWith;
 
 /// The page of a list shared by link (mockup section c): the list is there at once, from the link; each row is
 /// linked to YouTube Music while it is shown (`sharedLookupProvider`). Play and Casuale start with the first row
@@ -203,8 +202,7 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
   void _searchByHand(SharedRow r) {
     final words = [r.title ?? '', r.artist ?? ''].where((s) => s.isNotEmpty).join(' ');
     if (words.isEmpty) return;
-    ref.read(searchPrefillProvider.notifier).set(words);
-    ShellNav.showSearch(context, ref);
+    openSearchWith(context, ref, words);
   }
 
   @override

@@ -1,9 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/constants.dart' show kEnableYoutube;
 import 'settings_providers.dart';
 
 enum NavTab { home, search, library, settings }
+
+/// The three parts of the Search tab.
+enum SearchSection { music, podcast, radio }
+
+/// Music searches YouTube: the lite build has none.
+final searchHasMusicProvider = Provider<bool>((_) => kEnableYoutube);
+
+/// The section on screen, in memory only; leaving the tab drops it (D-392).
+class SearchSectionNotifier extends Notifier<SearchSection> {
+  @override
+  SearchSection build() => ref.watch(searchHasMusicProvider) ? SearchSection.music : SearchSection.podcast;
+
+  void set(SearchSection s) =>
+      state = s == SearchSection.music && !ref.read(searchHasMusicProvider) ? SearchSection.podcast : s;
+}
+
+final searchSectionProvider = NotifierProvider<SearchSectionNotifier, SearchSection>(SearchSectionNotifier.new);
 
 /// Remembers the pages the user closed with «back» (Alt+Left, the mouse's back
 /// button) so «forward» can reopen them (the page is rebuilt, its state is not

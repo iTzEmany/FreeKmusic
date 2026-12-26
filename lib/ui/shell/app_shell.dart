@@ -36,6 +36,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/releases/new_releases_screen.dart';
 import '../../providers/releases_providers.dart' show launchTargetProvider;
 import 'incoming_handler.dart';
+import 'shazam_share.dart' show openSearchWith;
 import 'shell_nav.dart';
 import 'shortcuts_overlay.dart' show showShortcutsOverlay;
 import '../../l10n/l10n_ext.dart';
@@ -80,6 +81,7 @@ class AppShell extends ConsumerWidget {
         vol.set((ref.read(volumeProvider) + d).clamp(0.0, 1.0));
 
     void goSearch() {
+      ref.read(searchSectionProvider.notifier).set(SearchSection.music);
       ref.read(tabNavigatorKeysProvider)[NavTab.search.index].currentState?.popUntil((r) => r.isFirst);
       ref.read(navIndexProvider.notifier).set(NavTab.search.index);
     }
@@ -107,7 +109,7 @@ class AppShell extends ConsumerWidget {
       }
       goSearch();
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(searchFocusProvider).requestFocus(),
+        (_) => ref.read(searchFocusProvider(SearchSection.music)).requestFocus(),
       );
     }
 
@@ -122,10 +124,10 @@ class AppShell extends ConsumerWidget {
       goSearch();
       final uri = Uri.tryParse(text);
       if (uri != null && uri.hasScheme && (uri.scheme == 'http' || uri.scheme == 'https')) {
-        ref.read(searchPrefillProvider.notifier).set(text);
+        if (context.mounted) openSearchWith(context, ref, text);
       } else {
         WidgetsBinding.instance.addPostFrameCallback(
-          (_) => ref.read(searchFocusProvider).requestFocus(),
+          (_) => ref.read(searchFocusProvider(SearchSection.music)).requestFocus(),
         );
       }
     }
@@ -178,7 +180,10 @@ class AppShell extends ConsumerWidget {
       if (ShellNav.pageGuardsExit(keys[prev].currentState)) return;
       ref.read(tabNavigatorKeysProvider.notifier).reset(prev);
       if (prev == NavTab.search.index) {
-        ref.read(searchControllerProvider).clear();
+        for (final s in SearchSection.values) {
+          ref.read(searchControllerProvider(s)).clear();
+        }
+        ref.invalidate(searchSectionProvider);
       }
       if (prev == NavTab.library.index) {
         ref.invalidate(libraryFilterProvider); // every screen's filter (D-392)
@@ -272,7 +277,11 @@ class AppShell extends ConsumerWidget {
       // A page opened from Search or the lens takes the keyboard down, and Back does not bring it up.
       observers: [
         if (i == NavTab.search.index)
-          _UnfocusOnPush(ref.read(searchFocusProvider).unfocus),
+          _UnfocusOnPush(() {
+            for (final s in SearchSection.values) {
+              ref.read(searchFocusProvider(s)).unfocus();
+            }
+          }),
         if (i == NavTab.library.index)
           _UnfocusOnPush(ref.read(librarySearchFocusProvider).unfocus),
         ref.read(forwardStacksProvider)[i],
@@ -311,7 +320,7 @@ class AppShell extends ConsumerWidget {
         if (!wide &&
             index == NavTab.search.index &&
             View.of(context).viewInsets.bottom > 0) {
-          ref.read(searchFocusProvider).unfocus();
+          ref.read(searchFocusProvider(ref.read(searchSectionProvider))).unfocus();
           return;
         }
         final nav = keys[index].currentState;

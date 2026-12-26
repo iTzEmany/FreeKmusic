@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Shared so Ctrl+F in the shell can focus the tracks search field.
-final searchFocusProvider = Provider<FocusNode>((ref) {
-  final node = FocusNode(debugLabel: 'search');
+import 'nav_providers.dart' show SearchSection;
+
+/// One per Search section; shared so Ctrl+F in the shell can focus the field.
+final searchFocusProvider = Provider.family<FocusNode, SearchSection>((ref, section) {
+  final node = FocusNode(debugLabel: 'search ${section.name}');
   ref.onDispose(node.dispose);
   return node;
 });
@@ -17,8 +19,8 @@ final librarySearchFocusProvider = Provider<FocusNode>((ref) {
   return node;
 });
 
-/// The Search text, shared by the field in `SearchScreen` and the pages that read it.
-final searchControllerProvider = Provider<TextEditingController>((ref) {
+/// The text of each Search section, shared by its field and the pages that read it.
+final searchControllerProvider = Provider.family<TextEditingController, SearchSection>((ref, _) {
   final c = TextEditingController();
   ref.onDispose(c.dispose);
   return c;
@@ -37,7 +39,7 @@ final librarySearchRequestProvider =
       LibrarySearchRequestNotifier.new,
     );
 
-/// A text for the Search tab to run in «Online» (from «Cerca questo brano»).
+/// A text for Search › Music to run; only `openSearchWith` writes it.
 class SearchPrefillNotifier extends Notifier<String?> {
   @override
   String? build() => null;

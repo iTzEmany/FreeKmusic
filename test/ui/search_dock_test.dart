@@ -114,7 +114,7 @@ void main() {
     await t.tap(_tab('Cerca'));
     await _settle(t);
     expect(c.read(navIndexProvider), NavTab.search.index);
-    expect(c.read(searchFocusProvider).hasFocus, isFalse);
+    expect(c.read(searchFocusProvider(SearchSection.music)).hasFocus, isFalse);
     expect(t.testTextInput.isVisible, isFalse);
     await h.dispose(t);
   });
@@ -128,7 +128,7 @@ void main() {
     await t.binding.handlePopRoute();
     await _settle(t);
     expect(c.read(navIndexProvider), NavTab.search.index);
-    expect(c.read(searchFocusProvider).hasFocus, isFalse);
+    expect(c.read(searchFocusProvider(SearchSection.music)).hasFocus, isFalse);
     await h.dispose(t);
   });
 

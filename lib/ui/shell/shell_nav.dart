@@ -65,12 +65,13 @@ abstract final class ShellNav {
     nav?.push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
-  /// Same as [openInLibrary] but for the Search tab.
-  static void showSearch(BuildContext context, WidgetRef ref) {
+  /// Same as [openInLibrary] but for the Search tab, on [section].
+  static void showSearch(BuildContext context, WidgetRef ref, {SearchSection section = SearchSection.music}) {
     final root = Navigator.of(context, rootNavigator: true);
     root.popUntil((r) => r.isFirst);
     // A page may sit above Search: the field is on its root.
     ref.read(tabNavigatorKeysProvider)[NavTab.search.index].currentState?.popUntil((r) => r.isFirst);
+    ref.read(searchSectionProvider.notifier).set(section);
     ref.read(navIndexProvider.notifier).set(NavTab.search.index);
   }
 }
