@@ -25,6 +25,14 @@ Future<void> routeIncomingFile(BuildContext context, WidgetRef ref, String path)
   return openImportFile(context, ref, path);
 }
 
+/// Runs [f] at the end of a frame, and asks for that frame: on a still screen the callback alone waits for the
+/// next touch.
+void _nextFrame(VoidCallback f) {
+  WidgetsBinding.instance
+    ..addPostFrameCallback((_) => f())
+    ..ensureVisualUpdate();
+}
+
 /// The name of the folder holding [path] (null at a root).
 String? _folderName(String path) {
   final n = p.basename(p.dirname(path));
@@ -37,7 +45,7 @@ void listenIncoming(BuildContext context, WidgetRef ref) {
     ref.listen(incomingPathProvider, (_, next) {
       final path = next.value;
       if (path == null) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      _nextFrame(() {
         if (context.mounted) routeIncomingFile(context, ref, path);
       });
     });
@@ -47,7 +55,7 @@ void listenIncoming(BuildContext context, WidgetRef ref) {
       if (paths == null) return;
       // Not awaited: openSharedFile only returns when its page is popped, which would hold back the next file.
       // Every file gets its page, stacked in order (the last one on top).
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      _nextFrame(() {
         for (final path in paths) {
           if (!context.mounted) return;
           openSharedFile(context, ref, path, from: _folderName(path)).catchError((Object e, StackTrace st) {
@@ -75,19 +83,19 @@ void listenIncoming(BuildContext context, WidgetRef ref) {
         ShazamShare() || SharedCollection() || InvalidShareLink() => '',
       };
       if (shared is SharedCollection || shared is InvalidShareLink) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
+        _nextFrame(() {
           if (context.mounted) handleSharedPage(context, ref, shared);
         });
         return;
       }
       if (shared is ShazamShare) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
+        _nextFrame(() {
           if (context.mounted) handleShazamShare(context, ref, shared);
         });
         return;
       }
       if (query.isEmpty) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      _nextFrame(() {
         if (context.mounted) openSearchWith(context, ref, query);
       });
     });
