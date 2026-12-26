@@ -75,7 +75,7 @@ String? playContextName(AppLocalizations l, PlayContext? c) {
 }
 
 /// Opens the player on top of everything, as the desktop bar does.
-Future<void> _openPlayer(BuildContext context) =>
+Future<void> openPlayer(BuildContext context) =>
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: _playerRouteName),
@@ -160,7 +160,7 @@ Future<void> playMixedAndOpen(
 
 Future<void> _playAndOpen(BuildContext context, Future<void> playing) {
   if (context.mounted && !_playerOnTop(context)) {
-    unawaited(_openPlayer(context));
+    unawaited(openPlayer(context));
   }
   return playing;
 }

@@ -152,6 +152,9 @@ abstract final class CcTiming {
 
   /// [persist] snackbars (undo, «Ascolta»…): longer, but every snackbar closes by itself (D-541).
   static const msgLong = Duration(seconds: 5);
+
+  /// How long the setting reached from the search stays lit.
+  static const highlight = Duration(milliseconds: 2700);
 }
 
 Duration ccDuration(BuildContext context, Duration d) =>

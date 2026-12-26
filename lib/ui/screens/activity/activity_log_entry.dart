@@ -20,6 +20,8 @@ import '../../widgets/cc_tile.dart';
 import '../../widgets/playback_reason_text.dart';
 import '../../../providers/import_labels.dart' show importStopText;
 import '../../shell/shell_nav.dart';
+import '../settings/registry/settings_entry.dart' show SettingsAdvanced;
+import '../settings/registry/settings_titles.dart' show settingsAdvancedTitle;
 import '../settings/report_issue_screen.dart';
 import '../../widgets/action_button.dart';
 import '../now_playing/proposal_card.dart' show identLabel;
@@ -150,7 +152,7 @@ LogText _importText(AppLocalizations l, LogEntry e) {
   final resume = l.logHowResume(l.csvImportResume);
   // The update button exists on desktop only (Android updates yt-dlp by itself).
   final update = [
-    if (isDesktop) ...[l.logHowSettings(l.navSettings, l.settingsPageOnline), l.logHowUpdate(l.ytDlpUpdate)],
+    if (isDesktop) ...[l.logHowSettings(l.navSettings, '${l.settingsPageOnline}, ${settingsAdvancedTitle(l, SettingsAdvanced.av8)}'), l.logHowUpdate(l.ytDlpUpdate)],
   ];
   LogText fail(String title, String why, List<String> how) =>
       LogText(title, why, how: how, tech: importStopText(l, kind));
