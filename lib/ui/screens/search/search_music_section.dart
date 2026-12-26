@@ -32,9 +32,10 @@ import 'search_section_bar.dart';
 /// Search › Music: online only (D-355, the library is searched from Library).
 /// Under the field: recent searches, top artists, Top 100 and the Top 20 genre grid.
 class SearchMusicSection extends ConsumerStatefulWidget {
-  const SearchMusicSection({super.key, required this.bar, required this.oneRow});
+  const SearchMusicSection({super.key, this.title, required this.bar, required this.oneRow});
 
-  /// See [SearchHead].
+  /// See [SearchPage] and [SearchHead].
+  final Widget? title;
   final Widget? bar;
   final bool oneRow;
 
@@ -144,8 +145,9 @@ class _SearchMusicSectionState extends ConsumerState<SearchMusicSection> {
         });
       }
     });
-    return Column(
-      children: [
+    return SearchPage(
+      title: widget.title,
+      head: [
         SearchHead(
           bar: widget.bar,
           oneRow: widget.oneRow,
@@ -161,14 +163,12 @@ class _SearchMusicSectionState extends ConsumerState<SearchMusicSection> {
             },
           ),
         ),
-        Expanded(
-          child: _text.isEmpty
-              ? _EmptyQuery(onRecent: _useRecent)
-              : _submitted > 0 && _text == _searched
-              ? OnlineResults(query: _text, submitted: _submitted)
-              : _TypingResults(text: _text, onOnline: () => _submit(_text)),
-        ),
       ],
+      body: _text.isEmpty
+          ? _EmptyQuery(onRecent: _useRecent)
+          : _submitted > 0 && _text == _searched
+          ? OnlineResults(query: _text, submitted: _submitted)
+          : _TypingResults(text: _text, onOnline: () => _submit(_text)),
     );
   }
 }

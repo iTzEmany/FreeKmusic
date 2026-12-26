@@ -130,8 +130,18 @@ List<Widget> podcastSearchList(
       );
 }
 
+/// The shows being followed, by listing key: it outlives the row that asked.
+final _followingProvider = NotifierProvider<_Following, Set<String>>(_Following.new);
+
+class _Following extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void set(String key, bool busy) => state = busy ? {...state, key} : state.difference({key});
+}
+
 /// A [PodcastListingRow] that follows and opens its own show.
-class PodcastListingTile extends ConsumerStatefulWidget {
+class PodcastListingTile extends ConsumerWidget {
   const PodcastListingTile({
     super.key,
     required this.item,
@@ -145,56 +155,35 @@ class PodcastListingTile extends ConsumerStatefulWidget {
   final int? rank;
   final bool origin;
 
-  @override
-  ConsumerState<PodcastListingTile> createState() => _PodcastListingTileState();
-}
-
-class _PodcastListingTileState extends ConsumerState<PodcastListingTile>
-    with AutomaticKeepAliveClientMixin {
-  bool _busy = false;
-
-  // Scrolled away while following: the button must stay off.
-  @override
-  bool get wantKeepAlive => _busy;
-
-  void _setBusy(bool v) {
-    setState(() => _busy = v);
-    updateKeepAlive();
-  }
-
-  Future<void> _subscribe() async {
+  // Everything is read before the await: the row may be gone by then.
+  Future<void> _subscribe(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
-    final item = widget.item;
-    _setBusy(true);
+    final messenger = ScaffoldMessenger.of(context);
+    final following = ref.read(_followingProvider.notifier);
+    final ops = ref.read(podcastOpsProvider);
+    following.set(item.key, true);
     try {
-      final id = await ref.read(podcastOpsProvider).followListing(item);
-      if (id == null) {
-        if (mounted) showMsg(context, l.podcastNoFeed);
-        return;
-      }
-      if (mounted) showMsg(context, l.podcastSubscribed(item.title));
+      final id = await ops.followListing(item);
+      if (!messenger.mounted) return;
+      showMsgOn(messenger, id == null ? l.podcastNoFeed : l.podcastSubscribed(item.title));
     } on PodcastException catch (e) {
       AppLog.w('podcast subscribe failed', e);
-      if (mounted) {
-        showMsg(context, podcastFailureText(context, l, e.kind, e.yt));
-      }
+      if (messenger.mounted) showMsgOn(messenger, podcastFailureText(messenger.context, l, e.kind, e.yt));
     } finally {
-      if (mounted) _setBusy(false);
+      following.set(item.key, false);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    final item = widget.item;
-    final id = widget.subs.idOf(item);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = subs.idOf(item);
     return PodcastListingRow(
       item: item,
-      rank: widget.rank,
-      showOrigin: widget.origin,
+      rank: rank,
+      showOrigin: origin,
       subscribed: id != null,
-      busy: _busy,
-      onSubscribe: _subscribe,
+      busy: ref.watch(_followingProvider.select((s) => s.contains(item.key))),
+      onSubscribe: () => _subscribe(context, ref),
       onOpen: () => ShellNav.open<void>(
         context,
         id == null

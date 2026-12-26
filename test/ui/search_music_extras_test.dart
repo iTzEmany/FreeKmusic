@@ -1,6 +1,11 @@
 // Fase 265 (265.7): top artists and Top 100 above the Top 20 of Search › Musica.
 import 'package:codecore/core/constants.dart' show kEnableYoutube;
+import 'package:codecore/core/artist_key.dart';
+import 'package:codecore/data/repositories/library_queries.dart' show ArtistSummary;
 import 'package:codecore/data/repositories/stats_queries.dart' show ListenedArtist;
+import 'package:codecore/providers/library_providers.dart' show artistsProvider;
+import 'package:codecore/providers/online_collection_providers.dart';
+import 'package:codecore/ui/widgets/artist_avatar.dart';
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/online_providers.dart' show appleRssClientProvider;
 import 'package:codecore/providers/search_top_artists_provider.dart';
@@ -51,7 +56,7 @@ Future<void> _settle(WidgetTester t) async {
   }
 }
 
-Future<Harness> _search(WidgetTester t, List<String> artists, {bool music = true}) async {
+Future<Harness> _search(WidgetTester t, List<String> artists, {bool music = true, List<ArtistSummary>? library}) async {
   t.view.physicalSize = const Size(400, 900);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -62,7 +67,8 @@ Future<Harness> _search(WidgetTester t, List<String> artists, {bool music = true
     appleRssClientProvider.overrideWithValue(_NoFeed()),
     catalogCacheProvider.overrideWithValue(_EmptyCache()),
     searchHasMusicProvider.overrideWithValue(music),
-    searchTopArtistsProvider.overrideWith((ref) async => [for (final a in artists) ListenedArtist(a.toLowerCase(), a, 3, 1000)]),
+    searchTopArtistsProvider.overrideWith((ref) async => [for (final a in artists) ListenedArtist(artistKey(a), a, 3, 1000)]),
+    if (library != null) artistsProvider.overrideWith((ref) => Stream.value(library)),
   ]);
   await _settle(t);
   return h;
@@ -100,7 +106,8 @@ void main() {
     expect(find.text('Top 100, Germania'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('search-top100')));
     await _settle(t);
-    expect(t.widget<OnlinePlaylistScreen>(find.byType(OnlinePlaylistScreen)).source.toString(), contains('ChartRef'));
+    final source = t.widget<OnlinePlaylistScreen>(find.byType(OnlinePlaylistScreen)).source;
+    expect((source as ChartRef).genre.id, 'top100');
     await h.dispose(t);
   }, skip: !kEnableYoutube);
 
@@ -110,4 +117,19 @@ void main() {
     expect(find.byKey(const ValueKey('search-top100'), skipOffstage: false), findsNothing);
     await h.dispose(t);
   });
+
+  // The listened key has no accents nor «feat.», the library one does.
+  testWidgets('an accented name and a «feat.» credit still get the library cover', (t) async {
+    final h = await _search(t, ['Måneskin', 'Elisa', 'Mina'], library: const [
+      ArtistSummary(key: 'måneskin', name: 'Måneskin', trackCount: 2, albumCount: 1, coverKey: 'c1'),
+      ArtistSummary(key: 'elisa feat. giorgia', name: 'Elisa feat. Giorgia', trackCount: 1, albumCount: 1, coverKey: 'c2'),
+      ArtistSummary(key: 'mina feat. x', name: 'Mina feat. X', trackCount: 1, albumCount: 1, coverKey: 'feat'),
+      ArtistSummary(key: 'mina', name: 'Mina', trackCount: 1, albumCount: 1, coverKey: 'own'),
+    ]);
+    ArtistAvatar avatar(String name) => t.widget<ArtistAvatar>(find.byWidgetPredicate((w) => w is ArtistAvatar && w.name == name));
+    expect((avatar('Måneskin').coverKey, avatar('Måneskin').artistKey), ('c1', 'måneskin'));
+    expect(avatar('Elisa').coverKey, 'c2');
+    expect((avatar('Mina').coverKey, avatar('Mina').artistKey), ('own', 'mina'));
+    await h.dispose(t);
+  }, skip: !kEnableYoutube);
 }

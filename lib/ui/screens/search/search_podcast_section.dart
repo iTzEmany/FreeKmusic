@@ -16,9 +16,10 @@ import 'search_section_bar.dart';
 /// Search › Podcast: by name, or the chart by genre. Nothing is asked until the
 /// section is on screen; once hidden, Riverpod pauses what it watches (D-1108).
 class SearchPodcastSection extends ConsumerStatefulWidget {
-  const SearchPodcastSection({super.key, required this.bar, required this.oneRow});
+  const SearchPodcastSection({super.key, this.title, required this.bar, required this.oneRow});
 
-  /// See [SearchHead].
+  /// See [SearchPage] and [SearchHead].
+  final Widget? title;
   final Widget? bar;
   final bool oneRow;
 
@@ -34,8 +35,9 @@ class _SearchPodcastSectionState extends ConsumerState<SearchPodcastSection> {
   @override
   Widget build(BuildContext context) {
     _seen = _seen || TickerMode.valuesOf(context).enabled;
-    return Column(
-      children: [
+    return SearchPage(
+      title: widget.title,
+      head: [
         SearchHead(
           bar: widget.bar,
           oneRow: widget.oneRow,
@@ -46,11 +48,9 @@ class _SearchPodcastSectionState extends ConsumerState<SearchPodcastSection> {
             onQuery: (q) => setState(() => _query = q),
           ),
         ),
-        if (_seen) ...[
-          const OfflineRow(),
-          Expanded(child: _list()),
-        ],
+        if (_seen) const OfflineRow(),
       ],
+      body: _seen ? _list() : const SizedBox.shrink(),
     );
   }
 

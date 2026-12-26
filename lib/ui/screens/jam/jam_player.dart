@@ -22,6 +22,7 @@ import '../../../providers/track_ops.dart';
 import '../../../services/jam/jam_karaoke_video.dart';
 import '../../../services/jam/jam_models.dart';
 import '../../../services/jam/jam_online_adder.dart' show jamYtResult;
+import '../../../providers/nav_providers.dart' show searchHasMusicProvider;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/action_catalog.dart';
@@ -223,7 +224,8 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
             icon: CatalogAction.queuePanel.icon,
             message: l.jamEmpty,
             actionLabel: l.jamAddSongs,
-            onAction: () => ShellNav.showSearch(context, ref),
+            // Without Music Search cannot add a song: the Library can.
+            onAction: () => ref.read(searchHasMusicProvider) ? ShellNav.showSearch(context, ref) : ShellNav.showLibrary(context, ref),
             // Only the host can invite.
             secondaryLabel: widget.state.isHost ? l.jamInviteShort : null,
             onSecondary: () => JamInviteSheet.show(context),

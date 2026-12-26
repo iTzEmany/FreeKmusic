@@ -57,6 +57,13 @@ abstract final class ShellNav {
     nav?.push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
+  /// The Library tab on its root, closing the routes above the shell.
+  static void showLibrary(BuildContext context, WidgetRef ref) {
+    Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);
+    ref.read(tabNavigatorKeysProvider)[NavTab.library.index].currentState?.popUntil((r) => r.isFirst);
+    ref.read(navIndexProvider.notifier).set(NavTab.library.index);
+  }
+
   /// Same as [openInLibrary] but for the Home tab (a tap on a notification).
   static void openInHome(BuildContext context, WidgetRef ref, Widget page) {
     final root = Navigator.of(context, rootNavigator: true);

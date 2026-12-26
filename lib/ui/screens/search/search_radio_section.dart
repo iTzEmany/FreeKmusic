@@ -14,9 +14,10 @@ import 'search_section_bar.dart';
 /// asked until the section is on screen; once hidden, Riverpod pauses what it
 /// watches (D-1108). The region sheet opens only from «Vicino a te».
 class SearchRadioSection extends ConsumerStatefulWidget {
-  const SearchRadioSection({super.key, required this.bar, required this.oneRow});
+  const SearchRadioSection({super.key, this.title, required this.bar, required this.oneRow});
 
-  /// See [SearchHead].
+  /// See [SearchPage] and [SearchHead].
+  final Widget? title;
   final Widget? bar;
   final bool oneRow;
 
@@ -32,8 +33,9 @@ class _SearchRadioSectionState extends ConsumerState<SearchRadioSection> {
   @override
   Widget build(BuildContext context) {
     _seen = _seen || TickerMode.valuesOf(context).enabled;
-    return Column(
-      children: [
+    return SearchPage(
+      title: widget.title,
+      head: [
         SearchHead(
           bar: widget.bar,
           oneRow: widget.oneRow,
@@ -45,11 +47,9 @@ class _SearchRadioSectionState extends ConsumerState<SearchRadioSection> {
             onQuery: (q) => setState(() => _query = q),
           ),
         ),
-        if (_seen) ...[
-          const OfflineRow(),
-          Expanded(child: _list(context)),
-        ],
+        if (_seen) const OfflineRow(),
       ],
+      body: _seen ? _list(context) : const SizedBox.shrink(),
     );
   }
 

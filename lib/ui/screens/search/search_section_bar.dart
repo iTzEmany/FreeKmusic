@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/nav_providers.dart' show SearchSection;
 import '../../theme/tokens.dart';
+import '../../widgets/cc_search_field.dart' show shortViewport;
 import '../../widgets/focus_ring_button.dart';
 
 /// The wide section buttons of Search (mockup `.seg3`), the picked one filled.
@@ -146,4 +147,57 @@ class SearchHead extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A section: [title] and [head] fixed above [body]; on a short viewport (the
+/// keyboard up) they scroll away with it.
+class SearchPage extends StatefulWidget {
+  const SearchPage({super.key, required this.title, required this.head, required this.body});
+
+  /// The page title, only on the section on screen.
+  final Widget? title;
+  final List<Widget> head;
+  final Widget body;
+
+  @override
+  State<SearchPage> createState() => _SearchPageState();
+}
+
+class _SearchPageState extends State<SearchPage> {
+  // The field keeps its focus and text when the head changes place.
+  final _head = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final head = KeyedSubtree(
+        key: _head,
+        // A missing title keeps its slot: the field below must not be rebuilt.
+        child: Column(mainAxisSize: MainAxisSize.min, children: [widget.title ?? const SizedBox.shrink(), ...widget.head]),
+      );
+      // Measured under the title, as the other pages do (PageSearchSliver).
+      final short = shortViewport(context, box.maxHeight - CcDims.gap48);
+      // The body never changes place (an attached scroll position cannot move
+      // under a NestedScrollView): only the head does.
+      return Column(
+        children: [
+          short ? const SizedBox.shrink() : head,
+          Expanded(
+            child: NestedScrollView(
+              headerSliverBuilder: (_, _) => [if (short) SliverToBoxAdapter(child: head)],
+              // Short: the body keeps the height of the whole page, so its fixed parts never overflow.
+              body: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minHeight: short ? box.maxHeight : null,
+                  maxHeight: short ? box.maxHeight : null,
+                  child: widget.body,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }

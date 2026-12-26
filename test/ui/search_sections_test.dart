@@ -4,6 +4,8 @@ import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
+import 'package:codecore/ui/shell/app_shell.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,6 +115,64 @@ void main() {
     expect(t.getRect(_button(SearchSection.podcast)).top, greaterThan(t.getRect(_button(SearchSection.music)).bottom));
     await _go(t, SearchSection.radio);
     expect(t.takeException(), isNull);
+    await h.dispose(t);
+  }, skip: !kEnableYoutube);
+
+  Future<Harness> shell(WidgetTester t, Size size, double scale) async {
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final h = await Harness.create(t, tracks: 2);
+    await h.pump(t, const AppShell(), textScale: scale, extraOverrides: [
+      youtubeServiceProvider.overrideWithValue(FakeYoutube()),
+      ytmCatalogProvider.overrideWithValue(FakeCatalog((_) async => null)),
+    ]);
+    await _settle(t);
+    ProviderScope.containerOf(t.element(find.byType(AppShell))).read(navIndexProvider.notifier).set(NavTab.search.index);
+    await _settle(t);
+    return h;
+  }
+
+  for (final (size, scale, keyboard) in const [
+    (Size(740, 360), 1.0, 200.0),
+    (Size(640, 360), 1.0, 200.0),
+    (Size(360, 640), 2.0, 280.0),
+    (Size(800, 360), 2.0, 200.0),
+  ]) {
+    testWidgets('keyboard up on $size x$scale: no overflow in any section', (t) async {
+      final h = await shell(t, size, scale);
+      for (final s in [SearchSection.podcast, SearchSection.radio, SearchSection.music]) {
+        t.view.resetViewInsets();
+        await _settle(t);
+        await t.ensureVisible(_button(s));
+        await _go(t, s);
+        t.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        await _settle(t);
+        expect(t.takeException(), isNull, reason: s.name);
+      }
+      await h.dispose(t);
+    }, skip: !kEnableYoutube);
+  }
+
+  testWidgets('the keyboard switching the layout keeps text, focus and scroll', (t) async {
+    final h = await shell(t, const Size(740, 560), 1);
+    await t.drag(find.byKey(const ValueKey('genre-pop')), const Offset(0, -200));
+    await _settle(t);
+    double offset() => Scrollable.of(t.element(find.byKey(const ValueKey('genre-pop'), skipOffstage: false))).position.pixels;
+    final scrolled = offset();
+    await _go(t, SearchSection.podcast);
+    await t.showKeyboard(_hint(_podcast));
+    await t.enterText(_hint(_podcast), 'storia');
+    await _settle(t);
+    for (final keyboard in [250.0, 0.0]) {
+      t.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await _settle(t);
+      final field = t.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text, 'storia');
+      expect(field.focusNode!.hasFocus, isTrue);
+    }
+    await _go(t, SearchSection.music);
+    expect(offset(), scrolled);
     await h.dispose(t);
   }, skip: !kEnableYoutube);
 }

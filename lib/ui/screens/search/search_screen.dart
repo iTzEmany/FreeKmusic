@@ -44,49 +44,43 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       SearchSection.radio,
     ];
     final bar = SearchSectionBar(key: _bar, sections: sections, selected: selected, onSelect: _select);
+    final title = TabHeader(
+      l.navSearch,
+      beside: IconButton(
+        tooltip: l.ytInfoTooltip,
+        icon: const Icon(Icons.info_outline_rounded),
+        onPressed: () => showLegalInfo(context),
+      ),
+      actions: const [ActivityButton()],
+    );
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: PageFrame(
-        child: Column(
-          children: [
-            TabHeader(
-              l.navSearch,
-              beside: IconButton(
-                tooltip: l.ytInfoTooltip,
-                icon: const Icon(Icons.info_outline_rounded),
-                onPressed: () => showLegalInfo(context),
-              ),
-              actions: const [ActivityButton()],
-            ),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  // Large text needs the whole width for each of the two.
-                  final oneRow = box.maxWidth >= CcDims.searchOneRow && MediaQuery.textScalerOf(context).scale(1) < 1.5;
-                  return IndexedStack(
-                    index: sections.indexOf(selected),
-                    sizing: StackFit.expand,
-                    children: [
-                      for (final s in sections)
-                        TickerMode(
-                          key: ValueKey(s),
-                          enabled: s == selected,
-                          child: _section(s, s == selected ? bar : null, oneRow),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // Large text needs the whole width for each of the two.
+            final oneRow = box.maxWidth >= CcDims.searchOneRow && MediaQuery.textScalerOf(context).scale(1) < 1.5;
+            return IndexedStack(
+              index: sections.indexOf(selected),
+              sizing: StackFit.expand,
+              children: [
+                for (final s in sections)
+                  TickerMode(
+                    key: ValueKey(s),
+                    enabled: s == selected,
+                    child: _section(s, s == selected ? title : null, s == selected ? bar : null, oneRow),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _section(SearchSection s, Widget? bar, bool oneRow) => switch (s) {
-    SearchSection.music => SearchMusicSection(bar: bar, oneRow: oneRow),
-    SearchSection.podcast => SearchPodcastSection(bar: bar, oneRow: oneRow),
-    SearchSection.radio => SearchRadioSection(bar: bar, oneRow: oneRow),
+  Widget _section(SearchSection s, Widget? title, Widget? bar, bool oneRow) => switch (s) {
+    SearchSection.music => SearchMusicSection(title: title, bar: bar, oneRow: oneRow),
+    SearchSection.podcast => SearchPodcastSection(title: title, bar: bar, oneRow: oneRow),
+    SearchSection.radio => SearchRadioSection(title: title, bar: bar, oneRow: oneRow),
   };
 }

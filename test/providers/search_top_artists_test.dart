@@ -35,5 +35,11 @@ void main() {
     await history.start(old, now.millisecondsSinceEpoch, msPlayed: 60000);
     await pumpEventQueue();
     expect(reads, 1);
+
+    // Leaving the tab and coming back reads again.
+    c.read(navIndexProvider.notifier).set(NavTab.home.index);
+    await pumpEventQueue();
+    c.read(navIndexProvider.notifier).set(NavTab.search.index);
+    expect((await c.read(searchTopArtistsProvider.future)).map((a) => a.name), ['Elisa', 'Mina']);
   });
 }

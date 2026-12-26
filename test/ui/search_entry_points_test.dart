@@ -22,6 +22,7 @@ import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
 import 'package:codecore/ui/screens/radio/radio_actions.dart';
 import 'package:codecore/ui/screens/releases/followed_artists_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
+import 'package:codecore/ui/screens/youtube/online_results.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/shell/bottom_bar.dart';
 import 'package:codecore/ui/shell/desktop_sidebar.dart';
@@ -109,6 +110,8 @@ void _expectSearch(WidgetTester t, String text) {
   expect(_container(t).read(navIndexProvider), NavTab.search.index);
   final field = find.descendant(of: find.byType(SearchScreen), matching: find.byType(TextField));
   expect(t.widget<TextField>(field).controller!.text, text);
+  // The text is searched, not only written.
+  if (text.isNotEmpty) expect(t.widget<OnlineResults>(find.byType(OnlineResults)).query, text);
 }
 
 void main() {
@@ -206,6 +209,23 @@ void main() {
     expect(find.byType(SearchScreen, skipOffstage: false), findsOneWidget);
     expect(_container(t).read(searchSectionProvider), SearchSection.music);
     expect(_container(t).read(searchFocusProvider(SearchSection.music)).hasFocus, isTrue);
+    await h.dispose(t);
+  }, skip: !kEnableYoutube);
+
+  testWidgets('Ctrl+F from Radio or Podcast lands on Musica', (t) async {
+    debugIsDesktopOverride = true;
+    addTearDown(() => debugIsDesktopOverride = null);
+    final h = await _shell(t, size: const Size(1280, 800));
+    for (final s in [SearchSection.radio, SearchSection.podcast]) {
+      _container(t).read(navIndexProvider.notifier).set(NavTab.search.index);
+      _container(t).read(searchSectionProvider.notifier).set(s);
+      await _settle(t);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyF);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await _settle(t);
+      expect(_container(t).read(searchSectionProvider), SearchSection.music);
+    }
     await h.dispose(t);
   }, skip: !kEnableYoutube);
 

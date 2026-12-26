@@ -93,10 +93,11 @@ class _Radio implements RadioBrowserClient {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-NetworkProbe _probe({required bool online}) {
-  const channel = MethodChannel('test/net');
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (_) async => {'online': online});
-  return NetworkProbe(channel: channel, android: true);
+const _net = MethodChannel('test/net');
+
+NetworkProbe _probe({required bool Function() online}) {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_net, (_) async => {'online': online()});
+  return NetworkProbe(channel: _net, android: true)..listen();
 }
 
 Future<void> _settle(WidgetTester t) async {
@@ -120,6 +121,7 @@ void main() {
   late _Web web;
   late _Ytm ytm;
   late _Radio radio;
+  var connected = true;
 
   Future<void> open(WidgetTester t, {bool online = true, String region = 'lombardia'}) async {
     t.view.physicalSize = const Size(400, 1600);
@@ -127,6 +129,7 @@ void main() {
     addTearDown(t.view.reset);
     h = await Harness.create(t, radio: true);
     await h.store.writeSettings(h.store.readSettings().copyWith(radioCountry: 'IT', radioRegion: region));
+    connected = online;
     web = _Web();
     ytm = _Ytm();
     radio = _Radio();
@@ -146,7 +149,7 @@ void main() {
       radioClientProvider.overrideWithValue(radio),
       radioCatalogProvider.overrideWith((ref) async => RadioCatalog(radio, dir.path)),
       radioRefreshProvider.overrideWithValue(() async => false),
-      networkProbeProvider.overrideWithValue(_probe(online: online)),
+      networkProbeProvider.overrideWithValue(_probe(online: () => connected)),
     ]);
     await _settle(t);
   }
@@ -248,6 +251,49 @@ void main() {
       await go(t, s);
       expect(find.text('Sei offline.'), findsOneWidget);
     }
+    // Back online: the system says so and the row goes.
+    connected = true;
+    await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+      _net.name,
+      const StandardMethodCodec().encodeMethodCall(const MethodCall('changed')),
+      (_) {},
+    );
+    await _settle(t);
+    expect(find.text('Sei offline.'), findsNothing);
     await h.dispose(t);
   });
+
+  // A debounce still pending when the field goes off screen asks nothing (D-1108).
+  for (final (from, hint, away) in [
+    (SearchSection.radio, _radio, 'podcast'),
+    (SearchSection.podcast, _podcast, 'radio'),
+    (SearchSection.radio, _radio, 'tab'),
+    (SearchSection.podcast, _podcast, 'tab'),
+  ]) {
+    testWidgets('a pending query in ${from.name} waits while hidden ($away)', (t) async {
+      await open(t);
+      await tab(t, NavTab.search);
+      if (container(t).read(searchSectionProvider) != from) await go(t, from);
+      int searched() => from == SearchSection.radio
+          ? radio.asked.where((a) => a.startsWith('search')).length
+          : web.asked.where((u) => u.contains('/search')).length + ytm.asked;
+      await t.enterText(find.widgetWithText(TextField, hint), 'jazz');
+      await t.pump(const Duration(milliseconds: 50));
+      if (away == 'tab') {
+        container(t).read(navIndexProvider.notifier).set(NavTab.home.index);
+      } else {
+        await t.tap(find.byKey(ValueKey('search-section-$away')));
+      }
+      // The frame that hides the field comes before the debounce, as on a device.
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      await _settle(t);
+      expect(searched(), 0);
+      if (away != 'tab') {
+        await go(t, from);
+        expect(searched(), greaterThan(0), reason: 'the text is still there: searched now');
+      }
+      await h.dispose(t);
+    });
+  }
 }

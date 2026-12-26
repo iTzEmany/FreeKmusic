@@ -17,6 +17,7 @@ import 'package:codecore/providers/issue_providers.dart' show linkOpenerProvider
 import 'package:codecore/providers/shared_lookup_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import 'package:codecore/providers/youtube_providers.dart' show youtubeServiceProvider;
+import 'package:codecore/providers/nav_providers.dart' show searchHasMusicProvider;
 import 'package:codecore/services/share/shared_m3u8_reader.dart';
 import 'package:codecore/ui/screens/online/shared_file_screen.dart';
 import 'package:codecore/ui/screens/online/shared_page_parts.dart';
@@ -64,12 +65,12 @@ void main() {
   late SharedYt yt;
   late FakeNet net;
 
-  Future<void> open(WidgetTester t, {double scale = 1, bool youtube = true, bool online = true, bool hold = false, double height = 900, double width = 400}) async {
+  Future<void> open(WidgetTester t, {double scale = 1, bool youtube = true, bool online = true, bool hold = false, double height = 900, double width = 400, bool music = true, Set<String> gone = const {}}) async {
     t.view.physicalSize = Size(width, height);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     h = await Harness.create(t);
-    yt = SharedYt();
+    yt = SharedYt()..gone.addAll(gone);
     if (hold) yt.hold();
     net = FakeNet(online);
     await h.pump(
@@ -83,6 +84,7 @@ void main() {
         networkProbeProvider.overrideWithValue(net),
         linkOpenerProvider.overrideWithValue(FakeOpener()),
         sharedYoutubeProvider.overrideWithValue(youtube),
+        searchHasMusicProvider.overrideWithValue(music),
       ],
     );
   }
@@ -194,6 +196,15 @@ void main() {
     expect(yt.asked, isEmpty);
     await h.dispose(t);
   });
+
+  for (final music in [true, false]) {
+    testWidgets('a row not found offers «Cerca a mano» only with Music ($music)', (t) async {
+      await open(t, music: music, gone: {'lmnopqrstuv'});
+      await pumpUntil(t, () => find.byKey(const ValueKey('shared-row-spinner')).evaluate().isEmpty);
+      expect(find.byKey(const ValueKey('shared-row-find')), music ? findsOneWidget : findsNothing);
+      await h.dispose(t);
+    });
+  }
 
   testWidgets('«In libreria» tag on a long artist, German, 200% text: no overflow', (t) async {
     t.view.physicalSize = const Size(400, 900);

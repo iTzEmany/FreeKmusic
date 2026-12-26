@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/library_providers.dart' show artistsProvider;
 import '../../../providers/online_collection_providers.dart';
 import '../../../providers/search_top_artists_provider.dart';
 import '../../../providers/settings_providers.dart';
@@ -29,20 +28,21 @@ class SearchTopArtists extends ConsumerWidget {
     final artists = ref.watch(searchTopArtistsProvider).value ?? const [];
     if (artists.length < _min) return const SizedBox.shrink();
     final l = context.l10n;
-    final covers = {for (final a in ref.watch(artistsProvider).value ?? const []) a.key: a.coverKey};
+    final library = ref.watch(libraryArtistByListenKeyProvider);
     return CardShelf(
       title: l.searchTopArtistsTitle,
       itemCount: artists.length,
       itemBuilder: (context, i) {
         final a = artists[i];
+        final own = library[a.key];
         return ShelfCard(
           key: ValueKey('search-artist-${a.key}'),
           cover: ExcludeSemantics(
             child: ArtistAvatar(
               name: a.name,
               size: CcDims.shelfCard,
-              coverKey: covers[a.key],
-              artistKey: a.key,
+              coverKey: own?.coverKey,
+              artistKey: own?.key ?? a.key,
               downloadedPhoto: true,
             ),
           ),

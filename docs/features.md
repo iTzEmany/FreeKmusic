@@ -117,14 +117,14 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-087 | Cerca (tab, build full) | `lib/ui/screens/search/search_screen.dart:26 (SearchScreen)` | Tre sezioni (Musica, Podcast, Radio), un campo per sezione; in Musica libreria e YouTube/YouTube Music, link incollati, ricerche recenti, artisti più ascoltati, Top 100 con scelta del paese, griglia dei generi | D-399, D-430 · fase 11 d4ca85f0 2026-10-16 | recentSearches |
-| FE-088 | Ricerche recenti | `lib/ui/screens/search/search_screen.dart:86` | Solo in Cerca › Musica: una riga di chip con rimozione di una voce; nelle impostazioni sincronizzabili | fase 11 d4ca85f0 2026-10-16 | recentSearches |
+| FE-087 | Cerca (tab, build full) | `lib/ui/screens/search/search_screen.dart (SearchScreen)` | Tre sezioni (Musica, Podcast, Radio), un campo per sezione; in Musica libreria e YouTube/YouTube Music, link incollati, ricerche recenti, artisti più ascoltati, Top 100 con scelta del paese, griglia dei generi | D-399, D-430 · fase 11 d4ca85f0 2026-10-16 | recentSearches |
+| FE-088 | Ricerche recenti | `lib/ui/screens/search/search_music_section.dart (_EmptyQuery)` | Solo in Cerca › Musica: una riga di chip con rimozione di una voce; nelle impostazioni sincronizzabili | fase 11 d4ca85f0 2026-10-16 | recentSearches |
 | FE-284 | Cronologia della ricerca in Libreria | `lib/ui/screens/library/library_recent_searches.dart` | Elenco di ricerche recenti sotto il campo; si salva su Invio o al tocco di un risultato, separata da quella online | D-1048 · 236 bdbd5870 2026-12-18 | recentLibrarySearches |
 | FE-287 | Playlist degli utenti YTM nella ricerca online | `lib/ui/screens/youtube/online_results_rows.dart (PlaylistsRow)` | Filtro e riga «Playlist» (solo flavor `full`); il tocco apre l'elenco via yt-dlp; filtro InnerTube provato dal vivo il 2026-12-18 | D-1055 · 238 d7dae507 2026-12-18 |  |
 | FE-089 | Pagina di un genere (classifiche e mix) | `lib/ui/screens/search/genre_screen.dart:96 (GenreScreen)` | Classifica del genere per paese e «Mix del genere» che parte come coda | fase 11 d4ca85f0 2026-10-16 | chartCountry |
 | FE-090 | Incolla un link (Ctrl+L, computer) | `lib/ui/shell/shell_keys.dart:175` | Apre la ricerca con il link dagli appunti | D-718 · b82cec8f 2026-10-21 |  |
 | FE-091 | Ricerca intelligente e cache delle ricerche | `lib/services/online/search/smart_search.dart` | Abbina query a brano/artista/album, con cache locale delle risposte | 32 bdff42cc 2026-10-22 |  |
-| FE-276 | Risultati della libreria mentre si scrive | `lib/ui/screens/search/search_screen.dart` | Risultati a ogni tasto (250 ms) con la riga «Cerca online: <testo>» in cima; la rete parte solo con Invio o con un tocco su quella riga | D-866, D-881 · 187 f9ef4cad 2026-12-05 | |
+| FE-276 | Risultati della libreria mentre si scrive | `lib/ui/screens/search/search_music_section.dart (_TypingResults)` | Risultati a ogni tasto (250 ms) con la riga «Cerca online: <testo>» in cima; la rete parte solo con Invio o con un tocco su quella riga | D-866, D-881 · 187 f9ef4cad 2026-12-05 | |
 
 ## Online, YouTube e streaming
 
