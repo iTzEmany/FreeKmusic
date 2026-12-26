@@ -51,6 +51,8 @@ void main() {
     await loaded(t, 'Tutti i brani', '5 brani');
     await loaded(t, 'Preferiti', '0 brani');
     expect(inButton('Cronologia', 'Ultimi ascolti'), findsOneWidget);
+    await loaded(t, 'Podcast', '0 seguiti');
+    await loaded(t, 'Radio', '0 salvate');
     final at = [for (final s in _order) t.getRect(button(s))];
     for (var i = 1; i < at.length; i++) {
       final (a, b) = (at[i - 1], at[i]);

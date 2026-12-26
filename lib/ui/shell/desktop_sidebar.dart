@@ -12,13 +12,16 @@ import '../../providers/ui_providers.dart';
 import '../../providers/track_ops.dart';
 import '../screens/library/favorites_screen.dart';
 import '../screens/playlists/playlist_detail_screen.dart';
-import '../screens/playlists/playlists_screen.dart' show showPlaylistMenu;
+import '../screens/playlists/playlist_menu.dart' show showPlaylistMenu, showSmartPlaylistMenu;
 import '../screens/playlists/playlist_dialogs.dart';
 import '../screens/smart/smart_playlist_editor.dart';
 import '../theme/tokens.dart';
 import '../widgets/focus_ring_button.dart';
 import '../widgets/new_playlist_menu.dart';
 import '../widgets/playlist_cover.dart';
+import '../widgets/smart_cover.dart';
+import '../screens/smart/smart_playlist_screen.dart';
+import '../../providers/smart_playlist_providers.dart';
 import '../widgets/track_drag.dart';
 import 'shell_nav.dart';
 import '../widgets/show_msg.dart';
@@ -127,6 +130,7 @@ class _SidebarPlaylists extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final lists = ref.watch(playlistsProvider).value ?? const [];
+    final smart = ref.watch(smartPlaylistsProvider).value ?? const [];
     final favoriteCount = ref.watch(favoriteCountProvider).value ?? 0;
     void say(String text) => showMsg(context, text);
 
@@ -144,7 +148,7 @@ class _SidebarPlaylists extends ConsumerWidget {
       String title,
       String subtitle,
       VoidCallback onTap, {
-      required void Function(List<int> ids) onDrop,
+      void Function(List<int> ids)? onDrop,
       void Function(Offset at)? onMenu,
     }) => _CoverRow(
       onMenu: onMenu,
@@ -183,6 +187,15 @@ class _SidebarPlaylists extends ConsumerWidget {
             onDrop: (ids) =>
                 dropOnPlaylist(p.playlist.id, p.playlist.name, ids),
             onMenu: (at) => showPlaylistMenu(context, ref, p.playlist, at),
+          ),
+        // No drop: a smart playlist fills itself.
+        for (final p in smart)
+          rowWithCover(
+            const SmartCover(size: 40),
+            l.playlistLabel(p.name),
+            l.smartPlaylistLabel,
+            () => ShellNav.openInLibrary(context, ref, SmartPlaylistScreen(id: p.id)),
+            onMenu: (at) => showSmartPlaylistMenu(context, ref, p, at),
           ),
       ],
     );
@@ -269,7 +282,7 @@ class _CoverRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    required this.onDrop,
+    this.onDrop,
     this.onMenu,
   });
 
@@ -279,14 +292,12 @@ class _CoverRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final void Function(List<int> ids) onDrop;
+  final void Function(List<int> ids)? onDrop;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    return TrackDropTarget(
-      onDrop: onDrop,
-      child: Tooltip(
+    final row = Tooltip(
         message: title,
         child: FocusRing(
           child: InkWell(
@@ -329,7 +340,7 @@ class _CoverRow extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
+      );
+    return onDrop == null ? row : TrackDropTarget(onDrop: onDrop!, child: row);
   }
 }

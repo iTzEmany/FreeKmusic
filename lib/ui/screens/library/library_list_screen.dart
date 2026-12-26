@@ -1,0 +1,237 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/text_utils.dart';
+import '../../../data/repositories/library_entries.dart';
+import '../../../data/repositories/track_kinds.dart' show LibraryFilter;
+import '../../../data/settings/list_sorts.dart';
+import '../../../data/sort_spec.dart';
+import '../../../l10n/l10n_ext.dart';
+import '../../../providers/folder_actions.dart';
+import '../../../providers/library_providers.dart';
+import '../../../providers/list_sort_providers.dart';
+import '../../../providers/playlist_delete_providers.dart';
+import '../../../providers/settings_providers.dart';
+import '../../../providers/smart_playlist_providers.dart';
+import '../../shell/shell_nav.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/async_body.dart';
+import '../../widgets/cc_app_bar.dart';
+import '../../widgets/cc_search_field.dart';
+import '../../widgets/create_flows.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/library_filter_bar.dart';
+import '../../widgets/page_frame.dart';
+import '../../widgets/sort_bar.dart';
+import '../playlists/playlist_detail_screen.dart';
+import '../playlists/playlist_menu.dart';
+import '../smart/smart_playlist_editor.dart';
+import '../smart/smart_playlist_screen.dart';
+import 'album_detail_screen.dart';
+import 'artist_screen.dart';
+import 'library_grid.dart';
+import 'library_list.dart';
+
+/// The one screen of Playlist, Album and Artisti: title, search field, filters, count with «Ordina
+/// per», then the list or the grid.
+class LibraryListScreen extends ConsumerStatefulWidget {
+  const LibraryListScreen({super.key, required this.kind, this.actions, this.filters, this.where});
+
+  final LibraryKind kind;
+  final List<Widget>? actions;
+
+  /// The playlists' own chips and their test; Album and Artisti have the storage filter.
+  final Widget? filters;
+  final bool Function(LibraryEntry)? where;
+
+  @override
+  ConsumerState<LibraryListScreen> createState() => _LibraryListScreenState();
+}
+
+class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
+  final _search = TextEditingController();
+  String _text = '';
+
+  LibraryKind get _kind => widget.kind;
+  ListScreen get _screen => libraryScreenOf(_kind);
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  String _title() {
+    final l = context.l10n;
+    return switch (_kind) {
+      LibraryKind.playlist => l.navPlaylists,
+      LibraryKind.album => l.albums,
+      LibraryKind.artist => l.artists,
+    };
+  }
+
+  String _count(List<LibraryEntry> entries) {
+    final l = context.l10n;
+    return switch (_kind) {
+      LibraryKind.playlist => l.playlistsCount(entries.length),
+      LibraryKind.album => l.albumsCount(entries.length),
+      // The unknown artist is listed but not counted, as on the Library button.
+      LibraryKind.artist => l.artistsCount(entries.where((e) => e.id.isNotEmpty).length),
+    };
+  }
+
+  void _retry() {
+    switch (_kind) {
+      case LibraryKind.playlist:
+        ref.invalidate(playlistsProvider);
+        ref.invalidate(smartPlaylistsProvider);
+      case LibraryKind.album:
+        ref.invalidate(filteredAlbumsProvider);
+      case LibraryKind.artist:
+        ref.invalidate(filteredArtistsProvider);
+    }
+  }
+
+  void _open(LibraryEntry e) => ShellNav.open<void>(context, switch (e) {
+    SmartEntry(:final smart) => SmartPlaylistScreen(id: smart.id),
+    PlaylistEntry(:final playlist) => PlaylistDetailScreen(playlist: playlist.playlist),
+    AlbumEntry(:final album) => AlbumDetailScreen(album: album),
+    ArtistEntry(:final artist) => ArtistDetailScreen(artist: artist),
+  });
+
+  /// Playlists only: long press and ⋮ on a phone, right click on desktop (R-307).
+  void _menu(LibraryEntry e, Offset at) {
+    switch (e) {
+      case SmartEntry(:final smart):
+        showSmartPlaylistMenu(context, ref, smart, at);
+      case PlaylistEntry(:final playlist):
+        showPlaylistMenu(context, ref, playlist.playlist, at);
+      case AlbumEntry() || ArtistEntry():
+        return;
+    }
+  }
+
+  Widget _empty() {
+    final l = context.l10n;
+    if (_kind == LibraryKind.playlist) {
+      return EmptyState(
+        icon: Icons.queue_music_rounded,
+        message: l.noPlaylists,
+        actionLabel: l.libraryCreatePlaylist,
+        onAction: () => createPlaylistFlow(
+          context,
+          ref,
+          onSmart: () => ShellNav.open<bool>(context, const SmartPlaylistEditor()),
+        ),
+      );
+    }
+    return EmptyState(
+      icon: _kind == LibraryKind.album ? Icons.album_rounded : Icons.person_rounded,
+      message: _kind == LibraryKind.album ? l.libraryNoAlbums : l.libraryNoArtists,
+      actionLabel: l.addFolder,
+      onAction: () => addFolderAndScan(ref),
+    );
+  }
+
+  /// List/grid and, on a wide grid, its density: per device.
+  List<Widget> _viewSwitches(bool grid, int density) {
+    final l = context.l10n;
+    void save({bool? grid, int? density}) => ref
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(libraryGrid: grid, libraryDensity: density));
+    return [
+      if (grid && MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint)
+        SegmentedButton<int>(
+          key: const ValueKey('library-density'),
+          showSelectedIcon: false,
+          segments: [
+            for (final (i, t, name) in [
+              (0, 'S', l.densitySmall),
+              (1, 'M', l.densityMedium),
+              (2, 'L', l.densityLarge),
+            ])
+              ButtonSegment(
+                value: i,
+                label: Semantics(label: name, excludeSemantics: true, child: Text(t)),
+                tooltip: l.viewDensity,
+              ),
+          ],
+          selected: {density},
+          onSelectionChanged: (v) => save(density: v.first),
+        ),
+      IconButton(
+        tooltip: grid ? l.viewAsList : l.viewAsGrid,
+        icon: Icon(grid ? Icons.view_list_rounded : Icons.grid_view_rounded),
+        onPressed: () => save(grid: !grid),
+      ),
+    ];
+  }
+
+  Widget _content(List<LibraryEntry> all, SortSpec sort, bool narrowed) {
+    if (all.isEmpty && !narrowed) return _empty();
+    final (savedGrid, density) = ref.watch(settingsProvider.select((s) => (s.libraryGrid, s.libraryDensity)));
+    final grid = savedGrid ?? MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
+    final entries = filterByText(
+      widget.where == null ? all : all.where(widget.where!).toList(),
+      _text,
+      (LibraryEntry e) => [e.title, if (e is AlbumEntry) e.artist],
+    );
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_kind != LibraryKind.playlist) LibraryFilterBar(screen: _screen),
+        ?widget.filters,
+        SortBar(
+          countLabel: _count(entries),
+          screen: _screen,
+          sort: sort,
+          onChanged: ref.read(listSortProvider(_screen).notifier).set,
+          trailing: _viewSwitches(grid, density),
+        ),
+        if (entries.isEmpty) EmptyState(icon: Icons.search_off_rounded, message: context.l10n.noResults),
+      ],
+    );
+    final alphabetical = sort.key == SortKey.title;
+    return grid
+        ? LibraryGrid(
+            header: header,
+            topInset: 0,
+            entries: entries,
+            onOpen: _open,
+            onMenu: _menu,
+            density: density,
+            alphabetical: alphabetical,
+          )
+        : LibraryList(
+            header: header,
+            topInset: 0,
+            entries: entries,
+            onOpen: _open,
+            onMenu: _menu,
+            showLetters: alphabetical,
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sort = ref.watch(listSortProvider(_screen));
+    final narrowed = _kind != LibraryKind.playlist && ref.watch(libraryFilterProvider(_screen)) != LibraryFilter.all;
+    return Scaffold(
+      appBar: CcAppBar(title: _title(), actions: widget.actions),
+      body: PageFrame.list(
+        child: Column(
+          children: [
+            PageSearchBar(controller: _search, name: _title(), onQuery: (v) => setState(() => _text = v)),
+            Expanded(
+              child: AsyncBody(
+                value: ref.watch(libraryEntriesProvider((_kind, sort.key, sort.ascending, true))),
+                onRetry: _retry,
+                data: (all) => _content(all, sort, narrowed),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

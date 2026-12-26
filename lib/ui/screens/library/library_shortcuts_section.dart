@@ -7,13 +7,10 @@ import '../../../data/sort_spec.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/list_sort_providers.dart';
-import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/podcast_providers.dart';
 import '../../../providers/radio_providers.dart' show savedRadiosProvider;
 import '../../../providers/releases_providers.dart' show followedArtistsProvider, releaseOptionsProvider;
-import '../../../providers/smart_playlist_providers.dart';
 import '../../shell/shell_nav.dart';
-import '../../widgets/cc_app_bar.dart';
 import '../history/history_screen.dart';
 import '../playlists/playlists_screen.dart';
 import '../podcast/podcasts_screen.dart';
@@ -35,7 +32,7 @@ class LibraryShortcutsSection extends ConsumerWidget {
   /// The cover of the first item of that list, in the list's own order.
   Widget Function(double)? _cover(WidgetRef ref, LibraryKind kind, ListScreen screen) {
     final sort = ref.watch(listSortProvider(screen));
-    final entries = ref.watch(libraryEntriesProvider((kind, sort.key, sort.ascending))).value;
+    final entries = ref.watch(libraryEntriesProvider((kind, sort.key, sort.ascending, false))).value;
     // Not the unknown artist, which is not counted either.
     final first = entries?.where((e) => e is! ArtistEntry || e.artist.key.isNotEmpty).firstOrNull;
     return first == null ? null : (size) => libraryEntryCover(first, size);
@@ -44,9 +41,7 @@ class LibraryShortcutsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final int playlistCount =
-        ref.watch(playlistsProvider.select((p) => p.value?.length ?? 0)) +
-        ref.watch(smartPlaylistsProvider.select((p) => p.value?.length ?? 0));
+    final playlistCount = ref.watch(playlistTotalProvider);
     final albumCount = ref.watch(albumsProvider.select((a) => a.value?.length ?? 0));
     final artistCount = ref.watch(
       artistsProvider.select((a) => a.value?.where((x) => x.key.isNotEmpty).length ?? 0),
@@ -73,7 +68,7 @@ class LibraryShortcutsSection extends ConsumerWidget {
               count: playlistCount,
               icon: Icons.queue_music_rounded,
               cover: _cover(ref, LibraryKind.playlist, ListScreen.playlists),
-              onTap: () => open(Scaffold(appBar: CcAppBar(title: l.navPlaylists), body: const PlaylistsScreen())),
+              onTap: () => open(const PlaylistsScreen()),
             ),
             LibraryBigShortcut(
               label: l.albums,
@@ -105,8 +100,7 @@ class LibraryShortcutsSection extends ConsumerWidget {
                 const LibraryGenresScreen()),
             compact(l.podcastsTitle, Icons.podcasts_rounded, l.podcastsSubtitle(podcastCount), podcastCount,
                 const PodcastsScreen()),
-            compact(l.radioTitle, Icons.radio_rounded,
-                radioCount == 0 ? l.homeRadioLive : l.radioLibrarySubtitle(radioCount), null, const RadioScreen()),
+            compact(l.radioTitle, Icons.radio_rounded, l.libraryRadiosCount(radioCount), radioCount, const RadioScreen()),
             compact(l.historyTitle, Icons.history_rounded, l.libraryHistorySub, null, const HistoryScreen()),
             compact(l.downloadedNoPlaylist, Icons.download_done_rounded, l.tracksCount(downloadedCount),
                 downloadedCount, const AllTracksScreen(downloadedNoPlaylist: true)),

@@ -4846,7 +4846,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastsSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 podcast} other{{count} podcast}}'**
+  /// **'{count, plural, =0{0 seguiti} one{1 seguito} other{{count} seguiti}}'**
   String podcastsSubtitle(int count);
 
   /// No description provided for @podcastsNotice.
@@ -17913,6 +17913,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{done} di circa {total} brani, {folder}'**
   String libraryScanProgress(int done, int total, String folder);
+
+  /// No description provided for @libraryReadFailedHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database non risponde. Il problema è stato registrato nel Registro.'**
+  String get libraryReadFailedHelp;
+
+  /// No description provided for @openActivityLog.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il Registro'**
+  String get openActivityLog;
+
+  /// No description provided for @libraryRadiosCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{0 salvate} one{1 salvata} other{{count} salvate}}'**
+  String libraryRadiosCount(int count);
+
+  /// No description provided for @libraryNoAlbums.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun album'**
+  String get libraryNoAlbums;
+
+  /// No description provided for @libraryNoArtists.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun artista'**
+  String get libraryNoArtists;
+
+  /// No description provided for @libraryCreatePlaylist.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea playlist'**
+  String get libraryCreatePlaylist;
+
+  /// No description provided for @playlistsFilterLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Quali playlist mostrare'**
+  String get playlistsFilterLabel;
+
+  /// No description provided for @playlistsAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte'**
+  String get playlistsAll;
+
+  /// No description provided for @playlistsMine.
+  ///
+  /// In it, this message translates to:
+  /// **'Create da te'**
+  String get playlistsMine;
+
+  /// No description provided for @playlistsSmart.
+  ///
+  /// In it, this message translates to:
+  /// **'Intelligenti'**
+  String get playlistsSmart;
 }
 
 class _AppLocalizationsDelegate

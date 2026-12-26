@@ -21,7 +21,7 @@ void main() {
   tearDown(() => debugIsDesktopOverride = null);
 
   Future<Harness> open(WidgetTester t) async {
-    t.view.physicalSize = const Size(900, 1400);
+    t.view.physicalSize = const Size(600, 1400);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final h = await Harness.create(t, tracks: 4);

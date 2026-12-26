@@ -1691,7 +1691,7 @@
     }
   },
   "podcastsTitle": "Podcasts",
-  "podcastsSubtitle": "{count, plural, =0{0 podcasts} one{1 podcast} other{{count} podcasts}}",
+  "podcastsSubtitle": "{count, plural, =0{0 suivi} one{1 suivi} other{{count} suivis}}",
   "@podcastsSubtitle": {
     "placeholders": {
       "count": {
@@ -6466,5 +6466,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "libraryReadFailedHelp": "La base de données ne répond pas. Le problème a été noté dans le Journal.",
+  "openActivityLog": "Ouvrir le Journal",
+  "libraryRadiosCount": "{count, plural, =0{0 enregistrée} one{1 enregistrée} other{{count} enregistrées}}",
+  "@libraryRadiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNoAlbums": "Aucun album",
+  "libraryNoArtists": "Aucun artiste",
+  "libraryCreatePlaylist": "Créer une playlist",
+  "playlistsFilterLabel": "Playlists à afficher",
+  "playlistsAll": "Toutes",
+  "playlistsMine": "Les vôtres",
+  "playlistsSmart": "Intelligentes"
 }

@@ -1893,7 +1893,7 @@
     }
   },
   "podcastsTitle": "Podcast",
-  "podcastsSubtitle": "{count, plural, one{1 podcast} other{{count} podcast}}",
+  "podcastsSubtitle": "{count, plural, =0{0 seguiti} one{1 seguito} other{{count} seguiti}}",
   "@podcastsSubtitle": {
     "placeholders": {
       "count": {
@@ -7306,5 +7306,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "libraryReadFailedHelp": "Il database non risponde. Il problema è stato registrato nel Registro.",
+  "openActivityLog": "Apri il Registro",
+  "libraryRadiosCount": "{count, plural, =0{0 salvate} one{1 salvata} other{{count} salvate}}",
+  "@libraryRadiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNoAlbums": "Nessun album",
+  "libraryNoArtists": "Nessun artista",
+  "libraryCreatePlaylist": "Crea playlist",
+  "playlistsFilterLabel": "Quali playlist mostrare",
+  "playlistsAll": "Tutte",
+  "playlistsMine": "Create da te",
+  "playlistsSmart": "Intelligenti"
 }

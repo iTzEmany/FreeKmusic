@@ -50,8 +50,8 @@ void main() {
       c.listen(p, (_, _) {});
       await c.read(p.future);
     }
-    const all = (null, SortKey.title, true);
-    const albums = (LibraryKind.album, SortKey.title, true);
+    const all = (null, SortKey.title, true, true);
+    const albums = (LibraryKind.album, SortKey.title, true, true);
     final first = c.read(libraryEntriesProvider(all)).value!;
     expect([for (final e in first) e.title], ['A', 'B']);
     c.read(libraryEntriesProvider(albums));

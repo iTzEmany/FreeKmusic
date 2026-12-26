@@ -1557,7 +1557,7 @@
     }
   },
   "podcastsTitle": "Podcasts",
-  "podcastsSubtitle": "{count, plural, one{1 Podcast} other{{count} Podcasts}}",
+  "podcastsSubtitle": "{count, plural, =0{0 abonniert} one{1 abonniert} other{{count} abonniert}}",
   "@podcastsSubtitle": {
     "placeholders": {
       "count": {
@@ -6256,5 +6256,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "libraryReadFailedHelp": "Die Datenbank antwortet nicht. Das Problem wurde im Protokoll festgehalten.",
+  "openActivityLog": "Protokoll öffnen",
+  "libraryRadiosCount": "{count, plural, =0{0 gespeichert} one{1 gespeichert} other{{count} gespeichert}}",
+  "@libraryRadiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNoAlbums": "Keine Alben",
+  "libraryNoArtists": "Keine Künstler",
+  "libraryCreatePlaylist": "Playlist erstellen",
+  "playlistsFilterLabel": "Welche Playlists anzeigen",
+  "playlistsAll": "Alle",
+  "playlistsMine": "Eigene",
+  "playlistsSmart": "Intelligent"
 }

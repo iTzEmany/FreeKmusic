@@ -3059,9 +3059,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count podcasts',
-      one: '1 podcast',
-      zero: '0 podcasts',
+      other: '$count seguidos',
+      one: '1 seguido',
+      zero: '0 seguidos',
     );
     return '$_temp0';
   }
@@ -11716,4 +11716,44 @@ class AppLocalizationsPt extends AppLocalizations {
   String libraryScanProgress(int done, int total, String folder) {
     return '$done de cerca de $total músicas, $folder';
   }
+
+  @override
+  String get libraryReadFailedHelp =>
+      'O banco de dados não responde. O problema foi anotado no Registro.';
+
+  @override
+  String get openActivityLog => 'Abrir o Registro';
+
+  @override
+  String libraryRadiosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count salvas',
+      one: '1 salva',
+      zero: '0 salvas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryNoAlbums => 'Nenhum álbum';
+
+  @override
+  String get libraryNoArtists => 'Nenhum artista';
+
+  @override
+  String get libraryCreatePlaylist => 'Criar playlist';
+
+  @override
+  String get playlistsFilterLabel => 'Quais playlists mostrar';
+
+  @override
+  String get playlistsAll => 'Todas';
+
+  @override
+  String get playlistsMine => 'Suas';
+
+  @override
+  String get playlistsSmart => 'Inteligentes';
 }

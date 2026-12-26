@@ -7,8 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/repositories/release_repository.dart' show RecentRelease;
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/playlist_delete_providers.dart';
-import '../../../providers/smart_playlist_providers.dart' show smartPlaylistsProvider;
 import '../../../providers/library_providers.dart';
 import '../../../providers/radio_providers.dart';
 import '../../../providers/releases_providers.dart';
@@ -33,7 +31,6 @@ import '../playlists/playlists_screen.dart';
 import '../radio/radio_screen.dart';
 import 'cover_fan.dart';
 import 'home_row.dart';
-import '../../widgets/cc_app_bar.dart';
 
 /// «Casuale su tutto»: Play for the whole library (random start if shuffle is
 /// on) next to the three-state shuffle button, which only changes the mode.
@@ -121,13 +118,8 @@ class ShortcutsRow extends ConsumerWidget {
         ),
         LibraryShortcut(
           label: l.navPlaylists,
-          meta: l.playlistsCount(count(ref.watch(playlistsProvider)) + count(ref.watch(smartPlaylistsProvider))),
-          onTap: () => open(
-            Scaffold(
-              appBar: CcAppBar(title: l.navPlaylists),
-              body: const PlaylistsScreen(),
-            ),
-          ),
+          meta: l.playlistsCount(ref.watch(playlistTotalProvider)),
+          onTap: () => open(const PlaylistsScreen()),
         ),
         LibraryShortcut(
           label: l.radioTitle,

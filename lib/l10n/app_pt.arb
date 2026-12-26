@@ -1691,7 +1691,7 @@
     }
   },
   "podcastsTitle": "Podcasts",
-  "podcastsSubtitle": "{count, plural, =0{0 podcasts} one{1 podcast} other{{count} podcasts}}",
+  "podcastsSubtitle": "{count, plural, =0{0 seguidos} one{1 seguido} other{{count} seguidos}}",
   "@podcastsSubtitle": {
     "placeholders": {
       "count": {
@@ -6466,5 +6466,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "libraryReadFailedHelp": "O banco de dados não responde. O problema foi anotado no Registro.",
+  "openActivityLog": "Abrir o Registro",
+  "libraryRadiosCount": "{count, plural, =0{0 salvas} one{1 salva} other{{count} salvas}}",
+  "@libraryRadiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNoAlbums": "Nenhum álbum",
+  "libraryNoArtists": "Nenhum artista",
+  "libraryCreatePlaylist": "Criar playlist",
+  "playlistsFilterLabel": "Quais playlists mostrar",
+  "playlistsAll": "Todas",
+  "playlistsMine": "Suas",
+  "playlistsSmart": "Inteligentes"
 }

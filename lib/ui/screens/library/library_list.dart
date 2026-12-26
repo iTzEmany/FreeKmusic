@@ -99,7 +99,7 @@ class LibraryList extends StatelessWidget {
     );
     // Letter rows make the extent vary: the strip goes by position.
     return PositionScroller(
-      itemCount: entries.length,
+      itemCount: showLetters ? entries.length : 0,
       topInset: () => topInset,
       builder: (controller) => CustomScrollView(
         controller: controller,

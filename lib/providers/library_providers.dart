@@ -237,33 +237,42 @@ final favoriteCountProvider = StreamProvider<int>(
   (ref) => ref.watch(trackRepositoryProvider).watchCount(favoritesOnly: true),
 );
 
-/// Library rows for a (tab, order): sorted once and kept, so switching tabs
-/// back and forth does not sort again.
+/// Library rows for a (kind, order): sorted once and kept. [filtered]: the Album and Artisti
+/// screens apply their own filter; the Library buttons never do.
 final libraryEntriesProvider = Provider.family<
   AsyncValue<List<LibraryEntry>>,
-  (LibraryKind?, SortKey, bool)
+  (LibraryKind?, SortKey, bool, bool)
 >((ref, key) {
-  final playlists = ref.watch(playlistsProvider);
-  // Only the Album and Artisti tabs show the filter; the others stay whole.
-  final filtered = key.$1 == LibraryKind.album || key.$1 == LibraryKind.artist;
-  final albums = ref.watch(filtered ? filteredAlbumsProvider : albumsProvider);
-  final artists = ref.watch(filtered ? filteredArtistsProvider : artistsProvider);
-  final smart = ref.watch(smartPlaylistsProvider).value ?? const [];
-  if (!playlists.hasValue || !albums.hasValue || !artists.hasValue) {
-    return const AsyncLoading();
+  final (kind, sort, ascending, filtered) = key;
+  bool has(LibraryKind k) => kind == null || kind == k;
+  final playlists = has(LibraryKind.playlist) ? ref.watch(playlistsProvider) : null;
+  final smart = has(LibraryKind.playlist) ? ref.watch(smartPlaylistsProvider) : null;
+  final albums = has(LibraryKind.album) ? ref.watch(filtered ? filteredAlbumsProvider : albumsProvider) : null;
+  final artists = has(LibraryKind.artist) ? ref.watch(filtered ? filteredArtistsProvider : artistsProvider) : null;
+  final sources = <AsyncValue<Object>?>[playlists, smart, albums, artists].nonNulls;
+  for (final v in sources) {
+    if (v.hasError && !v.hasValue) return AsyncError(v.error!, v.stackTrace ?? StackTrace.current);
   }
+  if (sources.any((v) => !v.hasValue)) return const AsyncLoading();
   return AsyncData(
     buildLibraryEntries(
-      playlists: playlists.value!,
-      albums: albums.value!,
-      artists: artists.value!,
-      smart: smart,
-      kind: key.$1,
-      sort: key.$2,
-      ascending: key.$3,
+      playlists: playlists?.value ?? const [],
+      albums: albums?.value ?? const [],
+      artists: artists?.value ?? const [],
+      smart: smart?.value ?? const [],
+      kind: kind,
+      sort: sort,
+      ascending: ascending,
     ),
   );
 });
+
+/// Normal and smart playlists together: the one number of Home, Libreria and the sidebar (F-1861).
+final playlistTotalProvider = Provider<int>(
+  (ref) =>
+      ref.watch(playlistsProvider.select((p) => p.value?.length ?? 0)) +
+      ref.watch(smartPlaylistsProvider.select((p) => p.value?.length ?? 0)),
+);
 
 /// Home: playlists and albums by last play, for «Riprendi».
 final recentEntriesProvider = Provider<List<LibraryEntry>>((ref) {
@@ -336,26 +345,33 @@ final libraryQueriesProvider = Provider<LibraryQueries>(
   (ref) => LibraryQueries(ref.watch(databaseProvider)),
 );
 
-/// The filter on top of Brani, Album and Artisti; one for the three tabs.
+/// The filter on top of Tutti i brani, Album and Artisti, one per screen; leaving the Library resets them.
 class LibraryFilterNotifier extends Notifier<LibraryFilter> {
+  LibraryFilterNotifier(this.screen);
+
+  final ListScreen screen;
+
   @override
   LibraryFilter build() => LibraryFilter.all;
 
   void set(LibraryFilter f) => state = f;
 }
 
-final libraryFilterProvider = NotifierProvider<LibraryFilterNotifier, LibraryFilter>(LibraryFilterNotifier.new);
+final libraryFilterProvider =
+    NotifierProvider.family<LibraryFilterNotifier, LibraryFilter, ListScreen>(LibraryFilterNotifier.new);
 
-/// [albumsProvider] under the filter. One provider that re-runs when the filter changes, so the
-/// previous list stays (reloading) while the new one loads: the tab does not flash.
+/// [albumsProvider] under the Album screen's filter. One provider that re-runs when the filter changes,
+/// so the previous list stays (reloading) while the new one loads: the page does not flash.
 final filteredAlbumsProvider = StreamProvider<List<AlbumSummary>>(
   (ref) => ref
       .watch(libraryQueriesProvider)
-      .watchAlbums(filter: ref.watch(libraryFilterProvider)),
+      .watchAlbums(filter: ref.watch(libraryFilterProvider(ListScreen.albums))),
 );
 
 final filteredArtistsProvider = StreamProvider<List<ArtistSummary>>(
-  (ref) => ref.watch(libraryQueriesProvider).watchArtists(filter: ref.watch(libraryFilterProvider)),
+  (ref) => ref
+      .watch(libraryQueriesProvider)
+      .watchArtists(filter: ref.watch(libraryFilterProvider(ListScreen.artists))),
 );
 
 final albumsProvider = StreamProvider<List<AlbumSummary>>(

@@ -16,6 +16,7 @@ class LibraryGrid extends StatelessWidget {
     required this.onOpen,
     required this.onMenu,
     required this.density,
+    required this.alphabetical,
   });
 
   final Widget? header;
@@ -24,6 +25,9 @@ class LibraryGrid extends StatelessWidget {
   final void Function(LibraryEntry) onOpen;
   final void Function(LibraryEntry, Offset) onMenu;
   final int density;
+
+  /// The scroll strip shows only then.
+  final bool alphabetical;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +74,7 @@ class LibraryGrid extends StatelessWidget {
     }
 
     return PositionScroller(
-      itemCount: entries.length,
+      itemCount: alphabetical ? entries.length : 0,
       topInset: () => topInset,
       builder: (controller) => CustomScrollView(
         controller: controller,

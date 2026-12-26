@@ -522,6 +522,10 @@ void main() {
     }
     await _settle(t);
     await openKind(t, 'Album');
+    expect(handle, findsNothing, reason: 'by last played: no strip');
+    final c = ProviderScope.containerOf(t.element(find.byType(LibraryScreen, skipOffstage: false)));
+    c.read(listSortProvider(ListScreen.albums).notifier).set(SortSpec.title);
+    await t.pumpAndSettle();
     expect(handle, findsOneWidget);
     await h.dispose(t);
   });

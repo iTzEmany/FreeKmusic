@@ -182,6 +182,7 @@ class AppShell extends ConsumerWidget {
       }
       if (prev == NavTab.library.index) {
         ref.invalidate(trackQueryProvider(false));
+        ref.invalidate(libraryFilterProvider); // every screen's filter (D-392)
       }
     });
   }

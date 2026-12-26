@@ -12,6 +12,7 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/permission_providers.dart';
 import 'package:codecore/services/scanner/library_scanner.dart' show ScanProgress;
+import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/ui/screens/library/library_results.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/library/scan_status.dart';
@@ -42,14 +43,15 @@ void main() {
     return Harness.create(t, tracks: tracks);
   }
 
-  // Flipped by F-1741 (fase 263): the words of the mockup, and the buttons in place of the mixed list.
-  testWidgets('permission denied: the explanation and «Apri impostazioni» replace the page', (t) async {
+  // Flipped by F-1741 (fase 263): the words of the mockup, and the buttons under the message.
+  testWidgets('permission denied: the explanation and «Apri impostazioni» above the buttons', (t) async {
     final h = await pumpLibrary(t);
     await h.pump(t, const LibraryScreen(), extraOverrides: [audioPermissionProvider.overrideWith(_Denied.new)]);
     await pumpUntil(t, () => find.text('Apri impostazioni').evaluate().isNotEmpty, reason: 'permission state');
     expect(find.text('Serve il permesso di leggere la musica'), findsOneWidget);
     expect(find.text('Consenti l’accesso'), findsOneWidget);
-    expect(find.text('Tutti i brani'), findsNothing);
+    await pumpUntil(t, () => find.text('Radio').evaluate().isNotEmpty, reason: 'buttons');
+    expect(t.getRect(find.text('Podcast')).top, greaterThan(t.getRect(find.text('Apri impostazioni')).bottom));
     await h.dispose(t);
   });
 
@@ -59,16 +61,22 @@ void main() {
     await pumpUntil(t, () => find.text('Aggiungi cartella').evaluate().isNotEmpty, reason: 'first run');
     expect(find.text('Usa la cartella Musica del dispositivo'), findsOneWidget);
     expect(find.text('Nessuna cartella di musica'), findsOneWidget);
-    expect(find.text('Tutti i brani'), findsNothing);
+    await pumpUntil(t, () => find.text('0 salvate').evaluate().isNotEmpty, reason: 'buttons at 0');
+    expect(find.text('0 seguiti'), findsOneWidget);
+    expect(t.getRect(find.text('Radio')).top, greaterThan(t.getRect(find.text('Aggiungi cartella')).bottom));
     await h.dispose(t);
   });
 
-  testWidgets('a read error: the message and «Riprova» replace the page', (t) async {
+  testWidgets('a read error: «Riprova» and the log in the place of the buttons', (t) async {
     final h = await pumpLibrary(t);
     await h.pump(t, const LibraryScreen(),
         extraOverrides: [albumsProvider.overrideWith((_) => Stream.error(StateError('boom')))]);
     await pumpUntil(t, () => find.text('Riprova').evaluate().isNotEmpty, reason: 'error state');
+    expect(find.text('Non riesco a leggere la libreria'), findsOneWidget);
     expect(find.text('Tutti i brani'), findsNothing);
+    await t.tap(find.text('Apri il Registro'));
+    await pumpUntil(t, () => find.byType(ActivityLogScreen).evaluate().isNotEmpty,
+        step: const Duration(milliseconds: 100), reason: 'log');
     await h.dispose(t);
   });
 
