@@ -313,7 +313,7 @@ def main():
 
     def find(pattern, cls=None, last=False):
         rx = re.compile(pattern)
-        # A sheet still opening is not in the tree yet («Fogli» failed on «Etichette», 107.5).
+        # A sheet still opening is not in the tree yet (107.5).
         for attempt in range(4):
             if attempt:
                 time.sleep(0.5)
@@ -479,9 +479,9 @@ def main():
                 time.sleep(0.7)
             xy = target(r'^Altre (azioni|opzioni)$', 0.89, 0.08)
             timed(lambda: press(xy))
-            etichette = find(r'^Etichette')
-            timed(lambda: press(etichette))
-            find(r'^Nuova etichetta')
+            playlist = find(r'^Aggiungi a playlist')
+            timed(lambda: press(playlist))
+            find(r'^Playlist$')
             timed(lambda: dev.sh('input keyevent KEYCODE_BACK'))
             time.sleep(0.7)
             back()  # the player
