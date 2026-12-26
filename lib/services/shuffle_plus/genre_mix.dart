@@ -87,7 +87,10 @@ Stream<GenreMixState> genreMix({
   SuggestionPool? pool,
 }) async* {
   final want = min(genreMixMax, tracks.length ~/ genreMixEvery);
-  if (want == 0) return;
+  if (want == 0) {
+    yield const GenreMixState(); // an answer: too few songs to suggest from
+    return;
+  }
   GenreMixOff? off;
   try {
     off = await offReason();
@@ -146,9 +149,12 @@ Stream<GenreMixState> genreMix({
     if (e.kind == YtErrorKind.rateLimited) {
       gate.trip();
       stopped = GenreMixOff.rateLimited;
+    } else if (found.isEmpty) {
+      stopped = GenreMixOff.offline; // failed, not «nothing found»
     }
   } on Object catch (e, st) {
     AppLog.w('genre mix stopped', e, st);
+    if (found.isEmpty) stopped = GenreMixOff.offline;
   }
   yield GenreMixState(suggested: List.of(found), off: stopped);
 }
@@ -176,7 +182,10 @@ Stream<GenreMixState> genreMixOf({
   final SeedResolver seeds;
   try {
     list = await tracks;
-    if (list.length < genreMixEvery) return;
+    if (list.length < genreMixEvery) {
+      yield const GenreMixState();
+      return;
+    }
     index = await downloads;
     seeds = await resolver;
   } on Object catch (e, st) {

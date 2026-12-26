@@ -228,12 +228,12 @@ void main() {
     expect(states.last.suggested, hasLength(3));
   });
 
-  test('a radio that fails ends with nothing incoming and no error', () async {
+  test('a radio that fails ends with nothing incoming and a stop reason', () async {
     radioFails = true;
     final states = await run(6);
     expect(states.last.incoming, 0);
     expect(states.last.suggested, isEmpty);
-    expect(states.last.off, isNull);
+    expect(states.last.off, GenreMixOff.offline, reason: 'failed, not «nothing found»');
   });
 
   test('an offReason that throws ends in a stop state, not in silence', () async {
@@ -251,7 +251,8 @@ void main() {
   });
 
   test('fewer than 2 library songs: no slot at all', () async {
-    expect(await run(1), isEmpty);
+    final only = (await run(1)).single;
+    expect((only.incoming, only.suggested.length, only.off), (0, 0, null));
   });
 
   test('a rate limit keeps what was found and says why', () async {

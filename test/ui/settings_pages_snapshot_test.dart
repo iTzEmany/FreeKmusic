@@ -223,6 +223,7 @@ final _android = <String>[
   'L12 library › streaming › Qualità streaming',
   'L13 library › spaceChecks › Libera spazio',
   'L14 library › spaceChecks › Controllo libreria',
+  'L19 library › spaceChecks › Cestino dell’app',
   'L15 library/av3 › files › Brani nascosti',
   'L16 library/av3 › files › Salva le modifiche dentro i file musicali',
   'L17 library/av3 › files › Scrivi i tag nei file scaricati',
