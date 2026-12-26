@@ -30,7 +30,6 @@ Sei lingue: italiano, English, Deutsch, español, français e português.
   recente (≥ 2025.11, `pip install -U yt-dlp`).
 - **Scarica da solo i brani delle liste**: Impostazioni → Libreria → Altre opzioni → scarica da solo i brani delle liste scelte (Preferiti, Daylist, playlist), senza dati mobili.
 - **Backup settimanale automatico**: acceso di serie sulle installazioni nuove (spento su quelle che aggiornano), in una cartella a tua scelta; si cambia in Impostazioni → Backup.
-- **Import** di preferiti, testi e playlist dalla vecchia app Python (Impostazioni → «Importa dalla vecchia app»).
 
 ## Installare
 - **Android**: `flutter build apk --release --split-per-abi` e `adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`.
@@ -88,7 +87,6 @@ senza il file la build release usa la chiave di debug.
 
 ## Nuove fonti (fase 22)
 - **Cerca online:** tre chip sopra i risultati — **YouTube · YouTube Music · SoundCloud** (si ricorda la scelta). SoundCloud mostra solo brani interi: le anteprime da 30 s e i brani con DRM non si scaricano.
-- **Importazione:** Impostazioni → Online e download → «Cerca anche su SoundCloud se un brano non si trova» (spento di serie): una ricerca in più per le righe che YouTube non trova.
 - **Playlist e canali YouTube:** incolla l'indirizzo in Cerca → foglio con i video (tutti spuntati), un nome e «Scarica in una playlist»; i brani arrivano nell'ordine della playlist, con pausa, ripresa e annulla.
 
 ## Podcast (fase 23)
