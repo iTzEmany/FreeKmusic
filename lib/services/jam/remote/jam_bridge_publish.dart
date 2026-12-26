@@ -9,11 +9,15 @@ extension _JamBridgePublish on JamBridgeHost {
     return d.isNegative || d >= gap;
   }
 
-  /// While a code exists, both are said again every [_repeatEvery].
+  /// While a code exists, both are said again every [_repeatEvery]; with no code, the lobby alone while
+  /// announcing over Bluetooth: a 1.9.x guest only subscribes, and a broker may keep nothing.
   void _repeat() {
     final c = _code;
-    if (c != null && host.state?.ended != true && _due(_codeSentAt, _repeatEvery)) {
+    final ended = host.state?.ended == true;
+    if (c != null && !ended && _due(_codeSentAt, _repeatEvery)) {
       _publishCode(c, gone: false);
+      _publishLobby();
+    } else if (c == null && _advOn && !ended && _due(_lobbySentAt, _advRepeatEvery)) {
       _publishLobby();
     } else if (_lobbyWanted) {
       _wake();

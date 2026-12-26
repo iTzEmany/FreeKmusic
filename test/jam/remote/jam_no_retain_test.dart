@@ -1,6 +1,7 @@
 import 'package:codecore/services/jam/jam_guest.dart' show JamJoinOutcome;
 import 'package:codecore/services/jam/jam_host.dart';
 import 'package:codecore/services/jam/remote/broker_entry.dart';
+import 'package:codecore/services/jam/remote/jam_beacon.dart';
 import 'package:codecore/services/jam/remote/jam_bridge.dart';
 import 'package:codecore/services/jam/remote/jam_bridge_host.dart';
 import 'package:codecore/services/jam/remote/jam_crypto.dart';
@@ -175,6 +176,60 @@ void main() {
     n = net[_entry].log.length;
     bh.tick();
     expect(net[_entry].log.length, n);
+  });
+
+  /// The host of [setUp] replaced by one that announces over [beacon].
+  Future<void> announcing(FakeJamBeacon beacon) async {
+    await bh.dispose();
+    bh = JamBridgeHost(
+      protocol: protocol,
+      host: host,
+      bridge: JamBridge(FakeMqttLink(net), [_entry], waits: const [Duration(milliseconds: 5)]),
+      beacon: beacon,
+      now: () => clock,
+      stopGrace: Duration.zero,
+    )..start();
+    await pumpEventQueue();
+  }
+
+  Future<void> seconds(int n) async {
+    for (var i = 0; i < n; i++) {
+      await second();
+    }
+  }
+
+  test('Bluetooth, no code shown: a 1.9.x guest that only subscribes hears the lobby within 5 s', () async {
+    await announcing(FakeJamBeacon());
+    await bh.startCode();
+    bh.stopCode();
+    await pumpEventQueue();
+    final old = FakeMqttLink(net);
+    await old.connect(_entry);
+    final got = <String>[];
+    final sub = old.messages.listen((m) => got.add(m.topic));
+    old.subscribe(lobby());
+    await seconds(5);
+    expect(got, contains(lobby()));
+
+    final before = published(lobby());
+    await seconds(8);
+    expect(published(lobby()) - before, 2, reason: 'every 4 s');
+
+    host.open();
+    host.endSession();
+    await pumpEventQueue();
+    final n = published(lobby());
+    await seconds(10);
+    expect(published(lobby()), n, reason: 'the Jam ended');
+    await sub.cancel();
+    old.dispose();
+  });
+
+  test('beacon that cannot announce: no lobby repeats', () async {
+    await announcing(FakeJamBeacon()..caps = const JamBeaconCapabilities(bluetoothOn: false, scan: false, advertise: false));
+    final before = published(lobby());
+    await seconds(70); // two windows, each tries to announce again
+    expect(published(lobby()), before);
   });
 
   test('the clock moved back while the code is shown: the repeats go on', () async {

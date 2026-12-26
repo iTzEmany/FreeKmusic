@@ -21,6 +21,7 @@ const _maxTriesPerSecond = 10;
 // A broker may keep no retained message: CODE and lobby are said again (a guest
 // waits 4 s per broker). A little under 2 s so that a jittery 1 s timer keeps the pace.
 const _repeatEvery = Duration(milliseconds: 1900);
+const _advRepeatEvery = Duration(milliseconds: 3900); // the guest listens 5 s
 const _lobbyGap = Duration(seconds: 1);
 
 /// The code before a renewal still opens requests for this long.
@@ -176,6 +177,7 @@ class JamBridgeHost {
   void tick() {
     if (_s == null) return;
     host.expire();
+    _repeat(); // before the announcement starts again: a beacon that cannot announce has [_advOn] off here
     if (JamProtocol.windowOf(_ms) != _advWindow) _advertise(first: !_advOn);
     final now = _now();
     if (now.difference(_lastPing) >= _pingEvery) {
@@ -191,7 +193,6 @@ class JamBridgeHost {
     if (c != null && !_codeBusy && now.difference(c.madeAt) >= _codeLife) {
       unawaited(_newCode());
     }
-    _repeat();
   }
 
   // ---- code ----------------------------------------------------------------
