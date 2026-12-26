@@ -6483,5 +6483,13 @@
   "playlistsAll": "Todas",
   "playlistsMine": "Suas",
   "playlistsSmart": "Inteligentes",
-  "settingsSearchListSortHint": "“Ordenar por” muda-se dentro de cada página da Biblioteca"
+  "settingsSearchListSortHint": "“Ordenar por” muda-se dentro de cada página da Biblioteca",
+  "showAllOf": "Todos: {group}",
+  "@showAllOf": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  }
 }

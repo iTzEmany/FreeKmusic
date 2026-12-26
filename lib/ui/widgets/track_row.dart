@@ -24,6 +24,7 @@ import 'progress_frame.dart';
 import 'ring_progress.dart' show NowPlayingDot;
 import 'online_queue_row.dart';
 import 'equalizer_bars.dart';
+import 'match_text.dart';
 import 'preview_cover.dart';
 import 'track_actions.dart';
 import 'track_drag.dart';
@@ -84,7 +85,11 @@ class TrackRow extends StatefulWidget {
     this.inLibrary = false,
     this.artistColumn = false,
     this.equalizer = false,
+    this.highlight,
   });
+
+  /// The searched text, marked in title, artist and album (see [MatchText]).
+  final String? highlight;
 
   /// The queue's playing row: equalizer bars over the cover, no progress frame and no divider.
   final bool equalizer;
@@ -172,8 +177,9 @@ class _TrackRowState extends State<TrackRow> {
           Row(
             children: [
               Flexible(
-                child: Text(
+                child: MatchText(
                   t.title,
+                  widget.highlight,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: titleStyle,
@@ -186,8 +192,9 @@ class _TrackRowState extends State<TrackRow> {
             ],
           ),
           if (titleSub.isNotEmpty)
-            Text(
+            MatchText(
               titleSub,
+              widget.highlight,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium,
@@ -235,8 +242,9 @@ class _TrackRowState extends State<TrackRow> {
           Expanded(
             flex: 3,
             child: ExcludeSemantics(
-              child: Text(
+              child: MatchText(
                 t.artist ?? '',
+                widget.highlight,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium,
@@ -248,8 +256,9 @@ class _TrackRowState extends State<TrackRow> {
           const SizedBox(width: CcDims.gap12),
           Expanded(
             flex: 3,
-            child: Text(
+            child: MatchText(
               t.album ?? '',
+              widget.highlight,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium,

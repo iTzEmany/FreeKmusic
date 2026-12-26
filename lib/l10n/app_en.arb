@@ -6276,5 +6276,13 @@
   "playlistsAll": "All",
   "playlistsMine": "Yours",
   "playlistsSmart": "Smart",
-  "settingsSearchListSortHint": "“Sort by” is changed inside each page of the Library"
+  "settingsSearchListSortHint": "“Sort by” is changed inside each page of the Library",
+  "showAllOf": "All: {group}",
+  "@showAllOf": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -43,7 +43,6 @@ class ScanStatus extends ConsumerWidget {
     final path = at?.currentPath;
     return Semantics(
       container: true,
-      liveRegion: true,
       child: Container(
         margin: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap8),
         padding: const EdgeInsets.symmetric(horizontal: CcDims.gap16, vertical: CcDims.gap12),
@@ -51,7 +50,8 @@ class ScanStatus extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.libraryScanTitle, style: theme.titleSmall),
+            // Only the title is announced: the progress line changes at every batch of files.
+            Semantics(container: true, liveRegion: true, child: Text(l.libraryScanTitle, style: theme.titleSmall)),
             if (total > 0)
               Text(
                 l.libraryScanProgress(at!.done, total, path == null ? '' : p.basename(p.dirname(path))),

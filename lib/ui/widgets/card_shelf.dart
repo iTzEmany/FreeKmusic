@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import 'focus_ring_button.dart';
+import 'match_text.dart';
 import 'section_header.dart';
 import 'shelf_scroller.dart';
 
@@ -28,12 +29,17 @@ class CardShelf extends StatelessWidget {
     this.count,
     this.actionLabel,
     this.onAction,
+    this.actionSemantics,
+    this.highlight,
   });
 
   final String title;
 
   /// As in [SectionHeader].
-  final String? count, actionLabel;
+  final String? count, actionLabel, actionSemantics;
+
+  /// The searched text, marked in titles and subtitles (see [MatchText]).
+  final String? highlight;
   final VoidCallback? onAction;
   final int itemCount;
   final ShelfCard Function(BuildContext context, int index) itemBuilder;
@@ -76,7 +82,13 @@ class CardShelf extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(title, count: count, actionLabel: actionLabel, onAction: onAction),
+        SectionHeader(
+          title,
+          count: count,
+          actionLabel: actionLabel,
+          actionSemantics: actionSemantics,
+          onAction: onAction,
+        ),
         SizedBox(
           height: height,
           child: ShelfScroller(
@@ -106,9 +118,10 @@ class CardShelf extends StatelessWidget {
                             children: [
                               card.cover,
                               const SizedBox(height: CcDims.gap6),
-                              Text(card.title, style: titleStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                              MatchText(card.title, highlight, style: titleStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
                               if (card.subtitle != null)
-                                Text(card.subtitle!, style: subtitleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                MatchText(card.subtitle!, highlight,
+                                    style: subtitleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
                             ],
                           ),
                         ),

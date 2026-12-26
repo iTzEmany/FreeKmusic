@@ -11803,4 +11803,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsSearchListSortHint =>
       '“Trier par” se change dans chaque page de la bibliothèque';
+
+  @override
+  String showAllOf(String group) {
+    return 'Tout : $group';
+  }
 }

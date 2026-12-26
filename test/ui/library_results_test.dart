@@ -1,5 +1,10 @@
 import 'package:codecore/core/online/credits.dart' show creditNameKey;
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/track_kinds.dart' show LibraryFilter;
+import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/data/rules/rule_ast.dart';
+import 'package:codecore/data/sort_spec.dart';
+import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/ui/screens/library/search_section_screen.dart';
 import 'package:codecore/ui/widgets/card_shelf.dart';
 import 'package:codecore/ui/widgets/empty_state.dart';
@@ -9,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 import '../support/results_host.dart';
 import '../support/search_input.dart';
 
@@ -279,4 +285,58 @@ void main() {
     expect(find.text('Song 0'), findsOneWidget);
     await h.dispose(tester);
   });
+
+  for (final query in ['Song', 'artista:Artist']) {
+    testWidgets('«Riprova» reads again after a failed search: $query', (t) async {
+      final h = await Harness.create(t, tracks: 2);
+      final repo = _Flaky(h.db);
+      await h.pump(t, const ResultsHost(), extraOverrides: [trackRepositoryProvider.overrideWithValue(repo)]);
+      typeSearch(t, query);
+      await pumpUntil(t, () => find.text('Riprova').evaluate().isNotEmpty, reason: 'the error');
+      repo.broken = false;
+      final before = repo.reads;
+      await t.tap(find.text('Riprova'));
+      await t.pump();
+      expect(repo.reads, greaterThan(before), reason: 'the tap itself asks the database again');
+      // No fake time passes: only the tap can bring the results back, not the automatic retry.
+      // A zero step runs the zero timers of the drift streams, nothing longer.
+      await pumpUntil(t, () => find.text('Song 1').evaluate().isNotEmpty, step: Duration.zero, reason: 'results');
+      await h.dispose(t);
+    });
+  }
+}
+
+class _Flaky extends TrackRepository {
+  _Flaky(super.db);
+
+  bool broken = true;
+  int reads = 0;
+
+  @override
+  Stream<List<Track>> watchTracks({
+    String query = '',
+    SortSpec sort = SortSpec.personal,
+    bool favoritesOnly = false,
+    LibraryFilter filter = LibraryFilter.all,
+  }) {
+    reads++;
+    return broken
+        ? Stream.error(StateError('boom'))
+        : super.watchTracks(query: query, sort: sort, favoritesOnly: favoritesOnly, filter: filter);
+  }
+
+  @override
+  Stream<List<Track>> watchByRules(
+    RuleExpr rules, {
+    SortSpec sort = SortSpec.personal,
+    int? limit,
+    int? randomSeed,
+    bool mostPlayed = false,
+    DateTime? now,
+  }) {
+    reads++;
+    return broken
+        ? Stream.error(StateError('boom'))
+        : super.watchByRules(rules, sort: sort, limit: limit, randomSeed: randomSeed, mostPlayed: mostPlayed, now: now);
+  }
 }

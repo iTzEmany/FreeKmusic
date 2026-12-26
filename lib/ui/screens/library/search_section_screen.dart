@@ -13,6 +13,7 @@ import '../../widgets/async_body.dart' show RowsLoading;
 import '../../widgets/card_shelf.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/match_text.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/smart_cover.dart';
@@ -202,13 +203,15 @@ class SearchResultRow extends StatelessWidget {
   }
 }
 
-List<Widget> _radioRows(BuildContext context, WidgetRef ref, LibrarySearchResults res, VoidCallback? onOpened) {
+List<Widget> _radioRows(BuildContext context, WidgetRef ref, LibrarySearchResults res, VoidCallback? onOpened,
+    {String? highlight}) {
   final stations = [for (final r in res.radios) r.toStation()];
   return [
     for (var i = 0; i < stations.length; i++)
       RadioStationRow(
         key: ValueKey('radio-${stations[i].id}'),
         station: stations[i],
+        highlight: highlight,
         unreachable: res.radios[i].unreachable,
         onTap: () {
           onOpened?.call();
@@ -255,10 +258,12 @@ List<Widget> searchSectionPreview(
   final title = searchSectionTitle(context, kind);
   final all = context.l10n.showAll;
   void showWhole() => ShellNav.open<void>(context, SearchSectionScreen(text: text, kind: kind));
-  final header = SectionHeader(title, count: '$total', actionLabel: all, onAction: showWhole);
+  final spokenAll = context.l10n.showAllOf(title);
+  final header =
+      SectionHeader(title, count: '$total', actionLabel: all, actionSemantics: spokenAll, onAction: showWhole);
   switch (kind) {
     case SearchSectionKind.radios:
-      return [header, ..._radioRows(context, ref, res, onOpened)];
+      return [header, ..._radioRows(context, ref, res, onOpened, highlight: text)];
     case SearchSectionKind.genres:
       return [
         header,
@@ -268,7 +273,7 @@ List<Widget> searchSectionPreview(
             spacing: CcDims.gap8,
             children: [
               for (final hit in _hits(context, kind, res))
-                ActionChip(label: Text(hit.title), onPressed: () => _openHit(context, hit, onOpened)),
+                ActionChip(label: MatchText(hit.title, text), onPressed: () => _openHit(context, hit, onOpened)),
             ],
           ),
         ),
@@ -280,6 +285,8 @@ List<Widget> searchSectionPreview(
           title: title,
           count: '$total',
           actionLabel: all,
+          actionSemantics: spokenAll,
+          highlight: text,
           onAction: showWhole,
           itemCount: hits.length,
           itemBuilder: (context, i) => ShelfCard(

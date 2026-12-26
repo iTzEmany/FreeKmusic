@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/app_log.dart';
 import '../../../core/text_utils.dart';
 import '../../../data/repositories/library_entries.dart';
 import '../../../data/repositories/track_kinds.dart' show LibraryFilter;
@@ -31,6 +32,8 @@ import 'artist_screen.dart';
 import 'library_grid.dart';
 import 'library_list.dart';
 
+Iterable<String?> _searchFields(LibraryEntry e) => [e.title, if (e is AlbumEntry) e.artist];
+
 /// The one screen of Playlist, Album and Artisti: title, search field, filters, count with «Ordina
 /// per», then the list or the grid.
 class LibraryListScreen extends ConsumerStatefulWidget {
@@ -58,6 +61,22 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  Future<void> _onQuery(String v) async {
+    final sort = ref.read(listSortProvider(_screen));
+    final all = ref.read(libraryEntriesProvider((_screen, sort.key, sort.ascending, true))).value;
+    // Thousands of albums get their search texts made off the UI thread, as the track lists do.
+    if (v.isNotEmpty && widget.where == null && all != null && all.length > 2000) {
+      try {
+        await primeHaystacks(all, _searchFields);
+      } on Object catch (e, st) {
+        AppLog.w('search prime failed', e, st);
+      }
+      // The field may have changed while the isolate worked.
+      if (!mounted || _search.text.trim() != v.trim()) return;
+    }
+    setState(() => _text = v);
   }
 
   String _title() {
@@ -177,7 +196,7 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
     final entries = filterByText(
       widget.where == null ? all : all.where(widget.where!).toList(),
       _text,
-      (LibraryEntry e) => [e.title, if (e is AlbumEntry) e.artist],
+      _searchFields,
     );
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,7 +243,7 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
       body: PageFrame.list(
         child: Column(
           children: [
-            PageSearchBar(controller: _search, name: _title(), onQuery: (v) => setState(() => _text = v)),
+            PageSearchBar(controller: _search, name: _title(), onQuery: _onQuery),
             Expanded(
               child: AsyncBody(
                 value: ref.watch(libraryEntriesProvider((_screen, sort.key, sort.ascending, true))),

@@ -17973,6 +17973,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'“Ordina per” si cambia dentro ogni pagina della Libreria'**
   String get settingsSearchListSortHint;
+
+  /// No description provided for @showAllOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti: {group}'**
+  String showAllOf(String group);
 }
 
 class _AppLocalizationsDelegate

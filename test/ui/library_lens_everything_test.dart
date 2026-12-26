@@ -69,6 +69,43 @@ void main() {
     });
   }
 
+  testWidgets('each «Tutti» is spoken with its group', (t) async {
+    final sem = t.ensureSemantics();
+    final h = await create(t);
+    await h.pump(t, const ResultsHost());
+    typeSearch(t, 'zeta');
+    await t.pump();
+    await indexReady(t);
+    await pumpUntil(t, () => found('Zèta Smart').evaluate().isNotEmpty && found('Zetacore').evaluate().isNotEmpty,
+        reason: 'results');
+    for (final group in ['Brani', 'Playlist', 'Generi', 'Podcast', 'Radio']) {
+      expect(find.bySemanticsLabel('Tutti: $group'), findsOneWidget, reason: group);
+    }
+    await h.dispose(t);
+    sem.dispose();
+  });
+
+  testWidgets('the searched letters are underlined in every group, the spoken text stays plain', (t) async {
+    final h = await create(t);
+    await h.pump(t, const ResultsHost());
+    typeSearch(t, 'zeta');
+    await t.pump();
+    await indexReady(t);
+    const names = ['Zèta Smart', 'Zetacore', 'Zeta Cast', 'Zeta FM'];
+    await pumpUntil(t, () => names.every((s) => found(s).evaluate().isNotEmpty), reason: 'results');
+    for (final name in names) {
+      final text = t.widget<Text>(found(name));
+      final marked = <String>[];
+      text.textSpan?.visitChildren((s) {
+        if (s is TextSpan && s.style?.decoration == TextDecoration.underline) marked.add(s.text!);
+        return true;
+      });
+      expect(marked, [name.substring(0, 4)], reason: name);
+      expect(text.semanticsLabel, name);
+    }
+    await h.dispose(t);
+  });
+
   testWidgets('while the index is built: a skeleton, never «no results»', (t) async {
     final h = await create(t);
     final never = Completer<Never>();

@@ -7,6 +7,7 @@ import '../../../core/radio/radio_station.dart';
 import '../../theme/app_theme.dart' show rowExtentOf;
 import '../../theme/tokens.dart';
 import '../../widgets/focus_ring_button.dart';
+import '../../widgets/match_text.dart';
 import '../../widgets/radio_art.dart';
 import 'radio_actions.dart';
 import 'radio_labels.dart';
@@ -23,6 +24,7 @@ class RadioStationRow extends ConsumerWidget {
     required this.onMore,
     this.unreachable = false,
     this.dragHandle,
+    this.highlight,
   });
 
   final RadioStation station;
@@ -33,6 +35,9 @@ class RadioStationRow extends ConsumerWidget {
 
   /// «Le mie radio»: the grip to reorder.
   final Widget? dragHandle;
+
+  /// The searched text, marked in the lens.
+  final String? highlight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,10 +67,11 @@ class RadioStationRow extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(station.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodyLarge),
+                    MatchText(station.name, highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodyLarge),
                     if (line.isNotEmpty || unreachable)
-                      Text(
+                      MatchText(
                         [if (unreachable) l.radioNotResponding, line].where((e) => e.isNotEmpty).join(', '),
+                        highlight,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.bodySmall?.copyWith(color: unreachable ? cc.error : cc.textMuted),

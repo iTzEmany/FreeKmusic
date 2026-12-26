@@ -64,7 +64,7 @@ class LibraryResults extends ConsumerWidget {
             found.error!,
             found.stackTrace!,
             message: l.libraryReadFailed,
-            onRetry: () => ref.invalidate(searchIndexProvider),
+            onRetry: () => retrySearch(ref, text),
           )
         else if (res.isEmpty)
           Padding(
@@ -80,6 +80,7 @@ class LibraryResults extends ConsumerWidget {
               l.tracks,
               count: '${res.trackTotal}',
               actionLabel: l.showAll,
+              actionSemantics: l.showAllOf(l.tracks),
               onAction: () => ShellNav.open<void>(
                 context,
                 SearchTracksScreen(text: text),
@@ -91,6 +92,7 @@ class LibraryResults extends ConsumerWidget {
                 height: extent,
                 child: LiveTrackRow(
                   track: res.tracks[i],
+                  highlight: text,
                   compact: compact,
                   selection: selection,
                   // The queue is every match, not just the rows shown.
@@ -115,6 +117,7 @@ class LibraryResults extends ConsumerWidget {
                 height: extent,
                 child: LiveTrackRow(
                   track: res.credited[i],
+                  highlight: text,
                   compact: compact,
                   onTap: () {
                     onOpened?.call();

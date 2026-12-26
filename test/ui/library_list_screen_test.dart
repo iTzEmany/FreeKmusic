@@ -19,6 +19,7 @@ import 'package:codecore/ui/shell/desktop_sidebar.dart';
 import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:codecore/ui/widgets/empty_state.dart';
 import 'package:codecore/ui/widgets/error_state.dart';
+import 'package:codecore/ui/widgets/library_filter_bar.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -179,6 +180,38 @@ void main() {
     await pumpUntil(t, () => c.read(filteredAlbumsProvider).value?.length == 1, reason: 'filter applied');
     await t.pumpAndSettle();
     expect(albumCover(), 'local');
+    await h.dispose(t);
+  });
+
+  testWidgets('Album: thousands of titles are normalised off the UI thread', (t) async {
+    final many = [
+      for (var i = 0; i < 2500; i++)
+        AlbumSummary(
+            albumKey: '$i', title: 'Disco $i', artist: 'X', variousArtists: false,
+            trackCount: 1, durationMs: 1, year: null, coverKey: null),
+    ];
+    final h = await open(t, const AlbumsScreen(),
+        extra: [filteredAlbumsProvider.overrideWith((_) => Stream.value(many))]);
+    await see(t, '2.500 album');
+    await t.enterText(find.byType(TextField), 'disco 2499');
+    await t.pump(const Duration(seconds: 1));
+    // Another isolate is still at work: nothing was normalised on the spot.
+    expect(find.text('2.500 album'), findsOneWidget);
+    await see(t, '1 album');
+    await h.dispose(t);
+  });
+
+  testWidgets('switching the filter keeps the bar and the list while the new one loads', (t) async {
+    final h = await open(t, const AlbumsScreen(), seed: (db) async {
+      await _album(db, 'Local');
+      await _album(db, 'Cloud', stream: true);
+    });
+    await see(t, '2 album');
+    await t.tap(find.text('In streaming'));
+    await t.pump(); // the new query has not answered yet
+    expect(find.byType(LibraryFilterBar), findsOneWidget);
+    expect(find.byType(Skeleton), findsNothing);
+    await see(t, '1 album');
     await h.dispose(t);
   });
 

@@ -235,6 +235,11 @@ final favoriteCountProvider = StreamProvider<int>(
   (ref) => ref.watch(trackRepositoryProvider).watchCount(favoritesOnly: true),
 );
 
+/// The filter each filtered list was read under: a failed source keeps its last list, which is
+/// shown only as the answer to its own filter.
+final _readUnder = Expando<LibraryFilter>();
+final _loggedStale = Expando<bool>();
+
 /// Library rows for a (screen, order; null screen = everything): sorted once and kept. [filtered]: the Album and Artisti
 /// screens apply their own filter; the Library buttons never do.
 final libraryEntriesProvider = Provider.family<
@@ -248,8 +253,18 @@ final libraryEntriesProvider = Provider.family<
   final albums = has(ListScreen.albums) ? ref.watch(filtered ? filteredAlbumsProvider : albumsProvider) : null;
   final artists = has(ListScreen.artists) ? ref.watch(filtered ? filteredArtistsProvider : artistsProvider) : null;
   final sources = <AsyncValue<Object>?>[playlists, smart, albums, artists].nonNulls;
+  final filter = filtered && screen != null ? ref.watch(libraryFilterProvider(screen)) : null;
   for (final v in sources) {
-    if (v.hasError && !v.hasValue) return AsyncError(v.error!, v.stackTrace ?? StackTrace.current);
+    if (!v.hasError) continue;
+    final under = v.hasValue ? _readUnder[v.value!] : null;
+    if (!v.hasValue || (under != null && under != filter)) {
+      return AsyncError(v.error!, v.stackTrace ?? StackTrace.current);
+    }
+    // A failed refresh of the same query keeps the list: logged once, whatever the orders that read it.
+    if (!v.isLoading && _loggedStale[v] == null) {
+      _loggedStale[v] = true;
+      AppLog.e('library list refresh failed', v.error, v.stackTrace);
+    }
   }
   if (sources.any((v) => !v.hasValue)) return const AsyncLoading();
   return AsyncData(
@@ -359,17 +374,21 @@ final libraryFilterProvider =
 
 /// [albumsProvider] under the Album screen's filter. One provider that re-runs when the filter changes,
 /// so the previous list stays (reloading) while the new one loads: the page does not flash.
-final filteredAlbumsProvider = StreamProvider<List<AlbumSummary>>(
-  (ref) => ref
-      .watch(libraryQueriesProvider)
-      .watchAlbums(filter: ref.watch(libraryFilterProvider(ListScreen.albums))),
-);
+final filteredAlbumsProvider = StreamProvider<List<AlbumSummary>>((ref) {
+  final filter = ref.watch(libraryFilterProvider(ListScreen.albums));
+  return ref.watch(libraryQueriesProvider).watchAlbums(filter: filter).map((list) {
+    _readUnder[list] = filter;
+    return list;
+  });
+});
 
-final filteredArtistsProvider = StreamProvider<List<ArtistSummary>>(
-  (ref) => ref
-      .watch(libraryQueriesProvider)
-      .watchArtists(filter: ref.watch(libraryFilterProvider(ListScreen.artists))),
-);
+final filteredArtistsProvider = StreamProvider<List<ArtistSummary>>((ref) {
+  final filter = ref.watch(libraryFilterProvider(ListScreen.artists));
+  return ref.watch(libraryQueriesProvider).watchArtists(filter: filter).map((list) {
+    _readUnder[list] = filter;
+    return list;
+  });
+});
 
 final albumsProvider = StreamProvider<List<AlbumSummary>>(
   (ref) => ref
@@ -448,6 +467,12 @@ final searchTracksProvider = Provider.autoDispose
       if (i == null) return const AsyncLoading();
       return AsyncData(smartSearch(i, text, nowMs: now));
     });
+
+/// «Riprova» of a failed search: the index alone would only await again the cached error of the read under it.
+void retrySearch(WidgetRef ref, String text) => ref
+  ..invalidate(_indexTracksProvider)
+  ..invalidate(_ruleTracksProvider(text))
+  ..invalidate(searchIndexProvider);
 
 /// The music added last, for the empty player (D-379).
 final recentlyAddedTracksProvider = StreamProvider.autoDispose<List<Track>>(

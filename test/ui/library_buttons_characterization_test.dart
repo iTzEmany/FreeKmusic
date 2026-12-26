@@ -91,6 +91,18 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('a running scan announces its title, not every batch of files', (t) async {
+    final sem = t.ensureSemantics();
+    final h = await pumpLibrary(t);
+    await h.pump(t, const LibraryScreen(), extraOverrides: [scanStateProvider.overrideWith(_Scanning.new)]);
+    await pumpUntil(t, () => find.text('Scansione della musica').evaluate().isNotEmpty, reason: 'scan card');
+    bool live(Finder f) => t.getSemantics(f).flagsCollection.isLiveRegion;
+    expect(live(find.text('Scansione della musica')), isTrue);
+    expect(live(find.textContaining('3 di circa 10')), isFalse);
+    await h.dispose(t);
+    sem.dispose();
+  });
+
   testWidgets('the lens finds everything saved', (t) async {
     final h = await pumpLibrary(t, width: 900);
     final db = h.db;

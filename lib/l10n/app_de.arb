@@ -6273,5 +6273,13 @@
   "playlistsAll": "Alle",
   "playlistsMine": "Eigene",
   "playlistsSmart": "Intelligent",
-  "settingsSearchListSortHint": "„Sortieren nach“ wird auf jeder Seite der Bibliothek geändert"
+  "settingsSearchListSortHint": "„Sortieren nach“ wird auf jeder Seite der Bibliothek geändert",
+  "showAllOf": "Alle: {group}",
+  "@showAllOf": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  }
 }

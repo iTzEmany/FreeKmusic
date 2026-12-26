@@ -7323,5 +7323,13 @@
   "playlistsAll": "Tutte",
   "playlistsMine": "Create da te",
   "playlistsSmart": "Intelligenti",
-  "settingsSearchListSortHint": "“Ordina per” si cambia dentro ogni pagina della Libreria"
+  "settingsSearchListSortHint": "“Ordina per” si cambia dentro ogni pagina della Libreria",
+  "showAllOf": "Tutti: {group}",
+  "@showAllOf": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  }
 }

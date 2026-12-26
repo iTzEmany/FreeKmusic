@@ -6273,5 +6273,13 @@
   "playlistsAll": "Todas",
   "playlistsMine": "Tuyas",
   "playlistsSmart": "Inteligentes",
-  "settingsSearchListSortHint": "“Ordenar por” se cambia dentro de cada página de la Biblioteca"
+  "settingsSearchListSortHint": "“Ordenar por” se cambia dentro de cada página de la Biblioteca",
+  "showAllOf": "Todos: {group}",
+  "@showAllOf": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  }
 }

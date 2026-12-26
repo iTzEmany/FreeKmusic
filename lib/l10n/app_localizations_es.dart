@@ -11627,4 +11627,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsSearchListSortHint =>
       '“Ordenar por” se cambia dentro de cada página de la Biblioteca';
+
+  @override
+  String showAllOf(String group) {
+    return 'Todos: $group';
+  }
 }
