@@ -42,7 +42,7 @@ void main() {
   testWidgets('the criteria of the screen, in order; the direction in words flips and stays open', (tester) async {
     final (h, calls) = await open(tester, ListScreen.artists, const SortSpec(SortKey.plays, false));
     final rows = [for (final t in tester.widgetList<ListTile>(find.byType(ListTile))) (t.title! as Text).data];
-    expect(rows.skip(1), [
+    expect(rows, [
       'Nome',
       'Data di aggiunta',
       'Ultimo ascolto',

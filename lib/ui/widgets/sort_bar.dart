@@ -15,6 +15,7 @@ class SortBar extends StatelessWidget {
     required this.sort,
     required this.onChanged,
     this.trailing = const [],
+    this.start = CcDims.margin,
   });
 
   final String countLabel;
@@ -24,6 +25,9 @@ class SortBar extends StatelessWidget {
 
   /// Controls after the sort button (the Library's view switches).
   final List<Widget> trailing;
+
+  /// Space before the count.
+  final double start;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +53,7 @@ class SortBar extends StatelessWidget {
           child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.sort_rounded, size: 20, color: cc.textMuted),
+                Icon(Icons.swap_vert_rounded, size: 20, color: cc.textMuted),
                 const SizedBox(width: CcDims.gap8),
                 Flexible(
                   child: Text.rich(
@@ -69,8 +73,10 @@ class SortBar extends StatelessWidget {
     );
     return Padding(
       // The view switches bring their own air on the right.
-      padding: EdgeInsets.fromLTRB(CcDims.margin, 0, trailing.isEmpty ? CcDims.margin : CcDims.gap4, 0),
+      padding: EdgeInsets.fromLTRB(start, 0, trailing.isEmpty ? CcDims.margin : CcDims.gap4, 0),
       child: Row(
+        // On two lines the switches stay with the sort button, the lower one.
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
             child: Wrap(

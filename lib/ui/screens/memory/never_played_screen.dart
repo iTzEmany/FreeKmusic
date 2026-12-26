@@ -15,6 +15,7 @@ import '../../widgets/track_row.dart';
 import '../../widgets/track_row_selection.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../widgets/page_frame.dart';
 
 /// Memoria → «Mai ascoltati»: music with no listen at all, the biggest first.
 /// Picking tracks offers the usual bulk actions, «Elimina dal dispositivo»
@@ -43,45 +44,42 @@ class NeverPlayedScreen extends ConsumerWidget {
         appBar: SelectableAppBar(
           listKey: _key,
           tracks: shown,
-          normal: CcAppBar(title: l.memoryNeverPlayed),
+          normal: CcAppBar(compactTitle: true, title: l.memoryNeverPlayed),
         ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: AsyncBody(
-              value: tracks,
-              onRetry: () => ref.invalidate(neverPlayedTracksProvider),
-              data: (list) => list.isEmpty
-                  ? EmptyState(
-                      icon: Icons.headphones_rounded,
-                      message: l.memoryNeverPlayedNone,
-                    )
-                  : Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(CcDims.margin),
-                          child: Text(
-                            l.memoryNeverPlayedHint,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: context.cc.textMuted),
+        body: PageFrame.list(
+          child: AsyncBody(
+            value: tracks,
+            onRetry: () => ref.invalidate(neverPlayedTracksProvider),
+            data: (list) => list.isEmpty
+                ? EmptyState(
+                    icon: Icons.headphones_rounded,
+                    message: l.memoryNeverPlayedNone,
+                  )
+                : Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(CcDims.margin),
+                        child: Text(
+                          l.memoryNeverPlayedHint,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: context.cc.textMuted),
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.builder(
+                          padding: EdgeInsets.zero.withDock(context),
+                          itemCount: list.length,
+                          itemExtent: extent,
+                          itemBuilder: (_, i) => LiveTrackRow(
+                            track: list[i],
+                            compact: compact,
+                            selection: selection,
+                            onTap: () => ctrl.playFromList(list, i),
                           ),
                         ),
-                        Expanded(
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero.withDock(context),
-                            itemCount: list.length,
-                            itemExtent: extent,
-                            itemBuilder: (_, i) => LiveTrackRow(
-                              track: list[i],
-                              compact: compact,
-                              selection: selection,
-                              onTap: () => ctrl.playFromList(list, i),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
+                      ),
+                    ],
+                  ),
           ),
         ),
       ),

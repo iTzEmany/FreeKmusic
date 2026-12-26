@@ -17859,6 +17859,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Dal più basso'**
   String get sortLowestFirst;
+
+  /// No description provided for @searchInName.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca in {name}'**
+  String searchInName(String name);
 }
 
 class _AppLocalizationsDelegate

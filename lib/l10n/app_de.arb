@@ -6235,5 +6235,13 @@
   "sortNewestFirst": "Neueste zuerst",
   "sortOldestFirst": "Älteste zuerst",
   "sortHighestFirst": "Höchste zuerst",
-  "sortLowestFirst": "Niedrigste zuerst"
+  "sortLowestFirst": "Niedrigste zuerst",
+  "searchInName": "In {name} suchen",
+  "@searchInName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

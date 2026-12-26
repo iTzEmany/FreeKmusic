@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 262 | Pezzi grafici comuni |
 | 263 | Libreria a pulsanti e lente |
 | 264 | Schermate della Libreria |
 | 265 | Cerca con tre sezioni |

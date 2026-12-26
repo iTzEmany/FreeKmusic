@@ -54,7 +54,7 @@ class MergedArtistsScreen extends ConsumerWidget {
     final theme = Theme.of(context).textTheme;
     Widget header(String text) => SectionHeader(text);
     return Scaffold(
-      appBar: CcAppBar(title: l.settingsMergedArtists),
+      appBar: CcAppBar(compactTitle: true, title: l.settingsMergedArtists),
       body: groups.isEmpty && pairs.isEmpty
           ? EmptyState(
               key: const ValueKey('merged-empty'),

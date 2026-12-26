@@ -101,6 +101,8 @@ class BackgroundColorsEditor extends StatelessWidget {
           children: [
             for (final (name, preset) in presets)
               ChoiceChip(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(CcDims.rCard)),
+                padding: const EdgeInsets.all(CcDims.gap8), // room for the 16 dp dots
                 showCheckmark: false,
                 avatar: _Dots(preset),
                 avatarBoxConstraints: const BoxConstraints.tightFor(width: 32, height: 16),

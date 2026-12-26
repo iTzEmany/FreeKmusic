@@ -62,9 +62,9 @@ class SharedPageScaffold extends ConsumerWidget {
       ],
     );
     if (sharedWide(context)) {
-      scroll = Align(
-        alignment: Alignment.topCenter, // the mockup's wide pages are centred, as the other desktop pages
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 960), child: scroll),
+      scroll = PageFrame.list(
+        // the mockup's wide pages are centred, as the other desktop pages
+        child: scroll,
       );
     }
     return Theme(

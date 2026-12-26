@@ -1,3 +1,30 @@
+import 'package:codecore/core/import_row.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
+import 'package:codecore/providers/ytm_catalog_providers.dart';
+import 'package:codecore/services/online/catalog/ytm_catalog.dart';
+import 'package:codecore/ui/screens/online/artist_page_screen.dart';
+import 'package:codecore/ui/screens/online/artist_songs_screen.dart';
+import 'package:codecore/ui/screens/releases/new_releases_screen.dart';
+import 'package:codecore/core/podcast/podcast_models.dart';
+import 'package:codecore/core/radio/radio_station.dart';
+import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/import_repository.dart';
+import 'package:codecore/data/repositories/podcast_repository.dart';
+import 'package:codecore/providers/podcast_discover_providers.dart';
+import 'package:codecore/providers/second_opinion_providers.dart';
+import 'package:codecore/services/online/enrich/enrichment_service.dart' show EnrichField;
+import 'package:codecore/services/online/enrich/second_opinion.dart';
+import 'package:codecore/ui/screens/import/import_detail_screen.dart';
+import 'package:codecore/ui/screens/library/search_section_screen.dart';
+import 'package:codecore/ui/screens/library/second_opinion_log_screen.dart';
+import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
+import 'package:codecore/ui/screens/podcast/podcast_detail_screen.dart';
+import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
+import 'package:codecore/ui/screens/radio/radio_station_row.dart';
+import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/ui/widgets/artist_avatar.dart';
+import 'package:codecore/ui/widgets/playlist_sheet.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
@@ -10,6 +37,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/fake_ytm.dart';
+import '../support/releases_support.dart';
+
+class _Log extends SecondOpinionNotifier {
+  @override
+  SecondOpinionState build() => SecondOpinionState(log: [
+        SecondOpinionLine(
+            trackId: 1,
+            title: 'Un titolo abbastanza lungo da andare in fondo',
+            artist: 'Tizio',
+            at: DateTime(2026),
+            kind: SecondOpinionKind.confirmed,
+            written: {EnrichField.lyrics, EnrichField.genre}),
+      ]);
+}
 
 // 2,0x is the cap of the text scale (D-31). Home, genre, Registro, Da confermare
 // and Da revisionare have their own 2,0x test; these are the rest of the perimeter.
@@ -46,6 +88,124 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
       await h.dispose(tester);
+    });
+  }
+
+  // Fase 262.2: list rows grow with the text, on the narrowest phone.
+  Future<int> seed(Harness h) async {
+    final pl = await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Viaggio in macchina', createdAt: 0));
+    await PodcastRepository(h.db).subscribe(
+      'https://example.test/feed',
+      PodcastFeed(title: 'Il Podcast di Alberto Angela', author: 'Alberto Angela', episodes: [
+        PodcastEpisodeInfo(
+            guid: 'g',
+            title: 'Una puntata dal titolo piuttosto lungo davvero',
+            audioUrl: 'https://example.test/1.mp3',
+            publishedAt: DateTime(2026, 10, 1),
+            duration: const Duration(minutes: 40)),
+      ]),
+      now: 0,
+    );
+    final import = await ImportRepository(h.db).create(playlistId: pl, sourceName: 'Mood', rows: const [
+      ImportRow(index: 0, title: 'Una canzone dal titolo lungo', artists: ['Band']),
+    ]);
+    return import;
+  }
+
+  final rows = <String, Widget Function(int importId)>{
+    'playlists': (_) => const PlaylistsScreen(),
+    'import detail': (id) => ImportDetailScreen(importId: id),
+    'second opinion log': (_) => const SecondOpinionLogScreen(),
+    'podcasts': (_) => const PodcastsScreen(),
+    'podcast detail': (_) => const PodcastDetailScreen(podcastId: 1),
+    'radio and search rows': (_) => Scaffold(
+          body: ListView(children: [
+            RadioStationRow(
+              station: const RadioStation(
+                  id: 'r', name: 'Radio Vicina Uno', streamUrl: 'http://radio.test/r', state: 'Lombardia', codec: 'MP3', bitrate: 128),
+              onTap: () {},
+              onMore: () {},
+            ),
+            SearchResultRow(
+              leading: const ArtistAvatar(name: 'Lucio Dalla', size: CcDims.rowCover, artistKey: 'lucio dalla'),
+              title: 'Lucio Dalla e il suo nome per intero',
+              subtitle: '3 album, 12 brani',
+              onTap: () {},
+            ),
+          ]),
+        ),
+    'playlist sheet': (_) => Scaffold(
+          body: Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () => showPlaylistSheet(context),
+              child: const Text('apri'),
+            ),
+          ),
+        ),
+  };
+  for (final e in rows.entries) {
+    testWidgets('${e.key} rows have no overflow at 200% on 360 dp', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = await Harness.create(tester, tracks: 2);
+      final importId = await tester.runAsync(() => seed(h));
+      await h.pump(tester, e.value(importId!), textScale: 2, extraOverrides: [
+        secondOpinionJobProvider.overrideWith(_Log.new),
+        podcastGenresProvider.overrideWith((ref) async => const []),
+        podcastChartProvider.overrideWith((ref, genre) async => const []),
+      ]);
+      Future<void> settle() async {
+        // fixed wait: first database reads of each screen
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      await settle();
+      if (e.key == 'playlist sheet') {
+        await tester.tap(find.text('apri'));
+        await settle();
+      }
+      expect(tester.takeException(), isNull);
+      await h.dispose(tester);
+    });
+  }
+
+  const artist = YtmArtistRef(id: 'UCl', name: 'Lucio Corsi e la sua banda', audience: '25.9M ascoltatori mensili');
+  final songs = [ytmSong('s1', 'Una canzone dal titolo piuttosto lungo davvero'), ytmSong('s2', 'Money')];
+  final online = <String, Widget>{
+    'new releases': const NewReleasesScreen(),
+    'artist page': const ArtistPageScreen(artist: artist),
+    'artist songs': const ArtistSongsScreen(artist: artist, title: 'Brani più ascoltati', link: YtmBrowseLink('VL1', null)),
+  };
+  for (final e in online.entries) {
+    testWidgets('${e.key} has no overflow at 200% on 360 dp', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = await Harness.create(tester, tracks: 2);
+      final checks = FakeChecks(h.db, h.store);
+      await tester.runAsync(() => seedNewRelease(h.db, artist, 'MPREb_1', 'Un disco dal titolo molto lungo davvero'));
+      await h.pump(tester, e.value, textScale: 2, extraOverrides: [
+        checks.override,
+        artistPageProvider.overrideWith((ref, id) async => CatalogResult(
+              YtmArtistPage(ref: artist, description: 'Una band. ' * 20, shelves: [
+                YtmSongShelf('Brani più ascoltati', songs, allSongs: const YtmBrowseLink('VL1', null)),
+                const YtmReleaseShelf('Album', [YtmRelease(browseId: 'MPREb_2', title: 'The Wall', subtitle: '1979')]),
+                const YtmArtistShelf('Ai fan potrebbe anche piacere', [YtmArtistRef(id: 'UC2', name: 'Roger Waters')]),
+              ]),
+              DateTime(2026, 10, 22),
+            )),
+        artistSongsProvider.overrideWith((ref, link) async => CatalogResult(songs, DateTime(2026, 10, 22))),
+      ]);
+      // fixed wait: first database reads of each screen
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      await h.dispose(tester);
+      checks.dispose();
     });
   }
 }

@@ -93,18 +93,24 @@ class Shot {
       double textScale = 1,
       AppThemeId theme = AppThemeId.notte,
       CcAccent accent = CcAccent.viola}) async {
+    final colors = buildPalette(theme, accent);
     await tester.pumpWidget(ProviderScope(
       overrides: [...overrides, ...extra],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: buildThemeFromColors(buildPalette(theme, accent), false),
+        theme: buildThemeFromColors(colors, false),
         locale: const Locale('it'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+          // What the app has behind a see-through screen: the shell's plain
+          // background, and AppBackground for a theme that draws one.
+          child: ColoredBox(
+            color: colors.bg,
+            child: AppBackground(colors: colors, background: const ThemeBackground(), child: child!),
+          ),
         ),
         home: home,
       ),

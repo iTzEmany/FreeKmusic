@@ -19,6 +19,7 @@ import 'settings_providers.dart';
 import 'shuffle_plus_providers.dart' show networkProbeProvider;
 import 'startup_providers.dart';
 import 'ytm_catalog_providers.dart';
+import 'cache_for.dart';
 
 final followRepositoryProvider = Provider<FollowRepository>(
   (ref) => FollowRepository(ref.watch(databaseProvider)),
@@ -31,6 +32,7 @@ final releaseRepositoryProvider = Provider<ReleaseRepository>(
 /// Followed and automatic artists (not the excluded), by name.
 final followedArtistsProvider = StreamProvider.autoDispose(
   (ref) => ref.watch(followRepositoryProvider).watchFollowed(),
+  retry: shortRetry,
 );
 
 /// Whether the artist with this `UC…` id is followed.
@@ -43,6 +45,7 @@ final recentReleasesProvider = StreamProvider.autoDispose
     .family<List<RecentRelease>, int>(
       (ref, days) =>
           ref.watch(releaseRepositoryProvider).watchRecent(days: days),
+      retry: shortRetry,
     );
 
 final newReleasesCountProvider = StreamProvider.autoDispose(
@@ -124,6 +127,7 @@ final manualReleaseCheckProvider = NotifierProvider<ManualReleaseCheck, bool>(
 /// Most listened names that matched more than one artist («Da confermare»).
 final pendingArtistsProvider = FutureProvider.autoDispose<List<ArtistLookup>>(
   (ref) => ref.watch(followRepositoryProvider).pendingLookups(),
+  retry: shortRetry,
 );
 
 /// Runs the rounds of release checks: 30 s after the app has settled, then

@@ -123,7 +123,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       : () => ShellNav.open<void>(
                           context,
                           Scaffold(
-                            appBar: CcAppBar(title: l.settingsMoreTitle(l.settingsPagePlayback)),
+                            appBar: CcAppBar(compactTitle: true, title: l.settingsMoreTitle(l.settingsPagePlayback)),
                             body: const SettingsPageView(SettingsPage.playback, advanced: SettingsAdvanced.av2),
                           ),
                         ),

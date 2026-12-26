@@ -81,6 +81,30 @@ void main() {
     expect(tester.getSize(find.byKey(const Key('page'))).width, 360);
   });
 
+  testWidgets('list pages: 960 px and centered at 1920, the whole width at 360', (tester) async {
+    for (final (w, width) in [(1920.0, 960.0), (360.0, 360.0)]) {
+      tester.view.physicalSize = Size(w, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const MaterialApp(home: PageFrame.list(child: SizedBox.expand(key: Key('page')))),
+      );
+      final r = tester.getRect(find.byKey(const Key('page')));
+      expect((r.width, r.center.dx), (width, w / 2), reason: '$w');
+    }
+  });
+
+  testWidgets('a list bar with heightFactor 1 stays as tall as its content', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          bottomNavigationBar: PageFrame.list(heightFactor: 1, child: SizedBox(key: Key('bar'), height: 40)),
+        ),
+      ),
+    );
+    expect(tester.getRect(find.byType(PageFrame)).height, 40);
+  });
+
   for (final w in [1440.0, 1920.0]) {
     testWidgets('same left edge on every page at $w px', (tester) async {
       tester.view.physicalSize = Size(w, 1000);

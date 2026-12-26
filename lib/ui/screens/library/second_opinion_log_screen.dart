@@ -10,6 +10,8 @@ import '../../../services/online/enrich/second_opinion.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../widgets/page_frame.dart';
+import '../../theme/app_theme.dart' show rowExtentOf;
 
 /// The tracks YouTube Music's second opinion looked at in this session, newest
 /// first, each with how it went.
@@ -53,64 +55,61 @@ class SecondOpinionLogScreen extends ConsumerWidget {
     final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
     return Scaffold(
       appBar: CcAppBar(title: l.secondOpinionLogTitle),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: log.isEmpty
-              ? EmptyState(
-                  icon: Icons.fact_check_outlined,
-                  message: l.secondOpinionLogEmpty,
-                )
-              : ListView.builder(
-                  padding: EdgeInsets.zero.withDock(context),
-                  itemExtent: 84,
-                  itemCount: log.length,
-                  itemBuilder: (_, i) {
-                    final e = log[i];
-                    final bad =
-                        e.kind == SecondOpinionKind.networkError ||
-                        e.kind == SecondOpinionKind.throttled;
-                    final artist = (e.artist ?? '').trim();
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: CcDims.margin,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            e.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.bodyLarge,
+      body: PageFrame.list(
+        child: log.isEmpty
+            ? EmptyState(
+                icon: Icons.fact_check_outlined,
+                message: l.secondOpinionLogEmpty,
+              )
+            : ListView.builder(
+                padding: EdgeInsets.zero.withDock(context),
+                itemExtent: rowExtentOf(context, 84),
+                itemCount: log.length,
+                itemBuilder: (_, i) {
+                  final e = log[i];
+                  final bad =
+                      e.kind == SecondOpinionKind.networkError ||
+                      e.kind == SecondOpinionKind.throttled;
+                  final artist = (e.artist ?? '').trim();
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: CcDims.margin,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          e.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.bodyLarge,
+                        ),
+                        Text(
+                          '${artist.isEmpty ? '' : '$artist, '}${time.format(e.at)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.bodyMedium?.copyWith(
+                            color: cc.textMuted,
                           ),
-                          Text(
-                            '${artist.isEmpty ? '' : '$artist, '}${time.format(e.at)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.bodyMedium?.copyWith(
-                              color: cc.textMuted,
-                            ),
+                        ),
+                        Text(
+                          _outcome(l, e),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.bodyMedium?.copyWith(
+                            color: bad
+                                ? cc.error
+                                : e.kind == SecondOpinionKind.confirmed
+                                ? cc.accentSoft
+                                : cc.textMuted,
                           ),
-                          Text(
-                            _outcome(l, e),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.bodyMedium?.copyWith(
-                              color: bad
-                                  ? cc.error
-                                  : e.kind == SecondOpinionKind.confirmed
-                                  ? cc.accentSoft
-                                  : cc.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-        ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
       ),
     );
   }

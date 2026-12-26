@@ -22,6 +22,7 @@ import '../../widgets/cc_search_field.dart';
 import '../../widgets/genre_grid.dart';
 import '../../widgets/motion.dart' show RiseIn;
 import '../../widgets/section_header.dart';
+import '../../widgets/tab_header.dart';
 import '../../theme/app_theme.dart' show trackRowExtentOf;
 import '../../widgets/track_row.dart';
 import '../youtube/online_results.dart';
@@ -130,7 +131,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final theme = Theme.of(context).textTheme;
     ref.listen(searchPrefillProvider, (_, next) => _applyPrefill(next));
     // F5: the same search again.
     listenReload(context, ref, () {
@@ -145,25 +145,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       backgroundColor: Colors.transparent,
       body: PageFrame(child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              CcDims.margin,
-              CcDims.gap12,
-              CcDims.margin,
-              CcDims.gap8,
+          TabHeader(
+            l.navSearch,
+            beside: IconButton(
+              tooltip: l.ytInfoTooltip,
+              icon: const Icon(Icons.info_outline_rounded),
+              onPressed: () => showLegalInfo(context),
             ),
-            child: Row(
-              children: [
-                Flexible(child: Text(l.navSearch, style: theme.headlineSmall)),
-                IconButton(
-                  tooltip: l.ytInfoTooltip,
-                  icon: const Icon(Icons.info_outline_rounded),
-                  onPressed: () => showLegalInfo(context),
-                ),
-                const Spacer(),
-                const ActivityButton(),
-              ],
-            ),
+            actions: const [ActivityButton()],
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),

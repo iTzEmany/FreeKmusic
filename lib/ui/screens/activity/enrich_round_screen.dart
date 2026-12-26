@@ -17,6 +17,7 @@ import '../../widgets/cc_app_bar.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/track_row.dart';
+import '../../widgets/page_frame.dart';
 import '../../theme/tokens.dart';
 import '../settings/report_issue_screen.dart';
 import 'activity_log_entry.dart' show logText, redactForReport;
@@ -75,57 +76,53 @@ class EnrichRoundScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: AsyncBody(
-            value: ref.watch(enrichRoundProvider(entry)),
-            onRetry: () => ref.invalidate(enrichRoundProvider(entry)),
-            data: (round) {
-              if (round.updated.isEmpty && round.none.isEmpty) {
-                return EmptyState(
-                  icon: Icons.auto_fix_high_rounded,
-                  message: l.enrichRoundGone,
-                );
-              }
-              // One flat list, so only the rows on screen are built.
-              final items = <Object>[
-                if (round.updated.isNotEmpty) ...[
-                  l.enrichRoundUpdated,
-                  ...round.updated,
-                ],
-                if (round.none.isNotEmpty) ...[l.enrichRoundNone, ...round.none],
-              ];
-              return ListView.builder(
-                padding: EdgeInsets.zero.withDock(context),
-                itemCount: items.length,
-                itemBuilder: (context, i) {
-                  final item = items[i];
-                  if (item is String) return SectionHeader(item);
-                  final row = item as EnrichRoundRow;
-                  return SizedBox(
-                    height: extent,
-                    child: LiveTrackRow(
-                      track: row.track,
-                      compact: compact,
-                      subtitleSuffix: enrichPartLabel(l, row.part),
-                      onTap: () {
-                        final queue = uniqueRoundTracks(
-                          round.updated.contains(row) ? round.updated : round.none,
-                        );
-                        ctrl.playFromList(
-                          queue,
-                          queue.indexWhere((t) => t.id == row.track.id),
-                          context: const PlayContext(PlayContextKind.library),
-                        );
-                      },
-                    ),
-                  );
-                },
+      body: PageFrame.list(
+        child: AsyncBody(
+          value: ref.watch(enrichRoundProvider(entry)),
+          onRetry: () => ref.invalidate(enrichRoundProvider(entry)),
+          data: (round) {
+            if (round.updated.isEmpty && round.none.isEmpty) {
+              return EmptyState(
+                icon: Icons.auto_fix_high_rounded,
+                message: l.enrichRoundGone,
               );
-            },
-          ),
+            }
+            // One flat list, so only the rows on screen are built.
+            final items = <Object>[
+              if (round.updated.isNotEmpty) ...[
+                l.enrichRoundUpdated,
+                ...round.updated,
+              ],
+              if (round.none.isNotEmpty) ...[l.enrichRoundNone, ...round.none],
+            ];
+            return ListView.builder(
+              padding: EdgeInsets.zero.withDock(context),
+              itemCount: items.length,
+              itemBuilder: (context, i) {
+                final item = items[i];
+                if (item is String) return SectionHeader(item);
+                final row = item as EnrichRoundRow;
+                return SizedBox(
+                  height: extent,
+                  child: LiveTrackRow(
+                    track: row.track,
+                    compact: compact,
+                    subtitleSuffix: enrichPartLabel(l, row.part),
+                    onTap: () {
+                      final queue = uniqueRoundTracks(
+                        round.updated.contains(row) ? round.updated : round.none,
+                      );
+                      ctrl.playFromList(
+                        queue,
+                        queue.indexWhere((t) => t.id == row.track.id),
+                        context: const PlayContext(PlayContextKind.library),
+                      );
+                    },
+                  ),
+                );
+              },
+            );
+          },
         ),
       ),
     );

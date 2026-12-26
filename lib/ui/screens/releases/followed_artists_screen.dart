@@ -13,6 +13,7 @@ import '../../../providers/ytm_catalog_providers.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../theme/tokens.dart';
 import '../../shell/shell_nav.dart';
+import '../../widgets/async_body.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/confirm.dart';
@@ -33,6 +34,12 @@ class FollowedArtistsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    // The list still shows without the names to confirm: logged, once.
+    ref.listen(pendingArtistsProvider, (_, next) {
+      if (next.hasError && !next.isLoading) {
+        AppLog.e('pending artists failed', next.error, next.stackTrace);
+      }
+    });
     final followed = ref.watch(followedArtistsProvider);
     final pending =
         ref.watch(pendingArtistsProvider).value ?? const <ArtistLookup>[];
@@ -56,24 +63,27 @@ class FollowedArtistsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: !followed.hasValue
-          ? const LinearProgressIndicator(minHeight: 2)
-          : PageFrame(
-                child: rows.isEmpty && toConfirm.isEmpty
-                    ? EmptyState(
-                        icon: Icons.notifications_none_rounded,
-                        message: l.followedEmpty,
-                        actionLabel: l.navSearch,
-                        onAction: () => ShellNav.open<void>(context, const SearchScreen()),
-                      )
-                    : ListView.builder(
-                        padding: EdgeInsets.zero.withDock(context),
-                        itemCount: toConfirm.length + rows.length,
-                        itemBuilder: (_, i) => i < toConfirm.length
-                            ? _PendingRow(lookup: toConfirm[i])
-                            : _FollowedRow(artist: rows[i - toConfirm.length]),
-                      ),
-            ),
+      body: PageFrame(
+        child: AsyncBody(
+          value: followed,
+          onRetry: () => ref.invalidate(followedArtistsProvider),
+          isEmpty: (_) => rows.isEmpty && toConfirm.isEmpty,
+          empty: EmptyState(
+            icon: Icons.notifications_none_rounded,
+            message: l.followedEmpty,
+            actionLabel: l.navSearch,
+            onAction: () =>
+                ShellNav.open<void>(context, const SearchScreen()),
+          ),
+          data: (_) => ListView.builder(
+            padding: EdgeInsets.zero.withDock(context),
+            itemCount: toConfirm.length + rows.length,
+            itemBuilder: (_, i) => i < toConfirm.length
+                ? _PendingRow(lookup: toConfirm[i])
+                : _FollowedRow(artist: rows[i - toConfirm.length]),
+          ),
+        ),
+      ),
     );
   }
 }

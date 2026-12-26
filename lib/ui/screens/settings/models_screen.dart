@@ -152,7 +152,7 @@ class _ModelsScreenState extends ConsumerState<ModelsScreen> {
     final theme = Theme.of(context).textTheme;
     if (entries == null) {
       return Scaffold(
-        appBar: CcAppBar(title: l.modelsTitle),
+        appBar: CcAppBar(compactTitle: true, title: l.modelsTitle),
         body: Center(
           child: catalog.hasError
               ? Column(
@@ -207,7 +207,7 @@ class _ModelsScreenState extends ConsumerState<ModelsScreen> {
     }
 
     return Scaffold(
-      appBar: CcAppBar(title: l.modelsTitle),
+      appBar: CcAppBar(compactTitle: true, title: l.modelsTitle),
       body: Column(
         children: [
           Expanded(

@@ -197,7 +197,7 @@ class DaylistScreen extends ConsumerWidget {
         onPressed: () => ShellNav.open<void>(
           context,
           Scaffold(
-            appBar: CcAppBar(title: l.settingsPageDaylist),
+            appBar: CcAppBar(compactTitle: true, title: l.settingsPageDaylist),
             body: const SettingsPageView(SettingsPage.daylist),
           ),
         ),

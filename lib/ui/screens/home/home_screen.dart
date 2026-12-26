@@ -14,6 +14,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/activity_button.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/page_frame.dart';
+import '../../widgets/tab_header.dart';
 import '../../../providers/folder_actions.dart';
 import '../daylist/daylist_card.dart';
 import 'home_blocks.dart';
@@ -36,28 +37,12 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final theme = Theme.of(context).textTheme;
     final trackCount = ref.watch(trackCountProvider).value ?? 0;
     final folders = ref.watch(foldersProvider).value;
 
-    final header = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        CcDims.margin,
-        CcDims.gap16,
-        CcDims.gap4,
-        CcDims.gap8,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              _greeting(l, ref.read(clockProvider)().hour),
-              style: theme.headlineSmall,
-            ),
-          ),
-          const ActivityButton(),
-        ],
-      ),
+    final header = TabHeader(
+      _greeting(l, ref.read(clockProvider)().hour),
+      actions: const [ActivityButton()],
     );
 
     if (trackCount == 0 && folders != null && folders.isEmpty) {

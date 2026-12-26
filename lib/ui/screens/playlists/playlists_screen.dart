@@ -23,6 +23,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/cover_image.dart';
 import 'playlist_detail_screen.dart';
 import '../../widgets/async_body.dart';
+import '../../theme/app_theme.dart' show rowExtentOf;
 import '../../theme/tokens.dart';
 
 /// Menu of a playlist row: right click on desktop (pointer menu), long press and ⋮ on a phone (sheet).
@@ -141,7 +142,7 @@ class PlaylistsScreen extends ConsumerWidget {
                   builder: (controller) => ListView.builder(
                     controller: controller,
                     padding: EdgeInsets.zero.withDock(context),
-                    itemExtent: 64,
+                    itemExtent: rowExtentOf(context, 64),
                     itemCount: count,
                     itemBuilder: (_, i) {
                       if (i >= items.length) {

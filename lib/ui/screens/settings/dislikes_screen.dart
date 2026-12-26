@@ -106,7 +106,7 @@ class _DislikesScreenState extends ConsumerState<DislikesScreen> {
       ),
     );
     return Scaffold(
-      appBar: CcAppBar(title: l.dislikesTitle),
+      appBar: CcAppBar(compactTitle: true, title: l.dislikesTitle),
       body: ListView(
         children: [
           Padding(

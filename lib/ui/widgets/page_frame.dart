@@ -6,14 +6,31 @@ import '../theme/tokens.dart';
 /// it is at most [maxWidth] wide and centered (the pages keep their own side
 /// margins); below it returns [child] as is.
 class PageFrame extends StatelessWidget {
-  const PageFrame({super.key, required this.child});
+  const PageFrame({super.key, required this.child}) : _list = false, heightFactor = null;
+
+  /// A list page: at most [CcDims.listWidth] wide and centred at the top.
+  /// [heightFactor] 1 for a bar that must stay as tall as its content.
+  const PageFrame.list({super.key, required this.child, this.heightFactor}) : _list = true;
 
   static const maxWidth = 1136.0;
 
   final Widget child;
+  final bool _list;
+  final double? heightFactor;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) => _list ? _listFrame() : _gridFrame();
+
+  Widget _listFrame() => Align(
+    alignment: Alignment.topCenter,
+    heightFactor: heightFactor,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: CcDims.listWidth),
+      child: child,
+    ),
+  );
+
+  Widget _gridFrame() => LayoutBuilder(
     builder: (context, box) {
       if (box.maxWidth < CcDims.wideBreakpoint) return child;
       // The pages keep their own 16 px: from maxWidth + 2 * 16 the frame adds

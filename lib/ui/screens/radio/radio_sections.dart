@@ -23,6 +23,7 @@ import 'radio_labels.dart';
 import 'radio_region_sheet.dart';
 import 'radio_station_row.dart';
 import 'radio_station_sheet.dart';
+import '../../theme/app_theme.dart' show rowExtentOf;
 
 /// The longest list played as a queue: a whole country is thousands of rows.
 const kRadioListCap = 200;
@@ -44,7 +45,7 @@ class StationsSliver extends ConsumerWidget {
         ? stations.sublist(0, kRadioListCap)
         : stations;
     return SliverFixedExtentList(
-      itemExtent: radioRowHeight(context),
+      itemExtent: rowExtentOf(context, kRadioRowHeight),
       delegate: SliverChildBuilderDelegate(
         childCount: list.length,
         (context, i) => RadioStationRow(
@@ -130,7 +131,7 @@ class MineSection extends ConsumerWidget {
         SliverToBoxAdapter(child: SectionHeader(l.radioMine)),
         SliverReorderableList(
           itemCount: saved.length,
-          itemExtent: radioRowHeight(context),
+          itemExtent: rowExtentOf(context, kRadioRowHeight),
           onReorderItem: (from, to) async {
             final ids = [for (final r in saved) r.stationId];
             ids.insert(to, ids.removeAt(from));

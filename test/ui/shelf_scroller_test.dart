@@ -1,3 +1,7 @@
+import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/ui/theme/app_theme.dart';
+import 'package:codecore/ui/theme/tokens.dart';
+import 'package:codecore/ui/widgets/card_shelf.dart';
 import 'package:codecore/ui/widgets/shelf_scroller.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,5 +91,42 @@ void main() {
     final h = await open(t, width: 400);
     expect(arrow(next), findsNothing);
     await h.dispose(t);
+  });
+
+  testWidgets('a card shelf builds only what shows and grows with the text', (t) async {
+    t.view.physicalSize = const Size(360, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final heights = <double>[];
+    for (final scale in [1.0, 2.0]) {
+      final built = <int>{};
+      await t.pumpWidget(MaterialApp(
+        theme: buildThemeFromColors(CcColors.notte, false),
+        home: MediaQuery(
+          data: MediaQueryData(size: const Size(360, 800), textScaler: TextScaler.linear(scale)),
+          child: Scaffold(
+            body: ListView(children: [
+              CardShelf(
+                title: 'Scaffale',
+                itemCount: 50,
+                itemBuilder: (_, i) {
+                  built.add(i);
+                  return ShelfCard(
+                    cover: const SizedBox.square(dimension: CcDims.shelfCard),
+                    title: 'Un titolo lungo che va su due righe $i',
+                    subtitle: '3 da ascoltare',
+                    onTap: () {},
+                  );
+                },
+              ),
+            ]),
+          ),
+        ),
+      ));
+      expect(t.takeException(), isNull, reason: '$scale');
+      expect(built.length, lessThan(10), reason: 'lazy');
+      heights.add(t.getSize(find.byType(CardShelf)).height);
+    }
+    expect(heights[1], greaterThan(heights[0]));
   });
 }

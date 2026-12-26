@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n_ext.dart';
@@ -24,6 +25,7 @@ class CcSearchField extends ConsumerStatefulWidget {
     this.onCloseEmpty,
     this.bare = false,
     this.autofocus = false,
+    this.clearOnEscape = false,
   });
 
   final TextEditingController controller;
@@ -40,6 +42,9 @@ class CcSearchField extends ConsumerStatefulWidget {
   /// Wait before [onQuery] while typing.
   final Duration debounce;
   final bool autofocus;
+
+  /// Esc does what the ✕ does with text, and leaves an empty field.
+  final bool clearOnEscape;
 
   /// What the ✕ does with text in the field (default: clear the controller).
   final VoidCallback? onClear;
@@ -149,7 +154,7 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
                 ),
         );
         // The hint names the field for TalkBack; with text typed the hint is gone, so the label takes over.
-        return Semantics(
+        final field = Semantics(
           label: hasText ? widget.hint : null,
           child: TextField(
             controller: controller,
@@ -169,7 +174,50 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
                 : decoration,
           ),
         );
+        if (!widget.clearOnEscape) return field;
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): hasText
+                ? (widget.onClear ?? _clear)
+                : focusNode.unfocus,
+          },
+          child: field,
+        );
       },
     );
   }
+}
+
+/// The search of a list page, always visible under its title: «Search in
+/// [name]», 16 px sides, ✕ and Esc to clear.
+class PageSearchBar extends StatelessWidget {
+  const PageSearchBar({
+    super.key,
+    required this.controller,
+    required this.name,
+    required this.onQuery,
+    this.focusNode,
+  });
+
+  final TextEditingController controller;
+
+  /// What is searched, as the page titles it.
+  final String name;
+  final ValueChanged<String> onQuery;
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap8),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: CcDims.gap48),
+      child: CcSearchField(
+        controller: controller,
+        focusNode: focusNode,
+        onQuery: onQuery,
+        hint: context.l10n.searchInName(name),
+        clearOnEscape: true,
+      ),
+    ),
+  );
 }

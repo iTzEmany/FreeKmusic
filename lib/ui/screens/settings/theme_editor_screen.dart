@@ -193,6 +193,7 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
       },
       child: Scaffold(
         appBar: CcAppBar(
+          compactTitle: true,
           title: l.themeEditorTitle,
           actions: [
             TextButton(onPressed: _save, child: Text(l.themeSave)),
@@ -220,6 +221,8 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                 Text(l.themeBase, style: text.titleSmall),
                 const SizedBox(height: CcDims.gap8),
                 SegmentedBlocks<AppThemeId>(
+                  radius: CcDims.rCard,
+                  idleWeight: FontWeight.w700,
                   items: [
                     BlockItem(
                       value: AppThemeId.notte,
@@ -242,6 +245,8 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                 ),
                 const SizedBox(height: CcDims.gap16),
                 SegmentedBlocks<bool>(
+                  radius: CcDims.rCard,
+                  idleWeight: FontWeight.w700,
                   items: [
                     BlockItem(
                       value: false,

@@ -38,7 +38,7 @@ Come è fatta la UI (`lib/ui/`): la shell con le schede e il dock, i token di de
 | `Skeleton`, `EmptyState`, `ErrorState` | `skeleton.dart`, `empty_state.dart`, `error_state.dart` | Segnaposto e stati. `EmptyState` ha sempre icona (`icon`, 32 dp, `textMuted`), testo (`message`, `help`) e, se serve, un'azione (`actionLabel`/`onAction`, anche una seconda), tutto in alto a sinistra. |
 | `CatalogAction` | `action_catalog.dart` | La tabella azione → icona → testo (vedi «Catalogo azioni»). |
 | `CcTile`, `CcSearchField`, `GenreGrid` | `cc_tile.dart`, `cc_search_field.dart`, `genre_grid.dart` | Riquadri e campo di ricerca con attesa breve. |
-| `TrackRow`, `TrackArt`, `CoverImage`, `AlbumCard`, `SectionHeader` | file omonimi | Righe, copertine, schede, intestazioni. `SectionHeader` è alto sempre `CcDims.sectionHeaderHeight` (48 dp): il pulsante «Tutti» (`actionLabel`) sta sempre nell'intestazione e non la fa crescere. |
+| `TrackRow`, `TrackArt`, `CoverImage`, `AlbumCard`, `SectionHeader` | file omonimi | Righe, copertine, schede, intestazioni. `SectionHeader` è alto almeno `CcDims.sectionHeaderHeight` (48 dp), cresce col testo ed è un’intestazione per lo screen reader: il pulsante «Tutti» (`actionLabel`) sta sempre nell'intestazione e non la fa crescere. |
 | `MarqueeText` | `marquee_text.dart` | Solo titoli lunghi dei player, mai nelle liste. |
 | `RingProgress`, `ProgressFrame`, `ActivityButton`, `SeekBar` | file omonimi | L'anello di avanzamento e i controlli del player. |
 | `FocusRingButton`, `ActionButton`, `PressScale` | `focus_ring_button.dart`, `action_button.dart`, `motion.dart` | Pulsanti con anello di focus e feedback al tocco. |
@@ -136,6 +136,10 @@ Sul desktop e sulle finestre larghe (`CcDims.wideBreakpoint`, 840) la shell dive
 ### Tabella dei brani, scaffali e schede della Libreria (fase 156)
 - **`TrackTable`** (`widgets/track_table.dart`) è l'unica lista di brani per la finestra larga (`trackRowWide`: `wideBreakpoint` e pannello da 520 px): sliver con testata fissa a colonne ordinabili (`TableColumn`, `TableSort`) sopra `LiveTrackRow`; sotto la soglia è la lista del telefono. `onPlay(track, index)` riceve il posto nella lista mostrata: la coda è quella lista. La usano Tutti i brani, la playlist, l'album (un album a più dischi tiene la lista con `DiscHeader`) e «Più ascoltati» dell'artista, solo sul desktop largo (D-721).
 - **`ShelfScroller`** avvolge uno scaffale orizzontale per il mouse: frecce ai bordi che spariscono alle estremità, rotella in orizzontale, trascinamento.
+- **`CardShelf`** (`card_shelf.dart`, fase 262): titolo con `SectionHeader`, schede da 128 costruite solo quando servono dentro `ShelfScroller`, altezza calcolata dal testo. La usa «I tuoi podcast».
+- **Filtri e selettori (fase 262)**: un rettangolo di raggio 8 ovunque (`chipTheme`, `segmentedButtonTheme`, `SegmentedBlocks`), alto 40 in un bersaglio di 48; scelto = colore del testo come fondo, più la spunta (chip) o il peso 700 (`SegmentedBlocks`). Statistiche e Temi e sfondi passano raggio 12 in locale. Non fare filtri a pillola.
+- **Altezze di riga (fase 262)**: mai un `itemExtent` scritto a numero: `rowExtentOf(context, base)` (`app_theme.dart`) cresce col testo. Copertina di riga `CcDims.rowCover` (48), raggio 4.
+- **Anello del fuoco**: tessere e righe elencate stanno in un `FocusRing` (2 dp accento, solo da tastiera).
 - **Schede della Libreria**: in `LibraryScreen` il selettore Lista/Griglia e la densità S/M/L (solo griglia, finestra larga, segmenti da 48 px, tooltip «Densità della griglia»). Mai scelto: griglia sul desktop, lista sul telefono.
 - **Controllo libreria (fase 183, F-1006)**: una sola schermata `LibraryCheckScreen` (`library_check_screen.dart`), aperta da Libreria > ⋮ e da Memoria e Impostazioni > Libreria su `initialSection` (il pulsante «Secondo parere» in alto apre `SecondOpinionLogScreen`). Sezioni con conteggio; sul desktop da 840 px la lista a sinistra e la sezione scelta a destra (`controllo-libreria.html` nei mockup). Stato vuoto: una frase con l'azione. Etichette TalkBack e bersagli da 48 dp come nelle altre schede.
 - **Testata orizzontale** (`CollectionHeader`): sul desktop largo la copertina sta a sinistra, a destra nome, sottotitolo, meta, riga `extra` (generi dell'album) e le azioni sotto il testo, accanto alla copertina; sotto 840 px e sul telefono resta com'era (azioni sotto). Locale e online usano la stessa testata. L'etichetta discografica non c'è nel DB: non si mostra.
@@ -154,6 +158,7 @@ Regola dei dialoghi: **dialogo per il testo** (un nome, una conferma), **foglio 
 ### Token
 - **Colori**: `context.cc` (`CcColors`: `bg`, `surface1..3`, `accent`, `accentSoft`, `onAccent`, `text`, `textMuted`, `textFaint`, `heroBase`, `error`, `separator`; nel tema Notte `textMuted` è #B3AAC2, più chiaro di prima per il contrasto del testo secondario). Un tema dell'utente può avere qualsiasi colore, quindi nessun widget ne tiene uno proprio.
 - **Misure**: `CcDims` (raggi `rList` 4, `rGrid` 8, `rCard` 12, `rSheet` 16; scala `gap4`…`gap32` più i gap fuori scala `gap2`, `gap6`, `gap10`, `gap14`, `gap18`, `gap20`, `gap48` e il raggio `rChip` 6 (aggiunti solo perché ricorrono almeno 3 volte); altezze di dock, barra, sidebar; `blockGap` 24 (32 su desktop) tra i blocchi, `blockPad` = metà di `blockGap` dentro il blocco, `sectionHeaderHeight` 48).
+- **Filtri (262)**: rettangolo raggio 8 ovunque (`CcDims.chipRadius`), alto 40 in un bersaglio di 48, fondo `surface2`, scelto = `text` su `bg`; il segno senza colore è la spunta (chip) o il peso 700 (`SegmentedBlocks`, `SegmentedButton`).
 - **Catalogo azioni (fase 152)**: `CatalogAction` (`action_catalog.dart`) è l'unica tabella azione → icona → testo; menu, barre e intestazioni prendono icona (`.icon`) ed etichetta (`.label(l10n)`) da lì. Coda `add_to_queue`, libreria `bookmark_add`, playlist `playlist_add`, scarica `download`, condividi `share`, esporta `save_alt` (esportare un file non è condividere), ⋮ = `more` (`moreActions`, «Altre azioni»). `queue_music` è solo di `queuePanel` (la coda come luogo: pannello, coda vuota), mai dell'azione «aggiungi alla coda».
 - **Stati vuoti**: `EmptyState` richiede un'icona; per «coda» usa `CatalogAction.queuePanel.icon`.
 - **Movimento**: `CcMotion` con una sola scala, 120 (`press`), 180 (`enter`), 250 (`sheet`), 320 (`page`) ms, `easeOutCubic` in entrata e `easeInCubic` in uscita. Le durate passano sempre da `ccDuration(context, d)`, che dà zero con «Riduci animazioni». Si animano trasformazioni e opacità.
@@ -166,6 +171,32 @@ Regola dei dialoghi: **dialogo per il testo** (un nome, una conferma), **foglio 
 - **Superfici della home (D-687)**: ogni sezione è un `HomeBlock(header:)` con l'intestazione dentro la superficie, anche «Aggiunti da poco». Le testate (`ShrinkingHeader`, `CollectionScaffold`/`SliverAppBar`) non hanno un colore proprio: dietro si vede `AppBackground` (immagine del tema compresa). `ShrinkingHeader` ricresce solo in cima alla lista (D-705). L'anteprima dell'editor dei temi usa lo stesso `AppBackground`.
 - **Pagine senza `cc.bg` proprio (fase 142)**: `OnlinePageFrame`, testi e editor dei testi, onboarding e barra laterale desktop lasciano il colore al tema (`scaffoldBackgroundColor`, trasparente con l'immagine); restano opachi `ActivityLogScreen` senza backdrop (l'intestazione sticky copre le righe) e la modalità auto. I `SectionHeader` delle pagine a lista restano senza sfondo. Il clic su «Cerca» nella barra laterale (solo desktop) dà focus al campo; il tasto della shell su telefono no (D-667).
 - **Testata a icone e barra di scorrimento (D-676, D-694)**: `CollectionScaffold` mette sotto il nome una riga di icone: Riproduci 56 dp tondo in accento (`PlayCircleButton`), Casuale (`ShufflePill(iconOnly: true)`, stessa logica della pillola), Scarica (`downloadTracks`: l'icona c'è solo se tra i brani c'è almeno uno stream, quindi non su una pagina di soli file; il tocco chiama `keepOfflineFlow`) e lo slot `menu` (⋮), con tooltip e nome per il lettore di schermo; «Condividi» arriva con la 145. `scrollerCount` avvolge la pagina in `AlphaScroller` (modalità «per posizione»: la frazione del trascinamento va su `maxScrollExtent`, fumetto «120 / 850», alto quanto il suo testo (min 56 dp), non quanto la lista); con `letters` + `itemExtent` resta la modalità alfabetica. La barra è assente sotto `alphaScrollerMinItems` (100), sottile e quasi invisibile da ferma, visibile mentre si scorre (dissolvenza senza timer, spenta con «Riduci animazioni») e larga con maniglia da 48 dp finché la si tocca. Su desktop, dove la striscia è attiva, la `Scrollbar` Material di `AppScrollBehavior` è spenta sul figlio (`scrollbars: false`): niente doppia barra. La soglia vale anche in modalità alfabetica (141.7: A–Z su una lista corta non serve). La striscia finisce sopra il dock (`bottomInset`, di default `dockInset`) ed è esclusa dalla semantica (TalkBack scorre la lista da sé); l'area di tocco larga sul bordo destro è accettata. `scrollerCount` null o numero non cambia l'albero (niente rimontaggio dello scroll). Il ⋮ della testata è portato ad almeno 48 dp. Deviazione motivata: il tooltip di «Casuale» è `manual` (solo hover) perché il long press è del ciclo Shuffle+.
+
+### Misure comuni (fase 262, D-1141)
+| Cosa | Misura | Dove sta |
+|---|---|---|
+| Titolo di pagina e di scheda | 24, Figtree 800, fino a due righe | `ccPageTitle`, `CcAppBar`, `TabHeader` |
+| Titolo di sezione | 18/700, intestazione alta almeno 48 | `SectionHeader` |
+| Copertina in elenco | 48, raggio 4 | `CcDims.rowCover`, `rowCoverRadius` |
+| Altezza delle righe | cresce col testo | `rowExtentOf`, `trackRowExtentOf` |
+| Filtri e selettori | raggio 8, alti 40 in 48 | `CcDims.chipRadius`, tema, `SegmentedBlocks` |
+| Scheda di una striscia | 128 | `CcDims.shelfCard`, `CardShelf` |
+| Larghezza massima | griglie 1136, elenchi 960 | `PageFrame`, `PageFrame.list` |
+| Campo di ricerca | sotto il titolo, margini 16, alto almeno 48 | `PageSearchBar` |
+| Anello del fuoco | 2 dp `accent`, solo da tastiera | `FocusRing` |
+
+Dove un mockup approvato di giro-natale dà un'altra misura vince lui:
+
+| Cosa | giro-natale | Comune | Schermate che restano così |
+|---|---|---|---|
+| Titolo di pagina | 22, 26, 18 | 24 | Impostazioni e sue pagine (anche Brani nascosti e Backup dei tag), Memoria e sue pagine, Temi e sfondi (`compactTitle`) |
+| Titolo di sezione | 15/700, 18/600 | 18/700 | Statistiche, Memoria, Temi e sfondi |
+| Raggio di filtri e selettori | 12 | 8 | Statistiche (Mese/Anno), Temi e sfondi (`radius`) |
+| Peso dei blocchi non scelti | 700 | 500 | Statistiche (Mese/Anno), Temi e sfondi (`idleWeight`) |
+| Anello del fuoco | 3 px bianco, 5 px accento | 2 dp accento | dove giro-natale ha già messo il suo |
+| Testi di riga | 16/14 | 15/13 | Impostazioni |
+
+`SelectableAppBar` tiene la barra normale impaginata sotto quella di selezione: l'altezza è la stessa e l'elenco non si sposta.
 
 ### Avvisi (D-541)
 `showMsg(context, testo, {action, persist})` mostra un solo avviso alla volta (cancella quello corrente e la coda) ed è sicuro dopo un `await`. Con `showMsgOn(messenger, …)` si usa un messenger catturato prima, per avvisi dopo la chiusura di un foglio. Ogni avviso si chiude da solo: 4 s semplice, 3 s con azione, 5 s con azione e `persist: true`. Ha un conto alla rovescia, un anello sottile d'accento che si svuota in senso orario (`CcSnackContent`), escluso da TalkBack e fermo con «Riduci animazioni».

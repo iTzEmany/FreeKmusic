@@ -16,6 +16,7 @@ import 'action_catalog.dart';
 import 'context_menu.dart';
 import 'show_msg.dart';
 import 'cover_image.dart';
+import 'focus_ring_button.dart';
 import 'motion.dart';
 import 'progress_frame.dart';
 
@@ -75,7 +76,9 @@ class AlbumCard extends ConsumerWidget {
         ? context.l10n.variousArtists
         : (album.artist ?? context.l10n.unknownArtist);
     return PressScale(
-      child: InkWell(
+      child: FocusRing(
+        radius: BorderRadius.circular(CcDims.rGrid),
+        child: InkWell(
         onTap: onTap,
         onSecondaryTapDown: (d) => showAlbumMenu(context, ref, album, d.globalPosition),
         borderRadius: BorderRadius.circular(CcDims.rGrid),
@@ -126,6 +129,7 @@ class AlbumCard extends ConsumerWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
@@ -138,7 +142,7 @@ class AlbumRow extends ConsumerWidget {
   final AlbumSummary album;
   final VoidCallback onTap;
 
-  static const _box = 60.0, _inset = 4.0;
+  static const _inset = 4.0, _box = CcDims.rowCover + 2 * _inset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -158,7 +162,8 @@ class AlbumRow extends ConsumerWidget {
       l.tracksCount(album.trackCount),
     ].join(', ');
     return PressScale(
-      child: InkWell(
+      child: FocusRing(
+        child: InkWell(
         onTap: onTap,
         onSecondaryTapDown: (d) => showAlbumMenu(context, ref, album, d.globalPosition),
         child: ConstrainedBox(
@@ -212,6 +217,7 @@ class AlbumRow extends ConsumerWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

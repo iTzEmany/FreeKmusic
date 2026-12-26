@@ -96,7 +96,7 @@ class _FreeSpaceScreenState extends ConsumerState<FreeSpaceScreen> {
     final picked = [for (final c in items ?? const <FreeSpaceCandidate>[]) if (_sel.contains(c.track.id)) c];
     final all = items != null && items.isNotEmpty && _sel.length == items.length;
     return Scaffold(
-      appBar: CcAppBar(title: l.freeSpaceTitle),
+      appBar: CcAppBar(compactTitle: true, title: l.freeSpaceTitle),
       body: items == null
           ? const Center(child: CircularProgressIndicator())
           : items.isEmpty

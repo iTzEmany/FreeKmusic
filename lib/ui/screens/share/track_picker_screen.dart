@@ -87,7 +87,7 @@ class _State extends ConsumerState<TrackPickerScreen> {
                       return CheckboxListTile(
                         value: picked.contains(t.id),
                         onChanged: (_) => ref.read(selectionProvider(_key).notifier).toggle(t.id),
-                        secondary: CoverImage(coverKey: t.coverKey, size: 44),
+                        secondary: CoverImage(coverKey: t.coverKey, size: CcDims.rowCover),
                         title: Text(
                           t.title,
                           maxLines: 1,

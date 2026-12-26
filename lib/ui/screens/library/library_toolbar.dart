@@ -39,6 +39,8 @@ class LibraryToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return SortBar(
+      // In the island: the count starts where the title and the tabs do.
+      start: CcDims.gap8,
       countLabel: countLabel,
       screen: libraryScreenOf(kind),
       sort: sort,
@@ -50,9 +52,6 @@ class LibraryToolbar extends StatelessWidget {
           SegmentedButton<int>(
             key: const ValueKey('library-density'),
             showSelectedIcon: false,
-            style: const ButtonStyle(
-              minimumSize: WidgetStatePropertyAll(Size(48, 48)),
-            ),
             segments: [
               for (final (i, t, name) in [
                 (0, 'S', l.densitySmall),

@@ -3,6 +3,7 @@ import '../../../data/repositories/library_entries.dart';
 import '../../../core/platform.dart' show isDesktop;
 import '../../theme/tokens.dart';
 import '../../widgets/alpha_scroller.dart';
+import '../../widgets/focus_ring_button.dart';
 import '../../widgets/motion.dart';
 import 'library_entry_parts.dart';
 
@@ -29,7 +30,9 @@ class LibraryGrid extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     Widget tile(LibraryEntry e) {
       return PressScale(
-        child: InkWell(
+        child: FocusRing(
+          radius: BorderRadius.circular(CcDims.rGrid),
+          child: InkWell(
           onTap: () => onOpen(e),
           onLongPress: e.kind == LibraryKind.playlist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
           onSecondaryTapDown: (d) => onMenu(e, d.globalPosition),
@@ -61,6 +64,7 @@ class LibraryGrid extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       );
     }

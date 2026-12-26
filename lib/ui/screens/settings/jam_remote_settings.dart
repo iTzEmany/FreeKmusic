@@ -72,6 +72,7 @@ class _JamRemoteSettingsState extends ConsumerState<JamRemoteSettings> {
     final notifier = ref.read(jamBrokersProvider.notifier);
     return Scaffold(
       appBar: CcAppBar(
+        compactTitle: true,
         title: l.jamRemoteTitle,
         actions: [TextButton(onPressed: notifier.restore, child: Text(l.jamBrokerRestore))],
       ),

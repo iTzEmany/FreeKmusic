@@ -21,6 +21,7 @@ import '../../widgets/error_state.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../widgets/page_frame.dart';
 
 class _Entry {
   _Entry(this.csv);
@@ -270,29 +271,26 @@ class _ExportifySyncScreenState extends ConsumerState<ExportifySyncScreen> {
                     ? l.exportifySyncSkipped(widget.zip.skipped)
                     : null,
               )
-            : Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 960),
-                  child: ListView(
-                    children: [
-                      for (final e in active) tile(e),
-                      if (quiet.isNotEmpty)
-                        SectionHeader(l.exportifySyncNoChanges),
-                      for (final e in quiet) tile(e),
-                      if (widget.zip.skipped > 0)
-                        Padding(
-                          padding: const EdgeInsets.all(CcDims.margin),
-                          child: Text(
-                            l.exportifySyncSkipped(widget.zip.skipped),
-                            style: theme.bodySmall?.copyWith(
-                              color: cc.textMuted,
-                            ),
-                          ),
+            : PageFrame.list(
+              child: ListView(
+                children: [
+                  for (final e in active) tile(e),
+                  if (quiet.isNotEmpty)
+                    SectionHeader(l.exportifySyncNoChanges),
+                  for (final e in quiet) tile(e),
+                  if (widget.zip.skipped > 0)
+                    Padding(
+                      padding: const EdgeInsets.all(CcDims.margin),
+                      child: Text(
+                        l.exportifySyncSkipped(widget.zip.skipped),
+                        style: theme.bodySmall?.copyWith(
+                          color: cc.textMuted,
                         ),
-                    ],
-                  ),
-                ),
+                      ),
+                    ),
+                ],
               ),
+            ),
         bottomNavigationBar: chosen.isEmpty && !_busy
             ? null
             : SafeArea(

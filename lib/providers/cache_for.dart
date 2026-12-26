@@ -5,6 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// How long a converted family provider outlives its last listener.
 const kFamilyCache = Duration(seconds: 30);
 
+/// `retry:` of a provider behind a page that shows its error: 0.2 + 0.4 + 0.8 s,
+/// not the ~30 s of skeleton of the default.
+Duration? shortRetry(int count, Object error) =>
+    ProviderContainer.defaultRetry(count, error, maxRetries: 3);
+
 extension CacheFor on Ref {
   /// Keeps an autoDispose provider alive for [d] after its last listener goes,
   /// so a back-navigation shows the cached value instead of a loading flash.

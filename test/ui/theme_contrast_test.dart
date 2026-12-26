@@ -4,8 +4,9 @@ import 'package:codecore/core/theme/custom_theme.dart' show CcToken;
 import 'package:codecore/core/theme/palette.dart';
 import 'package:codecore/l10n/app_localizations_en.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
+import 'package:codecore/ui/theme/app_theme.dart' show buildThemeFromColors;
 import 'package:codecore/ui/theme/tokens.dart';
-import 'package:flutter/painting.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 typedef _Pair = (String, Color Function(CcColors), Color Function(CcColors));
@@ -62,6 +63,24 @@ void main() {
       });
     }
   }
+
+  // Fase 262.3: one style for filters and selectors, in every theme.
+  test('chips and segmented buttons are rectangles of radius 8 with readable labels', () {
+    for (final id in AppThemeId.values) {
+      for (final accent in CcAccent.values) {
+        final c = buildPalette(id, accent);
+        final theme = buildThemeFromColors(c, false);
+        const shape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(CcDims.chipRadius)));
+        expect(theme.chipTheme.shape, shape);
+        expect(theme.segmentedButtonTheme.style!.shape!.resolve({}), shape);
+        for (final states in [<WidgetState>{}, {WidgetState.selected}]) {
+          final label = WidgetStateProperty.resolveAs<Color?>(theme.chipTheme.labelStyle!.color, states)!;
+          final fill = states.isEmpty ? theme.chipTheme.backgroundColor! : theme.chipTheme.selectedColor!;
+          expect(contrastRatio(label, fill), greaterThanOrEqualTo(4.5), reason: '${id.name} ${accent.name} $states');
+        }
+      }
+    }
+  });
 
   group('the theme editor warns about danger on a surface', () {
     final l = AppLocalizationsEn();

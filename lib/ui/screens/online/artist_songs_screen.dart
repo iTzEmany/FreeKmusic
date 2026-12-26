@@ -13,6 +13,7 @@ import 'artist_page_sections.dart';
 import 'catalog_error_view.dart';
 import 'online_page_frame.dart';
 import 'online_song_row.dart';
+import '../../theme/app_theme.dart' show rowExtentOf;
 
 /// The long list behind «Mostra tutti» (up to 100 songs) of an artist.
 class ArtistSongsScreen extends ConsumerWidget {
@@ -54,7 +55,7 @@ class ArtistSongsScreen extends ConsumerWidget {
           SliverToBoxAdapter(child: OfflineNotice(fetchedAt: data.fetchedAt)),
         if (data != null)
           SliverFixedExtentList.builder(
-            itemExtent: 72,
+            itemExtent: rowExtentOf(context, 72),
             itemCount: songs.length,
             itemBuilder: (_, i) => OnlineSongTile(
               result: songs[i],

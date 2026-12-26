@@ -13,6 +13,7 @@ import '../../../services/releases/release_check_controller.dart'
 import '../../../services/releases/release_checker.dart' show CheckStop;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/async_body.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../online/artist_page_sections.dart' show thumbAt;
@@ -20,6 +21,7 @@ import 'followed_artists_screen.dart';
 import 'release_labels.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../widgets/page_frame.dart';
 
 /// «Nuove uscite»: the last 90 days, filtered by artist, with «Controlla ora»,
 /// the time of the last check and the list of followed artists.
@@ -92,23 +94,19 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                FilledButton.tonalIcon(
-                  key: const ValueKey('check-now'),
-                  onPressed: running ? null : _checkNow,
-                  icon: running
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.refresh_rounded),
-                  label: Text(
-                    running ? l.releasesChecking : l.releasesCheckNow,
-                  ),
-                ),
-              ],
+            FilledButton.tonalIcon(
+              key: const ValueKey('check-now'),
+              onPressed: running ? null : _checkNow,
+              icon: running
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh_rounded),
+              label: Text(
+                running ? l.releasesChecking : l.releasesCheckNow,
+              ),
             ),
             const SizedBox(height: CcDims.gap8),
             Text(
@@ -159,12 +157,48 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
   Widget build(BuildContext context) {
     listenReload(context, ref, _checkNow); // F5
     final l = context.l10n;
-    final all =
-        ref.watch(recentReleasesProvider(90)).value ?? const <RecentRelease>[];
+    final releases = ref.watch(recentReleasesProvider(90));
     final followedCount = ref.watch(
       followedArtistsProvider.select((v) => v.value?.length ?? 0),
     );
     final controller = ref.watch(releaseCheckControllerProvider);
+    return Scaffold(
+      appBar: CcAppBar(title: l.newReleasesTitle),
+      body: PageFrame.list(
+        child: ListView(
+          padding: EdgeInsets.zero.withDock(context),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                CcDims.margin,
+                CcDims.gap8,
+                CcDims.margin,
+                0,
+              ),
+              child: _checkHeader(controller),
+            ),
+            ListTile(
+              key: const ValueKey('followed-artists-link'),
+              leading: const Icon(Icons.people_outline_rounded),
+              title: Text(l.releasesFollowedTitle(followedCount)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () =>
+                  ShellNav.open<void>(context, const FollowedArtistsScreen()),
+            ),
+            AsyncBody(
+              value: releases,
+              onRetry: () => ref.invalidate(recentReleasesProvider(90)),
+              data: _releases,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The artist chips and the rows (or the empty state) of the loaded releases.
+  Widget _releases(List<RecentRelease> all) {
+    final l = context.l10n;
     final artists = <String, String>{
       for (final r in all) r.release.artistId: r.artistName,
     };
@@ -172,51 +206,25 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
       for (final r in all)
         if (_artistId == null || r.release.artistId == _artistId) r,
     ];
-    return Scaffold(
-      appBar: CcAppBar(title: l.newReleasesTitle),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: ListView(
-            padding: EdgeInsets.zero.withDock(context),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  CcDims.margin,
-                  CcDims.gap8,
-                  CcDims.margin,
-                  0,
-                ),
-                child: _checkHeader(controller),
-              ),
-              ListTile(
-                key: const ValueKey('followed-artists-link'),
-                leading: const Icon(Icons.people_outline_rounded),
-                title: Text(l.releasesFollowedTitle(followedCount)),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () =>
-                    ShellNav.open<void>(context, const FollowedArtistsScreen()),
-              ),
-              if (artists.length > 1)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    CcDims.margin,
-                    CcDims.gap4,
-                    CcDims.margin,
-                    CcDims.gap8,
-                  ),
-                  child: _artistChips(artists),
-                ),
-              if (shown.isEmpty)
-                // No fixed height: icon + text grow with the text scale inside the ListView.
-                EmptyState(icon: Icons.album_outlined, message: l.releasesEmpty)
-              else
-                for (final r in shown) _ReleaseRow(release: r),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (artists.length > 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              CcDims.margin,
+              CcDims.gap4,
+              CcDims.margin,
+              CcDims.gap8,
+            ),
+            child: _artistChips(artists),
           ),
-        ),
-      ),
+        if (shown.isEmpty)
+          // No fixed height: icon + text grow with the text scale inside the ListView.
+          EmptyState(icon: Icons.album_outlined, message: l.releasesEmpty)
+        else
+          for (final r in shown) _ReleaseRow(release: r),
+      ],
     );
   }
 
@@ -243,9 +251,9 @@ class _ReleaseRow extends ConsumerWidget {
     return ListTile(
       key: ValueKey('release-row-${r.browseId}'),
       leading: NetThumbnail(
-        url: thumbAt(context, r.thumbUrl, 56),
-        width: 56,
-        height: 56,
+        url: thumbAt(context, r.thumbUrl, CcDims.rowCover),
+        width: CcDims.rowCover,
+        height: CcDims.rowCover,
         icon: Icons.album_rounded,
       ),
       title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
