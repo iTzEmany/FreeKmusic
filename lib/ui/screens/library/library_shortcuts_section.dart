@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/podcast_providers.dart';
-import '../../../providers/tag_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../podcast/podcasts_screen.dart';
 import '../radio/radio_screen.dart';
@@ -11,7 +10,6 @@ import '../../../providers/radio_providers.dart' show savedRadiosProvider;
 import 'all_tracks_screen.dart';
 import 'favorites_screen.dart';
 import '../history/history_screen.dart';
-import '../tags/tags_screen.dart';
 import '../../../core/constants.dart';
 import '../../../providers/releases_providers.dart'
     show followedArtistsProvider, releaseOptionsProvider;
@@ -26,9 +24,6 @@ class LibraryShortcutsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final favCount = ref.watch(favoriteCountProvider).value ?? 0;
-    final tagCount = ref.watch(
-      tagsProvider.select((t) => t.value?.length ?? 0),
-    );
     final podcastCount = ref.watch(
       podcastsProvider.select((p) => p.value?.length ?? 0),
     );
@@ -86,11 +81,6 @@ class LibraryShortcutsSection extends ConsumerWidget {
           label: l.genresTitle,
           meta: l.genresCount(genreCount),
           onTap: () => open(const LibraryGenresScreen()),
-        ),
-        LibraryShortcut(
-          label: l.tagsTitle,
-          meta: l.tagsCount(tagCount),
-          onTap: () => open(const TagsScreen()),
         ),
         LibraryShortcut(
           label: l.downloadedNoPlaylist,

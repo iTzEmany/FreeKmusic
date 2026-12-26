@@ -42,8 +42,8 @@ Track track(
     );
 
 List<String> find(List<Track> tracks, String text,
-    {Map<int, List<String>> tags = const {}, bool fav = false, bool recent = false}) {
-  final r = smartSearch(SearchIndex(tracks, tags), text,
+    {bool fav = false, bool recent = false}) {
+  final r = smartSearch(SearchIndex(tracks), text,
       favorites: fav, recent: recent, nowMs: _now);
   return [for (final t in r) t.title];
 }
@@ -60,7 +60,7 @@ void main() {
   test('equal scores and titles keep one order whatever the index order', () {
     final a = track(7, 'Same', artist: 'Dylan'), b = track(3, 'Same', artist: 'Dylan');
     List<int> ids(List<Track> t) => [
-          for (final x in smartSearch(SearchIndex(t, const {}), 'dylan', nowMs: _now)) x.id,
+          for (final x in smartSearch(SearchIndex(t), 'dylan', nowMs: _now)) x.id,
         ];
     expect(ids([a, b]), [3, 7]);
     expect(ids([b, a]), [3, 7]);
@@ -93,13 +93,6 @@ void main() {
   test('a genre name in the text filters by genre', () {
     expect(find(lib, 'rock 1975'), ['Bohemian Rhapsody']);
     expect(find(lib, 'pop'), unorderedEquals(['Je t’aime', 'Thriller']));
-  });
-
-  test('user tags are searched too', () {
-    expect(find(lib, 'palestra', tags: {
-      2: ['Palestra'],
-      3: ['Relax'],
-    }), ['Je t’aime']);
   });
 
   test('ranking: exact title, title start, artist, album, title inside, genre', () {

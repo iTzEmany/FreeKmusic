@@ -1,7 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/data/repositories/tag_repository.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
@@ -81,40 +79,13 @@ void main() {
     expect(await repo.rename(99999, 'x'), isFalse);
   });
 
-  test('renaming a tag rewrites the smart playlists that name it, and only those', () async {
-    final live = await repo.create('live');
-    final smart = SmartPlaylistRepository(db, TrackRepository(db));
-    final a = await smart.create(name: 'A', rules: 'tag:live artista:floyd');
-    final b = await smart.create(name: 'B', rules: '-tag:live OR preferiti');
-    final c = await smart.create(name: 'C', rules: 'tag:studio genere:rock');
-    expect(await repo.rename(live, 'Dal vivo'), isTrue);
-    expect((await smart.get(a))!.rules, 'tag:"Dal vivo" artista:floyd');
-    expect((await smart.get(b))!.rules, '-tag:"Dal vivo" OR preferiti');
-    expect((await smart.get(c))!.rules, 'tag:studio genere:rock');
-    // And the rule still selects the same tracks.
-    await repo.assign([ids[0], ids[3]], live);
-    expect((await smart.count('tag:"Dal vivo"')), 2);
-  });
-
-  test('a refused rename leaves the rules as they were', () async {
-    final live = await repo.create('live');
-    await repo.create('calm');
-    final smart = SmartPlaylistRepository(db, TrackRepository(db));
-    final a = await smart.create(name: 'A', rules: 'tag:live');
-    expect(await repo.rename(live, 'calm'), isFalse);
-    expect((await smart.get(a))!.rules, 'tag:live');
-  });
-
   test('deleting a tag unlinks it and nothing else', () async {
     final live = await repo.create('live');
     await repo.assign(ids, live);
-    final smart = SmartPlaylistRepository(db, TrackRepository(db));
-    final a = await smart.create(name: 'A', rules: 'tag:live');
     await repo.delete(live);
     expect(await repo.watchAll().first, isEmpty);
     expect(await db.select(db.trackTags).get(), isEmpty);
     expect(await db.select(db.tracks).get(), hasLength(6), reason: 'every track is still there');
-    expect((await smart.get(a))!.rules, 'tag:live', reason: 'the rule is user data too');
   });
 
   test('deleting a track takes it out of the counts', () async {

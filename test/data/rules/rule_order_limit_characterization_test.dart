@@ -47,7 +47,6 @@ const _rules = <String>[
   'genere:jazz',
   'cartella:Italia',
   'formato:flac',
-  'tag:chill',
   'preferiti',
   'mai-ascoltati',
   'anno:1975',
@@ -64,7 +63,7 @@ const _rules = <String>[
   'ascolti:0',
   '-genere:rock',
   'genere:jazz OR genere:country',
-  'genere:rock -tag:chill',
+  'genere:rock artista:Queen',
   'preferiti formato:flac durata>5m',
 ];
 
@@ -99,10 +98,6 @@ void main() {
     await db.into(db.tracks).insert(TracksCompanion.insert(
         id: const Value(16), path: '/music/Rock/16.mp3', title: 'Gone', albumKey: 'k', format: 'mp3',
         sizeBytes: 1, mtimeMs: 1, addedAt: 1, artist: const Value('Queen'), missing: const Value(true)));
-    final tag = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'chill'));
-    for (final id in [7, 8, 13]) {
-      await db.into(db.trackTags).insert(TrackTagsCompanion.insert(trackId: id, tagId: tag));
-    }
   });
   tearDown(() => db.close());
 
@@ -146,7 +141,7 @@ void main() {
     final actual = <String, List<int>>{
       'all': await run('', mostPlayed: true),
       'limit 4': await run('', mostPlayed: true, limit: 4),
-      'all (Tutte)': await run('genere:rock -tag:chill', mostPlayed: true),
+      'all (Tutte)': await run('genere:rock artista:Queen', mostPlayed: true),
     };
     expect(actual, _mostPlayed);
   });
@@ -163,7 +158,6 @@ const _defaultOrder = <String, List<int>>{
   'genere:jazz': [13, 12],
   'cartella:Italia': [9, 11, 10],
   'formato:flac': [5, 13, 7, 2, 12],
-  'tag:chill': [13, 7, 8],
   'preferiti': [13, 7, 4, 1],
   'mai-ascoltati': [9, 6, 11, 3, 14],
   'anno:1975': [8, 1],
@@ -180,7 +174,7 @@ const _defaultOrder = <String, List<int>>{
   'ascolti:0': [9, 6, 11, 3, 14],
   '-genere:rock': [9, 5, 6, 17, 18, 15, 11, 10, 13, 12, 14],
   'genere:jazz OR genere:country': [15, 13, 12],
-  'genere:rock -tag:chill': [4, 3, 1, 2],
+  'genere:rock artista:Queen': [4, 3, 1, 2],
   'preferiti formato:flac durata>5m': [13, 7],
 };
 const _titleLimit3 = <String, List<int>>{
@@ -194,7 +188,6 @@ const _titleLimit3 = <String, List<int>>{
   'genere:jazz': [12, 13],
   'cartella:Italia': [11, 9, 10],
   'formato:flac': [2, 5, 12],
-  'tag:chill': [13, 7, 8],
   'preferiti': [1, 4, 13],
   'mai-ascoltati': [6, 11, 9],
   'anno:1975': [1, 8],
@@ -211,7 +204,7 @@ const _titleLimit3 = <String, List<int>>{
   'ascolti:0': [6, 11, 9],
   '-genere:rock': [6, 11, 17],
   'genere:jazz OR genere:country': [15, 12, 13],
-  'genere:rock -tag:chill': [2, 1, 4],
+  'genere:rock artista:Queen': [2, 1, 4],
   'preferiti formato:flac durata>5m': [13, 7],
 };
 const _sorts = <String, List<int>>{

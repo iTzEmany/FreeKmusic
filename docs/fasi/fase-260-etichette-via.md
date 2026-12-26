@@ -16,12 +16,12 @@ Regole: file ≤ 600 righe, `build` ≤ 150; errori con `AppLog`; testi nelle 6 
 **Revisione dell'intera fase con il revisore su Opus** (schema, backup e sincronizzazione). Si unisce solo a schema verde: dopo questa fase non si torna indietro (F-1873).
 
 ## Task
-- [ ] 260.1 Via dall'interfaccia e dalla ricerca (F-1676)
+- [x] 260.1 Via dall'interfaccia e dalla ricerca (F-1676)
   - File: da cancellare `lib/ui/screens/tags/` (`tags_screen.dart`, `tags_sheet.dart`), `lib/providers/tag_ops.dart`, `lib/providers/tag_providers.dart`; da cambiare `lib/ui/widgets/create_flows.dart`, `lib/ui/screens/library/library_shortcuts_section.dart`, `lib/ui/widgets/bulk_actions.dart`, `lib/ui/widgets/track_actions.dart`, `lib/ui/widgets/track_actions/library_actions.dart`, `lib/providers/selection_providers.dart` (`tagOf`), `lib/providers/library_providers.dart` (`_indexTagsProvider`, `_buildIndex`, `searchIndexProvider`), `lib/data/repositories/smart_search.dart` (secondo parametro di `SearchIndex`, `tags` in `SearchEntry`, `_wordScore`, `_score`).
   - Passi: 1) togliere pulsante, voci di menu e azioni su più brani; 2) togliere il nome dell'etichetta dall'indice di ricerca, senza cambiare i punteggi degli altri campi; 3) cancellare `test/ui/tags_test.dart` e `test/providers/tag_providers_test.dart`; adattare `test/data/smart_search_test.dart`, `test/ui/create_flows_test.dart`, `test/ui/library_screen_test.dart`, `test/ui/collection_pages_more_test.dart`, `test/ui/desktop_pages_157_test.dart`, `test/ui/lists_sheets_characterization_test.dart`, `test/ui/anello_text_scale_test.dart`.
   - Comando mirato: `flutter test test/data/smart_search_test.dart test/ui/create_flows_test.dart test/ui/library_screen_test.dart test/ui/collection_pages_more_test.dart test/ui/desktop_pages_157_test.dart test/ui/lists_sheets_characterization_test.dart` + `flutter analyze`
   - Fatto quando: nessun punto dell'app nomina le etichette; i risultati di `smart_search_test` senza etichette sono identici.
-- [ ] 260.2 Via dalle regole delle playlist intelligenti (F-1872)
+- [x] 260.2 Via dalle regole delle playlist intelligenti (F-1872)
   - File: `lib/data/rules/rule_ast.dart` (`RuleField.tag`), `rule_parser.dart`, `rule_sql.dart`, `rule_rewrite.dart` (da cancellare: lo usa solo il repository delle etichette), `lib/ui/screens/smart/smart_filter_model.dart` (`FilterGroup.tags`), `smart_filter_widgets.dart`, `lib/data/repositories/track_repository.dart` (`_ruleTables`), nuovo `test/data/rules/smart_rule_without_tag_test.dart`.
   - Passi: 1) `tag:x` diventa un campo sconosciuto come gli altri: testo libero più avviso `RuleWarningKind.unknownField`, strada che esiste già; **nessuna conversione**; 2) una riga `AppLog.w` quando una regola **salvata** con un campo `tag:` (anche negato) si apre, una volta per playlist e per avvio, con l'id e mai il testo della regola; 3) il test: `tag:gym`, `-tag:gym`, `tag:gym genre:rock` si aprono senza errore, l'editor mostra l'avviso, la regola salvata non viene riscritta; 4) cancellare `test/data/rules/rule_rewrite_test.dart`; adattare gli altri test di `test/data/rules`, `test/data/smart_preview_test.dart`, `test/data/performance_stats_test.dart`, `test/data/chunked_repository_test.dart`, `test/ui/smart_playlists_test.dart`.
   - Comando mirato: `flutter test test/data/rules test/data/smart_preview_test.dart test/data/performance_stats_test.dart test/data/chunked_repository_test.dart test/ui/smart_playlists_test.dart`
@@ -61,3 +61,8 @@ Regole: file ≤ 600 righe, `build` ≤ 150; errori con `AppLog`; testi nelle 6 
 Prima di installare la versione nuova fai un backup dalla 1.9.2: è l'unico modo per tornare indietro.
 
 ## Note di deviazione
+
+- 260.2: `tag_repository.dart` resta fino a 260.4, ma `rename` non riscrive più le regole (`rule_rewrite.dart` è cancellato); tolti da `tag_repository_test.dart` i due test sulla riscrittura.
+- 260.2: aprire una regola con `tag:` non la riscrive; salvarla dall'editor la scrive tra virgolette (`"tag:gym"`), come ogni campo sconosciuto.
+- 260.2: nelle due caratterizzazioni delle regole `-tag:chill` è diventato `artista:Queen` (stessa selezione, valori attesi invariati); le voci `tag:chill` sono tolte.
+- 260.1: `ratchet_exceptions.txt`, `cycles-files` sceso da 319 a 315.

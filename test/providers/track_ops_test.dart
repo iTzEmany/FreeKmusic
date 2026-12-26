@@ -7,7 +7,6 @@ import 'package:codecore/providers/playlist_ops.dart';
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/radio_ops.dart';
 import 'package:codecore/providers/settings_providers.dart';
-import 'package:codecore/providers/tag_ops.dart';
 import 'package:codecore/providers/track_ops.dart';
 import 'package:codecore/providers/library_add_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
@@ -199,15 +198,6 @@ void main() {
       expect([for (final t in await o.tracksOf(id)) t.id], [ids[1], ids[2]]);
       await undo();
       expect([for (final t in await o.tracksOf(id)) t.id], ids);
-    });
-  });
-
-  group('TagOps', () {
-    test('create with assignTo gives the new tag to the tracks and returns it', () async {
-      final ids = [for (final t in await rows()) t.id];
-      final tag = await c.read(tagOpsProvider).create('rock', assignTo: ids);
-      expect(tag?.name, 'rock');
-      expect(await c.read(tagOpsProvider).countsAmong(ids), {tag!.id: 3});
     });
   });
 

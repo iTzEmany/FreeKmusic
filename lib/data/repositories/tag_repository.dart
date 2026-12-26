@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart';
 
-import '../rules/rule_rewrite.dart';
 import '../db/app_database.dart';
 import '../db/chunked.dart';
 
@@ -67,8 +66,7 @@ class TagRepository {
         ));
   }
 
-  /// Renames a tag; the smart playlists that cite its name follow it. Returns
-  /// false when another tag already has the new name.
+  /// Renames a tag. Returns false when another tag already has the new name.
   Future<bool> rename(int id, String newName) async {
     final clean = newName.trim();
     if (clean.isEmpty) return false;
@@ -80,13 +78,6 @@ class TagRepository {
       if (clash != null && clash.id != id) return false;
       await (_db.update(_db.userTags)..where((t) => t.id.equals(id)))
           .write(UserTagsCompanion(name: Value(clean)));
-      for (final p in await _db.select(_db.smartPlaylists).get()) {
-        final rewritten = renameTagInRules(p.rules, old.name, clean);
-        if (rewritten != null) {
-          await (_db.update(_db.smartPlaylists)..where((x) => x.id.equals(p.id)))
-              .write(SmartPlaylistsCompanion(rules: Value(rewritten)));
-        }
-      }
       return true;
     });
   }

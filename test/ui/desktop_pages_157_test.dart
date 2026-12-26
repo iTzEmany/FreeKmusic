@@ -6,7 +6,6 @@ import 'package:codecore/ui/screens/library/favorites_screen.dart';
 import 'package:codecore/ui/screens/library/library_genres_screen.dart';
 import 'package:codecore/ui/screens/releases/followed_artists_screen.dart';
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
-import 'package:codecore/ui/screens/tags/tags_screen.dart';
 import 'package:codecore/ui/widgets/page_frame.dart';
 import 'package:codecore/ui/widgets/track_table.dart';
 import 'package:drift/drift.dart' show Value;
@@ -33,7 +32,6 @@ void main() {
     'activity log': () => const ActivityLogScreen(),
     'followed artists': () => const FollowedArtistsScreen(),
     'genres': () => const LibraryGenresScreen(),
-    'tags': () => const TagsScreen(),
     'favorites': () => const FavoritesScreen(),
   };
 

@@ -34,7 +34,6 @@ import 'download_bar.dart';
 import 'track_details_sheet.dart';
 import '../screens/playlists/playlist_dialogs.dart';
 import '../screens/playlists/playlist_picker.dart';
-import '../screens/tags/tags_sheet.dart';
 import '../screens/enrich_preview_dialog.dart';
 import '../screens/settings/equalizer_screen.dart';
 import '../screens/devices/devices_sheet.dart';

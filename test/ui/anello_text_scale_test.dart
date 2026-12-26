@@ -1,6 +1,5 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
-import 'package:codecore/data/repositories/tag_repository.dart';
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/podcast_discover_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
@@ -21,7 +20,6 @@ import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
 import 'package:codecore/ui/screens/releases/new_releases_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
-import 'package:codecore/ui/screens/tags/tags_screen.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,7 +68,6 @@ void main() {
     'Podcasts': (_) => const PodcastsScreen(),
     'PodcastDetail': (id) => PodcastDetailScreen(podcastId: id),
     'Memory': (_) => const MemoryScreen(),
-    'TagTracks': (_) => const TagTracksScreen(name: 'Live'),
     'QueueSheet': (_) => QueueSheet(scrollController: ScrollController()),
     'Jam': (_) => const JamScreen(),
     'AllTracks': (_) => const AllTracksScreen(),
@@ -84,13 +81,11 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final h = await Harness.create(tester, tracks: 6);
-      // Real data, so the real layouts are drawn: a tag with tracks, a queue,
+      // Real data, so the real layouts are drawn: a queue,
       // a podcast with an author, an active jam. Search and the online artist
       // page are not here (plan 2.4).
       final podcastId = (await tester.runAsync(() async {
         final ids = [for (final r in await h.db.select(h.db.tracks).get()) r.id];
-        final tag = await TagRepository(h.db).create('Live');
-        await TagRepository(h.db).assign(ids, tag);
         await h.handler.playQueue([for (final i in ids) QueueId(i)], 0);
         return PodcastRepository(h.db).subscribe(
           'https://x/feed',

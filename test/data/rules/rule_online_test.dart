@@ -43,7 +43,7 @@ void main() {
   });
 
   test('unverifiable and library-only fields count as satisfied, also under -', () {
-    for (final q in ['genere:rock', 'anno:1973', 'ascolti>5', 'preferiti', 'cartella:x', 'tag:a', 'bpm>100']) {
+    for (final q in ['genere:rock', 'anno:1973', 'ascolti>5', 'preferiti', 'cartella:x', 'bpm>100']) {
       expect(m(q), isTrue, reason: q);
       expect(m('-$q'), isTrue, reason: '-$q');
     }

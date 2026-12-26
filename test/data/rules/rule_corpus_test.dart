@@ -44,7 +44,6 @@ const _corpus = <String, Set<int>>{
   'genere:jazz': {12, 13},
   'cartella:Italia': {9, 10, 11},
   'formato:flac': {2, 5, 7, 12, 13},
-  'tag:chill': {7, 8, 13},
   'preferiti': {1, 4, 7, 13},
   'mai-ascoltati': {3, 6, 9, 11, 14},
   'anno:1975': {1, 8},
@@ -61,7 +60,7 @@ const _corpus = <String, Set<int>>{
   'ascolti:0': {3, 6, 9, 11, 14},
   '-genere:rock': {5, 6, 9, 10, 11, 12, 13, 14, 15, 17, 18},
   'genere:jazz OR genere:country': {12, 13, 15},
-  'genere:rock -tag:chill': {1, 2, 3, 4},
+  'genere:rock artista:Queen': {1, 2, 3, 4},
   'preferiti formato:flac durata>5m': {7, 13},
 };
 
@@ -118,10 +117,6 @@ void main() {
     await db.into(db.tracks).insert(TracksCompanion.insert(
         id: const Value(16), path: '/music/Rock/16.mp3', title: 'Gone', albumKey: 'k', format: 'mp3',
         sizeBytes: 1, mtimeMs: 1, addedAt: 1, artist: const Value('Queen'), missing: const Value(true)));
-    final tag = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'chill'));
-    for (final id in [7, 8, 13]) {
-      await db.into(db.trackTags).insert(TrackTagsCompanion.insert(trackId: id, tagId: tag));
-    }
   });
   tearDown(() => db.close());
 

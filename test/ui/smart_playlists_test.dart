@@ -660,8 +660,8 @@ void main() {
       await h.dispose(tester);
     });
 
-    testWidgets('tag and format compare the whole value: the field says «È», not «Contiene»', (tester) async {
-      await openEditor(tester, rules: 'tag:rock genere:live');
+    testWidgets('format compares the whole value: the field says «È», not «Contiene»', (tester) async {
+      await openEditor(tester, rules: 'formato:mp3 genere:live');
       expect(find.widgetWithText(TextFormField, 'È'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'Contiene'), findsOneWidget, reason: 'the genre is a substring');
       await h.dispose(tester);

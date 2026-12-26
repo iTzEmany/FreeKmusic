@@ -68,14 +68,6 @@ void main() {
         ]);
       });
     }
-    // A few tags, for the `tag:` rules.
-    final tag = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'Live'));
-    await db.batch((b) {
-      b.insertAll(db.trackTags, [
-        for (var i = 1; i <= _tracks; i += 40)
-          TrackTagsCompanion.insert(trackId: i, tagId: tag),
-      ]);
-    });
   });
   tearDownAll(() => db.close());
 
@@ -100,7 +92,6 @@ void main() {
     final selective = {
       'artist+years+negation': 'artista:"artist 7" anno:1990..1999 -live',
       'free text + flag': 'song 19 preferiti',
-      'tag': 'tag:live',
       'numbers': 'durata>5m aggiunto<30g ascolti>3 formato:flac artista:"artist 1"',
     };
     final broad = {

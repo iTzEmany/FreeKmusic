@@ -1,5 +1,4 @@
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/tag_repository.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value;
@@ -48,15 +47,6 @@ void main() {
     final rows = await streamRows.streamRowsAmong(ids);
     expect(rows, hasLength(_n ~/ 2));
     expect(rows.every((r) => r.kind == kStreamKind), isTrue);
-  });
-
-  test('countsAmong sums across chunks and counts a repeated id once', () async {
-    final repo = TagRepository(db);
-    final tag = await repo.create('x');
-    await repo.assign(ids, tag);
-    expect(await repo.countsAmong(ids), {tag: _n});
-    // The id repeated in the first and the last chunk.
-    expect(await repo.countsAmong([...ids, ids.first]), {tag: _n});
   });
 
   test('tracksOfAlbums keeps the album order across chunks and expands a repeated key once per occurrence', () async {

@@ -758,8 +758,9 @@ void main() {
       expect(find.byIcon(Icons.favorite_rounded), findsNothing);
       // The count comes as a subtitle with its unit, like on the Home.
       expect(find.text('4 brani'), findsWidgets);
-      // 8 blocks here (Generi included): the last pairs up, none spans both columns.
-      expect(last.left, greaterThan(fav.right));
+      // 7 blocks here (Generi included): the odd last one spans both columns.
+      expect(last.left, fav.left);
+      expect(last.right, all.right);
       await h.dispose(t);
     },
   );
@@ -887,7 +888,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('with zero podcasts, radios and tags the three shortcuts show', (
+  testWidgets('with zero podcasts and radios the shortcuts still show', (
     t,
   ) async {
     final h = await open(t);
@@ -895,7 +896,6 @@ void main() {
     expect(find.text('Tutti i brani'), findsOneWidget);
     expect(find.text('Podcast'), findsOneWidget);
     expect(find.text('Radio'), findsOneWidget);
-    expect(find.text('Etichette'), findsOneWidget);
     await h.dispose(t);
   });
 

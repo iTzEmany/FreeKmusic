@@ -25,7 +25,6 @@ const _fields = <String, RuleField>{
   'year': RuleField.year,
   'genere': RuleField.genre,
   'genre': RuleField.genre,
-  'tag': RuleField.tag,
   'durata': RuleField.duration,
   'duration': RuleField.duration,
   'aggiunto': RuleField.added,

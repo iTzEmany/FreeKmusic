@@ -1,9 +1,8 @@
 import 'package:codecore/core/audio/queue_id.dart';
-// Synced lyrics, the queue sheet and the tag / activity / devices sheets
+// Synced lyrics, the queue sheet and the activity / devices sheets
 // (born as the 38.4 safety net). Whoever changes the behaviour updates these
 // tests in the same step.
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/tag_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
@@ -12,7 +11,6 @@ import 'package:codecore/ui/screens/activity/activity_sheet.dart';
 import 'package:codecore/ui/screens/devices/devices_sheet.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_view.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
-import 'package:codecore/ui/screens/tags/tags_sheet.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
@@ -129,22 +127,6 @@ Widget _opener(void Function(BuildContext, WidgetRef) open) => Consumer(
       builder: (context, ref, _) =>
           TextButton(onPressed: () => open(context, ref), child: const Text('open')),
     );
-
-Future<Harness> _pumpTagsSheet(WidgetTester tester, int tags) async {
-  _phone(tester);
-  final h = await Harness.create(tester, tracks: 1);
-  final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
-  await tester.runAsync(() async {
-    final repo = TagRepository(h.db);
-    for (var i = 0; i < tags; i++) {
-      await repo.create('Tag ${i.toString().padLeft(2, '0')}');
-    }
-  });
-  await h.pump(tester, _opener((c, ref) => showTagsSheet(c, ref, rows)));
-  await tester.tap(find.text('open'));
-  await _settle(tester);
-  return h;
-}
 
 void main() {
   group('synced lyrics', () {
@@ -280,19 +262,6 @@ void main() {
   });
 
   group('sheets with 30 entries on 360x640', () {
-    testWidgets('tags sheet: reaches the last tag by scrolling', (tester) async {
-      final h = await _pumpTagsSheet(tester, 30);
-      expect(find.text('Tag 00'), findsOneWidget);
-      await _scrollTo(tester, 'Tag 29');
-      await h.dispose(tester);
-    });
-
-    testWidgets('tags sheet: with 3 tags it is not 70 % tall', (tester) async {
-      final h = await _pumpTagsSheet(tester, 3);
-      expect(tester.getSize(find.byType(BottomSheet)).height, lessThan(640 * 0.7));
-      await h.dispose(tester);
-    });
-
     testWidgets('activity sheet: reaches the last running activity by scrolling', (tester) async {
       _phone(tester);
       final h = await Harness.create(tester);

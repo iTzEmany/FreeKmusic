@@ -410,30 +410,19 @@ final genreTracksProvider = StreamProvider.autoDispose.family<List<Track>, Strin
     return ref.watch(libraryQueriesProvider).watchGenreTracks(genre);
   });
 
-/// Every visible track with its tags, normalised once per change of the
+/// Every visible track, normalised once per change of the
 /// library (not at every key typed).
 final _indexTracksProvider = StreamProvider<List<Track>>(
   (ref) => ref.watch(trackRepositoryProvider).watchTracks(),
 );
 
-final _indexTagsProvider = StreamProvider<Map<int, List<String>>>(
-  (ref) => ref.watch(tagRepositoryProvider).watchNamesByTrack(),
-);
-
 /// Built on another isolate: normalising the whole library takes tens of ms
-/// on a phone. Its own function so the closure sends only these two values.
-Future<SearchIndex> _buildIndex(
-  List<Track> tracks,
-  Map<int, List<String>> tags,
-) => Isolate.run(() => SearchIndex(tracks, tags));
+/// on a phone. Its own function so the closure sends only this value.
+Future<SearchIndex> _buildIndex(List<Track> tracks) => Isolate.run(() => SearchIndex(tracks));
 
-// Does not wait for the tags (a late answer builds the index again).
-final searchIndexProvider = FutureProvider<SearchIndex>((ref) async {
-  // Both watched before the await, so neither stream is dropped meanwhile.
-  final tagsAsync = ref.watch(_indexTagsProvider);
-  final tracks = await ref.watch(_indexTracksProvider.future);
-  return _buildIndex(tracks, tagsAsync.value ?? const {});
-});
+final searchIndexProvider = FutureProvider<SearchIndex>(
+  (ref) async => _buildIndex(await ref.watch(_indexTracksProvider.future)),
+);
 
 // autoDispose (here and below): one entry per text typed, and an entry left
 // paused would keep its last result, rows of an older read of the library,
@@ -445,8 +434,8 @@ final _ruleTracksProvider = StreamProvider.autoDispose
           .watchByRules(parseRules(text).expr),
     );
 
-/// Tracks matching a search: free words look in title, artist, album, genre,
-/// year and tags together, best match first. Typed operators
+/// Tracks matching a search: free words look in title, artist, album, genre
+/// and year together, best match first. Typed operators
 /// (`artista:x anno:1990..1999 -live`) still run as rules in SQL, silently.
 final searchTracksProvider = Provider.autoDispose
     .family<AsyncValue<List<Track>>, String>((ref, text) {

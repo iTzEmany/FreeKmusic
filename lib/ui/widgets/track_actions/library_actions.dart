@@ -123,12 +123,6 @@ List<TrackActionGroup> trackActions(
         CatalogAction.playlist.label(l),
         () async => showAddToPlaylistSheet(outer, ref, [track]),
       ),
-      TrackAction(
-        Icons.label_outline_rounded,
-        l.tagsEllipsis,
-        () async => showTagsSheet(outer, ref, [track]),
-        onOnlineEntry: true,
-      ),
       // Only a file the app downloaded itself (a user's mp3 is never touched).
       if (inDownloads)
         TrackAction(Icons.cleaning_services_rounded, l.freeSpaceTitle, () async {
