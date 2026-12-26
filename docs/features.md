@@ -1,6 +1,6 @@
 # Inventario delle funzioni
 
-Commit: COMMIT_TBD
+Commit: 4373afc9 (fasi 243–257; la 258 cambia solo versione e documenti)
 Data: 2026-12-26
 
 Come aggiornarlo: `git diff --stat <commit sopra>..HEAD -- lib android linux windows` e per ogni schermata, chiave di `settings_store.dart` o job nuovo/tolto aggiungere/togliere la riga; gli ID FE-NN non si riusano mai (FE-235, tolta: era un doppione di FE-084) (una funzione tolta resta come «rimossa in <commit>»); poi riscrivere Commit e Data.

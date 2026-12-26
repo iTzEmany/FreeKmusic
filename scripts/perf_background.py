@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Background consumption on a real phone (F-1663): CPU, RAM, wakelocks, services, alarms, jobs, estimated mAh.
 
-Protocol: docs/refactor/giro-natale/analisi.md, «Protocollo di misura». Uses the .perf app (own data).
+Protocol: docs/storico/refactor/giro-natale/analisi.md, «Protocollo di misura». Uses the .perf app (own data).
 S0 warm-up (2 min, discarded), S1 sound with screen off (2 x 10 min), S2 paused in background with
 screen off (2 x 8), S3 player open at minimum brightness (1 x 5, only CPU and PSS). The phone is
 unplugged for the battery stats (`dumpsys battery unplug`); battery state, stay_on_while_plugged_in,

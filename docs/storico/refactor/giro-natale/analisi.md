@@ -251,7 +251,7 @@ Diagnosi confermata dall'utente il 2026-12-19. Dettaglio nelle righe «giro-nata
 - **Ambizione**: ridisegno di pannelli del player, Statistiche e Impostazioni; player unico per la Jam; ritocchi altrove.
 
 ## Obiettivo
-Una sola direzione: il segno resta l'anello spezzato, le superfici piatte non sono più un vincolo per player, sfondi e Statistiche. Mockup approvati il 2026-12-19, specifica visiva per `/pilot` (cartella `docs/mockups/giro-natale/`):
+Una sola direzione: il segno resta l'anello spezzato, le superfici piatte non sono più un vincolo per player, sfondi e Statistiche. Mockup approvati il 2026-12-19, specifica visiva per `/pilot` (cartella `docs/storico/refactor/giro-natale/mockup/`):
 
 | Area | Mockup | Variante | Punti |
 |---|---|---|---|
@@ -284,7 +284,7 @@ Dal `test-strategist` del 2026-12-19. Regole anti-instabilità: cartella tempora
 
 **Test nuovi per reperto (uno per riga, solo quando il finding è fatto)**
 - Link: FK1/FK2 reali decodificano per sempre (fixture `fk_old.txt`); FK3 round trip con metadati vuoti, unicode, emoji sul taglio; FK3 oltre 2000 car. scarta titolo→artista→durata riga per riga e poi passa al m3u8; FK3 ostile (righe con `\t` extra, durata negativa/enorme/non numerica, 51 righe, 64 KB±1, bomba gzip, id malformati) → `ShareFragmentError` mai eccezione; stesso vettore in `fragment.test.mjs` (pagina nuova, con FK1/FK2/FK3).
-- m3u8: `.m3u8` ostile (50.000 righe, riga da 1 MB, `#EXTINF` senza URL, percorsi `../`, `file://`, URL non-YouTube, BOM, CRLF) → tetto 50 righe, nessun accesso a percorsi locali, righe non valide saltate; round trip `shareM3u8Body` → lettore → stesse righe; testi nei commenti con `\n` e `#` non escono dal commento; file di un altro lettore (senza estensioni) si importa; `IncomingBridge` e `OpenFiles` accettano `.m3u/.m3u8` e MIME `audio/x-mpegurl` (unit su `isM3u`).
+- m3u8: `.m3u8` ostile (50.000 righe, riga da 1 MB, `#EXTINF` senza URL, percorsi `../../../refactor/`, `file://`, URL non-YouTube, BOM, CRLF) → tetto 50 righe, nessun accesso a percorsi locali, righe non valide saltate; round trip `shareM3u8Body` → lettore → stesse righe; testi nei commenti con `\n` e `#` non escono dal commento; file di un altro lettore (senza estensioni) si importa; `IncomingBridge` e `OpenFiles` accettano `.m3u/.m3u8` e MIME `audio/x-mpegurl` (unit su `isM3u`).
 - Brano `music.youtube.com/watch?v=` classificato come video; lite mostra `shareImportNeedsYoutube` per il brano e per la lista.
 - Pagina link (F-1524): offline → snackbar e nessun salvataggio; riga non trovata resta grigia con «Cerca»; salvataggio solo dal pulsante.
 - Sync: `TextEntry` con `credits`/`details` round trip; **un payload 1.9.0 (fixture `wire/1.9.0/sync`) si legge identico**; chiavi sconosciute ignorate; `saveIfNone` non sovrascrive crediti locali; righe `kind 2` salvate viaggiano, non salvate no.
@@ -390,10 +390,10 @@ Stato reale di ogni reperto (fasi 243-256 in `docs/storico/fasi/`, 257 in `docs/
 | F-1595 | 253 | fatto | con la tinta spenta il player mostra lo sfondo del tema, anche mentre si apre e si chiude |
 | F-1596 | 253 | fatto | regole riscritte in `ui-e-design.md` e nelle decisioni D-08, D-21, D-23, D-54 |
 | F-1597 | 253 | fatto | editor con tipi, stili, 3-4 colori, sei tavolozze, animazione, intensità e colori adattati |
-| F-1598 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
-| F-1599 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
-| F-1600 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
-| F-1601 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1598 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1599 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1600 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1601 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
 | F-1602 | 254 | fatto | forma delle caselle nel tema (riquadro, raggio 12, bordo in ogni stato) |
 | F-1603 | 254 | fatto | pillola solo per le ricerche: `CcSearchField` e `searchInputDecoration` |
 | F-1604 | 254 | fatto | nessun bordo scritto dalle schermate; lo controlla `input_borders_test.dart` |
@@ -424,7 +424,7 @@ Stato reale di ogni reperto (fasi 243-256 in `docs/storico/fasi/`, 257 in `docs/
 | F-1634 | 256 | fatto | Daylist pagina propria |
 | F-1635 | 256 | fatto | due ripristini separati con nome chiaro |
 | F-1636 | 256 | parziale | equalizzatore spiegato solo sul computer; su Android senza motore resta nascosto |
-| F-1637 | 258 | fatto | [`features.md`](../../features.md) aggiornato (258.4) |
+| F-1637 | 258 | fatto | [`features.md`](../../../features.md) aggiornato (258.4) |
 | F-1650 | 247 | fatto | timer fermo in background; pausa in background 0,44 % di CPU contro 0,52 % della base |
 | F-1651 | 247 | fatto | in riproduzione si scrive la posizione, la coda se cambia; suono a schermo spento 23,8 % di CPU contro 26,5 % della base |
 | F-1652 | 247 | fatto | consumo in pausa e in riproduzione sotto la base ([`misure.md`](misure.md), «Dopo») |

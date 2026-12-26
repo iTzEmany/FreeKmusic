@@ -457,7 +457,7 @@ void main() {
   }
 
   test('the suggestions are those of the mockup', () {
-    final mockup = File('docs/mockups/giro-natale/sfondi.html').readAsStringSync();
+    final mockup = File('docs/storico/refactor/giro-natale/mockup/sfondi.html').readAsStringSync();
     final list = mockup.substring(mockup.indexOf('const PRESETS=['));
     final wanted = [
       for (final m in RegExp(r"c:\[([^\]]*)\]").allMatches(list.substring(0, list.indexOf('];'))))

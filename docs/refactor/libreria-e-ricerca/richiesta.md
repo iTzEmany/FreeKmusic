@@ -15,7 +15,7 @@ Ogni parte dell'app ha un compito solo: in **Cerca** si trova tutto ciò che non
 Cerca, Libreria e tutte le schermate aperte dai suoi pulsanti, Podcast, Radio, Cronologia, Registro, Etichette (da togliere). Per la coerenza grafica (punto 7): tutta l'app, in sola analisi, e mockup solo per le schermate fuori schema.
 
 ## Già sistemato nel piano «giro-natale» (non rifare)
-Fase 256, task 256.8, e mockup `docs/mockups/giro-natale/impostazioni.html` (variante B):
+Fase 256, task 256.8, e mockup `docs/storico/refactor/giro-natale/mockup/impostazioni.html` (variante B):
 - Impostazioni è la quarta scheda della barra in basso al posto di Memoria;
 - Memoria e Registro si aprono da due schede delle Impostazioni;
 - il Registro esce dalle testate di Home e Libreria.
@@ -55,10 +55,10 @@ La funzione si toglie da ovunque: schermate, menu dei brani, azioni in blocco, f
 Analizzare tutte le schermate, elencare quelle che non seguono lo schema comune (testate, righe, griglie, pulsanti, spazi, stati vuoti) e rifarne i mockup.
 
 ## Cosa deve cedere
-Questa richiesta sostituisce «Libreria: rimandata» (D-1097) e riprende F-1598..F-1601 di `docs/refactor/giro-natale/analisi.md`: con «Tutto» tolto, F-1599 (ricordare l'ultima scheda) non serve più. La parte a di `docs/mockups/giro-natale/libreria-memoria.html` è superata. Ogni altra decisione precedente che contrasta con le scelte qui sopra si segnala e si sostituisce in `decisioni.md`.
+Questa richiesta sostituisce «Libreria: rimandata» (D-1097) e riprende F-1598..F-1601 di `docs/storico/refactor/giro-natale/analisi.md`: con «Tutto» tolto, F-1599 (ricordare l'ultima scheda) non serve più. La parte a di `docs/storico/refactor/giro-natale/mockup/libreria-memoria.html` è superata. Ogni altra decisione precedente che contrasta con le scelte qui sopra si segnala e si sostituisce in `decisioni.md`.
 
 ## Vincoli
-- **Non contraddire i mockup approvati** in `docs/mockups/giro-natale/`: `player-scelto.html`, `jam-condivisione.html` (richieste A), `sfondi.html`, `statistiche.html` (A), `impostazioni.html` (B), `libreria-memoria.html` (parti b e c). Sono il riferimento dello schema comune al punto 7; se una schermata approvata stona, si segnala all'utente e non si cambia da soli.
+- **Non contraddire i mockup approvati** in `docs/storico/refactor/giro-natale/mockup/`: `player-scelto.html`, `jam-condivisione.html` (richieste A), `sfondi.html`, `statistiche.html` (A), `impostazioni.html` (B), `libreria-memoria.html` (parti b e c). Sono il riferimento dello schema comune al punto 7; se una schermata approvata stona, si segnala all'utente e non si cambia da soli.
 - Mockup con `design-taste-frontend`, 2-3 direzioni davvero diverse per: Cerca (tre sezioni), Libreria, Podcast e Radio salvati, Cronologia, Registro. Telefono e computer, scuro e chiaro, testo grande. File `.html` in `docs/mockups/libreria-e-ricerca/`.
 - Le fasi nuove partono da 259, **dopo** la 258: Memoria, Impostazioni, caselle di testo e immagini degli artisti saranno già cambiate. Se conviene anticiparne una, si propone all'utente.
 - Nessun pacchetto nuovo senza via dell'utente; testi nelle 6 lingue; contrasto ≥ 4,5:1, bersagli ≥ 48 dp, testo al 200 %; in background nessun consumo in più (D-1108).

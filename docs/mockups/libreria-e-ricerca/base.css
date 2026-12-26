@@ -1,7 +1,7 @@
 /* FreeKmusic · libreria-e-ricerca · shared tokens + components (local only, no CDN).
    Palette and type are those of the approved giro-natale mockups. Flat: no gradients, glows, shadows.
    All text sizes are calc(N*var(--u)) so a .x2 screen scales text 200% while targets stay >= 48 px. */
-@font-face{font-family:Figtree;src:url(../giro-natale/assets/player/Figtree-Variable.ttf);font-weight:300 900;font-display:block}
+@font-face{font-family:Figtree;src:url(../../storico/refactor/giro-natale/mockup/assets/player/Figtree-Variable.ttf);font-weight:300 900;font-display:block}
 *{box-sizing:border-box;margin:0}
 html{background:#0a0810;color:#F4F0FA;font:400 14px/1.4 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:inherit}

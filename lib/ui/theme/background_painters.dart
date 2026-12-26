@@ -1,5 +1,5 @@
 /// The eight coloured backgrounds, drawn once into small pictures (geometry of
-/// the mockup `docs/mockups/giro-natale/sfondi.html`, `PAINT`).
+/// the mockup `docs/storico/refactor/giro-natale/mockup/sfondi.html`, `PAINT`).
 library;
 
 import 'dart:io';

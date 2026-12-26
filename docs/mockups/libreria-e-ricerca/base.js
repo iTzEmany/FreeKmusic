@@ -1,6 +1,6 @@
 /* FreeKmusic · libreria-e-ricerca · shared builders. Each returns an HTML string. Use with base.css. */
 const FK=(()=>{
- const A='../giro-natale/assets/';
+ const A='../../storico/refactor/giro-natale/mockup/assets/';
  // placeholder art (CC0, see ../giro-natale/assets/*/CREDITS.md)
  const covers=[1,2,3,4,5].map(n=>A+'player/cover'+n+'.jpg').concat([1,2,3,4,5].map(n=>A+'statistiche/cover-'+n+'.jpg'));
  const arts=[1,2,3,4,5,6,7,8].map(n=>A+'statistiche/artist-'+n+'.jpg');
