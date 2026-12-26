@@ -5,7 +5,7 @@ Prima di ogni modifica: test che fissano il comportamento di oggi in elenchi, Po
 
 ## Riferimenti
 Non chiude reperti. Prepara F-1680 (la copertura da non perdere con le Etichette, chiuso da 260), F-1666, F-1687, F-1755, F-1766, F-1791, F-1868.
-Piano: `../refactor/libreria-e-ricerca/analisi.md` («Rete», «Metriche», «Comportamento invariato»).
+Piano: `../../refactor/libreria-e-ricerca/analisi.md` («Rete», «Metriche», «Comportamento invariato»).
 Decisioni: «Piano: fasi 259-271 (libreria-e-ricerca)».
 Codice: `test/support/flow_taps.dart`, `test/support/temp_dir.dart`, `test/fixtures/db/db_fixture.dart` (`kFixtureVersions`, `fixtureExecutor`), `tool/fixture_generators/gen_181_backup_test.dart` (modello del generatore), `test/fixtures/wire/1.9.0/sync/collections.json` (ha già etichette e un ascolto), `scripts/perf_device.py`.
 **Ricontrolla i numeri di riga**: questa fase e le successive partono dopo la 258; dove un simbolo si è spostato, vale il simbolo.
@@ -67,3 +67,4 @@ Niente. Le misure sul Redmi le fa chi esegue la fase.
 - 259.3: l'ordine di partenza di «Tutti i brani» è quello predefinito (per album), non per titolo; F-1755 si riproduce. «Artisti seguiti» con errore resta sulla barra di caricamento, non sul testo del vuoto. «Mai ascoltati» non ha F-1791: scheletro durante i ritentativi automatici di Riverpod, poi errore con «Riprova».
 - 259.5: F-1868 si riproduce (paese chiesto da due sezioni insieme senza copia: 2 richieste); anche lo stesso genere chiesto due volte insieme ne fa 2.
 - 259.6: la riga del Redmi è misurata due volte; condizioni e aggiramenti in `misure.md`, da ripetere uguali in 268.6.
+- Chiusa il 26/12 senza cambi in `lib`.
