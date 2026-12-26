@@ -29,12 +29,12 @@ Regole: file ≤ 600 righe, `build` ≤ 150; errori con `AppLog`; testi nelle 6 
 `genre` è una sola chiave per tutte le pagine di genere.
 
 ## Task
-- [ ] 261.1 Il tipo unico (F-1754, F-1757)
+- [x] 261.1 Il tipo unico (F-1754, F-1757)
   - File: nuovo `lib/data/sort_spec.dart`, nuovo `test/data/sort_spec_test.dart`; `library_entries.dart`, `playlist_order.dart`, `library_queries.dart`, `lib/providers/library_providers.dart` (`AlbumSortNotifier`), `test/data/library_entries_test.dart`, `test/data/library_sort_characterization_test.dart`, `test/ui/playlist_sort_test.dart`.
   - Passi: 1) `enum SortKey {personal, title, artist, album, year, added, recent, plays, duration, trackCount, albumCount, favorited, followed, lastEpisode}` e `SortSpec(key, ascending)` con `encode()` «criterio:asc|desc», lo stesso formato di `PlaylistOrder`; 2) `SortSpec.parse` accetta anche `alpha` (= `title`) e torna nullo su un valore sconosciuto, senza eccezioni; `personal` vale «Ordine personale» per playlist e radio e «Predefinito» per i brani; 3) `ListScreen` con i suoi criteri (tabella sopra); 4) spariscono `LibrarySort`, `PlaylistSort`, `AlbumSort`; gli artisti si ordinano anche per numero di brani e di album; 5) `SmartSort` resta come **formato salvato** nella colonna `smart_playlists.sort`, con una sola funzione che lo traduce in `SortSpec`: cambiarne i nomi vorrebbe dire migrare dati e backup.
   - Comando mirato: `flutter test test/data/sort_spec_test.dart test/data/library_entries_test.dart test/data/library_sort_characterization_test.dart test/ui/playlist_sort_test.dart test/data/library_queries_test.dart`
   - Fatto quando: le attese dei test di oggi su ordine, pareggi e valori mancanti in fondo non sono cambiate.
-- [ ] 261.2 Brani: criteri nuovi e verso (F-1756)
+- [x] 261.2 Brani: criteri nuovi e verso (F-1756)
   - File: `lib/data/repositories/track_repository.dart`, `lib/providers/library_providers.dart` (`TrackQuery`), `lib/ui/widgets/track_table.dart` (`sortOption`, `tableSortOf`), `lib/ui/screens/library/all_tracks_screen.dart`, `lib/ui/screens/playlists/export_dialog.dart`, `lib/services/audio/media_browse_tree.dart`, `lib/ui/screens/home/home_blocks.dart`, `test/data/track_repository_test.dart`.
   - Passi: 1) `SortOption` è sostituito da `SortSpec`; per i 7 criteri di oggi l'SQL **non cambia**; 2) si aggiungono `recent`, `plays` e `favorited` (`favoritedAt`), con i valori mancanti sempre in fondo nei due versi e il titolo a spareggio; 3) il verso passa nella query invece di rovesciare la lista; 4) chi usa un ordine fisso (Android Auto, esportazione, Home) lo passa come oggi. `track_repository.dart` è già vicino a 600 righe: l'SQL dell'ordine va in un nuovo `lib/data/repositories/track_order_sql.dart`.
   - Comando mirato: `flutter test test/data/track_repository_test.dart test/ui/all_tracks_screen_test.dart test/data/performance_stats_test.dart` + `flutter analyze`
@@ -67,3 +67,7 @@ Regole: file ≤ 600 righe, `build` ≤ 150; errori con `AppLog`; testi nelle 6 
 Cambia l'ordine degli album sul telefono e controlla che quello delle playlist sia rimasto uguale.
 
 ## Note di deviazione
+- 261.2: artista e album mancanti non sono «in fondo» in A-Z: SQLite li mette primi, come prima (in Z-A vanno in fondo). Vale oggi: restano in fondo al contrario solo anno, aggiunta e durata; i tre criteri nuovi li hanno in fondo nei due versi.
+- 261.2: nella tabella dei brani (finestra larga) la freccia «crescente» di «Durata» indica ancora il verso di partenza (più lunghi prima), come prima.
+- 261.1: il foglio della Libreria tiene i criteri di oggi (`libraryKeys`, senza «numero di album» né «numero di brani» per gli artisti); `ListScreen.keys` lo collega la 261.5.
+- 261.1: in `menus_characterization_test` cambiano i valori interni del menu dei Preferiti (nomi del nuovo tipo), non voci né ordine.

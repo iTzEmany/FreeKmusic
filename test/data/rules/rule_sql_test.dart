@@ -1,4 +1,5 @@
 
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -191,10 +192,10 @@ void main() {
 
   test('order, limit and a shuffle that holds for a seed', () async {
     final rules = parseRules('preferiti').expr;
-    final byTitleOrder = await repo.watchByRules(rules, sort: SortOption.title).first;
+    final byTitleOrder = await repo.watchByRules(rules, sort: SortSpec.title).first;
     final titles = byTitleOrder.map((t) => t.title.toLowerCase()).toList();
     expect(titles, [...titles]..sort());
-    final newest = await repo.watchByRules(rules, sort: SortOption.addedAt, limit: 3).first;
+    final newest = await repo.watchByRules(rules, sort: SortSpec.added, limit: 3).first;
     expect(newest, hasLength(3));
     expect(newest.map((t) => t.addedAt), [...newest.map((t) => t.addedAt)]..sort((a, b) => b.compareTo(a)));
     final a = await repo.watchByRules(rules, randomSeed: 7).first;

@@ -169,7 +169,7 @@ class SmartPlaylists extends Table {
   TextColumn get name => text()();
   TextColumn get rules => text()();
 
-  /// `SortOption` name, or `random`; null = the default order.
+  /// `SmartSort` name; null = the default order.
   TextColumn get sort => text().nullable()();
   IntColumn get limitCount => integer().nullable()();
   IntColumn get createdAt => integer()();

@@ -1,3 +1,4 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -41,7 +42,7 @@ void main() {
         playlists: playlists,
         albums: albums,
         artists: artists,
-        sort: LibrarySort.alpha);
+        sort: SortKey.title);
     expect(titles(e), ['Alfa', 'In macchina', 'Mina', 'Notte', 'Zeta']);
   });
 
@@ -50,7 +51,7 @@ void main() {
         playlists: [list(1, 'Zeta'), list(2, '#1'), list(3, '😀'), list(4, 'Àlfa')],
         albums: [],
         artists: [],
-        sort: LibrarySort.alpha);
+        sort: SortKey.title);
     expect(titles(e), ['#1', '😀', 'Àlfa', 'Zeta']);
   });
 
@@ -66,7 +67,7 @@ void main() {
         playlists: playlists,
         albums: albums,
         artists: artists,
-        sort: LibrarySort.added);
+        sort: SortKey.added);
     expect(e.first.title, 'Alfa');
     expect(titles(e).sublist(1, 3), ['Zeta', 'Mina']);
   });
@@ -99,32 +100,32 @@ void main() {
       alb('C', 'abba', null, 9, 200, 7),
       alb('D', null, 1990, 0, 200, 1),
     ];
-    List<String?> by(LibrarySort s, {bool? asc, LibraryKind? kind = LibraryKind.album}) =>
+    List<String?> by(SortKey s, {bool? asc, LibraryKind? kind = LibraryKind.album}) =>
         titles(buildLibraryEntries(
             playlists: [], albums: al, artists: [], sort: s, ascending: asc, kind: kind));
 
     test('artist: accents folded, no artist last in both directions', () {
-      expect(by(LibrarySort.artist), ['C', 'B', 'A', 'D']);
-      expect(by(LibrarySort.artist, asc: false), ['A', 'B', 'C', 'D']);
+      expect(by(SortKey.artist), ['C', 'B', 'A', 'D']);
+      expect(by(SortKey.artist, asc: false), ['A', 'B', 'C', 'D']);
     });
     test('year: ties fall back to the title, no year last', () {
-      expect(by(LibrarySort.year), ['B', 'D', 'A', 'C']);
-      expect(by(LibrarySort.year, asc: false), ['A', 'B', 'D', 'C']);
+      expect(by(SortKey.year), ['B', 'D', 'A', 'C']);
+      expect(by(SortKey.year, asc: false), ['A', 'B', 'D', 'C']);
     });
     test('plays start descending, ties alphabetical', () {
-      expect(by(LibrarySort.plays), ['A', 'C', 'B', 'D']);
-      expect(by(LibrarySort.plays, asc: true), ['D', 'B', 'A', 'C']);
+      expect(by(SortKey.plays), ['A', 'C', 'B', 'D']);
+      expect(by(SortKey.plays, asc: true), ['D', 'B', 'A', 'C']);
     });
     test('duration and track count', () {
-      expect(by(LibrarySort.duration), ['A', 'C', 'D', 'B']);
-      expect(by(LibrarySort.duration, asc: false), ['B', 'C', 'D', 'A']);
-      expect(by(LibrarySort.trackCount), ['D', 'B', 'C', 'A']);
-      expect(by(LibrarySort.trackCount, asc: false), ['A', 'C', 'B', 'D']);
+      expect(by(SortKey.duration), ['A', 'C', 'D', 'B']);
+      expect(by(SortKey.duration, asc: false), ['B', 'C', 'D', 'A']);
+      expect(by(SortKey.trackCount), ['D', 'B', 'C', 'A']);
+      expect(by(SortKey.trackCount, asc: false), ['A', 'C', 'B', 'D']);
     });
     test('alpha reversed and recent ascending', () {
-      expect(by(LibrarySort.alpha, asc: false), ['D', 'C', 'B', 'A']);
+      expect(by(SortKey.title, asc: false), ['D', 'C', 'B', 'A']);
       final e = buildLibraryEntries(
-          playlists: playlists, albums: [], artists: [], sort: LibrarySort.recent, ascending: true);
+          playlists: playlists, albums: [], artists: [], sort: SortKey.recent, ascending: true);
       expect(titles(e), ['Notte', 'In macchina']);
     });
     test('various artists, unknown artist and no added date go last', () {
@@ -136,11 +137,11 @@ void main() {
           AlbumSummary(albumKey: 'n', title: 'N', artist: 'Bbb', variousArtists: false, trackCount: 1, durationMs: 1, year: null, coverKey: null, addedAt: 0),
         ],
         artists: [],
-        sort: LibrarySort.artist,
+        sort: SortKey.artist,
       );
       expect(titles(e), ['N', 'Z', 'V']);
       final byAdded = buildLibraryEntries(
-          playlists: [], albums: [(e[0] as AlbumEntry).album, (e[2] as AlbumEntry).album], artists: [], sort: LibrarySort.added);
+          playlists: [], albums: [(e[0] as AlbumEntry).album, (e[2] as AlbumEntry).album], artists: [], sort: SortKey.added);
       expect(titles(byAdded).last, 'N');
       final art = buildLibraryEntries(
         playlists: [],
@@ -149,14 +150,14 @@ void main() {
           const ArtistSummary(key: '', name: null, trackCount: 1, albumCount: 1),
           const ArtistSummary(key: 'm', name: 'Mina', trackCount: 1, albumCount: 1),
         ],
-        sort: LibrarySort.artist,
+        sort: SortKey.artist,
         ascending: false,
       );
       expect(art.last.id, '');
     });
     test('track count is not offered for the artists tab', () {
-      expect(LibrarySort.forKind(LibraryKind.artist), isNot(contains(LibrarySort.trackCount)));
-      expect(LibrarySort.forKind(LibraryKind.album), contains(LibrarySort.trackCount));
+      expect(libraryKeys(LibraryKind.artist), isNot(contains(SortKey.trackCount)));
+      expect(libraryKeys(LibraryKind.album), contains(SortKey.trackCount));
     });
   });
 }

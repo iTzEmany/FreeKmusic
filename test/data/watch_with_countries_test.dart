@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/rules/rule_parser.dart';
@@ -100,7 +101,7 @@ void main() {
     sub = repo
         .watchByRules(
           parseRules('nazionalita:GB').expr,
-          sort: SortOption.defaultOrder,
+          sort: SortSpec.personal,
         )
         .listen((l) => seen.add([for (final t in l) t.title]));
   });

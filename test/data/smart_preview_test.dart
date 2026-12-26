@@ -1,3 +1,4 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/artist_info_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
@@ -51,14 +52,14 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<List<int>> real(String rules, SortOption sort, int limit, {int? seed, bool mp = false}) async => [
+  Future<List<int>> real(String rules, SortSpec sort, int limit, {int? seed, bool mp = false}) async => [
         for (final t in await repo
             .watchByRules(parseRules(rules).expr, sort: sort, limit: limit, randomSeed: seed, mostPlayed: mp, now: now)
             .first)
           t.id,
       ];
 
-  Future<List<int>> preview(String rules, SortOption sort, int limit, {int? seed, bool mp = false}) async => [
+  Future<List<int>> preview(String rules, SortSpec sort, int limit, {int? seed, bool mp = false}) async => [
         for (final r in await repo.previewByRules(parseRules(rules).expr,
             sort: sort, limit: limit, randomSeed: seed, mostPlayed: mp, now: now))
           r.track.id,
@@ -66,13 +67,13 @@ void main() {
 
   test('same ids and order as the playlist, for several rules, sorts and limits', () async {
     for (final rules in ['', 'queen', 'genere:rock -anno<1980', 'genere:jazz OR anno>2000', 'preferiti', 'nazionalita:IT', 'solo-streaming', 'mai-ascoltati OR nazionalita:IT']) {
-      for (final sort in SortOption.values) {
+      for (final sort in [SortSpec.personal, SortSpec.title, SortSpec.artist, SortSpec.album, SortSpec.year, SortSpec.added, SortSpec.duration]) {
         for (final limit in [2, 30]) {
           expect(await preview(rules, sort, limit), await real(rules, sort, limit), reason: '$rules $sort $limit');
         }
       }
-      expect(await preview(rules, SortOption.title, 3, seed: 7), await real(rules, SortOption.title, 3, seed: 7));
-      expect(await preview(rules, SortOption.title, 3, mp: true), await real(rules, SortOption.title, 3, mp: true));
+      expect(await preview(rules, SortSpec.title, 3, seed: 7), await real(rules, SortSpec.title, 3, seed: 7));
+      expect(await preview(rules, SortSpec.title, 3, mp: true), await real(rules, SortSpec.title, 3, mp: true));
     }
   });
 
@@ -95,14 +96,14 @@ void main() {
     const cardRules = ['anno>2000', 'artista:Queen', 'genere:jazz', '-genere:rock'];
     final cards = [for (final c in cardRules) parseRules(c).expr];
     final rows = await repo.previewByRules(parseRules(cardRules.join(' OR ')).expr,
-        sort: SortOption.title, cards: cards, now: now);
-    final byCard = [for (final c in cardRules) (await real(c, SortOption.defaultOrder, 30)).toSet()];
+        sort: SortSpec.title, cards: cards, now: now);
+    final byCard = [for (final c in cardRules) (await real(c, SortSpec.personal, 30)).toSet()];
     expect(rows.map((r) => r.track.id).toSet(), byCard.expand((e) => e).toSet());
     for (final r in rows) {
       expect(r.cards, [for (var i = 0; i < cards.length; i++) if (byCard[i].contains(r.track.id)) i],
           reason: r.track.title);
     }
     // And it still sorts like the playlist.
-    expect(rows.map((r) => r.track.id).toList(), await real(cardRules.join(' OR '), SortOption.title, 30));
+    expect(rows.map((r) => r.track.id).toList(), await real(cardRules.join(' OR '), SortSpec.title, 30));
   });
 }

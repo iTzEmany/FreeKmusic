@@ -1,3 +1,4 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 // Characterization (38.5): the PopupMenuButton menus of lib/ui, one enum per menu (42.5);
 // the values read are the enum names. Whoever changes a menu updates its test in the same step.
@@ -229,13 +230,13 @@ JamUiState _jam({required bool host}) => JamUiState(
 const _sleepIdle = ['15', '30', '45', '60', '-1'];
 const _sleepActive = ['15', '30', '45', '60', '-1', '0'];
 const _favoritesSort = [
-  'defaultOrder',
-  'title',
-  'artist',
-  'album',
-  'year',
-  'addedAt',
-  'duration',
+  'personal:asc',
+  'title:asc',
+  'artist:asc',
+  'album:asc',
+  'year:desc',
+  'added:desc',
+  'duration:desc',
 ];
 const _queueMenu = ['Suggeriti recenti'];
 const _jamHostRow = ['Salta qui', 'Vai all’artista', 'Rimuovi'];
@@ -647,7 +648,7 @@ void main() {
     final c = ProviderScope.containerOf(
       tester.element(find.byType(FavoritesScreen)),
     );
-    expect(c.read(trackQueryProvider(true)).sort, SortOption.title);
+    expect(c.read(trackQueryProvider(true)).sort, SortSpec.title);
     await h.dispose(tester);
   });
 

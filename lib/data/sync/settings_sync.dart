@@ -1,4 +1,4 @@
-import '../repositories/library_entries.dart' show LibrarySort;
+import '../repositories/library_entries.dart' show libraryKeys, librarySortName;
 import '../settings/pref_keys.dart';
 import '../settings/settings_store.dart';
 import '../../core/match_thresholds.dart';
@@ -129,7 +129,7 @@ final Map<String, _Spec> _synced = {
   PrefKeys.librarySort: _choice(
     (s) => s.librarySort,
     (s, v) => s.copyWith(librarySort: v),
-    [for (final v in LibrarySort.values) v.name],
+    [for (final k in libraryKeys(null)) librarySortName(k)],
   ),
   // Null here (the criterion's own direction) is not sent, so the other device keeps its choice.
   PrefKeys.librarySortAscending: _flag(

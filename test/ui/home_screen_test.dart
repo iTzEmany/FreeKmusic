@@ -1,8 +1,9 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/clock.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/services/radio/radio_catalog.dart' show RadioList;
-import 'package:codecore/data/repositories/track_repository.dart' show SortOption, TrackRepository;
+import 'package:codecore/data/repositories/track_repository.dart' show TrackRepository;
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/page_frame.dart';
@@ -606,7 +607,7 @@ void main() {
     );
     await _settle(tester);
     final screen = tester.widget<AllTracksScreen>(find.byType(AllTracksScreen));
-    expect(screen.initialSort, SortOption.addedAt);
+    expect(screen.initialSort, SortSpec.added);
     await h.dispose(tester);
   });
 

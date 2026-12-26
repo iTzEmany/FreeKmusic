@@ -1,4 +1,4 @@
-import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/widgets/alpha_scroller.dart';
 import 'package:codecore/ui/widgets/shrinking_header.dart';
@@ -28,7 +28,7 @@ Future<Harness> _open(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final h = await Harness.create(tester, tracks: _rows);
-  await h.pump(tester, const AllTracksScreen(initialSort: SortOption.title));
+  await h.pump(tester, const AllTracksScreen(initialSort: SortSpec.title));
   await _settle(tester);
   return h;
 }

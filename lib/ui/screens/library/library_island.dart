@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show ValueListenable, clampDouble;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/sort_spec.dart';
 import '../../../data/repositories/library_entries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/folder_actions.dart';
@@ -79,10 +80,10 @@ class LibraryIsland extends StatelessWidget {
   final LibraryKind? kind;
   final ValueChanged<LibraryKind?> onKind;
   final String countLabel;
-  final LibrarySort sort;
+  final SortKey sort;
   final bool ascending;
   final bool grid;
-  final void Function(LibrarySort sort, bool ascending) onSort;
+  final void Function(SortKey sort, bool ascending) onSort;
   final VoidCallback onToggleGrid;
   final int density;
   final ValueChanged<int>? onDensity;

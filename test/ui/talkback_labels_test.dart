@@ -3,6 +3,7 @@
 import 'dart:io';
 import 'dart:ui' show SemanticsAction, Tristate;
 
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/continue_providers.dart';
@@ -33,7 +34,6 @@ import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/ui/screens/podcast/podcast_detail_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
-import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/cc_search_field.dart';
@@ -225,7 +225,7 @@ void main() {
       Scaffold(
         body: LibraryToolbar(
           countLabel: '3 brani',
-          sort: LibrarySort.alpha,
+          sort: SortKey.title,
           ascending: true,
           grid: false,
           onSort: (_, _) {},

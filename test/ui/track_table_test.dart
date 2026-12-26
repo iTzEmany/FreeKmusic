@@ -1,4 +1,4 @@
-import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/selection_providers.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
@@ -65,7 +65,7 @@ void main() {
     await _settle(tester);
     expect(find.bySemanticsLabel('Durata, in ordine crescente'), findsOneWidget);
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    expect(c.read(trackQueryProvider(false)).sort, SortOption.duration);
+    expect(c.read(trackQueryProvider(false)).sort, SortSpec.duration);
     sem.dispose();
     await h.dispose(tester);
   });

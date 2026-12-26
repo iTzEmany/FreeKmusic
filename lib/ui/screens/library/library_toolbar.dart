@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/sort_spec.dart';
 import '../../../data/repositories/library_entries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../theme/tokens.dart';
@@ -22,13 +23,13 @@ class LibraryToolbar extends StatelessWidget {
   });
 
   final String countLabel;
-  final LibrarySort sort;
+  final SortKey sort;
   final bool ascending;
 
   /// The tab shown: «Numero di brani» is not offered for the artists.
   final LibraryKind? kind;
   final bool grid;
-  final void Function(LibrarySort sort, bool ascending) onSort;
+  final void Function(SortKey sort, bool ascending) onSort;
   final VoidCallback onToggleGrid;
 
   /// Grid density 0..2 (S, M, L); the control shows only on a wide screen with
@@ -41,32 +42,32 @@ class LibraryToolbar extends StatelessWidget {
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
-    String name(LibrarySort s) => switch (s) {
-      LibrarySort.recent => l.sortRecent,
-      LibrarySort.added => l.sortAddedRecently,
-      LibrarySort.alpha => l.sortTitleAToZ,
-      LibrarySort.artist => l.sortArtist,
-      LibrarySort.year => l.sortYear,
-      LibrarySort.plays => l.sortMostPlayed,
-      LibrarySort.duration => l.sortDuration,
-      LibrarySort.trackCount => l.sortTrackCount,
+    String name(SortKey s) => switch (s) {
+      SortKey.recent => l.sortRecent,
+      SortKey.added => l.sortAddedRecently,
+      SortKey.title => l.sortTitleAToZ,
+      SortKey.artist => l.sortArtist,
+      SortKey.year => l.sortYear,
+      SortKey.plays => l.sortMostPlayed,
+      SortKey.duration => l.sortDuration,
+      _ => l.sortTrackCount,
     };
     // Short forms for the button, which shares its row with the count.
-    String shortName(LibrarySort s) => switch (s) {
-      LibrarySort.recent => l.sortRecentShort,
-      LibrarySort.added => l.sortAddedShort,
-      LibrarySort.alpha => l.sortTitle,
-      LibrarySort.artist => l.sortArtist,
-      LibrarySort.year => l.sortYear,
-      LibrarySort.plays => l.sortMostPlayedShort,
-      LibrarySort.duration => l.sortDuration,
-      LibrarySort.trackCount => l.sortTrackCountShort,
+    String shortName(SortKey s) => switch (s) {
+      SortKey.recent => l.sortRecentShort,
+      SortKey.added => l.sortAddedShort,
+      SortKey.title => l.sortTitle,
+      SortKey.artist => l.sortArtist,
+      SortKey.year => l.sortYear,
+      SortKey.plays => l.sortMostPlayedShort,
+      SortKey.duration => l.sortDuration,
+      _ => l.sortTrackCountShort,
     };
-    void pickSort() => showSortSheet<LibrarySort>(
+    void pickSort() => showSortSheet<SortKey>(
       context: context,
       choices: [
-        for (final o in LibrarySort.forKind(kind))
-          SortChoice(o, name(o), ascendingByDefault: o.defaultAscending),
+        for (final o in libraryKeys(kind))
+          SortChoice(o, name(o), ascendingByDefault: o.ascendingByDefault),
       ],
       selected: sort,
       ascending: ascending,

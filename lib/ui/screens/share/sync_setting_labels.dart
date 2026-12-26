@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
-import '../../../data/repositories/library_entries.dart' show LibrarySort;
+import '../../../data/sort_spec.dart';
+import '../../../data/repositories/library_entries.dart' show libraryKeys, librarySortName;
 import '../../../l10n/app_localizations.dart';
 import '../../../core/audio/audio_prefs.dart' show TransitionMode;
 import '../../../core/online/download_choice.dart';
@@ -79,16 +80,16 @@ String syncSettingValue(AppLocalizations l, String key, Object? v) {
       1.15 => l.textLarge,
       _ => '$v',
     },
-    'librarySort' => switch (LibrarySort.values.asNameMap()['$v']) {
-      LibrarySort.recent => l.sortRecent,
-      LibrarySort.added => l.sortAddedRecently,
-      LibrarySort.alpha => l.sortTitleAToZ,
-      LibrarySort.artist => l.sortArtist,
-      LibrarySort.year => l.sortYear,
-      LibrarySort.plays => l.sortMostPlayed,
-      LibrarySort.duration => l.sortDuration,
-      LibrarySort.trackCount => l.sortTrackCount,
-      null => '$v',
+    'librarySort' => switch (libraryKeys(null).where((k) => librarySortName(k) == '$v').firstOrNull) {
+      SortKey.recent => l.sortRecent,
+      SortKey.added => l.sortAddedRecently,
+      SortKey.title => l.sortTitleAToZ,
+      SortKey.artist => l.sortArtist,
+      SortKey.year => l.sortYear,
+      SortKey.plays => l.sortMostPlayed,
+      SortKey.duration => l.sortDuration,
+      SortKey.trackCount => l.sortTrackCount,
+      _ => '$v',
     },
     'downloadQuality' || 'streamQuality' => switch (AudioQuality.values
         .asNameMap()['$v']) {

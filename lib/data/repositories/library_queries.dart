@@ -8,8 +8,6 @@ import 'favorite_collections_repository.dart' show favoriteAlbumKey;
 import 'track_kinds.dart';
 import '../db/chunked.dart';
 
-enum AlbumSort { title, artist, year }
-
 class AlbumSummary {
   const AlbumSummary({
     required this.albumKey,
@@ -145,15 +143,10 @@ class LibraryQueries {
 
   AlbumSummary _album(QueryRow r) => albumSummaryFromRow(r);
 
-  Stream<List<AlbumSummary>> watchAlbums({AlbumSort sort = AlbumSort.title, LibraryFilter filter = LibraryFilter.all}) {
-    final order = switch (sort) {
-      AlbumSort.title => 'album COLLATE NOCASE',
-      AlbumSort.artist => 'COALESCE(album_artist, artist) COLLATE NOCASE, album COLLATE NOCASE',
-      AlbumSort.year => 'year DESC, album COLLATE NOCASE',
-    };
+  Stream<List<AlbumSummary>> watchAlbums({LibraryFilter filter = LibraryFilter.all}) {
     return _db
         .customSelect(
-          '$albumSelectSql WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql(null, filter)} GROUP BY album_key ORDER BY $order',
+          '$albumSelectSql WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql(null, filter)} GROUP BY album_key ORDER BY album COLLATE NOCASE',
           readsFrom: {_db.tracks},
         )
         .watch()

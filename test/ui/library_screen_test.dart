@@ -75,7 +75,7 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester);
     for (final locale in AppLocalizations.supportedLocales) {
-      for (final s in LibrarySort.values) {
+      for (final s in libraryKeys(null)) {
         await h.pump(
           tester,
           Scaffold(

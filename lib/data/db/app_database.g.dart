@@ -5793,7 +5793,7 @@ class SmartPlaylist extends DataClass implements Insertable<SmartPlaylist> {
   final String name;
   final String rules;
 
-  /// `SortOption` name, or `random`; null = the default order.
+  /// `SmartSort` name; null = the default order.
   final String? sort;
   final int? limitCount;
   final int createdAt;

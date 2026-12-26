@@ -1,6 +1,5 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/providers/library_providers.dart';
-import 'package:codecore/data/repositories/track_repository.dart'
-    show SortOption;
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/player_streams.dart' show playerFailuresProvider;
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
@@ -219,14 +218,14 @@ void main() {
     for (final fav in [true, false]) {
       c
           .read(trackQueryProvider(fav).notifier)
-          .update((q) => q.copyWith(sort: SortOption.title));
+          .update((q) => q.copyWith(sort: SortSpec.title));
     }
     await t.tap(_bar('Libreria'));
     await _settle(t);
     await t.tap(_bar('Home'));
     await _settle(t);
-    expect(c.read(trackQueryProvider(true)).sort, SortOption.title);
-    expect(c.read(trackQueryProvider(false)).sort, SortOption.defaultOrder);
+    expect(c.read(trackQueryProvider(true)).sort, SortSpec.title);
+    expect(c.read(trackQueryProvider(false)).sort, SortSpec.personal);
     await h.dispose(t);
   });
 

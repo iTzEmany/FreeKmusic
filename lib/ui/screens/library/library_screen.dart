@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/sort_spec.dart';
 import '../../../data/repositories/library_entries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/playlist_delete_providers.dart';
@@ -119,7 +120,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   void _setSettings({
-    LibrarySort? sort,
+    SortKey? sort,
     bool? ascending,
     bool? grid,
     int? density,
@@ -128,7 +129,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         .read(settingsProvider.notifier)
         .update(
           (s) => s.copyWith(
-            librarySort: sort?.name,
+            librarySort: sort == null ? null : librarySortName(sort),
             librarySortAscending: ascending,
             libraryGrid: grid,
             libraryDensity: density,
@@ -177,7 +178,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   /// The list (or its empty, error and loading states) and the count label.
   (Widget, String) _body(
-    LibrarySort sort,
+    SortKey sort,
     bool ascending,
     bool grid,
     int density,
@@ -266,7 +267,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               entries: entries,
               onOpen: _open,
               onMenu: _menu,
-              showLetters: sort == LibrarySort.alpha,
+              showLetters: sort == SortKey.title,
             );
     }
 
@@ -300,16 +301,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final grid =
         savedGrid ??
         MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
-    var sort = LibrarySort.values.firstWhere(
-      (s) => s.name == savedSort,
-      orElse: () => LibrarySort.recent,
-    );
+    var sort = libraryKeyOf(savedSort);
     // Saved on another tab: the artists have no track count to sort by.
-    final fallback = !LibrarySort.forKind(_kind).contains(sort);
-    if (fallback) sort = LibrarySort.alpha;
+    final fallback = !libraryKeys(_kind).contains(sort);
+    if (fallback) sort = SortKey.title;
     final ascending = fallback
-        ? _fallbackAscending ?? sort.defaultAscending
-        : savedAscending ?? sort.defaultAscending;
+        ? _fallbackAscending ?? sort.ascendingByDefault
+        : savedAscending ?? sort.ascendingByDefault;
 
     // The list starts under the island, which floats above it.
     final rows = LibraryIslandRows.of(context);
@@ -394,7 +392,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     density: density,
                     onDensity: (d) => _setSettings(density: d),
                     onSort: (s, asc) {
-                      if (fallback && s == LibrarySort.alpha) {
+                      if (fallback && s == SortKey.title) {
                         setState(() => _fallbackAscending = asc);
                       } else {
                         _fallbackAscending = null;

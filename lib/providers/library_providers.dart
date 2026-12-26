@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import '../core/app_log.dart';
 import '../core/platform.dart';
 import '../core/import_row.dart' show LibraryEntryLite;
+import '../data/sort_spec.dart';
 import '../data/library/track_matcher.dart' show LibraryIndex;
 import '../data/db/app_database.dart';
 import '../data/repositories/home_sections.dart';
@@ -68,24 +69,19 @@ final libraryScannerProvider = Provider<LibraryScanner>(
 class TrackQuery {
   const TrackQuery({
     this.text = '',
-    this.sort = SortOption.defaultOrder,
+    this.sort = SortSpec.personal,
     this.favoritesOnly = false,
     this.filter = LibraryFilter.all,
-    this.descending = false,
   });
 
   final String text;
-  final SortOption sort;
-
-  /// The list shown from the last row up (a second click on a table header).
-  final bool descending;
+  final SortSpec sort;
   final bool favoritesOnly;
   final LibraryFilter filter;
 
-  TrackQuery copyWith({String? text, SortOption? sort, bool? favoritesOnly, LibraryFilter? filter, bool? descending}) =>
+  TrackQuery copyWith({String? text, SortSpec? sort, bool? favoritesOnly, LibraryFilter? filter}) =>
       TrackQuery(
         text: text ?? this.text,
-        descending: descending ?? this.descending,
         sort: sort ?? this.sort,
         favoritesOnly: favoritesOnly ?? this.favoritesOnly,
         filter: filter ?? this.filter,
@@ -96,12 +92,11 @@ class TrackQuery {
       other is TrackQuery &&
       other.text == text &&
       other.sort == sort &&
-      other.descending == descending &&
       other.favoritesOnly == favoritesOnly &&
       other.filter == filter;
 
   @override
-  int get hashCode => Object.hash(text, sort, favoritesOnly, filter, descending);
+  int get hashCode => Object.hash(text, sort, favoritesOnly, filter);
 }
 
 class TrackQueryNotifier extends Notifier<TrackQuery> {
@@ -166,9 +161,8 @@ final _plainTracksProvider = StreamProvider.autoDispose.family<List<Track>, Trac
 );
 
 final tracksProvider = StreamProvider.autoDispose.family<List<Track>, TrackQuery>((ref, q) async* {
-  final all = await readPlainList(ref, _plainTracksProvider(q.copyWith(text: '', descending: false)));
-  final found = await searchTracks(all, q.text);
-  yield q.descending ? found.reversed.toList() : found;
+  final all = await readPlainList(ref, _plainTracksProvider(q.copyWith(text: '')));
+  yield await searchTracks(all, q.text);
 });
 
 /// Id of the library folder that is a download location itself (null when none);
@@ -216,9 +210,8 @@ final _plainDownloadedProvider =
 /// Downloaded tracks that are in no playlist (D-485).
 final downloadedNoPlaylistProvider =
     StreamProvider.autoDispose.family<List<Track>, TrackQuery>((ref, q) async* {
-  final all = await readPlainList(ref, _plainDownloadedProvider(q.copyWith(text: '', descending: false)));
-  final found = await searchTracks(all, q.text);
-  yield q.descending ? found.reversed.toList() : found;
+  final all = await readPlainList(ref, _plainDownloadedProvider(q.copyWith(text: '')));
+  yield await searchTracks(all, q.text);
 });
 
 /// How many [downloadedNoPlaylistProvider] lists, counted by the database.
@@ -248,7 +241,7 @@ final favoriteCountProvider = StreamProvider<int>(
 /// back and forth does not sort again.
 final libraryEntriesProvider = Provider.family<
   AsyncValue<List<LibraryEntry>>,
-  (LibraryKind?, LibrarySort, bool)
+  (LibraryKind?, SortKey, bool)
 >((ref, key) {
   final playlists = ref.watch(playlistsProvider);
   // Only the Album and Artisti tabs show the filter; the others stay whole.
@@ -278,7 +271,7 @@ final recentEntriesProvider = Provider<List<LibraryEntry>>((ref) {
     playlists: ref.watch(playlistsProvider).value ?? const [],
     albums: ref.watch(albumsProvider).value ?? const [],
     artists: const [],
-    sort: LibrarySort.recent,
+    sort: SortKey.recent,
   );
 });
 
@@ -343,17 +336,6 @@ final libraryQueriesProvider = Provider<LibraryQueries>(
   (ref) => LibraryQueries(ref.watch(databaseProvider)),
 );
 
-class AlbumSortNotifier extends Notifier<AlbumSort> {
-  @override
-  AlbumSort build() => AlbumSort.title;
-
-  void set(AlbumSort s) => state = s;
-}
-
-final albumSortProvider = NotifierProvider<AlbumSortNotifier, AlbumSort>(
-  AlbumSortNotifier.new,
-);
-
 /// The filter on top of Brani, Album and Artisti; one for the three tabs.
 class LibraryFilterNotifier extends Notifier<LibraryFilter> {
   @override
@@ -369,7 +351,7 @@ final libraryFilterProvider = NotifierProvider<LibraryFilterNotifier, LibraryFil
 final filteredAlbumsProvider = StreamProvider<List<AlbumSummary>>(
   (ref) => ref
       .watch(libraryQueriesProvider)
-      .watchAlbums(sort: ref.watch(albumSortProvider), filter: ref.watch(libraryFilterProvider)),
+      .watchAlbums(filter: ref.watch(libraryFilterProvider)),
 );
 
 final filteredArtistsProvider = StreamProvider<List<ArtistSummary>>(
@@ -379,7 +361,7 @@ final filteredArtistsProvider = StreamProvider<List<ArtistSummary>>(
 final albumsProvider = StreamProvider<List<AlbumSummary>>(
   (ref) => ref
       .watch(libraryQueriesProvider)
-      .watchAlbums(sort: ref.watch(albumSortProvider)),
+      .watchAlbums(),
 );
 
 final artistsProvider = StreamProvider<List<ArtistSummary>>(

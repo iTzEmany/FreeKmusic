@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/core/text_utils.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -93,7 +94,7 @@ void main() {
       final albums = await _ms(() => q.watchAlbums().first);
       final artists = await _ms(() => q.watchArtists().first);
       final firstPage = await _ms(() => repo.watchTracks().first);
-      final sorted = await _ms(() => repo.watchTracks(sort: SortOption.artist).first);
+      final sorted = await _ms(() => repo.watchTracks(sort: SortSpec.artist).first);
       final lite = await _ms(() => repo.liteEntries());
       final genres = await _ms(() => q.watchGenres().first);
       // ignore: avoid_print

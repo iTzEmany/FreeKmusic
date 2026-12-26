@@ -1,3 +1,4 @@
+import '../../../data/sort_spec.dart';
 import '../../../providers/playlist_ops.dart';
 import '../../../providers/track_ops.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/playlist_repository.dart';
-import '../../../data/repositories/track_repository.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/player_providers.dart';
@@ -74,7 +74,7 @@ class _CarPlaylistsSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             row(Icons.favorite_rounded, l.navFavorites, () async {
-              final tracks = await ref.read(trackOpsProvider).favorites(sort: SortOption.title);
+              final tracks = await ref.read(trackOpsProvider).favorites(sort: SortSpec.title);
               if (context.mounted) {
                 await _play(
                   context,

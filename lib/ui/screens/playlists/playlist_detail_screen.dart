@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
 import '../../../core/text_utils.dart';
+import '../../../data/sort_spec.dart';
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/database_providers.dart';
@@ -131,16 +132,16 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     }
   }
 
-  void _saveOrder(int id, PlaylistSort sort, bool ascending) {
+  void _saveOrder(int id, SortKey sort, bool ascending) {
     // Reordering only exists in the personal order.
-    if (sort != PlaylistSort.personal) _editing = false;
+    if (sort != SortKey.personal) _editing = false;
     ref.read(settingsProvider.notifier).update((s) {
       final m = {...s.playlistSorts};
       final key = PlaylistRef(PlaylistKind.normal, id).settingsKey;
-      if (sort == PlaylistSort.personal) {
+      if (sort == SortKey.personal) {
         m.remove(key);
       } else {
-        m[key] = PlaylistOrder(sort, ascending).encode();
+        m[key] = SortSpec(sort, ascending).encode();
       }
       return s.copyWith(playlistSorts: m);
     });
@@ -151,29 +152,30 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     final cur = PlaylistOrder.parse(
       ref.read(settingsProvider).playlistSorts[PlaylistRef(PlaylistKind.normal, id).settingsKey],
     );
-    String name(PlaylistSort s) => switch (s) {
-      PlaylistSort.personal => l.sortPersonal,
-      PlaylistSort.title => l.sortTitle,
-      PlaylistSort.artist => l.sortArtist,
-      PlaylistSort.album => l.sortAlbum,
-      PlaylistSort.year => l.sortYear,
-      PlaylistSort.added => l.sortAddedRecently,
-      PlaylistSort.recent => l.sortRecent,
-      PlaylistSort.plays => l.sortMostPlayed,
-      PlaylistSort.duration => l.sortDuration,
+    String name(SortKey s) => switch (s) {
+      SortKey.personal => l.sortPersonal,
+      SortKey.title => l.sortTitle,
+      SortKey.artist => l.sortArtist,
+      SortKey.album => l.sortAlbum,
+      SortKey.year => l.sortYear,
+      SortKey.added => l.sortAddedRecently,
+      SortKey.recent => l.sortRecent,
+      SortKey.plays => l.sortMostPlayed,
+      SortKey.duration => l.sortDuration,
+      _ => l.sortDefault, // not offered here
     };
-    showSortSheet<PlaylistSort>(
+    showSortSheet<SortKey>(
       context: context,
       choices: [
-        for (final o in PlaylistSort.values)
+        for (final o in ListScreen.tracks.keys)
           SortChoice(
             o,
             name(o),
-            hasDirection: o != PlaylistSort.personal,
-            ascendingByDefault: o.ascendingByDefault,
+            hasDirection: o != SortKey.personal,
+            ascendingByDefault: o.ascendingForTracks,
           ),
       ],
-      selected: cur.sort,
+      selected: cur.key,
       ascending: cur.ascending,
       onChanged: (v, asc) => _saveOrder(id, v, asc),
     );
@@ -238,7 +240,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   Widget _list({
     required List<Track> tracks,
     required List<Track> shown,
-    required PlaylistOrder order,
+    required SortSpec order,
     required RowSelection selection,
     required bool searching,
   }) {
@@ -246,7 +248,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     final id = widget.playlist.id;
     final ops = ref.read(playlistOpsProvider);
     final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
-    final personal = order.sort == PlaylistSort.personal;
+    final personal = order.key == SortKey.personal;
     final ctrl = ref.read(playerControllerProvider);
     final playCtx = PlayContext(PlayContextKind.playlist, _name, widget.playlist.uuid);
     final shuffleKey = PlaylistShuffleKey(id);
@@ -295,11 +297,11 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         },
       );
     } else {
-      final listSort = switch (order.sort) {
-        PlaylistSort.title => TableColumn.title,
-        PlaylistSort.artist => TableColumn.artist,
-        PlaylistSort.album => TableColumn.album,
-        PlaylistSort.duration => TableColumn.duration,
+      final listSort = switch (order.key) {
+        SortKey.title => TableColumn.title,
+        SortKey.artist => TableColumn.artist,
+        SortKey.album => TableColumn.album,
+        SortKey.duration => TableColumn.duration,
         _ => null,
       };
       final current = listSort == null
@@ -313,14 +315,14 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
         onSort: (c) {
           final next = current?.clicked(c) ?? TableSort(c);
           final sort = switch (c) {
-            TableColumn.title => PlaylistSort.title,
-            TableColumn.artist => PlaylistSort.artist,
-            TableColumn.album => PlaylistSort.album,
-            TableColumn.duration => PlaylistSort.duration,
-            TableColumn.number => PlaylistSort.personal,
+            TableColumn.title => SortKey.title,
+            TableColumn.artist => SortKey.artist,
+            TableColumn.album => SortKey.album,
+            TableColumn.duration => SortKey.duration,
+            TableColumn.number => SortKey.personal,
           };
           // Another column starts as its criterion does (duration: longest first), the same one flips.
-          _saveOrder(id, sort, c == current?.column ? next.ascending : sort.ascendingByDefault);
+          _saveOrder(id, sort, c == current?.column ? next.ascending : sort.ascendingForTracks);
         },
         lead: (t) => TrackAction(
           Icons.playlist_remove_rounded,
@@ -347,7 +349,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       settingsProvider.select((s) => s.playlistSorts),
     )[PlaylistRef(PlaylistKind.normal, id).settingsKey];
     final order = PlaylistOrder.parse(sortRaw);
-    final personal = order.sort == PlaylistSort.personal;
+    final personal = order.key == SortKey.personal;
     if (!identical(stored, _from) || sortRaw != _sortRaw) {
       _from = stored;
       _sortRaw = sortRaw;

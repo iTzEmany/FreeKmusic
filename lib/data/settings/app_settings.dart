@@ -166,7 +166,7 @@ class AppSettings {
   final bool receiveFromLan;
   final String language;
 
-  /// Library order: the name of a `LibrarySort`.
+  /// Library order: a `SortKey` name (title is stored as `alpha`).
   final String librarySort;
 
   /// Direction of [librarySort]; null = the criterion's own (latest/most first).
