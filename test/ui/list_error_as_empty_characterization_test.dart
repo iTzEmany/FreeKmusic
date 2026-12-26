@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
 import '../support/releases_support.dart';
+import '../support/wait_until.dart';
 
 Exception _broken() => Exception('db broken');
 
@@ -29,8 +30,6 @@ Future<void> _open(WidgetTester tester, Widget screen, Override Function(Harness
   final h = await Harness.create(tester);
   final checks = FakeChecks(h.db, h.store);
   await h.pump(tester, screen, extraOverrides: [checks.override, broken(h)]);
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
-  await tester.pump(const Duration(milliseconds: 300));
   await check();
   await h.dispose(tester);
   checks.dispose();
@@ -38,6 +37,7 @@ Future<void> _open(WidgetTester tester, Widget screen, Override Function(Harness
 
 Future<void> _empty(WidgetTester tester, Widget screen, Override broken, String text) =>
     _open(tester, screen, (_) => broken, () async {
+      await pumpUntil(tester, () => find.byType(EmptyState).evaluate().isNotEmpty);
       expect(find.byType(EmptyState), findsOneWidget);
       expect(find.textContaining(text), findsOneWidget);
     });
@@ -58,6 +58,9 @@ void main() {
   // Not an empty text: the loading bar stays.
   testWidgets('Artisti seguiti: a loading bar, for good', (t) => _open(t, const FollowedArtistsScreen(),
       (_) => followedArtistsProvider.overrideWith((ref) => Stream.error(_broken())), () async {
+        await pumpUntil(t, () => find.byType(LinearProgressIndicator).evaluate().isNotEmpty);
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // negative wait: the error arrives
+        await t.pump();
         expect(find.byType(LinearProgressIndicator), findsOneWidget);
         expect(find.byType(EmptyState), findsNothing);
       }));
