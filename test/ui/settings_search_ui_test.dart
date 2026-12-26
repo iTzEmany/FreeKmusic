@@ -59,6 +59,8 @@ void main() {
     expect(find.textContaining('Riproduzione \u203a '), findsOneWidget);
     expect(t.getSemantics(find.text('1 risultato')), isSemantics(isLiveRegion: true));
     expect(t.getSize(searchResult('R15')).height, greaterThanOrEqualTo(48));
+    await searchFor(t, 'giga');
+    expect(find.textContaining('Trovato come «giga»'), findsWidgets);
     expect(await _prefs(), before);
     await t.tap(find.byTooltip('Cancella ricerca'));
     await t.pumpAndSettle();

@@ -11599,4 +11599,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSearchNeedsTrack => 'Apri un brano per cambiarla';
+
+  @override
+  String settingsSearchFoundAs(String word) {
+    return 'Trovato come «$word»';
+  }
 }

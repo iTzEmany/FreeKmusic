@@ -6494,5 +6494,13 @@
       }
     }
   },
-  "settingsSearchNeedsTrack": "Abra uma música para alterar"
+  "settingsSearchNeedsTrack": "Abra uma música para alterar",
+  "settingsSearchFoundAs": "Encontrado como «{word}»",
+  "@settingsSearchFoundAs": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  }
 }

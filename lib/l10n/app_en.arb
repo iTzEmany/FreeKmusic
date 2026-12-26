@@ -6287,5 +6287,13 @@
       }
     }
   },
-  "settingsSearchNeedsTrack": "Open a track to change it"
+  "settingsSearchNeedsTrack": "Open a track to change it",
+  "settingsSearchFoundAs": "Found as “{word}”",
+  "@settingsSearchFoundAs": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  }
 }

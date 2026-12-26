@@ -11551,4 +11551,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSearchNeedsTrack => 'Open a track to change it';
+
+  @override
+  String settingsSearchFoundAs(String word) {
+    return 'Found as “$word”';
+  }
 }

@@ -6284,5 +6284,13 @@
       }
     }
   },
-  "settingsSearchNeedsTrack": "Öffne einen Titel, um das zu ändern"
+  "settingsSearchNeedsTrack": "Öffne einen Titel, um das zu ändern",
+  "settingsSearchFoundAs": "Gefunden als „{word}“",
+  "@settingsSearchFoundAs": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  }
 }

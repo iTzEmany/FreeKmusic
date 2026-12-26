@@ -6494,5 +6494,13 @@
       }
     }
   },
-  "settingsSearchNeedsTrack": "Ouvrez un titre pour la modifier"
+  "settingsSearchNeedsTrack": "Ouvrez un titre pour la modifier",
+  "settingsSearchFoundAs": "Trouvé avec « {word} »",
+  "@settingsSearchFoundAs": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  }
 }

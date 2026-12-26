@@ -70,12 +70,15 @@ class SettingsSearchResults extends StatelessWidget {
   Widget _row(BuildContext context, SettingsHit hit) {
     final l = context.l10n;
     final entry = hit.entry;
-    final under = entry == null ? hit.extra!.changedFrom(l) : _path(l, entry);
+    final under = [
+      ?(entry == null ? hit.extra!.changedFrom(l) : _path(l, entry)),
+      if (hit.foundAs != null) l.settingsSearchFoundAs(hit.foundAs!),
+    ].join('\n');
     return MergeSemantics(
       child: ListTile(
         key: ValueKey('settings-result-${hit.id}'),
         title: Text.rich(_marked(context, hit)),
-        subtitle: under == null ? null : Text(under),
+        subtitle: under.isEmpty ? null : Text(under),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => onTap(hit),
       ),

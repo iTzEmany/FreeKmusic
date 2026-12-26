@@ -7334,5 +7334,13 @@
       }
     }
   },
-  "settingsSearchNeedsTrack": "Apri un brano per cambiarla"
+  "settingsSearchNeedsTrack": "Apri un brano per cambiarla",
+  "settingsSearchFoundAs": "Trovato come «{word}»",
+  "@settingsSearchFoundAs": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  }
 }

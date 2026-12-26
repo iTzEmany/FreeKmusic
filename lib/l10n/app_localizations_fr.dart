@@ -11812,4 +11812,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSearchNeedsTrack => 'Ouvrez un titre pour la modifier';
+
+  @override
+  String settingsSearchFoundAs(String word) {
+    return 'Trouvé avec « $word »';
+  }
 }

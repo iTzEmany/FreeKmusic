@@ -97,6 +97,12 @@ void main() {
     expect(_search('televisore'), isEmpty);
   });
 
+  test('a synonym hit says the synonym, in full; a title or page hit does not', () {
+    expect({for (final h in _search('gig')) h.foundAs}, {'giga'});
+    expect({for (final h in _search('cuffie')) h.id: h.foundAs}, {'R15': null, 'R16': 'cuffie'});
+    expect(_search('aspetto').where((h) => h.score == 1).map((h) => h.foundAs), everyElement(isNull));
+  });
+
   test('entries of another platform or flavour are not found', () {
     expect(_search('cuffie', ctx: _desktop), isEmpty);
     expect(_ids('yt-dlp'), contains('O15'));

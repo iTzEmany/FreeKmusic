@@ -52,7 +52,7 @@ List<String> settingsSearchTries(AppLocalizations l) => [
 
 /// One result: exactly one of [entry] and [extra] is set.
 class SettingsHit {
-  const SettingsHit._(this.entry, this.extra, this.title, this.score, this.marks);
+  const SettingsHit._(this.entry, this.extra, this.title, this.score, this.marks, this.foundAs);
 
   final SettingsEntry? entry;
   final SettingsSearchExtra? extra;
@@ -62,6 +62,9 @@ class SettingsHit {
   /// The ranges of [title] to highlight, sorted and apart; null when folding changes the length of
   /// the title, so no letter can be placed: show it whole.
   final List<(int, int)>? marks;
+
+  /// The synonym that matched when the title does not say why it is here.
+  final String? foundAs;
 
   String get id => entry?.id ?? extra!.id;
   SettingsPage? get page => entry?.page;
@@ -94,14 +97,15 @@ class _Field {
 }
 
 class _Doc {
-  _Doc(this.entry, this.extra, this.title, String keywords, String where)
+  _Doc(this.entry, this.extra, this.title, this.synonyms, String where)
     : name = _Field(title),
-      keywords = _Field(keywords),
+      keywords = _Field(synonyms),
       where = _Field(where);
 
   final SettingsEntry? entry;
   final SettingsSearchExtra? extra;
   final String title;
+  final String synonyms;
   final _Field name;
   final _Field keywords;
 
@@ -113,6 +117,14 @@ class _Doc {
     if (term.length >= 3 && name.text.contains(term)) return 3;
     if (keywords.matches(term)) return 2;
     return where.matches(term) ? 1 : 0;
+  }
+
+  String? foundAs(List<String> terms) {
+    for (final t in terms) {
+      if (score(t) != 2) continue;
+      return synonyms.split(' ').firstWhere((w) => _Field(w).matches(t), orElse: () => t);
+    }
+    return null;
   }
 
   List<(int, int)>? marks(List<String> terms) {
@@ -176,7 +188,7 @@ List<SettingsHit> searchSettings(String q, List<SettingsEntry> entries, AppLocal
       }
       total += s;
     }
-    if (total > 0) hits.add((i, SettingsHit._(d.entry, d.extra, d.title, total, d.marks(terms))));
+    if (total > 0) hits.add((i, SettingsHit._(d.entry, d.extra, d.title, total, d.marks(terms), d.foundAs(terms))));
   }
   hits.sort((a, b) => a.$2.score != b.$2.score ? b.$2.score - a.$2.score : a.$1 - b.$1);
   return [for (final (_, hit) in hits) hit];

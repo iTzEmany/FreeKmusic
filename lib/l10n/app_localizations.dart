@@ -17907,6 +17907,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Apri un brano per cambiarla'**
   String get settingsSearchNeedsTrack;
+
+  /// No description provided for @settingsSearchFoundAs.
+  ///
+  /// In it, this message translates to:
+  /// **'Trovato come «{word}»'**
+  String settingsSearchFoundAs(String word);
 }
 
 class _AppLocalizationsDelegate

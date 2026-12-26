@@ -11650,4 +11650,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSearchNeedsTrack => 'Öffne einen Titel, um das zu ändern';
+
+  @override
+  String settingsSearchFoundAs(String word) {
+    return 'Gefunden als „$word“';
+  }
 }
