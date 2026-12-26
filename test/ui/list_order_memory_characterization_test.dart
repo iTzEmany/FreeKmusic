@@ -41,8 +41,7 @@ Future<void> _shows(WidgetTester tester, List<String> titles) =>
     pumpUntil(tester, () => listEquals(_titles(tester), titles), reason: '$titles');
 
 void main() {
-  // Flipped by F-1755 (fase 264)
-  testWidgets('after «Aggiunti da poco» on Home, «Tutti i brani» stays sorted by date', (tester) async {
+  testWidgets('«Aggiunti da poco» on Home leaves the order of «Tutti i brani» as it was (F-1755)', (tester) async {
     final h = await _open(tester, const AppShell());
     await _tap(tester, find.text('Libreria').last);
     await _tap(tester, find.text('Tutti i brani'));
@@ -52,7 +51,7 @@ void main() {
     await _shows(tester, ['Song 3', 'Song 2', 'Song 1', 'Song 0']);
     await _tap(tester, find.text('Libreria').last);
     await _tap(tester, find.text('Tutti i brani'));
-    await _shows(tester, ['Song 3', 'Song 2', 'Song 1', 'Song 0']);
+    await _shows(tester, ['Song 0', 'Song 2', 'Song 1', 'Song 3']);
     await h.dispose(tester);
   });
 
