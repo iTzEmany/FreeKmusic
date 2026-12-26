@@ -39,7 +39,7 @@ Regola dei test: cartella propria (`test/support/temp_dir.dart`), DB e flussi ch
   - Passi: 1) richieste contate: classifica dei podcast alla prima apertura e alla seconda (copia in memoria), `(fase 266)`; generi radio con copia assente e presente, `(fase 267)`: il valore contato si scrive com'è, anche se sono due uguali (F-1868); 2) Registro: «Oggi» e «Ieri» con orologio finto a mezzanotte e il 1 gennaio; non si ribalta.
   - Comando mirato: `flutter test test/services/podcast/chart_requests_baseline_test.dart test/services/radio/genre_requests_baseline_test.dart test/ui/activity_log_days_characterization_test.dart`
   - Fatto quando: verdi, nessuna rete vera. I risultati della ricerca musicale li fissa 265.1 e la scheda Libreria (primo avvio, scansione, errore) 263.1, prima del loro codice: non qui.
-- [ ] 259.6 Misure «prima»
+- [x] 259.6 Misure «prima»
   - File: nuovo `docs/refactor/libreria-e-ricerca/misure.md`; `scripts/perf_device.py` (scenario nuovo «Cronologia» in `SCENARIOS`); nuovo `tool/fixture_generators/gen_history_backup_test.dart`.
   - Passi: 1) tabella «Misura · Comando · Prima · Dopo · Esito», con il commit misurato in testa, «Dopo» ed «Esito» vuoti (li riempiono 268.6 per la Cronologia e 271.1 per il resto); le righe sono quelle sotto; 2) il generatore scrive in `build/perf/` (non si committa) un backup con 50.000 ascolti su 3 anni, dato fisso per seme; 3) sul Redmi si ripristina nell'app di prova (pacchetto `.perf`, mai quella vera) e lo scenario «Cronologia» scorre la Cronologia: frame lenti e memoria; 4) telefono solo con `~/.claude/scripts/device.sh` (preflight, take, restore, release), volume 0, e alla fine si toglie tutto.
   - Comando mirato: `python3 scripts/check_perf_labels.py` e i comandi della tabella
@@ -66,4 +66,4 @@ Niente. Le misure sul Redmi le fa chi esegue la fase.
 - 259.1/259.2: comportamento di oggi come atteso. La regola `genre:rock` è confrontata nel gruppo che non si ribalta, le regole `tag:` nel gruppo etichette. La cartella `192-gen` è stata tolta con `--force` (restavano i file di `pub get` e la copia del generatore in `tool/`).
 - 259.3: l'ordine di partenza di «Tutti i brani» è quello predefinito (per album), non per titolo; F-1755 si riproduce. «Artisti seguiti» con errore resta sulla barra di caricamento, non sul testo del vuoto. «Mai ascoltati» non ha F-1791: scheletro durante i ritentativi automatici di Riverpod, poi errore con «Riprova».
 - 259.5: F-1868 si riproduce (paese chiesto da due sezioni insieme senza copia: 2 richieste); anche lo stesso genere chiesto due volte insieme ne fa 2.
-- 259.6: la riga del Redmi in `misure.md` è «da misurare»; il backup si ripristina a mano nell'app `.perf` dopo aver caricato la libreria di prova.
+- 259.6: la riga del Redmi è misurata due volte; condizioni e aggiramenti in `misure.md`, da ripetere uguali in 268.6.
