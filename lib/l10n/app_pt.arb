@@ -6493,5 +6493,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsSearchNeedsTrack": "Abra uma música para alterar"
 }

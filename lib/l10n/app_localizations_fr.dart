@@ -11807,4 +11807,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String settingsSearchChangedFrom(String where) {
     return 'Se modifie depuis : $where';
   }
+
+  @override
+  String get settingsSearchNeedsTrack => 'Ouvrez un titre pour la modifier';
 }

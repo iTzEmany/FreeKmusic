@@ -17901,6 +17901,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Si cambia da: {where}'**
   String settingsSearchChangedFrom(String where);
+
+  /// No description provided for @settingsSearchNeedsTrack.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri un brano per cambiarla'**
+  String get settingsSearchNeedsTrack;
 }
 
 class _AppLocalizationsDelegate

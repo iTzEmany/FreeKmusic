@@ -50,10 +50,6 @@ List<String> settingsSearchTries(AppLocalizations l) => [
   l.settingsSearchTry3,
 ];
 
-/// The texts of the search field and of its states.
-({String hint, String Function(String q) none, String Function(int n) count}) settingsSearchTexts(AppLocalizations l) =>
-    (hint: l.settingsSearchHint, none: l.settingsSearchNone, count: l.settingsSearchCount);
-
 /// One result: exactly one of [entry] and [extra] is set.
 class SettingsHit {
   const SettingsHit._(this.entry, this.extra, this.title, this.score, this.marks);

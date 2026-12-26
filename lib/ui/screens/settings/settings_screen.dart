@@ -5,15 +5,19 @@ import '../../../l10n/l10n_ext.dart';
 import '../../shell/shell_nav.dart';
 import '../activity/activity_log_screen.dart';
 import '../memory/memory_screen.dart';
+import 'registry/settings_entry.dart';
+import 'registry/settings_search.dart';
 import 'settings_index_cards.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/motion.dart';
 import 'settings_pages.dart';
+import 'settings_search_field.dart';
+import 'settings_search_results.dart';
 import 'settings_summaries.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
 
-export 'settings_pages.dart' show SettingsAdvanced, SettingsPage, SettingsPageView, SettingsGroup, settingsPageTitle;
+export 'settings_pages.dart' show SettingsAdvanced, SettingsJump, SettingsPage, SettingsPageView, SettingsGroup, settingsPageTitle;
 
 /// Settings as an index of pages. Phone: the index, each entry opens its
 /// page. Desktop: index on the left, the page on the right.
@@ -29,6 +33,31 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late SettingsPage _page = widget.initial ?? SettingsPage.appearance;
+
+  /// Desktop: the «Altre opzioni» screen and the row a search result asked the right pane for.
+  SettingsAdvanced? _advanced;
+  SettingsJump? _jump;
+
+  /// The typed search: it lives as long as this screen, never saved.
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(_searchChanged);
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  // The controller also tells of caret moves.
+  void _searchChanged() {
+    if (_search.text != _query) setState(() => _query = _search.text);
+  }
 
   static const _icons = {
     SettingsPage.appearance: Icons.palette_rounded,
@@ -48,14 +77,52 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (mounted) setState(() {});
   }
 
-  void _show(SettingsPage p, bool wide) {
-    if (wide) return setState(() => _page = p);
-    ShellNav.open<void>(
-      context,
-      Scaffold(
-        appBar: CcAppBar(title: settingsPageTitle(context.l10n, p)),
-        body: SettingsPageView(p),
-      ),
+  /// Shows a page, or one of its «Altre opzioni» screens (phone: on top of the page, so Back
+  /// goes through it), and reaches the row of [jump] there.
+  void _show(SettingsPage p, bool wide, {SettingsAdvanced? advanced, SettingsJump? jump}) {
+    if (wide) {
+      return setState(() {
+        _page = p;
+        _advanced = advanced;
+        _jump = jump;
+      });
+    }
+    void push(String title, Widget body) => ShellNav.open<void>(context, Scaffold(appBar: CcAppBar(title: title), body: body));
+    final l = context.l10n;
+    push(settingsPageTitle(l, p), SettingsPageView(p, jump: advanced == null ? jump : null));
+    if (advanced != null) push(settingsAdvancedTitle(l, advanced), SettingsPageView(p, advanced: advanced, jump: jump));
+  }
+
+  void _pick(SettingsHit hit, bool wide) {
+    // Or the keyboard comes back with the results.
+    if (!wide) FocusManager.instance.primaryFocus?.unfocus();
+    final entry = hit.entry;
+    if (entry != null) return _show(entry.page, wide, advanced: entry.advanced, jump: SettingsJump(entry.id));
+    switch (hit.id) {
+      case 'Memory':
+        _open(const MemoryScreen());
+      case 'Log':
+        _open(const ActivityLogScreen());
+      default:
+        openSettingsShortcut(context, ref, hit.id);
+    }
+  }
+
+  Widget _results(bool wide) {
+    final l = context.l10n;
+    final entries = ref.watch(settingsEntriesProvider);
+    final ctx = ref.watch(settingsContextProvider);
+    final hits = searchSettings(_query, entries, l, ctx);
+    return SettingsSearchResults(
+      query: _query.trim(),
+      hits: hits,
+      entries: entries,
+      pages: visibleSettingsPages,
+      tries: hits.isNotEmpty
+          ? const []
+          : [for (final w in settingsSearchTries(l)) if (searchSettings(w, entries, l, ctx).isNotEmpty) w],
+      onTap: (hit) => _pick(hit, wide),
+      onTry: (word) => _search.value = TextEditingValue(text: word, selection: TextSelection.collapsed(offset: word.length)),
     );
   }
 
@@ -110,20 +177,71 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap4),
+        child: SettingsSearchField(controller: _search),
+      ),
       Expanded(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap8, CcDims.margin, CcDims.margin).withDock(context),
-          children: [SettingsIndexCards(_cards(wide))],
-        ),
+        child: _query.trim().isEmpty
+            ? ListView(
+                key: const ValueKey('settings-index'),
+                padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap8, CcDims.margin, CcDims.margin).withDock(context),
+                children: [SettingsIndexCards(_cards(wide))],
+              )
+            : ListView(
+                key: const ValueKey('settings-results'),
+                // The panels of the results bring the side margin themselves.
+                padding: const EdgeInsets.fromLTRB(0, CcDims.gap8, 0, CcDims.margin).withDock(context),
+                children: [_results(wide)],
+              ),
       ),
     ],
   );
+
+  /// Back (and Alt+Left) first empties the search, then leaves an «Altre opzioni» screen of the
+  /// right pane.
+  Widget _backFirst(bool wide, Widget child) => PopScope(
+    canPop: _query.isEmpty && !(wide && _advanced != null),
+    onPopInvokedWithResult: (didPop, _) {
+      if (didPop) return;
+      if (_query.isNotEmpty) return _search.clear();
+      setState(() => _advanced = null);
+    },
+    child: child,
+  );
+
+  Widget _pane() {
+    final view = SettingsPageView(_page, advanced: _advanced, jump: _jump, key: ValueKey((_page, _advanced)));
+    final advanced = _advanced;
+    if (advanced == null) return view;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: () => setState(() => _advanced = null),
+            ),
+            Flexible(
+              child: Semantics(
+                header: true,
+                child: Text(settingsAdvancedTitle(context.l10n, advanced), style: Theme.of(context).textTheme.titleLarge),
+              ),
+            ),
+          ],
+        ),
+        Expanded(child: view),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     if (wide) {
-      return PageFrame(child: LayoutBuilder(
+      return _backFirst(true, PageFrame(child: LayoutBuilder(
         builder: (context, box) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -132,16 +250,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Expanded(
               child: Align(
                 alignment: Alignment.topLeft,
-                child: TabFade(
-                  child: SettingsPageView(_page, key: ValueKey(_page)),
-                ),
+                child: TabFade(child: _pane()),
               ),
             ),
           ],
         ),
-      ));
+      )));
     }
     final initial = widget.initial;
-    return initial != null ? SettingsPageView(initial) : _index(false);
+    return initial != null ? SettingsPageView(initial) : _backFirst(false, _index(false));
   }
 }

@@ -11643,4 +11643,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String settingsSearchChangedFrom(String where) {
     return 'Ändern unter: $where';
   }
+
+  @override
+  String get settingsSearchNeedsTrack => 'Öffne einen Titel, um das zu ändern';
 }

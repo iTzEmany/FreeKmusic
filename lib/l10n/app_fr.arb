@@ -6493,5 +6493,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsSearchNeedsTrack": "Ouvrez un titre pour la modifier"
 }

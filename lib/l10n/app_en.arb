@@ -6286,5 +6286,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsSearchNeedsTrack": "Open a track to change it"
 }

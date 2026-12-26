@@ -11545,4 +11545,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsSearchChangedFrom(String where) {
     return 'Changed from: $where';
   }
+
+  @override
+  String get settingsSearchNeedsTrack => 'Open a track to change it';
 }

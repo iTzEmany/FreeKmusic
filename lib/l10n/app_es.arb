@@ -6283,5 +6283,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsSearchNeedsTrack": "Abre una canción para cambiarlo"
 }

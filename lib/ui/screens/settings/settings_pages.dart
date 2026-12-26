@@ -13,12 +13,14 @@ import 'mobile_data_tiles.dart';
 import 'registry/settings_entry.dart';
 import 'registry/settings_titles.dart';
 import 'settings_group.dart';
+import 'settings_jump.dart';
 import 'settings_more_box.dart';
 import 'settings_section_chips.dart';
 
 export 'registry/settings_entry.dart' show SettingsAdvanced, SettingsPage;
 export 'registry/settings_titles.dart';
 export 'settings_group.dart' show SettingsGroup, languageName;
+export 'settings_jump.dart' show SettingsJump;
 
 /// The pages shown in the index on this platform (D-720: shortcuts only on desktop), in the order of
 /// the mockup: Daylist after «Online e download».
@@ -55,10 +57,13 @@ Widget? _sectionNote(BuildContext context, SettingsSection s) {
 /// One settings page, or one of its «Altre opzioni» screens, built from the registry in a scrolling
 /// column (max 760 wide).
 class SettingsPageView extends ConsumerWidget {
-  const SettingsPageView(this.page, {super.key, this.advanced});
+  const SettingsPageView(this.page, {super.key, this.advanced, this.jump});
 
   final SettingsPage page;
   final SettingsAdvanced? advanced;
+
+  /// The row to scroll to and light up; one that is not there leaves the page as it opens.
+  final SettingsJump? jump;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,6 +84,13 @@ class SettingsPageView extends ConsumerWidget {
         if (e.page == page && e.advanced == a && e.visibleIn(ctx)) e,
     ];
   }
+
+  Widget _row(SettingsEntry e) => HighlightOnJump(
+    key: ValueKey(e.id),
+    jump: jump?.id == e.id ? jump : null,
+    over: e.ownGroups,
+    child: e.widget,
+  );
 
   List<(String?, Widget)> _groups(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -110,9 +122,9 @@ class SettingsPageView extends ConsumerWidget {
       for (; i < shown.length && shown[i].section == section; i++) {
         if (shown[i].ownGroups) {
           flush();
-          add(shown[i].widget);
+          add(_row(shown[i]));
         } else {
-          rows.add(shown[i].widget);
+          rows.add(_row(shown[i]));
         }
       }
       if (rows.isNotEmpty) {
@@ -122,7 +134,10 @@ class SettingsPageView extends ConsumerWidget {
       flush();
     }
     if (advanced == SettingsAdvanced.av5 && shown.isEmpty) {
-      groups.add((null, const SettingsGroup(children: [MobileDataNotNeeded()])));
+      // The exceptions are not there with mobile data on: a jump to one lights the note instead.
+      final wanted = _entries(ref, advanced).any((e) => e.id == jump?.id);
+      final note = HighlightOnJump(jump: wanted ? jump : null, child: const MobileDataNotNeeded());
+      groups.add((null, SettingsGroup(children: [note])));
     }
     if (advanced == null) {
       final more = _moreRows(context, ref);

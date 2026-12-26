@@ -11622,4 +11622,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String settingsSearchChangedFrom(String where) {
     return 'Se cambia desde: $where';
   }
+
+  @override
+  String get settingsSearchNeedsTrack => 'Abre una canción para cambiarlo';
 }
