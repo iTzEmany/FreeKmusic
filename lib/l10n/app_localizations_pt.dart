@@ -809,8 +809,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get normalizeVolume => 'O mesmo volume para todas as faixas';
 
   @override
-  String get normalizeVolumeHint =>
-      'Usa o ReplayGain dos ficheiros para reduzir as faixas demasiado altas';
+  String get normalizeVolumeHint => 'Nivela as faixas gravadas mais alto';
 
   @override
   String get nearbyDevices => 'Dispositivos próximos';
@@ -2368,8 +2367,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get blurredChrome => 'Barras desfocadas';
 
   @override
-  String get blurredChromeHint =>
-      'Pode deixar mais lento em telemóveis menos potentes';
+  String get blurredChromeHint => 'Dock e cabeçalhos com efeito de vidro';
 
   @override
   String get bgImageFailed => 'Não foi possível usar a imagem. Escolha outra.';
@@ -4426,7 +4424,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get dislikesTileHint => 'Músicas e artistas excluídos das sugestões';
+  String get dislikesTileHint => 'Os que marcaste com «Não gosto»';
 
   @override
   String get dislikePlayerLabel => 'Não gosto: música ou artista';
@@ -5213,7 +5211,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsSpinCover => 'Capa giratória';
 
   @override
-  String get settingsSpinCoverHint => 'No player, enquanto a música toca';
+  String get settingsSpinCoverHint => 'No leitor, como um disco';
 
   @override
   String get themeLowContrastWarning =>
@@ -7704,8 +7702,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get showKaraoke => 'Mostrar o karaokê';
 
   @override
-  String get showKaraokeHint =>
-      'O microfone aparece em «A tocar» e na letra (Android).';
+  String get showKaraokeHint => 'O botão do microfone no leitor';
 
   @override
   String karaokeCostModel(int mb) {
@@ -8981,7 +8978,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get movePinBody =>
-      'No antigo abre Definições, Passar tudo para outro dispositivo, Enviar daqui e escolhe este dispositivo.';
+      'No antigo abre Definições, Cópia de segurança, Passar tudo para outro dispositivo, Enviar daqui e escolhe este dispositivo.';
 
   @override
   String get moveWaitingPin => 'À espera do dispositivo antigo';
@@ -11393,4 +11390,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get summaryLogIdle => 'O que a app fez';
+
+  @override
+  String get freeSpaceHint => 'Vê o que ocupa espaço';
+
+  @override
+  String get lcheckHint => 'Duplicados, erros, faixas sem capa';
+
+  @override
+  String get qualityDownloadHint => 'Uma só escolha para qualidade e formato';
 }

@@ -796,8 +796,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get normalizeVolume => 'Stesso volume per tutti i brani';
 
   @override
-  String get normalizeVolumeHint =>
-      'Usa il ReplayGain dei file per ridurre i brani troppo forti';
+  String get normalizeVolumeHint => 'Livella i brani registrati più forti';
 
   @override
   String get nearbyDevices => 'Dispositivi vicini';
@@ -2346,7 +2345,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get blurredChrome => 'Barre sfocate';
 
   @override
-  String get blurredChromeHint => 'Può rallentare sui telefoni meno potenti';
+  String get blurredChromeHint => 'Dock e intestazioni con effetto vetro';
 
   @override
   String get bgImageFailed =>
@@ -4352,7 +4351,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dislikesTileHint => 'Brani e artisti esclusi dai suggeriti';
+  String get dislikesTileHint => 'Quelli che hai segnato «Non mi piace»';
 
   @override
   String get dislikePlayerLabel => 'Non mi piace: brano o artista';
@@ -5134,7 +5133,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsSpinCover => 'Copertina che ruota';
 
   @override
-  String get settingsSpinCoverHint => 'Nel player, quando la musica suona';
+  String get settingsSpinCoverHint => 'Nel player, come un disco';
 
   @override
   String get themeLowContrastWarning =>
@@ -7598,8 +7597,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get showKaraoke => 'Mostra il karaoke';
 
   @override
-  String get showKaraokeHint =>
-      'Il microfono compare in «In riproduzione» e nei testi (Android).';
+  String get showKaraokeHint => 'Il pulsante del microfono nel player';
 
   @override
   String karaokeCostModel(int mb) {
@@ -8845,7 +8843,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get movePinBody =>
-      'Sul vecchio apri Impostazioni, Sposta tutto su un altro dispositivo, Manda da qui e scegli questo dispositivo.';
+      'Sul vecchio apri Impostazioni, Backup, Sposta tutto su un altro dispositivo, Manda da qui e scegli questo dispositivo.';
 
   @override
   String get moveWaitingPin => 'In attesa del vecchio dispositivo';
@@ -11223,4 +11221,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get summaryLogIdle => 'Cosa ha fatto l’app';
+
+  @override
+  String get freeSpaceHint => 'Vedi cosa occupa spazio';
+
+  @override
+  String get lcheckHint => 'Duplicati, errori, brani senza copertina';
+
+  @override
+  String get qualityDownloadHint => 'Un’unica scelta per qualità e formato';
 }

@@ -145,18 +145,24 @@ void main() {
       'downloadFormat': {'t': 'string', 'v': 'mp3High'},
     });
     expect(_shown(store.readSettings()), DownloadChoice.mp3High);
+  });
+
+  test('a backup with neither download key keeps the stored low quality', () async {
+    final (prefs, store) = await _open({'downloadFormat': 'original', 'downloadQuality': 'low'});
     await applySettingsJson(prefs, {
       'theme': {'t': 'string', 'v': 'oled'},
     });
-    expect(_shown(store.readSettings()), DownloadChoice.mp3High, reason: 'neither key: the pair stays');
+    expect(_raw(prefs), ('original', 'low'));
+    expect(_shown(store.readSettings()), DownloadChoice.saveSpace);
   });
 
-  test('a device sending an old pair: it arrives as sent, and shows the closest choice', () {
+  test('a device sending an old pair: it arrives as sent, unless it reads as the same choice', () {
     const mine = AppSettings();
     for (final (q, f, c) in _table) {
       final theirs = AppSettings(downloadFormat: f, downloadQuality: q);
       final got = applySettings(mine, planSettings(syncedSettings(mine), syncedSettings(theirs)));
-      expect((got.downloadFormat, got.downloadQuality), (f, q));
+      final same = c == _shown(mine);
+      expect((got.downloadFormat, got.downloadQuality), same ? (mine.downloadFormat, mine.downloadQuality) : (f, q));
       expect(_shown(got), c);
     }
   });

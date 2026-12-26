@@ -366,7 +366,7 @@
   "back": "Voltar",
   "seekPosition": "Posição na faixa",
   "normalizeVolume": "O mesmo volume para todas as faixas",
-  "normalizeVolumeHint": "Usa o ReplayGain dos ficheiros para reduzir as faixas demasiado altas",
+  "normalizeVolumeHint": "Nivela as faixas gravadas mais alto",
   "nearbyDevices": "Dispositivos próximos",
   "searchingDevices": "A procurar dispositivos na rede…",
   "noDevicesHint": "Nenhum dispositivo encontrado. No outro dispositivo, abra a app na mesma rede e ative lá «Receber da rede local».",
@@ -1255,7 +1255,7 @@
   "bgBlur": "Desfoque",
   "bgCoverBackdrop": "Tocando: tom da capa",
   "blurredChrome": "Barras desfocadas",
-  "blurredChromeHint": "Pode deixar mais lento em telemóveis menos potentes",
+  "blurredChromeHint": "Dock e cabeçalhos com efeito de vidro",
   "bgImageFailed": "Não foi possível usar a imagem. Escolha outra.",
   "themeCopyName": "{name} (cópia)",
   "selectedCount": "{count, plural, =0{0 selecionados} one{1 selecionado} other{{count} selecionados}}",
@@ -2574,7 +2574,7 @@
       }
     }
   },
-  "dislikesTileHint": "Músicas e artistas excluídos das sugestões",
+  "dislikesTileHint": "Os que marcaste com «Não gosto»",
   "dislikePlayerLabel": "Não gosto: música ou artista",
   "dislikeSheetTitle": "Não gostas da música ou do artista?",
   "dislikeSheetTrack": "Só esta música",
@@ -2976,7 +2976,7 @@
   "acoustId": "Reconhecer as faixas pelo som",
   "acoustIdHint": "Só a impressão digital da faixa é enviada, nunca o áudio",
   "settingsSpinCover": "Capa giratória",
-  "settingsSpinCoverHint": "No player, enquanto a música toca",
+  "settingsSpinCoverHint": "No leitor, como um disco",
   "themeLowContrastWarning": "Algumas cores de texto ficam difíceis de ler sobre o fundo (abaixo de 4,5:1). O tema fica como está.",
   "streamCacheTitle": "Espaço para streaming",
   "streamCacheUsage": "{used} de {limit}",
@@ -3940,7 +3940,7 @@
   "karaokeHighQualityWaiting": "Aguardando o download da faixa",
   "karaokeHighQualityFailed": "Separação falhou: continua o original.",
   "showKaraoke": "Mostrar o karaokê",
-  "showKaraokeHint": "O microfone aparece em «A tocar» e na letra (Android).",
+  "showKaraokeHint": "O botão do microfone no leitor",
   "karaokeCostModel": "Baixa {mb} MB na primeira vez",
   "@karaokeCostModel": {
     "placeholders": {
@@ -4834,7 +4834,7 @@
   "movePhaseCopy": "Transferir",
   "movePhaseDone": "Concluído",
   "movePinTitle": "Escreve este PIN no antigo",
-  "movePinBody": "No antigo abre Definições, Passar tudo para outro dispositivo, Enviar daqui e escolhe este dispositivo.",
+  "movePinBody": "No antigo abre Definições, Cópia de segurança, Passar tudo para outro dispositivo, Enviar daqui e escolhe este dispositivo.",
   "moveWaitingPin": "À espera do dispositivo antigo",
   "movePickTitle": "Escolhe o novo dispositivo",
   "movePickBody": "O PIN está no dispositivo que recebe.",
@@ -6355,5 +6355,8 @@
       }
     }
   },
-  "summaryLogIdle": "O que a app fez"
+  "summaryLogIdle": "O que a app fez",
+  "freeSpaceHint": "Vê o que ocupa espaço",
+  "lcheckHint": "Duplicados, erros, faixas sem capa",
+  "qualityDownloadHint": "Uma só escolha para qualidade e formato"
 }

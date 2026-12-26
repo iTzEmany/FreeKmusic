@@ -809,8 +809,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get normalizeVolume => 'Même volume pour tous les titres';
 
   @override
-  String get normalizeVolumeHint =>
-      'Utilise le ReplayGain des fichiers pour atténuer les titres trop forts';
+  String get normalizeVolumeHint => 'Égalise les titres enregistrés plus fort';
 
   @override
   String get nearbyDevices => 'Appareils à proximité';
@@ -2374,8 +2373,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get blurredChrome => 'Barres floutées';
 
   @override
-  String get blurredChromeHint =>
-      'Peut ralentir les téléphones moins puissants';
+  String get blurredChromeHint => 'Dock et en-têtes avec un effet verre';
 
   @override
   String get bgImageFailed =>
@@ -4443,7 +4441,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get dislikesTileHint => 'Titres et artistes exclus des suggestions';
+  String get dislikesTileHint => 'Ceux que tu as marqués « Je n’aime pas »';
 
   @override
   String get dislikePlayerLabel => 'Je n’aime pas : titre ou artiste';
@@ -5232,7 +5230,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsSpinCover => 'Pochette qui tourne';
 
   @override
-  String get settingsSpinCoverHint => 'Dans le lecteur, pendant la lecture';
+  String get settingsSpinCoverHint => 'Dans le lecteur, comme un disque';
 
   @override
   String get themeLowContrastWarning =>
@@ -7733,8 +7731,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get showKaraoke => 'Afficher le karaoké';
 
   @override
-  String get showKaraokeHint =>
-      'Le micro apparaît dans « Lecture en cours » et sur les paroles (Android).';
+  String get showKaraokeHint => 'Le bouton micro dans le lecteur';
 
   @override
   String karaokeCostModel(int mb) {
@@ -9016,7 +9013,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get movePinBody =>
-      'Sur l’ancien, ouvre Réglages, Tout déplacer vers un autre appareil, Envoyer d’ici et choisis cet appareil.';
+      'Sur l’ancien, ouvre Paramètres, Sauvegarde, Tout déplacer vers un autre appareil, Envoyer d’ici et choisis cet appareil.';
 
   @override
   String get moveWaitingPin => 'En attente de l’ancien appareil';
@@ -11438,4 +11435,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get summaryLogIdle => 'Ce que l’app a fait';
+
+  @override
+  String get freeSpaceHint => 'Vois ce qui prend de la place';
+
+  @override
+  String get lcheckHint => 'Doublons, erreurs, titres sans pochette';
+
+  @override
+  String get qualityDownloadHint =>
+      'Un seul choix pour la qualité et le format';
 }

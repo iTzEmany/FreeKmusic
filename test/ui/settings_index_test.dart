@@ -150,6 +150,11 @@ void main() {
     Finder count(int n) => find.descendant(
         of: find.byKey(const ValueKey('settings-more-av4')), matching: find.text('$n impostazioni che servono di rado.'));
     expect(count(2), findsOneWidget, reason: 'offline off: switch and space used');
+    // Three names, then how many are left (AV3 holds seven).
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('settings-more-av3')), matching: find.text('+4')),
+      findsOneWidget,
+    );
     ProviderScope.containerOf(t.element(find.byType(SettingsScreen)))
         .read(settingsProvider.notifier)
         .update((s) => s.copyWith(offlineAuto: true));
@@ -211,7 +216,7 @@ void main() {
   });
 
   testWidgets(
-    'network page without paired devices: none listed, the card says the mobile data are on',
+    'network page without paired devices: none listed, the card says «Solo Wi-Fi»',
     (t) async {
       _size(t, 400, 1200);
       debugIsAndroidOverride = true;
@@ -328,6 +333,8 @@ void main() {
     final summary = find.textContaining('Un tema dal nome');
     expect(summary, findsOneWidget);
     expect(t.widget<Text>(summary).maxLines, 3);
+    // Above 1.3 the cards are in one column.
+    expect(t.getTopLeft(_card('appearance')).dx, t.getTopLeft(_card('playback')).dx);
     await h.dispose(t);
   });
 
@@ -381,7 +388,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('desktop: text size and blurred bars are shown (186.3), Scorciatoie lists the whole table', (t) async {
+  testWidgets('desktop: Scorciatoie lists the whole table', (t) async {
     _size(t, 1280, 2400);
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: SettingsScreen()));
@@ -393,7 +400,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('phone: text size and blurred bars are shown, no Scorciatoie', (t) async {
+  testWidgets('phone: text size is shown, blurred bars are named in «Altre opzioni», no Scorciatoie', (t) async {
     _size(t, 400, 1200);
     final h = await Harness.create(t);
     await h.pump(
@@ -401,7 +408,10 @@ void main() {
       const Scaffold(body: SettingsScreen(initial: SettingsPage.appearance)),
     );
     expect(find.text('Dimensione testo'), findsOneWidget);
-    expect(find.byKey(const ValueKey('settings-more-av1')), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('settings-more-av1')), matching: find.text('Barre sfocate')),
+      findsOneWidget,
+    );
     await h.pump(t, const Scaffold(body: SettingsScreen()));
     expect(find.text('Scorciatoie'), findsNothing);
     await h.dispose(t);

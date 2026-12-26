@@ -273,7 +273,7 @@
   "back": "Back",
   "seekPosition": "Position in the track",
   "normalizeVolume": "Same volume for every track",
-  "normalizeVolumeHint": "Uses files’ ReplayGain to lower tracks that are too loud",
+  "normalizeVolumeHint": "Levels the tracks recorded louder",
   "nearbyDevices": "Nearby devices",
   "searchingDevices": "Looking for devices on the network…",
   "noDevicesHint": "No device found. On the other device, open the app on the same network and turn on “Receive from the local network”.",
@@ -1121,7 +1121,7 @@
   "bgBlur": "Blur",
   "bgCoverBackdrop": "Now playing: tint of the cover",
   "blurredChrome": "Blurred bars",
-  "blurredChromeHint": "May slow down less powerful phones",
+  "blurredChromeHint": "Dock and headers with a glass effect",
   "bgImageFailed": "The picture could not be used. Pick another one.",
   "themeCopyName": "{name} (copy)",
   "selectedCount": "{count, plural, one{1 selected} other{{count} selected}}",
@@ -2371,7 +2371,7 @@
       }
     }
   },
-  "dislikesTileHint": "Tracks and artists excluded from suggestions",
+  "dislikesTileHint": "The ones you marked “Dislike”",
   "dislikePlayerLabel": "Dislike: track or artist",
   "suggestionDislike": "Don’t like it",
   "suggestionDisliked": "It won’t be suggested again",
@@ -2731,7 +2731,7 @@
   "acoustId": "Recognise tracks by their sound",
   "acoustIdHint": "Only the track’s fingerprint is sent, never the audio",
   "settingsSpinCover": "Spinning cover",
-  "settingsSpinCoverHint": "In the player, while music plays",
+  "settingsSpinCoverHint": "In the player, like a record",
   "themeLowContrastWarning": "Some text colours are hard to read on the background (under 4.5:1). The theme stays as is.",
   "streamCacheTitle": "Space for streaming",
   "streamCacheUsage": "{used} of {limit}",
@@ -3730,7 +3730,7 @@
   "karaokeHighQualityWaiting": "Waiting for the track to download",
   "karaokeHighQualityFailed": "Separation failed: the original keeps playing.",
   "showKaraoke": "Show karaoke",
-  "showKaraokeHint": "The microphone appears in Now Playing and on the lyrics page (Android).",
+  "showKaraokeHint": "The microphone button in the player",
   "karaokeCostModel": "Downloads {mb} MB the first time",
   "@karaokeCostModel": {
     "placeholders": {
@@ -4624,7 +4624,7 @@
   "movePhaseCopy": "Transfer",
   "movePhaseDone": "Done",
   "movePinTitle": "Type this PIN on the old one",
-  "movePinBody": "On the old one open Settings, Move everything to another device, Send from here and pick this device.",
+  "movePinBody": "On the old one open Settings, Backup, Move everything to another device, Send from here and pick this device.",
   "moveWaitingPin": "Waiting for the old device",
   "movePickTitle": "Pick the new device",
   "movePickBody": "You find the PIN on the device that receives.",
@@ -6148,5 +6148,8 @@
       }
     }
   },
-  "summaryLogIdle": "What the app has done"
+  "summaryLogIdle": "What the app has done",
+  "freeSpaceHint": "See what takes up space",
+  "lcheckHint": "Duplicates, errors, tracks without a cover",
+  "qualityDownloadHint": "One choice for quality and format"
 }

@@ -18,13 +18,47 @@ class SettingsSections extends StatefulWidget {
 class _SettingsSectionsState extends State<SettingsSections> {
   final _keys = <String, GlobalKey>{};
   String? _current;
+  final _viewKey = GlobalKey();
+  final _chipKeys = <String, GlobalKey>{};
+  final _chipScroll = ScrollController();
+
+  /// A tapped chip stays selected while the list travels to its panel.
+  bool _jumping = false;
+
+  @override
+  void dispose() {
+    _chipScroll.dispose();
+    super.dispose();
+  }
 
   GlobalKey _key(String title) => _keys.putIfAbsent(title, GlobalKey.new);
 
   void _jump(String title) {
     setState(() => _current = title);
     final target = _key(title).currentContext;
-    if (target != null) Scrollable.ensureVisible(target, duration: ccDuration(context, CcMotion.page));
+    if (target == null) return;
+    _jumping = true;
+    Scrollable.ensureVisible(
+      target,
+      duration: ccDuration(context, CcMotion.page),
+    ).whenComplete(() => _jumping = false);
+  }
+
+  /// Selects the last panel that reached the top; at the very end, the last one.
+  bool _spy(ScrollUpdateNotification n, List<String> titles) {
+    final view = _viewKey.currentContext?.findRenderObject();
+    if (_jumping || n.depth != 0 || view == null) return false;
+    var current = titles.first;
+    for (final title in titles) {
+      final box = _key(title).currentContext?.findRenderObject();
+      if (box is RenderBox && box.localToGlobal(Offset.zero, ancestor: view).dy <= CcDims.gap48) current = title;
+    }
+    if (n.metrics.extentAfter <= 0 && n.metrics.pixels > 0) current = titles.last;
+    if (current == _current) return false;
+    setState(() => _current = current);
+    final chip = _chipKeys[current]?.currentContext?.findRenderObject();
+    if (chip != null) _chipScroll.position.ensureVisible(chip, alignment: 0.5);
+    return false;
   }
 
   @override
@@ -47,6 +81,7 @@ class _SettingsSectionsState extends State<SettingsSections> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SingleChildScrollView(
+          controller: _chipScroll,
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap6),
           child: Row(
@@ -54,6 +89,7 @@ class _SettingsSectionsState extends State<SettingsSections> {
             children: [
               for (final title in titles)
                 Semantics(
+                  key: _chipKeys.putIfAbsent(title, GlobalKey.new),
                   button: true,
                   selected: title == current,
                   child: Material(
@@ -72,7 +108,7 @@ class _SettingsSectionsState extends State<SettingsSections> {
                             child: Text(
                               title,
                               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                color: title == current ? Theme.of(context).scaffoldBackgroundColor : cc.text,
+                                color: title == current ? cc.bg : cc.text,
                               ),
                             ),
                           ),
@@ -84,7 +120,13 @@ class _SettingsSectionsState extends State<SettingsSections> {
             ],
           ),
         ),
-        Expanded(child: list),
+        Expanded(
+          child: NotificationListener<ScrollUpdateNotification>(
+            key: _viewKey,
+            onNotification: (n) => _spy(n, titles),
+            child: list,
+          ),
+        ),
       ],
     );
   }

@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/audio_prefs.dart' show TransitionMode;
+import '../../../../core/platform.dart';
+import '../../../../providers/equalizer_providers.dart';
+import '../../../../providers/resume_on_connect_providers.dart';
 import '../../../../providers/settings_providers.dart';
 import '../about_tiles.dart';
 import '../advanced_section.dart';
@@ -15,6 +18,7 @@ final playbackEntries = [
     page: SettingsPage.playback,
     section: SettingsSection.sound,
     title: (l) => l.equalizer,
+    shown: (ref) => ref.watch(equalizerProvider) != null || isDesktop,
     builder: (_) => const EqualizerTile(),
   ),
   SettingsEntry(
@@ -36,6 +40,7 @@ final playbackEntries = [
     page: SettingsPage.playback,
     section: SettingsSection.transition,
     title: (l) => l.crossfadeDurationTitle,
+    shown: (ref) => ref.watch(settingsProvider.select((s) => s.transition)) == TransitionMode.crossfade,
     builder: (_) => const CrossfadeLengthTile(),
   ),
   SettingsEntry(
@@ -52,6 +57,9 @@ final playbackEntries = [
     section: SettingsSection.headphones,
     platform: SettingsPlatform.android,
     title: (l) => l.resumeAuto,
+    shown: (ref) =>
+        ref.watch(settingsProvider.select((s) => s.resumeDevices)).isNotEmpty &&
+        ref.watch(companionAssociationsProvider).value != null,
     builder: (_) => const ResumeAutoTile(),
   ),
   SettingsEntry(

@@ -6,6 +6,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../core/online/yt_types.dart' show AudioQuality;
 import 'settings_choice_sheet.dart';
+import 'settings_value_tile.dart';
 import '../memory/free_space_screen.dart';
 
 String audioQualityLabel(AppLocalizations l, AudioQuality q) => switch (q) {
@@ -22,9 +23,9 @@ class QualityTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final value = ref.watch(settingsProvider.select((s) => s.streamQuality));
-    return ListTile(
-      title: Text(l.qualityStream),
-      subtitle: Text(audioQualityLabel(l, value)),
+    return SettingsValueTile(
+      title: l.qualityStream,
+      value: audioQualityLabel(l, value),
       onTap: () async {
         final q = await showSettingsChoice<AudioQuality>(
           context,
@@ -46,6 +47,7 @@ class FreeSpaceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     title: Text(context.l10n.freeSpaceTitle),
+    subtitle: Text(context.l10n.freeSpaceHint),
     trailing: const Icon(Icons.chevron_right),
     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FreeSpaceScreen())),
   );

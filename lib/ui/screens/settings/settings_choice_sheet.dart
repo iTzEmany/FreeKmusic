@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
@@ -20,7 +21,15 @@ Future<T?> showSettingsChoice<T>(
       child: RadioGroup<T>(
         groupValue: current,
         onChanged: (v) => Navigator.pop(sheet, v ?? current),
-        child: Column(
+        // A radio group picks on the arrows, and a pick closes the sheet: here they only move.
+        child: Shortcuts(
+          shortcuts: const {
+            SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(TraversalDirection.up),
+            SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(TraversalDirection.down),
+            SingleActivator(LogicalKeyboardKey.arrowLeft): DirectionalFocusIntent(TraversalDirection.up),
+            SingleActivator(LogicalKeyboardKey.arrowRight): DirectionalFocusIntent(TraversalDirection.down),
+          },
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -41,6 +50,7 @@ Future<T?> showSettingsChoice<T>(
                 child: Text(footer, style: Theme.of(sheet).textTheme.bodySmall?.copyWith(color: sheet.cc.textMuted)),
               ),
           ],
+        ),
         ),
       ),
     ),

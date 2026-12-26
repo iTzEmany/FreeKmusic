@@ -2,12 +2,15 @@
 import 'dart:io';
 
 import 'package:codecore/core/app_info.dart' show kAppVersion;
+import 'package:codecore/data/db/app_database.dart' show FoldersCompanion;
+import 'package:codecore/providers/equalizer_providers.dart';
 import 'package:codecore/core/platform.dart' show debugIsAndroidOverride, debugIsDesktopOverride;
 import 'package:codecore/l10n/l10n_for.dart';
 import 'package:codecore/providers/chinese_dictionary_providers.dart' show cedictPathProvider;
 import 'package:codecore/providers/jam_gate_providers.dart';
 import 'package:codecore/providers/jam_nearby_providers.dart' show jamBleAvailableProvider;
 import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/storage_providers.dart';
 import 'package:codecore/providers/stream_providers.dart' show streamCacheProvider;
 import 'package:codecore/core/audio/audio_prefs.dart' show TransitionMode;
 import 'package:codecore/services/stream/stream_cache.dart';
@@ -20,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
+import '../support/fake_equalizer.dart';
 import '../support/temp_dir.dart';
 
 const _contexts = {
@@ -134,7 +138,11 @@ void main() {
         cedictPathProvider.overrideWith((_) => cedict),
         streamCacheProvider.overrideWithValue(StreamCache(tempDir('fkm_snap_cache_'))),
         jamBleAvailableProvider.overrideWithValue(true),
+        equalizerProvider.overrideWithValue(FakeEq()),
+        // An SD card: without one a phone has no «Dove salvare i download» row.
+        sdVolumesProvider.overrideWith((_) async => ['/storage/1234-ABCD/Android/data/app/files']),
       ]);
+      await t.runAsync(() => h.db.into(h.db.folders).insert(FoldersCompanion.insert(path: '/m', addedAt: 1)));
       final c = ProviderScope.containerOf(t.element(find.byType(SettingsScreen)));
       // The rows that only show with their switch on, or with something to list.
       c.read(settingsProvider.notifier).update((s) => s.copyWith(offlineAuto: true, transition: TransitionMode.crossfade));

@@ -10,6 +10,7 @@ import '../devices/devices_sheet.dart';
 import '../jam/jam_outputs_sheet.dart';
 import '../share/share_screen.dart';
 import 'jam_remote_settings.dart';
+import 'settings_value_tile.dart';
 
 class DevicesTile extends StatelessWidget {
   const DevicesTile({super.key});
@@ -66,9 +67,9 @@ class DeviceNameTile extends ConsumerWidget {
   const DeviceNameTile({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ListTile(
-    title: Text(context.l10n.shareDeviceName),
-    subtitle: Text(ref.watch(deviceNameProvider)),
+  Widget build(BuildContext context, WidgetRef ref) => SettingsValueTile(
+    title: context.l10n.shareDeviceName,
+    value: ref.watch(deviceNameProvider),
     onTap: () => _editDeviceName(context, ref),
   );
 }

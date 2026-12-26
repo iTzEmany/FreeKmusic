@@ -8,6 +8,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/segmented_blocks.dart';
 import 'settings_group.dart';
+import 'settings_value_tile.dart';
 
 class _Switch extends ConsumerWidget {
   const _Switch({super.key, required this.title, this.hint, required this.value, required this.write, this.offReason});
@@ -125,10 +126,9 @@ class LanguageTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(settingsProvider.select((s) => s.language));
-    return ListTile(
-      title: Text(context.l10n.settingsLanguage),
-      subtitle: Text(languageName(language)),
-      trailing: const Icon(Icons.chevron_right_rounded),
+    return SettingsValueTile(
+      title: context.l10n.settingsLanguage,
+      value: languageName(language),
       onTap: () => _pickLanguage(context, ref),
     );
   }

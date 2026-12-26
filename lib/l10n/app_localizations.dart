@@ -1408,7 +1408,7 @@ abstract class AppLocalizations {
   /// No description provided for @normalizeVolumeHint.
   ///
   /// In it, this message translates to:
-  /// **'Usa il ReplayGain dei file per ridurre i brani troppo forti'**
+  /// **'Livella i brani registrati più forti'**
   String get normalizeVolumeHint;
 
   /// No description provided for @nearbyDevices.
@@ -3976,7 +3976,7 @@ abstract class AppLocalizations {
   /// No description provided for @blurredChromeHint.
   ///
   /// In it, this message translates to:
-  /// **'Può rallentare sui telefoni meno potenti'**
+  /// **'Dock e intestazioni con effetto vetro'**
   String get blurredChromeHint;
 
   /// No description provided for @bgImageFailed.
@@ -6699,7 +6699,7 @@ abstract class AppLocalizations {
   /// No description provided for @dislikesTileHint.
   ///
   /// In it, this message translates to:
-  /// **'Brani e artisti esclusi dai suggeriti'**
+  /// **'Quelli che hai segnato «Non mi piace»'**
   String get dislikesTileHint;
 
   /// No description provided for @dislikePlayerLabel.
@@ -8001,7 +8001,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSpinCoverHint.
   ///
   /// In it, this message translates to:
-  /// **'Nel player, quando la musica suona'**
+  /// **'Nel player, come un disco'**
   String get settingsSpinCoverHint;
 
   /// No description provided for @themeLowContrastWarning.
@@ -12025,7 +12025,7 @@ abstract class AppLocalizations {
   /// No description provided for @showKaraokeHint.
   ///
   /// In it, this message translates to:
-  /// **'Il microfono compare in «In riproduzione» e nei testi (Android).'**
+  /// **'Il pulsante del microfono nel player'**
   String get showKaraokeHint;
 
   /// No description provided for @karaokeCostModel.
@@ -13687,7 +13687,7 @@ abstract class AppLocalizations {
   /// No description provided for @movePinBody.
   ///
   /// In it, this message translates to:
-  /// **'Sul vecchio apri Impostazioni, Sposta tutto su un altro dispositivo, Manda da qui e scegli questo dispositivo.'**
+  /// **'Sul vecchio apri Impostazioni, Backup, Sposta tutto su un altro dispositivo, Manda da qui e scegli questo dispositivo.'**
   String get movePinBody;
 
   /// No description provided for @moveWaitingPin.
@@ -17199,6 +17199,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cosa ha fatto l’app'**
   String get summaryLogIdle;
+
+  /// No description provided for @freeSpaceHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi cosa occupa spazio'**
+  String get freeSpaceHint;
+
+  /// No description provided for @lcheckHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Duplicati, errori, brani senza copertina'**
+  String get lcheckHint;
+
+  /// No description provided for @qualityDownloadHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un’unica scelta per qualità e formato'**
+  String get qualityDownloadHint;
 }
 
 class _AppLocalizationsDelegate

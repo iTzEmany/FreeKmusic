@@ -20,6 +20,11 @@ final appearanceEntries = [
     page: SettingsPage.appearance,
     section: SettingsSection.themeColors,
     title: (l) => l.settingsAccent,
+    // A custom theme in use brings its own accent.
+    shown: (ref) {
+      final id = customThemeIdOf(ref.watch(settingsProvider.select((s) => s.theme)));
+      return id == null || ref.watch(customThemesProvider).byId(id) == null;
+    },
     builder: (_) => const AccentTile(),
   ),
   SettingsEntry(

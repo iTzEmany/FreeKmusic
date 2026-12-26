@@ -798,8 +798,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get normalizeVolume => 'Mismo volumen para todas las canciones';
 
   @override
-  String get normalizeVolumeHint =>
-      'Usa el ReplayGain de los archivos para bajar canciones muy fuertes';
+  String get normalizeVolumeHint => 'Nivela las canciones grabadas más fuertes';
 
   @override
   String get nearbyDevices => 'Dispositivos cercanos';
@@ -2350,8 +2349,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get blurredChrome => 'Barras difuminadas';
 
   @override
-  String get blurredChromeHint =>
-      'Puede ralentizar los teléfonos menos potentes';
+  String get blurredChromeHint => 'Dock y cabeceras con efecto cristal';
 
   @override
   String get bgImageFailed => 'No se pudo usar la imagen. Elige otra.';
@@ -4364,8 +4362,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get dislikesTileHint =>
-      'Canciones y artistas excluidos de las sugerencias';
+  String get dislikesTileHint => 'Los que marcaste con «No me gusta»';
 
   @override
   String get dislikePlayerLabel => 'No me gusta: canción o artista';
@@ -5148,8 +5145,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSpinCover => 'Carátula giratoria';
 
   @override
-  String get settingsSpinCoverHint =>
-      'En el reproductor, mientras suena la música';
+  String get settingsSpinCoverHint => 'En el reproductor, como un disco';
 
   @override
   String get themeLowContrastWarning =>
@@ -7623,8 +7619,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showKaraoke => 'Mostrar el karaoke';
 
   @override
-  String get showKaraokeHint =>
-      'El micrófono aparece en «Reproduciendo» y en las letras (Android).';
+  String get showKaraokeHint => 'El botón del micrófono en el reproductor';
 
   @override
   String karaokeCostModel(int mb) {
@@ -8871,7 +8866,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movePinBody =>
-      'En el antiguo abre Ajustes, Pasar todo a otro dispositivo, Enviar desde aquí y elige este dispositivo.';
+      'En el antiguo abre Ajustes, Copia de seguridad, Pasar todo a otro dispositivo, Enviar desde aquí y elige este dispositivo.';
 
   @override
   String get moveWaitingPin => 'Esperando al dispositivo antiguo';
@@ -11254,4 +11249,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get summaryLogIdle => 'Lo que ha hecho la app';
+
+  @override
+  String get freeSpaceHint => 'Mira qué ocupa espacio';
+
+  @override
+  String get lcheckHint => 'Duplicados, errores, canciones sin carátula';
+
+  @override
+  String get qualityDownloadHint => 'Una sola elección para calidad y formato';
 }

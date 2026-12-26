@@ -8,6 +8,7 @@ import '../../../providers/storage_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../core/storage_volumes.dart' show sdRootOf;
 import 'settings_choice_sheet.dart';
+import 'settings_value_tile.dart';
 import '../../../services/files/media_publisher.dart' show publishesToMediaStore;
 
 /// D-579: where downloads (and the stream cache) go. Android: internal or the SD
@@ -44,13 +45,10 @@ class DownloadLocationTile extends ConsumerWidget {
         : sds.contains(v)
             ? l.downloadMemorySd(p.basename(sdRootOf(v) ?? v))
             : l.downloadMemorySdMissing(p.basename(sdRootOf(v) ?? v));
-    return ListTile(
-      title: Text(l.downloadMemory),
-      subtitle: Text([
-        name(location),
-        if (location.isNotEmpty && legacy) l.downloadMemorySdLegacy,
-        l.downloadMemoryRestart,
-      ].join('\n')),
+    return SettingsValueTile(
+      title: l.downloadMemory,
+      value: name(location),
+      hint: [if (location.isNotEmpty && legacy) l.downloadMemorySdLegacy, l.downloadMemoryRestart].join('\n'),
       onTap: () async {
         final v = await showSettingsChoice<String>(
           context,

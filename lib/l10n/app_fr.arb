@@ -366,7 +366,7 @@
   "back": "Retour",
   "seekPosition": "Position dans le morceau",
   "normalizeVolume": "Même volume pour tous les titres",
-  "normalizeVolumeHint": "Utilise le ReplayGain des fichiers pour atténuer les titres trop forts",
+  "normalizeVolumeHint": "Égalise les titres enregistrés plus fort",
   "nearbyDevices": "Appareils à proximité",
   "searchingDevices": "Recherche d’appareils sur le réseau…",
   "noDevicesHint": "Aucun appareil trouvé. Sur l’autre appareil, ouvrez l’appli sur le même réseau et activez-y « Recevoir depuis le réseau local ».",
@@ -1255,7 +1255,7 @@
   "bgBlur": "Flou",
   "bgCoverBackdrop": "Lecture : teinte de la pochette",
   "blurredChrome": "Barres floutées",
-  "blurredChromeHint": "Peut ralentir les téléphones moins puissants",
+  "blurredChromeHint": "Dock et en-têtes avec un effet verre",
   "bgImageFailed": "Impossible d’utiliser l’image. Choisissez-en une autre.",
   "themeCopyName": "{name} (copie)",
   "selectedCount": "{count, plural, =0{0 sélectionné} one{1 sélectionné} other{{count} sélectionnés}}",
@@ -2574,7 +2574,7 @@
       }
     }
   },
-  "dislikesTileHint": "Titres et artistes exclus des suggestions",
+  "dislikesTileHint": "Ceux que tu as marqués « Je n’aime pas »",
   "dislikePlayerLabel": "Je n’aime pas : titre ou artiste",
   "dislikeSheetTitle": "Vous n’aimez pas le titre ou l’artiste ?",
   "dislikeSheetTrack": "Seulement ce titre",
@@ -2976,7 +2976,7 @@
   "acoustId": "Reconnaître les titres au son",
   "acoustIdHint": "Seule l’empreinte du morceau est envoyée, jamais l’audio",
   "settingsSpinCover": "Pochette qui tourne",
-  "settingsSpinCoverHint": "Dans le lecteur, pendant la lecture",
+  "settingsSpinCoverHint": "Dans le lecteur, comme un disque",
   "themeLowContrastWarning": "Certaines couleurs de texte se lisent mal sur le fond (moins de 4,5:1). Le thème reste tel quel.",
   "streamCacheTitle": "Espace pour le streaming",
   "streamCacheUsage": "{used} sur {limit}",
@@ -3940,7 +3940,7 @@
   "karaokeHighQualityWaiting": "En attente du téléchargement du titre",
   "karaokeHighQualityFailed": "Séparation échouée : l’original continue.",
   "showKaraoke": "Afficher le karaoké",
-  "showKaraokeHint": "Le micro apparaît dans « Lecture en cours » et sur les paroles (Android).",
+  "showKaraokeHint": "Le bouton micro dans le lecteur",
   "karaokeCostModel": "Télécharge {mb} Mo la première fois",
   "@karaokeCostModel": {
     "placeholders": {
@@ -4834,7 +4834,7 @@
   "movePhaseCopy": "Transférer",
   "movePhaseDone": "Terminé",
   "movePinTitle": "Saisis ce code PIN sur l’ancien",
-  "movePinBody": "Sur l’ancien, ouvre Réglages, Tout déplacer vers un autre appareil, Envoyer d’ici et choisis cet appareil.",
+  "movePinBody": "Sur l’ancien, ouvre Paramètres, Sauvegarde, Tout déplacer vers un autre appareil, Envoyer d’ici et choisis cet appareil.",
   "moveWaitingPin": "En attente de l’ancien appareil",
   "movePickTitle": "Choisis le nouvel appareil",
   "movePickBody": "Le code PIN s’affiche sur l’appareil qui reçoit.",
@@ -6355,5 +6355,8 @@
       }
     }
   },
-  "summaryLogIdle": "Ce que l’app a fait"
+  "summaryLogIdle": "Ce que l’app a fait",
+  "freeSpaceHint": "Vois ce qui prend de la place",
+  "lcheckHint": "Doublons, erreurs, titres sans pochette",
+  "qualityDownloadHint": "Un seul choix pour la qualité et le format"
 }

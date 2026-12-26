@@ -273,7 +273,7 @@
   "back": "Zurück",
   "seekPosition": "Position im Titel",
   "normalizeVolume": "Gleiche Lautstärke für alle Titel",
-  "normalizeVolumeHint": "Nutzt ReplayGain der Dateien, um zu laute Titel zu senken",
+  "normalizeVolumeHint": "Gleicht lauter aufgenommene Titel an",
   "nearbyDevices": "Geräte in der Nähe",
   "searchingDevices": "Suche nach Geräten im Netzwerk…",
   "noDevicesHint": "Kein Gerät gefunden. Öffne die App auf dem anderen Gerät im selben Netzwerk und aktiviere dort „Aus dem lokalen Netzwerk empfangen“.",
@@ -1121,7 +1121,7 @@
   "bgBlur": "Unschärfe",
   "bgCoverBackdrop": "Wiedergabe: Farbton des Covers",
   "blurredChrome": "Unscharfe Leisten",
-  "blurredChromeHint": "Kann auf schwächeren Handys bremsen",
+  "blurredChromeHint": "Dock und Kopfzeilen mit Glaseffekt",
   "bgImageFailed": "Das Bild konnte nicht verwendet werden. Wähle ein anderes.",
   "themeCopyName": "{name} (Kopie)",
   "selectedCount": "{count, plural, one{1 ausgewählt} other{{count} ausgewählt}}",
@@ -2371,7 +2371,7 @@
       }
     }
   },
-  "dislikesTileHint": "Von Vorschlägen ausgeschlossene Titel und Künstler",
+  "dislikesTileHint": "Alles, was du mit „Gefällt mir nicht“ markiert hast",
   "dislikePlayerLabel": "Gefällt mir nicht: Titel oder Künstler",
   "suggestionDislike": "Gefällt mir nicht",
   "suggestionDisliked": "Wird nicht mehr vorgeschlagen",
@@ -2731,7 +2731,7 @@
   "acoustId": "Titel am Klang erkennen",
   "acoustIdHint": "Nur der Fingerabdruck des Titels wird gesendet, nie das Audio",
   "settingsSpinCover": "Drehendes Cover",
-  "settingsSpinCoverHint": "Im Player, während Musik läuft",
+  "settingsSpinCoverHint": "Im Player, wie eine Schallplatte",
   "themeLowContrastWarning": "Einige Textfarben sind auf dem Hintergrund schlecht lesbar (unter 4,5:1). Das Theme bleibt unverändert.",
   "streamCacheTitle": "Speicher für Streaming",
   "streamCacheUsage": "{used} von {limit}",
@@ -3730,7 +3730,7 @@
   "karaokeHighQualityWaiting": "Wartet auf den Download des Titels",
   "karaokeHighQualityFailed": "Trennung fehlgeschlagen: das Original spielt weiter.",
   "showKaraoke": "Karaoke anzeigen",
-  "showKaraokeHint": "Das Mikrofon erscheint in „Aktuelle Wiedergabe“ und bei den Songtexten (Android).",
+  "showKaraokeHint": "Die Mikrofontaste im Player",
   "karaokeCostModel": "Lädt beim ersten Mal {mb} MB herunter",
   "@karaokeCostModel": {
     "placeholders": {
@@ -4624,7 +4624,7 @@
   "movePhaseCopy": "Übertragen",
   "movePhaseDone": "Fertig",
   "movePinTitle": "Gib diese PIN auf dem alten Gerät ein",
-  "movePinBody": "Öffne auf dem alten Gerät Einstellungen, Alles auf ein anderes Gerät übertragen, Von hier senden und wähle dieses Gerät.",
+  "movePinBody": "Öffne auf dem alten Gerät Einstellungen, Backup, Alles auf ein anderes Gerät übertragen, Von hier senden und wähle dieses Gerät.",
   "moveWaitingPin": "Warte auf das alte Gerät",
   "movePickTitle": "Wähle das neue Gerät",
   "movePickBody": "Die PIN findest du auf dem empfangenden Gerät.",
@@ -6145,5 +6145,8 @@
       }
     }
   },
-  "summaryLogIdle": "Was die App getan hat"
+  "summaryLogIdle": "Was die App getan hat",
+  "freeSpaceHint": "Sieh, was Platz belegt",
+  "lcheckHint": "Duplikate, Fehler, Titel ohne Cover",
+  "qualityDownloadHint": "Eine Wahl für Qualität und Format"
 }

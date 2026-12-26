@@ -390,7 +390,7 @@
   "back": "Indietro",
   "seekPosition": "Posizione nel brano",
   "normalizeVolume": "Stesso volume per tutti i brani",
-  "normalizeVolumeHint": "Usa il ReplayGain dei file per ridurre i brani troppo forti",
+  "normalizeVolumeHint": "Livella i brani registrati più forti",
   "nearbyDevices": "Dispositivi vicini",
   "searchingDevices": "Ricerca di dispositivi sulla rete…",
   "noDevicesHint": "Nessun dispositivo trovato. Sull’altro dispositivo apri l’app sulla stessa rete e attiva «Ricevi dalla rete locale».",
@@ -1433,7 +1433,7 @@
   "bgBlur": "Sfocatura",
   "bgCoverBackdrop": "In riproduzione: tinta della copertina",
   "blurredChrome": "Barre sfocate",
-  "blurredChromeHint": "Può rallentare sui telefoni meno potenti",
+  "blurredChromeHint": "Dock e intestazioni con effetto vetro",
   "bgImageFailed": "Impossibile usare l’immagine. Scegline un’altra.",
   "themeCopyName": "{name} (copia)",
   "@themeCopyName": {
@@ -2793,7 +2793,7 @@
       }
     }
   },
-  "dislikesTileHint": "Brani e artisti esclusi dai suggeriti",
+  "dislikesTileHint": "Quelli che hai segnato «Non mi piace»",
   "dislikePlayerLabel": "Non mi piace: brano o artista",
   "suggestionDislike": "Non mi piace",
   "suggestionDisliked": "Non te lo suggerirò più",
@@ -3288,7 +3288,7 @@
   "acoustId": "Riconosci i brani dal suono",
   "acoustIdHint": "Parte solo l’impronta del brano, mai l’audio",
   "settingsSpinCover": "Copertina che ruota",
-  "settingsSpinCoverHint": "Nel player, quando la musica suona",
+  "settingsSpinCoverHint": "Nel player, come un disco",
   "themeLowContrastWarning": "Alcuni colori del testo si leggono male sullo sfondo (sotto 4,5:1). Il tema resta com’è.",
   "streamCacheTitle": "Spazio per lo streaming",
   "streamCacheUsage": "{used} su {limit}",
@@ -4780,7 +4780,7 @@
   "karaokeHighQualityWaiting": "In attesa che il brano sia scaricato",
   "karaokeHighQualityFailed": "Separazione non riuscita: resta l’originale.",
   "showKaraoke": "Mostra il karaoke",
-  "showKaraokeHint": "Il microfono compare in «In riproduzione» e nei testi (Android).",
+  "showKaraokeHint": "Il pulsante del microfono nel player",
   "karaokeCostModel": "Scarica {mb} MB la prima volta",
   "@karaokeCostModel": {
     "placeholders": {
@@ -5674,7 +5674,7 @@
   "movePhaseCopy": "Trasferisci",
   "movePhaseDone": "Fatto",
   "movePinTitle": "Scrivi questo PIN sul vecchio",
-  "movePinBody": "Sul vecchio apri Impostazioni, Sposta tutto su un altro dispositivo, Manda da qui e scegli questo dispositivo.",
+  "movePinBody": "Sul vecchio apri Impostazioni, Backup, Sposta tutto su un altro dispositivo, Manda da qui e scegli questo dispositivo.",
   "moveWaitingPin": "In attesa del vecchio dispositivo",
   "movePickTitle": "Scegli il nuovo dispositivo",
   "movePickBody": "Il PIN lo trovi sul dispositivo che riceve.",
@@ -7195,5 +7195,8 @@
       }
     }
   },
-  "summaryLogIdle": "Cosa ha fatto l’app"
+  "summaryLogIdle": "Cosa ha fatto l’app",
+  "freeSpaceHint": "Vedi cosa occupa spazio",
+  "lcheckHint": "Duplicati, errori, brani senza copertina",
+  "qualityDownloadHint": "Un’unica scelta per qualità e formato"
 }

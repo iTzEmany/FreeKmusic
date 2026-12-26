@@ -798,8 +798,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get normalizeVolume => 'Gleiche Lautstärke für alle Titel';
 
   @override
-  String get normalizeVolumeHint =>
-      'Nutzt ReplayGain der Dateien, um zu laute Titel zu senken';
+  String get normalizeVolumeHint => 'Gleicht lauter aufgenommene Titel an';
 
   @override
   String get nearbyDevices => 'Geräte in der Nähe';
@@ -2352,7 +2351,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get blurredChrome => 'Unscharfe Leisten';
 
   @override
-  String get blurredChromeHint => 'Kann auf schwächeren Handys bremsen';
+  String get blurredChromeHint => 'Dock und Kopfzeilen mit Glaseffekt';
 
   @override
   String get bgImageFailed =>
@@ -4371,7 +4370,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dislikesTileHint =>
-      'Von Vorschlägen ausgeschlossene Titel und Künstler';
+      'Alles, was du mit „Gefällt mir nicht“ markiert hast';
 
   @override
   String get dislikePlayerLabel => 'Gefällt mir nicht: Titel oder Künstler';
@@ -5159,7 +5158,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSpinCover => 'Drehendes Cover';
 
   @override
-  String get settingsSpinCoverHint => 'Im Player, während Musik läuft';
+  String get settingsSpinCoverHint => 'Im Player, wie eine Schallplatte';
 
   @override
   String get themeLowContrastWarning =>
@@ -7632,8 +7631,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showKaraoke => 'Karaoke anzeigen';
 
   @override
-  String get showKaraokeHint =>
-      'Das Mikrofon erscheint in „Aktuelle Wiedergabe“ und bei den Songtexten (Android).';
+  String get showKaraokeHint => 'Die Mikrofontaste im Player';
 
   @override
   String karaokeCostModel(int mb) {
@@ -8885,7 +8883,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get movePinBody =>
-      'Öffne auf dem alten Gerät Einstellungen, Alles auf ein anderes Gerät übertragen, Von hier senden und wähle dieses Gerät.';
+      'Öffne auf dem alten Gerät Einstellungen, Backup, Alles auf ein anderes Gerät übertragen, Von hier senden und wähle dieses Gerät.';
 
   @override
   String get moveWaitingPin => 'Warte auf das alte Gerät';
@@ -11269,4 +11267,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get summaryLogIdle => 'Was die App getan hat';
+
+  @override
+  String get freeSpaceHint => 'Sieh, was Platz belegt';
+
+  @override
+  String get lcheckHint => 'Duplikate, Fehler, Titel ohne Cover';
+
+  @override
+  String get qualityDownloadHint => 'Eine Wahl für Qualität und Format';
 }

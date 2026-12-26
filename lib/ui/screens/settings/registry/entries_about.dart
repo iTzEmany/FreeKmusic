@@ -1,9 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/app_info.dart';
+import '../../../../providers/update_providers.dart';
 import '../about_tiles.dart';
 import '../log_export_tile.dart';
 import '../report_issue_tile.dart';
 import '../update_tiles.dart';
 import 'settings_entry.dart';
+
+/// The three update rows are empty while no release repository is configured.
+bool _hasReleases(WidgetRef ref) => ref.watch(releaseRepoProvider).isNotEmpty;
 
 final aboutEntries = [
   SettingsEntry(
@@ -18,6 +24,7 @@ final aboutEntries = [
     page: SettingsPage.about,
     section: SettingsSection.version,
     title: (l) => l.whatsNewTile,
+    shown: _hasReleases,
     builder: (_) => const WhatsNewTile(),
   ),
   SettingsEntry(
@@ -25,6 +32,7 @@ final aboutEntries = [
     page: SettingsPage.about,
     section: SettingsSection.version,
     title: (l) => l.updateCheck,
+    shown: _hasReleases,
     builder: (_) => const UpdateCheckTile(),
   ),
   SettingsEntry(
@@ -32,6 +40,7 @@ final aboutEntries = [
     page: SettingsPage.about,
     section: SettingsSection.version,
     title: (l) => l.updateOnStart,
+    shown: _hasReleases,
     builder: (_) => const UpdateOnStartTile(),
   ),
   SettingsEntry(

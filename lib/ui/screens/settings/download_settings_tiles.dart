@@ -12,6 +12,7 @@ import '../../../core/online/download_choice.dart';
 import '../../widgets/yt_dlp_update_button.dart';
 import '../../widgets/show_msg.dart';
 import 'settings_choice_sheet.dart';
+import 'settings_value_tile.dart';
 
 String downloadChoiceLabel(AppLocalizations l, DownloadChoice c) => switch (c) {
   DownloadChoice.original => l.downloadChoiceOriginal,
@@ -52,10 +53,10 @@ class DownloadChoiceTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final choice = ref.watch(settingsProvider.select((s) => DownloadChoice.of(s.downloadFormat, s.downloadQuality)));
-    return ListTile(
-      title: Text(l.qualityDownload),
-      subtitle: Text(downloadChoiceLabel(l, choice)),
-      trailing: const Icon(Icons.chevron_right),
+    return SettingsValueTile(
+      title: l.qualityDownload,
+      value: downloadChoiceLabel(l, choice),
+      hint: l.qualityDownloadHint,
       onTap: () async {
         final settings = ref.read(settingsProvider.notifier);
         final picked = await _pickChoice(context, choice);
@@ -73,10 +74,10 @@ class DownloadParallelTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final n = ref.watch(settingsProvider.select((s) => s.downloadParallel));
-    return ListTile(
-      title: Text(l.downloadParallel),
-      subtitle: Text(l.downloadParallelHint),
-      trailing: Text('$n'),
+    return SettingsValueTile(
+      title: l.downloadParallel,
+      value: '$n',
+      hint: l.downloadParallelHint,
       onTap: () async {
         final v = await showSettingsChoice<int>(
           context,
@@ -101,9 +102,9 @@ class DownloadRateTile extends ConsumerWidget {
     final rate = ref.watch(
       settingsProvider.select((s) => s.downloadRateLimitKBps),
     );
-    return ListTile(
-      title: Text(l.downloadRateLimit),
-      trailing: Text(_rateLabel(l, _rateChoices.contains(rate) ? rate : 0)),
+    return SettingsValueTile(
+      title: l.downloadRateLimit,
+      value: _rateLabel(l, _rateChoices.contains(rate) ? rate : 0),
       onTap: () async {
         final v = await showSettingsChoice<int>(
           context,

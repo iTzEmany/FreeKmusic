@@ -219,8 +219,26 @@ void main() {
 
   testWidgets('shell: Ctrl+, opens the settings', (t) async {
     final h = await shell(t);
-    await tap(t, LogicalKeyboardKey.comma, mod: LogicalKeyboardKey.controlLeft);
+    final c = ProviderScope.containerOf(t.element(find.byType(AppShell)));
+    Future<void> ctrlComma() async {
+      await tap(t, LogicalKeyboardKey.comma, mod: LogicalKeyboardKey.controlLeft);
+      await t.pumpAndSettle();
+    }
+
+    await ctrlComma();
+    expect(c.read(navIndexProvider), NavTab.settings.index, reason: 'the tab, not a page over Home');
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    // A page left open in the tab is closed: back to the index.
+    unawaited(
+      c.read(tabNavigatorKeysProvider)[NavTab.settings.index].currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('left open'))),
+      ),
+    );
     await t.pumpAndSettle();
+    c.read(navIndexProvider.notifier).set(0);
+    await t.pumpAndSettle();
+    await ctrlComma();
+    expect(find.text('left open'), findsNothing);
     expect(find.byType(SettingsScreen), findsOneWidget);
     await h.dispose(t);
   });

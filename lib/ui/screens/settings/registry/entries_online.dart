@@ -1,3 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/platform.dart';
+import '../../../../providers/settings_providers.dart';
+import '../../../../providers/storage_providers.dart';
 import '../chart_country_tile.dart';
 import '../download_location_tile.dart';
 import '../download_settings_tiles.dart';
@@ -42,6 +47,11 @@ final onlineEntries = [
     page: SettingsPage.online,
     section: SettingsSection.download,
     title: (l) => l.downloadFolder,
+    // A phone with no SD card and nothing chosen has no row.
+    shown: (ref) =>
+        !isAndroid ||
+        ref.watch(settingsProvider.select((s) => s.downloadLocation)).isNotEmpty ||
+        (ref.watch(sdVolumesProvider).value?.isNotEmpty ?? false),
     builder: (_) => const DownloadLocationTile(),
   ),
   SettingsEntry(

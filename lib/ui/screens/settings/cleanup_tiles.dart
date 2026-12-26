@@ -17,7 +17,7 @@ class LibraryCheckTile extends ConsumerWidget {
     return ListTile(
       title: Text(l.lcheckTitle),
       // Only a summary already there; opening Settings never starts a check.
-      subtitle: summary == null ? null : Text(l.lcheckEntryMeta(summary.withProblem)),
+      subtitle: Text(summary == null ? l.lcheckHint : l.lcheckEntryMeta(summary.withProblem)),
       onTap: () => LibraryCheckScreen.open(context, ref),
     );
   }

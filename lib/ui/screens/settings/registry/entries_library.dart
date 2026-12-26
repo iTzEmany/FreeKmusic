@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/settings_providers.dart';
+import '../../../../providers/library_providers.dart';
+import '../../../../providers/permission_providers.dart';
 import '../advanced_section.dart';
 import '../cleanup_tiles.dart';
 import '../library_tiles.dart';
@@ -16,6 +18,7 @@ final libraryEntries = [
     section: SettingsSection.folders,
     platform: SettingsPlatform.android,
     title: (l) => l.audioPermissionTitle,
+    shown: (ref) => !ref.watch(audioPermissionProvider),
     builder: (_) => const AudioPermissionTile(),
   ),
   SettingsEntry(
@@ -23,6 +26,7 @@ final libraryEntries = [
     page: SettingsPage.library,
     section: SettingsSection.folders,
     title: (l) => l.folders,
+    shown: (ref) => ref.watch(foldersProvider).value?.isNotEmpty ?? false,
     builder: (_) => const ScannedFoldersTile(),
   ),
   SettingsEntry(

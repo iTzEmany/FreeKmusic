@@ -796,8 +796,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get normalizeVolume => 'Same volume for every track';
 
   @override
-  String get normalizeVolumeHint =>
-      'Uses files’ ReplayGain to lower tracks that are too loud';
+  String get normalizeVolumeHint => 'Levels the tracks recorded louder';
 
   @override
   String get nearbyDevices => 'Nearby devices';
@@ -2341,7 +2340,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blurredChrome => 'Blurred bars';
 
   @override
-  String get blurredChromeHint => 'May slow down less powerful phones';
+  String get blurredChromeHint => 'Dock and headers with a glass effect';
 
   @override
   String get bgImageFailed =>
@@ -4345,7 +4344,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dislikesTileHint => 'Tracks and artists excluded from suggestions';
+  String get dislikesTileHint => 'The ones you marked “Dislike”';
 
   @override
   String get dislikePlayerLabel => 'Dislike: track or artist';
@@ -5121,7 +5120,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSpinCover => 'Spinning cover';
 
   @override
-  String get settingsSpinCoverHint => 'In the player, while music plays';
+  String get settingsSpinCoverHint => 'In the player, like a record';
 
   @override
   String get themeLowContrastWarning =>
@@ -7576,8 +7575,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showKaraoke => 'Show karaoke';
 
   @override
-  String get showKaraokeHint =>
-      'The microphone appears in Now Playing and on the lyrics page (Android).';
+  String get showKaraokeHint => 'The microphone button in the player';
 
   @override
   String karaokeCostModel(int mb) {
@@ -8817,7 +8815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movePinBody =>
-      'On the old one open Settings, Move everything to another device, Send from here and pick this device.';
+      'On the old one open Settings, Backup, Move everything to another device, Send from here and pick this device.';
 
   @override
   String get moveWaitingPin => 'Waiting for the old device';
@@ -11182,4 +11180,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get summaryLogIdle => 'What the app has done';
+
+  @override
+  String get freeSpaceHint => 'See what takes up space';
+
+  @override
+  String get lcheckHint => 'Duplicates, errors, tracks without a cover';
+
+  @override
+  String get qualityDownloadHint => 'One choice for quality and format';
 }

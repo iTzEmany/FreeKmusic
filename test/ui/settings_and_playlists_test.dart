@@ -45,7 +45,7 @@ void main() {
     expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
     expect(
       tester.getSemantics(row).label,
-      'Barre sfocate\nPuò rallentare sui telefoni meno potenti',
+      'Barre sfocate\nDock e intestazioni con effetto vetro',
     );
     await tester.tap(row);
     await tester.pump();
