@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 264 | Schermate della Libreria |
 | 265 | Cerca con tre sezioni |
 | 266 | Podcast |
 | 267 | Radio |
