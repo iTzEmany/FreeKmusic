@@ -16,6 +16,7 @@ import '../../widgets/track_row.dart';
 import '../../widgets/track_row_selection.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../widgets/page_frame.dart';
 
 /// Settings → Hidden tracks: the duplicates a merge hid, with «Restore» (one
 /// by one from the ⋮ menu, or several at once from the selection bar).
@@ -70,49 +71,45 @@ class HiddenTracksScreen extends ConsumerWidget {
                 ),
               )
             : CcAppBar(title: l.hiddenTracksTitle),
-        body: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: tracks.isEmpty
-                ? EmptyState(
-                    icon: Icons.visibility_off_outlined,
-                    message: l.hiddenTracksEmpty,
-                    help: l.hiddenTracksHint,
-                    actionLabel: l.duplicatesTitle,
-                    onAction: () => LibraryCheckScreen.open(
-                      context,
-                      ref,
-                      section: LibraryCheckSection.duplicates,
-                    ),
-                  )
-                : Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(CcDims.margin),
-                        child: Text(
-                          l.hiddenTracksHint,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: context.cc.textMuted),
-                        ),
-                      ),
-                      Expanded(
-                        child: ListView.builder(
-                          itemCount: tracks.length,
-                          itemExtent: extent,
-                          itemBuilder: (_, i) => LiveTrackRow(
-                            track: tracks[i],
-                            compact: compact,
-                            selection: selection,
-                            onTap: () {},
-                            onMore: () =>
-                                _restore(context, ref, {tracks[i].id}),
-                          ),
-                        ),
-                      ),
-                    ],
+        body: PageFrame.list(
+          child: tracks.isEmpty
+              ? EmptyState(
+                  icon: Icons.visibility_off_outlined,
+                  message: l.hiddenTracksEmpty,
+                  help: l.hiddenTracksHint,
+                  actionLabel: l.duplicatesTitle,
+                  onAction: () => LibraryCheckScreen.open(
+                    context,
+                    ref,
+                    section: LibraryCheckSection.duplicates,
                   ),
-          ),
+                )
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(CcDims.margin),
+                      child: Text(
+                        l.hiddenTracksHint,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: context.cc.textMuted),
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: tracks.length,
+                        itemExtent: extent,
+                        itemBuilder: (_, i) => LiveTrackRow(
+                          track: tracks[i],
+                          compact: compact,
+                          selection: selection,
+                          onTap: () {},
+                          onMore: () =>
+                              _restore(context, ref, {tracks[i].id}),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

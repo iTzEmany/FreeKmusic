@@ -282,18 +282,10 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
             controller: _header,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    CcDims.margin,
-                    CcDims.gap4,
-                    CcDims.margin,
-                    CcDims.gap8,
-                  ),
-                  child: CcSearchField(
-                    controller: _controller,
-                    onQuery: (v) => setState(() => _text = v),
-                    hint: l.searchHint,
-                  ),
+                PageSearchBar(
+                  controller: _controller,
+                  name: widget.downloadedNoPlaylist ? l.downloadedNoPlaylist : l.allTracks,
+                  onQuery: (v) => setState(() => _text = v),
                 ),
                 if (wide)
                   _WideChips(

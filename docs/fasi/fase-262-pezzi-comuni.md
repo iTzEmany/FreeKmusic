@@ -24,7 +24,7 @@ Regole: file ≤ 600 righe, `build` ≤ 150; errori con `AppLog`; testi nelle 6 
 | Testi di riga | 16/14 (`impostazioni.html`) | 15/13 | Impostazioni |
 
 ## Task
-- [ ] 262.1 Misure, titolo di pagina e testata di scheda (F-1780, F-1781)
+- [x] 262.1 Misure, titolo di pagina e testata di scheda (F-1780, F-1781)
   - File: `tokens.dart`, `app_theme.dart`, `cc_app_bar.dart`, nuovo `lib/ui/widgets/tab_header.dart` (`TabHeader`), `lib/ui/screens/home/home_screen.dart`, `lib/ui/screens/search/search_screen.dart`, `lib/ui/screens/library/library_island.dart`, `lib/ui/screens/memory/memory_screen.dart`, `test/ui/cc_app_bar_test.dart`, nuovo `test/ui/tab_header_test.dart`.
   - Passi: 1) in `CcDims`: `pageTitle` 24, `rowCover` 48, `rowCoverRadius` 4, `chipRadius` 8, `shelfCard` 128, `listWidth` 960; 2) stile «titolo di pagina» 24 in uno stile proprio: `titleMedium` (18) **non si cambia**, lo usano dialoghi e sezioni; 3) `CcAppBar` usa 24, con un parametro facoltativo per le schermate della tabella; il titolo lungo va su due righe al 200 % invece di tagliarsi; 4) `TabHeader`: titolo 24, spazio sopra 12, altezza minima 48, azioni a destra, `Semantics(header: true)`; lo usano Home, Cerca e Libreria; la testata delle Impostazioni resta quella di 256.
   - Comando mirato: `flutter test test/ui/cc_app_bar_test.dart test/ui/tab_header_test.dart test/ui/home_screen_test.dart test/ui/search_screen_test.dart test/ui/library_screen_test.dart test/ui/memory_screen_test.dart`
@@ -39,7 +39,7 @@ Regole: file ≤ 600 righe, `build` ≤ 150; errori con `AppLog`; testi nelle 6 
   - Passi: 1) nel tema: rettangolo raggio 8, altezza 40 dentro un bersaglio di 48, fondo `surface2`, scelto = colore del testo come fondo e fondo della pagina come testo; così cambiano insieme tutti i filtri già fatti con i componenti di Flutter; 2) `SegmentedBlocks` passa da 16 a 8, le tessere delle scorciatoie a 12 come `CcTile`; 3) la scelta si capisce anche senza colore: spunta o peso 700, e stato «selezionato» per lo screen reader; 4) regola scritta in `ui-e-design.md`: filtri = rettangolo raggio 8 ovunque; 5) Statistiche e Temi tengono il raggio 12 con un parametro locale.
   - Comando mirato: `flutter test test/ui/source_chips_test.dart test/ui/theme_contrast_test.dart test/ui/tap_targets_test.dart test/ui/all_tracks_screen_test.dart test/ui/activity_log_screen_test.dart`
   - Fatto quando: `grep -rn "StadiumBorder" lib/ui` non trova filtri; contrasto verde in tutti i temi.
-- [ ] 262.4 Campo di ricerca e larghezze (F-1782, F-1793)
+- [x] 262.4 Campo di ricerca e larghezze (F-1782, F-1793)
   - File: `cc_search_field.dart`, `page_frame.dart`, le 15 schermate con `maxWidth: 960` scritto a mano (`grep -rln "maxWidth: 960" lib`), `test/ui/cc_search_field_test.dart`, `test/ui/page_frame_test.dart`.
   - Passi: 1) `PageFrame` resta a 1136; nuovo costruttore `PageFrame.list` a 960, centrato, che sostituisce i 15 `ConstrainedBox`; i 760, 640 e 880 di Impostazioni, tema e spostamento restano; 2) un solo modo di mettere il campo: sotto il titolo, sempre visibile, margini 16, altezza minima 48, pulsante «cancella» e Esc, suggerimento «Cerca in <nome>»; nuovo widget `PageSearchBar` nello stesso file di `CcSearchField`; 3) lo adotta subito solo Tutti i brani, che ha già il campo lì; le altre schermate nelle loro fasi.
   - Comando mirato: `flutter test test/ui/cc_search_field_test.dart test/ui/page_frame_test.dart test/ui/all_tracks_screen_test.dart`
@@ -71,3 +71,7 @@ Regole: file ≤ 600 righe, `build` ≤ 150; errori con `AppLog`; testi nelle 6 
 Passa tra Home, Cerca e Libreria sul telefono: il titolo deve restare fermo. Guarda i filtri rettangolari in Tutti i brani e in Registro.
 
 ## Note di deviazione
+
+- 262.7 passo 1: il banco dipinge il colore di fondo del guscio e `AppBackground` (che col tema di serie non aggiunge nulla); sono cambiate solo le immagini di Cerca e Impostazioni (17).
+- 262.1: titolo di pagina `ccPageTitle` (Figtree 800, 24, come `base.css`); `compactTitle: true` per Impostazioni e sue pagine, Memoria e sue pagine, editor del tema. La barra cresce (fino a 76) solo se il titolo non sta su una riga. Un titolo di scheda di una sola parola si rimpicciolisce invece di spezzarsi. Nell'isola della Libreria lo spazio interno passa tutto sotto, per avere il titolo alla stessa altezza di Home e Cerca.
+- 262.4: `PageFrame.list` non dipende dalla soglia degli 840; dove prima c'era `Center`, il contenuto più basso della pagina ora parte dall'alto. Le barre in basso passano `heightFactor: 1`. I `maxWidth: 960` scritti a mano erano 17 in 16 file.

@@ -15,6 +15,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/track_row.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
+import '../../widgets/page_frame.dart';
 
 /// Pick saved tracks to put into a playlist: rows with a ＋ / ✓ circle and a
 /// fixed «Aggiungi N brani» bar at the bottom.
@@ -67,68 +68,65 @@ class _AddTracksScreenState extends ConsumerState<AddTracksScreen> {
                 ),
               ),
             ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  CcDims.margin,
-                  CcDims.gap4,
-                  CcDims.margin,
-                  CcDims.gap8,
-                ),
-                child: CcSearchField(
-                  controller: _controller,
-                  hint: l.searchHint,
-                  onQuery: (v) => setState(() => _query = v),
-                ),
+      body: PageFrame.list(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                CcDims.margin,
+                CcDims.gap4,
+                CcDims.margin,
+                CcDims.gap8,
               ),
-              Expanded(
-                child: Builder(
-                  builder: (context) {
-                    final fresh = ref.watch(trackSearchProvider(_query));
-                    final found = keepWhileLoading(fresh, _prev);
-                    _prev = found.hasError ? null : found;
-                    return AsyncBody(
-                      value: found,
-                      rowHeight: trackRowExtentOf(context, false),
-                      onRetry: () => ref.invalidate(trackSearchProvider(_query)),
-                      data: (all) {
-                        final tracks = [
-                          for (final t in all)
-                            if (!inPlaylist.contains(t.id)) t,
-                        ];
-                        if (tracks.isEmpty) {
-                          return EmptyState(
-                            icon: Icons.library_music,
-                            message: _query.isEmpty
-                                ? l.allSongsInPlaylist
-                                : l.noResults,
-                          );
-                        }
-                        return ListView.builder(
-                          padding: EdgeInsets.zero.withDock(context),
-                          itemExtent: trackRowExtentOf(context, false),
-                          itemCount: tracks.length,
-                          itemBuilder: (_, i) {
-                            final t = tracks[i];
-                            return TrackRow(
-                              track: t,
-                              variant: TrackRowVariant.pick,
-                              picked: picked.contains(t.id),
-                              onTap: () => ref.read(selectionProvider(_key).notifier).toggle(t.id),
-                            );
-                          },
+              child: CcSearchField(
+                controller: _controller,
+                hint: l.searchHint,
+                onQuery: (v) => setState(() => _query = v),
+              ),
+            ),
+            Expanded(
+              child: Builder(
+                builder: (context) {
+                  final fresh = ref.watch(trackSearchProvider(_query));
+                  final found = keepWhileLoading(fresh, _prev);
+                  _prev = found.hasError ? null : found;
+                  return AsyncBody(
+                    value: found,
+                    rowHeight: trackRowExtentOf(context, false),
+                    onRetry: () => ref.invalidate(trackSearchProvider(_query)),
+                    data: (all) {
+                      final tracks = [
+                        for (final t in all)
+                          if (!inPlaylist.contains(t.id)) t,
+                      ];
+                      if (tracks.isEmpty) {
+                        return EmptyState(
+                          icon: Icons.library_music,
+                          message: _query.isEmpty
+                              ? l.allSongsInPlaylist
+                              : l.noResults,
                         );
-                      },
-                    );
-                  },
-                ),
+                      }
+                      return ListView.builder(
+                        padding: EdgeInsets.zero.withDock(context),
+                        itemExtent: trackRowExtentOf(context, false),
+                        itemCount: tracks.length,
+                        itemBuilder: (_, i) {
+                          final t = tracks[i];
+                          return TrackRow(
+                            track: t,
+                            variant: TrackRowVariant.pick,
+                            picked: picked.contains(t.id),
+                            onTap: () => ref.read(selectionProvider(_key).notifier).toggle(t.id),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

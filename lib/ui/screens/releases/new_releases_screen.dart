@@ -20,6 +20,7 @@ import 'followed_artists_screen.dart';
 import 'release_labels.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../widgets/page_frame.dart';
 
 /// «Nuove uscite»: the last 90 days, filtered by artist, with «Controlla ora»,
 /// the time of the last check and the list of followed artists.
@@ -174,47 +175,43 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
     ];
     return Scaffold(
       appBar: CcAppBar(title: l.newReleasesTitle),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: ListView(
-            padding: EdgeInsets.zero.withDock(context),
-            children: [
+      body: PageFrame.list(
+        child: ListView(
+          padding: EdgeInsets.zero.withDock(context),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                CcDims.margin,
+                CcDims.gap8,
+                CcDims.margin,
+                0,
+              ),
+              child: _checkHeader(controller),
+            ),
+            ListTile(
+              key: const ValueKey('followed-artists-link'),
+              leading: const Icon(Icons.people_outline_rounded),
+              title: Text(l.releasesFollowedTitle(followedCount)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () =>
+                  ShellNav.open<void>(context, const FollowedArtistsScreen()),
+            ),
+            if (artists.length > 1)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   CcDims.margin,
-                  CcDims.gap8,
+                  CcDims.gap4,
                   CcDims.margin,
-                  0,
+                  CcDims.gap8,
                 ),
-                child: _checkHeader(controller),
+                child: _artistChips(artists),
               ),
-              ListTile(
-                key: const ValueKey('followed-artists-link'),
-                leading: const Icon(Icons.people_outline_rounded),
-                title: Text(l.releasesFollowedTitle(followedCount)),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () =>
-                    ShellNav.open<void>(context, const FollowedArtistsScreen()),
-              ),
-              if (artists.length > 1)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    CcDims.margin,
-                    CcDims.gap4,
-                    CcDims.margin,
-                    CcDims.gap8,
-                  ),
-                  child: _artistChips(artists),
-                ),
-              if (shown.isEmpty)
-                // No fixed height: icon + text grow with the text scale inside the ListView.
-                EmptyState(icon: Icons.album_outlined, message: l.releasesEmpty)
-              else
-                for (final r in shown) _ReleaseRow(release: r),
-            ],
-          ),
+            if (shown.isEmpty)
+              // No fixed height: icon + text grow with the text scale inside the ListView.
+              EmptyState(icon: Icons.album_outlined, message: l.releasesEmpty)
+            else
+              for (final r in shown) _ReleaseRow(release: r),
+          ],
         ),
       ),
     );

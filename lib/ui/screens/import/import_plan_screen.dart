@@ -12,6 +12,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../../core/text/format_utils.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../widgets/page_frame.dart';
 
 /// «Rivedi prima di scaricare»: for each CSV row the video that would be
 /// downloaded, with the other candidates to switch to, and one button to go.
@@ -49,61 +50,58 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
               icon: Icons.check_circle_outline_rounded,
               message: l.csvImportPlanEmpty,
             )
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: CcDims.gap8,
+          : PageFrame.list(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CcDims.gap8,
+                  ),
+                  child: Row(
+                    children: [
+                      TextButton(
+                        key: const ValueKey('plan-select-all'),
+                        onPressed: picked == planned.length
+                            ? null
+                            : () => setState(_off.clear),
+                        child: Text(l.selectAll),
                       ),
-                      child: Row(
-                        children: [
-                          TextButton(
-                            key: const ValueKey('plan-select-all'),
-                            onPressed: picked == planned.length
-                                ? null
-                                : () => setState(_off.clear),
-                            child: Text(l.selectAll),
-                          ),
-                          TextButton(
-                            key: const ValueKey('plan-deselect-all'),
-                            onPressed: picked == 0
-                                ? null
-                                : () => setState(
-                                    () => _off.addAll([
-                                      for (final i in planned) i.rowIndex,
-                                    ]),
-                                  ),
-                            child: Text(l.deselectAll),
-                          ),
-                        ],
+                      TextButton(
+                        key: const ValueKey('plan-deselect-all'),
+                        onPressed: picked == 0
+                            ? null
+                            : () => setState(
+                                () => _off.addAll([
+                                  for (final i in planned) i.rowIndex,
+                                ]),
+                              ),
+                        child: Text(l.deselectAll),
                       ),
-                    ),
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: planned.length,
-                        itemBuilder: (_, n) {
-                          final it = planned[n];
-                          return _PlanTile(
-                            key: ValueKey('plan-tile-${it.rowIndex}'),
-                            importId,
-                            it,
-                            selected: !_off.contains(it.rowIndex),
-                            onSelected: (v) => setState(
-                              () => v
-                                  ? _off.remove(it.rowIndex)
-                                  : _off.add(it.rowIndex),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: planned.length,
+                    itemBuilder: (_, n) {
+                      final it = planned[n];
+                      return _PlanTile(
+                        key: ValueKey('plan-tile-${it.rowIndex}'),
+                        importId,
+                        it,
+                        selected: !_off.contains(it.rowIndex),
+                        onSelected: (v) => setState(
+                          () => v
+                              ? _off.remove(it.rowIndex)
+                              : _off.add(it.rowIndex),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
+          ),
       bottomNavigationBar: planned.isEmpty
           ? null
           : SafeArea(

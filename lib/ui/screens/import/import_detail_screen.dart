@@ -20,6 +20,7 @@ import '../../widgets/segmented_blocks.dart';
 import '../../../providers/import_labels.dart';
 import 'import_review_screen.dart';
 import '../../widgets/cc_app_bar.dart';
+import '../../widgets/page_frame.dart';
 
 enum _Filter { all, active, problems, done }
 
@@ -121,39 +122,36 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
             ),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (p != null) _ChainBanner(p: p, wait: wait),
-              _FilterBlocks(
-                selected: _filter,
-                onChanged: (f) => setState(() => _filter = f),
-                total: rows.length,
-                active: count((p) => p.active),
-                problems: count((p) => p.problem),
-                done: count((p) => p.settled),
-              ),
-              Expanded(
-                child: shown.isEmpty
-                    ? EmptyState(
-                        icon: Icons.list_rounded,
-                        message: l.importRowsNone,
-                      )
-                    : ListView.builder(
-                        itemExtent: 64,
-                        itemCount: shown.length,
-                        itemBuilder: (_, i) => _SongRow(
-                          item: shown[i].row.item,
-                          phase: shown[i].phase,
-                          download: shown[i].row.download,
-                        ),
+      body: PageFrame.list(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (p != null) _ChainBanner(p: p, wait: wait),
+            _FilterBlocks(
+              selected: _filter,
+              onChanged: (f) => setState(() => _filter = f),
+              total: rows.length,
+              active: count((p) => p.active),
+              problems: count((p) => p.problem),
+              done: count((p) => p.settled),
+            ),
+            Expanded(
+              child: shown.isEmpty
+                  ? EmptyState(
+                      icon: Icons.list_rounded,
+                      message: l.importRowsNone,
+                    )
+                  : ListView.builder(
+                      itemExtent: 64,
+                      itemCount: shown.length,
+                      itemBuilder: (_, i) => _SongRow(
+                        item: shown[i].row.item,
+                        phase: shown[i].phase,
+                        download: shown[i].row.download,
                       ),
-              ),
-            ],
-          ),
+                    ),
+            ),
+          ],
         ),
       ),
     );

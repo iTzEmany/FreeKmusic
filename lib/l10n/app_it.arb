@@ -7285,5 +7285,13 @@
   "sortNewestFirst": "Prima i più recenti",
   "sortOldestFirst": "Prima i meno recenti",
   "sortHighestFirst": "Dal più alto",
-  "sortLowestFirst": "Dal più basso"
+  "sortLowestFirst": "Dal più basso",
+  "searchInName": "Cerca in {name}",
+  "@searchInName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

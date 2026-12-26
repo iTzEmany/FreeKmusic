@@ -15,6 +15,7 @@ import '../../widgets/blurred_chrome.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/new_playlist_menu.dart';
 import '../../widgets/segmented_blocks.dart';
+import '../../widgets/tab_header.dart';
 import '../devices/devices_sheet.dart';
 import '../playlists/export_dialog.dart';
 import '../smart/smart_playlist_editor.dart';
@@ -38,7 +39,7 @@ class LibraryIslandRows {
   final double title, toolbar;
   double get shrinkMax => title + toolbar;
 
-  /// Padding of the island around its rows (top and bottom).
+  /// Padding of the island around its rows (all below them).
   static const _pad = 2 * CcDims.gap4;
 
   /// Full height for a tabs block (with [ScanStatus]) of [mid] dp.
@@ -143,7 +144,7 @@ class LibraryIsland extends StatelessWidget {
               ),
             );
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
+              padding: const EdgeInsets.only(bottom: LibraryIslandRows._pad),
               child: ValueListenableBuilder<double>(
                 valueListenable: shrink,
                 builder: (context, s, _) {
@@ -264,46 +265,30 @@ class _TitleRow extends ConsumerWidget {
           child: Opacity(
             opacity: 1 - t,
             child: RepaintBoundary(
-              child: Padding(
-                padding: const EdgeInsets.only(
-                  left: CcDims.margin,
-                  right: CcDims.gap4,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      // Scales down instead of cutting when the activity chip crowds the row.
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            l.navLibrary,
-                            maxLines: 1,
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                        ),
-                      ),
+              // The island is already inset 8 and starts where the other
+              // headers have their top space.
+              child: TabHeader(
+                l.navLibrary,
+                padding: const EdgeInsets.fromLTRB(CcDims.gap8, 0, CcDims.gap4, CcDims.gap8),
+                actions: [
+                  const ActivityButton(),
+                  IconButton(
+                    tooltip: l.navSearch,
+                    icon: const Icon(Icons.search_rounded),
+                    onPressed: onSearch,
+                  ),
+                  NewPlaylistMenu(
+                    onSmart: () => ShellNav.open<bool>(
+                      context,
+                      const SmartPlaylistEditor(),
                     ),
-                    const ActivityButton(),
-                    IconButton(
-                      tooltip: l.navSearch,
-                      icon: const Icon(Icons.search_rounded),
-                      onPressed: onSearch,
-                    ),
-                    NewPlaylistMenu(
-                      onSmart: () => ShellNav.open<bool>(
-                        context,
-                        const SmartPlaylistEditor(),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: l.moreActions,
-                      icon: Icon(CatalogAction.more.icon),
-                      onPressed: () => _menu(context, ref),
-                    ),
-                  ],
-                ),
+                  ),
+                  IconButton(
+                    tooltip: l.moreActions,
+                    icon: Icon(CatalogAction.more.icon),
+                    onPressed: () => _menu(context, ref),
+                  ),
+                ],
               ),
             ),
           ),

@@ -18,6 +18,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/track_art.dart';
 import '../../widgets/action_button.dart';
+import '../../widgets/page_frame.dart';
 import '../now_playing/proposal_card.dart' show identLabel, recogSourceLabel;
 
 typedef _Build = Widget Function({
@@ -58,72 +59,69 @@ class ProposalsScreen extends ConsumerWidget {
               message: l.recogNoProposals,
               help: l.recogNoProposalsHint,
             )
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: ListView.builder(
-                  padding: const EdgeInsets.only(bottom: CcDims.gap16).withDock(context),
-                  itemCount: list.length + 1,
-                  itemBuilder: (_, i) {
-                    if (i == 0) {
-                      return Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          CcDims.margin,
-                          0,
-                          CcDims.margin,
-                          CcDims.gap12,
+          : PageFrame.list(
+            child: ListView.builder(
+              padding: const EdgeInsets.only(bottom: CcDims.gap16).withDock(context),
+              itemCount: list.length + 1,
+              itemBuilder: (_, i) {
+                if (i == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      CcDims.margin,
+                      0,
+                      CcDims.margin,
+                      CcDims.gap12,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l.recogSuggested(list.length),
+                          style: Theme.of(context).textTheme.bodyMedium,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              l.recogSuggested(list.length),
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: CcDims.gap12),
-                            ActionButton(
-                              label: l.recogAcceptAllCount(list.length),
-                              semantics: l.recogAcceptAllCount(list.length),
-                              failed: l.recogActionFailed,
-                              build: _filled(),
-                              action: () async {
-                                // The «Annulla» of a previous round must not undo this one.
-                                ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                                final done = await fixes
-                                    .acceptAll(); // D-331: no dialog
-                                if (done.count > 0 && context.mounted) {
-                                  showUndoSnack(
-                                    context,
-                                    l.recogAcceptedAll(done.count),
-                                    () => unawaited(_undo(context, fixes, done)),
-                                  );
-                                }
-                                return true;
-                              },
-                            ),
-                          ],
+                        const SizedBox(height: CcDims.gap12),
+                        ActionButton(
+                          label: l.recogAcceptAllCount(list.length),
+                          semantics: l.recogAcceptAllCount(list.length),
+                          failed: l.recogActionFailed,
+                          build: _filled(),
+                          action: () async {
+                            // The «Annulla» of a previous round must not undo this one.
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                            final done = await fixes
+                                .acceptAll(); // D-331: no dialog
+                            if (done.count > 0 && context.mounted) {
+                              showUndoSnack(
+                                context,
+                                l.recogAcceptedAll(done.count),
+                                () => unawaited(_undo(context, fixes, done)),
+                              );
+                            }
+                            return true;
+                          },
                         ),
-                      );
-                    }
-                    final p = list[i - 1];
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        CcDims.margin,
-                        0,
-                        CcDims.margin,
-                        CcDims.gap8,
-                      ),
-                      child: _ProposalTile(
-                        key: ValueKey('proposal-${p.track.id}'),
-                        track: p.track,
-                        rec: p.rec,
-                        fixes: fixes,
-                      ),
-                    );
-                  },
-                ),
-              ),
+                      ],
+                    ),
+                  );
+                }
+                final p = list[i - 1];
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    CcDims.margin,
+                    0,
+                    CcDims.margin,
+                    CcDims.gap8,
+                  ),
+                  child: _ProposalTile(
+                    key: ValueKey('proposal-${p.track.id}'),
+                    track: p.track,
+                    rec: p.rec,
+                    fixes: fixes,
+                  ),
+                );
+              },
             ),
+          ),
     );
   }
 }

@@ -216,7 +216,7 @@ class _DaylistMoodTableScreenState
         if (g.contains(q)) g,
     ];
     return Scaffold(
-      appBar: CcAppBar(title: l.daylistMoodTable),
+      appBar: CcAppBar(compactTitle: true, title: l.daylistMoodTable),
       body: ListView(
         padding: const EdgeInsets.only(bottom: CcDims.gap24).withDock(context),
         children: [

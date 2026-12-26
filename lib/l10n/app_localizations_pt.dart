@@ -11695,4 +11695,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sortLowestFirst => 'Do menor para o maior';
+
+  @override
+  String searchInName(String name) {
+    return 'Pesquisar em $name';
+  }
 }

@@ -128,7 +128,7 @@ class _EqualizerScreenState extends ConsumerState<EqualizerScreen> {
         ],
       );
     }
-    return Scaffold(appBar: CcAppBar(title: l.equalizer), body: body);
+    return Scaffold(appBar: CcAppBar(compactTitle: true, title: l.equalizer), body: body);
   }
 }
 

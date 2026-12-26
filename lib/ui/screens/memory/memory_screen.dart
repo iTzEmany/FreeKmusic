@@ -48,7 +48,7 @@ class MemoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: CcAppBar(title: context.l10n.navMemory),
+    appBar: CcAppBar(compactTitle: true, title: context.l10n.navMemory),
     body: RefreshIndicator(
       onRefresh: () async {
         _refresh(ref);

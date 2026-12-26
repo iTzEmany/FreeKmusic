@@ -172,7 +172,7 @@ class SettingsPageView extends ConsumerWidget {
           onTap: () => ShellNav.open<void>(
             context,
             Scaffold(
-              appBar: CcAppBar(title: settingsAdvancedTitle(l, a)),
+              appBar: CcAppBar(compactTitle: true, title: settingsAdvancedTitle(l, a)),
               body: SettingsPageView(page, advanced: a),
             ),
           ),

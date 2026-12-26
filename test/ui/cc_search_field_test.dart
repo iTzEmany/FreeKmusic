@@ -4,6 +4,7 @@ import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/cc_search_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,6 +47,40 @@ Future<(TextEditingController, FocusNode)> _pump(
 }
 
 void main() {
+  testWidgets('the page search bar: named hint, 16 px sides, ✕ and Esc clear', (t) async {
+    final c = TextEditingController();
+    addTearDown(c.dispose);
+    final queries = <String>[];
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [userActivityProvider.overrideWithValue(UserActivity())],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('it'),
+          home: Scaffold(
+            body: Column(children: [PageSearchBar(controller: c, name: 'Preferiti', onQuery: queries.add)]),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Cerca in Preferiti'), findsOneWidget);
+    final box = t.getRect(find.byType(TextField));
+    expect((box.left, box.right), (16.0, 800 - 16.0));
+    expect(box.height, greaterThanOrEqualTo(48));
+    await t.enterText(find.byType(TextField), 'abc');
+    await t.testTextInput.receiveAction(TextInputAction.search);
+    await t.tap(find.byType(TextField)); // Enter leaves the field
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pump();
+    expect(c.text, isEmpty);
+    expect(queries, ['abc', '']);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape); // empty: leaves the field
+    await t.pump();
+    expect(t.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isFalse);
+  });
+
   testWidgets('the search box is a pill with the lens', (t) async {
     await _pump(t);
     final d = t.widget<TextField>(find.byType(TextField)).decoration!;

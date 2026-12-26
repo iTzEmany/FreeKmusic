@@ -17,6 +17,7 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/segmented_blocks.dart';
 import '../../widgets/show_msg.dart';
+import '../../widgets/page_frame.dart';
 import 'smart_filter_model.dart';
 import 'smart_filter_widgets.dart';
 import 'smart_preview.dart';
@@ -227,38 +228,35 @@ class _SmartPlaylistEditorState extends ConsumerState<SmartPlaylistEditor> {
       color: cc.surface1,
       child: SafeArea(
         top: false,
-        child: Center(
+        child: PageFrame.list(
           heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: CcDims.margin,
-                vertical: CcDims.gap8,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        _countFailed
-                            ? l.smartCountError
-                            : _rules.isEmpty && !_emptyOk
-                            ? l.smartNoFilterShort
-                            : _count == null
-                            ? ''
-                            : l.tracksCount(_count!),
-                        style: theme.titleMedium?.copyWith(color: cc.accentText),
-                      ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: CcDims.margin,
+              vertical: CcDims.gap8,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _countFailed
+                          ? l.smartCountError
+                          : _rules.isEmpty && !_emptyOk
+                          ? l.smartNoFilterShort
+                          : _count == null
+                          ? ''
+                          : l.tracksCount(_count!),
+                      style: theme.titleMedium?.copyWith(color: cc.accentText),
                     ),
                   ),
-                  FilledButton(
-                    onPressed: _canSave ? _save : null,
-                    child: Text(l.save),
-                  ),
-                ],
-              ),
+                ),
+                FilledButton(
+                  onPressed: _canSave ? _save : null,
+                  child: Text(l.save),
+                ),
+              ],
             ),
           ),
         ),
@@ -421,84 +419,81 @@ class _SmartPlaylistEditorState extends ConsumerState<SmartPlaylistEditor> {
         bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
             ? null
             : _bottomBar(context),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: ListView(
-              padding: const EdgeInsets.all(CcDims.margin).withDock(context),
-              children: [
-                TextField(
-                  controller: _name,
-                  maxLength: 60,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: l.smartName,
-                    errorText: _triedSave && _name.text.trim().isEmpty
-                        ? l.smartNameRequired
-                        : null,
-                  ),
+        body: PageFrame.list(
+          child: ListView(
+            padding: const EdgeInsets.all(CcDims.margin).withDock(context),
+            children: [
+              TextField(
+                controller: _name,
+                maxLength: 60,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l.smartName,
+                  errorText: _triedSave && _name.text.trim().isEmpty
+                      ? l.smartNameRequired
+                      : null,
                 ),
-                // Templates only seed a rule: once there is one they give the room back.
-                if (_raw == null && _model.cards.isEmpty) ...[
-                  const SizedBox(height: CcDims.gap8),
-                  Text(l.smartTemplates, style: theme.labelLarge),
-                  const SizedBox(height: CcDims.gap8),
-                  Wrap(
-                    spacing: CcDims.gap8,
-                    runSpacing: CcDims.gap4,
-                    children: [
-                      for (final t in _templates)
-                        ActionChip(
-                          label: Text(t.label(l)),
-                          onPressed: () => _apply(t),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: CcDims.gap16),
-                ],
-                ..._ruleSection(context),
-                const SizedBox(height: CcDims.gap16),
-                _orderAndLimit(context),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.smartMixSwitch),
-                  value: _mix,
-                  onChanged: (v) => setState(() => _mix = v),
-                ),
-                if (_rules.isNotEmpty || _emptyOk)
-                  SmartPreview(
-                    rules: _rules,
-                    sort: _sort,
-                    limit: _limitValue,
-                    // Labels only for «Almeno una» with 2+ complete cards (not for «Avanzate»).
-                    cards: _raw == null && _model.any && _model.cards.where((c) => c.toExpr() != null).length > 1
-                        ? [for (final c in _model.cards) if (c.toExpr() != null) c]
-                        : const [],
-                  ),
+              ),
+              // Templates only seed a rule: once there is one they give the room back.
+              if (_raw == null && _model.cards.isEmpty) ...[
                 const SizedBox(height: CcDims.gap8),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.settingsAdvanced),
-                  trailing: Icon(
-                    _showAdvanced
-                        ? Icons.expand_less_rounded
-                        : Icons.expand_more_rounded,
-                  ),
-                  onTap: () => setState(() => _showAdvanced = !_showAdvanced),
+                Text(l.smartTemplates, style: theme.labelLarge),
+                const SizedBox(height: CcDims.gap8),
+                Wrap(
+                  spacing: CcDims.gap8,
+                  runSpacing: CcDims.gap4,
+                  children: [
+                    for (final t in _templates)
+                      ActionChip(
+                        label: Text(t.label(l)),
+                        onPressed: () => _apply(t),
+                      ),
+                  ],
                 ),
-                if (_showAdvanced) ...[
-                  Text(
-                    l.smartAdvancedNote,
-                    style: theme.bodySmall?.copyWith(color: cc.textMuted),
-                  ),
-                  const SizedBox(height: CcDims.gap8),
-                  SelectableText(_rules, style: theme.bodyMedium),
-                ],
                 const SizedBox(height: CcDims.gap16),
-                Text(l.smartAutoNote, style: theme.bodyMedium),
               ],
-            ),
+              ..._ruleSection(context),
+              const SizedBox(height: CcDims.gap16),
+              _orderAndLimit(context),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.smartMixSwitch),
+                value: _mix,
+                onChanged: (v) => setState(() => _mix = v),
+              ),
+              if (_rules.isNotEmpty || _emptyOk)
+                SmartPreview(
+                  rules: _rules,
+                  sort: _sort,
+                  limit: _limitValue,
+                  // Labels only for «Almeno una» with 2+ complete cards (not for «Avanzate»).
+                  cards: _raw == null && _model.any && _model.cards.where((c) => c.toExpr() != null).length > 1
+                      ? [for (final c in _model.cards) if (c.toExpr() != null) c]
+                      : const [],
+                ),
+              const SizedBox(height: CcDims.gap8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.settingsAdvanced),
+                trailing: Icon(
+                  _showAdvanced
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                ),
+                onTap: () => setState(() => _showAdvanced = !_showAdvanced),
+              ),
+              if (_showAdvanced) ...[
+                Text(
+                  l.smartAdvancedNote,
+                  style: theme.bodySmall?.copyWith(color: cc.textMuted),
+                ),
+                const SizedBox(height: CcDims.gap8),
+                SelectableText(_rules, style: theme.bodyMedium),
+              ],
+              const SizedBox(height: CcDims.gap16),
+              Text(l.smartAutoNote, style: theme.bodyMedium),
+            ],
           ),
         ),
       ),

@@ -27,6 +27,13 @@ abstract final class CcDims {
   static const rPanel = 24.0; // the player panels, sheet or docked
   static const margin = 16.0;
 
+  /// Measures shared by every screen (D-1141).
+  static const pageTitle = 24.0; // tab and page titles, see [ccPageTitle]
+  static const rowCover = 48.0; // cover in a list row
+  static const rowCoverRadius = rList;
+  static const chipRadius = rGrid; // filters and selectors
+  static const shelfCard = 128.0; // card of a horizontal shelf
+  static const listWidth = 960.0; // widest a list page gets; grids: PageFrame.maxWidth
 
   /// Spacing scale (D-23).
   static const gap4 = 4.0;
@@ -187,6 +194,10 @@ TextStyle ccStyle(
 extension CcTextStyle on TextStyle {
   TextStyle sized(double size) => copyWith(fontSize: size);
 }
+
+/// The page title, a style of its own: `titleMedium` stays for dialogs and sections.
+TextStyle ccPageTitle(CcColors c) =>
+    ccStyle(_figtree, CcDims.pageTitle, 800, color: c.text, height: 1.15);
 
 TextTheme buildTextTheme(CcColors c) => TextTheme(
   displaySmall: ccStyle(_unbounded, 28, 700, color: c.text, height: 1.1),

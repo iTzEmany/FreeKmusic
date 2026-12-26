@@ -54,7 +54,7 @@ class _DaylistSlotEditorState extends ConsumerState<DaylistSlotEditor> {
     final table = ref.watch(moodTableProvider);
     final s = cfg.slots[_i];
     return Scaffold(
-      appBar: CcAppBar(title: daylistSlotName(l, _i)),
+      appBar: CcAppBar(compactTitle: true, title: daylistSlotName(l, _i)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: CcDims.gap24).withDock(context),
         children: [

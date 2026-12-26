@@ -87,7 +87,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _jump = jump;
       });
     }
-    void push(String title, Widget body) => ShellNav.open<void>(context, Scaffold(appBar: CcAppBar(title: title), body: body));
+    void push(String title, Widget body) => ShellNav.open<void>(context, Scaffold(appBar: CcAppBar(compactTitle: true, title: title), body: body));
     final l = context.l10n;
     push(settingsPageTitle(l, p), SettingsPageView(p, jump: advanced == null ? jump : null));
     if (advanced != null) push(settingsAdvancedTitle(l, advanced), SettingsPageView(p, advanced: advanced, jump: jump));

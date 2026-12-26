@@ -18,6 +18,7 @@ import '../../widgets/tag_write_ui.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/action_catalog.dart';
+import '../../widgets/page_frame.dart';
 
 /// Settings → Tag backups: the original of every file whose tags were
 /// rewritten, with «Restore original» and «Delete backup».
@@ -75,61 +76,57 @@ class TagBackupsScreen extends ConsumerWidget {
         .add_Hm();
     return Scaffold(
       appBar: CcAppBar(title: l.tagBackupsTitle),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: backups.isEmpty
-              ? EmptyState(
-                  icon: Icons.history_rounded,
-                  message: l.tagBackupsEmpty,
-                )
-              : ListView.builder(
-                  itemCount: backups.length + 1,
-                  itemBuilder: (_, i) {
-                    if (i == 0) {
-                      return Padding(
-                        padding: const EdgeInsets.all(CcDims.margin),
-                        child: Text(l.tagBackupsHint),
-                      );
-                    }
-                    final b = backups[i - 1];
-                    return ListTile(
-                      key: ValueKey('tag-backup-${b.id}'),
-                      leading: const Icon(Icons.audio_file_outlined),
-                      title: Text(p.basename(b.path), maxLines: 1),
-                      subtitle: Text(
-                        '${fmt.format(b.createdAt)}, ${formatBytes(b.sizeBytes, Localizations.localeOf(context).toString())}\n${p.dirname(b.path)}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      isThreeLine: true,
-                      trailing: IconButton(
-                        tooltip: l.moreActions,
-                        icon: Icon(CatalogAction.more.icon),
-                        onPressed: () async {
-                          final v = await showCcActionSheet<_BackupAction>(
-                            context: context,
-                            title: p.basename(b.path),
-                            groups: [
-                              [
-                                CcAction(icon: Icons.restore_rounded, label: l.tagBackupRestore, value: _BackupAction.restore),
-                                CcAction(icon: Icons.delete_outline_rounded, label: l.tagBackupDelete, value: _BackupAction.delete, destructive: true),
-                              ],
-                            ],
-                          );
-                          if (v == null || !context.mounted) return;
-                          if (v == _BackupAction.restore) {
-                            _restore(context, ref, b);
-                          } else {
-                            _delete(context, ref, b);
-                          }
-                        },
-                      ),
+      body: PageFrame.list(
+        child: backups.isEmpty
+            ? EmptyState(
+                icon: Icons.history_rounded,
+                message: l.tagBackupsEmpty,
+              )
+            : ListView.builder(
+                itemCount: backups.length + 1,
+                itemBuilder: (_, i) {
+                  if (i == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.all(CcDims.margin),
+                      child: Text(l.tagBackupsHint),
                     );
-                  },
-                ),
-        ),
+                  }
+                  final b = backups[i - 1];
+                  return ListTile(
+                    key: ValueKey('tag-backup-${b.id}'),
+                    leading: const Icon(Icons.audio_file_outlined),
+                    title: Text(p.basename(b.path), maxLines: 1),
+                    subtitle: Text(
+                      '${fmt.format(b.createdAt)}, ${formatBytes(b.sizeBytes, Localizations.localeOf(context).toString())}\n${p.dirname(b.path)}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    isThreeLine: true,
+                    trailing: IconButton(
+                      tooltip: l.moreActions,
+                      icon: Icon(CatalogAction.more.icon),
+                      onPressed: () async {
+                        final v = await showCcActionSheet<_BackupAction>(
+                          context: context,
+                          title: p.basename(b.path),
+                          groups: [
+                            [
+                              CcAction(icon: Icons.restore_rounded, label: l.tagBackupRestore, value: _BackupAction.restore),
+                              CcAction(icon: Icons.delete_outline_rounded, label: l.tagBackupDelete, value: _BackupAction.delete, destructive: true),
+                            ],
+                          ],
+                        );
+                        if (v == null || !context.mounted) return;
+                        if (v == _BackupAction.restore) {
+                          _restore(context, ref, b);
+                        } else {
+                          _delete(context, ref, b);
+                        }
+                      },
+                    ),
+                  );
+                },
+              ),
       ),
     );
   }

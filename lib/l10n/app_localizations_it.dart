@@ -11534,4 +11534,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sortLowestFirst => 'Dal più basso';
+
+  @override
+  String searchInName(String name) {
+    return 'Cerca in $name';
+  }
 }

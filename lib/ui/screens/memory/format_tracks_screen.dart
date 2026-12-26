@@ -19,6 +19,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/selection_bar.dart';
 import '../../widgets/track_row.dart';
 import '../../widgets/track_row_selection.dart';
+import '../../widgets/page_frame.dart';
 
 /// «MP3»; «Formato sconosciuto» for the tracks with no format.
 String formatLabel(AppLocalizations l, String format) =>
@@ -71,53 +72,50 @@ class _FormatTracksScreenState extends ConsumerState<FormatTracksScreen> {
         appBar: SelectableAppBar(
           listKey: key,
           tracks: shown,
-          normal: CcAppBar(title: title),
+          normal: CcAppBar(compactTitle: true, title: title),
         ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: AsyncBody(
-              value: tracks,
-              onRetry: () => ref.invalidate(memoryFormatTracksProvider(format)),
-              data: (list) => Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      CcDims.margin,
-                      CcDims.gap8,
-                      CcDims.margin,
-                      CcDims.gap8,
-                    ),
-                    child: CcSearchField(
-                      controller: _search,
-                      hint: l.searchHint,
-                      onQuery: (v) => setState(() => _query = v),
-                    ),
+        body: PageFrame.list(
+          child: AsyncBody(
+            value: tracks,
+            onRetry: () => ref.invalidate(memoryFormatTracksProvider(format)),
+            data: (list) => Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    CcDims.margin,
+                    CcDims.gap8,
+                    CcDims.margin,
+                    CcDims.gap8,
                   ),
-                  Expanded(
-                    child: shown.isEmpty
-                        ? EmptyState(
-                            icon: list.isEmpty
-                                ? Icons.audio_file_rounded
-                                : Icons.search_off_rounded,
-                            message: list.isEmpty
-                                ? l.memoryFormatEmpty
-                                : l.noResults,
-                          )
-                        : ListView.builder(
-                            padding: EdgeInsets.zero.withDock(context),
-                            itemCount: shown.length,
-                            itemExtent: extent,
-                            itemBuilder: (_, i) => LiveTrackRow(
-                              track: shown[i],
-                              compact: compact,
-                              selection: selection,
-                              onTap: () => ctrl.playFromList(shown, i),
-                            ),
+                  child: CcSearchField(
+                    controller: _search,
+                    hint: l.searchHint,
+                    onQuery: (v) => setState(() => _query = v),
+                  ),
+                ),
+                Expanded(
+                  child: shown.isEmpty
+                      ? EmptyState(
+                          icon: list.isEmpty
+                              ? Icons.audio_file_rounded
+                              : Icons.search_off_rounded,
+                          message: list.isEmpty
+                              ? l.memoryFormatEmpty
+                              : l.noResults,
+                        )
+                      : ListView.builder(
+                          padding: EdgeInsets.zero.withDock(context),
+                          itemCount: shown.length,
+                          itemExtent: extent,
+                          itemBuilder: (_, i) => LiveTrackRow(
+                            track: shown[i],
+                            compact: compact,
+                            selection: selection,
+                            onTap: () => ctrl.playFromList(shown, i),
                           ),
-                  ),
-                ],
-              ),
+                        ),
+                ),
+              ],
             ),
           ),
         ),
