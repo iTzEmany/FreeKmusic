@@ -26,7 +26,7 @@ import '../../widgets/segmented_blocks.dart';
 import '../../widgets/track_actions.dart' show downloadOnline, showOnlineActions;
 import '../../theme/app_theme.dart' show trackRowExtentOf;
 import '../../widgets/track_row.dart';
-import '../library/library_results.dart' show SearchTracksScreen;
+import '../library/search_tracks_screen.dart';
 import '../now_playing/now_playing_screen.dart' show playFromSearchNotice;
 import '../online/online_selection_scope.dart';
 import '../online/online_song_row.dart';

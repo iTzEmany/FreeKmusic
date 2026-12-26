@@ -1,6 +1,5 @@
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/playlist_delete_providers.dart';
@@ -51,7 +50,7 @@ void main() {
       await c.read(p.future);
     }
     const all = (null, SortKey.title, true, true);
-    const albums = (LibraryKind.album, SortKey.title, true, true);
+    const albums = (ListScreen.albums, SortKey.title, true, true);
     final first = c.read(libraryEntriesProvider(all)).value!;
     expect([for (final e in first) e.title], ['A', 'B']);
     c.read(libraryEntriesProvider(albums));

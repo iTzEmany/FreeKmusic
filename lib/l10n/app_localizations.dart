@@ -367,12 +367,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 album} other{{count} album}}'**
   String albumsCount(int count);
 
-  /// No description provided for @libraryAll.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutto'**
-  String get libraryAll;
-
   /// No description provided for @playlistsCount.
   ///
   /// In it, this message translates to:
@@ -17973,6 +17967,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Intelligenti'**
   String get playlistsSmart;
+
+  /// No description provided for @settingsSearchListSortHint.
+  ///
+  /// In it, this message translates to:
+  /// **'“Ordina per” si cambia dentro ogni pagina della Libreria'**
+  String get settingsSearchListSortHint;
 }
 
 class _AppLocalizationsDelegate

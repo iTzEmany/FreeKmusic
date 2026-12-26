@@ -59,7 +59,6 @@
       }
     }
   },
-  "libraryAll": "Tout",
   "playlistsCount": "{count, plural, =0{0 playlists} one{1 playlist} other{{count} playlists}}",
   "@playlistsCount": {
     "placeholders": {
@@ -6483,5 +6482,6 @@
   "playlistsFilterLabel": "Playlists à afficher",
   "playlistsAll": "Toutes",
   "playlistsMine": "Les vôtres",
-  "playlistsSmart": "Intelligentes"
+  "playlistsSmart": "Intelligentes",
+  "settingsSearchListSortHint": "“Trier par” se change dans chaque page de la bibliothèque"
 }

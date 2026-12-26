@@ -17,7 +17,6 @@ import '../data/db/app_database.dart';
 import '../data/repositories/home_sections.dart';
 import '../data/repositories/library_entries.dart';
 import '../data/repositories/library_queries.dart';
-import '../data/repositories/library_search.dart';
 import '../data/repositories/smart_search.dart';
 import '../data/repositories/track_kinds.dart' show LibraryFilter;
 import '../data/repositories/track_repository.dart';
@@ -35,7 +34,6 @@ import '../data/rules/rule_parser.dart';
 import '../services/library/track_editor.dart';
 import '../services/library/track_file_sync.dart';
 import '../core/paths.dart';
-import 'credits_providers.dart' show searchCreditedProvider;
 import 'database_providers.dart';
 import 'playlist_delete_providers.dart';
 import 'smart_playlist_providers.dart';
@@ -237,18 +235,18 @@ final favoriteCountProvider = StreamProvider<int>(
   (ref) => ref.watch(trackRepositoryProvider).watchCount(favoritesOnly: true),
 );
 
-/// Library rows for a (kind, order): sorted once and kept. [filtered]: the Album and Artisti
+/// Library rows for a (screen, order; null screen = everything): sorted once and kept. [filtered]: the Album and Artisti
 /// screens apply their own filter; the Library buttons never do.
 final libraryEntriesProvider = Provider.family<
   AsyncValue<List<LibraryEntry>>,
-  (LibraryKind?, SortKey, bool, bool)
+  (ListScreen?, SortKey, bool, bool)
 >((ref, key) {
-  final (kind, sort, ascending, filtered) = key;
-  bool has(LibraryKind k) => kind == null || kind == k;
-  final playlists = has(LibraryKind.playlist) ? ref.watch(playlistsProvider) : null;
-  final smart = has(LibraryKind.playlist) ? ref.watch(smartPlaylistsProvider) : null;
-  final albums = has(LibraryKind.album) ? ref.watch(filtered ? filteredAlbumsProvider : albumsProvider) : null;
-  final artists = has(LibraryKind.artist) ? ref.watch(filtered ? filteredArtistsProvider : artistsProvider) : null;
+  final (screen, sort, ascending, filtered) = key;
+  bool has(ListScreen s) => screen == null || screen == s;
+  final playlists = has(ListScreen.playlists) ? ref.watch(playlistsProvider) : null;
+  final smart = has(ListScreen.playlists) ? ref.watch(smartPlaylistsProvider) : null;
+  final albums = has(ListScreen.albums) ? ref.watch(filtered ? filteredAlbumsProvider : albumsProvider) : null;
+  final artists = has(ListScreen.artists) ? ref.watch(filtered ? filteredArtistsProvider : artistsProvider) : null;
   final sources = <AsyncValue<Object>?>[playlists, smart, albums, artists].nonNulls;
   for (final v in sources) {
     if (v.hasError && !v.hasValue) return AsyncError(v.error!, v.stackTrace ?? StackTrace.current);
@@ -260,7 +258,6 @@ final libraryEntriesProvider = Provider.family<
       albums: albums?.value ?? const [],
       artists: artists?.value ?? const [],
       smart: smart?.value ?? const [],
-      kind: kind,
       sort: sort,
       ascending: ascending,
     ),
@@ -451,22 +448,6 @@ final searchTracksProvider = Provider.autoDispose
       if (i == null) return const AsyncLoading();
       return AsyncData(smartSearch(i, text, nowMs: now));
     });
-
-/// What the Library search shows for [text]: a few tracks and a few of each
-/// other kind, computed once per change of the data and not at every build.
-final libraryResultsProvider = Provider.autoDispose
-    .family<LibrarySearchResults, String>(
-      (ref, text) => searchLibrary(
-        text: text,
-        credited: ref.watch(searchCreditedProvider(text)).value ?? const [],
-        tracks: ref.watch(searchTracksProvider(text)).value ?? const [],
-        artists: ref.watch(artistsProvider).value ?? const [],
-        albums: ref.watch(albumsProvider).value ?? const [],
-        playlists: ref.watch(playlistsProvider).value ?? const [],
-        trackLimit: 5,
-        sectionLimit: 3,
-      ),
-    );
 
 /// The music added last, for the empty player (D-379).
 final recentlyAddedTracksProvider = StreamProvider.autoDispose<List<Track>>(

@@ -167,9 +167,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get libraryAll => 'Tout';
-
-  @override
   String playlistsCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -11802,4 +11799,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playlistsSmart => 'Intelligentes';
+
+  @override
+  String get settingsSearchListSortHint =>
+      '“Trier par” se change dans chaque page de la bibliothèque';
 }

@@ -151,6 +151,8 @@ class SettingsSearchResults extends StatelessWidget {
 /// lyrics need a song.
 void openSettingsShortcut(BuildContext context, WidgetRef ref, String id) {
   if (id == 'ListSort') {
+    // One «Ordina per» per page of the Library: say where it is, on the page of buttons.
+    showMsg(context, context.l10n.settingsSearchListSortHint);
     // Asks first if a page there guards unsaved edits.
     ShellNav.popToRoot(ref.read(tabNavigatorKeysProvider)[NavTab.library.index].currentState);
     ref.read(navIndexProvider.notifier).set(NavTab.library.index);

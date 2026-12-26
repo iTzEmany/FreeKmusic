@@ -1,6 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/home_sections.dart';
-import 'package:codecore/data/repositories/library_entries.dart';
 import '../support/library_entry_fakes.dart';
 import 'package:codecore/data/repositories/library_queries.dart' show LastPlay, LibraryQueries;
 import 'package:drift/native.dart';
@@ -159,9 +158,9 @@ void main() {
           queueProvider.overrideWith((ref) => Stream.value(const <Track>[])),
           playContextProvider.overrideWithValue(null),
           recentEntriesProvider.overrideWithValue([
-            fakeEntry(LibraryKind.album, 'k', 'X', played: 70),
-            fakeEntry(LibraryKind.playlist, 'p', 'P', played: 60),
-            fakeEntry(LibraryKind.album, 'z', 'Z', played: 40),
+            fakeEntry(FakeKind.album, 'k', 'X', played: 70),
+            fakeEntry(FakeKind.playlist, 'p', 'P', played: 60),
+            fakeEntry(FakeKind.album, 'z', 'Z', played: 40),
           ]),
         ],
       );
@@ -210,7 +209,7 @@ void main() {
           queueProvider.overrideWith((ref) => Stream.value(const <Track>[])),
           playContextProvider.overrideWithValue(null),
           recentEntriesProvider.overrideWithValue([
-            fakeEntry(LibraryKind.album, 'k', 'X', played: 70, count: 10),
+            fakeEntry(FakeKind.album, 'k', 'X', played: 70, count: 10),
           ]),
         ],
       );

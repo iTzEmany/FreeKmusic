@@ -4,7 +4,6 @@ import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
-import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
@@ -14,7 +13,7 @@ import 'package:codecore/data/repositories/library_queries.dart' show GenreSumma
 import 'package:codecore/ui/widgets/empty_state.dart';
 import 'package:codecore/providers/library_providers.dart' show genresProvider;
 import 'package:codecore/ui/screens/library/library_results.dart' show LibraryResults;
-import 'package:codecore/ui/screens/library/library_toolbar.dart';
+import 'package:codecore/ui/widgets/sort_bar.dart';
 import 'package:codecore/providers/ui_providers.dart' show librarySearchRequestProvider;
 import 'package:codecore/providers/playlist_delete_providers.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
@@ -59,13 +58,12 @@ void main() {
           await h.pump(
             tester,
             Scaffold(
-              body: LibraryToolbar(
+              body: SortBar(
                 countLabel: '2.120 elementi',
-                kind: LibraryKind.album,
+                screen: ListScreen.albums,
                 sort: SortSpec(key, ascending),
-                grid: false,
-                onSort: (_) {},
-                onToggleGrid: () {},
+                onChanged: (_) {},
+                trailing: [IconButton(icon: const Icon(Icons.grid_view_rounded), onPressed: () {})],
               ),
             ),
             locale: locale,

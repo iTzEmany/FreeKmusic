@@ -20,9 +20,21 @@ class ShelfCard {
 /// built only as they show; its height follows the text size and the longest
 /// title of the whole row, so it does not jump while scrolling.
 class CardShelf extends StatelessWidget {
-  const CardShelf({super.key, required this.title, required this.itemCount, required this.itemBuilder});
+  const CardShelf({
+    super.key,
+    required this.title,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.count,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String title;
+
+  /// As in [SectionHeader].
+  final String? count, actionLabel;
+  final VoidCallback? onAction;
   final int itemCount;
   final ShelfCard Function(BuildContext context, int index) itemBuilder;
 
@@ -64,7 +76,7 @@ class CardShelf extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(title),
+        SectionHeader(title, count: count, actionLabel: actionLabel, onAction: onAction),
         SizedBox(
           height: height,
           child: ShelfScroller(

@@ -45,7 +45,7 @@ class LibraryList extends StatelessWidget {
     Widget entryRow(LibraryEntry e) => FocusRing(
       child: InkWell(
       onTap: () => onOpen(e),
-      onLongPress: e.kind == LibraryKind.playlist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
+      onLongPress: e.isPlaylist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
       onSecondaryTapDown: (d) => onMenu(e, d.globalPosition),
       child: Stack(
         fit: StackFit.passthrough,
@@ -83,7 +83,7 @@ class LibraryList extends StatelessWidget {
                   ],
                 ),
               ),
-              if (e.kind == LibraryKind.playlist && !isDesktop)
+              if (e.isPlaylist && !isDesktop)
                 IconButton(
                   tooltip: context.l10n.moreActions,
                   icon: const Icon(Icons.more_vert),

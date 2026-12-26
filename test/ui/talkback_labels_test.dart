@@ -29,7 +29,7 @@ import 'package:codecore/ui/screens/smart/smart_filter_widgets.dart';
 import 'continue_ui_test.dart' show FakeContinue, state;
 
 import 'package:codecore/ui/screens/home/home_blocks.dart';
-import 'package:codecore/ui/screens/library/library_toolbar.dart';
+import 'package:codecore/ui/widgets/sort_bar.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/ui/screens/podcast/podcast_detail_screen.dart';
@@ -223,12 +223,11 @@ void main() {
     await h.pump(
       tester,
       Scaffold(
-        body: LibraryToolbar(
+        body: SortBar(
           countLabel: '3 brani',
+          screen: ListScreen.playlists,
           sort: SortSpec.title,
-          grid: false,
-          onSort: (_) {},
-          onToggleGrid: () {},
+          onChanged: (_) {},
         ),
       ),
     );

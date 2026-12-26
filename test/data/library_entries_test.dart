@@ -72,16 +72,6 @@ void main() {
     expect(titles(e).sublist(1, 3), ['Zeta', 'Mina']);
   });
 
-  test('a kind filter keeps only that kind', () {
-    final e = buildLibraryEntries(
-        playlists: playlists,
-        albums: albums,
-        artists: artists,
-        kind: LibraryKind.artist);
-    expect(titles(e), ['Mina']);
-    expect(e.single.kind, LibraryKind.artist);
-  });
-
   group('sort criteria', () {
     AlbumSummary alb(String t, String? artist, int? year, int plays, int dur, int n) =>
         AlbumSummary(
@@ -100,9 +90,9 @@ void main() {
       alb('C', 'abba', null, 9, 200, 7),
       alb('D', null, 1990, 0, 200, 1),
     ];
-    List<String?> by(SortKey s, {bool? asc, LibraryKind? kind = LibraryKind.album}) =>
+    List<String?> by(SortKey s, {bool? asc}) =>
         titles(buildLibraryEntries(
-            playlists: [], albums: al, artists: [], sort: s, ascending: asc, kind: kind));
+            playlists: [], albums: al, artists: [], sort: s, ascending: asc));
 
     test('artist: accents folded, no artist last in both directions', () {
       expect(by(SortKey.artist), ['C', 'B', 'A', 'D']);
@@ -156,8 +146,8 @@ void main() {
       expect(art.last.id, '');
     });
     test('track count is not offered for the artists tab', () {
-      expect(libraryKeys(LibraryKind.artist), isNot(contains(SortKey.trackCount)));
-      expect(libraryKeys(LibraryKind.album), contains(SortKey.trackCount));
+      expect(libraryKeys(artists: true), isNot(contains(SortKey.trackCount)));
+      expect(libraryKeys(), contains(SortKey.trackCount));
     });
   });
 }

@@ -100,7 +100,7 @@ String syncSettingValue(AppLocalizations l, String key, Object? v) {
       1.15 => l.textLarge,
       _ => '$v',
     },
-    'librarySort' => switch (libraryKeys(null).where((k) => librarySortName(k) == '$v').firstOrNull) {
+    'librarySort' => switch (libraryKeys().where((k) => librarySortName(k) == '$v').firstOrNull) {
       SortKey.recent => l.sortRecent,
       SortKey.added => l.sortAddedRecently,
       SortKey.title => l.sortTitleAToZ,

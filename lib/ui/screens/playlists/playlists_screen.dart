@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../data/repositories/library_entries.dart';
+import '../../../data/sort_spec.dart' show ListScreen;
 import '../../shell/shell_nav.dart';
 import '../../widgets/library_filter_bar.dart' show ChoiceBar;
 import '../../widgets/new_playlist_menu.dart';
@@ -26,7 +27,7 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return LibraryListScreen(
-      kind: LibraryKind.playlist,
+      screen: ListScreen.playlists,
       actions: [NewPlaylistMenu(onSmart: () => ShellNav.open<bool>(context, const SmartPlaylistEditor()))],
       filters: ChoiceBar<_Which>(
         label: l.playlistsFilterLabel,

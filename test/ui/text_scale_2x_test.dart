@@ -27,6 +27,8 @@ import 'package:codecore/ui/widgets/playlist_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
+import 'package:codecore/ui/screens/library/albums_screen.dart';
+import 'package:codecore/ui/screens/library/artists_screen.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
@@ -113,6 +115,9 @@ void main() {
   }
 
   final rows = <String, Widget Function(int importId)>{
+    'library': (_) => const Scaffold(body: LibraryScreen()),
+    'albums': (_) => const AlbumsScreen(),
+    'artists': (_) => const ArtistsScreen(),
     'playlists': (_) => const PlaylistsScreen(),
     'import detail': (id) => ImportDetailScreen(importId: id),
     'second opinion log': (_) => const SecondOpinionLogScreen(),

@@ -30,9 +30,9 @@ class LibraryShortcutsSection extends ConsumerWidget {
   const LibraryShortcutsSection({super.key});
 
   /// The cover of the first item of that list, in the list's own order.
-  Widget Function(double)? _cover(WidgetRef ref, LibraryKind kind, ListScreen screen) {
+  Widget Function(double)? _cover(WidgetRef ref, ListScreen screen) {
     final sort = ref.watch(listSortProvider(screen));
-    final entries = ref.watch(libraryEntriesProvider((kind, sort.key, sort.ascending, false))).value;
+    final entries = ref.watch(libraryEntriesProvider((screen, sort.key, sort.ascending, false))).value;
     // Not the unknown artist, which is not counted either.
     final first = entries?.where((e) => e is! ArtistEntry || e.artist.key.isNotEmpty).firstOrNull;
     return first == null ? null : (size) => libraryEntryCover(first, size);
@@ -67,21 +67,21 @@ class LibraryShortcutsSection extends ConsumerWidget {
               label: l.navPlaylists,
               count: playlistCount,
               icon: Icons.queue_music_rounded,
-              cover: _cover(ref, LibraryKind.playlist, ListScreen.playlists),
+              cover: _cover(ref, ListScreen.playlists),
               onTap: () => open(const PlaylistsScreen()),
             ),
             LibraryBigShortcut(
               label: l.albums,
               count: albumCount,
               icon: Icons.album_rounded,
-              cover: _cover(ref, LibraryKind.album, ListScreen.albums),
+              cover: _cover(ref, ListScreen.albums),
               onTap: () => open(const AlbumsScreen()),
             ),
             LibraryBigShortcut(
               label: l.artists,
               count: artistCount,
               icon: Icons.person_rounded,
-              cover: _cover(ref, LibraryKind.artist, ListScreen.artists),
+              cover: _cover(ref, ListScreen.artists),
               onTap: () => open(const ArtistsScreen()),
             ),
           ],

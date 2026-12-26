@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/text_utils.dart';
 import '../../../data/repositories/library_entries.dart';
 import '../../../data/repositories/track_kinds.dart' show LibraryFilter;
-import '../../../data/settings/list_sorts.dart';
 import '../../../data/sort_spec.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/folder_actions.dart';
@@ -35,9 +34,10 @@ import 'library_list.dart';
 /// The one screen of Playlist, Album and Artisti: title, search field, filters, count with «Ordina
 /// per», then the list or the grid.
 class LibraryListScreen extends ConsumerStatefulWidget {
-  const LibraryListScreen({super.key, required this.kind, this.actions, this.filters, this.where});
+  const LibraryListScreen({super.key, required this.screen, this.actions, this.filters, this.where});
 
-  final LibraryKind kind;
+  /// [ListScreen.playlists], [ListScreen.albums] or [ListScreen.artists].
+  final ListScreen screen;
   final List<Widget>? actions;
 
   /// The playlists' own chips and their test; Album and Artisti have the storage filter.
@@ -52,8 +52,7 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
   final _search = TextEditingController();
   String _text = '';
 
-  LibraryKind get _kind => widget.kind;
-  ListScreen get _screen => libraryScreenOf(_kind);
+  ListScreen get _screen => widget.screen;
 
   @override
   void dispose() {
@@ -63,32 +62,32 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
 
   String _title() {
     final l = context.l10n;
-    return switch (_kind) {
-      LibraryKind.playlist => l.navPlaylists,
-      LibraryKind.album => l.albums,
-      LibraryKind.artist => l.artists,
+    return switch (_screen) {
+      ListScreen.albums => l.albums,
+      ListScreen.artists => l.artists,
+      _ => l.navPlaylists,
     };
   }
 
   String _count(List<LibraryEntry> entries) {
     final l = context.l10n;
-    return switch (_kind) {
-      LibraryKind.playlist => l.playlistsCount(entries.length),
-      LibraryKind.album => l.albumsCount(entries.length),
+    return switch (_screen) {
+      ListScreen.albums => l.albumsCount(entries.length),
       // The unknown artist is listed but not counted, as on the Library button.
-      LibraryKind.artist => l.artistsCount(entries.where((e) => e.id.isNotEmpty).length),
+      ListScreen.artists => l.artistsCount(entries.where((e) => e.id.isNotEmpty).length),
+      _ => l.playlistsCount(entries.length),
     };
   }
 
   void _retry() {
-    switch (_kind) {
-      case LibraryKind.playlist:
+    switch (_screen) {
+      case ListScreen.albums:
+        ref.invalidate(filteredAlbumsProvider);
+      case ListScreen.artists:
+        ref.invalidate(filteredArtistsProvider);
+      default:
         ref.invalidate(playlistsProvider);
         ref.invalidate(smartPlaylistsProvider);
-      case LibraryKind.album:
-        ref.invalidate(filteredAlbumsProvider);
-      case LibraryKind.artist:
-        ref.invalidate(filteredArtistsProvider);
     }
   }
 
@@ -113,7 +112,7 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
 
   Widget _empty() {
     final l = context.l10n;
-    if (_kind == LibraryKind.playlist) {
+    if (_screen == ListScreen.playlists) {
       return EmptyState(
         icon: Icons.queue_music_rounded,
         message: l.noPlaylists,
@@ -126,8 +125,8 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
       );
     }
     return EmptyState(
-      icon: _kind == LibraryKind.album ? Icons.album_rounded : Icons.person_rounded,
-      message: _kind == LibraryKind.album ? l.libraryNoAlbums : l.libraryNoArtists,
+      icon: _screen == ListScreen.albums ? Icons.album_rounded : Icons.person_rounded,
+      message: _screen == ListScreen.albums ? l.libraryNoAlbums : l.libraryNoArtists,
       actionLabel: l.addFolder,
       onAction: () => addFolderAndScan(ref),
     );
@@ -141,23 +140,27 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
         .update((s) => s.copyWith(libraryGrid: grid, libraryDensity: density));
     return [
       if (grid && MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint)
-        SegmentedButton<int>(
-          key: const ValueKey('library-density'),
-          showSelectedIcon: false,
-          segments: [
-            for (final (i, t, name) in [
-              (0, 'S', l.densitySmall),
-              (1, 'M', l.densityMedium),
-              (2, 'L', l.densityLarge),
-            ])
-              ButtonSegment(
-                value: i,
-                label: Semantics(label: name, excludeSemantics: true, child: Text(t)),
-                tooltip: l.viewDensity,
-              ),
-          ],
-          selected: {density},
-          onSelectionChanged: (v) => save(density: v.first),
+        Padding(
+          // Clear of «Ordina per».
+          padding: const EdgeInsetsDirectional.only(start: CcDims.gap8),
+          child: SegmentedButton<int>(
+            key: const ValueKey('library-density'),
+            showSelectedIcon: false,
+            segments: [
+              for (final (i, t, name) in [
+                (0, 'S', l.densitySmall),
+                (1, 'M', l.densityMedium),
+                (2, 'L', l.densityLarge),
+              ])
+                ButtonSegment(
+                  value: i,
+                  label: Semantics(label: name, excludeSemantics: true, child: Text(t)),
+                  tooltip: l.viewDensity,
+                ),
+            ],
+            selected: {density},
+            onSelectionChanged: (v) => save(density: v.first),
+          ),
         ),
       IconButton(
         tooltip: grid ? l.viewAsList : l.viewAsGrid,
@@ -179,7 +182,7 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_kind != LibraryKind.playlist) LibraryFilterBar(screen: _screen),
+        if (_screen != ListScreen.playlists) LibraryFilterBar(screen: _screen),
         ?widget.filters,
         SortBar(
           countLabel: _count(entries),
@@ -215,7 +218,7 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
   @override
   Widget build(BuildContext context) {
     final sort = ref.watch(listSortProvider(_screen));
-    final narrowed = _kind != LibraryKind.playlist && ref.watch(libraryFilterProvider(_screen)) != LibraryFilter.all;
+    final narrowed = _screen != ListScreen.playlists && ref.watch(libraryFilterProvider(_screen)) != LibraryFilter.all;
     return Scaffold(
       appBar: CcAppBar(title: _title(), actions: widget.actions),
       body: PageFrame.list(
@@ -224,7 +227,7 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
             PageSearchBar(controller: _search, name: _title(), onQuery: (v) => setState(() => _text = v)),
             Expanded(
               child: AsyncBody(
-                value: ref.watch(libraryEntriesProvider((_kind, sort.key, sort.ascending, true))),
+                value: ref.watch(libraryEntriesProvider((_screen, sort.key, sort.ascending, true))),
                 onRetry: _retry,
                 data: (all) => _content(all, sort, narrowed),
               ),

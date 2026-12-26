@@ -1,6 +1,7 @@
 import 'package:codecore/core/online/credits.dart' show creditNameKey;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/ui/screens/library/search_section_screen.dart';
+import 'package:codecore/ui/widgets/card_shelf.dart';
 import 'package:codecore/ui/widgets/empty_state.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:drift/drift.dart' show Value;
@@ -100,7 +101,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('results are rows: no main card, no Tutti under the limits', (
+  testWidgets('albums are a shelf with the total and «Tutti»; an empty group vanishes', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(400, 900);
@@ -120,13 +121,8 @@ void main() {
       findsNothing,
       reason: 'empty section vanishes',
     );
-    expect(find.text('Tutti'), findsNothing);
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is ListView && w.scrollDirection == Axis.horizontal,
-      ),
-      findsNothing,
-    );
+    expect(find.byType(CardShelf), findsNWidgets(1), reason: 'albums only');
+    expect(find.text('Tutti'), findsWidgets);
     await h.dispose(tester);
   });
 
@@ -163,7 +159,7 @@ void main() {
     await _settle(tester);
     expect(find.text('Disc 4'), findsNothing, reason: 'only three are shown');
     expect(find.text('Tutti'), findsWidgets);
-    await tester.tap(find.text('Tutti').first);
+    await tester.tap(find.widgetWithText(TextButton, 'Tutti').last);
     await tester.pumpAndSettle();
     expect(find.byType(SearchSectionScreen), findsOneWidget);
     for (var i = 0; i < 5; i++) {

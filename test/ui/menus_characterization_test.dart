@@ -41,7 +41,7 @@ import 'package:codecore/providers/sleep_timer_provider.dart';
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:codecore/ui/screens/library/favorites_screen.dart';
-import 'package:codecore/ui/screens/library/library_toolbar.dart';
+import 'package:codecore/ui/widgets/sort_bar.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/screens/now_playing/suggestions_screen.dart';
@@ -588,7 +588,7 @@ void main() {
     await _choose(tester, 'Titolo');
     expect(
       find.descendant(
-        of: find.byType(LibraryToolbar),
+        of: find.byType(SortBar),
         matching: find.textContaining('Titolo A-Z'),
       ),
       findsOneWidget,

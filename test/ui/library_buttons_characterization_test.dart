@@ -91,7 +91,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('the lens finds tracks, credits, artists, albums and normal playlists only', (t) async {
+  testWidgets('the lens finds everything saved', (t) async {
     final h = await pumpLibrary(t, width: 900);
     final db = h.db;
     await db.into(db.tracks).insert(TracksCompanion.insert(
@@ -111,15 +111,18 @@ void main() {
     await t.enterText(find.byType(TextField), 'Zeta');
     await t.pump(const Duration(milliseconds: 300));
     await indexReady(t);
-    Finder inResults(String s) => find.descendant(of: find.byType(LibraryResults), matching: find.text(s));
+    Finder inResults(String s, {bool skipOffstage = true}) => find.descendant(
+        of: find.byType(LibraryResults), matching: find.text(s, skipOffstage: skipOffstage), skipOffstage: skipOffstage);
     await pumpUntil(
         t,
         () => ['Zeta Song', 'Zeta Album', 'Zeta Artist', 'Zeta Mix', 'Song 0']
             .every((s) => inResults(s).evaluate().isNotEmpty),
         reason: 'track, album, artist, playlist and credited track');
     // Flipped by F-1745 (fase 263)
+    await t.scrollUntilVisible(inResults('Zeta FM'), 200,
+        scrollable: find.descendant(of: find.byType(LibraryResults), matching: find.byType(Scrollable)).first);
     for (final s in ['Zeta Smart', 'Zeta Cast', 'Zeta FM', 'Zetacore']) {
-      expect(inResults(s), findsNothing, reason: s);
+      expect(inResults(s, skipOffstage: false), findsOneWidget, reason: s);
     }
     await h.dispose(t);
   });

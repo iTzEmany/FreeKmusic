@@ -3,15 +3,17 @@ import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 
+enum FakeKind { playlist, album, artist }
+
 /// A Library entry of [kind] with just the fields the Home tests read.
 LibraryEntry fakeEntry(
-  LibraryKind kind,
+  FakeKind kind,
   String id,
   String? title, {
   int count = 1,
   int? played,
 }) => switch (kind) {
-  LibraryKind.album => AlbumEntry(
+  FakeKind.album => AlbumEntry(
     AlbumSummary(
       albumKey: id,
       title: title,
@@ -24,7 +26,7 @@ LibraryEntry fakeEntry(
       lastPlayedAt: played,
     ),
   ),
-  LibraryKind.artist => ArtistEntry(
+  FakeKind.artist => ArtistEntry(
     ArtistSummary(
       key: id,
       name: title,
@@ -33,7 +35,7 @@ LibraryEntry fakeEntry(
       lastPlayedAt: played,
     ),
   ),
-  LibraryKind.playlist => PlaylistEntry(
+  FakeKind.playlist => PlaylistEntry(
     PlaylistSummary(
       Playlist(
         id: id.hashCode & 0xffff,

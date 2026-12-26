@@ -170,8 +170,8 @@ List<ResumeItem> recentResumeItems({
     }
     for (final e in entries) {
       if (area == ResumeArea.album
-          ? e.kind == LibraryKind.album && e.id == t.albumKey
-          : e.kind == LibraryKind.playlist && name != null && e.title == name) {
+          ? e is AlbumEntry && e.id == t.albumKey
+          : e.isPlaylist && name != null && e.title == name) {
         return e;
       }
     }
@@ -194,7 +194,7 @@ List<ResumeItem> recentResumeItems({
             progress: now ? (index + 1) / queue.length : null,
             lastTrackId: now ? null : play.track.id,
           ),
-          '${e.kind.name}${e.id}',
+          e.resumeKey,
         );
       }
       continue;
@@ -221,13 +221,13 @@ List<ResumeItem> recentResumeItems({
   for (final e in entries) {
     final at = e.lastPlayedAt;
     if (at == null) continue;
-    final area = switch (e.kind) {
-      LibraryKind.album => ResumeArea.album,
-      LibraryKind.playlist => ResumeArea.playlist,
-      LibraryKind.artist => null,
+    final area = switch (e) {
+      AlbumEntry() => ResumeArea.album,
+      PlaylistEntry() || SmartEntry() => ResumeArea.playlist,
+      ArtistEntry() => null,
     };
     if (area != null) {
-      offer(ResumeItem(area, at, entry: e), '${e.kind.name}${e.id}');
+      offer(ResumeItem(area, at, entry: e), e.resumeKey);
     }
   }
   for (final r in radios) {

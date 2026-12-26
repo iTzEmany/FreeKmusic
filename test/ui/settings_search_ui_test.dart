@@ -219,8 +219,16 @@ void main() {
     final h = await pumpSettings(t);
     final container = ProviderScope.containerOf(t.element(find.byType(SettingsScreen)));
     await searchFor(t, 'ordine');
-    await _tapResult(t, 'ListSort');
+    await t.ensureVisible(searchResult('ListSort'));
+    await t.pumpAndSettle();
+    // Not to the end: the snackbar would be gone.
+    await t.tap(searchResult('ListSort'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
     expect(container.read(navIndexProvider), NavTab.library.index);
+    expect(find.text('“Ordina per” si cambia dentro ogni pagina della Libreria'), findsOneWidget);
+    ScaffoldMessenger.of(t.element(find.byType(SettingsScreen))).removeCurrentSnackBar();
+    await t.pumpAndSettle();
     for (final (q, id, screen) in [('memoria', 'Memory', MemoryScreen), ('registro', 'Log', ActivityLogScreen)]) {
       await searchFor(t, q);
       await t.ensureVisible(searchResult(id));

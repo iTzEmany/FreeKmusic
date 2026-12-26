@@ -134,7 +134,7 @@ final Map<String, _Spec> _synced = {
     (s) => s.librarySort,
     // Only an old device's pair is ever applied: it counts for the three lists (see [planSettings]).
     (s, v) => s.copyWith(librarySort: v, listSorts: withoutLibrarySorts(s.listSorts)),
-    [for (final k in libraryKeys(null)) librarySortName(k)],
+    [for (final k in libraryKeys()) librarySortName(k)],
   ),
   // Null here (the criterion's own direction) is not sent, so the other device keeps its choice.
   PrefKeys.librarySortAscending: _flag(

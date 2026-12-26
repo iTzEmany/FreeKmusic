@@ -38,7 +38,7 @@ class LibraryGrid extends StatelessWidget {
           radius: BorderRadius.circular(CcDims.rGrid),
           child: InkWell(
           onTap: () => onOpen(e),
-          onLongPress: e.kind == LibraryKind.playlist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
+          onLongPress: e.isPlaylist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
           onSecondaryTapDown: (d) => onMenu(e, d.globalPosition),
           borderRadius: BorderRadius.circular(CcDims.rGrid),
           child: Padding(
