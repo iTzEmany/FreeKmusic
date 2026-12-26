@@ -132,54 +132,28 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     }
   }
 
-  void _saveOrder(int id, SortKey sort, bool ascending) {
+  void _saveOrder(int id, SortSpec sort) {
     // Reordering only exists in the personal order.
-    if (sort != SortKey.personal) _editing = false;
+    if (sort.key != SortKey.personal) _editing = false;
     ref.read(settingsProvider.notifier).update((s) {
       final m = {...s.playlistSorts};
       final key = PlaylistRef(PlaylistKind.normal, id).settingsKey;
-      if (sort == SortKey.personal) {
+      if (sort.key == SortKey.personal) {
         m.remove(key);
       } else {
-        m[key] = SortSpec(sort, ascending).encode();
+        m[key] = sort.encode();
       }
       return s.copyWith(playlistSorts: m);
     });
   }
 
-  void _pickSort(int id) {
-    final l = context.l10n;
-    final cur = PlaylistOrder.parse(
+  void _pickSort(int id) => showSortSheet(
+    context: context,
+    selected: PlaylistOrder.parse(
       ref.read(settingsProvider).playlistSorts[PlaylistRef(PlaylistKind.normal, id).settingsKey],
-    );
-    String name(SortKey s) => switch (s) {
-      SortKey.personal => l.sortPersonal,
-      SortKey.title => l.sortTitle,
-      SortKey.artist => l.sortArtist,
-      SortKey.album => l.sortAlbum,
-      SortKey.year => l.sortYear,
-      SortKey.added => l.sortAddedRecently,
-      SortKey.recent => l.sortRecent,
-      SortKey.plays => l.sortMostPlayed,
-      SortKey.duration => l.sortDuration,
-      _ => l.sortDefault, // not offered here
-    };
-    showSortSheet<SortKey>(
-      context: context,
-      choices: [
-        for (final o in ListScreen.tracks.keys)
-          SortChoice(
-            o,
-            name(o),
-            hasDirection: o != SortKey.personal,
-            ascendingByDefault: o.ascendingForTracks,
-          ),
-      ],
-      selected: cur.key,
-      ascending: cur.ascending,
-      onChanged: (v, asc) => _saveOrder(id, v, asc),
-    );
-  }
+    ),
+    onChanged: (sort) => _saveOrder(id, sort),
+  );
 
   List<List<CcAction<_PlaylistAction>>> _menuGroups(bool hasCustomCover, bool personal, List<Track> tracks) {
     final l = context.l10n;
@@ -322,7 +296,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
             TableColumn.number => SortKey.personal,
           };
           // Another column starts as its criterion does (duration: longest first), the same one flips.
-          _saveOrder(id, sort, c == current?.column ? next.ascending : sort.ascendingForTracks);
+          _saveOrder(id, SortSpec(sort, c == current?.column ? next.ascending : sort.ascendingForTracks));
         },
         lead: (t) => TrackAction(
           Icons.playlist_remove_rounded,

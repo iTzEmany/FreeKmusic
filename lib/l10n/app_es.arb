@@ -457,10 +457,6 @@
   "sortTitleAToZ": "Título A–Z",
   "sortMostPlayed": "Más escuchadas",
   "sortTrackCount": "Número de canciones",
-  "sortRecentShort": "Recientes",
-  "sortAddedShort": "Añadidos",
-  "sortTrackCountShort": "Temas",
-  "sortMostPlayedShort": "Más escuchadas",
   "sortAscending": "Ascendente",
   "sortDescending": "Descendente",
   "viewAsGrid": "Ver como cuadrícula",
@@ -6226,5 +6222,18 @@
       }
     }
   },
-  "syncSettingListSorts": "Orden de las listas"
+  "syncSettingListSorts": "Orden de las listas",
+  "sortName": "Nombre",
+  "sortAddedDate": "Fecha de incorporación",
+  "sortLastPlayed": "Última escucha",
+  "sortAlbumCount": "Número de álbumes",
+  "sortFavorited": "Añadidos a favoritos",
+  "sortFollowed": "Seguidos recientemente",
+  "sortLastEpisode": "Último episodio",
+  "sortAtoZ": "A-Z",
+  "sortZtoA": "Z-A",
+  "sortNewestFirst": "Primero los más recientes",
+  "sortOldestFirst": "Primero los más antiguos",
+  "sortHighestFirst": "De mayor a menor",
+  "sortLowestFirst": "De menor a mayor"
 }

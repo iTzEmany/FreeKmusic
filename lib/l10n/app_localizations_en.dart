@@ -1138,18 +1138,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortTrackCount => 'Number of tracks';
 
   @override
-  String get sortRecentShort => 'Recent';
-
-  @override
-  String get sortAddedShort => 'Added';
-
-  @override
-  String get sortTrackCountShort => 'Tracks';
-
-  @override
-  String get sortMostPlayedShort => 'Most played';
-
-  @override
   String get sortAscending => 'Ascending';
 
   @override
@@ -11459,4 +11447,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncSettingListSorts => 'List order';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortAddedDate => 'Date added';
+
+  @override
+  String get sortLastPlayed => 'Last played';
+
+  @override
+  String get sortAlbumCount => 'Number of albums';
+
+  @override
+  String get sortFavorited => 'Added to favourites';
+
+  @override
+  String get sortFollowed => 'Recently followed';
+
+  @override
+  String get sortLastEpisode => 'Latest episode';
+
+  @override
+  String get sortAtoZ => 'A-Z';
+
+  @override
+  String get sortZtoA => 'Z-A';
+
+  @override
+  String get sortNewestFirst => 'Newest first';
+
+  @override
+  String get sortOldestFirst => 'Oldest first';
+
+  @override
+  String get sortHighestFirst => 'Highest first';
+
+  @override
+  String get sortLowestFirst => 'Lowest first';
 }

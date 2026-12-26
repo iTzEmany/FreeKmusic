@@ -1,3 +1,4 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -68,32 +69,31 @@ Future<void> _insertSaved(Harness h) => h.db.into(h.db.tracks).insert(
 );
 
 void main() {
-  testWidgets('the sort button label is not truncated at 360 dp, for every criterion and language',
-      (tester) async {
+  testWidgets('the sort row is whole at 360 dp, for every criterion, direction and language', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester);
     for (final locale in AppLocalizations.supportedLocales) {
-      for (final s in libraryKeys(null)) {
-        await h.pump(
-          tester,
-          Scaffold(
-            body: LibraryToolbar(
-              countLabel: '2.120 elementi',
-              sort: s,
-              ascending: false,
-              grid: false,
-              onSort: (_, _) {},
-              onToggleGrid: () {},
+      for (final key in ListScreen.albums.keys) {
+        for (final ascending in [true, false]) {
+          await h.pump(
+            tester,
+            Scaffold(
+              body: LibraryToolbar(
+                countLabel: '2.120 elementi',
+                kind: LibraryKind.album,
+                sort: SortSpec(key, ascending),
+                grid: false,
+                onSort: (_) {},
+                onToggleGrid: () {},
+              ),
             ),
-          ),
-          locale: locale,
-        );
-        expect(tester.takeException(), isNull, reason: '$locale/$s');
-        final label = find.descendant(of: find.byType(InkWell), matching: find.byType(Text));
-        final p = tester.renderObject<RenderParagraph>(label);
-        expect(p.didExceedMaxLines, isFalse, reason: '$locale/$s');
+            locale: locale,
+          );
+          expect(tester.takeException(), isNull, reason: '$locale/$key');
+          expect(tester.getRect(find.byKey(const ValueKey('sort-button'))).right, lessThanOrEqualTo(360 - 48));
+        }
       }
     }
     await h.dispose(tester);
@@ -117,6 +117,15 @@ void main() {
     await _settle(tester);
     return h;
   }
+
+  testWidgets('the sort button is one node that says criterion and direction', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final h = await open(tester);
+    expect(find.bySemanticsLabel('Ordina per: Ultimo ascolto, Prima i più recenti'), findsOneWidget);
+    expect(find.textContaining('Ordina per Ultimo ascolto, prima i più recenti'), findsOneWidget);
+    semantics.dispose();
+    await h.dispose(tester);
+  });
 
   testWidgets('blocks filter the list and the count follows', (t) async {
     final h = await open(t);
@@ -206,7 +215,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Cerca, disattivato|disabled')), findsNothing);
     expect(t.getRect(find.byType(TextField)).bottom, lessThanOrEqualTo(tabs.dy));
     // The sort row is closed, the tabs stay where they were and answer.
-    expect(find.text('Recenti').hitTestable(), findsNothing);
+    expect(find.byKey(const ValueKey('sort-button')).hitTestable(), findsNothing);
     expect(
       find.ancestor(
         of: find.byType(LibraryToolbar),
@@ -231,7 +240,7 @@ void main() {
     await _settle(t);
     expect(find.byType(CcSearchField), findsNothing);
     expect(find.text('Libreria').hitTestable(), findsOneWidget);
-    expect(find.text('Recenti').hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('sort-button')).hitTestable(), findsOneWidget);
     sem.dispose();
     await h.dispose(t);
   });
@@ -341,8 +350,10 @@ void main() {
     final full = t.getRect(island).height;
     final tabsTop = t.getTopLeft(tabs).dy;
     expect(find.text('Libreria').hitTestable(), findsOneWidget);
-    expect(find.text('Recenti').hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('sort-button')).hitTestable(), findsOneWidget);
 
+    // The sort row may wrap: its own height is what it gives up.
+    final both = 56 + t.getSize(find.byType(LibraryToolbar)).height;
     await scrollBy(t, 60);
     final s1 = offset(t);
     expect(s1, inInclusiveRange(32, 56));
@@ -350,19 +361,19 @@ void main() {
     expect(tabsTop - t.getTopLeft(tabs).dy, closeTo(s1, 0.5));
     expect(full - t.getRect(island).height, closeTo(s1, 0.5));
     expect(find.text('Libreria').hitTestable(), findsNothing);
-    expect(find.text('Recenti').hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('sort-button')).hitTestable(), findsOneWidget);
 
     await scrollBy(t, 300);
     // Both gone, the tabs 56 up and still on screen and tappable.
-    expect(full - t.getRect(island).height, closeTo(104, 0.5));
+    expect(full - t.getRect(island).height, closeTo(both, 0.5));
     expect(tabsTop - t.getTopLeft(tabs).dy, closeTo(56, 0.5));
-    expect(find.text('Recenti').hitTestable(), findsNothing);
+    expect(find.byKey(const ValueKey('sort-button')).hitTestable(), findsNothing);
     expect(find.text('Playlist').hitTestable(), findsOneWidget);
 
     // Back up by a little: the sort row returns first, the title waits.
     await scrollBy(t, -70);
-    expect(full - t.getRect(island).height, inInclusiveRange(28, 56));
-    expect(find.text('Recenti').hitTestable(), findsOneWidget);
+    expect(full - t.getRect(island).height, inInclusiveRange(both - 76, both - 48));
+    expect(find.byKey(const ValueKey('sort-button')).hitTestable(), findsOneWidget);
     expect(find.text('Libreria').hitTestable(), findsNothing);
 
     await scrollBy(t, -2000);
@@ -541,7 +552,7 @@ void main() {
     final h = await open(t, width: 900);
     expect(t.takeException(), isNull);
     final isl = t.getRect(find.byType(LibraryIsland));
-    for (final f in [find.text('Libreria'), find.text('Recenti'), find.text('Tutto')]) {
+    for (final f in [find.text('Libreria'), find.byKey(const ValueKey('sort-button')), find.text('Tutto')]) {
       final r = t.getRect(f);
       expect(r.top, greaterThanOrEqualTo(isl.top));
       expect(r.bottom, lessThanOrEqualTo(isl.bottom));
@@ -569,7 +580,7 @@ void main() {
     expect(t.getRect(find.byTooltip('Altre azioni')).bottom, lessThan(t.getTopLeft(find.byKey(const ValueKey('library-tabs'))).dy));
     for (final f in [
       find.descendant(of: find.byType(LibraryIsland), matching: find.byType(IconButton)),
-      find.ancestor(of: find.text('Recenti'), matching: find.byType(InkWell)),
+      find.byKey(const ValueKey('sort-button')),
       find.ancestor(of: find.text('Playlist'), matching: find.byType(InkWell)),
     ]) {
       for (final e in f.evaluate()) {
@@ -681,26 +692,26 @@ void main() {
 
   testWidgets('sort sheet names last played and date added', (t) async {
     final h = await open(t);
-    await t.tap(find.text('Recenti'));
+    await t.tap(find.byKey(const ValueKey('sort-button')));
     await t.pumpAndSettle();
-    expect(find.text('Aggiunti di recente'), findsOneWidget);
+    expect(find.text('Data di aggiunta'), findsOneWidget);
     await h.dispose(t);
   });
 
   testWidgets('sort menu switches to A–Z', (t) async {
     final h = await open(t);
-    await t.tap(find.text('Recenti'));
+    await t.tap(find.byKey(const ValueKey('sort-button')));
     await t.pumpAndSettle();
-    await t.tap(find.text('Titolo A–Z').last);
+    await t.tap(find.text('Titolo').last);
     await t.pumpAndSettle();
     await _settle(t);
-    expect(find.text('Titolo'), findsOneWidget);
+    expect(find.textContaining('Titolo A-Z'), findsOneWidget);
     await h.dispose(t);
   });
 
-  testWidgets('sort sheet: track count not on the artists tab; «Più ascoltati» is saved descending', (t) async {
+  testWidgets('sort sheet: albums and artists have their criteria; «Più ascoltati» is saved descending', (t) async {
     final h = await open(t);
-    await t.tap(find.text('Recenti'));
+    await t.tap(find.byKey(const ValueKey('sort-button')));
     await t.pumpAndSettle();
     expect(find.text('Numero di brani'), findsOneWidget);
     await t.tap(find.text('Più ascoltati'));
@@ -709,9 +720,11 @@ void main() {
     expect((s.librarySort, s.librarySortAscending), ('plays', false));
     await t.tap(find.text('Artisti').first);
     await _settle(t);
-    await t.tap(find.text('Recenti')); // the artists keep their own order
+    await t.tap(find.byKey(const ValueKey('sort-button'))); // the artists keep their own order
     await t.pumpAndSettle();
-    expect(find.text('Numero di brani'), findsNothing);
+    expect(find.text('Numero di album'), findsOneWidget);
+    expect(find.text('Numero di brani'), findsOneWidget);
+    expect(find.text('Anno'), findsNothing);
     await h.dispose(t);
   });
 
@@ -722,9 +735,9 @@ void main() {
     await _settle(t);
     await t.tap(find.text('Artisti').first);
     await _settle(t);
-    await t.tap(find.text('Titolo'));
+    await t.tap(find.byKey(const ValueKey('sort-button')));
     await t.pumpAndSettle();
-    await t.tap(find.text('Decrescente'));
+    await t.tap(find.text('Z-A'));
     await t.pumpAndSettle();
     final s = c.read(settingsProvider);
     expect(s.listSorts, {'artists': 'title:desc', 'albums': 'trackCount:asc', 'playlists': 'trackCount:asc'});
@@ -961,9 +974,9 @@ void main() {
     }
     await _settle(t);
     expect(find.text('A'), findsNothing);
-    await t.tap(find.text('Recenti'));
+    await t.tap(find.byKey(const ValueKey('sort-button')));
     await t.pumpAndSettle();
-    await t.tap(find.text('Titolo A–Z').last);
+    await t.tap(find.text('Titolo').last);
     await t.pumpAndSettle();
     await _settle(t);
     // Headers only: covers may also show an initial.
@@ -1062,9 +1075,9 @@ void main() {
       await tab('Tutto');
       expect(order(everything), recentAll);
 
-      await t.tap(find.text('Recenti'));
+      await t.tap(find.byKey(const ValueKey('sort-button')));
       await t.pumpAndSettle();
-      await t.tap(find.text('Titolo A–Z').last);
+      await t.tap(find.text('Titolo').last);
       await t.pumpAndSettle();
       await _settle(t);
       const alphaAll = [

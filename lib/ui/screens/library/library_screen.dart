@@ -61,6 +61,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final _shrink = ValueNotifier<double>(0);
   double _tabsHeight =
       libraryIslandTabsHeight; // tabs + scan status, reported by the island
+  double _toolbarHeight = libraryIslandTabsHeight; // the sort row, which may wrap
 
   @override
   void dispose() {
@@ -167,8 +168,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   /// The list (or its empty, error and loading states) and the count label.
   (Widget, String) _body(
-    SortKey sort,
-    bool ascending,
+    SortSpec sort,
     bool grid,
     int density,
     double inset,
@@ -182,7 +182,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final artists = ref.watch(
       filtered ? filteredArtistsProvider : artistsProvider,
     );
-    final built = ref.watch(libraryEntriesProvider((_kind, sort, ascending)));
+    final built = ref.watch(libraryEntriesProvider((_kind, sort.key, sort.ascending)));
     final folders = ref.watch(foldersProvider).value;
     final trackCount = ref.watch(trackCountProvider).value ?? 0;
     final denied = !ref.watch(audioPermissionProvider);
@@ -256,7 +256,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               entries: entries,
               onOpen: _open,
               onMenu: _menu,
-              showLetters: sort == SortKey.title,
+              showLetters: sort.key == SortKey.title,
             );
     }
 
@@ -289,12 +289,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         savedGrid ??
         MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     final screen = libraryScreenOf(_kind);
-    final SortSpec(key: sort, :ascending) = ref.watch(listSortProvider(screen));
+    final sort = ref.watch(listSortProvider(screen));
 
     // The list starts under the island, which floats above it.
-    final rows = LibraryIslandRows.of(context);
+    final rows = LibraryIslandRows.of(context, _toolbarHeight);
     final inset = CcDims.gap12 + rows.fullHeight(_tabsHeight) + CcDims.gap8;
-    final (body, count) = _body(sort, ascending, grid, density, inset);
+    final (body, count) = _body(sort, grid, density, inset);
 
     ref.listen(librarySearchRequestProvider, (_, _) {
       if (!_searching) _setSearching(true);
@@ -369,15 +369,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     onKind: _setKind,
                     countLabel: count,
                     sort: sort,
-                    ascending: ascending,
                     grid: grid,
                     density: density,
                     onDensity: (d) => _setSettings(density: d),
-                    onSort: (s, asc) => ref.read(listSortProvider(screen).notifier).set(SortSpec(s, asc)),
+                    onSort: ref.read(listSortProvider(screen).notifier).set,
                     onToggleGrid: () {
                       // The new list starts at the top, so the island is whole.
                       _shrink.value = 0;
                       _setSettings(grid: !grid);
+                    },
+                    toolbarHeight: _toolbarHeight,
+                    onToolbarHeight: (h) {
+                      if ((h - _toolbarHeight).abs() > 0.5) {
+                        setState(() => _toolbarHeight = h);
+                      }
                     },
                     onTabsHeight: (h) {
                       if ((h - _tabsHeight).abs() > 0.5) {

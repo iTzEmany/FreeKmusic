@@ -1,44 +1,72 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/sort_spec.dart';
+import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
 import '../theme/tokens.dart';
 import 'cc_sheet.dart';
 import 'segmented_blocks.dart';
 
-/// One criterion of the «Ordina per» sheet.
-class SortChoice<T> {
-  const SortChoice(
-    this.value,
-    this.label, {
-    this.hasDirection = true,
-    this.ascendingByDefault = true,
-  });
+/// Name of a criterion on [screen]; null = an open playlist.
+String sortKeyName(AppLocalizations l, SortKey key, ListScreen? screen) => switch (key) {
+  SortKey.personal => screen == null || screen == ListScreen.radios ? l.sortPersonal : l.sortDefault,
+  SortKey.title => switch (screen) {
+    ListScreen.artists || ListScreen.followed || ListScreen.genres || ListScreen.podcasts || ListScreen.radios => l.sortName,
+    _ => l.sortTitle,
+  },
+  SortKey.artist => l.sortArtist,
+  SortKey.album => l.sortAlbum,
+  SortKey.year => l.sortYear,
+  SortKey.added => l.sortAddedDate,
+  SortKey.recent => l.sortLastPlayed,
+  SortKey.plays => l.sortMostPlayed,
+  SortKey.duration => l.sortDuration,
+  SortKey.trackCount => l.sortTrackCount,
+  SortKey.albumCount => l.sortAlbumCount,
+  SortKey.favorited => l.sortFavorited,
+  SortKey.followed => l.sortFollowed,
+  SortKey.lastEpisode => l.sortLastEpisode,
+};
 
-  final T value;
-  final String label;
+/// A direction in words, as fits the criterion.
+String sortDirectionName(AppLocalizations l, SortKey key, bool ascending) => switch (key) {
+  SortKey.personal => ascending ? l.sortAscending : l.sortDescending,
+  SortKey.title || SortKey.artist || SortKey.album => ascending ? l.sortAtoZ : l.sortZtoA,
+  SortKey.year ||
+  SortKey.added ||
+  SortKey.recent ||
+  SortKey.favorited ||
+  SortKey.followed ||
+  SortKey.lastEpisode => ascending ? l.sortOldestFirst : l.sortNewestFirst,
+  SortKey.plays || SortKey.duration || SortKey.trackCount || SortKey.albumCount =>
+    ascending ? l.sortLowestFirst : l.sortHighestFirst,
+};
 
-  /// False for an order with no direction («Ordine personale»): the
-  /// ascending/descending switch is turned off while it is selected (D-410).
-  final bool hasDirection;
-
-  /// Direction the criterion starts with when it is picked.
-  final bool ascendingByDefault;
+/// Criterion and direction as one phrase: «Titolo A-Z», «Anno, prima i meno recenti».
+String sortSpecName(AppLocalizations l, SortSpec spec, ListScreen? screen) {
+  final name = sortKeyName(l, spec.key, screen);
+  if (spec.key == SortKey.personal) return name;
+  final direction = sortDirectionName(l, spec.key, spec.ascending);
+  return switch (spec.key) {
+    SortKey.title || SortKey.artist || SortKey.album => '$name $direction',
+    _ => '$name, ${direction[0].toLowerCase()}${direction.substring(1)}',
+  };
 }
 
-/// The «Ordina per» sheet shared by the Library and the playlists: the
-/// ascending/descending switch on top, then the criteria. Picking a criterion
-/// reports it with its default direction and closes; the switch reports the
-/// same criterion with the new direction and stays open.
-Future<void> showSortSheet<T>({
+/// The one «Ordina per» sheet: the criteria of [screen] (null = an open
+/// playlist), then the direction. Another criterion is reported with its own
+/// direction and closes; the selected one again flips it and closes; the
+/// direction switch reports and stays open.
+Future<void> showSortSheet({
   required BuildContext context,
-  required List<SortChoice<T>> choices,
-  required T selected,
-  required bool ascending,
-  required void Function(T value, bool ascending) onChanged,
+  ListScreen? screen,
+  required SortSpec selected,
+  required ValueChanged<SortSpec> onChanged,
 }) {
   final l = context.l10n;
+  final forTracks = const [null, ListScreen.tracks, ListScreen.downloaded, ListScreen.genre, ListScreen.favorites]
+      .contains(screen);
   var current = selected;
-  var asc = ascending;
   return showCcSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -46,9 +74,7 @@ Future<void> showSortSheet<T>({
     builder: (sheet) {
       final cc = sheet.cc;
       return ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(sheet).height * 0.85,
-        ),
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.85),
         child: Semantics(
           scopesRoute: true,
           explicitChildNodes: true,
@@ -58,21 +84,35 @@ Future<void> showSortSheet<T>({
             child: SingleChildScrollView(
               child: StatefulBuilder(
                 builder: (_, setState) {
-                  final hasDirection = choices
-                      .where((c) => c.value == current)
-                      .every((c) => c.hasDirection);
+                  // An order with no direction («Ordine personale») turns the switch off (D-410).
+                  final hasDirection = current.key != SortKey.personal;
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Semantics(
-                        header: true,
-                        child: ListTile(title: Text(l.sortBy)),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: CcDims.margin,
-                          vertical: CcDims.gap8,
+                      Semantics(header: true, child: ListTile(title: Text(l.sortBy))),
+                      for (final key in screen?.keys ?? ListScreen.tracks.keys)
+                        ListTile(
+                          key: ValueKey(key),
+                          minTileHeight: 48,
+                          leading: Icon(
+                            key == current.key
+                                ? Icons.radio_button_checked_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            color: key == current.key ? cc.accent : cc.textMuted,
+                          ),
+                          title: Text(sortKeyName(l, key, screen)),
+                          selected: key == current.key,
+                          onTap: () {
+                            Navigator.of(sheet).pop();
+                            if (key != current.key) {
+                              onChanged(forTracks ? SortSpec.tracks(key) : SortSpec(key, key.ascendingByDefault));
+                            } else if (hasDirection) {
+                              onChanged(SortSpec(key, !current.ascending));
+                            }
+                          },
                         ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap8),
                         child: Semantics(
                           enabled: hasDirection,
                           container: true,
@@ -85,13 +125,13 @@ Future<void> showSortSheet<T>({
                                 excluding: !hasDirection,
                                 child: SegmentedBlocks<bool>(
                                   items: [
-                                    BlockItem(value: true, label: l.sortAscending),
-                                    BlockItem(value: false, label: l.sortDescending),
+                                    for (final asc in const [true, false])
+                                      BlockItem(value: asc, label: sortDirectionName(l, current.key, asc)),
                                   ],
-                                  selected: asc,
-                                  onChanged: (v) {
-                                    setState(() => asc = v);
-                                    onChanged(current, v);
+                                  selected: current.ascending,
+                                  onChanged: (asc) {
+                                    setState(() => current = SortSpec(current.key, asc));
+                                    onChanged(current);
                                   },
                                 ),
                               ),
@@ -99,26 +139,6 @@ Future<void> showSortSheet<T>({
                           ),
                         ),
                       ),
-                      const Divider(height: 1),
-                      for (final c in choices)
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 59),
-                          child: ListTile(
-                            key: ValueKey<Object?>(c.value),
-                            title: Text(c.label),
-                            trailing: c.value == current
-                                ? Icon(Icons.check_rounded, color: cc.accent)
-                                : null,
-                            selected: c.value == current,
-                            onTap: () {
-                              Navigator.of(sheet).pop();
-                              // The same criterion again keeps its direction.
-                              if (c.value != current) {
-                                onChanged(c.value, c.ascendingByDefault);
-                              }
-                            },
-                          ),
-                        ),
                     ],
                   );
                 },

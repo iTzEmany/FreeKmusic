@@ -595,20 +595,20 @@ void main() {
     },
   );
 
-  testWidgets('library sort: «Titolo A–Z» becomes the shown order', (
+  testWidgets('library sort: «Titolo» becomes the shown order', (
     tester,
   ) async {
     _phone(tester);
     final h = await Harness.create(tester, tracks: 2);
     await h.pump(tester, const Scaffold(body: LibraryScreen()));
     await _settle(tester);
-    await tester.tap(find.text('Recenti'));
+    await tester.tap(find.byKey(const ValueKey('sort-button')));
     await _settle(tester);
-    await _choose(tester, 'Titolo A–Z');
+    await _choose(tester, 'Titolo');
     expect(
       find.descendant(
         of: find.byType(LibraryToolbar),
-        matching: find.text('Titolo'),
+        matching: find.textContaining('Titolo A-Z'),
       ),
       findsOneWidget,
     );
@@ -622,7 +622,7 @@ void main() {
     final h = await Harness.create(tester, tracks: 2);
     await h.pump(tester, const Scaffold(body: LibraryScreen()));
     await _settle(tester);
-    await tester.tap(find.text('Recenti'));
+    await tester.tap(find.byKey(const ValueKey('sort-button')));
     await _settle(tester);
     final marked = find.descendant(
       of: find.byType(BottomSheet),
@@ -630,7 +630,7 @@ void main() {
     );
     expect(marked, findsOneWidget);
     expect(
-      find.descendant(of: marked, matching: find.text('Ascoltati di recente')),
+      find.descendant(of: marked, matching: find.text('Ultimo ascolto')),
       findsOneWidget,
     );
     await h.dispose(tester);

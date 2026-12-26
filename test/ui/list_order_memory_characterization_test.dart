@@ -59,11 +59,11 @@ void main() {
   testWidgets('the order chosen for albums leaves the playlists as they were (F-1758)', (tester) async {
     final h = await _open(tester, const Scaffold(body: LibraryScreen()));
     await _tap(tester, find.text('Album').first);
-    await _tap(tester, find.text('Recenti'));
-    await _tap(tester, find.text('Titolo A–Z').last);
+    await _tap(tester, find.byKey(const ValueKey('sort-button')));
+    await _tap(tester, find.text('Titolo').last);
     await _tap(tester, find.text('Playlist').first);
-    await pumpUntil(tester, () => find.text('Recenti').evaluate().isNotEmpty);
-    expect(find.text('Titolo'), findsNothing);
+    await pumpUntil(tester, () => find.byKey(const ValueKey('sort-button')).evaluate().isNotEmpty);
+    expect(find.textContaining('Titolo A-Z'), findsNothing);
     final settings = ProviderScope.containerOf(tester.element(find.byType(LibraryScreen))).read(settingsProvider);
     expect(settings.listSorts['albums'], 'title:asc');
     expect(settings.listSorts['playlists'], 'recent:desc');

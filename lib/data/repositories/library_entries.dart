@@ -7,8 +7,8 @@ import 'playlist_repository.dart';
 
 enum LibraryKind { playlist, album, artist }
 
-/// Today's sheet of the Library, in its order; [ListScreen.keys] replaces it
-/// with the new sheet. «Numero di brani» is not offered for artists (D-410).
+/// The criteria the old `librarySort` (up to 1.9.2) knows; «numero di brani»
+/// did not apply to artists (D-410). The sheet uses [ListScreen.keys].
 List<SortKey> libraryKeys(LibraryKind? kind) => [
   SortKey.recent,
   SortKey.added,

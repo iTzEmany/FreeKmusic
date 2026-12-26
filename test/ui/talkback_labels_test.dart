@@ -225,17 +225,16 @@ void main() {
       Scaffold(
         body: LibraryToolbar(
           countLabel: '3 brani',
-          sort: SortKey.title,
-          ascending: true,
+          sort: SortSpec.title,
           grid: false,
-          onSort: (_, _) {},
+          onSort: (_) {},
           onToggleGrid: () {},
         ),
       ),
     );
     tester.semantics.tap(find.semantics.byLabel(RegExp('^Ordina per')));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Ascoltati di recente'), findsWidgets);
+    expect(find.text('Ultimo ascolto'), findsWidgets);
     await h.dispose(tester);
   });
 

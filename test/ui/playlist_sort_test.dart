@@ -207,7 +207,7 @@ void main() {
     await tester.tapAt(const Offset(200, 20)); // closes the menu
     await settle();
     await openSort();
-    await tester.tap(find.text('Decrescente'));
+    await tester.tap(find.text('Z-A'));
     await settle();
     await tester.tapAt(const Offset(200, 20));
     await settle();
@@ -252,7 +252,7 @@ void main() {
     await tester.tap(find.text('Titolo'));
     await settle();
     await openSort();
-    await tester.tap(find.text('Decrescente'));
+    await tester.tap(find.text('Z-A'));
     await settle();
     await tester.tapAt(const Offset(200, 20)); // closes the sheet
     await settle();

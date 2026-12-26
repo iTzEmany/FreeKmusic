@@ -29,9 +29,10 @@ import '../../widgets/action_catalog.dart';
 class LibraryIslandRows {
   const LibraryIslandRows._(this.title, this.toolbar);
 
-  factory LibraryIslandRows.of(BuildContext context) {
+  /// [toolbar] is the measured height of the sort row, which may wrap.
+  factory LibraryIslandRows.of(BuildContext context, double toolbar) {
     final k = clampDouble(MediaQuery.textScalerOf(context).scale(1), 1, 2);
-    return LibraryIslandRows._(56 * k, 48 * k);
+    return LibraryIslandRows._(56 * k, toolbar);
   }
 
   final double title, toolbar;
@@ -44,7 +45,7 @@ class LibraryIslandRows {
   double fullHeight(double mid) => _pad + title + mid + toolbar;
 }
 
-/// Height of the tabs row at normal text size, before the first measure.
+/// Height of the tabs row (and of the sort row) before the first measure.
 const libraryIslandTabsHeight = 48.0;
 
 /// The Library's one floating surface (D-391, D-407, D-409): title (lens,
@@ -64,11 +65,12 @@ class LibraryIsland extends StatelessWidget {
     required this.onKind,
     required this.countLabel,
     required this.sort,
-    required this.ascending,
     required this.grid,
     required this.onSort,
     required this.onToggleGrid,
     required this.onTabsHeight,
+    required this.toolbarHeight,
+    required this.onToolbarHeight,
     this.density = 1,
     this.onDensity,
   });
@@ -80,10 +82,9 @@ class LibraryIsland extends StatelessWidget {
   final LibraryKind? kind;
   final ValueChanged<LibraryKind?> onKind;
   final String countLabel;
-  final SortKey sort;
-  final bool ascending;
+  final SortSpec sort;
   final bool grid;
-  final void Function(SortKey sort, bool ascending) onSort;
+  final ValueChanged<SortSpec> onSort;
   final VoidCallback onToggleGrid;
   final int density;
   final ValueChanged<int>? onDensity;
@@ -91,9 +92,13 @@ class LibraryIsland extends StatelessWidget {
   /// Height of the scan status plus the tabs; reported only when it changes.
   final ValueChanged<double> onTabsHeight;
 
+  /// Measured height of the sort row, and where to report it.
+  final double toolbarHeight;
+  final ValueChanged<double> onToolbarHeight;
+
   @override
   Widget build(BuildContext context) {
-    final rows = LibraryIslandRows.of(context);
+    final rows = LibraryIslandRows.of(context, toolbarHeight);
     // Own layer: the page under it (tab change, results) repaints without it.
     return RepaintBoundary(
       child: BlurredChrome(
@@ -111,17 +116,24 @@ class LibraryIsland extends StatelessWidget {
               field: field,
               onSearch: onSearch,
             );
-            final tabs = _Tabs(
-              kind: kind,
-              onKind: onKind,
+            final tabs = _Measured(
               onHeight: onTabsHeight,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const ScanStatus(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
+                    child: _KindTabs(selected: kind, onChanged: onKind),
+                  ),
+                ],
+              ),
             );
-            final toolbar = SizedBox(
-              height: rows.toolbar,
+            final toolbar = _Measured(
+              onHeight: onToolbarHeight,
               child: LibraryToolbar(
                 countLabel: countLabel,
                 sort: sort,
-                ascending: ascending,
                 kind: kind,
                 grid: grid,
                 onSort: onSort,
@@ -167,24 +179,19 @@ class LibraryIsland extends StatelessWidget {
   }
 }
 
-/// Scan status and tabs; tells the screen its height when it changes (a
-/// banner, large text), not on every scroll frame.
-class _Tabs extends StatefulWidget {
-  const _Tabs({
-    required this.kind,
-    required this.onKind,
-    required this.onHeight,
-  });
+/// Tells the screen the height of [child] when it changes (a banner, large
+/// text, a longer label), not on every scroll frame.
+class _Measured extends StatefulWidget {
+  const _Measured({required this.onHeight, required this.child});
 
-  final LibraryKind? kind;
-  final ValueChanged<LibraryKind?> onKind;
   final ValueChanged<double> onHeight;
+  final Widget child;
 
   @override
-  State<_Tabs> createState() => _TabsState();
+  State<_Measured> createState() => _MeasuredState();
 }
 
-class _TabsState extends State<_Tabs> {
+class _MeasuredState extends State<_Measured> {
   void _report() => WidgetsBinding.instance.addPostFrameCallback((_) {
     final h = mounted ? context.size?.height : null;
     if (h != null) widget.onHeight(h);
@@ -197,26 +204,13 @@ class _TabsState extends State<_Tabs> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return NotificationListener<SizeChangedLayoutNotification>(
-      onNotification: (_) {
-        _report();
-        return true;
-      },
-      child: SizeChangedLayoutNotifier(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ScanStatus(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
-              child: _KindTabs(selected: widget.kind, onChanged: widget.onKind),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => NotificationListener<SizeChangedLayoutNotification>(
+    onNotification: (_) {
+      _report();
+      return true;
+    },
+    child: SizeChangedLayoutNotifier(child: widget.child),
+  );
 }
 
 /// Shows [factor] (0..1) of [child]'s height; at 0 it is also out of reach.
