@@ -39,7 +39,7 @@ class LibraryGrid extends StatelessWidget {
     final titleLines = scale >= 1.3 ? 2 : 1;
     double line(TextStyle? style) {
       final painter = TextPainter(
-        text: TextSpan(text: 'Ag', style: DefaultTextStyle.of(context).style.merge(style)),
+        text: TextSpan(text: ' ', style: DefaultTextStyle.of(context).style.merge(style)),
         textDirection: Directionality.of(context),
         textScaler: scaler,
       )..layout();
