@@ -301,7 +301,7 @@ jobs:
             openssl pkeyutl -sign -inkey "$key" -rawin -in "$f" -out "$f.sig"
             [ "$(stat -c %s "$f.sig")" = 64 ] || { echo "::error::bad signature size for $f"; exit 1; }
           done
-      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           files: dist/*
           body_path: ${{ needs.notes.outputs.file }}
