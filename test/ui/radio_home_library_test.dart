@@ -92,7 +92,7 @@ void main() {
       await tester.tap(find.text('Radio'));
       await _settle(tester);
       expect(find.byType(RadioScreen), findsOneWidget);
-      expect(find.text('Le mie radio'), findsOneWidget);
+      expect(find.text('2 radio'), findsOneWidget);
       await h.dispose(tester);
     },
   );

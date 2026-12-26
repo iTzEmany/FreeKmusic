@@ -10,6 +10,7 @@ import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/podcast/podcast_chart_grid.dart';
 import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
+import 'package:codecore/ui/screens/radio/radio_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
@@ -66,6 +67,7 @@ void main() {
     'settings': const Scaffold(body: SettingsScreen()),
     'search podcasts': const Scaffold(body: PodcastChartView()),
     'library podcasts': const PodcastsScreen(),
+    'library radio': const RadioScreen(),
   };
   final guidelines = <String, AccessibilityGuideline>{
     'androidTapTarget': androidTapTargetGuideline,

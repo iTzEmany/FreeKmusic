@@ -28,11 +28,44 @@ class SearchRadioSection extends ConsumerStatefulWidget {
 }
 
 class _SearchRadioSectionState extends ConsumerState<SearchRadioSection> {
+  // Shared with the shell, which clears it when Search is left.
+  late final _controller = ref.read(searchControllerProvider(SearchSection.radio));
   bool _seen = false;
   String _query = '';
 
   @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onTextChanged);
+    // A text sent here before this section was ever built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _applyPrefill(ref.read(radioPrefillProvider));
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onTextChanged);
+    super.dispose();
+  }
+
+  /// A text written by code is not reported by the field: empty it, and the results go.
+  void _onTextChanged() {
+    if (_controller.text.isEmpty && _query.isNotEmpty) setState(() => _query = '');
+  }
+
+  /// «Cerca «x» in Radio» from Library: runs the text.
+  void _applyPrefill(String? text) {
+    if (text == null || text.trim().isEmpty) return;
+    ref.read(radioPrefillProvider.notifier).set(null);
+    _controller.text = text;
+    _controller.selection = TextSelection.collapsed(offset: text.length);
+    setState(() => _query = text.trim());
+  }
+
+  @override
   Widget build(BuildContext context) {
+    ref.listen(radioPrefillProvider, (_, next) => _applyPrefill(next));
     _seen = _seen || TickerMode.valuesOf(context).enabled;
     return SearchPage(
       title: widget.title,
@@ -41,7 +74,7 @@ class _SearchRadioSectionState extends ConsumerState<SearchRadioSection> {
           bar: widget.bar,
           oneRow: widget.oneRow,
           field: PageSearchBar(
-            controller: ref.watch(searchControllerProvider(SearchSection.radio)),
+            controller: _controller,
             focusNode: ref.watch(searchFocusProvider(SearchSection.radio)),
             hint: context.l10n.radioSearchHint,
             debounce: CcTiming.radioDebounce,

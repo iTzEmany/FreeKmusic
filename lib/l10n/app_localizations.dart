@@ -7011,7 +7011,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioAddAddress.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi indirizzo'**
+  /// **'Aggiungi per indirizzo'**
   String get radioAddAddress;
 
   /// No description provided for @radioAddName.
@@ -18237,6 +18237,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non riesco a caricarne altre'**
   String get radioLoadMoreFailed;
+
+  /// No description provided for @radiosCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 radio} other{{count} radio}}'**
+  String radiosCount(int count);
+
+  /// No description provided for @radioSavedSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca radio'**
+  String get radioSavedSearch;
+
+  /// No description provided for @radioSavedEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna radio salvata'**
+  String get radioSavedEmpty;
+
+  /// No description provided for @radioSavedEmptyHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Trova una radio per nome, per genere o nella tua zona e salvala con la stella: comparirà qui.'**
+  String get radioSavedEmptyHelp;
+
+  /// No description provided for @radioSavedLoadFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere le radio'**
+  String get radioSavedLoadFailed;
+
+  /// No description provided for @radioSavedNoneMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna radio salvata con «{query}»'**
+  String radioSavedNoneMatch(String query);
+
+  /// No description provided for @radioSavedNoneMatchHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco solo tra le radio salvate. Per trovarne di nuove usa Cerca.'**
+  String get radioSavedNoneMatchHelp;
+
+  /// No description provided for @radioSearchInSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca «{query}» in Radio'**
+  String radioSearchInSearch(String query);
+
+  /// No description provided for @radioOnAirLine.
+  ///
+  /// In it, this message translates to:
+  /// **'In onda: {title}'**
+  String radioOnAirLine(String title);
+
+  /// No description provided for @sortMyOrder.
+  ///
+  /// In it, this message translates to:
+  /// **'Il mio ordine'**
+  String get sortMyOrder;
 }
 
 class _AppLocalizationsDelegate

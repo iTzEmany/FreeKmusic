@@ -4,11 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/app_log.dart';
-import '../../../data/db/app_database.dart';
-import '../../../data/repositories/radio_repository.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/radio_ops.dart';
 import '../../../providers/radio_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../services/radio/country_names.dart';
@@ -20,7 +16,6 @@ import '../../widgets/card_shelf.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/genre_grid.dart';
 import '../../widgets/section_header.dart';
-import '../../widgets/show_msg.dart';
 import '../../widgets/skeleton.dart';
 import 'radio_actions.dart';
 import 'radio_labels.dart';
@@ -115,65 +110,6 @@ Widget _stationsOf(
         ? RadioMessage(l.radioNoResults)
         : StationsSliver(stations: list, listName: listName),
   );
-}
-
-/// «Le mie radio»: reorderable; hidden when nothing is saved.
-class MineSection extends ConsumerWidget {
-  const MineSection({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final saved = ref.watch(savedRadiosProvider).value ?? const <SavedRadio>[];
-    if (saved.isEmpty) {
-      return const SliverToBoxAdapter(child: SizedBox.shrink());
-    }
-    final stations = [for (final r in saved) r.toStation()];
-    return SliverMainAxisGroup(
-      slivers: [
-        SliverToBoxAdapter(child: SectionHeader(l.radioMine)),
-        SliverReorderableList(
-          itemCount: saved.length,
-          itemExtent: rowExtentOf(context, kRadioRowHeight),
-          onReorderItem: (from, to) async {
-            final ids = [for (final r in saved) r.stationId];
-            ids.insert(to, ids.removeAt(from));
-            try {
-              await ref.read(radioOpsProvider).reorder(ids);
-            } catch (e, st) {
-              // The list reads the DB stream, so the old order stays on screen.
-              AppLog.w('reordering saved radios failed', e, st);
-              if (context.mounted) showMsg(context, l.radioReorderFailed);
-            }
-          },
-          itemBuilder: (context, i) => Material(
-            key: ValueKey('mine_${saved[i].stationId}'),
-            color: Colors.transparent,
-            child: RadioStationRow(
-              station: stations[i],
-              unreachable: saved[i].unreachable,
-              onTap: () =>
-                  playRadioList(context, ref, stations, i, l.radioMine),
-              onMore: () => RadioStationSheet.show(context, stations[i]),
-              dragHandle: ReorderableDragStartListener(
-                index: i,
-                child: Tooltip(
-                  message: l.radioReorder,
-                  child: Padding(
-                    padding: const EdgeInsets.all(CcDims.gap8),
-                    child: Icon(
-                      Icons.drag_handle_rounded,
-                      color: context.cc.textFaint,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// One shelf of stations with its own loading, error and «old copy» line.
@@ -367,16 +303,13 @@ class SearchResultsSection extends ConsumerWidget {
   }
 }
 
-/// Under the radio search field: name results from two characters, or the
-/// sections ([mine] puts «Le mie radio» first).
+/// Search › Radio under the field: name results from two characters, or the sections.
 List<Widget> radioDiscoverSlivers({
   required String query,
   required ValueChanged<String> onGenre,
-  bool mine = false,
 }) {
   if (query.length >= 2) return [SearchResultsSection(query: query)];
   return [
-    if (mine) const MineSection(),
     const NearYouSection(),
     const TopSection(),
     GenresSection(onSelect: onGenre),

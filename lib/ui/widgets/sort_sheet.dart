@@ -9,7 +9,11 @@ import 'segmented_blocks.dart';
 
 /// Name of a criterion on [screen]; null = an open playlist.
 String sortKeyName(AppLocalizations l, SortKey key, ListScreen? screen) => switch (key) {
-  SortKey.personal => screen == null || screen == ListScreen.radios ? l.sortPersonal : l.sortDefault,
+  SortKey.personal => switch (screen) {
+    null => l.sortPersonal,
+    ListScreen.radios => l.sortMyOrder,
+    _ => l.sortDefault,
+  },
   SortKey.title => switch (screen) {
     ListScreen.artists || ListScreen.followed || ListScreen.genres || ListScreen.podcasts || ListScreen.radios => l.sortName,
     _ => l.sortTitle,

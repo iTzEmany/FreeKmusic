@@ -2384,7 +2384,7 @@
   "radioSearchSong": "Buscar esta canción",
   "radioRenameTitle": "Nombre de la emisora",
   "radioMobileNotice": "La radio usa unos 1 MB de datos por minuto.",
-  "radioAddAddress": "Añadir dirección",
+  "radioAddAddress": "Añadir por dirección",
   "radioAddName": "Nombre",
   "radioAddUrl": "Dirección del stream",
   "radioAddTest": "Probar 10 segundos",
@@ -6413,5 +6413,43 @@
   "radioChangeRegion": "Cambiar de región",
   "radioRegionWhy": "Para ver las radios de tu zona. No se lee tu ubicación.",
   "radioLoadMore": "Cargar más",
-  "radioLoadMoreFailed": "No puedo cargar más"
+  "radioLoadMoreFailed": "No puedo cargar más",
+  "radiosCount": "{count, plural, one{1 radio} other{{count} radios}}",
+  "@radiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radioSavedSearch": "Buscar radios",
+  "radioSavedEmpty": "No hay radios guardadas",
+  "radioSavedEmptyHelp": "Busca una radio por nombre, por género o en tu zona y guárdala con la estrella: aparecerá aquí.",
+  "radioSavedLoadFailed": "No se pueden leer las radios",
+  "radioSavedNoneMatch": "Ninguna radio guardada con «{query}»",
+  "@radioSavedNoneMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSavedNoneMatchHelp": "Solo busco entre las radios guardadas. Para encontrar otras usa Buscar.",
+  "radioSearchInSearch": "Buscar «{query}» en Radio",
+  "@radioSearchInSearch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "radioOnAirLine": "En antena: {title}",
+  "@radioOnAirLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sortMyOrder": "Mi orden"
 }

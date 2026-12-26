@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/ui_providers.dart';
 import 'package:codecore/services/radio/radio_browser_client.dart';
 import 'package:codecore/services/radio/radio_catalog.dart';
 import 'package:codecore/ui/screens/radio/radio_genre_screen.dart';
@@ -170,4 +171,15 @@ void main() {
       await h.dispose(t);
     });
   }
+
+  testWidgets('a text sent from Library is written and searched by itself', (t) async {
+    await open(t);
+    final container = ProviderScope.containerOf(t.element(find.byType(SearchRadioSection)));
+    container.read(radioPrefillProvider.notifier).set('jazz');
+    await _settle(t);
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'jazz');
+    expect(find.text('Risultati'), findsOneWidget);
+    expect(container.read(radioPrefillProvider), isNull);
+    await h.dispose(t);
+  });
 }

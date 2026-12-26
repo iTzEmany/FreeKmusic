@@ -15,8 +15,6 @@ import 'package:codecore/services/online/catalog/chart_genres.dart';
 import 'package:codecore/services/online/catalog/external_collection.dart';
 import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
 import 'package:codecore/providers/radio_providers.dart';
-import 'package:codecore/services/radio/radio_browser_client.dart';
-import 'package:codecore/services/radio/radio_catalog.dart';
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show genreMixProvider;
 import 'package:codecore/providers/list_shuffle_providers.dart';
@@ -244,12 +242,6 @@ void main() {
             }));
 
         testWidgets('radio', (tester) => withGoldenShot(tester, size, (s) async {
-              const near = [
-                RadioStation(id: 'n1', name: 'Radio Vicina Uno', streamUrl: 'http://r.test/1', state: 'Lombardia', codec: 'MP3', bitrate: 128),
-                RadioStation(id: 'n2', name: 'Radio Vicina Due', streamUrl: 'http://r.test/2', state: 'Lombardia', codec: 'AAC', bitrate: 96),
-              ];
-              await s.h.store.writeSettings(
-                  s.h.store.readSettings().copyWith(radioCountry: 'IT', radioRegion: 'lombardia'));
               await tester.runAsync(() async {
                 final repo = RadioRepository(s.h.db);
                 for (final (i, n) in ['Radio Alfa', 'Radio Beta', 'Radio Gamma'].indexed) {
@@ -258,10 +250,6 @@ void main() {
               });
               await s.show(const RadioScreen(), textScale: scale, extra: [
                 radioRefreshProvider.overrideWithValue(() async => false),
-                radioCountriesProvider.overrideWith((ref) async =>
-                    [const RadioCountry(name: 'Italy', code: 'IT', stationCount: 1797)]),
-                nearYouProvider.overrideWith((ref) async => RadioList(near, stale: false, fetchedAt: DateTime(2026, 10, 1))),
-                radioCountryStationsProvider.overrideWith((ref) async => RadioList(near)),
               ]);
               await s.expectGolden('${tag}_radio.png');
             }));

@@ -2,7 +2,6 @@ import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/clock.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
-import 'package:codecore/services/radio/radio_catalog.dart' show RadioList;
 import 'package:codecore/data/repositories/track_repository.dart' show TrackRepository;
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/ui/theme/tokens.dart';
@@ -22,6 +21,9 @@ import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/radio/radio_screen.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/data/repositories/radio_repository.dart';
+import 'package:codecore/core/radio/radio_station.dart';
+import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/providers/list_shuffle_providers.dart' show libraryListKey, listShuffleProvider;
@@ -562,35 +564,31 @@ void main() {
     });
   }
 
-  testWidgets('the «Radio» shortcut opens its page', (tester) async {
-    tester.view.physicalSize = const Size(400, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final h = await Harness.create(tester, tracks: 4, radio: true);
-    await h.store.writeSettings(
-      h.store.readSettings().copyWith(
-        radioCountry: 'IT',
-        radioRegion: 'lombardia',
-      ),
-    );
-    await h.pump(
-      tester,
-      const HomeScreen(),
-      extraOverrides: [
-        radioRefreshProvider.overrideWithValue(() async => false),
-        radioCountriesProvider.overrideWith((ref) async => const []),
-        nearYouProvider.overrideWith((ref) async => null),
-        radioCountryStationsProvider.overrideWith(
-          (ref) async => RadioList(const []),
-        ),
-      ],
-    );
-    await _settle(tester);
-    await tester.tap(_inShortcuts('Radio'));
-    await _settle(tester);
-    expect(find.byType(RadioScreen), findsOneWidget);
-    await h.dispose(tester);
-  });
+  for (final saved in [0, 3]) {
+    testWidgets('the «Radio» shortcut with $saved saved opens ${saved == 0 ? 'Search › Radio' : 'its page'}', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = await Harness.create(tester, tracks: 4, radio: true);
+      await tester.runAsync(() async {
+        for (var i = 0; i < saved; i++) {
+          await RadioRepository(h.db).save(RadioStation(id: 's$i', name: 'Radio $i', streamUrl: 'http://radio.test/$i'));
+        }
+      });
+      await h.pump(
+        tester,
+        const HomeScreen(),
+        extraOverrides: [radioRefreshProvider.overrideWithValue(() async => false)],
+      );
+      await _settle(tester);
+      await tester.tap(_inShortcuts('Radio'));
+      await _settle(tester);
+      final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      expect(find.byType(RadioScreen), saved == 0 ? findsNothing : findsOneWidget);
+      if (saved == 0) expect(container.read(searchSectionProvider), SearchSection.radio);
+      await h.dispose(tester);
+    });
+  }
 
   testWidgets('«Tutti» in «Aggiunti da poco» opens all tracks by date', (
     tester,

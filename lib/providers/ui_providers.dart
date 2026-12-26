@@ -54,6 +54,10 @@ final searchPrefillProvider =
 final podcastPrefillProvider =
     NotifierProvider<SearchPrefillNotifier, String?>(SearchPrefillNotifier.new);
 
+/// The same for Search › Radio.
+final radioPrefillProvider =
+    NotifierProvider<SearchPrefillNotifier, String?>(SearchPrefillNotifier.new);
+
 /// Counts the «Apri» of an episode's heart outside Library; the shell opens the liked episodes.
 class OpenLikedNotifier extends Notifier<int> {
   @override

@@ -4535,7 +4535,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Radio verbraucht etwa 1 MB Daten pro Minute.';
 
   @override
-  String get radioAddAddress => 'Adresse hinzufügen';
+  String get radioAddAddress => 'Per Adresse hinzufügen';
 
   @override
   String get radioAddName => 'Name';
@@ -11839,4 +11839,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get radioLoadMoreFailed => 'Weitere lassen sich nicht laden';
+
+  @override
+  String radiosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Radiosender',
+      one: '1 Radiosender',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get radioSavedSearch => 'Radio suchen';
+
+  @override
+  String get radioSavedEmpty => 'Keine gespeicherten Sender';
+
+  @override
+  String get radioSavedEmptyHelp =>
+      'Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Stern: Er erscheint hier.';
+
+  @override
+  String get radioSavedLoadFailed => 'Die Sender können nicht gelesen werden';
+
+  @override
+  String radioSavedNoneMatch(String query) {
+    return 'Kein gespeicherter Sender mit „$query“';
+  }
+
+  @override
+  String get radioSavedNoneMatchHelp =>
+      'Gesucht wird nur in den gespeicherten Sendern. Neue findest du über Suchen.';
+
+  @override
+  String radioSearchInSearch(String query) {
+    return '„$query“ in Radio suchen';
+  }
+
+  @override
+  String radioOnAirLine(String title) {
+    return 'Auf Sendung: $title';
+  }
+
+  @override
+  String get sortMyOrder => 'Meine Reihenfolge';
 }

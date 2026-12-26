@@ -2384,7 +2384,7 @@
   "radioSearchSong": "Search for this track",
   "radioRenameTitle": "Station name",
   "radioMobileNotice": "Radio uses about 1 MB of data per minute.",
-  "radioAddAddress": "Add an address",
+  "radioAddAddress": "Add by address",
   "radioAddName": "Name",
   "radioAddUrl": "Stream address",
   "radioAddTest": "Try for 10 seconds",
@@ -6416,5 +6416,43 @@
   "radioChangeRegion": "Change region",
   "radioRegionWhy": "To see the radio stations of your area. Your location is not read.",
   "radioLoadMore": "Load more",
-  "radioLoadMoreFailed": "Could not load any more"
+  "radioLoadMoreFailed": "Could not load any more",
+  "radiosCount": "{count, plural, one{1 radio station} other{{count} radio stations}}",
+  "@radiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radioSavedSearch": "Search radio",
+  "radioSavedEmpty": "No saved radio stations",
+  "radioSavedEmptyHelp": "Find a station by name, by genre or in your area and save it with the star: it will show up here.",
+  "radioSavedLoadFailed": "Can’t read your radio stations",
+  "radioSavedNoneMatch": "No saved station with “{query}”",
+  "@radioSavedNoneMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSavedNoneMatchHelp": "Only your saved stations are searched. Use Search to find new ones.",
+  "radioSearchInSearch": "Search “{query}” in Radio",
+  "@radioSearchInSearch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "radioOnAirLine": "On air: {title}",
+  "@radioOnAirLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sortMyOrder": "My order"
 }

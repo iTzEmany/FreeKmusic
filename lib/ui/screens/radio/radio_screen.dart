@@ -3,21 +3,31 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/text_utils.dart';
+import '../../../data/db/app_database.dart';
+import '../../../data/sort_spec.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/list_sort_providers.dart';
+import '../../../providers/nav_providers.dart' show SearchSection;
 import '../../../providers/radio_ops.dart';
-import '../../../providers/settings_providers.dart';
-import '../../theme/tokens.dart';
+import '../../../providers/radio_providers.dart';
+import '../../shell/shazam_share.dart' show openSearchWith;
 import '../../shell/shell_nav.dart';
-import 'add_station_dialog.dart';
-import 'radio_genre_screen.dart';
-import 'radio_region_sheet.dart';
-import 'radio_sections.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/async_body.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/error_state.dart';
+import '../../widgets/offline_row.dart';
 import '../../widgets/page_frame.dart';
+import '../../widgets/sort_bar.dart';
+import '../activity/activity_log_screen.dart';
+import 'add_station_dialog.dart';
+import 'radio_saved_list.dart';
 
-/// Library → Radio: a search box, «Le mie radio», «Vicino a me» (country and
-/// region chosen by hand), the genres and the most listened of the country.
+/// Library → Radio: only the saved stations (discovery lives in Search). Opening
+/// it reads the saved ones again, once a day; it asks nothing else to the network.
 class RadioScreen extends ConsumerStatefulWidget {
   const RadioScreen({super.key});
 
@@ -26,35 +36,95 @@ class RadioScreen extends ConsumerStatefulWidget {
 }
 
 class _RadioScreenState extends ConsumerState<RadioScreen> {
-  final _controller = TextEditingController();
-  final _focus = FocusNode();
+  final _search = TextEditingController();
   String _query = '';
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
       // The saved stations are read again once a day, without waiting for it.
-      unawaited(ref.read(radioOpsProvider).refreshSaved());
-      // First visit: no region yet, so the sheet that asks for it opens by itself.
-      if (ref.read(settingsProvider).radioRegion.isEmpty) {
-        RadioRegionSheet.show(context);
-      }
+      if (mounted) unawaited(ref.read(radioOpsProvider).refreshSaved());
     });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
-    _focus.dispose();
+    _search.dispose();
     super.dispose();
+  }
+
+  void _clearSearch() {
+    _search.clear();
+    setState(() => _query = '');
+  }
+
+  Widget _fill(Widget child) => SliverFillRemaining(hasScrollBody: false, child: child);
+
+  Widget _empty() {
+    final l = context.l10n;
+    return EmptyState(
+      icon: Icons.radio_rounded,
+      message: l.radioSavedEmpty,
+      help: l.radioSavedEmptyHelp,
+      actionLabel: l.radioSavedSearch,
+      onAction: () => ShellNav.showSearch(context, ref, section: SearchSection.radio),
+      secondaryLabel: l.radioAddAddress,
+      onSecondary: () => AddStationDialog.show(context),
+    );
+  }
+
+  List<Widget> _content(List<SavedRadio> saved) {
+    final l = context.l10n;
+    // With a text typed the field stays, also once the last station is gone.
+    if (saved.isEmpty && _query.isEmpty) return [_fill(_empty())];
+    final sort = ref.watch(listSortProvider(ListScreen.radios));
+    final shown = sortRadios(filterByText(saved, _query, (SavedRadio r) => [r.name]), sort);
+    return [
+      PageSearchSliver(
+        child: PageSearchBar(
+          controller: _search,
+          hint: l.radioSavedSearch,
+          onQuery: (q) => setState(() => _query = q),
+        ),
+      ),
+      if (saved.isEmpty)
+        SliverToBoxAdapter(child: _empty())
+      else if (shown.isEmpty)
+        SliverToBoxAdapter(
+          child: EmptyState(
+            icon: Icons.search_off_rounded,
+            message: l.radioSavedNoneMatch(_query),
+            help: l.radioSavedNoneMatchHelp,
+            actionLabel: l.radioSearchInSearch(_query),
+            onAction: () => openSearchWith(context, ref, _query, section: SearchSection.radio),
+            secondaryLabel: l.clearSearch,
+            onSecondary: _clearSearch,
+          ),
+        )
+      else ...[
+        SliverToBoxAdapter(
+          child: SortBar(
+            countLabel: l.radiosCount(shown.length),
+            screen: ListScreen.radios,
+            sort: sort,
+            onChanged: ref.read(listSortProvider(ListScreen.radios).notifier).set,
+          ),
+        ),
+        SavedRadioList(
+          stations: shown,
+          // Moving rows means something only in the user's own order, all of it in view.
+          reorderable: sort.key == SortKey.personal && _query.isEmpty,
+        ),
+      ],
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final searching = _query.length >= 2;
+    final saved = ref.watch(savedRadiosProvider);
+    final rows = saved.value;
     return Scaffold(
       appBar: CcAppBar(
         title: l.radioTitle,
@@ -67,40 +137,28 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
           ),
         ],
       ),
-      body: PageFrame(
+      body: PageFrame.list(
         child: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  CcDims.margin,
-                  CcDims.gap8,
-                  CcDims.margin,
-                  0,
+            const SliverToBoxAdapter(child: OfflineRow()),
+            if (rows != null)
+              ..._content(rows)
+            else if (saved.hasError)
+              _fill(
+                LoadError(
+                  saved.error!,
+                  saved.stackTrace!,
+                  message: l.radioSavedLoadFailed,
+                  help: l.podcastLoadFailedHelp,
+                  icon: Icons.error_outline_rounded,
+                  onRetry: () => ref.invalidate(savedRadiosProvider),
+                  secondaryLabel: l.openActivityLog,
+                  onSecondary: () => ShellNav.open<void>(context, const ActivityLogScreen()),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CcSearchField(
-                      key: const ValueKey('radio-search'),
-                      controller: _controller,
-                      focusNode: _focus,
-                      hint: l.radioSearchHint,
-                      debounce: CcTiming.radioDebounce,
-                      onQuery: (v) => setState(() => _query = v),
-                    ),
-                    if (searching)
-                      const RadioOnlyCountryChip(),
-                  ],
-                ),
-              ),
-            ),
-            ...radioDiscoverSlivers(
-              query: _query,
-              onGenre: (t) => ShellNav.open<void>(context, RadioGenreScreen(tag: t)),
-              mine: true,
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: 24 + context.dockInset)),
+              )
+            else
+              _fill(const SizedBox(height: CcDims.shortViewport, child: RowsLoading())),
+            SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
           ],
         ),
       ),

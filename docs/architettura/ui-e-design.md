@@ -202,6 +202,10 @@ Dove un mockup approvato di giro-natale dà un'altra misura vince lui:
 
 `SelectableAppBar` tiene la barra normale impaginata sotto quella di selezione: l'altezza è la stessa e l'elenco non si sposta.
 
+### Radio (fase 267)
+
+Cerca › Radio è la scoperta (una richiesta per paese, pagine di 50 nei generi); Libreria › Radio (`radio/radio_screen.dart`, `radio_saved_list.dart`) mostra solo le salvate: nessuna richiesta di scoperta, nessuna connessione a stazioni non in riproduzione (il titolo «In onda» è solo su quella che suona, D-1108), maniglie solo con «Il mio ordine» e campo vuoto. In Home il pulsante «Radio» porta a Cerca › Radio se non ce n'è nessuna salvata.
+
 ### Avvisi (D-541)
 `showMsg(context, testo, {action, persist})` mostra un solo avviso alla volta (cancella quello corrente e la coda) ed è sicuro dopo un `await`. Con `showMsgOn(messenger, …)` si usa un messenger catturato prima, per avvisi dopo la chiusura di un foglio. Ogni avviso si chiude da solo: 4 s semplice, 3 s con azione, 5 s con azione e `persist: true`. Ha un conto alla rovescia, un anello sottile d'accento che si svuota in senso orario (`CcSnackContent`), escluso da TalkBack e fermo con «Riduci animazioni».
 

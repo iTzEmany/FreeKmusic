@@ -6,7 +6,6 @@ import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/online/online_page_frame.dart';
 import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
-import 'package:codecore/ui/screens/radio/radio_screen.dart';
 import 'package:codecore/ui/widgets/page_frame.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +32,6 @@ void main() {
     'home': () => const HomeScreen(),
     'library': () => const LibraryScreen(),
     'online page': () => const OnlinePageFrame(title: 'x', slivers: []),
-    'radio': () => const RadioScreen(),
     'podcasts': () => const PodcastsScreen(),
     'all tracks': () => const AllTracksScreen(),
     'search': () => const SearchScreen(),
@@ -113,7 +111,7 @@ void main() {
       final h = await Harness.create(tester, tracks: 4);
       final lefts = <String, double>{};
       for (final MapEntry(:key, :value) in pages.entries) {
-        if (const ['online page', 'radio', 'podcasts'].contains(key)) continue;
+        if (const ['online page', 'podcasts'].contains(key)) continue;
         await h.pump(tester, value());
         await _settle(tester);
         lefts[key] = _content(tester).left;

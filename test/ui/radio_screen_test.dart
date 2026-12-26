@@ -1,3 +1,4 @@
+// The discovery behaviour, in Search › Radio since fase 267 (the saved page: radio_library_page_test).
 import 'dart:async';
 
 import 'package:codecore/core/network_kind.dart';
@@ -11,8 +12,7 @@ import 'package:codecore/services/radio/radio_browser_client.dart';
 import 'package:codecore/services/radio/radio_catalog.dart';
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/ui/screens/radio/radio_region_sheet.dart';
-import 'package:codecore/ui/screens/radio/radio_screen.dart';
-import 'package:codecore/ui/widgets/page_frame.dart';
+import 'package:codecore/ui/screens/search/search_radio_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,13 +41,6 @@ NetworkProbe _probe(bool metered) {
 final near = [st('n1', 'Radio Vicina Uno'), st('n2', 'Radio Vicina Due')];
 final top = [st('t1', 'Radio Nazionale', state: '')];
 
-class _FailingReorder extends RadioRepository {
-  _FailingReorder(super.db);
-
-  @override
-  Future<void> reorder(List<String> ids) async => throw Exception('disk full');
-}
-
 class _Genre extends RadioGenreNotifier {
   _Genre(super.key, this.load);
 
@@ -72,7 +65,6 @@ void main() {
     double height = 900,
     double width = 420,
     double textScale = 1,
-    bool failReorder = false,
   }) async {
     tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
@@ -86,8 +78,7 @@ void main() {
         await repo.save(s);
       }
     });
-    await h.pump(tester, const RadioScreen(), textScale: textScale, extraOverrides: [
-      if (failReorder) radioRepositoryProvider.overrideWithValue(_FailingReorder(h.db)),
+    await h.pump(tester, const Scaffold(body: SearchRadioSection(bar: null, oneRow: false)), textScale: textScale, extraOverrides: [
       radioRefreshProvider.overrideWithValue(() async => false),
       networkProbeProvider.overrideWithValue(_probe(metered)),
       radioCountriesProvider.overrideWith(
@@ -103,29 +94,7 @@ void main() {
     await _settle(tester);
   }
 
-  testWidgets('at 1920 px the page is 1136 px wide and centered', (tester) async {
-    await open(tester, width: 1920);
-    final r = tester.getRect(find
-        .descendant(of: find.byType(PageFrame), matching: find.byType(ConstrainedBox))
-        .first);
-    expect(r.width, PageFrame.maxWidth);
-    expect(r.center.dx, 960);
-    await h.dispose(tester);
-  });
-
-  testWidgets('first visit without a region: the sheet opens and the choice shows in the chip',
-      (tester) async {
-    await open(tester, region: '');
-    expect(find.text('Scegli la regione'), findsWidgets);
-    expect(find.text('Radio Vicina Uno'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('region-lombardia')));
-    await _settle(tester);
-    expect(find.textContaining('Vicino a me  Lombardia'), findsOneWidget);
-    expect(find.text('Radio Vicina Uno'), findsOneWidget);
-    await h.dispose(tester);
-  });
-
-  testWidgets('with a region: the sections come in order and «Le mie radio» is hidden when empty',
+  testWidgets('with a region: the sections come in order, the saved stations are not among them',
       (tester) async {
     await open(tester, height: 3000); // the wrapped genres push later sections down
     expect(find.text('Le mie radio'), findsNothing);
@@ -134,13 +103,6 @@ void main() {
     expect(y('Le più ascoltate'), lessThan(y('Generi')));
     expect(find.text('Radio Vicina Uno'), findsOneWidget);
     expect(find.text('Lombardia'), findsNWidgets(2)); // under each card
-    await h.dispose(tester);
-  });
-
-  testWidgets('saved stations come before the genres (F-1408)', (tester) async {
-    await open(tester, saved: [st('a', 'Prima')], height: 3000);
-    double y(String t) => tester.getTopLeft(find.textContaining(t)).dy;
-    expect(y('Le mie radio'), lessThan(y('Vicino a me')));
     await h.dispose(tester);
   });
 
@@ -166,7 +128,7 @@ void main() {
     await tester.tap(find.text('Radio Vicina Uno'));
     await pumpUntil(tester, () => find.text('La radio usa circa 1 MB al minuto di dati.').evaluate().isNotEmpty, reason: 'the mobile data notice');
     expect(find.text('La radio usa circa 1 MB al minuto di dati.'), findsOneWidget);
-    ScaffoldMessenger.of(tester.element(find.byType(RadioScreen))).clearSnackBars();
+    ScaffoldMessenger.of(tester.element(find.byType(SearchRadioSection))).clearSnackBars();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Radio Vicina Due'));
     await pumpUntil(tester, () => h.backend.loadedUris.length >= 2, reason: 'the second radio starts');
@@ -188,7 +150,7 @@ void main() {
 
   testWidgets('the star saves a station and takes it out again', (tester) async {
     await open(tester);
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), 'rtl');
+    await tester.enterText(find.byType(TextField), 'rtl');
     await tester.pump(const Duration(milliseconds: 500));
     await _settle(tester);
     await tester.tap(find.byIcon(Icons.star_border_rounded).first);
@@ -200,49 +162,9 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('«Le mie radio» can be reordered by dragging the grip', (tester) async {
-    await open(tester, saved: [st('a', 'Prima'), st('b', 'Seconda'), st('c', 'Terza')]);
-    expect(find.text('Le mie radio'), findsOneWidget);
-    final gesture = await tester.startGesture(tester.getCenter(find.byIcon(Icons.drag_handle_rounded).first));
-    await tester.pump(const Duration(milliseconds: 50));
-    for (var i = 0; i < 10; i++) {
-      await gesture.moveBy(const Offset(0, 18));
-      await tester.pump(const Duration(milliseconds: 20));
-    }
-    await gesture.up();
-    await _settle(tester);
-    expect((await tester.runAsync(repo.getAll))!.map((r) => r.stationId), ['b', 'c', 'a']);
-    await h.dispose(tester);
-  });
-
-  testWidgets('a reorder that fails shows the message and keeps the old order', (tester) async {
-    await open(tester,
-        saved: [st('a', 'Prima'), st('b', 'Seconda'), st('c', 'Terza')], failReorder: true);
-    final gesture = await tester.startGesture(tester.getCenter(find.byIcon(Icons.drag_handle_rounded).first));
-    await tester.pump(const Duration(milliseconds: 50));
-    for (var i = 0; i < 10; i++) {
-      await gesture.moveBy(const Offset(0, 18));
-      await tester.pump(const Duration(milliseconds: 20));
-    }
-    await gesture.up();
-    await _settle(tester);
-    expect(find.text('Non riesco a salvare il nuovo ordine'), findsOneWidget);
-    expect((await tester.runAsync(repo.getAll))!.map((r) => r.stationId), ['a', 'b', 'c']);
-    expect(tester.getTopLeft(find.text('Prima')).dy, lessThan(tester.getTopLeft(find.text('Seconda')).dy));
-    await h.dispose(tester);
-  });
-
-  testWidgets('a saved station that stopped answering is marked', (tester) async {
-    await open(tester, saved: [st('a', 'Muta')]);
-    await tester.runAsync(() => repo.applyRefresh(const [], ['a']));
-    await _settle(tester);
-    expect(find.textContaining('non risponde'), findsOneWidget);
-    await h.dispose(tester);
-  });
-
   testWidgets('search: two letters, the results replace the sections', (tester) async {
     await open(tester);
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), 'rtl');
+    await tester.enterText(find.byType(TextField), 'rtl');
     await tester.pump(const Duration(milliseconds: 500));
     await _settle(tester);
     expect(find.text('Risultati'), findsOneWidget);
@@ -254,7 +176,7 @@ void main() {
 
   testWidgets('search that fails shows the message and «Riprova»', (tester) async {
     await open(tester, search: (_) async => throw const RadioOffline());
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), 'rtl');
+    await tester.enterText(find.byType(TextField), 'rtl');
     await tester.pump(const Duration(milliseconds: 500));
     await _settle(tester);
     expect(find.text('Non riesco a caricare le radio'), findsOneWidget);
@@ -264,7 +186,7 @@ void main() {
 
   testWidgets('search without matches says so', (tester) async {
     await open(tester, search: (_) async => const []);
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), 'zzz');
+    await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump(const Duration(milliseconds: 500));
     await _settle(tester);
     expect(find.text('Nessuna radio trovata'), findsOneWidget);
@@ -297,10 +219,10 @@ void main() {
 
   testWidgets('clearing the search brings the sections back at once', (tester) async {
     await open(tester);
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), 'rtl');
+    await tester.enterText(find.byType(TextField), 'rtl');
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Risultati'), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), '');
+    await tester.enterText(find.byType(TextField), '');
     await tester.pump();
     expect(find.text('Risultati'), findsNothing);
     expect(find.text('Generi'), findsOneWidget);
@@ -317,10 +239,10 @@ void main() {
 
   testWidgets('only spaces clear the search at once', (tester) async {
     await open(tester);
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), 'rtl');
+    await tester.enterText(find.byType(TextField), 'rtl');
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Risultati'), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), '  ');
+    await tester.enterText(find.byType(TextField), '  ');
     await tester.pump();
     expect(find.text('Risultati'), findsNothing);
     await h.dispose(tester);
@@ -332,7 +254,7 @@ void main() {
       seen.add(q);
       return [near.first];
     });
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), ' rtl ');
+    await tester.enterText(find.byType(TextField), ' rtl ');
     await tester.pump(const Duration(milliseconds: 500));
     expect(seen, ['rtl']);
     await h.dispose(tester);
@@ -340,7 +262,7 @@ void main() {
 
   testWidgets('leaving the screen during the debounce does not throw', (tester) async {
     await open(tester);
-    await tester.enterText(find.byKey(const ValueKey('radio-search')), 'rtl');
+    await tester.enterText(find.byType(TextField), 'rtl');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 500));
     expect(tester.takeException(), isNull);
