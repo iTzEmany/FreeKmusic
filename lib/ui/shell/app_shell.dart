@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_log.dart';
-import '../../core/constants.dart' show kEnableYoutube;
 import '../../core/platform.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/nav_providers.dart';
@@ -88,7 +87,7 @@ class AppShell extends ConsumerWidget {
 
     void search() {
       if (ctrlFTargetsLibrary(
-        youtube: kEnableYoutube,
+        youtube: ref.read(searchHasMusicProvider),
         tab: ref.read(navIndexProvider),
       )) {
         final wasLibrary = ref.read(navIndexProvider) == NavTab.library.index;
@@ -115,6 +114,7 @@ class AppShell extends ConsumerWidget {
 
     // D-732: Search with the link on the clipboard; anything else opens Search empty.
     Future<void> pasteLink() async {
+      if (!ref.read(searchHasMusicProvider)) return showMsg(context, context.l10n.searchNoMusic);
       var text = '';
       try {
         text = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim() ?? '';

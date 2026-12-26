@@ -6515,5 +6515,6 @@
   "genreSuggestedTitle": "Suggestions en ligne",
   "genreMixOnTitle": "Casuale+ activé",
   "genreMixOnHelp": "Après vos titres viennent des suggestions en ligne, marquées « Suggéré ». Elles ne sont pas enregistrées.",
-  "genreMixNone": "Aucune suggestion trouvée pour ce genre"
+  "genreMixNone": "Aucune suggestion trouvée pour ce genre",
+  "searchNoMusic": "Cette version ne recherche pas de musique en ligne"
 }

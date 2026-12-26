@@ -6515,5 +6515,6 @@
   "genreSuggestedTitle": "Sugestões online",
   "genreMixOnTitle": "Casuale+ ligado",
   "genreMixOnHelp": "Depois das suas faixas aparecem sugestões online, marcadas «Sugerida». Não são guardadas.",
-  "genreMixNone": "Nenhuma sugestão encontrada para este género"
+  "genreMixNone": "Nenhuma sugestão encontrada para este género",
+  "searchNoMusic": "Esta versão não procura música online"
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../providers/nav_providers.dart' show searchHasMusicProvider;
 import '../../../l10n/l10n_ext.dart';
 import '../../../core/app_log.dart';
 import '../../../providers/favorite_collections_providers.dart';
@@ -311,7 +312,7 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
                   onTap: () => unawaited(playFromSearchNotice(context, ref, track: track)),
                 ),
               TrackPending() => PendingRow(c!.tracks[i], i),
-              TrackNotFound() => NotFoundRow(c!.tracks[i], i, onSearch: () => _searchByHand(c.tracks[i])),
+              TrackNotFound() => NotFoundRow(c!.tracks[i], i, onSearch: ref.watch(searchHasMusicProvider) ? () => _searchByHand(c.tracks[i]) : null),
             },
           )
         else if (page.hasError)

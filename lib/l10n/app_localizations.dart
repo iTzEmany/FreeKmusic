@@ -18039,6 +18039,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun suggerimento trovato per questo genere'**
   String get genreMixNone;
+
+  /// No description provided for @searchNoMusic.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa versione non cerca musica online'**
+  String get searchNoMusic;
 }
 
 class _AppLocalizationsDelegate

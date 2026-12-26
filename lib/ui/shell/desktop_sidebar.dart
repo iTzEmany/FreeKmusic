@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/constants.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/playlist_delete_providers.dart';
 import '../../providers/library_providers.dart';
@@ -80,13 +79,12 @@ class DesktopSidebar extends ConsumerWidget {
               index == NavTab.home.index,
               () => select(NavTab.home),
             ),
-            if (kEnableYoutube)
-              item(
-                Icons.search_rounded,
-                l.navSearch,
-                index == NavTab.search.index,
-                () => select(NavTab.search),
-              ),
+            item(
+              Icons.search_rounded,
+              l.navSearch,
+              index == NavTab.search.index,
+              () => select(NavTab.search),
+            ),
             const Divider(height: 16),
             item(
               index == NavTab.library.index

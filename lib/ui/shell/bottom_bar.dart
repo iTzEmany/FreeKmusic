@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/constants.dart';
 import '../../providers/nav_providers.dart';
 import '../screens/devices/continue_ui.dart' show ContinueSuggestionPill;
 import '../widgets/blurred_chrome.dart';
@@ -34,16 +33,12 @@ class ShellDock extends ConsumerWidget {
     required this.selected,
     required this.onSelect,
     this.showPlayer = true,
-    this.showSearch = kEnableYoutube,
   });
 
   final List<BottomBarItem> items;
   final int selected;
   final ValueChanged<int> onSelect;
   final bool showPlayer;
-
-  /// Search is online only: without YouTube there is no such tab (D-358).
-  final bool showSearch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,10 +65,6 @@ class ShellDock extends ConsumerWidget {
             ],
             _Tabs(
               items: items,
-              tabs: [
-                for (var i = 0; i < items.length; i++)
-                  if (showSearch || i != NavTab.search.index) i,
-              ],
               selected: selected,
               onSelect: onSelect,
             ),
@@ -143,15 +134,11 @@ class _DockFrame extends StatelessWidget {
 class _Tabs extends StatelessWidget {
   const _Tabs({
     required this.items,
-    required this.tabs,
     required this.selected,
     required this.onSelect,
   });
 
   final List<BottomBarItem> items;
-
-  /// The indexes of [items] shown, in order.
-  final List<int> tabs;
   final int selected;
   final ValueChanged<int> onSelect;
 
@@ -165,7 +152,7 @@ class _Tabs extends StatelessWidget {
             // From the top: a shrunk label must not move its icon away from the others.
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final i in tabs)
+              for (var i = 0; i < items.length; i++)
                 Expanded(
                   child: Semantics(
                     button: true,
@@ -220,8 +207,8 @@ class _Tabs extends StatelessWidget {
             ],
           ),
           _TabDot(
-            index: tabs.indexOf(selected).clamp(0, tabs.length - 1),
-            tabWidth: box.maxWidth / tabs.length,
+            index: selected,
+            tabWidth: box.maxWidth / items.length,
             color: cc.accent,
           ),
         ],

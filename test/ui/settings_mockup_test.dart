@@ -103,7 +103,6 @@ void main() {
               selected: 0,
               onSelect: (_) {},
               showPlayer: false,
-              showSearch: true,
             ),
           ),
           textScale: scale,

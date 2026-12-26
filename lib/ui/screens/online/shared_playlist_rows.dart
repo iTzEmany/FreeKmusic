@@ -202,7 +202,7 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
     required this.waiting,
     required this.onShown,
     required this.onTap,
-    required this.onFind,
+    this.onFind,
     this.failed = false,
     this.onRetry,
     this.libraryTag = false,
@@ -216,7 +216,10 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
 
   /// The lookup could not be done (not «not found»): the row is grey like a missing one and offers «Riprova».
   final bool failed;
-  final VoidCallback onShown, onFind;
+  final VoidCallback onShown;
+
+  /// «Cerca a mano»; null without a music search.
+  final VoidCallback? onFind;
   final VoidCallback? onRetry;
   final VoidCallback? onTap;
 
@@ -350,7 +353,7 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
       artist,
       icon: Icons.search_rounded,
       tail: l.sharedNotFoundRow,
-      button: words ? (key: 'shared-row-find', label: l.sharedFind, semantics: l.sharedFindLabel(title), onTap: widget.onFind) : null,
+      button: words && widget.onFind != null ? (key: 'shared-row-find', label: l.sharedFind, semantics: l.sharedFindLabel(title), onTap: widget.onFind!) : null,
     );
   }
 

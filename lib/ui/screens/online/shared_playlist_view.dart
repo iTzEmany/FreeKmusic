@@ -1,3 +1,4 @@
+import '../../../providers/nav_providers.dart' show searchHasMusicProvider;
 import '../../../core/fire_and_log.dart';
 import 'dart:async';
 
@@ -252,7 +253,7 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
               _lookup.want(i);
             },
             onTap: lite || off ? null : () => fireAndLog(_play(row: i), 'shared row play'),
-            onFind: () => _searchByHand(f.rows[i]),
+            onFind: ref.watch(searchHasMusicProvider) ? () => _searchByHand(f.rows[i]) : null,
             libraryTag: _file != null,
           ),
         ),

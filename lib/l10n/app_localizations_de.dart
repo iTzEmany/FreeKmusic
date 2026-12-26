@@ -11694,4 +11694,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get genreMixNone => 'Keine Vorschläge für dieses Genre gefunden';
+
+  @override
+  String get searchNoMusic => 'Diese Version sucht keine Musik online';
 }

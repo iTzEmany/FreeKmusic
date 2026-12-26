@@ -97,6 +97,12 @@ abstract final class CcDims {
   static const sidebarWidth = 240.0;
   static const sidebarCollapsedWidth = 72.0;
   static const sidePanelWidth = 320.0;
+
+  /// Search on the computer: from this width the section buttons and the field
+  /// share one row.
+  static const searchOneRow = 760.0;
+  static const searchSwitch = 440.0;
+  static const searchField = 600.0;
   static const wideBreakpoint = 840.0;
 
   /// Widest a bottom sheet or a centred form gets.

@@ -195,21 +195,31 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
 }
 
 /// The search of a list page, always visible under its title: «Search in
-/// [name]», 16 px sides, ✕ and Esc to clear.
+/// [name]» (or [hint]), 16 px sides, ✕ and Esc to clear.
 class PageSearchBar extends StatelessWidget {
   const PageSearchBar({
     super.key,
     required this.controller,
-    required this.name,
-    required this.onQuery,
+    this.name,
+    this.hint,
+    this.onQuery,
+    this.onSubmitted,
+    this.onClear,
     this.focusNode,
-  });
+  }) : assert(name != null || hint != null);
 
   final TextEditingController controller;
 
   /// What is searched, as the page titles it.
-  final String name;
-  final ValueChanged<String> onQuery;
+  final String? name;
+
+  /// Replaces «Search in [name]».
+  final String? hint;
+  final ValueChanged<String>? onQuery;
+  final ValueChanged<String>? onSubmitted;
+
+  /// See [CcSearchField.onClear].
+  final VoidCallback? onClear;
   final FocusNode? focusNode;
 
   @override
@@ -221,7 +231,9 @@ class PageSearchBar extends StatelessWidget {
         controller: controller,
         focusNode: focusNode,
         onQuery: onQuery,
-        hint: context.l10n.searchInName(name),
+        onSubmitted: onSubmitted,
+        onClear: onClear,
+        hint: hint ?? context.l10n.searchInName(name!),
         clearOnEscape: true,
       ),
     ),

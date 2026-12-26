@@ -6305,5 +6305,6 @@
   "genreSuggestedTitle": "Sugerencias en línea",
   "genreMixOnTitle": "Casuale+ activado",
   "genreMixOnHelp": "Después de tus canciones aparecen sugerencias en línea, marcadas «Sugerida». No se guardan.",
-  "genreMixNone": "No se han encontrado sugerencias para este género"
+  "genreMixNone": "No se han encontrado sugerencias para este género",
+  "searchNoMusic": "Esta versión no busca música en línea"
 }

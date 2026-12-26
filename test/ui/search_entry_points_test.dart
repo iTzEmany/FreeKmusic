@@ -1,4 +1,4 @@
-// Fase 265 (265.1): the six ways into the Search tab with a text, and who sees the tab.
+// Fase 265 (265.1, 265.4): the six ways into the Search tab with a text, and who sees the tab.
 import 'dart:async';
 
 import 'package:codecore/core/constants.dart' show kEnableYoutube;
@@ -188,13 +188,50 @@ void main() {
     await h.dispose(t);
   }, skip: !kEnableYoutube);
 
-  // F-1700: the lite build has no Search tab. Flipped by F-1700 (fase 265, 265.4).
-  testWidgets('without YouTube the dock and the sidebar have no Search', (t) async {
-    final h = await _shell(t);
-    expect(find.descendant(of: find.byType(ShellDock), matching: find.text('Cerca')), findsNothing);
+  // F-1700 (265.4): the tab is there in the lite build too.
+  testWidgets('without YouTube the dock and the sidebar still have Search', (t) async {
+    final h = await _shell(t, extra: [searchHasMusicProvider.overrideWithValue(false)]);
+    expect(find.descendant(of: find.byType(ShellDock), matching: find.text('Cerca')), findsOneWidget);
     t.view.physicalSize = const Size(1280, 800);
     await _settle(t);
-    expect(find.descendant(of: find.byType(DesktopSidebar), matching: find.text('Cerca')), findsNothing);
+    expect(find.descendant(of: find.byType(DesktopSidebar), matching: find.text('Cerca')), findsOneWidget);
     await h.dispose(t);
-  }, skip: kEnableYoutube); // run with --dart-define=CODECORE_YOUTUBE=false
+  });
+
+  testWidgets('without Music an imported list offers no «Cerca a mano»', (t) async {
+    final h = await _shell(t, extra: [
+      searchHasMusicProvider.overrideWithValue(false),
+      playerControllerProvider.overrideWithValue(_Ctrl()),
+      externalReaderProvider.overrideWith((ref, s) => _Reader()),
+      collectionMatcherProvider.overrideWith((ref, page) => _Matcher()),
+    ]);
+    unawaited(_container(t).read(tabNavigatorKeysProvider)[NavTab.home.index].currentState!.push(MaterialPageRoute<void>(
+      builder: (_) => const OnlinePlaylistScreen(
+        OnlineCollectionRef.external(ExternalLink(ExternalService.deezer, ExternalLinkKind.playlist, '1')),
+      ),
+    )));
+    await _settle(t);
+    expect(find.byKey(const ValueKey('notfound-0')), findsOneWidget);
+    expect(find.text('Cerca a mano'), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('without Music: Ctrl+L says so and stays put, Ctrl+F opens the lens', (t) async {
+    debugIsDesktopOverride = true;
+    addTearDown(() => debugIsDesktopOverride = null);
+    final h = await _shell(t, extra: [searchHasMusicProvider.overrideWithValue(false)], size: const Size(1280, 800));
+    Future<void> ctrl(LogicalKeyboardKey key) async {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await t.sendKeyEvent(key);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await _settle(t);
+    }
+
+    await ctrl(LogicalKeyboardKey.keyL);
+    expect(find.text('Questa versione non cerca musica online'), findsOneWidget);
+    expect(_container(t).read(navIndexProvider), NavTab.home.index);
+    await ctrl(LogicalKeyboardKey.keyF);
+    expect(_container(t).read(navIndexProvider), NavTab.library.index);
+    await h.dispose(t);
+  });
 }
