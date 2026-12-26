@@ -31,6 +31,18 @@ class Skeleton extends StatefulWidget {
        roles = false,
        _n = rows;
 
+  /// A sideways shelf of [CcDims.shelfCard] cards.
+  const Skeleton.shelf({
+    super.key,
+    int count = 3,
+  }) : _kind = _Kind.shelf,
+      onCard = false,
+      label = null,
+      rowHeight = null,
+      lineHeight = 22,
+      roles = false,
+      _n = count;
+
   /// Square cells (radius 8) with title and artist below, two per row.
   const Skeleton.gridCell({
     super.key,
@@ -89,7 +101,7 @@ class Skeleton extends StatefulWidget {
   State<Skeleton> createState() => _SkeletonState();
 }
 
-enum _Kind { list, bigRow, grid, card, bars }
+enum _Kind { list, bigRow, grid, card, bars, shelf }
 
 class _SkeletonState extends State<Skeleton>
     with SingleTickerProviderStateMixin {
@@ -195,6 +207,30 @@ class _SkeletonState extends State<Skeleton>
                 ),
               ),
           ],
+        );
+      case _Kind.shelf:
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+          child: Row(
+            children: [
+              for (var i = 0; i < n; i++)
+                Padding(
+                  padding: const EdgeInsets.only(right: CcDims.gap12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _block(color, width: CcDims.shelfCard, height: CcDims.shelfCard, radius: CcDims.rGrid),
+                      const SizedBox(height: CcDims.gap8),
+                      _block(color, width: CcDims.shelfCard * 0.8, height: 14),
+                      const SizedBox(height: CcDims.gap8),
+                      _block(color, width: CcDims.shelfCard * 0.5, height: 12),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         );
       case _Kind.grid:
         return Padding(

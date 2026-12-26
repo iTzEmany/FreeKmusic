@@ -7,14 +7,16 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/radio_ops.dart';
 import '../../../providers/settings_providers.dart';
 import '../../theme/tokens.dart';
+import '../../shell/shell_nav.dart';
 import 'add_station_dialog.dart';
+import 'radio_genre_screen.dart';
 import 'radio_region_sheet.dart';
 import 'radio_sections.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/page_frame.dart';
 
-/// Library → Radio: a search box, «Le mie radio», «Vicino a te» (country and
+/// Library → Radio: a search box, «Le mie radio», «Vicino a me» (country and
 /// region chosen by hand), the genres and the most listened of the country.
 class RadioScreen extends ConsumerStatefulWidget {
   const RadioScreen({super.key});
@@ -27,7 +29,6 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
   final _controller = TextEditingController();
   final _focus = FocusNode();
   String _query = '';
-  String? _genre;
 
   @override
   void initState() {
@@ -88,7 +89,7 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
                       debounce: CcTiming.radioDebounce,
                       onQuery: (v) => setState(() => _query = v),
                     ),
-                    if (searching || _genre != null)
+                    if (searching)
                       const RadioOnlyCountryChip(),
                   ],
                 ),
@@ -96,8 +97,7 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
             ),
             ...radioDiscoverSlivers(
               query: _query,
-              genre: _genre,
-              onGenre: (t) => setState(() => _genre = t),
+              onGenre: (t) => ShellNav.open<void>(context, RadioGenreScreen(tag: t)),
               mine: true,
             ),
             SliverToBoxAdapter(child: SizedBox(height: 24 + context.dockInset)),

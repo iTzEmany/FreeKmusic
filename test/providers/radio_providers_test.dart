@@ -16,6 +16,9 @@ class _Catalog implements RadioCatalog {
   Completer<void>? gate;
   bool offline = false;
 
+  /// Rows before this offset are all unplayable: pages that add nothing.
+  int playableFrom = 0;
+
   /// 120 stations; the second page repeats the last of the first.
   @override
   Future<RadioPage> byGenre(String tag, {String? countryCode, int offset = 0, int limit = kRadioPageSize}) async {
@@ -23,6 +26,7 @@ class _Catalog implements RadioCatalog {
     await gate?.future;
     if (offline) throw const RadioOffline();
     final end = offset + limit > 120 ? 120 : offset + limit;
+    if (offset < playableFrom) return (stations: <RadioStation>[], last: false);
     return (stations: [if (offset == 50) _st(49), for (var i = offset; i < end; i++) _st(i)], last: end == 120);
   }
 
@@ -76,6 +80,39 @@ void main() {
     await notifier().loadMore();
     expect((now().stations.length, now().moreError), (100, null));
     expect([for (final a in catalog.asked) a.$3], [0, 50, 50]);
+  });
+
+  test('a failed first page is not kept: reopening asks again; a success is kept', () async {
+    const jazz = (tag: 'jazz', countryCode: null);
+    catalog.offline = true;
+    var page = container.listen(radioGenreProvider(jazz), (_, _) {});
+    await expectLater(container.read(radioGenreProvider(jazz).future), throwsA(isA<RadioOffline>()));
+    page.close();
+    await container.pump();
+    catalog.offline = false;
+    page = container.listen(radioGenreProvider(jazz), (_, _) {});
+    await container.read(radioGenreProvider(jazz).future);
+    page.close();
+    await container.pump();
+    page = container.listen(radioGenreProvider(jazz), (_, _) {});
+    await container.read(radioGenreProvider(jazz).future);
+    expect(catalog.asked.where((a) => a.$1 == 'jazz'), hasLength(2));
+  });
+
+  test('pages that add nothing go on by themselves, five at most', () async {
+    const jazz = (tag: 'jazz', countryCode: null);
+    catalog.playableFrom = 100;
+    container.listen(radioGenreProvider(jazz), (_, _) {});
+    final first = await container.read(radioGenreProvider(jazz).future);
+    expect((first.stations.length, first.finished), (20, true));
+    expect([for (final a in catalog.asked.skip(1)) a.$3], [0, 50, 100]);
+
+    const blues = (tag: 'blues', countryCode: null);
+    catalog.playableFrom = 1000;
+    container.listen(radioGenreProvider(blues), (_, _) {});
+    final empty = await container.read(radioGenreProvider(blues).future);
+    expect((empty.stations.length, empty.finished), (0, false));
+    expect(catalog.asked.where((a) => a.$1 == 'blues'), hasLength(5));
   });
 
   test('a page arriving after a reload is dropped', () async {

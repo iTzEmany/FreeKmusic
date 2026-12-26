@@ -283,7 +283,7 @@ class AppSettings {
   final int shufflePlusEvery;
 
   /// Radio (phase 33): the country (ISO code; empty = the system's) and the
-  /// region id chosen for «Vicino a te» (empty = still to ask); search only
+  /// region id chosen for «Vicino a me» (empty = still to ask); search only
   /// inside the country.
   final String radioCountry, radioRegion;
 

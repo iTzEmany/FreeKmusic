@@ -2865,7 +2865,7 @@
     }
   },
   "radioMine": "Le mie radio",
-  "radioNearYou": "Vicino a te",
+  "radioNearYou": "Vicino a me",
   "radioGenres": "Generi",
   "radioTopListened": "Le più ascoltate",
   "radioChooseRegion": "Scegli la regione",
@@ -7458,5 +7458,10 @@
     }
   },
   "podcastGenreFiction": "Narrativa",
-  "podcastGenreLeisure": "Tempo libero"
+  "podcastGenreLeisure": "Tempo libero",
+  "radioChange": "Cambia",
+  "radioChangeRegion": "Cambia regione",
+  "radioRegionWhy": "Per vedere le radio della tua zona. La posizione non viene letta.",
+  "radioLoadMore": "Carica altre",
+  "radioLoadMoreFailed": "Non riesco a caricarne altre"
 }

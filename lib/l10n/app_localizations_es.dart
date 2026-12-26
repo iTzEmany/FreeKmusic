@@ -4446,7 +4446,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get radioMine => 'Mis emisoras';
 
   @override
-  String get radioNearYou => 'Cerca de ti';
+  String get radioNearYou => 'Cerca de mí';
 
   @override
   String get radioGenres => 'Géneros';
@@ -11803,4 +11803,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get podcastGenreLeisure => 'Ocio';
+
+  @override
+  String get radioChange => 'Cambiar';
+
+  @override
+  String get radioChangeRegion => 'Cambiar de región';
+
+  @override
+  String get radioRegionWhy =>
+      'Para ver las radios de tu zona. No se lee tu ubicación.';
+
+  @override
+  String get radioLoadMore => 'Cargar más';
+
+  @override
+  String get radioLoadMoreFailed => 'No puedo cargar más';
 }

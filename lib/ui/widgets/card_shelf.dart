@@ -29,6 +29,7 @@ class CardShelf extends StatelessWidget {
     required this.title,
     required this.itemCount,
     required this.itemBuilder,
+    this.subtitle,
     this.count,
     this.actionLabel,
     this.onAction,
@@ -39,7 +40,7 @@ class CardShelf extends StatelessWidget {
   final String title;
 
   /// As in [SectionHeader].
-  final String? count, actionLabel, actionSemantics;
+  final String? subtitle, count, actionLabel, actionSemantics;
 
   /// The searched text, marked in titles and subtitles (see [MatchText]).
   final String? highlight;
@@ -87,6 +88,7 @@ class CardShelf extends StatelessWidget {
       children: [
         SectionHeader(
           title,
+          subtitle: subtitle,
           count: count,
           actionLabel: actionLabel,
           actionSemantics: actionSemantics,

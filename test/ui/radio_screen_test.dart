@@ -120,7 +120,7 @@ void main() {
     expect(find.text('Radio Vicina Uno'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('region-lombardia')));
     await _settle(tester);
-    expect(find.text('Lombardia'), findsOneWidget);
+    expect(find.textContaining('Vicino a me  Lombardia'), findsOneWidget);
     expect(find.text('Radio Vicina Uno'), findsOneWidget);
     await h.dispose(tester);
   });
@@ -129,19 +129,18 @@ void main() {
       (tester) async {
     await open(tester, height: 3000); // the wrapped genres push later sections down
     expect(find.text('Le mie radio'), findsNothing);
-    double y(String t) => tester.getTopLeft(find.text(t)).dy;
-    expect(y('Generi'), lessThan(y('Vicino a te')));
-    expect(y('Vicino a te'), lessThan(y('Le più ascoltate')));
-    expect(find.text('Lombardia'), findsOneWidget);
+    double y(String t) => tester.getTopLeft(find.textContaining(t)).dy;
+    expect(y('Vicino a me'), lessThan(y('Le più ascoltate')));
+    expect(y('Le più ascoltate'), lessThan(y('Generi')));
     expect(find.text('Radio Vicina Uno'), findsOneWidget);
-    expect(find.text('Lombardia, MP3, 128 kbps'), findsWidgets);
+    expect(find.text('Lombardia'), findsNWidgets(2)); // under each card
     await h.dispose(tester);
   });
 
   testWidgets('saved stations come before the genres (F-1408)', (tester) async {
     await open(tester, saved: [st('a', 'Prima')], height: 3000);
-    double y(String t) => tester.getTopLeft(find.text(t)).dy;
-    expect(y('Le mie radio'), lessThan(y('Generi')));
+    double y(String t) => tester.getTopLeft(find.textContaining(t)).dy;
+    expect(y('Le mie radio'), lessThan(y('Vicino a me')));
     await h.dispose(tester);
   });
 
@@ -189,10 +188,12 @@ void main() {
 
   testWidgets('the star saves a station and takes it out again', (tester) async {
     await open(tester);
+    await tester.enterText(find.byKey(const ValueKey('radio-search')), 'rtl');
+    await tester.pump(const Duration(milliseconds: 500));
+    await _settle(tester);
     await tester.tap(find.byIcon(Icons.star_border_rounded).first);
     await _settle(tester);
     expect((await tester.runAsync(repo.getAll))!.map((r) => r.stationId), ['n1']);
-    expect(find.text('Le mie radio'), findsOneWidget);
     await tester.tap(find.byTooltip('Rimuovi da Le mie radio').first);
     await _settle(tester);
     expect(await tester.runAsync(repo.getAll), isEmpty);
@@ -245,7 +246,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await _settle(tester);
     expect(find.text('Risultati'), findsOneWidget);
-    expect(find.text('Vicino a te'), findsNothing);
+    expect(find.textContaining('Vicino a me'), findsNothing);
     expect(find.text('Radio Vicina Uno'), findsOneWidget);
     expect(find.text('Solo Italia'), findsOneWidget);
     await h.dispose(tester);
@@ -270,13 +271,13 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('genres: 4 uniform columns at 360 dp', (tester) async {
+  testWidgets('genres: 2 uniform columns at 360 dp', (tester) async {
     await open(tester, width: 360, height: 3000);
     final x = {
       for (final t in ['pop', 'rock', 'classic rock', 'jazz'])
         tester.getTopLeft(find.byKey(ValueKey('genre-$t'))).dx,
     };
-    expect(x.length, 4);
+    expect(x.length, 2);
     expect(tester.getSize(find.byKey(const ValueKey('genre-pop'))).height, greaterThanOrEqualTo(56));
     await h.dispose(tester);
   });
@@ -287,20 +288,10 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('genre-jazz')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('genre-jazz')));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(Skeleton), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    await h.dispose(tester);
-  });
-
-  testWidgets('genres at 1.5x text: three columns', (tester) async {
-    await open(tester, width: 360, height: 3000, textScale: 1.5);
-    expect(
-        tester.getTopLeft(find.byKey(const ValueKey('genre-classic rock'))).dy,
-        tester.getTopLeft(find.byKey(const ValueKey('genre-pop'))).dy);
-    expect(
-        tester.getTopLeft(find.byKey(const ValueKey('genre-jazz'))).dy,
-        greaterThan(tester.getTopLeft(find.byKey(const ValueKey('genre-pop'))).dy));
     await h.dispose(tester);
   });
 
@@ -316,11 +307,11 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('genres at 1.3x text: three columns (threshold)', (tester) async {
+  testWidgets('genres at 1.3x text: one column (threshold)', (tester) async {
     await open(tester, width: 360, height: 3000, textScale: 1.3);
     expect(
-        tester.getTopLeft(find.byKey(const ValueKey('genre-classic rock'))).dy,
-        tester.getTopLeft(find.byKey(const ValueKey('genre-pop'))).dy);
+        tester.getTopLeft(find.byKey(const ValueKey('genre-rock'))).dy,
+        greaterThan(tester.getTopLeft(find.byKey(const ValueKey('genre-pop'))).dy));
     await h.dispose(tester);
   });
 
@@ -356,18 +347,15 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('genres at 2.0x text: two columns, no overflow', (tester) async {
+  testWidgets('genres at 2.0x text: one column, no overflow', (tester) async {
     await open(tester, width: 360, height: 3000, textScale: 2.0);
     expect(tester.takeException(), isNull);
     expect(tester.getTopLeft(find.byKey(const ValueKey('genre-rock'))).dx,
-        greaterThan(tester.getTopLeft(find.byKey(const ValueKey('genre-pop'))).dx));
-    expect(
-        tester.getTopLeft(find.byKey(const ValueKey('genre-classic rock'))).dy,
-        greaterThan(tester.getTopLeft(find.byKey(const ValueKey('genre-pop'))).dy));
+        tester.getTopLeft(find.byKey(const ValueKey('genre-pop'))).dx);
     await h.dispose(tester);
   });
 
-  testWidgets('a genre chip lists that genre and can be closed', (tester) async {
+  testWidgets('a genre tile opens the page of that genre', (tester) async {
     await open(tester);
     expect(
       find.ancestor(of: find.byKey(const ValueKey('genre-jazz')), matching: find.byType(SliverGrid)),
@@ -379,16 +367,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('genre-jazz')));
     await _settle(tester);
     expect(find.text('Radio Vicina Due'), findsOneWidget);
-    expect(find.text('Chiudi'), findsOneWidget);
-    await tester.tap(find.text('Chiudi'));
+    await tester.tap(find.byType(BackButton));
     await _settle(tester);
-    expect(find.text('Vicino a te'), findsOneWidget);
+    expect(find.text('Generi'), findsOneWidget);
+    expect(find.text('Radio Vicina Due'), findsOneWidget); // its card under «Vicino a me», not the page
     await h.dispose(tester);
   });
 
   testWidgets('the region sheet changes country and starts the choice again', (tester) async {
     await open(tester);
-    await tester.tap(find.text('Lombardia'));
+    await tester.tap(find.bySemanticsLabel('Cambia regione'));
     await _settle(tester);
     expect(find.byKey(const ValueKey('radio-country')), findsOneWidget);
     expect(find.text('Paese: Italia'), findsOneWidget);
@@ -397,7 +385,7 @@ void main() {
             of: find.byType(RadioRegionSheet), matching: find.byType(Scrollable)));
     await tester.tap(find.byKey(const ValueKey('region-piemonte')));
     await _settle(tester);
-    expect(find.text('Piemonte'), findsOneWidget);
+    expect(find.textContaining('Vicino a me  Piemonte'), findsOneWidget);
     await h.dispose(tester);
   });
 }

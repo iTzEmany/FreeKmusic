@@ -7,12 +7,14 @@ import '../../../providers/ui_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/offline_row.dart';
+import '../../shell/shell_nav.dart';
+import '../radio/radio_genre_screen.dart';
 import '../radio/radio_sections.dart';
 import 'search_section_bar.dart';
 
-/// Search › Radio: by name, by genre, near you and the most listened. Nothing is
+/// Search › Radio: by name, near you, the most listened and the genres. Nothing is
 /// asked until the section is on screen; once hidden, Riverpod pauses what it
-/// watches (D-1108). The region sheet opens only from «Vicino a te».
+/// watches (D-1108). The region sheet opens only from «Vicino a me».
 class SearchRadioSection extends ConsumerStatefulWidget {
   const SearchRadioSection({super.key, this.title, required this.bar, required this.oneRow});
 
@@ -28,7 +30,6 @@ class SearchRadioSection extends ConsumerStatefulWidget {
 class _SearchRadioSectionState extends ConsumerState<SearchRadioSection> {
   bool _seen = false;
   String _query = '';
-  String? _genre;
 
   @override
   Widget build(BuildContext context) {
@@ -55,14 +56,17 @@ class _SearchRadioSectionState extends ConsumerState<SearchRadioSection> {
 
   Widget _list(BuildContext context) => CustomScrollView(
     slivers: [
-      if (_query.length >= 2 || _genre != null)
+      if (_query.length >= 2)
         const SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: CcDims.margin),
             child: Align(alignment: AlignmentDirectional.centerStart, child: RadioOnlyCountryChip()),
           ),
         ),
-      ...radioDiscoverSlivers(query: _query, genre: _genre, onGenre: (t) => setState(() => _genre = t)),
+      ...radioDiscoverSlivers(
+        query: _query,
+        onGenre: (t) => ShellNav.open<void>(context, RadioGenreScreen(tag: t)),
+      ),
       SliverToBoxAdapter(child: SizedBox(height: CcDims.gap24 + context.dockInset)),
     ],
   );

@@ -2360,7 +2360,7 @@
   "radioSearchHint": "Search for a station",
   "radioOnlyCountry": "Only {country}",
   "radioMine": "My stations",
-  "radioNearYou": "Near you",
+  "radioNearYou": "Near me",
   "radioGenres": "Genres",
   "radioTopListened": "Most listened",
   "radioChooseRegion": "Choose your region",
@@ -6411,5 +6411,10 @@
     }
   },
   "podcastGenreFiction": "Fiction",
-  "podcastGenreLeisure": "Leisure"
+  "podcastGenreLeisure": "Leisure",
+  "radioChange": "Change",
+  "radioChangeRegion": "Change region",
+  "radioRegionWhy": "To see the radio stations of your area. Your location is not read.",
+  "radioLoadMore": "Load more",
+  "radioLoadMoreFailed": "Could not load any more"
 }

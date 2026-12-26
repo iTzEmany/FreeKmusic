@@ -4455,7 +4455,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get radioMine => 'Meine Sender';
 
   @override
-  String get radioNearYou => 'In deiner Nähe';
+  String get radioNearYou => 'In meiner Nähe';
 
   @override
   String get radioGenres => 'Genres';
@@ -11823,4 +11823,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get podcastGenreLeisure => 'Freizeit';
+
+  @override
+  String get radioChange => 'Ändern';
+
+  @override
+  String get radioChangeRegion => 'Region ändern';
+
+  @override
+  String get radioRegionWhy =>
+      'Um die Sender deiner Gegend zu sehen. Dein Standort wird nicht gelesen.';
+
+  @override
+  String get radioLoadMore => 'Mehr laden';
+
+  @override
+  String get radioLoadMoreFailed => 'Weitere lassen sich nicht laden';
 }

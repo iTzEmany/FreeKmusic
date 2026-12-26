@@ -6867,7 +6867,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioNearYou.
   ///
   /// In it, this message translates to:
-  /// **'Vicino a te'**
+  /// **'Vicino a me'**
   String get radioNearYou;
 
   /// No description provided for @radioGenres.
@@ -18207,6 +18207,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tempo libero'**
   String get podcastGenreLeisure;
+
+  /// No description provided for @radioChange.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia'**
+  String get radioChange;
+
+  /// No description provided for @radioChangeRegion.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia regione'**
+  String get radioChangeRegion;
+
+  /// No description provided for @radioRegionWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Per vedere le radio della tua zona. La posizione non viene letta.'**
+  String get radioRegionWhy;
+
+  /// No description provided for @radioLoadMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica altre'**
+  String get radioLoadMore;
+
+  /// No description provided for @radioLoadMoreFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a caricarne altre'**
+  String get radioLoadMoreFailed;
 }
 
 class _AppLocalizationsDelegate

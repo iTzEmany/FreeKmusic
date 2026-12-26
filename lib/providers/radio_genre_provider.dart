@@ -29,9 +29,17 @@ class RadioGenreNotifier extends AsyncNotifier<GenreStations> {
 
   @override
   Future<GenreStations> build() async {
-    ref.cacheFor(kFamilyCache);
+    final ref = this.ref;
     _offset = 0;
-    return _next(const []);
+    try {
+      final first = await _next(const []);
+      // Only a success is kept: reopening after a failure asks again.
+      if (ref.mounted) ref.cacheFor(kFamilyCache);
+      return first;
+    } on Object catch (e, st) {
+      AppLog.w('radio: ${key.tag} failed', e, st);
+      rethrow;
+    }
   }
 
   /// The next page, also to retry a failed one; nothing while a page is loading or after the last.
@@ -49,18 +57,24 @@ class RadioGenreNotifier extends AsyncNotifier<GenreStations> {
     }
   }
 
+  /// The next page that brings something new: one that adds nothing and is not
+  /// the last goes on by itself, at most [_kEmptyPages] times.
   Future<GenreStations> _next(List<RadioStation> loaded) async {
     final ref = this.ref;
     final catalog = await ref.read(radioCatalogProvider.future);
-    final page = await catalog.byGenre(key.tag, countryCode: key.countryCode, offset: _offset);
-    if (ref.mounted) _offset += kRadioPageSize;
     final ids = {for (final s in loaded) s.id};
-    return GenreStations(
-      [...loaded, for (final s in page.stations) if (ids.add(s.id)) s],
-      finished: page.last,
-    );
+    for (var asked = 1;; asked++) {
+      final page = await catalog.byGenre(key.tag, countryCode: key.countryCode, offset: _offset);
+      if (ref.mounted) _offset += kRadioPageSize;
+      final fresh = [for (final s in page.stations) if (ids.add(s.id)) s];
+      if (fresh.isNotEmpty || page.last || asked >= _kEmptyPages || !ref.mounted) {
+        return GenreStations([...loaded, ...fresh], finished: page.last);
+      }
+    }
   }
 }
+
+const _kEmptyPages = 5;
 
 /// A genre's stations, a page at a time: watch it for [GenreStations] (first page loading or failed
 /// as AsyncValue, retried with `ref.invalidate`), call `notifier.loadMore()` near the end of the list.
