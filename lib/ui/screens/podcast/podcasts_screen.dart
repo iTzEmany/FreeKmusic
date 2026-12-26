@@ -11,13 +11,16 @@ import '../../../providers/podcast_providers.dart';
 import '../../../core/podcast/podcast_models.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/card_shelf.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
+import '../../widgets/focus_ring_button.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../../widgets/section_header.dart';
+import '../../widgets/shelf_scroller.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/skeleton.dart';
@@ -130,18 +133,20 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
               ?.copyWith(color: context.cc.textMuted),
         ),
       ),
-      SizedBox(
-        height: 56,
-        child: ListView(
+      ShelfScroller(
+        builder: (_, controller) => SingleChildScrollView(
+          controller: controller,
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(
             horizontal: CcDims.margin,
             vertical: CcDims.gap4,
           ),
-          children: [
-            _chip(l.podcastGenreAll, null),
-            for (final g in genres) _chip(podcastGenreName(l, g), g.id),
-          ],
+          child: Row(
+            children: [
+              _chip(l.podcastGenreAll, null),
+              for (final g in genres) _chip(podcastGenreName(l, g), g.id),
+            ],
+          ),
         ),
       ),
       ...chart.when(
@@ -174,6 +179,18 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
       onSelected: (_) => setState(() => _genreId = id),
     ),
   );
+
+  /// A followed show in the top row.
+  ShelfCard _yourPodcast(BuildContext context, PodcastSummary summary) {
+    final p = summary.podcast;
+    return ShelfCard(
+      key: ValueKey('podcast-${p.id}'),
+      cover: CoverImage(coverKey: p.coverKey, size: CcDims.shelfCard, radius: CcDims.rGrid),
+      title: p.title,
+      subtitle: summary.toListen > 0 ? context.l10n.podcastToListen(summary.toListen) : null,
+      onTap: () => ShellNav.open<void>(context, PodcastDetailScreen(podcastId: p.id)),
+    );
+  }
 
   List<Widget> _results(AppLocalizations l, PodcastSubscriptions subs) {
     final arg = (
@@ -274,17 +291,10 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
           padding: EdgeInsets.zero.withDock(context),
           children: [
             if (!searchingNow && podcasts.isNotEmpty) ...[
-              SectionHeader(l.podcastYours),
-              SizedBox(
-                height: 176,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CcDims.margin,
-                  ),
-                  itemCount: podcasts.length,
-                  itemBuilder: (_, i) => _YourPodcast(podcasts[i]),
-                ),
+              CardShelf(
+                title: l.podcastYours,
+                itemCount: podcasts.length,
+                itemBuilder: (context, i) => _yourPodcast(context, podcasts[i]),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -310,52 +320,6 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
             ...searchingNow ? _results(l, subs) : _discover(l, subs),
             const SizedBox(height: CcDims.gap24),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A followed show in the top row.
-class _YourPodcast extends StatelessWidget {
-  const _YourPodcast(this.summary);
-
-  final PodcastSummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final p = summary.podcast;
-    final theme = Theme.of(context).textTheme;
-    return SizedBox(
-      width: 104,
-      child: InkWell(
-        key: ValueKey('podcast-${p.id}'),
-        borderRadius: BorderRadius.circular(CcDims.rGrid),
-        onTap: () =>
-            ShellNav.open<void>(context, PodcastDetailScreen(podcastId: p.id)),
-        child: Padding(
-          padding: const EdgeInsets.all(CcDims.gap4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CoverImage(coverKey: p.coverKey, size: 96, radius: CcDims.rGrid),
-              const SizedBox(height: CcDims.gap4),
-              Text(
-                p.title,
-                style: theme.labelLarge,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (summary.toListen > 0)
-                Text(
-                  l.podcastToListen(summary.toListen),
-                  style: theme.bodySmall?.copyWith(color: context.cc.textMuted),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-            ],
-          ),
         ),
       ),
     );
@@ -390,7 +354,8 @@ class PodcastListingRow extends StatelessWidget {
     final origin = item.origin == PodcastOrigin.ytm
         ? l.searchSourceYoutubeMusic
         : l.podcastOriginApple;
-    return InkWell(
+    return FocusRing(
+      child: InkWell(
       onTap: onOpen,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 72),
@@ -411,10 +376,10 @@ class PodcastListingRow extends StatelessWidget {
                 ),
               NetThumbnail(
                 url: item.artworkUrl,
-                width: 56,
-                height: 56,
+                width: CcDims.rowCover,
+                height: CcDims.rowCover,
                 icon: Icons.podcasts_rounded,
-                radius: CcDims.rGrid,
+                radius: CcDims.rowCoverRadius,
               ),
               const SizedBox(width: CcDims.gap12),
               Expanded(
@@ -487,6 +452,7 @@ class PodcastListingRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

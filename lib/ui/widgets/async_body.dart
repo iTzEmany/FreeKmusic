@@ -3,13 +3,15 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_log.dart';
 import '../theme/tokens.dart';
 import 'error_state.dart';
 import 'skeleton.dart';
 
 /// Loading / empty / error / data for an [AsyncValue]. Error: «Riprova» when
 /// [onRetry] is given; the exception goes to `AppLog` (via `LoadError`, once).
-class AsyncBody<T> extends StatelessWidget {
+/// A failed refresh keeps the data already on screen (and is logged once).
+class AsyncBody<T> extends StatefulWidget {
   const AsyncBody({
     super.key,
     required this.value,
@@ -40,11 +42,41 @@ class AsyncBody<T> extends StatelessWidget {
   final double? rowHeight;
 
   @override
-  Widget build(BuildContext context) => value.when(
-    loading: () => loading ?? RowsLoading(rowHeight: rowHeight),
-    error: (e, st) => LoadError(e, st, onRetry: onRetry, message: errorMessage),
-    data: (d) =>
-        empty != null && (isEmpty?.call(d) ?? false) ? empty! : data(d),
+  State<AsyncBody<T>> createState() => _AsyncBodyState<T>();
+}
+
+class _AsyncBodyState<T> extends State<AsyncBody<T>> {
+  @override
+  void initState() {
+    super.initState();
+    _logStale(null);
+  }
+
+  @override
+  void didUpdateWidget(AsyncBody<T> old) {
+    super.didUpdateWidget(old);
+    _logStale(old.value);
+  }
+
+  /// The error hidden behind the old data (not while a retry is running).
+  void _logStale(AsyncValue<T>? old) {
+    final v = widget.value;
+    if (!v.hasError || !v.hasValue || v.isLoading) return;
+    if (old != null && !old.isLoading && old.error == v.error) return;
+    AppLog.e('load failed', v.error, v.stackTrace);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.value.when(
+    skipError: true,
+    // Riverpod's automatic retry of a failed refresh is a «reload».
+    skipLoadingOnReload: widget.value.hasValue && widget.value.hasError,
+    loading: () => widget.loading ?? RowsLoading(rowHeight: widget.rowHeight),
+    error: (e, st) =>
+        LoadError(e, st, onRetry: widget.onRetry, message: widget.errorMessage),
+    data: (d) => widget.empty != null && (widget.isEmpty?.call(d) ?? false)
+        ? widget.empty!
+        : widget.data(d),
   );
 }
 

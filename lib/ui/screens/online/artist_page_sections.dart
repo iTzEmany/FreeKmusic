@@ -270,10 +270,10 @@ class ReleaseRow extends StatelessWidget {
           child: Row(
             children: [
               NetThumbnail(
-                url: thumbAt(context, release.thumbnailUrl, 56),
-                width: 56,
-                height: 56,
-                radius: CcDims.rGrid,
+                url: thumbAt(context, release.thumbnailUrl, 48),
+                width: CcDims.rowCover,
+                height: CcDims.rowCover,
+                radius: CcDims.rowCoverRadius,
                 icon: Icons.album_rounded,
               ),
               const SizedBox(width: CcDims.gap12),
@@ -336,9 +336,9 @@ class ArtistList extends StatelessWidget {
                 child: Row(
                   children: [
                     NetThumbnail(
-                      url: thumbAt(context, a.thumbnailUrl, 56),
-                      width: 56,
-                      height: 56,
+                      url: thumbAt(context, a.thumbnailUrl, 48),
+                      width: CcDims.rowCover,
+                      height: CcDims.rowCover,
                       icon: Icons.person_rounded,
                       circle: true,
                     ),

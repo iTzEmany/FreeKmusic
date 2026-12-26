@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../providers/playlist_delete_providers.dart';
 import '../../providers/playlist_ops.dart';
+import '../theme/app_theme.dart' show rowExtentOf;
 import '../theme/tokens.dart';
 import 'cc_sheet.dart';
 import 'cc_tile.dart';
@@ -177,7 +178,7 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
         child: ListTile(
         minTileHeight: 64,
         leading: PlaylistCover(
-          size: 40,
+          size: CcDims.rowCover,
           coverKeys: playlistCoverKeys(p.playlist.coverKey, [p.autoCoverKey]),
         ),
         title: Text(l.playlistLabel(p.playlist.name), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -331,7 +332,7 @@ class _PlaylistSheetState extends ConsumerState<_PlaylistSheet> {
             child: ListView.builder(
               shrinkWrap: dialog,
               itemCount: lists.length,
-              itemExtent: 64,
+              itemExtent: rowExtentOf(context, 64),
               itemBuilder: (_, i) => _row(lists[i], contains),
             ),
           ),

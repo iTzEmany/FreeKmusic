@@ -10,6 +10,7 @@ import '../../../providers/library_check_providers.dart' show LibraryCheckSectio
 import '../library/library_check_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/async_body.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/selection_bar.dart';
 import '../../widgets/track_row.dart';
@@ -40,7 +41,8 @@ class HiddenTracksScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final tracks = ref.watch(hiddenTracksProvider).value ?? const [];
+    final hidden = ref.watch(hiddenTracksProvider);
+    final tracks = hidden.value ?? const [];
     final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final picked = ref.watch(selectionProvider(_key));
     final selection = RowSelection(
@@ -72,8 +74,11 @@ class HiddenTracksScreen extends ConsumerWidget {
               )
             : CcAppBar(title: l.hiddenTracksTitle),
         body: PageFrame.list(
-          child: tracks.isEmpty
-              ? EmptyState(
+          child: AsyncBody(
+            value: hidden,
+            onRetry: () => ref.invalidate(hiddenTracksProvider),
+            isEmpty: (list) => list.isEmpty,
+            empty: EmptyState(
                   icon: Icons.visibility_off_outlined,
                   message: l.hiddenTracksEmpty,
                   help: l.hiddenTracksHint,
@@ -83,8 +88,8 @@ class HiddenTracksScreen extends ConsumerWidget {
                     ref,
                     section: LibraryCheckSection.duplicates,
                   ),
-                )
-              : Column(
+                ),
+            data: (_) => Column(
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(CcDims.margin),
@@ -110,6 +115,7 @@ class HiddenTracksScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+          ),
         ),
       ),
     );

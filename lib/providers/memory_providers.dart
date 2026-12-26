@@ -26,6 +26,7 @@ import 'radio_providers.dart' show radioCatalogProvider;
 import 'shuffle_plus_providers.dart'
     show seedIndexProvider, suggestionLogProvider;
 import 'player_streams.dart' show currentTrackProvider;
+import 'cache_for.dart';
 
 final memoryQueriesProvider = Provider<MemoryQueries>(
   (ref) => MemoryQueries(ref.watch(databaseProvider)),
@@ -64,6 +65,7 @@ final enrichmentBytesProvider = FutureProvider.autoDispose<EnrichmentBytes>(
 /// Never-played music, for the list page.
 final neverPlayedTracksProvider = StreamProvider.autoDispose<List<Track>>(
   (ref) => ref.watch(memoryQueriesProvider).watchNeverPlayed(),
+  retry: shortRetry,
 );
 
 final appDataPathsProvider = FutureProvider<AppDataPaths>((ref) async {

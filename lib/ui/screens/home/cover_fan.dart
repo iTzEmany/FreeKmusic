@@ -129,6 +129,8 @@ class _CoverFanState extends State<CoverFan>
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => _setOpen(false),
+                  // Unnamed for a screen reader: the Semantics below opens, and the header names the block.
+                  excludeFromSemantics: true,
                   // The same wrapper open or closed, so the covers are never remounted.
                   child: Semantics(
                     button: !_open,

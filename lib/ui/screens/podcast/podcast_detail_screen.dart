@@ -28,6 +28,7 @@ import '../../widgets/action_catalog.dart';
 import 'episode_selection_bar.dart';
 import 'podcast_episode_finder.dart';
 import 'podcast_episode_tile.dart';
+import '../../theme/app_theme.dart' show rowExtentOf;
 
 /// The most episodes a tap queues (the tapped one and the next ones shown): a long feed would else make a
 /// streaming row for each of its episodes on every tap.
@@ -274,7 +275,7 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
             )
           else
             SliverFixedExtentList.builder(
-              itemExtent: 84,
+              itemExtent: rowExtentOf(context, 84),
               itemCount: visible.length,
               itemBuilder: (_, i) => EpisodeTile(
                 row: visible[i],

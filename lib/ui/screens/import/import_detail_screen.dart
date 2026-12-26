@@ -10,6 +10,7 @@ import '../../../services/import/import_row_phase.dart';
 import '../../../services/import/playlist_import_service.dart' show ImportWait;
 import '../../../services/online/ytdlp/download_queue.dart';
 import '../../shell/shell_nav.dart';
+import '../../theme/app_theme.dart' show rowExtentOf;
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
@@ -142,7 +143,7 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
                       message: l.importRowsNone,
                     )
                   : ListView.builder(
-                      itemExtent: 64,
+                      itemExtent: rowExtentOf(context, 64),
                       itemCount: shown.length,
                       itemBuilder: (_, i) => _SongRow(
                         item: shown[i].row.item,

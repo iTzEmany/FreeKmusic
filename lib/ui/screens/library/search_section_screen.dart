@@ -40,7 +40,7 @@ String searchSectionTitle(BuildContext context, SearchSectionKind kind) {
   SearchSectionKind.playlists => (res.playlists.length, res.playlistTotal),
 };
 
-/// One result row: 40 leading, a line of title and one of subtitle.
+/// One result row: 48 leading, a line of title and one of subtitle.
 class SearchResultRow extends StatelessWidget {
   const SearchResultRow({
     super.key,
@@ -62,7 +62,7 @@ class SearchResultRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: const BoxConstraints(minHeight: 64),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -113,7 +113,7 @@ List<Widget> searchSectionRows(
         for (final a in res.artists)
           SearchResultRow(
             key: ValueKey('artist-${a.key}'),
-            leading: ArtistAvatar(name: a.name, size: 40, coverKey: a.coverKey, artistKey: a.key),
+            leading: ArtistAvatar(name: a.name, size: CcDims.rowCover, coverKey: a.coverKey, artistKey: a.key),
             title: a.name ?? l.unknownArtist,
             subtitle: [
               l.albumsCount(a.albumCount),
@@ -135,7 +135,7 @@ List<Widget> searchSectionRows(
             key: ValueKey('album-${a.albumKey}'),
             leading: CoverImage(
               coverKey: a.coverKey,
-              size: 40,
+              size: CcDims.rowCover,
               radius: CcDims.rList,
             ),
             title: a.title ?? l.unknownAlbum,
@@ -152,7 +152,7 @@ List<Widget> searchSectionRows(
           SearchResultRow(
             key: ValueKey('playlist-${p.playlist.id}'),
             leading: PlaylistCover(
-              size: 40,
+              size: CcDims.rowCover,
               coverKeys: playlistCoverKeys(p.playlist.coverKey, [
                 p.autoCoverKey,
               ]),

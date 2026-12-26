@@ -177,6 +177,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(CcDims.gap4),
           child: SegmentedBlocks<bool>(
+            radius: CcDims.rCard,
             items: [
               BlockItem(value: false, label: l.statsMonth),
               BlockItem(value: true, label: l.statsYear),

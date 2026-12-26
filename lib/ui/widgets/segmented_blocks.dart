@@ -22,6 +22,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.compact = false,
+    this.radius = CcDims.chipRadius,
   });
 
   final List<BlockItem<T>> items;
@@ -31,11 +32,15 @@ class SegmentedBlocks<T> extends StatelessWidget {
   /// Text-only chips painted [_compactHeight] tall inside a 48 dp tap area.
   final bool compact;
 
-  static const _compactHeight = 36.0;
+  /// Statistiche and Temi e sfondi keep 12 (their approved mockups).
+  final double radius;
+
+  static const _compactHeight = 40.0;
   static const _compactInset = (48 - _compactHeight) / 2;
 
   static const _gap = 8.0;
-  static const _radius = BorderRadius.all(Radius.circular(CcDims.rSheet));
+
+  BorderRadius get _radius => BorderRadius.circular(radius);
 
   Widget _block(
     BuildContext context,
@@ -85,8 +90,12 @@ class SegmentedBlocks<T> extends StatelessWidget {
                         maxLines: compact ? 1 : 4,
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(color: fg),
+                        // Weight too, not only the fill, marks the choice.
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: fg,
+                          fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                          fontVariations: [FontVariation.weight(on ? 700 : 500)],
+                        ),
                       ),
                     ],
                   ),

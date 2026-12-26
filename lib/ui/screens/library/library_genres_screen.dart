@@ -6,6 +6,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/async_body.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/genre_grid.dart';
@@ -18,34 +19,40 @@ class LibraryGenresScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final genres = ref.watch(genresProvider).value ?? const [];
-    if (genres.isEmpty) {
-      return Scaffold(
-        appBar: CcAppBar(title: l.genresTitle),
-        body: PageFrame(child: EmptyState(icon: Icons.music_note_rounded, message: l.noResults)),
-      );
-    }
     return Scaffold(
       appBar: CcAppBar(title: l.genresTitle),
-      body: PageFrame(child: CustomScrollView(
-        slivers: [
-          GenreGrid(
-            columns: 3,
-            wideColumns: 6,
-            items: [
-              for (final g in genres)
-                GenreItem(
-                  g.name,
-                  g.name,
-                  subtitle: l.tracksCount(g.trackCount),
-                ),
-            ],
-            onSelect: (name) =>
-                ShellNav.open<void>(context, GenreScreen(genre: name)),
+      body: PageFrame(
+        child: AsyncBody(
+          value: ref.watch(genresProvider),
+          onRetry: () => ref.invalidate(genresProvider),
+          isEmpty: (genres) => genres.isEmpty,
+          empty: EmptyState(
+            icon: Icons.music_note_rounded,
+            message: l.noResults,
           ),
-          SliverToBoxAdapter(child: SizedBox(height: 24 + context.dockInset)),
-        ],
-      )),
+          data: (genres) => CustomScrollView(
+            slivers: [
+              GenreGrid(
+                columns: 3,
+                wideColumns: 6,
+                items: [
+                  for (final g in genres)
+                    GenreItem(
+                      g.name,
+                      g.name,
+                      subtitle: l.tracksCount(g.trackCount),
+                    ),
+                ],
+                onSelect: (name) =>
+                    ShellNav.open<void>(context, GenreScreen(genre: name)),
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(height: 24 + context.dockInset),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

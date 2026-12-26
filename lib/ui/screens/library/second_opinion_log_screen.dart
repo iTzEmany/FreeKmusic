@@ -11,6 +11,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
+import '../../theme/app_theme.dart' show rowExtentOf;
 
 /// The tracks YouTube Music's second opinion looked at in this session, newest
 /// first, each with how it went.
@@ -62,7 +63,7 @@ class SecondOpinionLogScreen extends ConsumerWidget {
               )
             : ListView.builder(
                 padding: EdgeInsets.zero.withDock(context),
-                itemExtent: 84,
+                itemExtent: rowExtentOf(context, 84),
                 itemCount: log.length,
                 itemBuilder: (_, i) {
                   final e = log[i];

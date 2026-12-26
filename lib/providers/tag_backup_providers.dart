@@ -6,6 +6,7 @@ import '../services/tags/tag_backups.dart';
 import '../services/tags/tag_writer.dart';
 import 'database_providers.dart';
 import 'library_providers.dart';
+import 'cache_for.dart';
 
 /// Puts a saved original back and records the new size and date of the file.
 class TagBackupOps {
@@ -28,7 +29,7 @@ final tagBackupsProvider = FutureProvider.autoDispose<List<TagBackup>>((ref) asy
   final sub = store.changes.listen((_) => ref.invalidateSelf());
   ref.onDispose(sub.cancel);
   return store.list();
-});
+}, retry: shortRetry);
 
 /// Why the file at the path cannot be rewritten (null = it can).
 final tagWritableProvider = FutureProvider.autoDispose

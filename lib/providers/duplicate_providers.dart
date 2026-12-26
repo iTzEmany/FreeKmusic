@@ -15,6 +15,7 @@ import '../data/library/duplicate_finder.dart';
 import '../services/library/file_hasher.dart';
 import '../services/library/track_deleter.dart';
 import 'database_providers.dart';
+import 'cache_for.dart';
 
 final duplicateRepositoryProvider = Provider<DuplicateRepository>(
   (ref) => DuplicateRepository(ref.watch(databaseProvider)),
@@ -241,4 +242,5 @@ final duplicateSearchProvider =
 /// Tracks hidden by a merge, for «Brani nascosti».
 final hiddenTracksProvider = StreamProvider.autoDispose<List<Track>>(
   (ref) => ref.watch(trackRepositoryProvider).watchIgnored(),
+  retry: shortRetry,
 );

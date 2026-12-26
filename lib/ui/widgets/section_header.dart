@@ -29,31 +29,36 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Fixed height: the 48 dp action button fits inside, so «Tutti» never grows the header.
-    return SizedBox(
-      height: CcDims.sectionHeaderHeight,
+    // At least 48 dp, so the action button fits inside and «Tutti» never grows the header.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: CcDims.sectionHeaderHeight),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
         child: Row(
         children: [
           Expanded(
-            // One text, so that the subtitle is cut before the title.
-            child: Text.rich(
-              TextSpan(
-                text: title,
-                children: [
-                  if (subtitle != null)
-                    TextSpan(
-                      text: '  $subtitle',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: context.cc.textMuted,
+            // Only the title is the heading: the count and the action stay apart.
+            child: Semantics(
+              header: true,
+              container: true,
+              // One text, so that the subtitle is cut before the title.
+              child: Text.rich(
+                TextSpan(
+                  text: title,
+                  children: [
+                    if (subtitle != null)
+                      TextSpan(
+                        text: '  $subtitle',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: context.cc.textMuted,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
           if (count != null)

@@ -4,16 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/radio_providers.dart';
 import '../../../core/radio/radio_station.dart';
+import '../../theme/app_theme.dart' show rowExtentOf;
 import '../../theme/tokens.dart';
+import '../../widgets/focus_ring_button.dart';
 import '../../widgets/radio_art.dart';
 import 'radio_actions.dart';
 import 'radio_labels.dart';
 
 const kRadioRowHeight = 64.0;
-
-/// The row grows with the text scale so two lines of text never overflow it.
-double radioRowHeight(BuildContext context) =>
-    kRadioRowHeight * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
 
 /// One station: favicon, name, «region · codec bitrate», the star. Tap plays,
 /// long press (or the menu) opens the details.
@@ -46,8 +44,9 @@ class RadioStationRow extends ConsumerWidget {
       if (station.state.isNotEmpty) station.state,
       radioQualityLine(station),
     ].where((e) => e.isNotEmpty).join(', ');
-    return SizedBox(
-      height: radioRowHeight(context),
+    return FocusRing(
+      child: SizedBox(
+      height: rowExtentOf(context, kRadioRowHeight),
       child: InkWell(
         onTap: onTap,
         onLongPress: onMore,
@@ -56,7 +55,7 @@ class RadioStationRow extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
           child: Row(
             children: [
-              RadioArt(station: station, size: 44),
+              RadioArt(station: station, size: CcDims.rowCover),
               const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Column(
@@ -86,6 +85,7 @@ class RadioStationRow extends ConsumerWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

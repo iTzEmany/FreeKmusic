@@ -106,6 +106,10 @@ ThemeData buildThemeFromColors(
         : null,
   );
   const pill = StadiumBorder();
+  // Filters and selectors: a rectangle 40 dp tall inside a 48 dp target.
+  const chip = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(CcDims.chipRadius)),
+  );
   OutlineInputBorder field(Color color, [double width = 1]) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.circular(CcDims.rCard),
@@ -243,7 +247,8 @@ ThemeData buildThemeFromColors(
       ),
     ),
     chipTheme: ChipThemeData(
-      shape: pill,
+      shape: chip,
+      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: CcDims.gap12),
       side: BorderSide.none,
       backgroundColor: c.surface2,
       selectedColor: c.text,
@@ -255,11 +260,15 @@ ThemeData buildThemeFromColors(
         ),
       ),
       secondaryLabelStyle: text.labelLarge?.copyWith(color: c.bg),
+      // The tick says «selected» without colour.
       checkmarkColor: c.bg,
-      showCheckmark: false,
+      showCheckmark: true,
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
+        shape: const WidgetStatePropertyAll(chip),
+        minimumSize: const WidgetStatePropertyAll(Size(48, 40)),
+        tapTargetSize: MaterialTapTargetSize.padded,
         side: const WidgetStatePropertyAll(BorderSide.none),
         backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.text : c.surface2,
@@ -319,11 +328,14 @@ ThemeData buildThemeFromColors(
 /// Row height for track lists (fixed so lists can use `itemExtent`).
 double trackRowExtent(bool compact) => compact ? 52 : 64;
 
-/// Same, grown with the user's text size so two-line rows never overflow.
-double trackRowExtentOf(BuildContext context, bool compact) {
+/// A fixed row or header height, grown with the user's text size so its text never overflows.
+double rowExtentOf(BuildContext context, double base) {
   final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-  return trackRowExtent(compact) * (scale > 1 ? scale : 1);
+  return base * (scale > 1 ? scale : 1);
 }
+
+/// Same, for a track row.
+double trackRowExtentOf(BuildContext context, bool compact) => rowExtentOf(context, trackRowExtent(compact));
 
 /// Look of a row while it is being dragged to a new position: a soft
 /// amethyst background and a little elevation, so it is clear it moves.

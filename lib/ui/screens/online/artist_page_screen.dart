@@ -38,6 +38,7 @@ import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/action_catalog.dart';
+import '../../theme/app_theme.dart' show trackRowExtentOf;
 
 /// The page of an artist on YouTube Music: the songs of the library first,
 /// then top songs, releases, similar artists and the biography. [artist] is
@@ -338,7 +339,7 @@ class ArtistPageScreen extends ConsumerWidget {
       SliverList.builder(
         itemCount: shown.length,
         itemBuilder: (_, i) => SizedBox(
-          height: 64,
+          height: trackRowExtentOf(context, false),
           child: LiveTrackRow(
             track: shown[i],
             onTap: () => ctrl.playFromList(tracks, i, context: ctx),

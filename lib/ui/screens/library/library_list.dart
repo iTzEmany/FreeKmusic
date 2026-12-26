@@ -4,6 +4,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../core/platform.dart' show isDesktop;
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/focus_ring_button.dart';
 import '../../widgets/alpha_scroller.dart';
 import 'library_entry_parts.dart';
 
@@ -41,7 +42,8 @@ class LibraryList extends StatelessWidget {
       }
       rows.add(e);
     }
-    Widget entryRow(LibraryEntry e) => InkWell(
+    Widget entryRow(LibraryEntry e) => FocusRing(
+      child: InkWell(
       onTap: () => onOpen(e),
       onLongPress: e.kind == LibraryKind.playlist && !isDesktop ? () => onMenu(e, Offset.zero) : null,
       onSecondaryTapDown: (d) => onMenu(e, d.globalPosition),
@@ -92,6 +94,7 @@ class LibraryList extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
     // Letter rows make the extent vary: the strip goes by position.

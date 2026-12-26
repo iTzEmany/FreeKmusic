@@ -15,6 +15,7 @@ class SortBar extends StatelessWidget {
     required this.sort,
     required this.onChanged,
     this.trailing = const [],
+    this.start = CcDims.margin,
   });
 
   final String countLabel;
@@ -24,6 +25,9 @@ class SortBar extends StatelessWidget {
 
   /// Controls after the sort button (the Library's view switches).
   final List<Widget> trailing;
+
+  /// Space before the count.
+  final double start;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +73,7 @@ class SortBar extends StatelessWidget {
     );
     return Padding(
       // The view switches bring their own air on the right.
-      padding: EdgeInsets.fromLTRB(CcDims.margin, 0, trailing.isEmpty ? CcDims.margin : CcDims.gap4, 0),
+      padding: EdgeInsets.fromLTRB(start, 0, trailing.isEmpty ? CcDims.margin : CcDims.gap4, 0),
       child: Row(
         children: [
           Expanded(

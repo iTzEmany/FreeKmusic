@@ -110,6 +110,7 @@ class _ThemeBackgroundEditorState extends State<ThemeBackgroundEditor> {
       Text(l.bgStyle, style: Theme.of(context).textTheme.titleSmall),
       const SizedBox(height: CcDims.gap8),
       SegmentedBlocks<int>(
+        radius: CcDims.rCard,
         items: [BlockItem(value: 0, label: a), BlockItem(value: 1, label: b)],
         selected: _b.variant,
         onChanged: (v) => widget.onChanged(_b.copyWith(variant: v)),

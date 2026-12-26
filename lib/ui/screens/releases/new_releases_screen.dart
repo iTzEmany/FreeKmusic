@@ -13,6 +13,7 @@ import '../../../services/releases/release_check_controller.dart'
 import '../../../services/releases/release_checker.dart' show CheckStop;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/async_body.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../online/artist_page_sections.dart' show thumbAt;
@@ -160,19 +161,11 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
   Widget build(BuildContext context) {
     listenReload(context, ref, _checkNow); // F5
     final l = context.l10n;
-    final all =
-        ref.watch(recentReleasesProvider(90)).value ?? const <RecentRelease>[];
+    final releases = ref.watch(recentReleasesProvider(90));
     final followedCount = ref.watch(
       followedArtistsProvider.select((v) => v.value?.length ?? 0),
     );
     final controller = ref.watch(releaseCheckControllerProvider);
-    final artists = <String, String>{
-      for (final r in all) r.release.artistId: r.artistName,
-    };
-    final shown = [
-      for (final r in all)
-        if (_artistId == null || r.release.artistId == _artistId) r,
-    ];
     return Scaffold(
       appBar: CcAppBar(title: l.newReleasesTitle),
       body: PageFrame.list(
@@ -196,24 +189,46 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
               onTap: () =>
                   ShellNav.open<void>(context, const FollowedArtistsScreen()),
             ),
-            if (artists.length > 1)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  CcDims.margin,
-                  CcDims.gap4,
-                  CcDims.margin,
-                  CcDims.gap8,
-                ),
-                child: _artistChips(artists),
-              ),
-            if (shown.isEmpty)
-              // No fixed height: icon + text grow with the text scale inside the ListView.
-              EmptyState(icon: Icons.album_outlined, message: l.releasesEmpty)
-            else
-              for (final r in shown) _ReleaseRow(release: r),
+            AsyncBody(
+              value: releases,
+              onRetry: () => ref.invalidate(recentReleasesProvider(90)),
+              data: _releases,
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  /// The artist chips and the rows (or the empty state) of the loaded releases.
+  Widget _releases(List<RecentRelease> all) {
+    final l = context.l10n;
+    final artists = <String, String>{
+      for (final r in all) r.release.artistId: r.artistName,
+    };
+    final shown = [
+      for (final r in all)
+        if (_artistId == null || r.release.artistId == _artistId) r,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (artists.length > 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              CcDims.margin,
+              CcDims.gap4,
+              CcDims.margin,
+              CcDims.gap8,
+            ),
+            child: _artistChips(artists),
+          ),
+        if (shown.isEmpty)
+          // No fixed height: icon + text grow with the text scale inside the ListView.
+          EmptyState(icon: Icons.album_outlined, message: l.releasesEmpty)
+        else
+          for (final r in shown) _ReleaseRow(release: r),
+      ],
     );
   }
 
@@ -240,9 +255,9 @@ class _ReleaseRow extends ConsumerWidget {
     return ListTile(
       key: ValueKey('release-row-${r.browseId}'),
       leading: NetThumbnail(
-        url: thumbAt(context, r.thumbUrl, 56),
-        width: 56,
-        height: 56,
+        url: thumbAt(context, r.thumbUrl, CcDims.rowCover),
+        width: CcDims.rowCover,
+        height: CcDims.rowCover,
         icon: Icons.album_rounded,
       ),
       title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),

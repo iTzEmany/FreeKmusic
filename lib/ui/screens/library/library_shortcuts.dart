@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
+import '../../widgets/focus_ring_button.dart';
 import '../../widgets/motion.dart';
 
 class LibraryShortcut {
@@ -30,7 +31,7 @@ class LibraryShortcuts extends StatelessWidget {
   final List<LibraryShortcut> items;
 
   static const _gap = 8.0;
-  static const _radius = BorderRadius.all(Radius.circular(CcDims.rSheet));
+  static const _radius = BorderRadius.all(Radius.circular(CcDims.rCard));
 
   Widget _block(BuildContext context, LibraryShortcut s, {bool wrap = false}) {
     final cc = context.cc;
@@ -41,7 +42,9 @@ class LibraryShortcuts extends StatelessWidget {
       excludeSemantics: true,
       onTap: s.onTap,
       child: PressScale(
-        child: Material(
+        child: FocusRing(
+          radius: _radius,
+          child: Material(
           color: cc.surface1,
           borderRadius: _radius,
           child: InkWell(
@@ -112,6 +115,7 @@ class LibraryShortcuts extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

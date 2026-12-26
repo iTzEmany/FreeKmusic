@@ -11,6 +11,7 @@ import '../../../providers/tag_backup_providers.dart';
 import '../../../services/tags/tag_backups.dart';
 import '../../../services/tags/tag_writer.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/async_body.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
 import '../../../core/text/format_utils.dart';
@@ -71,18 +72,27 @@ class TagBackupsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final backups = ref.watch(tagBackupsProvider).value ?? const <TagBackup>[];
+    final saved = ref.watch(tagBackupsProvider);
     final fmt = DateFormat.yMd(Localizations.localeOf(context).toString())
         .add_Hm();
     return Scaffold(
       appBar: CcAppBar(title: l.tagBackupsTitle),
       body: PageFrame.list(
-        child: backups.isEmpty
-            ? EmptyState(
-                icon: Icons.history_rounded,
-                message: l.tagBackupsEmpty,
-              )
-            : ListView.builder(
+        child: AsyncBody(
+          value: saved,
+          onRetry: () {
+            // The store may be what failed: its error is cached.
+            if (ref.read(tagBackupStoreProvider).hasError) {
+              ref.invalidate(tagBackupStoreProvider);
+            }
+            ref.invalidate(tagBackupsProvider);
+          },
+          isEmpty: (backups) => backups.isEmpty,
+          empty: EmptyState(
+            icon: Icons.history_rounded,
+            message: l.tagBackupsEmpty,
+          ),
+          data: (backups) => ListView.builder(
                 itemCount: backups.length + 1,
                 itemBuilder: (_, i) {
                   if (i == 0) {
@@ -127,6 +137,7 @@ class TagBackupsScreen extends ConsumerWidget {
                   );
                 },
               ),
+        ),
       ),
     );
   }

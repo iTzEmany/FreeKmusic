@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/page_frame.dart';
+import '../../widgets/shelf_scroller.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/settings_providers.dart';
@@ -409,7 +410,9 @@ class _Filters extends StatelessWidget {
       LogFilter.correction => l.logFilterCorrections,
       LogFilter.errors => l.logFilterErrors,
     };
-    return SingleChildScrollView(
+    return ShelfScroller(
+      builder: (_, controller) => SingleChildScrollView(
+      controller: controller,
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(
         horizontal: CcDims.margin,
@@ -430,6 +433,7 @@ class _Filters extends StatelessWidget {
               ),
             ),
         ],
+      ),
       ),
     );
   }

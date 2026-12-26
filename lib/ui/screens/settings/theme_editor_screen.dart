@@ -221,6 +221,7 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                 Text(l.themeBase, style: text.titleSmall),
                 const SizedBox(height: CcDims.gap8),
                 SegmentedBlocks<AppThemeId>(
+                  radius: CcDims.rCard,
                   items: [
                     BlockItem(
                       value: AppThemeId.notte,
@@ -243,6 +244,7 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
                 ),
                 const SizedBox(height: CcDims.gap16),
                 SegmentedBlocks<bool>(
+                  radius: CcDims.rCard,
                   items: [
                     BlockItem(
                       value: false,

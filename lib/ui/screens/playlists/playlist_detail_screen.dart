@@ -466,7 +466,7 @@ class _EditRow extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: SizedBox(
-        height: 64,
+        height: rowExtentOf(context, 64),
         child: Row(
           children: [
             ReorderableDragStartListener(

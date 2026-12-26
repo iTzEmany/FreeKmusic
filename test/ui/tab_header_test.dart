@@ -38,6 +38,9 @@ void main() {
         await tester.pump(const Duration(seconds: 10));
       }
       expect(spots.values.toSet(), hasLength(1), reason: '$spots');
+      // The Library's count starts on the same edge as its title and tabs.
+      final count = find.textContaining('elementi');
+      expect(tester.getTopLeft(count).dx, spots['library']!.dx, reason: 'count');
       await h.dispose(tester);
     });
   }

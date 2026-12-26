@@ -36,6 +36,25 @@ void main() {
     expect(t.getSize(find.byType(SectionHeader)).height, plain.height);
   });
 
+  testWidgets('only the title is a heading', (t) async {
+    final semantics = t.ensureSemantics();
+    await t.pumpWidget(_app(SectionHeader('Brani', actionLabel: 'Tutti', onAction: () {})));
+    expect(t.getSemantics(find.text('Brani')), matchesSemantics(label: 'Brani', isHeader: true));
+    expect(t.getSemantics(find.text('Tutti')).flagsCollection.isHeader, isFalse);
+    semantics.dispose();
+  });
+
+  testWidgets('48 dp at least, taller with large text', (t) async {
+    await t.pumpWidget(_app(const SectionHeader('Brani')));
+    expect(t.getSize(find.byType(SectionHeader)).height, 48);
+    await t.pumpWidget(_app(const MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(2)),
+      child: SizedBox(width: 200, child: SectionHeader('I tuoi podcast preferiti')),
+    )));
+    expect(t.takeException(), isNull);
+    expect(t.getSize(find.byType(SectionHeader)).height, greaterThan(48));
+  });
+
   for (final desktop in [false, true]) {
     testWidgets('HomeBlock: same space above and below (desktop=$desktop)', (
       t,

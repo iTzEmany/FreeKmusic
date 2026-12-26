@@ -384,6 +384,7 @@ final albumTracksOnceProvider = Provider<Future<List<Track>> Function(String)>(
 
 final genresProvider = StreamProvider<List<GenreSummary>>(
   (ref) => ref.watch(libraryQueriesProvider).watchGenres(),
+  retry: shortRetry,
 );
 
 final genreTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
@@ -484,6 +485,7 @@ final tagBackupStoreProvider = FutureProvider<TagBackupStore>(
         install: installTagged,
         workDir: Directory(p.join(await appSupportDir(), 'tagwork')),
       ),
+  retry: shortRetry,
 );
 
 final safeTagWriterProvider = FutureProvider<SafeTagWriter>((ref) async {
