@@ -285,7 +285,7 @@ void main() {
     final (_, h) = await _open(tester, const JamUiState());
     expect(find.text('Nessuna Jam in corso'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Entra con un codice'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Invita'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Invita'), findsOneWidget);
     await h.dispose(tester);
   });
 
