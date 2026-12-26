@@ -35,7 +35,7 @@ Regole: le misure sul Redmi seguono il protocollo (avvisare le chat con `ListAge
   - Passi: 1) per area, lo stato di oggi e le «Trappole» nuove (registro delle Impostazioni, scelta download = coppia vecchia, `artist_photos.json`, cache `spectra/` e `translation_cache.json` fuori dal backup, formato tema v2 e tipo sconosciuto, FK3 e lettori vecchi, `rep` e peer vecchi nella Jam, nessun timer nuovo); 2) glossario: «Casuale+» (fatto in 256, verificare); 3) `decisioni.md`: le righe «D-?» di giro-natale prendono i numeri da D-1081 nell'ordine in cui stanno; D-08, D-21, D-23 e D-54 annotate «sostituita per sfondi e pagine da: Sfondi a colori»; D-1059 annotata «Memoria: azioni sotto la dimensione»; l'indice per area del registro aggiornato.
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: nessuna riga «D-?» di giro-natale; ogni documento d'area dice come funziona oggi, non come funzionava.
-- [ ] 258.6 Versione 1.10.0 e note di rilascio
+- [x] 258.6 Versione 1.10.0 e note di rilascio
   - File: `pubspec.yaml` (`version: 1.10.0+19`), `lib/core/app_info.dart:2` (`'1.10.0'`), nuovo `release-notes/1.10.0.md` (formato di `release-notes/README.md`: una «evidenza», poi «Novità» e «Correzioni»), `docs/handoff.md`.
   - Passi: le novità in italiano, una riga per voce, con un'unica riga «evidenza» (il player con le barre o gli sfondi); nessun tag: lo mette l'utente.
   - Comando mirato: `python3 scripts/check_version.py`
