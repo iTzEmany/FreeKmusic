@@ -80,6 +80,11 @@ class PlaylistOps {
 
   Future<void> renameSmart(int id, String name) => _ref.read(smartPlaylistRepositoryProvider).update(id, name: name);
   Future<String?> uuidOf(int id) => _repo.uuidOf(id);
+  /// The tracks of a smart playlist, once. Not `smartTracksProvider.future`: with the
+  /// page closed nobody listens to it, and its future never completes.
+  Future<List<Track>> smartTracks(SmartPlaylist p, {required int randomSeed}) =>
+      _ref.read(smartPlaylistRepositoryProvider).watchTracks(p, randomSeed: randomSeed).first;
+
   Future<void> deleteSmart(int id) => _ref.read(smartPlaylistRepositoryProvider).delete(id);
 
   // Import history, as the export and the Exportify sync read it.
