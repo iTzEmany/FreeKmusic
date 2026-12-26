@@ -97,7 +97,7 @@ I test in `test/live/*` parlano con servizi veri e partono solo con `CODECORE_LI
 - `check` ("Analyze and test") è il check obbligatorio di `master` (nome invariato): non esegue niente, somma `scope`, `static` e `test`. Gira con `if: always()` ed è rosso se una parte fallisce, è annullata o è saltata senza motivo (`test` può esserlo solo con `suite` falso).
 - `static` ("Analyze and guards"), una volta sola: `build_runner` e `gen-l10n` senza differenze, `check_docs_links.py`, `check_version.py`, `check_perf_labels.py`, i test node, `flutter analyze` e le prove JVM Android. Se la PR cambia solo documenti salta la toolchain; sul push a `master` fa solo i controlli leggeri, perché suite e prove JVM sono già girate nella PR.
 - `test` ("Test (Linux, shard N)"): la suite `flutter test` divisa su 3 runner. `scripts/test_shard.sh` prende i `test/**/*_test.dart` in ordine e li assegna a rotazione (così `test/ui` si spalma sui tre); `--check 3` in `static` prova che ogni file sta in uno e un solo shard. Non si usa `--total-shards` di Flutter: taglia dentro ogni file, quindi ogni runner li compilerebbe tutti. Tutti ripristinano le stesse cache, salva solo il primo. Ogni shard carica i suoi `golden-failures-N` se i golden falliscono.
-- `test-windows` gira in parallelo a `check` (F-500: in serie la PR durava ~60 min), su PR, tag e avvio a mano, non sul push a `master`; la compilazione Windows su `master` la fa `nightly.yml` (e apre l'issue se è rossa). `integration-linux` aspetta `check` e gira sulle stesse condizioni.
+- `test-windows` ("Test (Windows, shard N)", 3 runner con lo stesso `scripts/test_shard.sh`, non obbligatorio) gira in parallelo agli shard Linux (F-500: in serie la PR durava ~60 min). Git Bash passa da `flutter.bat`, cioè da `cmd.exe` (riga di comando di 8191 caratteri al massimo): `xargs -s 7000` lancia i file di uno shard in più lotti e fallisce se uno fallisce; `.gitattributes` tiene gli `.sh` con fine riga LF. Gira su PR, tag e avvio a mano, non sul push a `master`; la compilazione Windows su `master` la fa `nightly.yml` (e apre l'issue se è rossa). `integration-linux` aspetta `check` e gira sulle stesse condizioni.
 - Durata: obiettivo PR verde ≤ 45 min (ogni shard ≤ 15). Misura dopo la fase in `docs/storico/refactor/audit-completo/misure.md`.
 - `build-android`, `build-linux`, `build-windows` girano solo su tag o avvio a mano.
 - `integration-android.yml` (workflow a parte, non obbligatorio): ogni lunedì, sulle PR che toccano `integration_test/**`, `lib/main.dart` o il workflow, e a mano; emulatore API 34 e `scripts/integration.sh`.
@@ -231,7 +231,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../storico/refac
 
 ## Windows: politica e controllo notturno (D-977)
 
-- Una PR con **solo** «Test (Windows)» rosso si unisce comunque; diventa un passo di correzione da chiudere prima di ogni tag.
+- Una PR con **solo** i «Test (Windows, shard N)» rossi si unisce comunque; diventa un passo di correzione da chiudere prima di ogni tag.
 - `nightly.yml` compila Windows ogni notte su `master` (`flutter build windows`, niente installer). Se fallisce apre un'issue «Nightly: build Windows rossa» (o la commenta, se è già aperta) con il link all'esecuzione. «Test (Windows)» non gira più sul push a `master` (fase 217): la suite Windows è quella della PR e quella del notturno su `master`, con issue «Nightly: test Windows rossi su master» se rossa. Nulla si chiude da solo.
 
 ## Invarianti da non rompere

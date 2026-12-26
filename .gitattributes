@@ -1,1 +1,3 @@
 test/fixtures/** -text
+# CI shell scripts also run in Git Bash on Windows, where autocrlf would add CR.
+*.sh text eol=lf
