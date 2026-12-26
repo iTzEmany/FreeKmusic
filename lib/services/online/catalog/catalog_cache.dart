@@ -11,7 +11,8 @@ enum CatalogKind {
   album(Duration(days: 14)),
   discography(Duration(days: 14)),
   songs(Duration(days: 2)),
-  chart(Duration(hours: 24));
+  chart(Duration(hours: 24)),
+  podcastChart(Duration(hours: 6));
 
   const CatalogKind(this.ttl);
 

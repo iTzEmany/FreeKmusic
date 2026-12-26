@@ -31,6 +31,30 @@ class EpisodeRow {
   bool get downloaded => track != null && !isRemoteEpisodePath(track!.path);
 }
 
+/// An episode the heart marks: its library row, and the episode and podcast while the app still has them
+/// («Elimina podcast» keeps the hearted rows).
+class LikedEpisode {
+  const LikedEpisode(this.track, this.episode, this.podcast);
+
+  final Track track;
+  final PodcastEpisode? episode;
+  final Podcast? podcast;
+
+  String get title => episode?.title ?? track.title;
+  String get podcastTitle => podcast?.title ?? track.album ?? track.artist ?? '';
+
+  /// No file and no address: shown, but it cannot be played.
+  bool get missing => track.missing;
+}
+
+/// An episode of a followed podcast not heard yet.
+class NewEpisode {
+  const NewEpisode(this.episode, this.podcast);
+
+  final PodcastEpisode episode;
+  final Podcast podcast;
+}
+
 /// Subscriptions and their episodes. Downloaded episodes also live in
 /// `tracks` (kind 1); this class never touches music.
 class PodcastRepository with _PodcastPlayback {
@@ -369,6 +393,37 @@ class PodcastRepository with _PodcastPlayback {
           ),
       ],
     );
+  }
+
+  /// The hearted episodes, the latest heart first. From `tracks`: the episodes of a removed podcast stay there.
+  Stream<List<LikedEpisode>> watchLikedEpisodes() {
+    final t = _db.tracks, e = _db.podcastEpisodes, p = _db.podcasts;
+    final q = _db.select(t).join([
+      leftOuterJoin(e, e.trackId.equalsExp(t.id)),
+      leftOuterJoin(p, p.id.equalsExp(e.podcastId)),
+    ])
+      ..where(t.kind.equals(kEpisodeKind) & t.isFavorite.equals(true))
+      ..orderBy([
+        OrderingTerm(expression: t.favoritedAt, mode: OrderingMode.desc, nulls: NullsOrder.last),
+        OrderingTerm.desc(t.id),
+      ]);
+    return q.watch().map(
+      (rows) => [for (final r in rows) LikedEpisode(r.readTable(t), r.readTableOrNull(e), r.readTableOrNull(p))],
+    );
+  }
+
+  /// The latest unplayed episodes of the followed podcasts (no date: last). Never reads `tracks`, so a
+  /// playback position being saved does not run it again.
+  Stream<List<NewEpisode>> watchNewEpisodes({int limit = 10}) {
+    final e = _db.podcastEpisodes, p = _db.podcasts;
+    final q = _db.select(e).join([innerJoin(p, p.id.equalsExp(e.podcastId))])
+      ..where(p.followed.equals(true) & e.played.equals(false))
+      ..orderBy([
+        OrderingTerm(expression: e.publishedAt, mode: OrderingMode.desc, nulls: NullsOrder.last),
+        OrderingTerm.desc(e.id),
+      ])
+      ..limit(limit);
+    return q.watch().map((rows) => [for (final r in rows) NewEpisode(r.readTable(e), r.readTable(p))]);
   }
 
   @override

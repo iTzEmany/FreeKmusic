@@ -23,7 +23,7 @@ void main() {
     final expected = await storedBy(migratedFromFixture());
     expect(await storedBy(read), expected);
     // Every key writeSettings produces is in the fixture with that very value, but the `mobileData.*` ones (1.9.0 had the four old keys).
-    for (final e in expected.entries.where((e) => !e.key.startsWith('mobileData') && e.key != 'recentLibrarySearches' && e.key != 'playerBars')) {
+    for (final e in expected.entries.where((e) => !e.key.startsWith('mobileData') && e.key != 'recentLibrarySearches' && e.key != 'playerBars' && e.key != 'podcastChartCountry')) {
       expect(fixture[e.key], e.value, reason: e.key);
     }
   });

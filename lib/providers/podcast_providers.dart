@@ -90,6 +90,16 @@ final podcastsProvider = StreamProvider<List<PodcastSummary>>(
   (ref) => ref.watch(podcastRepositoryProvider).watchPodcasts(),
 );
 
+/// «Episodi che mi piacciono», of followed, unfollowed and removed podcasts alike.
+final likedEpisodesProvider = StreamProvider.autoDispose<List<LikedEpisode>>(
+  (ref) => ref.watch(podcastRepositoryProvider).watchLikedEpisodes(),
+);
+
+/// «Nuovi episodi»: at most ten, of the followed podcasts.
+final newEpisodesProvider = StreamProvider.autoDispose<List<NewEpisode>>(
+  (ref) => ref.watch(podcastRepositoryProvider).watchNewEpisodes(),
+);
+
 final podcastProvider = StreamProvider.autoDispose.family<Podcast?, int>(
   (ref, id) {
     ref.cacheFor(kFamilyCache);

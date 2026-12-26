@@ -34,6 +34,16 @@ void main() {
     expect(await c.get(CatalogKind.album, 'a'), isNull, reason: 'the kind is part of the key');
   });
 
+  test('a podcast chart is fresh at 5 h 59 min and expired at 6 h 01 min', () async {
+    final c = make();
+    await c.put(CatalogKind.podcastChart, 'IT', [1]);
+    final stored = clock;
+    clock = stored.add(const Duration(hours: 5, minutes: 59));
+    expect((await c.get(CatalogKind.podcastChart, 'IT'))!.expired, isFalse);
+    clock = stored.add(const Duration(hours: 6, minutes: 1));
+    expect((await c.get(CatalogKind.podcastChart, 'IT'))!.expired, isTrue);
+  });
+
   test('a chart is fresh at 23 h, expired at 25 h and still readable with its date', () async {
     final c = make();
     await c.put(CatalogKind.chart, 'pop:it', {'n': 1});

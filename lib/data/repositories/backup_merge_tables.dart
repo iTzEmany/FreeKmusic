@@ -11,6 +11,8 @@ import '../db/app_database.dart';
 import 'backup_merge_helpers.dart';
 import '../db/chunked.dart';
 import './stream_row_repository.dart';
+import 'track_kinds.dart';
+import 'track_write_repository.dart';
 
 class TablesMergeReport {
   int playsAdded = 0;
@@ -64,6 +66,7 @@ Future<TablesMergeReport> mergeTablesData(
     await _plays(db, data, tracks, report);
     await _smartPlaylists(db, data, report);
     await _podcasts(db, data, tracks, report);
+    await _episodeHearts(db, data, resolver);
     await _covers(db, data, tracks, covers, report);
     return report;
   });
@@ -187,6 +190,31 @@ Future<void> _podcasts(AppDatabase db, BackupDbData data, Map<int, int> tracks, 
   }
   await db.batch((b) => b.insertAll(db.podcastEpisodes, fresh));
   report.episodesAdded += fresh.length;
+}
+
+/// The hearts of the backup's episodes (F-1695), onto the episode rows of this device: matched by feed and guid,
+/// never created here. A merge never removes a heart.
+Future<void> _episodeHearts(AppDatabase db, BackupDbData data, TrackResolver resolver) async {
+  final hearted = {
+    for (final t in data.tracks)
+      if (t['kind'] == kEpisodeKind && t['is_favorite'] == 1) t['id'],
+  };
+  if (hearted.isEmpty) return;
+  final feeds = {for (final r in data.podcasts) r['id']: r['feed_url']};
+  final found = <int>{};
+  var matched = 0;
+  for (final r in data.podcastEpisodes) {
+    if (!hearted.contains(r['track_id'])) continue;
+    final feed = feeds[r['podcast_id']], guid = r['guid'];
+    final local = feed is String && guid is String ? resolver.episode(feed, guid) : null;
+    if (local == null) continue;
+    matched++;
+    found.add(local);
+  }
+  if (matched < hearted.length) {
+    AppLog.w('backup: ${hearted.length - matched} episode hearts skipped (no single matching episode here)');
+  }
+  await TrackWriteRepository(db).setFavoriteMany(found.toList(), true); // already hearted rows keep their date
 }
 
 Future<Set<String>> _coverNames(Directory dir) =>

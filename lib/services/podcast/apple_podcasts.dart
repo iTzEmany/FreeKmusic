@@ -69,6 +69,9 @@ class ApplePodcasts {
     return json;
   }
 
+  /// For a show read from a saved copy, not from [chart]: its [lookup] asks the same store.
+  void rememberCountry(String appleId, String country) => _countryOf[appleId] = country;
+
   /// The top-level categories of Podcasts.
   Future<List<PodcastGenre>> genres() => _cached('genres', () async {
         final json = await _getMap('$_host/WebObjects/MZStoreServices.woa/ws/genres', {'id': _podcastsGenre});

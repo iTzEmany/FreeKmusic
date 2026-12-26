@@ -66,7 +66,7 @@ const _backupOnly = {
   'eqGains.headphones', 'eqGains.speaker', 'eqPreset.headphones', 'eqPreset.speaker',
   'iconFollow', 'jamAutoAcceptFriends', 'jamBrokers', 'jamNearbyScan', 'karaokeLevel', 'karaokeOn', 'offlineAuto',
   'offlineBatteryNoticeSeen', 'offlineCapMb', 'offlineLists', 'onboardingFinished', 'pauseOnZeroVolume',
-  'podcastEpisodeOrder', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
+  'podcastChartCountry', 'podcastEpisodeOrder', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
   'radioRegion', 'recentLibrarySearches', 'recentSearches', 'recordHistory', 'releasesNotify', 'releasesTopArtists', 'releasesTopCardSeen',
   'shazamPlaylistUuid', 'shufflePlus', 'storageMode',
   'mobileData', 'mobileData.prefetch', 'mobileData.enrich', 'mobileData.suggestions', 'mobileData.releases', 'mobileData.migrated', // 185.1 (D-863)
@@ -171,10 +171,10 @@ void main() {
       'id-bound': 18,
       'skipped-in-merge': 4,
       'volatile': 7,
-      'backup-only': 52,
+      'backup-only': 53,
       'removed': 8,
     });
-    expect(_known.length, 166);
+    expect(_known.length, 167);
   });
 
   test('a key read or written anywhere in lib/ that is not classified fails here', () {
@@ -226,7 +226,7 @@ void main() {
     final dynamicInFixture = fixture.where(_isDynamic).toSet();
     expect(dynamicInFixture.length, 2);
     // `downloadOriginal` is only ever removed, so a written fixture cannot hold it.
-    // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it), `podcastsBackground` (F-609), `idPrefsImported` (F-306) `jamAlways` (252) and `listSorts` (261).
-    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'recentLibrarySearches', 'podcastsBackground', 'idPrefsImported', 'playbackSession', 'playerBars', 'jamAlways', 'listSorts'}));
+    // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it), `podcastsBackground` (F-609), `idPrefsImported` (F-306) `jamAlways` (252) `listSorts` (261) and `podcastChartCountry` (266).
+    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'recentLibrarySearches', 'podcastsBackground', 'idPrefsImported', 'playbackSession', 'playerBars', 'jamAlways', 'listSorts', 'podcastChartCountry'}));
   });
 }

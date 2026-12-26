@@ -11,7 +11,11 @@ class TrackResolver {
     Map<int, String> relPathById, {
     Map<int, String> sha256ById = const {},
     this.caseInsensitive = false,
+    Iterable<(String feedUrl, String guid, int trackId)> episodes = const [],
   }) {
+    for (final (feed, guid, id) in episodes) {
+      (_byEpisode[(feed, guid)] ??= []).add(id);
+    }
     for (final t in library) {
       final rel = relPathById[t.id];
       if (rel != null) {
@@ -33,7 +37,16 @@ class TrackResolver {
   final Map<String, List<int>> _bySha = {};
   final Map<String, List<LibraryEntryLite>> _byTitle = {};
 
+  final Map<(String, String), List<int>> _byEpisode = {};
+
   static const durationToleranceMs = 2000;
+
+  /// The library row of a podcast episode, found only by the address of its feed and its guid (F-1695): the
+  /// references of [resolve] never reach an episode. Null when there is none or more than one.
+  int? episode(String feedUrl, String guid) {
+    final ids = _byEpisode[(feedUrl, guid)];
+    return ids != null && ids.length == 1 ? ids.single : null;
+  }
 
   String _pathKey(String p) {
     final s = p.replaceAll(r'\', '/');
