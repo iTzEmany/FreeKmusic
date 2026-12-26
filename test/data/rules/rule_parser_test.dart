@@ -39,11 +39,9 @@ void main() {
       expect(p('folder:jazz'), const RuleContains(RuleField.folder, 'jazz'));
     });
 
-    test('tag and format are matched whole', () {
-      expect(const RuleContains(RuleField.tag, 'live').exact, isTrue);
+    test('format is matched whole', () {
       expect(const RuleContains(RuleField.format, 'flac').exact, isTrue);
       expect(const RuleContains(RuleField.artist, 'x').exact, isFalse);
-      expect(p('tag:live'), const RuleContains(RuleField.tag, 'live'));
       expect(p('formato:flac'), const RuleContains(RuleField.format, 'flac'));
     });
 
@@ -231,9 +229,9 @@ void main() {
         'durata:2m..4m aggiunto<30g',
         'rock OR jazz',
         'genere:rock OR genere:jazz anno>=1990',
-        'tag:live formato:flac preferiti',
+        'genere:live formato:flac preferiti',
         'mai-ascoltati ascolti:0',
-        '-tag:live -"quel brano"',
+        '-genere:live -"quel brano"',
         'cartella:"Musica/Jazz" album:"The Wall"',
         'OR',
         'artista: anno:abc',

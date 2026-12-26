@@ -95,10 +95,6 @@ void main() {
           exportPlays: () async => [
             const PlayEntry(ref: TrackRef(title: 'x', relPath: 'x.mp3'), playedAt: 1000, msPlayed: 5, context: 2, contextName: 'Mix'),
           ],
-          exportTags: () async => (
-            tags: [const TagEntry(name: 'rock', color: 3)],
-            tagged: [const TaggedTrack(ref: TrackRef(title: 'x', relPath: 'x.mp3'), tags: ['rock'])],
-          ),
           exportExcluded: () async => excludedOf,
           exportTexts: (after) => textsOf(after),
           isTrusted: trusted.contains,
@@ -116,7 +112,7 @@ void main() {
 
   SyncClient client(DeviceIdentity id) => SyncClient(LanClient(identity: id));
 
-  test('a full /sync/collections (20000 listens, 20000 tag pairs) is served and read in a reasonable time', () async {
+  test('a full /sync/collections (20000 listens) is served and read in a reasonable time', () async {
     TrackRef ref(int i) => TrackRef(
           folder: '/storage/emulated/0/Music',
           relPath: 'Artist $i/Album $i/${i.toString().padLeft(2, '0')} - A fairly long song title $i.mp3',
@@ -137,10 +133,6 @@ void main() {
           exportTombstones: () async => [],
           exportSettings: () async => {},
           exportPlays: () async => [for (var i = 0; i < 20000; i++) PlayEntry(ref: ref(i), playedAt: 1000 + i, msPlayed: 5, context: 2, contextName: 'Mix $i')],
-          exportTags: () async => (
-            tags: [const TagEntry(name: 'rock', color: 3)],
-            tagged: [for (var i = 0; i < 20000; i++) TaggedTrack(ref: ref(i), tags: const ['rock'])],
-          ),
           exportExcluded: () async => [],
           exportTexts: (after) async => (texts: <TextEntry>[], next: null),
           isTrusted: trusted.contains,
@@ -160,7 +152,6 @@ void main() {
     printOnFailure('collections: $bytes bytes, $took ms (serve + transfer + decode)');
     expect(reply.status, 200);
     expect((json['plays'] as List).length, 20000);
-    expect((json['tagged'] as List).length, 20000);
     expect(took, lessThan(20000));
   }, timeout: const Timeout(Duration(seconds: 60)));
 
@@ -241,7 +232,7 @@ void main() {
       textsOf = (after) async => (texts: [const TextEntry(ref: TrackRef(title: 't', relPath: 't.mp3'), plain: 'w')], next: null);
       // The caller asks (it thinks the server is its own) but the server does not think so of it.
       final asked = await client(idD).collections('127.0.0.1', nodeB.tlsPort!, pin: idB.fingerprint, mine: true);
-      expect([asked.favorites, asked.streams, asked.tombstones, asked.settings, asked.tables.plays, asked.tables.tags, asked.tables.texts],
+      expect([asked.favorites, asked.streams, asked.tombstones, asked.settings, asked.tables.plays, asked.tables.texts],
           everyElement(isEmpty));
       expect((favoritesCalls, streamsCalls, tombstoneCalls, settingsCalls), (0, 0, 0, 0));
       expect(await client(idD).playlists('127.0.0.1', nodeB.tlsPort!, pin: idB.fingerprint), hasLength(1));
@@ -254,6 +245,14 @@ void main() {
       // An own device does get the tombstones.
       final mineSide = await client(idA).collections('127.0.0.1', nodeB.tlsPort!, pin: idB.fingerprint, mine: true);
       expect(mineSide.tombstones.single.key, uuid);
+    });
+
+    test('`tags` and `tagged` travel as empty lists, to any trusted caller (1.8.0-1.9.2 fail without them)', () async {
+      for (final caller in [idA, idD]) {
+        final json = (await LanClient(identity: caller).secureGet('127.0.0.1', nodeB.tlsPort!, '/sync/collections', pin: idB.fingerprint)).json!;
+        // As a 1.9.2 reads them: `body[key] is! List` is a failure.
+        expect([json['tags'], json['tagged']], [isA<List>().having((l) => l, 'list', isEmpty), isA<List>().having((l) => l, 'list', isEmpty)]);
+      }
     });
 
     test('an untrusted or unsigned caller is refused (403) on every route by itself', () async {
@@ -324,7 +323,7 @@ void main() {
     });
   });
 
-  group('collections: settings, listens, tags and texts', () {
+  group('collections: settings, listens and texts', () {
     TextEntry text(int i) => TextEntry(ref: TrackRef(title: 't$i', relPath: 't$i.mp3'), plain: 'words $i');
 
     test('an own device reads them; the settings are only the allowed ones', () async {
@@ -332,8 +331,6 @@ void main() {
       expect(side.settings, {'theme': 'oled', 'fontScale': 1.15});
       expect(side.tables.plays.single.playedAt, 1000);
       expect(side.tables.plays.single.context, 2);
-      expect((side.tables.tags.single.name, side.tables.tags.single.color), ('rock', 3));
-      expect(side.tables.tagged.single.tags, ['rock']);
     });
 
     test('texts come page by page; a page that does not move forward ends the reading', () async {
@@ -433,12 +430,6 @@ void main() {
       final p = PlayEntry.tryParse({'ref': ref, 'playedAt': 5, 'msPlayed': -1, 'context': 99999, 'contextName': 'n' * 600})!;
       expect((p.msPlayed, p.context, p.contextName), (0, null, null));
       expect(PlayEntry.tryParse({'ref': ref, 'playedAt': 5, 'context': 77})!.context, 77, reason: 'unknown kinds are kept, read as the library');
-      expect(TagEntry.tryParse({'name': 'x' * 600}), isNull);
-      expect(TagEntry.tryParse({'name': ' '}), isNull);
-      expect(TagEntry.tryParse({'name': ' rock ', 'color': 9})!.name, 'rock');
-      expect(TagEntry.tryParse({'name': 'rock', 'color': 9})!.color, isNull);
-      expect(TaggedTrack.tryParse({'ref': ref, 'tags': [for (var i = 0; i < 500; i++) 't$i']})!.tags, hasLength(kMaxTagsPerTrack));
-      expect(TaggedTrack.tryParse({'ref': ref, 'tags': [1, '']}), isNull);
     });
   });
 

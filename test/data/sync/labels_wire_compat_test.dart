@@ -10,6 +10,8 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fixtures/db/db_fixture.dart';
+
 // Task 259.2: the `/sync/collections` answer of 1.9.0, with `tags` and `tagged` filled, read by today's client.
 
 /// Answers from memory: no socket.
@@ -44,8 +46,8 @@ void main() {
     expect(side.tables.plays.length, 1);
   });
 
-  // Flipped by F-1666 (fase 260)
-  test('the labels of the other device are written here', () async {
+  /// Everything written here by a sync of [body], table by table (ids and playlist uuids aside, there are none to add).
+  Future<Map<String, List<Map<String, Object?>>>> applied(Map<String, dynamic> body) async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final folder = await db.into(db.folders).insert(FoldersCompanion.insert(path: '/test/music', addedAt: 1));
@@ -53,20 +55,23 @@ void main() {
         path: '/test/music/Artist/Album/01 One.mp3', title: 'One', artist: const Value('Test Artist'), albumKey: 'k', format: 'mp3',
         sizeBytes: 1, mtimeMs: 1, addedAt: 1, durationMs: const Value(201000), folderId: Value(folder)));
     final sync = PlaylistSyncRepository(db);
-    final plan = await sync.plan([], await _read(_wire()), resolver: await sync.resolver(), settings: {}, mine: true, history: true);
+    final plan = await sync.plan([], await _read(body), resolver: await sync.resolver(), settings: {}, mine: true, history: true);
     await sync.apply(plan, applyCollections: true);
-    Future<List<String>> lines(String sql) async => [for (final r in await db.customSelect(sql).get()) r.data.values.join('|')];
-    expect(await lines('SELECT name, color FROM user_tags ORDER BY name'), ['Calm|null', 'Gym|3']);
-    expect(await lines('SELECT u.name FROM track_tags x JOIN user_tags u ON u.id = x.tag_id ORDER BY u.name'), ['Calm', 'Gym']);
+    return dumpRows(db);
+  }
+
+  test('the labels of the other device write nothing here, the rest arrives as without them', () async {
+    final withLabels = await applied(_wire());
+    final without = await applied(_wire()..addAll({'tags': <Object>[], 'tagged': <Object>[]}));
+    expect(withLabels.keys, isNot(anyOf(contains('user_tags'), contains('track_tags'))));
+    expect(withLabels['plays'], isNotEmpty);
+    expect(withLabels['tracks']!.length, greaterThan(1), reason: 'the streamed track arrived');
+    expect(withLabels, without);
   });
 
-  // Never flipped: a 1.9.x needs both lists, which is why an empty list stays on the wire (F-1665).
-  for (final key in ['tags', 'tagged']) {
-    test('an answer without `$key` fails the sync', () async {
-      await expectLater(
-        _read(_wire()..remove(key)),
-        throwsA(isA<SyncException>().having((e) => e.error, 'error', SyncError.failed)),
-      );
-    });
-  }
+  // The new client does not read them; 1.8.0-1.9.2 still need them on the wire (sync_transport_test).
+  test('an answer without `tags` and `tagged` is read too', () async {
+    final side = await _read(_wire()..remove('tags')..remove('tagged'));
+    expect(side.tables.plays.length, 1);
+  });
 }

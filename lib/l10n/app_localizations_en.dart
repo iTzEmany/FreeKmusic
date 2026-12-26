@@ -2761,81 +2761,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartAutoNote => 'The list updates by itself.';
 
   @override
-  String get tagsTitle => 'Tags';
-
-  @override
-  String tagsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tagsEllipsis => 'Tags…';
-
-  @override
-  String get tagNew => 'New tag';
-
-  @override
-  String get tagRename => 'Rename tag';
-
-  @override
-  String get tagColor => 'Color';
-
-  @override
-  String get tagNoColor => 'No color';
-
-  @override
-  String get tagNameTaken => 'A tag with this name already exists';
-
-  @override
-  String tagDeleteTitle(String name) {
-    return 'Delete the tag “$name”?';
-  }
-
-  @override
-  String get tagDeleteBody =>
-      'Only the tag is removed from the tracks: they stay in the library.';
-
-  @override
-  String get tagsEmpty => 'No tags yet: create one from a track’s menu.';
-
-  @override
-  String get tagAddToSelection => 'Add a tag…';
-
-  @override
-  String get tagRemoveFromSelection => 'Remove a tag…';
-
-  @override
-  String tagAssigned(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tracks tagged “$name”',
-      one: '1 track tagged “$name”',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String tagUnassigned(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '“$name” removed from $count tracks',
-      one: '“$name” removed from 1 track',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tagNoneToRemove => 'The chosen tracks have no tags.';
-
-  @override
   String get duplicatesTitle => 'Duplicates';
 
   @override
@@ -3600,17 +3525,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String restoreMergeTags(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tags added',
-      one: '1 tag added',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String restoreMergeSmart(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3656,7 +3570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreMergeDbUnreadable =>
-      'The backup database cannot be read: history, tags, smart playlists and podcasts were not merged.';
+      'The backup database cannot be read: history, smart playlists and podcasts were not merged.';
 
   @override
   String get restoreNotFound => 'Tracks not found';
@@ -6258,9 +6172,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartGroupFile => 'Files';
 
   @override
-  String get smartFieldTag => 'Tags';
-
-  @override
   String get smartFieldAlbumArtist => 'Album artist';
 
   @override
@@ -7621,7 +7532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupContents =>
-      'The backup holds: library, covers, playlists (smart ones too) and favourites, plays, tags, lyrics, radios, podcasts, followed artists, settings and themes. The music itself is not included.';
+      'The backup holds: library, covers, playlists (smart ones too) and favourites, plays, lyrics, radios, podcasts, followed artists, settings and themes. The music itself is not included.';
 
   @override
   String get backupExportPlaylists => 'Export playlists';
@@ -7883,17 +7794,6 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count listens',
       one: '1 listen',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncTags(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
     );
     return '$_temp0';
   }

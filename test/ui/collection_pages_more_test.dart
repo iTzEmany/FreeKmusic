@@ -1,13 +1,11 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
-import 'package:codecore/data/repositories/tag_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart';
 import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/screens/search/genre_screen.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
-import 'package:codecore/ui/screens/tags/tags_screen.dart';
 import 'package:codecore/ui/widgets/collection_header.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -59,23 +57,6 @@ void main() {
     await tester.runAsync(() => h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'))));
     await h.pump(tester, const GenreScreen(genre: 'Rock'),
         extraOverrides: [genreMixProvider.overrideWith((ref, genre) => const Stream.empty())]);
-    await _settle(tester);
-    _expectHeader(tester);
-    await h.dispose(tester);
-  });
-
-  testWidgets('tag page: one header with Play, Casuale and Scarica', (tester) async {
-    tester.view.physicalSize = const Size(400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final h = await Harness.create(tester, tracks: 4);
-    await tester.runAsync(() => h.db.transaction(() async {
-          final repo = TagRepository(h.db);
-          final id = await repo.create('Live');
-          final rows = await h.db.select(h.db.tracks).get();
-          await repo.assign([for (final t in rows) t.id], id);
-        }));
-    await h.pump(tester, const TagTracksScreen(name: 'Live'));
     await _settle(tester);
     _expectHeader(tester);
     await h.dispose(tester);

@@ -43,7 +43,7 @@ void showSmartPlaylistMenu(BuildContext context, WidgetRef ref, SmartPlaylist p,
   ref,
   at,
   name: p.name,
-  tracks: () => ref.read(smartTracksProvider(p.id).future),
+  tracks: () => ref.read(playlistOpsProvider).smartTracks(p, randomSeed: sessionSeed),
   rename: (n) => ref.read(playlistOpsProvider).renameSmart(p.id, n),
   target: PlaylistRef(PlaylistKind.smart, p.id),
 );

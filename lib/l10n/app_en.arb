@@ -1374,56 +1374,6 @@
     }
   },
   "smartAutoNote": "The list updates by itself.",
-  "tagsTitle": "Tags",
-  "tagsCount": "{count, plural, one{1 tag} other{{count} tags}}",
-  "@tagsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tagsEllipsis": "Tags…",
-  "tagNew": "New tag",
-  "tagRename": "Rename tag",
-  "tagColor": "Color",
-  "tagNoColor": "No color",
-  "tagNameTaken": "A tag with this name already exists",
-  "tagDeleteTitle": "Delete the tag “{name}”?",
-  "@tagDeleteTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagDeleteBody": "Only the tag is removed from the tracks: they stay in the library.",
-  "tagsEmpty": "No tags yet: create one from a track’s menu.",
-  "tagAddToSelection": "Add a tag…",
-  "tagRemoveFromSelection": "Remove a tag…",
-  "tagAssigned": "{count, plural, one{1 track tagged “{name}”} other{{count} tracks tagged “{name}”}}",
-  "@tagAssigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagUnassigned": "{count, plural, one{“{name}” removed from 1 track} other{“{name}” removed from {count} tracks}}",
-  "@tagUnassigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagNoneToRemove": "The chosen tracks have no tags.",
   "duplicatesTitle": "Duplicates",
   "duplicatesExactBadge": "Identical",
   "duplicatesProbableBadge": "Probable",
@@ -1940,14 +1890,6 @@
       }
     }
   },
-  "restoreMergeTags": "{count, plural, one{1 tag added} other{{count} tags added}}",
-  "@restoreMergeTags": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoreMergeSmart": "{count, plural, one{1 smart playlist added} other{{count} smart playlists added}}",
   "@restoreMergeSmart": {
     "placeholders": {
@@ -1980,7 +1922,7 @@
       }
     }
   },
-  "restoreMergeDbUnreadable": "The backup database cannot be read: history, tags, smart playlists and podcasts were not merged.",
+  "restoreMergeDbUnreadable": "The backup database cannot be read: history, smart playlists and podcasts were not merged.",
   "restoreNotFound": "Tracks not found",
   "restoreCopyList": "Copy list",
   "restoreFailed": "Restore failed. Try again with another backup.",
@@ -3187,7 +3129,6 @@
   "smartGroupMusic": "Music",
   "smartGroupListening": "Listening",
   "smartGroupFile": "Files",
-  "smartFieldTag": "Tags",
   "smartFieldAlbumArtist": "Album artist",
   "smartFieldCountry": "Nationality",
   "smartFieldPlays": "Plays",
@@ -3755,7 +3696,7 @@
   "karaokeIdleReminder": "Karaoke on for 20 minutes without being used",
   "karaokeTurnOff": "Turn off",
   "instrumentalTrack": "Instrumental track",
-  "backupContents": "The backup holds: library, covers, playlists (smart ones too) and favourites, plays, tags, lyrics, radios, podcasts, followed artists, settings and themes. The music itself is not included.",
+  "backupContents": "The backup holds: library, covers, playlists (smart ones too) and favourites, plays, lyrics, radios, podcasts, followed artists, settings and themes. The music itself is not included.",
   "backupExportPlaylists": "Export playlists",
   "backupExportPlaylistsHint": "One file per playlist, to use elsewhere.",
   "backupImportPlaylists": "Import playlists",
@@ -3970,14 +3911,6 @@
   },
   "syncPlays": "{count, plural, one{1 listen} other{{count} listens}}",
   "@syncPlays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncTags": "{count, plural, one{1 tag} other{{count} tags}}",
-  "@syncTags": {
     "placeholders": {
       "count": {
         "type": "int"

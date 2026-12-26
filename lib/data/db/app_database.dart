@@ -11,7 +11,7 @@ import 'package:codecore/data/db/chunked.dart';
 part 'app_database.g.dart';
 
 /// Bump with every migration step below.
-const kSchemaVersion = 31;
+const kSchemaVersion = 32;
 
 /// A tombstone older than this is dropped: longer than the time between two manual syncs of own devices.
 const kTombstoneKeep = Duration(days: 180);
@@ -37,8 +37,6 @@ class NewerSchemaException implements Exception {
     PlaylistImportItems,
     Plays,
     SmartPlaylists,
-    UserTags,
-    TrackTags,
     Podcasts,
     PodcastEpisodes,
     ArtistInfos,
@@ -113,14 +111,12 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) await m.addColumn(tracks, tracks.resumePositionMs);
       if (from < 7) {
-        // History, smart playlists and user tags: new tables, nothing
+        // History and smart playlists: new tables, nothing
         // existing is touched.
         await m.createTable(plays);
         await m.createIndex(playsTrack);
         await m.createIndex(playsAt);
         await m.createTable(smartPlaylists);
-        await m.createTable(userTags);
-        await m.createTable(trackTags);
       }
       if (from < 8) await m.addColumn(tracks, tracks.ignored);
       if (from < 9) {
@@ -339,6 +335,12 @@ class AppDatabase extends _$AppDatabase {
         if (cols.isNotEmpty && !cols.contains('trim_start_ms')) await m.addColumn(tracks, tracks.trimStartMs);
         if (cols.isNotEmpty && !cols.contains('trim_end_ms')) await m.addColumn(tracks, tracks.trimEndMs);
         if (cols.isNotEmpty && !cols.contains('trim_updated_at')) await m.addColumn(tracks, tracks.trimUpdatedAt);
+      }
+      // The labels are gone (F-1871): only these two tables are dropped, the links first (they reference the names).
+      // IF EXISTS: a database from before v7 never had them, and the step is repeatable.
+      if (from < 32) {
+        await customStatement('DROP TABLE IF EXISTS track_tags');
+        await customStatement('DROP TABLE IF EXISTS user_tags');
       }
       // In the same transaction, so a migrated schema is never left with the old version (drift sets it again later).
       await customStatement('PRAGMA user_version = $to');

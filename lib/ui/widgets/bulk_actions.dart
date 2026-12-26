@@ -14,7 +14,6 @@ import '../../providers/track_ops.dart';
 import '../../core/share/share_fragment.dart' show SharedKind;
 import '../screens/cleanup/move_to_album_dialog.dart';
 import '../screens/playlists/playlist_dialogs.dart';
-import '../screens/tags/tags_sheet.dart';
 import 'bulk_trim_dialog.dart';
 import 'confirm.dart';
 import 'delete_tracks.dart';
@@ -238,12 +237,6 @@ List<TrackActionGroup> bulkActions(
         },
       ),
       if (tracks.isNotEmpty) ...[
-      TrackAction(Icons.label_outline_rounded, l.tagAddToSelection, () async {
-        await pickTagFor(outer, ref, tracks, remove: false, done: done);
-      }),
-      TrackAction(Icons.label_off_outlined, l.tagRemoveFromSelection, () async {
-        await pickTagFor(outer, ref, tracks, remove: true, done: done);
-      }),
       TrackAction(Icons.album_outlined, l.moveToAlbum, () async {
         if (await showMoveToAlbumDialog(outer, ref, tracks)) done();
       }),

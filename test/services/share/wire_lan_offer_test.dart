@@ -187,10 +187,7 @@ void main() {
       final streams = [for (final j in l('streams')) StreamEntry.tryParse(j)!];
       final tombs = [for (final j in l('tombstones')) TombstoneData.tryParse(j)!];
       final plays = [for (final j in l('plays')) PlayEntry.tryParse(j)!];
-      final tags = [for (final j in l('tags')) TagEntry.tryParse(j)!];
-      final tagged = [for (final j in l('tagged')) TaggedTrack.tryParse(j)!];
-      expect((favorites.length, streams.length, tombs.length, plays.length, tags.length), (2, 1, 1, 1, 2));
-      expect(tagged.single.tags, ['Gym', 'Calm']);
+      expect((favorites.length, streams.length, tombs.length, plays.length), (2, 1, 1, 1));
       expect(streams.single.favorite && streams.single.saved, isTrue);
       final again = {
         'favorites': [for (final x in favorites) x.toJson()],
@@ -198,8 +195,8 @@ void main() {
         'tombstones': [for (final x in tombs) x.toJson()],
         'settings': b['settings'],
         'plays': [for (final x in plays) x.toJson()],
-        'tags': [for (final x in tags) x.toJson()],
-        'tagged': [for (final x in tagged) x.toJson()],
+        'tags': b['tags'], // not read any more (F-1666)
+        'tagged': b['tagged'],
       };
       expect(jsonEncode(again), _read('sync/collections.json'));
     });

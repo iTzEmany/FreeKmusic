@@ -212,24 +212,6 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
     ];
   }
 
-  /// What `GET /sync/collections` sends under `tags`: the user's tags and the tags of each track.
-  Future<({List<TagEntry> tags, List<TaggedTrack> tagged})> tags() async {
-    final tags = await _db.select(_db.userTags).get();
-    final names = {for (final t in tags) t.id: t.name};
-    final byTrack = <int, List<String>>{};
-    for (final l in await _db.select(_db.trackTags).get()) {
-      if (names[l.tagId] case final n?) (byTrack[l.trackId] ??= []).add(n);
-    }
-    final refs = await _refsOf(byTrack.keys.toSet());
-    return (
-      tags: [for (final t in tags) TagEntry(name: t.name, color: t.color)],
-      tagged: limitTagged([
-        for (final e in byTrack.entries)
-          if (refs[e.key] case final ref?) TaggedTrack(ref: ref, tags: e.value),
-      ]),
-    );
-  }
-
   /// What `GET /sync/collections` sends under `excluded`: the library tracks out of the statistics, and the ones
   /// re-admitted after a dated change (so the re-admit travels too, D-1077).
   Future<List<ExcludeEntry>> excluded() async {
@@ -277,7 +259,7 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
   /// What a sync with a device does, from its playlists [remote] and what [side] it sent ([SyncClient.collections]
   /// reads it): the one place that builds the plan, for the app and for the tests. [resolver] finds this library's
   /// tracks, [settings] are the allowed ones here (`syncedSettings`), [history] is `recordHistory` (off: no listen
-  /// is kept). Of an own device ([mine]) only what is new is kept of its lyrics, listens and tags, so the plan shows
+  /// is kept). Of an own device ([mine]) only what is new is kept of its lyrics and listens, so the plan shows
   /// what [apply] would add.
   Future<SyncPlan> plan(
     List<RemotePlaylist> remote,
@@ -341,7 +323,7 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
   /// streamed rows. Every write re-checks its date against what is here now, as the plan may be older than the
   /// confirmation: on a tie the item stays, an item is deleted only if older than the deletion and a tombstone goes
   /// only if the arriving item is not older. A deletion removes a row or a flag, never a file; [hasFile] says a
-  /// streamed track is already a file or an episode here (no row is made for it). The lyrics, listens and tags of the plan are
+  /// streamed track is already a file or an episode here (no row is made for it). The lyrics and listens of the plan are
   /// merged with the rules of a backup's merge (nothing is lost, a second run adds nothing), tracks found by [resolver]
   /// (this library's, by default). Returns how many playlists were written. The settings of the plan are not
   /// written here: they are not in the database.
@@ -443,7 +425,7 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
       AppLog.i(
         'sync: ${plan.toAdd.length} playlists added, ${plan.toReplace.length} replaced'
         '${applyCollections ? ', ${plan.collections.additions} favourites/streams added, ${plan.collections.deletes.length} deleted, '
-            '${tables.texts.length} texts, ${tables.plays.length} listens, ${tables.taggedCount} tags of tracks offered' : ''}',
+            '${tables.texts.length} texts, ${tables.plays.length} listens offered' : ''}',
       );
       return written;
     });

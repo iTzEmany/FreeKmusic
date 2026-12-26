@@ -33,7 +33,6 @@ String filterFieldLabel(AppLocalizations l, RuleField f) => switch (f) {
       RuleField.bitrate => l.smartFieldBitrate,
       RuleField.format => l.detailFormat,
       RuleField.folder => l.smartFieldFolder,
-      RuleField.tag => l.smartFieldTag,
       RuleField.device => l.smartFieldDevice,
     };
 
@@ -52,7 +51,6 @@ String _groupLabel(AppLocalizations l, FilterGroup g) => switch (g) {
       FilterGroup.music => l.smartGroupMusic,
       FilterGroup.listening => l.smartGroupListening,
       FilterGroup.file => l.smartGroupFile,
-      FilterGroup.tags => l.smartFieldTag,
     };
 
 /// What a stored value looks like: a country code gets its name.

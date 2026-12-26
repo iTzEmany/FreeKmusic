@@ -1,6 +1,6 @@
 part of 'playlist_sync_repository.dart';
 
-/// The lyrics, listens and tags of a sync: the page of texts sent and what this device lacks of what arrives.
+/// The lyrics and listens of a sync: the page of texts sent and what this device lacks of what arrives.
 mixin _PlaylistSyncTexts {
   AppDatabase get _db;
 
@@ -101,7 +101,7 @@ mixin _PlaylistSyncTexts {
       remote.isEmpty ? Future.value(remote) : _newTexts(remote, _lookup(resolver));
 
   /// [remote] cut to what this device lacks, by the rules of the merge that writes it ([apply]): a listen not here
-  /// (same track and moment), a tag not here, a tag of a track not here yet, a text for a field that is empty here. A
+  /// (same track and moment), a text for a field that is empty here. A
   /// track this library does not have is left out. [plays] false (the history is off here): no listen is kept. Only
   /// so the plan shows what would change; the merge decides.
   Future<TablesBundle> newTables(TablesBundle remote, TrackResolver resolver,
@@ -114,18 +114,6 @@ mixin _PlaylistSyncTexts {
     for (final p in plays ? remote.plays : const <PlayEntry>[]) {
       final id = await idOf(p.ref);
       if (id != null && seen.add((id, p.playedAt))) newPlays.add(p);
-    }
-    final tagIds = {for (final t in await _db.select(_db.userTags).get()) t.name.toLowerCase(): t.id};
-    final linked = {for (final r in await _db.select(_db.trackTags).get()) (r.trackId, r.tagId)};
-    final tagged = <TaggedTrack>[];
-    for (final t in remote.tagged) {
-      final id = await idOf(t.ref);
-      if (id == null) continue;
-      final news = [
-        for (final name in t.tags)
-          if (!linked.contains((id, tagIds[name.toLowerCase()]))) name,
-      ];
-      if (news.isNotEmpty) tagged.add(TaggedTrack(ref: t.ref, tags: news));
     }
     // Last write wins (ExcludeEntry): news only when the flag differs and the remote date is newer (none here = -1); on a tie «excluded» wins.
     final excluded = <ExcludeEntry>[];
@@ -173,8 +161,6 @@ mixin _PlaylistSyncTexts {
       excluded: excluded,
       texts: texts,
       plays: newPlays,
-      tags: [for (final t in remote.tags) if (!tagIds.containsKey(t.name.toLowerCase())) t],
-      tagged: tagged,
     );
   }
 

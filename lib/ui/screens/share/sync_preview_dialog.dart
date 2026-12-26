@@ -89,7 +89,6 @@ class _SyncPreviewDialogState extends ConsumerState<SyncPreviewDialog> {
     final incoming = [
       if (t.texts.isNotEmpty) l.syncTexts(t.texts.length),
       if (t.plays.isNotEmpty) l.syncPlays(t.plays.length),
-      if (t.tags.isNotEmpty || t.taggedCount > 0) l.syncTags(t.tags.length + t.taggedCount),
       if (t.excluded.isNotEmpty) l.syncExcluded(t.excluded.length),
       if (t.trims.isNotEmpty) l.syncTrims(t.trims.length),
     ];

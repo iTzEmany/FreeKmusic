@@ -49,7 +49,7 @@ void main() {
     expect(after.map((r) => r['play_count']), [10, 20, 30]);
     expect(after.map((r) => r['duration_ms']), [240000, 240000, 240000]);
     expect(await db.customSelect('SELECT COUNT(*) c FROM plays').getSingle().then((r) => r.read<int>('c')), 1);
-    expect(await dumpSqliteMaster(db), File('test/fixtures/db/schema_v31.sql').readAsStringSync());
+    expect(await dumpSqliteMaster(db), File('test/fixtures/db/schema_v32.sql').readAsStringSync());
     await db.close();
   });
 

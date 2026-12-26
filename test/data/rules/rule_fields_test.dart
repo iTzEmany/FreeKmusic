@@ -193,7 +193,7 @@ void main() {
         'artista:"A","B"',
         'artista:"A",',
         'artista:"Édith, Piaf","B c"',
-        '-tag:"x","y"',
+        '-genere:"x","y"',
       ]) {
         final e = parseRules(s);
         expect(e.warnings, isEmpty, reason: s);

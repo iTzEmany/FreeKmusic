@@ -19,12 +19,20 @@ Map<String, String> _entries(String dump) => {
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('a fresh database has exactly the v31 sqlite_master', () async {
+  test('a fresh database has exactly the v32 sqlite_master', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final dump = await dumpSqliteMaster(db);
-    expect(await userVersion(db), 31);
+    expect(await userVersion(db), 32);
     await db.close();
-    expect(dump, File('test/fixtures/db/schema_v31.sql').readAsStringSync());
+    expect(dump, File('test/fixtures/db/schema_v32.sql').readAsStringSync());
+  });
+
+  test('v31 -> v32: only the two label tables go (F-1871)', () {
+    final v31 = _entries(File('test/fixtures/db/schema_v31.sql').readAsStringSync());
+    final v32 = _entries(File('test/fixtures/db/schema_v32.sql').readAsStringSync());
+    expect(v31.keys.toSet().difference(v32.keys.toSet()), {'-- table user_tags (user_tags)', '-- table track_tags (track_tags)'});
+    expect(v32.keys.toSet().difference(v31.keys.toSet()), isEmpty);
+    expect({for (final k in v32.keys) if (v31[k] != v32[k]) k}, isEmpty);
   });
 
   test('v30 -> v31: only tracks changes, by trim_start_ms, trim_end_ms and trim_updated_at (D-1062)', () {

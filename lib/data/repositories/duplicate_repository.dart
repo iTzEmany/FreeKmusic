@@ -69,7 +69,7 @@ class DuplicateRepository {
   /// * favourite if any was; plays summed; last played = the latest;
   /// * playlists: [keepId] takes the place of the first of the group in each
   ///   playlist, the others go (no doubles, positions renumbered);
-  /// * listens, tag links and import rows move to [keepId];
+  /// * listens and import rows move to [keepId];
   /// * the transliteration and the marks (hand-written, unsynced, review) move too (`track_user_marks`);
   /// * lyrics, curiosities, cover and the user's edits are copied only where
   ///   [keepId] has none; the transliteration and the hand-written/unsynced marks go with the lyrics.
@@ -95,18 +95,6 @@ class DuplicateRepository {
         'UPDATE plays SET track_id = ? WHERE track_id IN (${_marks(drops)})',
         variables: [Variable<int>(keepId), ..._vars(drops)],
         updates: {_db.plays},
-      );
-      _step('tags');
-      await _db.customUpdate(
-        'INSERT OR IGNORE INTO track_tags (track_id, tag_id) '
-        'SELECT ?, tag_id FROM track_tags WHERE track_id IN (${_marks(drops)})',
-        variables: [Variable<int>(keepId), ..._vars(drops)],
-        updates: {_db.trackTags},
-      );
-      await _db.customUpdate(
-        'DELETE FROM track_tags WHERE track_id IN (${_marks(drops)})',
-        variables: _vars(drops),
-        updates: {_db.trackTags},
       );
       _step('imports');
       await _db.customUpdate(

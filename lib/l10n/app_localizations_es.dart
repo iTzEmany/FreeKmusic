@@ -2770,82 +2770,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get smartAutoNote => 'La lista se actualiza sola.';
 
   @override
-  String get tagsTitle => 'Etiquetas';
-
-  @override
-  String tagsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count etiquetas',
-      one: '1 etiqueta',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tagsEllipsis => 'Etiquetas…';
-
-  @override
-  String get tagNew => 'Nueva etiqueta';
-
-  @override
-  String get tagRename => 'Renombrar etiqueta';
-
-  @override
-  String get tagColor => 'Color';
-
-  @override
-  String get tagNoColor => 'Sin color';
-
-  @override
-  String get tagNameTaken => 'Ya existe una etiqueta con ese nombre';
-
-  @override
-  String tagDeleteTitle(String name) {
-    return '¿Eliminar la etiqueta «$name»?';
-  }
-
-  @override
-  String get tagDeleteBody =>
-      'Solo se quita la etiqueta de las canciones: siguen en la biblioteca.';
-
-  @override
-  String get tagsEmpty =>
-      'Aún no hay etiquetas: crea una desde el menú de una canción.';
-
-  @override
-  String get tagAddToSelection => 'Añadir etiqueta…';
-
-  @override
-  String get tagRemoveFromSelection => 'Quitar etiqueta…';
-
-  @override
-  String tagAssigned(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count canciones etiquetadas «$name»',
-      one: '1 canción etiquetada «$name»',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String tagUnassigned(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '«$name» quitada de $count canciones',
-      one: '«$name» quitada de 1 canción',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tagNoneToRemove => 'Las canciones elegidas no tienen etiquetas.';
-
-  @override
   String get duplicatesTitle => 'Duplicados';
 
   @override
@@ -3611,17 +3535,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String restoreMergeTags(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count etiquetas añadidas',
-      one: '1 etiqueta añadida',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String restoreMergeSmart(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3667,7 +3580,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get restoreMergeDbUnreadable =>
-      'No se puede leer la base de datos de la copia: historial, etiquetas, listas inteligentes y pódcasts no se unieron.';
+      'No se puede leer la base de datos de la copia: historial, listas inteligentes y pódcasts no se unieron.';
 
   @override
   String get restoreNotFound => 'Canciones no encontradas';
@@ -6290,9 +6203,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get smartGroupFile => 'Archivo';
 
   @override
-  String get smartFieldTag => 'Etiquetas';
-
-  @override
   String get smartFieldAlbumArtist => 'Artista del álbum';
 
   @override
@@ -7665,7 +7575,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupContents =>
-      'La copia incluye: biblioteca, carátulas, listas (también inteligentes) y favoritos, reproducciones, etiquetas, letras, radios, podcasts, artistas seguidos, ajustes y temas. La música no está incluida.';
+      'La copia incluye: biblioteca, carátulas, listas (también inteligentes) y favoritos, reproducciones, letras, radios, podcasts, artistas seguidos, ajustes y temas. La música no está incluida.';
 
   @override
   String get backupExportPlaylists => 'Exportar listas';
@@ -7928,17 +7838,6 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: '$count reproducciones',
       one: '1 reproducción',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncTags(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count etiquetas',
-      one: '1 etiqueta',
     );
     return '$_temp0';
   }

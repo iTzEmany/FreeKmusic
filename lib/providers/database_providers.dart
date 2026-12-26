@@ -12,7 +12,6 @@ import '../data/repositories/play_history_repository.dart';
 import '../data/repositories/smart_playlist_repository.dart';
 import '../data/repositories/artist_info_repository.dart';
 import '../data/repositories/not_duplicate_repository.dart';
-import '../data/repositories/tag_repository.dart';
 import '../data/repositories/playlist_repository.dart';
 import '../data/repositories/cover_rows_repository.dart';
 import '../data/repositories/lyrics_repository.dart';
@@ -38,10 +37,6 @@ final favoriteCollectionsRepositoryProvider = Provider<FavoriteCollectionsReposi
 
 final artistAliasRepositoryProvider = Provider<ArtistAliasRepository>(
   (ref) => ArtistAliasRepository(ref.watch(databaseProvider)),
-);
-
-final tagRepositoryProvider = Provider<TagRepository>(
-  (ref) => TagRepository(ref.watch(databaseProvider)),
 );
 
 final smartPlaylistRepositoryProvider = Provider<SmartPlaylistRepository>(

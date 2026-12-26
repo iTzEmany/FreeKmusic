@@ -41,7 +41,7 @@ class MergeReport {
   /// Custom themes of the backup left out because the list was full (set by the settings step).
   int themesDropped = 0;
 
-  /// What came from the backup's database (history, tags, smart playlists, podcasts).
+  /// What came from the backup's database (history, smart playlists, podcasts).
   TablesMergeReport tables = TablesMergeReport();
   bool get backupDbUnreadable => tables.backupDbUnreadable;
 

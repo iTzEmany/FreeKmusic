@@ -17,8 +17,6 @@ class TablesMergeReport {
 
   /// Plays whose track is not on this device: skipped (D-546).
   int playsUnlinked = 0;
-  int tagsAdded = 0;
-  int trackTagsAdded = 0;
   int smartPlaylistsAdded = 0;
   int podcastsAdded = 0;
   int episodesAdded = 0;
@@ -28,7 +26,7 @@ class TablesMergeReport {
   bool backupDbUnreadable = false;
 }
 
-/// Adds the listening history, tags, smart playlists and podcasts of the
+/// Adds the listening history, smart playlists and podcasts of the
 /// backup's database to [db]. Safe to run twice: nothing already there is added.
 Future<TablesMergeReport> mergeBackupTables(
   AppDatabase db,
@@ -45,7 +43,7 @@ Future<TablesMergeReport> mergeBackupTables(
 }
 
 /// The merge of [mergeBackupTables] over rows already read: the backup's file, or what a device of the user
-/// sends in a sync (plays, tags), so both follow the same rules. [covers]: the cover files that exist.
+/// sends in a sync (plays), so both follow the same rules. [covers]: the cover files that exist.
 Future<TablesMergeReport> mergeTablesData(
   AppDatabase db,
   BackupDbData data,
@@ -64,7 +62,6 @@ Future<TablesMergeReport> mergeTablesData(
       if (local != null) tracks[e.key] = local;
     }
     await _plays(db, data, tracks, report);
-    await _tags(db, data, tracks, report);
     await _smartPlaylists(db, data, report);
     await _podcasts(db, data, tracks, report);
     await _covers(db, data, tracks, covers, report);
@@ -96,33 +93,6 @@ Future<void> _plays(AppDatabase db, BackupDbData data, Map<int, int> tracks, Tab
   }
   await db.batch((b) => b.insertAll(db.plays, rows));
   report.playsAdded += rows.length;
-}
-
-Future<void> _tags(AppDatabase db, BackupDbData data, Map<int, int> tracks, TablesMergeReport report) async {
-  final byName = {for (final t in await db.select(db.userTags).get()) t.name.toLowerCase(): t.id};
-  final tagIds = <int, int>{}; // backup tag id -> local tag id
-  for (final r in data.userTags) {
-    final name = (r['name'] as String?)?.trim();
-    if (name == null || name.isEmpty) continue;
-    var id = byName[name.toLowerCase()];
-    if (id == null) {
-      id = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: name, color: Value(r['color'] as int?)));
-      byName[name.toLowerCase()] = id;
-      report.tagsAdded++;
-    }
-    tagIds[r['id'] as int] = id;
-  }
-  final have = {
-    for (final r in await db.select(db.trackTags).get()) (r.trackId, r.tagId),
-  };
-  final rows = <TrackTagsCompanion>[];
-  for (final r in data.trackTags) {
-    final track = tracks[r['track_id']], tag = tagIds[r['tag_id']];
-    if (track == null || tag == null || !have.add((track, tag))) continue;
-    rows.add(TrackTagsCompanion.insert(trackId: track, tagId: tag));
-  }
-  await db.batch((b) => b.insertAll(db.trackTags, rows));
-  report.trackTagsAdded += rows.length;
 }
 
 Future<void> _smartPlaylists(AppDatabase db, BackupDbData data, TablesMergeReport report) async {

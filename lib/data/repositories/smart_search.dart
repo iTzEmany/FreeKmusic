@@ -9,31 +9,26 @@ const recentDays = 30;
 /// One track with its searchable texts normalised once (accents and case
 /// stripped), so a key typed costs a scan of plain string comparisons.
 class SearchEntry {
-  SearchEntry(this.track, List<String> tags)
+  SearchEntry(this.track)
       : title = normalize(track.title),
         artist = normalize(track.artist ?? ''),
         album = normalize(track.album ?? ''),
         genre = normalize(track.genre ?? ''),
-        year = track.year?.toString() ?? '',
-        tags = [for (final t in tags) normalize(t)];
+        year = track.year?.toString() ?? '';
 
   final Track track;
   final String title, artist, album, genre, year;
-  final List<String> tags;
 }
 
 /// The whole visible library, ready for [smartSearch].
 class SearchIndex {
-  SearchIndex(List<Track> tracks, Map<int, List<String>> tagsByTrack)
-      : entries = [
-          for (final t in tracks) SearchEntry(t, tagsByTrack[t.id] ?? const []),
-        ];
+  SearchIndex(List<Track> tracks) : entries = [for (final t in tracks) SearchEntry(t)];
 
   final List<SearchEntry> entries;
 }
 
 // Whole-text tiers, best first: exact title, title starts with, exact artist,
-// album, partial title, then genre / year / tag. Anything made of words
+// album, partial title, then genre / year. Anything made of words
 // spread over several fields stays below (see [_wordsScore]).
 const _tierTitleExact = 100;
 const _tierTitleStarts = 90;
@@ -46,7 +41,7 @@ const _tierOther = 50;
 const _maxWordsScore = 49;
 
 /// How well one [word] matches [e], or 0 for no match at all. A 4-digit word
-/// is also a year (exact), a known genre or a tag is matched by name.
+/// is also a year (exact), a known genre is matched by name.
 int _wordScore(SearchEntry e, String word) {
   var best = 0;
   void take(int s) {
@@ -64,9 +59,6 @@ int _wordScore(SearchEntry e, String word) {
   take(field(e.album, 9, 6));
   take(field(e.genre, 5, 5));
   if (e.year == word) take(5);
-  for (final t in e.tags) {
-    take(field(t, 4, 4));
-  }
   return best;
 }
 
@@ -84,7 +76,7 @@ int _score(SearchEntry e, String query, List<String> words) {
   if (e.album == query) return _tierAlbumExact;
   if (e.album.contains(query)) return _tierAlbumContains;
   if (e.title.contains(query)) return _tierTitleContains;
-  if (e.genre.contains(query) || e.year == query || e.tags.any((t) => t.contains(query))) {
+  if (e.genre.contains(query) || e.year == query) {
     return _tierOther;
   }
   return sum > _maxWordsScore ? _maxWordsScore : sum;
@@ -100,7 +92,7 @@ int _recency(Track t) {
 bool isRecent(Track t, int nowMs) => _recency(t) >= nowMs - recentDays * _dayMs;
 
 /// The tracks of [index] matching the free [text]: every word has to match the
-/// title, artist, album, genre, year or a tag (accents and case ignored, in
+/// title, artist, album, genre or year (accents and case ignored, in
 /// any order), best match first. An empty text lists everything the quick
 /// filters let through, newest activity first when [recent] is on.
 List<Track> smartSearch(

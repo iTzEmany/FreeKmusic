@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Same margin as ci.yml: shared runners are slower than the development PC.
+  CODECORE_PERF_MARGIN: '4'
+
 jobs:
   live:
     name: Live tests

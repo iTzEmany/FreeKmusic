@@ -31,7 +31,7 @@ class _NoCollectionRoutes implements Exception {
   const _NoCollectionRoutes();
 }
 
-/// `/sync/collections` is one answer of several MB (listens, tags, tombstones), where the other calls were small: it
+/// `/sync/collections` is one answer of several MB (listens, tombstones), where the other calls were small: it
 /// gets a longer receive timeout than the client's 30 s.
 const kCollectionsTimeout = Duration(minutes: 2);
 
@@ -91,7 +91,7 @@ class SyncClient {
     }
   }
 
-  /// The other device's favourites, saved and hearted streamed tracks, deletions, settings, lyrics, listens and tags: asked only when [mine]
+  /// The other device's favourites, saved and hearted streamed tracks, deletions, settings, lyrics and listens: asked only when [mine]
   /// (it is one of the user's own devices; it also has to think so of this one), else they are empty and
   /// only the playlists are synced. Malformed entries, unknown kinds, settings out of the list and impossible dates are dropped.
   Future<SyncSide> collections(
@@ -119,8 +119,6 @@ class SyncClient {
       tables: TablesBundle(
         texts: await _texts(host, tlsPort, pin, keepTexts, maxTextChars, {for (final s in streams) if (s.saved || s.favorite) s.key}),
         plays: [for (final p in _list(body, 'plays')) ?PlayEntry.tryParse(p)],
-        tags: [for (final t in _list(body, 'tags')) ?TagEntry.tryParse(t)],
-        tagged: limitTagged([for (final t in _list(body, 'tagged')) ?TaggedTrack.tryParse(t)]),
         excluded: parseExcluded(body['excluded']),
         trims: parseTrims(body['trims']),
       ),

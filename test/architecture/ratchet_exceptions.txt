@@ -15,7 +15,7 @@
 #   test-raw-temp   value = Directory.systemTemp.createTemp(Sync) in test/ outside test/support/ (use tempDir()/tempDirAll())
 #   cycles-files    value = import edges inside file-level cycles (whole lib/)
 #   cycles-folders  value = import edges between lib/services/<dir> folders inside folder cycles
-cycles-files lib 319
+cycles-files lib 315
 test-fixed-wait test/architecture/ratchet_test.dart 2
 test-fixed-wait test/core/files/atomic_file_test.dart 1
 test-fixed-wait test/core/test_helpers_test.dart 1

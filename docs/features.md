@@ -11,7 +11,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-001 | Libreria (tab) con lenti brani/album/artisti/playlist/generi/tag | `lib/ui/screens/library/library_screen.dart:65 (LibraryScreen)` | Elenco della musica locale e salvata, con ricerca, lenti e scorciatoie (Preferiti, Cronologia, Radio, Podcast, Tag, Nuove uscite) | D-28 · fase 3 dda28df1 2026-10-14 | librarySort, librarySortAscending, libraryGrid, libraryGridChosen, libraryDensity |
+| FE-001 | Libreria (tab) con lenti brani/album/artisti/playlist/generi | `lib/ui/screens/library/library_screen.dart:65 (LibraryScreen)` | Elenco della musica locale e salvata, con ricerca, lenti e scorciatoie (Preferiti, Cronologia, Radio, Podcast, Nuove uscite) | D-28 · fase 3 dda28df1 2026-10-14 | librarySort, librarySortAscending, libraryGrid, libraryGridChosen, libraryDensity |
 | FE-002 | Ordina, griglia/lista e densità | `lib/ui/screens/library/library_toolbar.dart:92` | Menu di ordinamento (recenti, titolo, artista, durata, anno, più ascoltati), vista a griglia o lista, tre densità | anello 6d1e8894 2026-10-22 | librarySort, librarySortAscending, libraryGrid, libraryDensity |
 | FE-003 | Isola della Libreria (menu ⋮ e cartelle) | `lib/ui/screens/library/library_island.dart:29 (LibraryIsland)` | Barra con Cerca (il Registro non è più qui: FE-316); menu ⋮ con Cartelle, «Aggiorna libreria», Dispositivi, «Esporta tutte le playlist», «Controllo libreria» | fase 90 3a22efc7 2026-11-06 |  |
 | FE-004 | Tutti i brani | `lib/ui/screens/library/all_tracks_screen.dart:119 (AllTracksScreen)` | Tabella/elenco di ogni brano con filtri e azioni di gruppo | fase 11 c1afb307 2026-10-15 |  |
@@ -101,7 +101,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-074 | Aggiungi brani alla playlist | `lib/ui/screens/playlists/add_tracks_screen.dart:21 (AddTracksScreen)` | Ricerca e selezione multipla | D-751 · 1851cf15 2026-10-14 |  |
 | FE-075 | Foglio «Aggiungi alla playlist» | `lib/ui/screens/playlists/playlist_picker.dart` | Scelta multipla di playlist e creazione al volo | D-751, D-752, D-755 · 31 d91b3316 2026-10-22 |  |
 | FE-076 | Esporta playlist (M3U, CSV, JSON) | `lib/ui/screens/playlists/export_dialog.dart` | Salva file con percorsi relativi opzionali. Unico punto con percorsi locali: i file di «Condividi» (FE-185) e i link non ne portano mai | fase 13 4f2a250b 2026-10-16 · 245 |  |
-| FE-077 | Playlist intelligenti (regole) | `lib/ui/screens/smart/smart_playlist_editor.dart` | Filtri su artista, genere, anno, ascolti, tag, cartella, dispositivo...; modelli; limite | fase 20 b91ccb88 2026-10-16 | smartMixOff |
+| FE-077 | Playlist intelligenti (regole) | `lib/ui/screens/smart/smart_playlist_editor.dart` | Filtri su artista, genere, anno, ascolti, cartella, dispositivo...; modelli; limite | fase 20 b91ccb88 2026-10-16 | smartMixOff |
 | FE-078 | Playlist intelligente (pagina) | `lib/ui/screens/smart/smart_playlist_screen.dart:40 (SmartPlaylistScreen)` | Mostra i brani, rinnova, converti in playlist normale | fase 20 b91ccb88 2026-10-16 | smartMixOff |
 | FE-288 | Anteprima della playlist intelligente | `lib/ui/screens/smart/smart_preview.dart` | Nell'editor, sezione «Anteprima» con i primi brani (stesso ordine e limite della playlist, al massimo 30); con «Almeno una» e almeno 2 schede, chip della scheda soddisfatta per brano; non per la regola «Avanzate» | D-1056 · 236 bdbd5870 2026-12-18 |  |
 | FE-079 | Importa playlist da file (CSV, M3U, XSPF, Exportify) | `lib/ui/screens/import/import_flow.dart` | Intro, anteprima, piano, abbinamento con soglie, revisione. Un `.m3u`/`.m3u8` toccato fuori dall'app (o «Apri con») non passa da qui: apre la pagina del file con «Importa» (FE-185) | fase 12 9a001d32 2026-10-16 · 245 | importSureThreshold, importReviewThreshold, importDownloadToo.* |
@@ -316,9 +316,9 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-206 | Tag dell'utente | `lib/ui/screens/tags/tags_screen.dart:28 (TagsScreen)` | Crea, colora, rinomina, elimina tag | fase 20 1d5391a4 2026-10-16 |  |
-| FE-207 | Brani di un tag | `lib/ui/screens/tags/tags_screen.dart:69 (TagTracksScreen)` | Elenco dei brani con quel tag | fase 20 1d5391a4 2026-10-16 |  |
-| FE-208 | Assegna tag (foglio) | `lib/ui/screens/tags/tags_sheet.dart` | Assegna o toglie i tag da uno o più brani | fase 20 1d5391a4 2026-10-16 |  |
+| FE-206 | Tag dell'utente | (tolta, fase 260: F-1871) | Le Etichette sono state tolte con le loro tabelle (schema 32) | fase 20 1d5391a4 2026-10-16 (tolta) |  |
+| FE-207 | Brani di un tag | (tolta, fase 260: F-1871) | Le Etichette sono state tolte con le loro tabelle (schema 32) | fase 20 1d5391a4 2026-10-16 (tolta) |  |
+| FE-208 | Assegna tag (foglio) | (tolta, fase 260: F-1871) | Le Etichette sono state tolte con le loro tabelle (schema 32) | fase 20 1d5391a4 2026-10-16 (tolta) |  |
 | FE-209 | Modifica i dati del brano | `lib/ui/screens/track_edit_dialog.dart` | Titolo, artista, album, genere, anno, copertina; scrive nel file se scelto | fase 4 452a445a 2026-10-14 | writeTagsToFiles, tagsAlsoInFile |
 | FE-210 | Scrivi i tag nei file | `lib/ui/screens/settings/tag_write_tiles.dart` | Interruttore e copia di sicurezza prima di scrivere | fase 21 ac509568 2026-10-19 | writeTagsToFiles, tagsAlsoInFile |
 | FE-211 | Copie dei tag | `lib/ui/screens/cleanup/tag_backups_screen.dart:24 (TagBackupsScreen)` | File con le copie dei tag prima della scrittura, ripristino | fase 21 ac509568 2026-10-19 |  |

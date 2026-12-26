@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_kinds.dart';
@@ -164,21 +163,6 @@ void main() {
     expect(await run('preferiti -genere:rock'), expected((t) => t.fav && !has(t.genre, 'rock')));
   });
 
-  test('tags: matched by name ignoring case, and a removed tag stops matching', () async {
-    final live = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'Live'));
-    final calm = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'Calm'));
-    for (final t in [data[1], data[2], data[7]]) {
-      await db.into(db.trackTags).insert(TrackTagsCompanion.insert(trackId: t.id, tagId: live));
-    }
-    await db.into(db.trackTags).insert(TrackTagsCompanion.insert(trackId: data[1].id, tagId: calm));
-    expect(await run('tag:live'), {data[1].id, data[2].id, data[7].id});
-    expect(await run('tag:LIVE tag:calm'), {data[1].id});
-    expect(await run('tag:liv'), isEmpty, reason: 'whole name');
-    expect(await run('-tag:live'), expected((t) => ![1, 2, 7].contains(t.n)));
-    await (db.delete(db.userTags)..where((x) => x.id.equals(live))).go();
-    expect(await run('tag:live'), isEmpty);
-  });
-
   test('the special characters of LIKE and of SQL are only text', () async {
     final special = byTitle("100% pure_love's \\ test").id;
     expect(await run('"100%"'), {special});
@@ -233,19 +217,6 @@ void main() {
     expect(q.where.contains('floyd'), isFalse);
     expect(RegExp(r'\?').allMatches(q.where).length, q.vars.length);
     expect(q.where, startsWith('missing = 0 AND ignored = 0 AND ${libraryRowSql()} AND ('));
-  });
-
-  test('a rule on tags updates when a tag is assigned', () async {
-    // A change to `tracks` is covered by the smart playlist test; this one is
-    // about the tag tables being watched too.
-    final tag = await db.into(db.userTags).insert(UserTagsCompanion.insert(name: 'Mood'));
-    final counts = StreamIterator(repo.watchByRules(parseRules('tag:mood').expr, now: now).map((l) => l.length));
-    addTearDown(counts.cancel);
-    expect(await counts.moveNext(), isTrue);
-    expect(counts.current, 0);
-    await db.into(db.trackTags).insert(TrackTagsCompanion.insert(trackId: data[3].id, tagId: tag));
-    expect(await counts.moveNext(), isTrue);
-    expect(counts.current, 1);
   });
 
   test('the offline flags only read offline_files in their SQL', () {

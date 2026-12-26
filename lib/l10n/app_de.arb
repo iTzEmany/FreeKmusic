@@ -1374,56 +1374,6 @@
     }
   },
   "smartAutoNote": "Die Liste aktualisiert sich von selbst.",
-  "tagsTitle": "Labels",
-  "tagsCount": "{count, plural, one{1 Label} other{{count} Labels}}",
-  "@tagsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tagsEllipsis": "Labels …",
-  "tagNew": "Neues Label",
-  "tagRename": "Label umbenennen",
-  "tagColor": "Farbe",
-  "tagNoColor": "Keine Farbe",
-  "tagNameTaken": "Ein Label mit diesem Namen gibt es schon",
-  "tagDeleteTitle": "Das Label „{name}“ löschen?",
-  "@tagDeleteTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagDeleteBody": "Nur das Label wird von den Titeln entfernt: Sie bleiben in der Bibliothek.",
-  "tagsEmpty": "Noch keine Labels: Lege eines im Menü eines Titels an.",
-  "tagAddToSelection": "Label hinzufügen …",
-  "tagRemoveFromSelection": "Label entfernen …",
-  "tagAssigned": "{count, plural, one{1 Titel mit „{name}“ versehen} other{{count} Titel mit „{name}“ versehen}}",
-  "@tagAssigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagUnassigned": "{count, plural, one{„{name}“ von 1 Titel entfernt} other{„{name}“ von {count} Titeln entfernt}}",
-  "@tagUnassigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagNoneToRemove": "Die gewählten Titel haben keine Labels.",
   "duplicatesTitle": "Duplikate",
   "duplicatesExactBadge": "Identisch",
   "duplicatesProbableBadge": "Wahrscheinlich",
@@ -1940,14 +1890,6 @@
       }
     }
   },
-  "restoreMergeTags": "{count, plural, one{1 Tag hinzugefügt} other{{count} Tags hinzugefügt}}",
-  "@restoreMergeTags": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoreMergeSmart": "{count, plural, one{1 Smart-Playlist hinzugefügt} other{{count} Smart-Playlists hinzugefügt}}",
   "@restoreMergeSmart": {
     "placeholders": {
@@ -1980,7 +1922,7 @@
       }
     }
   },
-  "restoreMergeDbUnreadable": "Die Datenbank des Backups ist nicht lesbar: Verlauf, Tags, Smart-Playlists und Podcasts wurden nicht zusammengeführt.",
+  "restoreMergeDbUnreadable": "Die Datenbank des Backups ist nicht lesbar: Verlauf, Smart-Playlists und Podcasts wurden nicht zusammengeführt.",
   "restoreNotFound": "Nicht gefundene Titel",
   "restoreCopyList": "Liste kopieren",
   "restoreFailed": "Wiederherstellung fehlgeschlagen. Versuche es mit einem anderen Backup.",
@@ -3187,7 +3129,6 @@
   "smartGroupMusic": "Musik",
   "smartGroupListening": "Hören",
   "smartGroupFile": "Datei",
-  "smartFieldTag": "Tags",
   "smartFieldAlbumArtist": "Albuminterpret",
   "smartFieldCountry": "Nationalität",
   "smartFieldPlays": "Wiedergaben",
@@ -3755,7 +3696,7 @@
   "karaokeIdleReminder": "Karaoke seit 20 Minuten an, ohne genutzt zu werden",
   "karaokeTurnOff": "Ausschalten",
   "instrumentalTrack": "Instrumentalstück",
-  "backupContents": "Das Backup enthält: Bibliothek, Cover, Playlists (auch intelligente) und Favoriten, Wiedergaben, Tags, Songtexte, Radios, Podcasts, gefolgte Künstler, Einstellungen und Designs. Die Musik selbst ist nicht dabei.",
+  "backupContents": "Das Backup enthält: Bibliothek, Cover, Playlists (auch intelligente) und Favoriten, Wiedergaben, Songtexte, Radios, Podcasts, gefolgte Künstler, Einstellungen und Designs. Die Musik selbst ist nicht dabei.",
   "backupExportPlaylists": "Playlists exportieren",
   "backupExportPlaylistsHint": "Eine Datei pro Playlist, zur Nutzung anderswo.",
   "backupImportPlaylists": "Playlists importieren",
@@ -3970,14 +3911,6 @@
   },
   "syncPlays": "{count, plural, one{1 Wiedergabe} other{{count} Wiedergaben}}",
   "@syncPlays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncTags": "{count, plural, one{1 Tag} other{{count} Tags}}",
-  "@syncTags": {
     "placeholders": {
       "count": {
         "type": "int"

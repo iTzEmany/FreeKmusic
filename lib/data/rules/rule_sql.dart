@@ -145,12 +145,6 @@ String _in(RuleIn e, List<Variable> vars, Map<String, List<String>> ca) {
         'TRIM(genre) COLLATE NOCASE IN $sub',
         joined: multi.isEmpty ? null : ('COLLATE NOCASE IN $sub', jsonEncode(multi)),
       );
-    case RuleField.tag:
-      final marks = _jsonList(values, vars);
-      return _leaf(
-        'EXISTS (SELECT 1 FROM track_tags tt JOIN user_tags u ON u.id = tt.tag_id '
-        'WHERE tt.track_id = tracks.id AND u.name COLLATE NOCASE IN $marks)',
-      );
     case RuleField.recordLabel:
       final marks = _jsonList(values, vars);
       return _leaf(
@@ -191,12 +185,6 @@ String _contains(RuleContains e, List<Variable> vars, Map<String, List<String>> 
           final j? => (r"LIKE ? ESCAPE '\'", likeContains(j)),
           _ => null,
         },
-      );
-    case RuleField.tag:
-      vars.add(Variable<String>(e.value));
-      return _leaf(
-        'EXISTS (SELECT 1 FROM track_tags tt JOIN user_tags u ON u.id = tt.tag_id '
-        'WHERE tt.track_id = tracks.id AND u.name = ? COLLATE NOCASE)',
       );
     case RuleField.format:
       vars.add(Variable<String>(e.value));

@@ -35,7 +35,6 @@ class _MergeReportDialog extends ConsumerWidget {
           for (final line in [
             if (r.backupDbUnreadable) l.restoreMergeDbUnreadable,
             if (r.tables.playsAdded > 0) l.restoreMergePlays(r.tables.playsAdded),
-            if (r.tables.tagsAdded > 0) l.restoreMergeTags(r.tables.tagsAdded),
             if (r.tables.smartPlaylistsAdded > 0) l.restoreMergeSmart(r.tables.smartPlaylistsAdded),
             if (r.tables.podcastsAdded > 0) l.restoreMergePodcasts(r.tables.podcastsAdded),
             if (r.themesDropped > 0) l.restoreMergeThemesDropped(r.themesDropped),

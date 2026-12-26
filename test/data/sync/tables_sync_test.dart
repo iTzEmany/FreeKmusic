@@ -85,23 +85,9 @@ class _Device {
         ),
       );
 
-  Future<void> tag(String tag, {int? color, List<String> on = const []}) async {
-    final tagId = await db
-        .into(db.userTags)
-        .insert(UserTagsCompanion.insert(name: tag, color: Value(color)));
-    for (final n in on) {
-      await db
-          .into(db.trackTags)
-          .insert(
-            TrackTagsCompanion.insert(trackId: await id(n), tagId: tagId),
-          );
-    }
-  }
-
   /// This device's data as the routes send it and a client reads it back (through JSON).
   Future<TablesBundle> sent() async {
     Object? wire(Object? j) => jsonDecode(jsonEncode(j));
-    final tags = await sync.tags();
     return TablesBundle(
       texts: [
         for (final t in (await sync.texts(0)).texts)
@@ -110,10 +96,6 @@ class _Device {
       plays: [
         for (final p in await sync.plays())
           ?PlayEntry.tryParse(wire(p.toJson())),
-      ],
-      tags: [for (final t in tags.tags) ?TagEntry.tryParse(wire(t.toJson()))],
-      tagged: [
-        for (final t in tags.tagged) ?TaggedTrack.tryParse(wire(t.toJson())),
       ],
     );
   }
@@ -144,19 +126,6 @@ class _Device {
       for (final t in await db.select(db.tracks).get()) t.id: t.title,
     };
     return {for (final r in rows) (titles[r.trackId]!, r.playedAt)};
-  }
-
-  Future<Set<(String, String)>> tagged() async {
-    final names = {
-      for (final t in await db.select(db.userTags).get()) t.id: t.name,
-    };
-    final titles = {
-      for (final t in await db.select(db.tracks).get()) t.id: t.title,
-    };
-    return {
-      for (final r in await db.select(db.trackTags).get())
-        (titles[r.trackId]!, names[r.tagId]!),
-    };
   }
 
   Future<Track> track(String name) async =>
@@ -197,10 +166,6 @@ void main() {
     await phone.play('c', 4000);
     await pc.play('a', 1000); // the same listen as the phone's first
     await pc.play('b', 5000);
-    await phone.tag('rock', color: 3, on: ['a', 'b']);
-    await phone.tag('sera');
-    await pc.tag('ROCK', on: ['b']);
-    await pc.tag('pc-only', on: ['a']);
   });
   tearDown(() async {
     await phone.db.close();
@@ -222,7 +187,7 @@ void main() {
     expect(parseExcluded([for (var i = 0; i < kMaxExcludedTracks + 5; i++) ref.toJson()]), hasLength(kMaxExcludedTracks));
   });
 
-  test('the plan keeps only what is new here: a text for an empty field, listens and tags not here, nothing for a track this library lacks', () async {
+  test('the plan keeps only what is new here: a text for an empty field, listens not here, nothing for a track this library lacks', () async {
     final plan = await pc.planFrom(phone);
     final t = plan.collections.tables;
     expect(
@@ -233,11 +198,6 @@ void main() {
     expect(
       {for (final p in t.plays) (p.ref.title, p.playedAt)},
       {('a', 2000), ('b', 3000)},
-    );
-    expect([for (final e in t.tags) e.name], ['sera'], reason: 'ROCK is rock');
-    expect(
-      [for (final e in t.tagged) '${e.ref.title}:${e.tags.join(',')}'],
-      ['a:rock'],
     );
     expect(plan.isEmpty, isFalse);
   });
@@ -262,12 +222,6 @@ void main() {
       ('b', 5000),
     });
     expect(await pc.db.select(pc.db.plays).get(), hasLength(4));
-    expect(await pc.tagged(), {('b', 'ROCK'), ('a', 'pc-only'), ('a', 'ROCK')});
-    expect(
-      [for (final t in await pc.db.select(pc.db.userTags).get()) t.name]
-        ..sort(),
-      ['ROCK', 'pc-only', 'sera'],
-    );
     final unknown = (await pc.db.select(pc.db.plays).get()).firstWhere(
       (p) => p.playedAt == 3000,
     );
@@ -282,7 +236,6 @@ void main() {
     expect(again.isEmpty, isTrue);
     await pc.apply(again);
     expect(await pc.db.select(pc.db.plays).get(), hasLength(4));
-    expect(await pc.db.select(pc.db.trackTags).get(), hasLength(3));
   });
 
   test('both directions: each device ends with the union of the two, none loses anything', () async {
@@ -303,18 +256,6 @@ void main() {
       ('b', 3000),
       ('b', 5000),
     }, reason: 'the listen of «c» waits for «c»');
-    expect(await phone.tagged(), {
-      ('a', 'rock'),
-      ('b', 'rock'),
-      ('a', 'pc-only'),
-    });
-    expect(
-      {
-        for (final t in await phone.db.select(phone.db.userTags).get())
-          t.name.toLowerCase(),
-      },
-      {'rock', 'sera', 'pc-only'},
-    );
     expect((await phone.track('b')).lyricsPlain, 'Phone b');
     expect((await phone.planFrom(pc)).isEmpty, isTrue);
     expect((await pc.planFrom(phone)).isEmpty, isTrue);
@@ -393,7 +334,6 @@ void main() {
     final tables = await pc.sync.newTables(await phone.sent(), await pc.sync.resolver(), plays: false);
     expect(tables.plays, isEmpty);
     expect(tables.texts, isNotEmpty);
-    expect(tables.tagged, isNotEmpty);
   });
 
   test('the listens that arrive move the play count and the last play of their tracks, never down', () async {
@@ -410,21 +350,9 @@ void main() {
     const ref = TrackRef(title: 'a', relPath: 'a.mp3');
     final data = TablesBundle(
       plays: [for (var i = 1; i <= 3; i++) PlayEntry(ref: ref, playedAt: i)],
-      tagged: const [TaggedTrack(ref: ref, tags: ['x', 'y'])],
     ).toBackupData();
     expect(data.refs, hasLength(1));
-    expect({...data.plays.map((p) => p['track_id']), ...data.trackTags.map((p) => p['track_id'])}, {0});
-  });
-
-  test('the pairs of tags are cut to a total, the last track keeps what is left', () {
-    final tagged = [
-      for (var i = 0; i < 3; i++)
-        TaggedTrack(ref: TrackRef(title: 't$i', relPath: 't$i.mp3'), tags: [for (var k = 0; k < 100; k++) 'g$k']),
-    ];
-    final many = [for (var i = 0; i < kMaxTaggedPairs ~/ 100 + 2; i++) tagged[i % 3]];
-    final cut = limitTagged(many);
-    expect(TablesBundle(tagged: cut).taggedCount, kMaxTaggedPairs);
-    expect(limitTagged(tagged), hasLength(3), reason: 'under the limit nothing changes');
+    expect({...data.plays.map((p) => p['track_id'])}, {0});
   });
 
   test('a device that is not «mine» is planned no favourite, saved or hearted track, whatever the caller passes', () {

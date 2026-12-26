@@ -85,7 +85,7 @@ class SyncSide {
   final List<StreamEntry> streams;
   final List<TombstoneData> tombstones;
 
-  /// The settings that may travel ([syncedSettings]), and the lyrics, listens and tags ([TablesBundle]).
+  /// The settings that may travel ([syncedSettings]), and the lyrics and listens ([TablesBundle]).
   final Map<String, Object> settings;
   final TablesBundle tables;
 }
@@ -115,7 +115,7 @@ class CollectionPlan {
   final List<TombstoneData> learned;
 
   /// The allowed settings that differ (the user picks which to apply: they have no date, so nothing wins by itself),
-  /// and the lyrics, listens and tags this device lacks (merged without loss). Both from an own device only.
+  /// and the lyrics and listens this device lacks (merged without loss). Both from an own device only.
   final List<SettingChange> settings;
   final TablesBundle tables;
 

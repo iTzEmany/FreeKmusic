@@ -370,18 +370,4 @@ void main() {
       await h.dispose(tester);
     });
   });
-
-  testWidgets('createTagFlow creates the tag; cancel creates nothing', (tester) async {
-    UserTag? made;
-    final h = await _open(tester, (c, ref) async => made = await createTagFlow(c, ref));
-    await _submit(tester, ' Rock ', 'Salva');
-    expect(made?.name, 'Rock');
-    expect(await h.db.select(h.db.userTags).get(), hasLength(1));
-    await tester.tap(find.text('open'));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('Annulla'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(await h.db.select(h.db.userTags).get(), hasLength(1));
-    await h.dispose(tester);
-  });
 }

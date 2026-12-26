@@ -1508,56 +1508,6 @@
     }
   },
   "smartAutoNote": "A lista atualiza-se sozinha.",
-  "tagsTitle": "Etiquetas",
-  "tagsCount": "{count, plural, =0{0 etiquetas} one{1 etiqueta} other{{count} etiquetas}}",
-  "@tagsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tagsEllipsis": "Etiquetas…",
-  "tagNew": "Nova etiqueta",
-  "tagRename": "Mudar o nome da etiqueta",
-  "tagColor": "Cor",
-  "tagNoColor": "Sem cor",
-  "tagNameTaken": "Já existe uma etiqueta com este nome",
-  "tagDeleteTitle": "Eliminar a etiqueta «{name}»?",
-  "@tagDeleteTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagDeleteBody": "Apenas a etiqueta é removida das faixas: continuam na biblioteca.",
-  "tagsEmpty": "Ainda não há etiquetas: crie uma no menu de uma faixa.",
-  "tagAddToSelection": "Adicionar etiqueta…",
-  "tagRemoveFromSelection": "Remover etiqueta…",
-  "tagAssigned": "{count, plural, =0{0 faixas etiquetadas «{name}»} one{1 faixa etiquetada «{name}»} other{{count} faixas etiquetadas «{name}»}}",
-  "@tagAssigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagUnassigned": "{count, plural, =0{«{name}» removida de 0 faixas} one{«{name}» removida de 1 faixa} other{«{name}» removida de {count} faixas}}",
-  "@tagUnassigned": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "tagNoneToRemove": "As faixas escolhidas não têm etiquetas.",
   "duplicatesTitle": "Duplicados",
   "duplicatesExactBadge": "Idênticos",
   "duplicatesProbableBadge": "Prováveis",
@@ -2074,14 +2024,6 @@
       }
     }
   },
-  "restoreMergeTags": "{count, plural, =0{0 etiquetas adicionadas} one{1 etiqueta adicionada} other{{count} etiquetas adicionadas}}",
-  "@restoreMergeTags": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "restoreMergeSmart": "{count, plural, =0{0 playlists inteligentes adicionadas} one{1 playlist inteligente adicionada} other{{count} playlists inteligentes adicionadas}}",
   "@restoreMergeSmart": {
     "placeholders": {
@@ -2114,7 +2056,7 @@
       }
     }
   },
-  "restoreMergeDbUnreadable": "A base de dados da cópia não pode ser lida: histórico, etiquetas, playlists inteligentes e podcasts não foram unidos.",
+  "restoreMergeDbUnreadable": "A base de dados da cópia não pode ser lida: histórico, playlists inteligentes e podcasts não foram unidos.",
   "restoreNotFound": "Faixas não encontradas",
   "restoreCopyList": "Copiar lista",
   "restoreFailed": "Falha no restauro. Tente com outra cópia.",
@@ -3432,7 +3374,6 @@
   "smartGroupMusic": "Música",
   "smartGroupListening": "Audição",
   "smartGroupFile": "Ficheiro",
-  "smartFieldTag": "Tags",
   "smartFieldAlbumArtist": "Artista do álbum",
   "smartFieldCountry": "Nacionalidade",
   "smartFieldPlays": "Reproduções",
@@ -3965,7 +3906,7 @@
   "karaokeIdleReminder": "Karaoke ligado há 20 minutos sem ser usado",
   "karaokeTurnOff": "Desligar",
   "instrumentalTrack": "Faixa instrumental",
-  "backupContents": "O backup contém: biblioteca, capas, playlists (também inteligentes) e favoritos, reproduções, etiquetas, letras, rádios, podcasts, artistas seguidos, definições e temas. A música não está incluída.",
+  "backupContents": "O backup contém: biblioteca, capas, playlists (também inteligentes) e favoritos, reproduções, letras, rádios, podcasts, artistas seguidos, definições e temas. A música não está incluída.",
   "backupExportPlaylists": "Exportar playlists",
   "backupExportPlaylistsHint": "Um ficheiro por playlist, para usar noutro lado.",
   "backupImportPlaylists": "Importar playlists",
@@ -4180,14 +4121,6 @@
   },
   "syncPlays": "{count, plural, =0{0 reproduções} one{1 reprodução} other{{count} reproduções}}",
   "@syncPlays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncTags": "{count, plural, =0{0 etiquetas} one{1 etiqueta} other{{count} etiquetas}}",
-  "@syncTags": {
     "placeholders": {
       "count": {
         "type": "int"

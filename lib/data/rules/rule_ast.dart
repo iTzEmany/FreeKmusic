@@ -9,7 +9,6 @@ enum RuleField {
   album,
   year,
   genre,
-  tag,
   duration,
   added,
   plays,
@@ -29,7 +28,6 @@ enum RuleField {
         RuleField.album => 'album',
         RuleField.year => 'anno',
         RuleField.genre => 'genere',
-        RuleField.tag => 'tag',
         RuleField.duration => 'durata',
         RuleField.added => 'aggiunto',
         RuleField.plays => 'ascolti',
@@ -145,14 +143,14 @@ final class RuleFlag extends RuleExpr {
 }
 
 /// `artista:x`, `album:x`, `genere:x`, `cartella:x` (the text is contained)
-/// and `tag:x`, `formato:x` (the whole value, ignoring case).
+/// and `formato:x` (the whole value, ignoring case).
 final class RuleContains extends RuleExpr {
   const RuleContains(this.field, this.value);
 
   final RuleField field;
   final String value;
 
-  bool get exact => field == RuleField.tag || field == RuleField.format;
+  bool get exact => field == RuleField.format;
 
   @override
   String get canonical => '${field.label}:${quoteIfNeeded(value)}';

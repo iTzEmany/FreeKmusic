@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
+import '../../core/app_log.dart';
 import '../../core/constants.dart' show playlistNameOrDefault;
+import '../rules/rule_ast.dart';
 import '../rules/rule_parser.dart';
 import '../db/app_database.dart';
 import 'track_repository.dart';
@@ -34,6 +36,9 @@ enum SmartSort {
   };
 }
 
+/// A saved `tag:` term, negated too: the labels are gone, so the rule no longer selects what it did.
+bool usesRemovedField(ParsedRules parsed) => parsed.warnings.any((w) => w.term.toLowerCase().startsWith('tag:'));
+
 /// Playlists defined by rules in the search language, computed live from the
 /// library: they have no rows in `playlist_tracks`.
 class SmartPlaylistRepository {
@@ -41,6 +46,18 @@ class SmartPlaylistRepository {
 
   final AppDatabase _db;
   final TrackRepository _tracks;
+
+  /// Playlists already reported this run by [_parseSaved].
+  final _staleLogged = <int>{};
+
+  /// The labels are gone: a saved `tag:` term now reads as free text. The id only, never the rule.
+  RuleExpr _parseSaved(SmartPlaylist p) {
+    final parsed = parseRules(p.rules);
+    if (usesRemovedField(parsed) && _staleLogged.add(p.id)) {
+      AppLog.w('smart playlist ${p.id} has a rule on a removed field');
+    }
+    return parsed.expr;
+  }
 
   Stream<List<SmartPlaylist>> watchAll() =>
       (_db.select(_db.smartPlaylists)
@@ -105,7 +122,7 @@ class SmartPlaylistRepository {
   /// every time something changes.
   Stream<List<Track>> watchTracks(SmartPlaylist p, {int randomSeed = 1}) =>
       _tracks.watchByRules(
-        parseRules(p.rules).expr,
+        _parseSaved(p),
         sort: SmartSort.fromName(p.sort).sortOption,
         limit: p.limitCount,
         mostPlayed: SmartSort.fromName(p.sort) == SmartSort.mostPlayed,

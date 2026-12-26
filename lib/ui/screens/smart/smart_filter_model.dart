@@ -28,8 +28,8 @@ class FilterSpec {
               : FilterKind.list;
 }
 
-/// Groups of the «Aggiungi filtro» sheet, in order: music, listening, file, tags.
-enum FilterGroup { music, listening, file, tags }
+/// Groups of the «Aggiungi filtro» sheet, in order: music, listening, file.
+enum FilterGroup { music, listening, file }
 
 const filterGroups = <FilterGroup, List<FilterSpec>>{
   FilterGroup.music: [
@@ -60,7 +60,6 @@ const filterGroups = <FilterGroup, List<FilterSpec>>{
     FilterSpec.flag(RuleFlagKind.offline),
     FilterSpec.field(RuleField.device),
   ],
-  FilterGroup.tags: [FilterSpec.field(RuleField.tag)],
 };
 
 /// One filter card. The fields are the raw edits; [toExpr] says whether they
@@ -108,8 +107,8 @@ class FilterCard {
   /// Both ends filled make a «da…a» range; with one left the loaded operator returns.
   void syncOp() => op = _num(from) != null && _num(to) != null ? NumOp.range : loadedOp;
 
-  /// tag and formato compare the whole value (RuleContains.exact).
-  bool get exact => field == RuleField.tag || field == RuleField.format;
+  /// formato compares the whole value (RuleContains.exact).
+  bool get exact => field == RuleField.format;
 
   /// Age filter: «Negli ultimi» (newer than) rather than «Da più di».
   bool get recent => op == NumOp.lt || op == NumOp.le;

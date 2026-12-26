@@ -43,9 +43,6 @@ void main() {
     await b.into(b.plays).insert(PlaysCompanion.insert(
         trackId: 1, playedAt: 1000, msPlayed: const Value(5000), context: const Value(2), contextName: const Value('Mix'), contextUuid: const Value('u-1')));
     await b.into(b.plays).insert(PlaysCompanion.insert(trackId: 2, playedAt: 2000));
-    final rock = await b.into(b.userTags).insert(UserTagsCompanion.insert(name: 'Rock', color: const Value(3)));
-    await b.into(b.trackTags).insert(TrackTagsCompanion.insert(trackId: 1, tagId: rock));
-    await b.into(b.trackTags).insert(TrackTagsCompanion.insert(trackId: 2, tagId: rock));
     await b.into(b.smartPlaylists).insert(SmartPlaylistsCompanion.insert(name: 'Mine', rules: 'tag:Rock', createdAt: 5));
     await b.into(b.smartPlaylists).insert(SmartPlaylistsCompanion.insert(name: 'Same', rules: 'x', createdAt: 5));
     final pod = await b.into(b.podcasts).insert(PodcastsCompanion.insert(feedUrl: 'http://f', title: 'Pod', addedAt: 1, language: const Value('it')));
@@ -73,15 +70,6 @@ void main() {
     expect((r.playsAdded, r.playsUnlinked), (1, 1));
     final p = await local.select(local.plays).getSingle();
     expect((p.playedAt, p.msPlayed, p.context, p.contextName, p.contextUuid), (1000, 5000, 2, 'Mix', 'u-1'));
-  });
-
-  test('tags arrive by name and sit only on recognised tracks', () async {
-    await addTracks(local);
-    await local.into(local.userTags).insert(UserTagsCompanion.insert(name: 'rock'));
-    await buildBackup();
-    final r = await merge();
-    expect((r.tagsAdded, r.trackTagsAdded), (0, 1));
-    expect((await local.select(local.userTags).get()).length, 1);
   });
 
   test('a smart playlist with the same name and rules is skipped, other rules make a suffixed copy', () async {
@@ -147,13 +135,11 @@ void main() {
     // characterization: the table merge never deletes or rewrites local rows.
     await addTracks(local);
     await local.into(local.plays).insert(PlaysCompanion.insert(trackId: 1, playedAt: 7));
-    await local.into(local.userTags).insert(UserTagsCompanion.insert(name: 'Mine only'));
     await local.into(local.smartPlaylists).insert(SmartPlaylistsCompanion.insert(name: 'Local', rules: 'y', createdAt: 1));
     final tracksBefore = await local.select(local.tracks).get();
     await buildBackup();
     await merge();
     expect((await local.select(local.plays).get()).map((p) => p.playedAt), containsAll([7, 1000]));
-    expect((await local.select(local.userTags).get()).map((t) => t.name), containsAll(['Mine only', 'Rock']));
     expect((await local.select(local.smartPlaylists).get()).map((t) => t.name), contains('Local'));
     expect(await local.select(local.tracks).get(), tracksBefore, reason: 'no track row created or changed');
   });
@@ -166,8 +152,6 @@ void main() {
     await merge(covers: covers);
     Future<List<int>> counts() async => [
           (await local.select(local.plays).get()).length,
-          (await local.select(local.userTags).get()).length,
-          (await local.select(local.trackTags).get()).length,
           (await local.select(local.smartPlaylists).get()).length,
           (await local.select(local.podcasts).get()).length,
           (await local.select(local.podcastEpisodes).get()).length,
@@ -175,8 +159,8 @@ void main() {
     final first = await counts();
     final r = await merge(covers: covers);
     expect(await counts(), first);
-    expect((r.playsAdded, r.tagsAdded, r.trackTagsAdded, r.smartPlaylistsAdded, r.podcastsAdded, r.episodesAdded, r.coversLinked),
-        (0, 0, 0, 0, 0, 0, 0));
+    expect((r.playsAdded, r.smartPlaylistsAdded, r.podcastsAdded, r.episodesAdded, r.coversLinked),
+        (0, 0, 0, 0, 0));
   });
 
   test('a play of a stream track is linked to its existing shadow row, otherwise unlinked', () async {
@@ -288,18 +272,6 @@ void main() {
     db.close();
     await merge();
     expect((await local.select(local.podcasts).getSingle()).followed, isFalse);
-  });
-
-  test('a blank tag name in the backup creates no tag', () async {
-    await addTracks(local);
-    await buildBackup();
-    final db = sqlite3.open(backup.path);
-    db.execute("INSERT INTO user_tags (id, name) VALUES (50, ''), (51, '  ')");
-    db.execute('INSERT INTO track_tags (track_id, tag_id) VALUES (1, 50), (1, 51)');
-    db.close();
-    final r = await merge();
-    expect((r.tagsAdded, r.trackTagsAdded), (1, 1));
-    expect((await local.select(local.userTags).getSingle()).name, 'Rock');
   });
 
   test('an unreadable backup database is reported', () async {
