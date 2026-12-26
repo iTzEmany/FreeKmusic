@@ -17799,6 +17799,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Trovato come «{word}»'**
   String settingsSearchFoundAs(String word);
+
+  /// No description provided for @syncSettingListSorts.
+  ///
+  /// In it, this message translates to:
+  /// **'Ordine degli elenchi'**
+  String get syncSettingListSorts;
 }
 
 class _AppLocalizationsDelegate

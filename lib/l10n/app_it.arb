@@ -7275,5 +7275,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syncSettingListSorts": "Ordine degli elenchi"
 }

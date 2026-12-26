@@ -28,6 +28,7 @@ void main() {
     expect(read.eqSpeaker.custom, [1.5, -2.0]);
     expect(read.libraryGrid, isTrue);
     expect(read.librarySortAscending, isTrue);
+    expect(read.listSorts, {'albums': 'year:desc'});
     expect(read.deviceName, 'Test device');
     expect(read.offlinePlaylists, ['s:3', 'p:abc']);
   });

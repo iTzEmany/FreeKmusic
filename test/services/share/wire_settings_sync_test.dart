@@ -11,7 +11,7 @@ Map<String, Object?> _fixture() =>
     (jsonDecode(File('test/fixtures/wire/1.9.0/sync/settings_1_9_0.json').readAsStringSync()) as Map).cast();
 
 /// Synced keys newer than 1.9.0: an older device ignores them.
-const _newer = {'playerBars'};
+const _newer = {'listSorts', 'playerBars'};
 
 void main() {
   test('every key of the 1.9.0 payload but shufflePlus is still a synced key and every value is valid', () {

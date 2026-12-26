@@ -80,6 +80,7 @@ abstract final class PrefKeys {
   static const libraryGridChosen = 'libraryGridChosen';
   static const librarySort = 'librarySort';
   static const librarySortAscending = 'librarySortAscending';
+  static const listSorts = 'listSorts';
   static const manualRomanization = 'manualRomanization';
   static const mobileData = 'mobileData';
   static const mobileDataEnrich = 'mobileData.enrich';
@@ -267,6 +268,7 @@ const kSyncedKeys = {
   PrefKeys.normalizeVolume,
   PrefKeys.librarySort,
   PrefKeys.librarySortAscending,
+  PrefKeys.listSorts,
   PrefKeys.downloadFormat,
   PrefKeys.downloadQuality,
   PrefKeys.streamQuality,

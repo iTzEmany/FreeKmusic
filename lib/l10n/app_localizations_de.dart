@@ -11554,4 +11554,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String settingsSearchFoundAs(String word) {
     return 'Gefunden als „$word“';
   }
+
+  @override
+  String get syncSettingListSorts => 'Reihenfolge der Listen';
 }

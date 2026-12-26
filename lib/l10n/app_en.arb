@@ -6228,5 +6228,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syncSettingListSorts": "List order"
 }

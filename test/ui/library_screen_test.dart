@@ -709,13 +709,13 @@ void main() {
     expect((s.librarySort, s.librarySortAscending), ('plays', false));
     await t.tap(find.text('Artisti').first);
     await _settle(t);
-    await t.tap(find.text('Più ascoltati'));
+    await t.tap(find.text('Recenti')); // the artists keep their own order
     await t.pumpAndSettle();
     expect(find.text('Numero di brani'), findsNothing);
     await h.dispose(t);
   });
 
-  testWidgets('a saved track-count order shown as A–Z on Artisti is not overwritten by flipping it', (t) async {
+  testWidgets('a saved track-count order shows as A–Z on Artisti, and flipping it leaves the playlists', (t) async {
     final h = await open(t);
     final c = ProviderScope.containerOf(t.element(find.byType(LibraryScreen)));
     c.read(settingsProvider.notifier).update((s) => s.copyWith(librarySort: 'trackCount', librarySortAscending: true));
@@ -727,7 +727,7 @@ void main() {
     await t.tap(find.text('Decrescente'));
     await t.pumpAndSettle();
     final s = c.read(settingsProvider);
-    expect((s.librarySort, s.librarySortAscending), ('trackCount', true));
+    expect(s.listSorts, {'artists': 'title:desc', 'albums': 'trackCount:asc', 'playlists': 'trackCount:asc'});
     await h.dispose(t);
   });
 
@@ -1080,10 +1080,11 @@ void main() {
       expect(order(everything), alphaAll);
       await tab('Playlist');
       expect(order(everything), ['Playlist A', 'Playlist B']);
+      // Albums and artists keep their own order: the mixed list is the playlists' (F-1758).
       await tab('Album');
-      expect(order(everything), ['Alfa', 'Beta', 'Zeta']);
+      expect(order(everything), ['Zeta', 'Alfa', 'Beta']);
       await tab('Artisti');
-      expect(order(everything), ['Bea', 'Mina', 'Zed']);
+      expect(order(everything), ['Mina', 'Bea', 'Zed']);
       await tab('Tutto');
       expect(order(everything), alphaAll);
       await h.dispose(t);

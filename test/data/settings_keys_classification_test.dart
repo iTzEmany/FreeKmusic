@@ -16,7 +16,7 @@ import '../support/settings_fixture.dart' show loadPrefsFixture;
 const _synced = {
   'theme', 'accent', 'fontScale', 'compactMode', 'reducedMotion', 'spinCover', 'playerBars', 'language', 'autoEnrich',
   'autoLyrics', 'deezerMeta', 'creditsDetails', 'romanization', 'autoCuriosities', 'showUndoSnackbar',
-  'normalizeVolume', 'librarySort', 'librarySortAscending', 'downloadFormat', 'downloadQuality',
+  'normalizeVolume', 'librarySort', 'librarySortAscending', 'listSorts', 'downloadFormat', 'downloadQuality',
   'streamQuality', 'importSureThreshold', 'importReviewThreshold', 'playbackSpeed', 'showKaraoke',
   'transition', 'crossfadeSeconds', 'crossfadePlainInAlbum', 'shufflePlusEvery',
 };
@@ -166,7 +166,7 @@ void main() {
 
   test('the class sizes are frozen', () {
     expect({for (final c in _classes.entries) c.key: c.value.length}, {
-      'synced': 29,
+      'synced': 30,
       'device-bound': 47,
       'id-bound': 18,
       'skipped-in-merge': 4,
@@ -174,7 +174,7 @@ void main() {
       'backup-only': 52,
       'removed': 8,
     });
-    expect(_known.length, 165);
+    expect(_known.length, 166);
   });
 
   test('a key read or written anywhere in lib/ that is not classified fails here', () {
@@ -226,7 +226,7 @@ void main() {
     final dynamicInFixture = fixture.where(_isDynamic).toSet();
     expect(dynamicInFixture.length, 2);
     // `downloadOriginal` is only ever removed, so a written fixture cannot hold it.
-    // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it), `podcastsBackground` (F-609), `idPrefsImported` (F-306) and `jamAlways` (252).
-    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'recentLibrarySearches', 'podcastsBackground', 'idPrefsImported', 'playbackSession', 'playerBars', 'jamAlways'}));
+    // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it), `podcastsBackground` (F-609), `idPrefsImported` (F-306) `jamAlways` (252) and `listSorts` (261).
+    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'recentLibrarySearches', 'podcastsBackground', 'idPrefsImported', 'playbackSession', 'playerBars', 'jamAlways', 'listSorts'}));
   });
 }

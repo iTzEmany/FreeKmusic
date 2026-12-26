@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../../../data/sort_spec.dart';
+import '../../../data/settings/list_sorts.dart';
 import '../../../data/repositories/library_entries.dart' show libraryKeys, librarySortName;
 import '../../../l10n/app_localizations.dart';
 import '../../../core/audio/audio_prefs.dart' show TransitionMode;
@@ -33,6 +34,7 @@ final Map<String, String Function(AppLocalizations)> syncSettingLabels = {
   'normalizeVolume': (l) => l.normalizeVolume,
   'librarySort': (l) => l.sortBy,
   'librarySortAscending': (l) => l.syncSettingSortDirection,
+  'listSorts': (l) => l.syncSettingListSorts,
   'downloadFormat': (l) => l.qualityDownload,
   'downloadQuality': (l) => l.qualityDownload,
   'streamQuality': (l) => l.qualityStream,
@@ -49,6 +51,24 @@ final Map<String, String Function(AppLocalizations)> syncSettingLabels = {
 /// A synced setting's name as the Settings pages say it; an unknown key is shown as it is.
 String syncSettingLabel(AppLocalizations l, String key) =>
     syncSettingLabels[key]?.call(l) ?? key;
+
+/// The list orders are a map: the row names the screens that would change instead of two values.
+String syncListSortsValue(AppLocalizations l, Object? local, Object remote) => [
+  for (final screen in differingListSorts(local, remote))
+    switch (screen) {
+      ListScreen.playlists => l.navPlaylists,
+      ListScreen.albums => l.albums,
+      ListScreen.artists => l.artists,
+      ListScreen.tracks => l.tracks,
+      ListScreen.downloaded => l.downloadedNoPlaylist,
+      ListScreen.genre => l.fieldGenre,
+      ListScreen.favorites => l.navFavorites,
+      ListScreen.followed => l.releasesFollowedLibrary,
+      ListScreen.genres => l.genresTitle,
+      ListScreen.podcasts => l.podcastsTitle,
+      ListScreen.radios => l.radioTitle,
+    },
+].join(', ');
 
 /// F-1627: the download keys are one choice, read from the two of them (stored names).
 String syncDownloadLabel(AppLocalizations l, Object format, Object quality) => downloadChoiceLabel(

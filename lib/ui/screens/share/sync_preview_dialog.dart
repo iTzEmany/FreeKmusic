@@ -143,7 +143,9 @@ class _SyncPreviewDialogState extends ConsumerState<SyncPreviewDialog> {
                     _settingRow(
                       {s.key},
                       syncSettingLabel(l, s.key),
-                      l.syncSettingValues(syncSettingValue(l, s.key, s.local), syncSettingValue(l, s.key, s.remote)),
+                      s.key == PrefKeys.listSorts
+                          ? syncListSortsValue(l, s.local, s.remote)
+                          : l.syncSettingValues(syncSettingValue(l, s.key, s.local), syncSettingValue(l, s.key, s.remote)),
                     ),
                 if (download.isNotEmpty) _downloadRow(l, download),
               ],

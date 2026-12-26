@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/sort_spec.dart';
 import '../../../data/repositories/library_entries.dart';
+import '../../../data/settings/list_sorts.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/sort_sheet.dart';
@@ -66,7 +67,7 @@ class LibraryToolbar extends StatelessWidget {
     void pickSort() => showSortSheet<SortKey>(
       context: context,
       choices: [
-        for (final o in libraryKeys(kind))
+        for (final o in libraryKeys(kind).where(libraryScreenOf(kind).keys.contains))
           SortChoice(o, name(o), ascendingByDefault: o.ascendingByDefault),
       ],
       selected: sort,

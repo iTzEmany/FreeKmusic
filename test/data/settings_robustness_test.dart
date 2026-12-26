@@ -18,8 +18,8 @@ void main() {
   test('on an empty store the first save stores every setting; a backup then carries them all', () async {
     final (store, prefs) = await _open({});
     await store.writeSettings(const AppSettings().copyWith(theme: 'oled'));
-    // Every key of a full write but the ones a default leaves absent (device name, grid choice, sort direction).
-    expect(prefs.getKeys().length, kWrittenKeyCount - 4);
+    // Every key of a full write but the ones a default leaves absent (device name, grid choice, sort direction, orders by screen).
+    expect(prefs.getKeys().length, kWrittenKeyCount - 5);
     final json = settingsToJson(prefs);
     expect(json.keys, containsAll(['theme', 'autoLyrics', 'crossfadeSeconds', 'streamQuality', 'importSureThreshold']));
   });

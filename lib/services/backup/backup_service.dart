@@ -13,6 +13,7 @@ import '../../core/files/part_file.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/backup_queries.dart';
 import '../../data/repositories/track_kinds.dart';
+import '../../data/settings/list_sorts.dart';
 import '../../data/settings/pref_keys.dart';
 import '../../data/settings/settings_store.dart' show migrateMobileData;
 import '../covers/cover_store.dart';
@@ -95,10 +96,26 @@ Future<void> applySettingsJson(
   if (json.containsKey(PrefKeys.downloadFormat) && !json.containsKey(PrefKeys.downloadQuality)) {
     await prefs.remove(PrefKeys.downloadQuality);
   }
+  // A backup from before the orders by screen: its one library order must show again on the three lists.
+  // shortcut: 1.9.2 re-exports a `listSorts` it received from a newer backup, and that stale one wins here.
+  if (json.containsKey(PrefKeys.librarySort) && !json.containsKey(PrefKeys.listSorts)) await _dropLibrarySorts(prefs);
   // A backup that carries new mobile-data keys wins over the old ones it also carries; a 1.9.0 one moves only what it carries.
   final newCarried = json.keys.any((k) => k == PrefKeys.mobileData || k.startsWith('${PrefKeys.mobileData}.'));
   await migrateMobileData(prefs, only: newCarried ? <String>{} : {for (final k in json.keys) if (_mobileOldKeys.contains(k)) k});
   await pruneRetiredSettings(prefs);
+}
+
+Future<void> _dropLibrarySorts(SharedPreferences prefs) async {
+  final raw = prefs.get(PrefKeys.listSorts);
+  if (raw == null) return;
+  var kept = <String, String>{};
+  try {
+    final m = jsonDecode('$raw');
+    if (m is Map) kept = withoutLibrarySorts({for (final e in m.entries) '${e.key}': '${e.value}'});
+  } on FormatException catch (e) {
+    AppLog.w('${PrefKeys.listSorts} unreadable, removed', e);
+  }
+  kept.isEmpty ? await prefs.remove(PrefKeys.listSorts) : await prefs.setString(PrefKeys.listSorts, jsonEncode(kept));
 }
 
 /// Creates `freekmusic-backup-YYYY-MM-DD.zip`: the database (a consistent copy

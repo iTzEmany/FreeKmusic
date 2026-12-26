@@ -62,6 +62,7 @@ class AppSettings {
     this.receiveFromLan = false,
     this.librarySort = 'recent',
     this.librarySortAscending,
+    this.listSorts = const {},
     this.playlistSorts = const {},
     this.podcastEpisodeOrder = const {},
     this.playlistShuffles = const {},
@@ -171,6 +172,10 @@ class AppSettings {
 
   /// Direction of [librarySort]; null = the criterion's own (latest/most first).
   final bool? librarySortAscending;
+
+  /// The order chosen for each screen, by `ListScreen.name`: «criterion:asc|desc» (see `list_sorts.dart`).
+  /// Entries not known here are kept as they are, for the newer app that wrote them.
+  final Map<String, String> listSorts;
 
   /// Each playlist's own order, by playlist id: «criterion:asc|desc» (D-424).
   /// A missing id means the personal order.
@@ -330,6 +335,7 @@ class AppSettings {
     bool? receiveFromLan,
     String? librarySort,
     bool? librarySortAscending,
+    Map<String, String>? listSorts,
     Map<String, String>? playlistSorts,
     Map<String, EpisodeOrder>? podcastEpisodeOrder,
     Map<String, ShuffleMode>? playlistShuffles,
@@ -414,6 +420,7 @@ class AppSettings {
     receiveFromLan: receiveFromLan ?? this.receiveFromLan,
     librarySort: librarySort ?? this.librarySort,
     librarySortAscending: clearLibrarySortAscending ? null : librarySortAscending ?? this.librarySortAscending,
+    listSorts: listSorts ?? this.listSorts,
     playlistSorts: playlistSorts ?? this.playlistSorts,
     podcastEpisodeOrder: podcastEpisodeOrder ?? this.podcastEpisodeOrder,
     playlistShuffles: playlistShuffles ?? this.playlistShuffles,

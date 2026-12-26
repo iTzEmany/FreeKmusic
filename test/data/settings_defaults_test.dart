@@ -24,6 +24,7 @@ void main() {
     expect(d.karaokeLevel, 0.2);
     expect(d.suggestContinueHere, isTrue);
     expect(d.librarySort, 'recent');
+    expect(d.listSorts, isEmpty);
     expect(d.offlineCapMb, 2048);
     expect(d.jamLatencyMs, 0);
     expect(d.receiveFromLan, isFalse);

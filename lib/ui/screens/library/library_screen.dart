@@ -7,6 +7,8 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/sort_spec.dart';
+import '../../../data/settings/list_sorts.dart';
+import '../../../providers/list_sort_providers.dart';
 import '../../../data/repositories/library_entries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/playlist_delete_providers.dart';
@@ -50,9 +52,6 @@ class LibraryScreen extends ConsumerStatefulWidget {
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   LibraryKind? _kind;
 
-  /// Direction of the A–Z shown instead of a saved criterion this tab lacks;
-  /// kept here so the saved criterion survives on the other tabs.
-  bool? _fallbackAscending;
   bool _searching = false;
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
@@ -119,21 +118,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
   }
 
-  void _setSettings({
-    SortKey? sort,
-    bool? ascending,
-    bool? grid,
-    int? density,
-  }) {
+  void _setSettings({bool? grid, int? density}) {
     ref
         .read(settingsProvider.notifier)
         .update(
-          (s) => s.copyWith(
-            librarySort: sort == null ? null : librarySortName(sort),
-            librarySortAscending: ascending,
-            libraryGrid: grid,
-            libraryDensity: density,
-          ),
+          (s) => s.copyWith(libraryGrid: grid, libraryDensity: density),
         );
   }
 
@@ -292,22 +281,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final (savedGrid, savedSort, savedAscending, density) = ref.watch(
-      settingsProvider.select(
-        (s) => (s.libraryGrid, s.librarySort, s.librarySortAscending, s.libraryDensity),
-      ),
+    final (savedGrid, density) = ref.watch(
+      settingsProvider.select((s) => (s.libraryGrid, s.libraryDensity)),
     );
     // Never chosen: a grid on a wide screen, a list on the phone (F-109).
     final grid =
         savedGrid ??
         MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
-    var sort = libraryKeyOf(savedSort);
-    // Saved on another tab: the artists have no track count to sort by.
-    final fallback = !libraryKeys(_kind).contains(sort);
-    if (fallback) sort = SortKey.title;
-    final ascending = fallback
-        ? _fallbackAscending ?? sort.ascendingByDefault
-        : savedAscending ?? sort.ascendingByDefault;
+    final screen = libraryScreenOf(_kind);
+    final SortSpec(key: sort, :ascending) = ref.watch(listSortProvider(screen));
 
     // The list starts under the island, which floats above it.
     final rows = LibraryIslandRows.of(context);
@@ -391,14 +373,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     grid: grid,
                     density: density,
                     onDensity: (d) => _setSettings(density: d),
-                    onSort: (s, asc) {
-                      if (fallback && s == SortKey.title) {
-                        setState(() => _fallbackAscending = asc);
-                      } else {
-                        _fallbackAscending = null;
-                        _setSettings(sort: s, ascending: asc);
-                      }
-                    },
+                    onSort: (s, asc) => ref.read(listSortProvider(screen).notifier).set(SortSpec(s, asc)),
                     onToggleGrid: () {
                       // The new list starts at the top, so the island is whole.
                       _shrink.value = 0;

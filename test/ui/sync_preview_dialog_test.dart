@@ -266,6 +266,14 @@ void main() {
     return (h, results);
   }
 
+  testWidgets('the orders by screen are one row naming the screens, and hide the old pair', (t) async {
+    final (h, _) = await openSettings(t, const {'librarySort': 'year', 'listSorts': '{"albums":"year:desc","artists":"recent:desc"}'});
+    expect(find.byType(CheckboxListTile), findsOneWidget);
+    expect(find.text('Ordine degli elenchi'), findsOneWidget);
+    expect(find.text('Album'), findsOneWidget);
+    await h.dispose(t);
+  });
+
   testWidgets('download pairs that read as the same choice: no row, as with no settings', (t) async {
     // The default here is (m4a, high): (m4a, medium) reads «M4A» too.
     final (h, _) = await openSettings(t, {'downloadFormat': 'm4a', 'downloadQuality': 'medium'});

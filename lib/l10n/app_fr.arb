@@ -6435,5 +6435,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "syncSettingListSorts": "Ordre des listes"
 }
