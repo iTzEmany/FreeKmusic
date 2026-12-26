@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/rules/rule_ast.dart';
@@ -376,7 +377,7 @@ void main() {
       final r = await repo
           .watchByRules(
             parseRules('bitrate>0').expr,
-            sort: SortOption.defaultOrder,
+            sort: SortSpec.personal,
             limit: 2,
             now: now,
           )

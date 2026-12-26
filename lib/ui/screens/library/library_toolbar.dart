@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/sort_spec.dart';
 import '../../../data/repositories/library_entries.dart';
+import '../../../data/settings/list_sorts.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/sort_sheet.dart';
+import '../../widgets/sort_bar.dart';
 
-/// Under the blocks: the count on the left, the sort menu and the list/grid
-/// toggle on the right.
+/// Under the blocks: the count and «Ordina per», then the list/grid toggle.
 class LibraryToolbar extends StatelessWidget {
   const LibraryToolbar({
     super.key,
     required this.countLabel,
     required this.sort,
-    required this.ascending,
     this.kind,
     required this.grid,
     required this.onSort,
@@ -22,13 +22,12 @@ class LibraryToolbar extends StatelessWidget {
   });
 
   final String countLabel;
-  final LibrarySort sort;
-  final bool ascending;
+  final SortSpec sort;
 
-  /// The tab shown: «Numero di brani» is not offered for the artists.
+  /// The tab shown: each has its own criteria.
   final LibraryKind? kind;
   final bool grid;
-  final void Function(LibrarySort sort, bool ascending) onSort;
+  final ValueChanged<SortSpec> onSort;
   final VoidCallback onToggleGrid;
 
   /// Grid density 0..2 (S, M, L); the control shows only on a wide screen with
@@ -39,123 +38,44 @@ class LibraryToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    String name(LibrarySort s) => switch (s) {
-      LibrarySort.recent => l.sortRecent,
-      LibrarySort.added => l.sortAddedRecently,
-      LibrarySort.alpha => l.sortTitleAToZ,
-      LibrarySort.artist => l.sortArtist,
-      LibrarySort.year => l.sortYear,
-      LibrarySort.plays => l.sortMostPlayed,
-      LibrarySort.duration => l.sortDuration,
-      LibrarySort.trackCount => l.sortTrackCount,
-    };
-    // Short forms for the button, which shares its row with the count.
-    String shortName(LibrarySort s) => switch (s) {
-      LibrarySort.recent => l.sortRecentShort,
-      LibrarySort.added => l.sortAddedShort,
-      LibrarySort.alpha => l.sortTitle,
-      LibrarySort.artist => l.sortArtist,
-      LibrarySort.year => l.sortYear,
-      LibrarySort.plays => l.sortMostPlayedShort,
-      LibrarySort.duration => l.sortDuration,
-      LibrarySort.trackCount => l.sortTrackCountShort,
-    };
-    void pickSort() => showSortSheet<LibrarySort>(
-      context: context,
-      choices: [
-        for (final o in LibrarySort.forKind(kind))
-          SortChoice(o, name(o), ascendingByDefault: o.defaultAscending),
-      ],
-      selected: sort,
-      ascending: ascending,
+    return SortBar(
+      countLabel: countLabel,
+      screen: libraryScreenOf(kind),
+      sort: sort,
       onChanged: onSort,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.gap4, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              countLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.bodyMedium,
+      trailing: [
+        if (grid &&
+            onDensity != null &&
+            MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint)
+          SegmentedButton<int>(
+            key: const ValueKey('library-density'),
+            showSelectedIcon: false,
+            style: const ButtonStyle(
+              minimumSize: WidgetStatePropertyAll(Size(48, 48)),
             ),
-          ),
-          // Not flexible: the button takes what it needs, the count gives way.
-          Semantics(
-            button: true,
-            label:
-                '${l.sortBy}: ${name(sort)}, ${ascending ? l.sortAscending : l.sortDescending}',
-            onTap: pickSort,
-            excludeSemantics: true,
-            child: InkWell(
-              onTap: pickSort,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          shortName(sort),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.labelLarge,
-                        ),
-                      ),
-                      Icon(
-                        ascending
-                            ? Icons.arrow_upward_rounded
-                            : Icons.arrow_downward_rounded,
-                        size: 16,
-                        color: cc.textMuted,
-                      ),
-                      Icon(Icons.arrow_drop_down_rounded, color: cc.textMuted),
-                    ],
-                  ),
+            segments: [
+              for (final (i, t, name) in [
+                (0, 'S', l.densitySmall),
+                (1, 'M', l.densityMedium),
+                (2, 'L', l.densityLarge),
+              ])
+                ButtonSegment(
+                  value: i,
+                  label: Semantics(label: name, excludeSemantics: true, child: Text(t)),
+                  tooltip: l.viewDensity,
                 ),
-              ),
-            ),
+            ],
+            selected: {density},
+            onSelectionChanged: (v) => onDensity!(v.first),
           ),
-          if (grid &&
-              onDensity != null &&
-              MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint)
-            SegmentedButton<int>(
-              key: const ValueKey('library-density'),
-              showSelectedIcon: false,
-              style: const ButtonStyle(
-                minimumSize: WidgetStatePropertyAll(Size(48, 48)),
-              ),
-              segments: [
-                for (final (i, t, name) in [
-                  (0, 'S', l.densitySmall),
-                  (1, 'M', l.densityMedium),
-                  (2, 'L', l.densityLarge),
-                ])
-                  ButtonSegment(
-                    value: i,
-                    label: Semantics(label: name, excludeSemantics: true, child: Text(t)),
-                    tooltip: l.viewDensity,
-                  ),
-              ],
-              selected: {density},
-              onSelectionChanged: (v) => onDensity!(v.first),
-            ),
-          IconButton(
-            tooltip: grid ? l.viewAsList : l.viewAsGrid,
-            icon: Icon(
-              grid ? Icons.view_list_rounded : Icons.grid_view_rounded,
-            ),
-            onPressed: onToggleGrid,
+        IconButton(
+          tooltip: grid ? l.viewAsList : l.viewAsGrid,
+          icon: Icon(
+            grid ? Icons.view_list_rounded : Icons.grid_view_rounded,
           ),
-        ],
-      ),
+          onPressed: onToggleGrid,
+        ),
+      ],
     );
   }
 }

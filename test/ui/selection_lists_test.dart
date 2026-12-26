@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/settings/settings_store.dart' show StorageMode;
 import 'package:codecore/data/repositories/library_queries.dart';
-import 'package:codecore/data/repositories/track_repository.dart'
-    show SortOption;
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/providers/library_providers.dart' show libraryIndexProvider;
 import 'package:codecore/providers/selection_providers.dart';
@@ -157,13 +156,13 @@ void main() {
     final h = await Harness.create(tester, tracks: 4);
     await h.pump(tester, const AllTracksScreen());
     await _settle(tester);
-    SegmentedBlocks<SortOption> blocks() =>
-        tester.widget(find.byType(SegmentedBlocks<SortOption>));
+    SegmentedBlocks<SortSpec> blocks() =>
+        tester.widget(find.byType(SegmentedBlocks<SortSpec>));
     expect(blocks().items, hasLength(4));
-    expect(blocks().selected, SortOption.defaultOrder);
+    expect(blocks().selected, SortSpec.personal);
     await tester.tap(find.text('Artista'));
     await _settle(tester);
-    expect(blocks().selected, SortOption.artist);
+    expect(blocks().selected, SortSpec.artist);
     await h.dispose(tester);
   });
 

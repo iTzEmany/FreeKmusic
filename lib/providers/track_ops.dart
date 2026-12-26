@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/sort_spec.dart';
 import '../core/import_row.dart' show LibraryEntryLite;
 import '../data/db/app_database.dart';
 import '../data/repositories/track_kinds.dart' show kStreamKind;
@@ -277,7 +278,7 @@ class TrackOps {
     }
   }
 
-  Future<List<Track>> favorites({SortOption sort = SortOption.title}) =>
+  Future<List<Track>> favorites({SortSpec sort = SortSpec.title}) =>
       _repo.watchTracks(favoritesOnly: true, sort: sort).first;
   Future<List<Track>> ofAlbums(Iterable<String> keys) =>
       _repo.tracksOfAlbums(keys);

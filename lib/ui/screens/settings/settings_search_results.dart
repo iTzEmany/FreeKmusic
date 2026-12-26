@@ -150,7 +150,7 @@ class SettingsSearchResults extends StatelessWidget {
 /// The settings changed outside the settings: goes where each one is changed. The player and its
 /// lyrics need a song.
 void openSettingsShortcut(BuildContext context, WidgetRef ref, String id) {
-  if (id == 'LibrarySort') {
+  if (id == 'ListSort') {
     // Asks first if a page there guards unsaved edits.
     ShellNav.popToRoot(ref.read(tabNavigatorKeysProvider)[NavTab.library.index].currentState);
     ref.read(navIndexProvider.notifier).set(NavTab.library.index);

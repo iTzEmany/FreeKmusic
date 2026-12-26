@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../widgets/track_table.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/sort_spec.dart';
 import '../../../core/app_log.dart';
 import '../../../data/db/app_database.dart' show Track;
 import '../../../data/repositories/library_queries.dart' show AlbumSummary;
 import '../../../data/repositories/playlist_repository.dart' show PlaylistSummary;
-import '../../../data/repositories/track_repository.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/favorite_collections_providers.dart';
 import '../../../providers/library_providers.dart';
@@ -36,6 +36,16 @@ import '../playlists/playlist_detail_screen.dart';
 import 'album_detail_screen.dart' show AlbumDetailScreen, collectionMeta;
 import 'all_tracks_screen.dart';
 
+const _menuSorts = [
+  SortSpec.personal,
+  SortSpec.title,
+  SortSpec.artist,
+  SortSpec.album,
+  SortSpec.year,
+  SortSpec.added,
+  SortSpec.duration,
+];
+
 /// The favourites as a collection page (pinned in the Library).
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
@@ -48,16 +58,17 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   // A new sort is a new provider: keep the old list until it loads.
   AsyncValue<List<Track>>? _prev;
 
-  String _sortLabel(BuildContext context, SortOption o) {
+  String _sortLabel(BuildContext context, SortSpec o) {
     final l = context.l10n;
-    return switch (o) {
-      SortOption.defaultOrder => l.sortDefault,
-      SortOption.title => l.sortTitle,
-      SortOption.artist => l.sortArtist,
-      SortOption.album => l.sortAlbum,
-      SortOption.year => l.sortYear,
-      SortOption.addedAt => l.sortAdded,
-      SortOption.duration => l.sortDuration,
+    return switch (o.key) {
+      SortKey.personal => l.sortDefault,
+      SortKey.title => l.sortTitle,
+      SortKey.artist => l.sortArtist,
+      SortKey.album => l.sortAlbum,
+      SortKey.year => l.sortYear,
+      SortKey.added => l.sortAdded,
+      SortKey.duration => l.sortDuration,
+      _ => l.sortDefault, // not offered here
     };
   }
 
@@ -192,17 +203,17 @@ SliverToBoxAdapter(
           tooltip: l.sortBy,
           icon: const Icon(Icons.sort_rounded),
           onPressed: () async {
-            final s = await showCcActionSheet<SortOption>(
+            final s = await showCcActionSheet<SortSpec>(
               context: context,
               title: l.sortBy,
               groups: [
                 [
-                  for (final o in SortOption.values)
+                  for (final o in _menuSorts)
                     CcAction(
                       icon: Icons.sort_rounded,
                       label: _sortLabel(context, o),
                       value: o,
-                      selected: o == query.sort,
+                      selected: o.key == query.sort.key,
                     ),
                 ],
               ],

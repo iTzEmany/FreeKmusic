@@ -1,3 +1,4 @@
+import '../../../data/sort_spec.dart';
 import '../../../providers/list_shuffle_providers.dart' show libraryListKey;
 import '../../../providers/track_ops.dart';
 
@@ -5,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/repositories/release_repository.dart' show RecentRelease;
-import '../../../data/repositories/track_repository.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/smart_playlist_providers.dart' show smartPlaylistsProvider;
@@ -158,7 +158,7 @@ class AddedLately extends ConsumerWidget {
         onAction: () {
           ShellNav.open<void>(
             context,
-            const AllTracksScreen(initialSort: SortOption.addedAt),
+            const AllTracksScreen(initialSort: SortSpec.added),
           );
         },
       ),

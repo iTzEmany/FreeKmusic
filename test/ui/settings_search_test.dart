@@ -148,7 +148,7 @@ void main() {
     expect(hit.extra!.changedFrom(_it), 'Si cambia da: Testo');
     expect(_search('registro').firstWhere((h) => h.id == 'Log').extra!.changedFrom(_it), isNull);
     expect(_ids('velocità'), contains('PlaybackSpeed'));
-    expect(_ids('ordine'), contains('LibrarySort'));
+    expect(_ids('ordine'), contains('ListSort'));
   });
 
   test('the fields are read once per language, not at every key', () {

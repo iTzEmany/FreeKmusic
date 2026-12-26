@@ -1,34 +1,33 @@
 import '../../core/text_utils.dart';
 import '../db/app_database.dart';
 import '../playlist_ref.dart';
+import '../sort_spec.dart';
 import 'library_queries.dart';
 import 'playlist_repository.dart';
 
 enum LibraryKind { playlist, album, artist }
 
-/// `recent`, `alpha` and `added` keep their saved names (D-396).
-enum LibrarySort {
-  recent,
-  added,
-  alpha,
-  artist,
-  year,
-  plays,
-  duration,
-  trackCount;
+/// The criteria the old `librarySort` (up to 1.9.2) knows; «numero di brani»
+/// did not apply to artists (D-410). The sheet uses [ListScreen.keys].
+List<SortKey> libraryKeys(LibraryKind? kind) => [
+  SortKey.recent,
+  SortKey.added,
+  SortKey.title,
+  SortKey.artist,
+  SortKey.year,
+  SortKey.plays,
+  SortKey.duration,
+  if (kind != LibraryKind.artist) SortKey.trackCount,
+];
 
-  /// Direction a criterion starts with: latest and most first.
-  bool get defaultAscending => switch (this) {
-    recent || added || plays => false,
-    _ => true,
-  };
-
-  /// «Numero di brani» makes no sense for artists (D-410).
-  static List<LibrarySort> forKind(LibraryKind? kind) => [
-    for (final s in values)
-      if (s != trackCount || kind != LibraryKind.artist) s,
-  ];
+/// The criterion saved in `librarySort`; unknown or not of the Library = recent.
+SortKey libraryKeyOf(String? saved) {
+  final key = SortSpec.parse(saved)?.key;
+  return libraryKeys(null).contains(key) ? key! : SortKey.recent;
 }
+
+/// The stored name: title keeps `alpha` (D-396).
+String librarySortName(SortKey key) => key == SortKey.title ? 'alpha' : key.name;
 
 /// One row/tile of the Library: a playlist, a smart playlist, an album or an
 /// artist. Each case owns its summary, so no reader has to guess which is set.
@@ -177,7 +176,7 @@ List<LibraryEntry> buildLibraryEntries({
   required List<ArtistSummary> artists,
   List<SmartPlaylist> smart = const [],
   LibraryKind? kind,
-  LibrarySort sort = LibrarySort.recent,
+  SortKey sort = SortKey.recent,
   bool? ascending,
 }) {
   final all = <LibraryEntry>[
@@ -196,12 +195,12 @@ List<LibraryEntry> buildLibraryEntries({
     keys[e] = sortKeyOf(e);
   }
   int alpha(LibraryEntry a, LibraryEntry b) => keys[a]!.compareTo(keys[b]!);
-  final asc = ascending ?? sort.defaultAscending;
+  final asc = ascending ?? sort.ascendingByDefault;
   Comparable<dynamic>? value(LibraryEntry e) => switch (sort) {
-    LibrarySort.alpha => keys[e],
-    LibrarySort.recent => e.lastPlayedAt,
-    LibrarySort.added => e.addedAt == 0 ? null : e.addedAt,
-    LibrarySort.artist => switch (e) {
+    SortKey.title => keys[e],
+    SortKey.recent => e.lastPlayedAt,
+    SortKey.added => e.addedAt == 0 ? null : e.addedAt,
+    SortKey.artist => switch (e) {
       ArtistEntry(:final artist) => artist.key == '' ? null : keys[e],
       AlbumEntry(:final artist, :final variousArtists) =>
         variousArtists || artist == null || artist.trim().isEmpty
@@ -209,10 +208,12 @@ List<LibraryEntry> buildLibraryEntries({
             : sortKeyOfText(artist),
       PlaylistEntry() || SmartEntry() => null,
     },
-    LibrarySort.year => e.year,
-    LibrarySort.plays => e.playCount,
-    LibrarySort.duration => e.durationMs,
-    LibrarySort.trackCount => e is SmartEntry ? null : e.count,
+    SortKey.year => e.year,
+    SortKey.plays => e.playCount,
+    SortKey.duration => e.durationMs,
+    SortKey.trackCount => e is SmartEntry ? null : e.count,
+    SortKey.albumCount => e is ArtistEntry ? e.artist.albumCount : null,
+    _ => null,
   };
   final values = Map<LibraryEntry, Comparable<dynamic>?>.identity();
   for (final e in all) {

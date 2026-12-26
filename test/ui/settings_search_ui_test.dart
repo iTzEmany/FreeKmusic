@@ -113,7 +113,7 @@ void main() {
     );
     await t.pumpAndSettle();
     await searchFor(t, 'ordine');
-    await _tapResult(t, 'LibrarySort');
+    await _tapResult(t, 'ListSort');
     expect(find.text('editor', skipOffstage: false), findsOneWidget);
     expect(asked, 1);
     expect(container.read(navIndexProvider), NavTab.library.index);
@@ -219,7 +219,7 @@ void main() {
     final h = await pumpSettings(t);
     final container = ProviderScope.containerOf(t.element(find.byType(SettingsScreen)));
     await searchFor(t, 'ordine');
-    await _tapResult(t, 'LibrarySort');
+    await _tapResult(t, 'ListSort');
     expect(container.read(navIndexProvider), NavTab.library.index);
     for (final (q, id, screen) in [('memoria', 'Memory', MemoryScreen), ('registro', 'Log', ActivityLogScreen)]) {
       await searchFor(t, q);

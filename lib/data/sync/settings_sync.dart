@@ -1,6 +1,10 @@
-import '../repositories/library_entries.dart' show LibrarySort;
+import 'dart:convert';
+
+import '../repositories/library_entries.dart' show libraryKeyOf, libraryKeys, librarySortName;
+import '../settings/list_sorts.dart';
 import '../settings/pref_keys.dart';
 import '../settings/settings_store.dart';
+import '../../core/app_log.dart';
 import '../../core/match_thresholds.dart';
 import '../../core/online/download_choice.dart';
 import '../../core/audio/audio_prefs.dart' show TransitionMode;
@@ -128,13 +132,20 @@ final Map<String, _Spec> _synced = {
   ),
   PrefKeys.librarySort: _choice(
     (s) => s.librarySort,
-    (s, v) => s.copyWith(librarySort: v),
-    [for (final v in LibrarySort.values) v.name],
+    // Only an old device's pair is ever applied: it counts for the three lists (see [planSettings]).
+    (s, v) => s.copyWith(librarySort: v, listSorts: withoutLibrarySorts(s.listSorts)),
+    [for (final k in libraryKeys(null)) librarySortName(k)],
   ),
   // Null here (the criterion's own direction) is not sent, so the other device keeps its choice.
   PrefKeys.librarySortAscending: _flag(
     (s) => s.librarySortAscending,
-    (s, v) => s.copyWith(librarySortAscending: v),
+    (s, v) => s.copyWith(librarySortAscending: v, listSorts: withoutLibrarySorts(s.listSorts)),
+  ),
+  // The per-screen orders as one text; applying merges it screen by screen.
+  PrefKeys.listSorts: _Spec(
+    listSortsText,
+    (s, v) => mergeListSorts(s, v as String),
+    (v) => parseListSorts(v).isNotEmpty,
   ),
   PrefKeys.downloadFormat: _choice(
     (s) => s.downloadFormat.name,
@@ -215,6 +226,8 @@ const _sure = PrefKeys.importSureThreshold, _review = PrefKeys.importReviewThres
 bool _incoherent(num? sure, num? review) =>
     sure != null && review != null && !MatchThresholds(sure: sure.toDouble(), review: review.toDouble()).isLegal;
 
+const _librarySortKeys = [PrefKeys.librarySort, PrefKeys.librarySortAscending];
+
 const _downloadKeys = [PrefKeys.downloadFormat, PrefKeys.downloadQuality];
 
 /// What came from the other device, cut to the allowed keys with valid values: anything else is dropped.
@@ -228,10 +241,23 @@ Map<String, Object> parseSyncedSettings(Object? json) {
           (_synced[e.key]?.valid(e.value as Object) ?? false))
         e.key as String: e.value as Object,
   };
+  final sorts = json[PrefKeys.listSorts];
+  if (sorts != null && (ok[PrefKeys.listSorts] == null || parseListSorts(sorts).length != _entries(sorts))) {
+    AppLog.w('sync: list orders not known here left out');
+  }
   if (_downloadKeys.any((k) => json.containsKey(k) && !ok.containsKey(k))) {
     _downloadKeys.forEach(ok.remove);
   }
   return ok;
+}
+
+int _entries(Object text) {
+  try {
+    final m = jsonDecode('$text');
+    return m is Map ? m.length : 0;
+  } on FormatException {
+    return 0;
+  }
 }
 
 /// A setting the other device has otherwise than this one.
@@ -257,6 +283,24 @@ bool _sameDownloadChoice(Map<String, Object> local, Map<String, Object> remote) 
   return here != null && here == read({...local, ...remote});
 }
 
+/// The two changes of an old pair, both with a value: a direction not sent means the criterion's own. Empty
+/// when the two pairs show the same; null when [remote] has no pair.
+List<SettingChange>? _oldPairChanges(Map<String, Object> local, Map<String, Object> remote) {
+  final theirs = remote[PrefKeys.librarySort];
+  if (theirs is! String || _synced[PrefKeys.librarySort]?.valid(theirs) != true) return null;
+  final mine = local[PrefKeys.librarySort] ?? const AppSettings().librarySort;
+  bool direction(Map<String, Object> m, Object sort) => switch (m[PrefKeys.librarySortAscending]) {
+    final bool v => v,
+    _ => libraryKeyOf('$sort').ascendingByDefault,
+  };
+  final here = direction(local, mine), there = direction(remote, theirs);
+  if (libraryKeyOf('$mine') == libraryKeyOf(theirs) && here == there) return const [];
+  return [
+    SettingChange(PrefKeys.librarySort, mine, theirs),
+    SettingChange(PrefKeys.librarySortAscending, here, there),
+  ];
+}
+
 /// Every allowed setting whose value differs. Settings have no date, so nothing wins: the user chooses which
 /// changes to apply ([applySettings]).
 List<SettingChange> planSettings(
@@ -268,10 +312,19 @@ List<SettingChange> planSettings(
     (remote[_review] ?? local[_review]) as num?,
   );
   final skipDownload = _sameDownloadChoice(local, remote);
+  // A device that sends its orders by screen speaks through them: its old pair is neither shown nor applied.
+  final hasSorts = parseListSorts(remote[PrefKeys.listSorts]).isNotEmpty;
+  // A 1.9.x sends its pair alone: one choice for the three lists, so both keys or neither.
+  final oldPair = hasSorts ? null : _oldPairChanges(local, remote);
+  bool hidden(String key, Object value) =>
+      ((hasSorts || oldPair != null) && _librarySortKeys.contains(key)) ||
+      // The texts differ too when this device only has screens the other one does not send.
+      (key == PrefKeys.listSorts && differingListSorts(local[key], value).isEmpty);
   return [
+    ...?oldPair,
     for (final e in remote.entries)
       if (_synced[e.key]?.valid(e.value) ?? false)
-        if (local[e.key] != e.value && !(skipDownload && _downloadKeys.contains(e.key)))
+        if (local[e.key] != e.value && !hidden(e.key, e.value) && !(skipDownload && _downloadKeys.contains(e.key)))
           if (!(skipThresholds && (e.key == _sure || e.key == _review)))
             if (!(e.key == PrefKeys.theme && !local.containsKey(PrefKeys.theme)))
               SettingChange(e.key, local[e.key], e.value),

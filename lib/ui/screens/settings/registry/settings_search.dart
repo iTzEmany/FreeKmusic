@@ -35,7 +35,7 @@ final List<SettingsSearchExtra> settingsSearchExtras = [
     where: (l) => l.settingsSecPlayer,
   ),
   SettingsSearchExtra(
-    id: 'LibrarySort',
+    id: 'ListSort',
     title: (l) => l.sortBy,
     keywords: (l) => l.settingsKwLibrarySort,
     where: (l) => l.navLibrary,

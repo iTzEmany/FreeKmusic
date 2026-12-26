@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:codecore/providers/settings_providers.dart' show settingsProvider;
 import 'package:codecore/data/repositories/backup_merge.dart' show MergeReport;
 import 'package:codecore/providers/move_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
@@ -22,6 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
@@ -150,6 +152,8 @@ class _Copy implements MoveCopy {
 class _Apply implements MoveApply {
   int applies = 0;
   bool fails = false, empty = true;
+  /// What «Unisci» writes into the preferences, as the real merge does.
+  Future<void> Function()? merge;
   @override
   Future<bool> isEmptyLibrary() async => empty;
   @override
@@ -162,6 +166,10 @@ class _Apply implements MoveApply {
   }) async {
     applies++;
     if (fails) throw StateError('apply failed');
+    if (mode == MoveMode.merge && merge != null) {
+      await merge!();
+      return MergeReport();
+    }
     return null;
   }
 
@@ -196,15 +204,11 @@ class _Rig {
   ];
 }
 
-Future<void> _wait(WidgetTester tester, [int ms = 150]) async {
-  // Real file reads finish outside the fake clock: each needs a real wait and a pump.
-  for (var i = 0; i < 6; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(Duration(milliseconds: ms ~/ 6)),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+/// Real file reads finish outside the fake clock: wait for what they lead to, never for a fixed time.
+Future<void> _until(WidgetTester tester, bool Function() condition, String reason) =>
+    pumpUntil(tester, condition, step: const Duration(milliseconds: 100), reason: reason);
+
+bool _shows(String text) => find.text(text).evaluate().isNotEmpty;
 
 Future<ProviderContainer> _start(
   WidgetTester tester,
@@ -221,7 +225,6 @@ Future<ProviderContainer> _start(
     tester.element(find.byType(MoveReceiveScreen)),
   );
   if (!receive) unawaited(c.read(moveProvider.notifier).startWith(_old));
-  await _wait(tester);
   return c;
 }
 
@@ -250,7 +253,8 @@ void main() {
     (tester) async {
       final h = await Harness.create(tester);
       final rig = _Rig(steps: [(40, 0), (50, 1)]);
-      await _start(tester, h, rig);
+      final c = await _start(tester, h, rig);
+      await _until(tester, () => _shows('Ora: b.mp3'), 'the progress is shown');
       expect(find.text('Versione lite'), findsNothing);
       expect(find.text('50%'), findsOneWidget);
       expect(find.text('2 di 3 file'), findsOneWidget);
@@ -258,7 +262,7 @@ void main() {
       expect(find.text('Dati'), findsOneWidget);
       expect(find.text('Annulla'), findsOneWidget);
       rig.copy.gate.complete();
-      await _wait(tester, 300);
+      await _until(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.contains('stopMove'), 'the move ends');
       await h.dispose(tester);
     },
   );
@@ -273,11 +277,11 @@ void main() {
         '{"phase":"copying","manifestHash":"x","entries":{}}',
       );
       final c = await _start(tester, h, rig);
-      await _wait(tester, 400);
+      await _until(tester, () => rig.copy.runs == 1 && _shows('Annulla'), 'copying');
       await tester.tap(find.text('Annulla'));
-      await _wait(tester);
+      await _until(tester, () => c.read(moveProvider).phase == MovePhase.idle && rig.client.ends >= 1, 'cancelled');
       rig.copy.gate.complete();
-      await _wait(tester, 300);
+      await tester.pump(); // the released copy returns and the flow sees the cancel
       expect(rig.client.ends, greaterThanOrEqualTo(1));
       expect(c.read(moveProvider).phase, MovePhase.idle);
       expect(rig.apply.applies, 0);
@@ -291,7 +295,8 @@ void main() {
     (tester) async {
       final h = await Harness.create(tester);
       final rig = _Rig(lite: true);
-      await _start(tester, h, rig);
+      final c = await _start(tester, h, rig);
+      await _until(tester, () => _shows('Versione lite'), 'the warning');
       expect(find.text('Versione lite'), findsOneWidget);
       expect(
         find.text('I brani in streaming non suoneranno su questa versione.'),
@@ -299,11 +304,11 @@ void main() {
       );
       expect(rig.copy.runs, 0);
       await tester.tap(find.text('Continua'));
-      await _wait(tester);
+      await _until(tester, () => rig.copy.runs == 1 && !_shows('Versione lite'), 'copying');
       expect(rig.copy.runs, 1);
       expect(find.text('Versione lite'), findsNothing);
       rig.copy.gate.complete();
-      await _wait(tester, 300);
+      await _until(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.contains('stopMove'), 'the move ends');
       await h.dispose(tester);
     },
   );
@@ -312,8 +317,9 @@ void main() {
     final h = await Harness.create(tester);
     final rig = _Rig(lite: true);
     final c = await _start(tester, h, rig);
+    await _until(tester, () => _shows('Indietro'), 'the warning');
     await tester.tap(find.text('Indietro'));
-    await _wait(tester);
+    await _until(tester, () => c.read(moveProvider).phase == MovePhase.idle && rig.client.ends >= 1, 'ended');
     expect(rig.copy.runs, 0);
     expect(rig.client.ends, greaterThanOrEqualTo(1));
     expect(c.read(moveProvider).phase, MovePhase.idle);
@@ -331,15 +337,15 @@ void main() {
         '"entries":{"[\\"/old/Music\\",\\"a.mp3\\"]":{"outcome":"done","size":40,"sha256":"ab","dest":"/m/a.mp3"}}}',
       );
       final c = await _start(tester, h, rig, receive: true);
-      await _wait(tester);
+      await _until(tester, () => _shows('Riprendere il trasloco?'), 'the offer');
       expect(find.text('Riprendere il trasloco?'), findsOneWidget);
       await tester.tap(find.text('Riprendi'));
-      await _wait(tester, 600);
+      await _until(tester, () => rig.copy.runs == 1, 'copying again');
       expect(rig.client.starts, 1, reason: 'a new token from the same device');
       expect(rig.copy.seen!.entries.keys, ['["/old/Music","a.mp3"]']);
       rig.copy.gate.complete();
       // the move still runs after the journal is dropped: wait for its last step (keep-alive stop in finally)
-      await pumpUntil(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.contains('stopMove'), reason: 'the move ends');
+      await _until(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.contains('stopMove'), 'the move ends');
       expect(
         rig.journalFile.existsSync(),
         isFalse,
@@ -357,7 +363,7 @@ void main() {
       '{"phase":"copying","manifestHash":"x","peerId":"old","entries":{"k":{"outcome":"done","size":1}}}',
     );
     final c = await _start(tester, h, rig, receive: true);
-    await _wait(tester);
+    await _until(tester, () => _shows('Ricomincia da capo'), 'the offer');
     await tester.tap(find.text('Ricomincia da capo'));
     await pumpUntil(tester, () => !rig.journalFile.existsSync() && c.read(moveProvider).phase == MovePhase.pairing, reason: 'the journal is dropped and the flow restarts');
     expect(rig.journalFile.existsSync(), isFalse);
@@ -371,10 +377,11 @@ void main() {
   ) async {
     final h = await Harness.create(tester);
     final rig = _Rig();
-    await _start(tester, h, rig);
+    final c = await _start(tester, h, rig);
+    await _until(tester, () => rig.copy.runs == 1, 'copying');
     expect(calls, ['startMove']);
     rig.copy.gate.complete();
-    await _wait(tester, 300);
+    await _until(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.contains('stopMove'), 'the move ends');
     expect(calls, ['startMove', 'stopMove']);
     await h.dispose(tester);
   });
@@ -384,7 +391,7 @@ void main() {
     final rig = _Rig()..copy.fails = MoveFailure.stopped;
     rig.copy.gate.complete();
     final c = await _start(tester, h, rig);
-    await _wait(tester, 300);
+    await _until(tester, () => c.read(moveProvider).problem == MoveProblem.stopped && calls.contains('stopMove'), 'stopped');
     expect(c.read(moveProvider).problem, MoveProblem.stopped);
     expect(find.text('Questi due dispositivi non sono abbinati.'), findsNothing);
     expect(find.textContaining('ha fermato il trasloco'), findsOneWidget);
@@ -397,7 +404,7 @@ void main() {
     final rig = _Rig()..copy.skipN = 1;
     rig.copy.gate.complete();
     final c = await _start(tester, h, rig);
-    await _wait(tester, 300);
+    await _until(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.contains('stopMove'), 'the move ends');
     expect(c.read(moveProvider).phase, MovePhase.done);
     expect(c.read(moveProvider).tracks, 2);
     await h.dispose(tester);
@@ -409,13 +416,28 @@ void main() {
     rig.apply.empty = false;
     rig.copy.gate.complete();
     final c = await _start(tester, h, rig);
-    await _wait(tester, 300);
+    await _until(tester, () => c.read(moveProvider).phase == MovePhase.choosing && calls.contains('stopMove'), 'the choice');
     expect(c.read(moveProvider).phase, MovePhase.choosing);
     expect(calls, ['startMove', 'stopMove']);
     c.read(moveProvider.notifier).choose(MoveMode.merge);
-    await _wait(tester, 300);
+    await _until(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.where((e) => e == 'stopMove').length == 2, 'the move ends');
     expect(calls.where((e) => e == 'startMove').length, 2);
     expect(calls.last, 'stopMove');
+    await h.dispose(tester);
+  });
+
+  testWidgets('after «Unisci» the settings in memory are read again', (tester) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig();
+    rig.apply.empty = false;
+    rig.apply.merge = () async => (await SharedPreferences.getInstance()).setString('accent', 'rosa');
+    rig.copy.gate.complete();
+    final c = await _start(tester, h, rig);
+    await _until(tester, () => c.read(moveProvider).phase == MovePhase.choosing && calls.contains('stopMove'), 'the choice');
+    expect(c.read(settingsProvider).accent, 'viola');
+    c.read(moveProvider.notifier).choose(MoveMode.merge);
+    await _until(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.contains('stopMove'), 'the move ends');
+    expect(c.read(settingsProvider).accent, 'rosa');
     await h.dispose(tester);
   });
 
@@ -424,14 +446,15 @@ void main() {
     _peers = const [];
     final rig = _Rig();
     final c = await _start(tester, h, rig, receive: true);
+    await _until(tester, () => c.read(moveProvider).phase == MovePhase.pairing, 'the screen is ready');
     unawaited(c.read(moveProvider.notifier).startWith(_old, resuming: true));
     await tester.pump(const Duration(seconds: 12));
-    await _wait(tester);
+    await _until(tester, () => c.read(moveProvider).waiting && find.textContaining('apri «Manda da qui»').evaluate().isNotEmpty, 'the hint');
     expect(c.read(moveProvider).phase, MovePhase.confirming);
     expect(c.read(moveProvider).waiting, isTrue);
     expect(find.textContaining('apri «Manda da qui»'), findsOneWidget);
     await c.read(moveProvider.notifier).cancel();
-    await _wait(tester);
+    await tester.pump(const Duration(seconds: 1)); // the pending peer lookup sees the cancel
     await h.dispose(tester);
   });
 
@@ -439,11 +462,12 @@ void main() {
     final h = await Harness.create(tester);
     final rig = _Rig(steps: [(40, 0)]);
     await _start(tester, h, rig);
+    await _until(tester, () => rig.copy.runs == 1 && _shows('Annulla'), 'copying');
     await tester.tap(find.text('Annulla'));
-    await _wait(tester);
+    await _until(tester, () => calls.contains('stopMove'), 'cancelled');
     expect(calls, ['startMove', 'stopMove']);
     rig.copy.gate.complete();
-    await _wait(tester, 300);
+    await tester.pump();
     await h.dispose(tester);
   });
 
@@ -455,7 +479,7 @@ void main() {
       final rig = _Rig();
       final c = await _start(tester, h, rig);
       await tester.pump(const Duration(seconds: 6));
-      await _wait(tester);
+      await _until(tester, () => c.read(moveProvider).phase == MovePhase.error && calls.contains('stopMove'), 'unreachable');
       expect(c.read(moveProvider).problem, MoveProblem.unreachable);
       expect(calls, ['startMove', 'stopMove']);
       await h.dispose(tester);
@@ -477,7 +501,7 @@ void main() {
       }
       rig.copy.gate.complete();
       final c = await _start(tester, h, rig);
-      await _wait(tester, 300);
+      await _until(tester, () => c.read(moveProvider).phase == MovePhase.error && calls.contains('stopMove'), 'failed');
       expect(c.read(moveProvider).problem, MoveProblem.failed);
       expect(files.every((f) => f.existsSync()), isTrue);
       await h.dispose(tester);
@@ -494,16 +518,16 @@ void main() {
       '{"phase":"copying","peerId":"old","entries":{"k":{"outcome":"done","size":1}}}',
     );
     final c = await _start(tester, h, rig, receive: true);
-    await _wait(tester);
+    await _until(tester, () => _shows('Riprendere il trasloco?'), 'the offer');
     final n = c.read(moveProvider.notifier);
     n
       ..resume(true)
       ..resume(true)
       ..acknowledge()
       ..acknowledge();
-    await _wait(tester, 300);
+    await _until(tester, () => rig.copy.runs == 1, 'copying');
     rig.copy.gate.complete();
-    await _wait(tester, 300);
+    await _until(tester, () => c.read(moveProvider).phase == MovePhase.done && calls.contains('stopMove'), 'the move ends');
     await h.dispose(tester);
   });
 
@@ -526,7 +550,7 @@ void main() {
       }),
     );
     final c = await _start(tester, h, rig, receive: true);
-    await _wait(tester);
+    await _until(tester, () => _shows('Ricomincia da capo'), 'the offer');
     await tester.tap(find.text('Ricomincia da capo'));
     await pumpUntil(tester, () => !f.existsSync() && !rig.journalFile.existsSync(), reason: 'copies and journal are deleted');
     expect(f.existsSync(), isFalse);

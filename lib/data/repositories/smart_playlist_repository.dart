@@ -5,6 +5,7 @@ import '../../core/constants.dart' show playlistNameOrDefault;
 import '../rules/rule_ast.dart';
 import '../rules/rule_parser.dart';
 import '../db/app_database.dart';
+import '../sort_spec.dart';
 import 'track_repository.dart';
 
 /// How a smart playlist is ordered (stored by name).
@@ -24,15 +25,16 @@ enum SmartSort {
     orElse: () => SmartSort.defaultOrder,
   );
 
-  /// The library order it maps to (the ones that are not special).
-  SortOption get sortOption => switch (this) {
-    SmartSort.title => SortOption.title,
-    SmartSort.artist => SortOption.artist,
-    SmartSort.album => SortOption.album,
-    SmartSort.year => SortOption.year,
-    SmartSort.addedAt => SortOption.addedAt,
-    SmartSort.duration => SortOption.duration,
-    _ => SortOption.defaultOrder,
+  /// The one translation of the saved value into an order; `mostPlayed` and
+  /// `random` have their own query.
+  SortSpec get sortSpec => switch (this) {
+    SmartSort.title => SortSpec.title,
+    SmartSort.artist => SortSpec.artist,
+    SmartSort.album => SortSpec.album,
+    SmartSort.year => SortSpec.year,
+    SmartSort.addedAt => SortSpec.added,
+    SmartSort.duration => SortSpec.duration,
+    _ => SortSpec.personal,
   };
 }
 
@@ -123,7 +125,7 @@ class SmartPlaylistRepository {
   Stream<List<Track>> watchTracks(SmartPlaylist p, {int randomSeed = 1}) =>
       _tracks.watchByRules(
         _parseSaved(p),
-        sort: SmartSort.fromName(p.sort).sortOption,
+        sort: SmartSort.fromName(p.sort).sortSpec,
         limit: p.limitCount,
         mostPlayed: SmartSort.fromName(p.sort) == SmartSort.mostPlayed,
         randomSeed:

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_repository.dart' show SortOption;
+import '../../data/sort_spec.dart';
 import '../../l10n/l10n_ext.dart';
 import '../theme/app_theme.dart' show trackRowExtentOf;
 import '../theme/tokens.dart';
@@ -27,20 +27,23 @@ class TableSort {
 }
 
 extension TableColumnSort on TableColumn {
-  SortOption get sortOption => switch (this) {
-    TableColumn.number => SortOption.defaultOrder,
-    TableColumn.title => SortOption.title,
-    TableColumn.artist => SortOption.artist,
-    TableColumn.album => SortOption.album,
-    TableColumn.duration => SortOption.duration,
+  SortSpec get sortSpec => switch (this) {
+    TableColumn.number => SortSpec.personal,
+    TableColumn.title => SortSpec.title,
+    TableColumn.artist => SortSpec.artist,
+    TableColumn.album => SortSpec.album,
+    TableColumn.duration => SortSpec.duration,
   };
 }
 
 /// The header to show for a library query: null when it is a sort the columns do not have (or the plain default).
-TableSort? tableSortOf(SortOption sort, {required bool descending}) {
-  final c = TableColumn.values.where((c) => c.sortOption == sort).firstOrNull;
-  if (c == null || (c == TableColumn.number && !descending)) return null;
-  return TableSort(c, ascending: !descending);
+/// A header's «ascending» is the column's starting order, so «Durata» starts longest first.
+TableSort? tableSortOf(SortSpec sort) {
+  final c = TableColumn.values.where((c) => c.sortSpec.key == sort.key).firstOrNull;
+  if (c == null) return null;
+  final ascending = sort == c.sortSpec;
+  if (c == TableColumn.number && ascending) return null;
+  return TableSort(c, ascending: ascending);
 }
 
 const kTableHeaderHeight = 36.0;

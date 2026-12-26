@@ -2,7 +2,7 @@ import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/repositories/track_repository.dart';
+import '../../../data/sort_spec.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/selection_providers.dart';
@@ -32,16 +32,17 @@ import '../../widgets/async_body.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/page_frame.dart';
 
-String _sortLabel(BuildContext context, SortOption o) {
+String _sortLabel(BuildContext context, SortSpec o) {
   final l = context.l10n;
-  return switch (o) {
-    SortOption.defaultOrder => l.sortDefault,
-    SortOption.title => l.sortTitle,
-    SortOption.artist => l.sortArtist,
-    SortOption.album => l.sortAlbum,
-    SortOption.year => l.sortYear,
-    SortOption.addedAt => l.sortAdded,
-    SortOption.duration => l.sortDuration,
+  return switch (o.key) {
+    SortKey.personal => l.sortDefault,
+    SortKey.title => l.sortTitle,
+    SortKey.artist => l.sortArtist,
+    SortKey.album => l.sortAlbum,
+    SortKey.year => l.sortYear,
+    SortKey.added => l.sortAdded,
+    SortKey.duration => l.sortDuration,
+    _ => l.sortDefault, // not offered here
   };
 }
 
@@ -125,7 +126,7 @@ class AllTracksScreen extends ConsumerStatefulWidget {
   final bool downloadedNoPlaylist;
 
   /// Sort applied on open (null: keep the current one).
-  final SortOption? initialSort;
+  final SortSpec? initialSort;
 
   @override
   ConsumerState<AllTracksScreen> createState() => _AllTracksScreenState();
@@ -149,7 +150,13 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
     final sort = widget.initialSort;
     if (sort != null) {
       Future<void>.microtask(() {
-        if (mounted) _query.update((q) => q.copyWith(sort: sort));
+        // A list shown from the last row up stays so.
+        if (mounted) {
+          _query.update((q) {
+            final reversed = q.sort.ascending != q.sort.key.ascendingForTracks;
+            return q.copyWith(sort: reversed ? SortSpec(sort.key, !sort.ascending) : sort);
+          });
+        }
       });
     }
   }
@@ -168,7 +175,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
     PlayerController ctrl,
     PlayContext ctx,
   ) {
-    final current = tableSortOf(query.sort, descending: query.descending);
+    final current = tableSortOf(query.sort);
     return TrackTable(
       tracks: list,
       compact: compact,
@@ -180,7 +187,9 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
       onSort: (c) {
         final next = current?.clicked(c) ?? TableSort(c);
         _query.update(
-          (q) => q.copyWith(sort: c.sortOption, descending: !next.ascending),
+          (q) => q.copyWith(
+            sort: next.ascending ? c.sortSpec : SortSpec(c.sortSpec.key, !c.sortSpec.ascending),
+          ),
         );
       },
       // The queue is the list as shown, in the order of the sorted column.
@@ -251,8 +260,8 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
     final l = context.l10n;
     final rowHeight = trackRowExtentOf(context, compact);
     // The A–Z strip only makes sense when the order is alphabetical; otherwise by position.
-    final byTitle = query.sort == SortOption.title;
-    final byArtist = query.sort == SortOption.artist;
+    final byTitle = query.sort.key == SortKey.title;
+    final byArtist = query.sort.key == SortKey.artist;
     // The table's headers sort and chips filter; the phone keeps its two bars.
     return LayoutBuilder(builder: (context, box) {
     final wide = trackRowWide(context, box.maxWidth);
@@ -292,8 +301,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
                     showFilter: !widget.downloadedNoPlaylist,
                     onAdded: (on) => _query.update(
                       (q) => q.copyWith(
-                        sort: on ? SortOption.addedAt : SortOption.defaultOrder,
-                        descending: false,
+                        sort: on ? SortSpec.added : SortSpec.personal,
                       ),
                     ),
                   )
@@ -305,18 +313,18 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
                     CcDims.margin,
                     CcDims.gap8,
                   ),
-                  child: SegmentedBlocks<SortOption>(
+                  child: SegmentedBlocks<SortSpec>(
                     items: [
                       for (final o in const [
-                        SortOption.defaultOrder,
-                        SortOption.title,
-                        SortOption.artist,
-                        SortOption.addedAt,
+                        SortSpec.personal,
+                        SortSpec.title,
+                        SortSpec.artist,
+                        SortSpec.added,
                       ])
                         BlockItem(value: o, label: _sortLabel(context, o)),
                     ],
-                    selected: query.sort,
-                    onChanged: (o) => _query.update((q) => q.copyWith(sort: o, descending: false)),
+                    selected: SortSpec.tracks(query.sort.key),
+                    onChanged: (o) => _query.update((q) => q.copyWith(sort: o)),
                   ),
                 ),
                   if (!widget.downloadedNoPlaylist) const LibraryFilterBar(),
@@ -405,7 +413,7 @@ class _WideChips extends ConsumerWidget {
                   ),
               FilterChip(
                 label: Text(l.sortAdded),
-                selected: query.sort == SortOption.addedAt,
+                selected: query.sort.key == SortKey.added,
                 onSelected: onAdded,
               ),
             ],

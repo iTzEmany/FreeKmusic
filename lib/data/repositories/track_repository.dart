@@ -8,13 +8,13 @@ import '../rules/rule_ast.dart';
 import '../rules/rule_country.dart';
 import '../rules/rule_sql.dart';
 import '../db/app_database.dart';
+import '../sort_spec.dart';
+import 'track_order_sql.dart';
 import 'artist_info_repository.dart' show ArtistInfoRepository;
 import 'hidden_playlists.dart';
 import 'light_tracks.dart';
 import '../db/chunked.dart';
 import 'track_kinds.dart';
-
-enum SortOption { defaultOrder, title, artist, album, year, addedAt, duration }
 
 /// A row of [TrackRepository.previewByRules]: the track and the indexes (in the `cards` given)
 /// of the cards it satisfies.
@@ -49,7 +49,7 @@ class TrackRepository {
 
   Stream<List<Track>> watchTracks({
     String query = '',
-    SortOption sort = SortOption.defaultOrder,
+    SortSpec sort = SortSpec.personal,
     bool favoritesOnly = false,
     LibraryFilter filter = LibraryFilter.all,
   }) {
@@ -71,7 +71,7 @@ class TrackRepository {
         }
         return cond;
       })
-      ..orderBy(_orderFor(sort));
+      ..orderBy(trackOrderingTerms(sort));
     return lightSelect(_db, q).watch();
   }
 
@@ -107,11 +107,11 @@ class TrackRepository {
     int? folderId,
     List<String> prefixes = const [],
     Set<String> paths = const {},
-    SortOption sort = SortOption.defaultOrder,
+    SortSpec sort = SortSpec.personal,
   }) {
     final q = _db.select(_db.tracks)
       ..where((t) => _downloadedNoPlaylist(t, folderId, prefixes, paths))
-      ..orderBy(_orderFor(sort));
+      ..orderBy(trackOrderingTerms(sort));
     return lightSelect(_db, q).watch();
   }
 
@@ -128,62 +128,9 @@ class TrackRepository {
     return q.map((r) => r.read(c)!).watchSingle();
   }
 
-  List<OrderingTerm Function($TracksTable)> _orderFor(SortOption sort) {
-    OrderingTerm nocase(Expression<String> e) =>
-        OrderingTerm(expression: e.collate(Collate.noCase));
-    return switch (sort) {
-      SortOption.title => [(t) => nocase(t.title)],
-      SortOption.artist => [(t) => nocase(t.artist), (t) => nocase(t.title)],
-      SortOption.album => [
-        (t) => nocase(t.album),
-        (t) => OrderingTerm.asc(t.discNumber),
-        (t) => OrderingTerm.asc(t.trackNumber),
-      ],
-      SortOption.year => [
-        (t) => OrderingTerm.desc(t.year),
-        (t) => nocase(t.title),
-      ],
-      SortOption.addedAt => [(t) => OrderingTerm.desc(t.addedAt)],
-      SortOption.duration => [(t) => OrderingTerm.desc(CustomExpression<int>(playedDurationSql()))],
-      SortOption.defaultOrder => [
-        (t) => OrderingTerm.asc(t.albumKey),
-        (t) => OrderingTerm.asc(t.discNumber),
-        (t) => OrderingTerm.asc(t.trackNumber),
-        (t) => nocase(t.title),
-      ],
-    };
-  }
-
-  /// The `ORDER BY` of [sort] in SQL (the same orders as [watchTracks]), or a
-  /// shuffle that stays the same for a given [randomSeed].
-  static String _orderSql(
-    SortOption sort,
-    int? randomSeed, {
-    bool mostPlayed = false,
-  }) {
-    if (mostPlayed) {
-      return 'play_count DESC, COALESCE(last_played_at, 0) DESC, title COLLATE NOCASE';
-    }
-    if (randomSeed != null) {
-      // Not linear in the id (a seed would only rotate the order).
-      final s = randomSeed.abs() % 1000003;
-      return '(((((id + $s) * (id + $s)) % 1000003) * 104729) + id * 7919) % 1000003, id';
-    }
-    return switch (sort) {
-      SortOption.title => 'title COLLATE NOCASE',
-      SortOption.artist => 'artist COLLATE NOCASE, title COLLATE NOCASE',
-      SortOption.album => 'album COLLATE NOCASE, disc_number, track_number',
-      SortOption.year => 'year DESC, title COLLATE NOCASE',
-      SortOption.addedAt => 'added_at DESC',
-      SortOption.duration => '${playedDurationSql()} DESC',
-      SortOption.defaultOrder =>
-        'album_key, disc_number, track_number, title COLLATE NOCASE',
-    };
-  }
-
   ({String sql, List<Variable> vars}) _byRules(
     RuleExpr rules,
-    SortOption sort,
+    SortSpec sort,
     int? limit,
     int? randomSeed,
     int nowMs,
@@ -202,7 +149,7 @@ class TrackRepository {
           'SELECT ${lightTrackColumns(_db)}'
           '${[for (var i = 0; i < flags.length; i++) ', CASE WHEN (${flags[i].where}) THEN 1 ELSE 0 END AS card_$i'].join()} '
           'FROM tracks WHERE ${q.where} '
-          'ORDER BY ${_orderSql(sort, randomSeed, mostPlayed: mostPlayed)}$lim',
+          'ORDER BY ${trackOrderSql(sort, randomSeed, mostPlayed: mostPlayed)}$lim',
       vars: vars,
     );
   }
@@ -246,7 +193,7 @@ class TrackRepository {
   /// time of the call.
   Stream<List<Track>> watchByRules(
     RuleExpr rules, {
-    SortOption sort = SortOption.defaultOrder,
+    SortSpec sort = SortSpec.personal,
     int? limit,
     int? randomSeed,
     bool mostPlayed = false,
@@ -304,7 +251,7 @@ class TrackRepository {
   /// also tells which cards it satisfies.
   Future<List<RulePreviewRow>> previewByRules(
     RuleExpr rules, {
-    SortOption sort = SortOption.defaultOrder,
+    SortSpec sort = SortSpec.personal,
     int limit = 30,
     int? randomSeed,
     bool mostPlayed = false,

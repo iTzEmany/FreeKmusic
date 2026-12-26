@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
@@ -31,7 +31,7 @@ Future<void> _settle(WidgetTester tester) async {
 Future<Harness> _open(
   WidgetTester tester, {
   int tracks = 4,
-  SortOption? sort,
+  SortSpec? sort,
 }) async {
   tester.view.physicalSize = const Size(400, 900);
   tester.view.devicePixelRatio = 1;
@@ -293,7 +293,7 @@ void main() {
   testWidgets('the A-Z strip reaches the last letter with the block gone', (
     tester,
   ) async {
-    final h = await _open(tester, tracks: 120, sort: SortOption.title);
+    final h = await _open(tester, tracks: 120, sort: SortSpec.title);
     await wheel(tester, 400);
     expect(barHeight(tester), 0);
     await tester.dragFrom(const Offset(390, 500), const Offset(0, 395));
@@ -303,12 +303,22 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('initialSort keeps a list shown from the last row up that way', (tester) async {
+    final h = await _open(tester);
+    final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
+    c.read(trackQueryProvider(false).notifier).update((q) => q.copyWith(sort: const SortSpec(SortKey.title, false)));
+    await h.pump(tester, const AllTracksScreen(key: ValueKey('again'), initialSort: SortSpec.added));
+    await _settle(tester);
+    expect(c.read(trackQueryProvider(false)).sort, const SortSpec(SortKey.added, true));
+    await h.dispose(tester);
+  });
+
   testWidgets('initialSort is applied and typing filters this screen', (
     tester,
   ) async {
-    final h = await _open(tester, sort: SortOption.title);
+    final h = await _open(tester, sort: SortSpec.title);
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    expect(c.read(trackQueryProvider(false)).sort, SortOption.title);
+    expect(c.read(trackQueryProvider(false)).sort, SortSpec.title);
     await tester.enterText(find.byType(TextField), 'Song 2');
     await tester.pump(const Duration(milliseconds: 400));
     await _settle(tester);
@@ -324,7 +334,7 @@ void main() {
     expect(y('Song 0'), lessThan(y('Song 1'))); // default: by album
     expect(y('Song 2'), lessThan(y('Song 1')));
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    c.read(trackQueryProvider(false).notifier).update((q) => q.copyWith(sort: SortOption.addedAt));
+    c.read(trackQueryProvider(false).notifier).update((q) => q.copyWith(sort: SortSpec.added));
     await _settle(tester);
     expect(y('Song 3'), lessThan(y('Song 2'))); // newest first
     expect(y('Song 1'), lessThan(y('Song 0')));
@@ -336,18 +346,18 @@ void main() {
     await _settle(tester);
     expect(_visibleTitles(tester), ['Song 0', 'Song 1', 'Song 2', 'Song 3']);
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    expect(c.read(trackQueryProvider(false)).sort, SortOption.title);
+    expect(c.read(trackQueryProvider(false)).sort, SortSpec.title);
     await h.dispose(tester);
   });
 
   testWidgets('a sort block of the phone starts ascending, whatever the wide table left', (tester) async {
     final h = await _open(tester);
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    c.read(trackQueryProvider(false).notifier).update((q) => q.copyWith(sort: SortOption.addedAt, descending: true));
+    c.read(trackQueryProvider(false).notifier).update((q) => q.copyWith(sort: const SortSpec(SortKey.added, true)));
     await _settle(tester);
     await tester.tap(find.text('Titolo'));
     await _settle(tester);
-    expect(c.read(trackQueryProvider(false)).descending, isFalse);
+    expect(c.read(trackQueryProvider(false)).sort, SortSpec.title);
     expect(_visibleTitles(tester), ['Song 0', 'Song 1', 'Song 2', 'Song 3']);
     await h.dispose(tester);
   });

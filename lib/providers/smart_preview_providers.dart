@@ -24,7 +24,7 @@ final smartPreviewProvider = FutureProvider.autoDispose.family<List<RulePreviewR
   try {
     return await ref.read(trackRepositoryProvider).previewByRules(
       parseRules(k.rules).expr,
-      sort: k.sort.sortOption,
+      sort: k.sort.sortSpec,
       limit: limit != null && limit < 30 ? limit : 30,
       mostPlayed: k.sort == SmartSort.mostPlayed,
       randomSeed: k.sort == SmartSort.random ? sessionSeed : null,

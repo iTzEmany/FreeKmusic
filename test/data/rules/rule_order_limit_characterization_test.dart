@@ -1,3 +1,4 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/rules/rule_parser.dart';
@@ -101,7 +102,7 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<List<int>> run(String rules, {SortOption sort = SortOption.defaultOrder, int? limit, int? seed, bool mostPlayed = false}) async => [
+  Future<List<int>> run(String rules, {SortSpec sort = SortSpec.personal, int? limit, int? seed, bool mostPlayed = false}) async => [
         for (final t in await repo.watchByRules(parseRules(rules).expr,
             sort: sort, limit: limit, randomSeed: seed, mostPlayed: mostPlayed, now: now).first)
           t.id,
@@ -112,14 +113,23 @@ void main() {
   });
 
   test('by title, with limit 3, of every rule of the corpus', () async {
-    expect({for (final r in _rules) r: await run(r, sort: SortOption.title, limit: 3)}, _titleLimit3);
+    expect({for (final r in _rules) r: await run(r, sort: SortSpec.title, limit: 3)}, _titleLimit3);
   });
 
   test('every sort of the whole library and of an «Almeno una» rule', () async {
     final actual = <String, List<int>>{};
-    for (final s in SortOption.values) {
-      actual['all ${s.name}'] = await run('', sort: s);
-      actual['any ${s.name}'] = await run('genere:jazz OR genere:country', sort: s);
+    const sorts = {
+      'defaultOrder': SortSpec.personal,
+      'title': SortSpec.title,
+      'artist': SortSpec.artist,
+      'album': SortSpec.album,
+      'year': SortSpec.year,
+      'addedAt': SortSpec.added,
+      'duration': SortSpec.duration,
+    };
+    for (final MapEntry(key: name, value: s) in sorts.entries) {
+      actual['all $name'] = await run('', sort: s);
+      actual['any $name'] = await run('genere:jazz OR genere:country', sort: s);
     }
     expect(actual, _sorts);
   });
@@ -132,7 +142,7 @@ void main() {
       'seed 7 limit 5': await run('', seed: 7, limit: 5),
       'seed 7 rock': await run('genere:rock', seed: 7),
       'seed 7 any limit 2': await run('genere:jazz OR genere:country', seed: 7, limit: 2),
-      'seed 7 title (seed wins)': await run('', seed: 7, sort: SortOption.title, limit: 4),
+      'seed 7 title (seed wins)': await run('', seed: 7, sort: SortSpec.title, limit: 4),
     };
     expect(actual, _random);
   });

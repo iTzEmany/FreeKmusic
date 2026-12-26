@@ -1,3 +1,4 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/duplicate_repository.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -62,7 +63,7 @@ void main() {
   test('an episode is in none of the music lists', () async {
     expect((await tracks.watchTracks().first).map((t) => t.id), [songId]);
     expect((await tracks.watchTracks(query: 'Song').first).map((t) => t.id), [songId]);
-    expect((await tracks.watchTracks(favoritesOnly: false, sort: SortOption.addedAt).first).map((t) => t.id), [songId]);
+    expect((await tracks.watchTracks(favoritesOnly: false, sort: SortSpec.added).first).map((t) => t.id), [songId]);
     expect((await queries.watchAlbums().first).map((a) => a.title), ['Hits']);
     expect((await queries.watchAlbumTracks('band|band').first), isEmpty);
     expect((await queries.watchArtists().first).single.trackCount, 1);

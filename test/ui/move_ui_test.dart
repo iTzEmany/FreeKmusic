@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 const _old = TrustedDevice(
   id: 'old',
@@ -598,6 +599,7 @@ void main() {
       final h = await Harness.create(tester);
       final rig = _Rig(startFails: 2);
       await _runMove(tester, h, rig);
+      await pumpUntil(tester, () => rig.restarts == 1, step: const Duration(milliseconds: 100), reason: 'the move ends');
       expect(rig.client.starts, 3);
       expect(rig.apply.modes, [MoveMode.replace]);
       await h.dispose(tester);
@@ -612,6 +614,7 @@ void main() {
     final h = await Harness.create(tester);
     final rig = _Rig(startFails: 1000);
     final c = await _runMove(tester, h, rig);
+    await pumpUntil(tester, () => rig.client.starts > 1, step: const Duration(milliseconds: 100), reason: 'retrying');
     await tester.runAsync(() => c.read(moveProvider.notifier).cancel());
     await _settle(tester);
     final n = rig.client.starts;

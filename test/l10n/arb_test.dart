@@ -88,6 +88,9 @@ const _sameAsItalian = {
   'sortArtist',
   'sortAscending',
   'sortDescending',
+  'sortAtoZ',
+  'sortZtoA',
+  'sortName', // pt
   'textLarge',
   'tracksAndDuration',
   'youtube',

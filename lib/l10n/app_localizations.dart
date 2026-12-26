@@ -1987,30 +1987,6 @@ abstract class AppLocalizations {
   /// **'Numero di brani'**
   String get sortTrackCount;
 
-  /// No description provided for @sortRecentShort.
-  ///
-  /// In it, this message translates to:
-  /// **'Recenti'**
-  String get sortRecentShort;
-
-  /// No description provided for @sortAddedShort.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiunti'**
-  String get sortAddedShort;
-
-  /// No description provided for @sortTrackCountShort.
-  ///
-  /// In it, this message translates to:
-  /// **'N. brani'**
-  String get sortTrackCountShort;
-
-  /// No description provided for @sortMostPlayedShort.
-  ///
-  /// In it, this message translates to:
-  /// **'Più ascoltati'**
-  String get sortMostPlayedShort;
-
   /// No description provided for @sortAscending.
   ///
   /// In it, this message translates to:
@@ -17799,6 +17775,90 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Trovato come «{word}»'**
   String settingsSearchFoundAs(String word);
+
+  /// No description provided for @syncSettingListSorts.
+  ///
+  /// In it, this message translates to:
+  /// **'Ordine degli elenchi'**
+  String get syncSettingListSorts;
+
+  /// No description provided for @sortName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get sortName;
+
+  /// No description provided for @sortAddedDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data di aggiunta'**
+  String get sortAddedDate;
+
+  /// No description provided for @sortLastPlayed.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo ascolto'**
+  String get sortLastPlayed;
+
+  /// No description provided for @sortAlbumCount.
+  ///
+  /// In it, this message translates to:
+  /// **'Numero di album'**
+  String get sortAlbumCount;
+
+  /// No description provided for @sortFavorited.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiunti ai preferiti'**
+  String get sortFavorited;
+
+  /// No description provided for @sortFollowed.
+  ///
+  /// In it, this message translates to:
+  /// **'Seguiti da poco'**
+  String get sortFollowed;
+
+  /// No description provided for @sortLastEpisode.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo episodio'**
+  String get sortLastEpisode;
+
+  /// No description provided for @sortAtoZ.
+  ///
+  /// In it, this message translates to:
+  /// **'A-Z'**
+  String get sortAtoZ;
+
+  /// No description provided for @sortZtoA.
+  ///
+  /// In it, this message translates to:
+  /// **'Z-A'**
+  String get sortZtoA;
+
+  /// No description provided for @sortNewestFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima i più recenti'**
+  String get sortNewestFirst;
+
+  /// No description provided for @sortOldestFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima i meno recenti'**
+  String get sortOldestFirst;
+
+  /// No description provided for @sortHighestFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal più alto'**
+  String get sortHighestFirst;
+
+  /// No description provided for @sortLowestFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal più basso'**
+  String get sortLowestFirst;
 }
 
 class _AppLocalizationsDelegate

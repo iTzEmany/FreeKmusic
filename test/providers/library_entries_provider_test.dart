@@ -1,4 +1,4 @@
-import 'package:codecore/data/repositories/track_repository.dart' show SortOption;
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -50,8 +50,8 @@ void main() {
       c.listen(p, (_, _) {});
       await c.read(p.future);
     }
-    const all = (null, LibrarySort.alpha, true);
-    const albums = (LibraryKind.album, LibrarySort.alpha, true);
+    const all = (null, SortKey.title, true);
+    const albums = (LibraryKind.album, SortKey.title, true);
     final first = c.read(libraryEntriesProvider(all)).value!;
     expect([for (final e in first) e.title], ['A', 'B']);
     c.read(libraryEntriesProvider(albums));
@@ -99,7 +99,7 @@ void main() {
     expect(q, const TrackQuery());
     expect(q.hashCode, const TrackQuery().hashCode);
     expect(q, isNot(q.copyWith(text: 'a')));
-    expect(q, isNot(q.copyWith(sort: SortOption.title)));
+    expect(q, isNot(q.copyWith(sort: SortSpec.title)));
     expect(q, isNot(q.copyWith(favoritesOnly: true)));
   });
 }

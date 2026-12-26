@@ -19,6 +19,26 @@ import 'settings_providers.dart';
 import 'custom_themes_providers.dart';
 import 'update_providers.dart';
 
+/// What a merge into the live library ([mergeBackup]) leaves to do: «Unisci» of a backup and of Trasloco.
+Future<void> reloadAfterMerge(Ref ref, MergeReport report) async {
+  await ref
+      .read(manualRomanizationProvider.notifier)
+      .addMissing(report.romanizations);
+  await ref
+      .read(handWrittenLyricsProvider.notifier)
+      .addAll(report.handWritten);
+  // The merge wrote settings.json straight into the preferences: whatever caches
+  // them would later write its old value back over the merged one (or prune the new theme pictures).
+  ref.invalidate(settingsProvider);
+  ref.invalidate(customThemesProvider);
+  ref.invalidate(daylistConfigProvider);
+  ref.invalidate(moodTableProvider);
+  ref.invalidate(jamBrokersProvider);
+  ref.invalidate(jamAutoAcceptFriendsProvider);
+  ref.invalidate(jamNearbyScanProvider);
+  ref.invalidate(checkUpdatesOnStartProvider);
+}
+
 /// Backups: create, look inside, replace the library or merge into it.
 class BackupOps {
   BackupOps(this._ref, {this.closeTimeout = const Duration(seconds: 2)});
@@ -73,22 +93,7 @@ class BackupOps {
       prefs: await openSharedPreferences(),
       themeDir: await themeDir(),
     );
-    await _ref
-        .read(manualRomanizationProvider.notifier)
-        .addMissing(report.romanizations);
-    await _ref
-        .read(handWrittenLyricsProvider.notifier)
-        .addAll(report.handWritten);
-    // The merge wrote settings.json straight into the preferences: whatever caches
-    // them would later write its old value back over the merged one (or prune the new theme pictures).
-    _ref.invalidate(settingsProvider);
-    _ref.invalidate(customThemesProvider);
-    _ref.invalidate(daylistConfigProvider);
-    _ref.invalidate(moodTableProvider);
-    _ref.invalidate(jamBrokersProvider);
-    _ref.invalidate(jamAutoAcceptFriendsProvider);
-    _ref.invalidate(jamNearbyScanProvider);
-    _ref.invalidate(checkUpdatesOnStartProvider);
+    await reloadAfterMerge(_ref, report);
     return report;
   }
 }

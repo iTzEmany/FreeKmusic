@@ -6,6 +6,9 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/sort_spec.dart';
+import '../../../data/settings/list_sorts.dart';
+import '../../../providers/list_sort_providers.dart';
 import '../../../data/repositories/library_entries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/playlist_delete_providers.dart';
@@ -49,9 +52,6 @@ class LibraryScreen extends ConsumerStatefulWidget {
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   LibraryKind? _kind;
 
-  /// Direction of the A–Z shown instead of a saved criterion this tab lacks;
-  /// kept here so the saved criterion survives on the other tabs.
-  bool? _fallbackAscending;
   bool _searching = false;
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
@@ -61,6 +61,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final _shrink = ValueNotifier<double>(0);
   double _tabsHeight =
       libraryIslandTabsHeight; // tabs + scan status, reported by the island
+  double _toolbarHeight = libraryIslandTabsHeight; // the sort row, which may wrap
 
   @override
   void dispose() {
@@ -118,21 +119,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
   }
 
-  void _setSettings({
-    LibrarySort? sort,
-    bool? ascending,
-    bool? grid,
-    int? density,
-  }) {
+  void _setSettings({bool? grid, int? density}) {
     ref
         .read(settingsProvider.notifier)
         .update(
-          (s) => s.copyWith(
-            librarySort: sort?.name,
-            librarySortAscending: ascending,
-            libraryGrid: grid,
-            libraryDensity: density,
-          ),
+          (s) => s.copyWith(libraryGrid: grid, libraryDensity: density),
         );
   }
 
@@ -177,8 +168,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   /// The list (or its empty, error and loading states) and the count label.
   (Widget, String) _body(
-    LibrarySort sort,
-    bool ascending,
+    SortSpec sort,
     bool grid,
     int density,
     double inset,
@@ -192,7 +182,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final artists = ref.watch(
       filtered ? filteredArtistsProvider : artistsProvider,
     );
-    final built = ref.watch(libraryEntriesProvider((_kind, sort, ascending)));
+    final built = ref.watch(libraryEntriesProvider((_kind, sort.key, sort.ascending)));
     final folders = ref.watch(foldersProvider).value;
     final trackCount = ref.watch(trackCountProvider).value ?? 0;
     final denied = !ref.watch(audioPermissionProvider);
@@ -266,7 +256,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               entries: entries,
               onOpen: _open,
               onMenu: _menu,
-              showLetters: sort == LibrarySort.alpha,
+              showLetters: sort.key == SortKey.title,
             );
     }
 
@@ -291,30 +281,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final (savedGrid, savedSort, savedAscending, density) = ref.watch(
-      settingsProvider.select(
-        (s) => (s.libraryGrid, s.librarySort, s.librarySortAscending, s.libraryDensity),
-      ),
+    final (savedGrid, density) = ref.watch(
+      settingsProvider.select((s) => (s.libraryGrid, s.libraryDensity)),
     );
     // Never chosen: a grid on a wide screen, a list on the phone (F-109).
     final grid =
         savedGrid ??
         MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
-    var sort = LibrarySort.values.firstWhere(
-      (s) => s.name == savedSort,
-      orElse: () => LibrarySort.recent,
-    );
-    // Saved on another tab: the artists have no track count to sort by.
-    final fallback = !LibrarySort.forKind(_kind).contains(sort);
-    if (fallback) sort = LibrarySort.alpha;
-    final ascending = fallback
-        ? _fallbackAscending ?? sort.defaultAscending
-        : savedAscending ?? sort.defaultAscending;
+    final screen = libraryScreenOf(_kind);
+    final sort = ref.watch(listSortProvider(screen));
 
     // The list starts under the island, which floats above it.
-    final rows = LibraryIslandRows.of(context);
+    final rows = LibraryIslandRows.of(context, _toolbarHeight);
     final inset = CcDims.gap12 + rows.fullHeight(_tabsHeight) + CcDims.gap8;
-    final (body, count) = _body(sort, ascending, grid, density, inset);
+    final (body, count) = _body(sort, grid, density, inset);
 
     ref.listen(librarySearchRequestProvider, (_, _) {
       if (!_searching) _setSearching(true);
@@ -389,22 +369,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     onKind: _setKind,
                     countLabel: count,
                     sort: sort,
-                    ascending: ascending,
                     grid: grid,
                     density: density,
                     onDensity: (d) => _setSettings(density: d),
-                    onSort: (s, asc) {
-                      if (fallback && s == LibrarySort.alpha) {
-                        setState(() => _fallbackAscending = asc);
-                      } else {
-                        _fallbackAscending = null;
-                        _setSettings(sort: s, ascending: asc);
-                      }
-                    },
+                    onSort: ref.read(listSortProvider(screen).notifier).set,
                     onToggleGrid: () {
                       // The new list starts at the top, so the island is whole.
                       _shrink.value = 0;
                       _setSettings(grid: !grid);
+                    },
+                    toolbarHeight: _toolbarHeight,
+                    onToolbarHeight: (h) {
+                      if ((h - _toolbarHeight).abs() > 0.5) {
+                        setState(() => _toolbarHeight = h);
+                      }
                     },
                     onTabsHeight: (h) {
                       if ((h - _tabsHeight).abs() > 0.5) {

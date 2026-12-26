@@ -1,3 +1,4 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/core/platform.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_kinds.dart' show LibraryFilter;
@@ -61,6 +62,14 @@ void main() {
     trackWrites = TrackWriteRepository(db);
   });
   tearDown(() => db.close());
+
+  test('the album order puts a whole disc before the next one', () async {
+    for (final (disc, number) in [(2, 1), (1, 2), (2, 2), (1, 1)]) {
+      await db.into(db.tracks).insert(row('/$disc-$number', '$disc-$number').copyWith(discNumber: Value(disc), trackNumber: Value(number)));
+    }
+    final sorted = await repo.watchTracks(sort: SortSpec.album).first;
+    expect(sorted.map((t) => t.title), ['1-1', '1-2', '2-1', '2-2']);
+  });
 
   test('setVideoId keeps a YouTube id on a file row only: other sources and malformed ids leave it alone', () async {
     await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
@@ -568,7 +577,7 @@ void main() {
       await (db.update(db.tracks)..where((t) => t.title.equals('a')))
           .write(const TracksCompanion(artist: Value('Z')));
       expect(
-        [for (final t in await repo.watchDownloadedWithoutPlaylist(folderId: 1, sort: SortOption.artist).first) t.title],
+        [for (final t in await repo.watchDownloadedWithoutPlaylist(folderId: 1, sort: SortSpec.artist).first) t.title],
         ['b', 'a'],
       );
     });
@@ -1058,7 +1067,61 @@ void main() {
     await putRow('/long.mp3', 240000);
     await putRow('/cut.mp3', 240000, start: 0, end: 15000);
     await putRow('/mid.mp3', 100000);
-    expect([for (final t in await repo.watchTracks(sort: SortOption.duration).first) t.path], ['/long.mp3', '/mid.mp3', '/cut.mp3']);
+    expect([for (final t in await repo.watchTracks(sort: SortSpec.duration).first) t.path], ['/long.mp3', '/mid.mp3', '/cut.mp3']);
+  });
+
+  group('track orders (261.2)', () {
+    // ids 1..6. Row 4 has no artist, album or year; row 5 has year and duration 0.
+    Future<void> fill() async {
+      Future<void> put(int id, String title, {String? artist, String? album, int? year, int added = 1, int duration = 0,
+              int plays = 0, int? last, int? fav}) =>
+          db.into(db.tracks).insert(TracksCompanion.insert(
+              id: Value(id), path: '/$id', title: title, albumKey: album ?? '', format: 'mp3', sizeBytes: 1,
+              mtimeMs: 1, addedAt: added, artist: Value(artist), album: Value(album), year: Value(year),
+              durationMs: Value(duration), playCount: Value(plays), lastPlayedAt: Value(last), favoritedAt: Value(fav)));
+      await put(1, 'c', artist: 'x', album: 'M', year: 2000, added: 30, duration: 100, plays: 2, last: 50, fav: 7);
+      await put(2, 'a', artist: 'y', album: 'L', year: 1990, added: 10, duration: 300, plays: 9, last: 90, fav: 9);
+      await put(3, 'b', artist: 'x', album: 'M', year: 2000, added: 20, duration: 200, plays: 2, last: 50, fav: 7);
+      await put(4, 'd', added: 0);
+      await put(5, 'e', artist: 'z', album: 'N', year: 0, added: 40, duration: 0, plays: 1, last: 10);
+      await put(6, 'a', artist: 'y', album: 'L', year: 1990, added: 10, duration: 300, plays: 9, last: 90, fav: 9);
+    }
+
+    Future<List<int>> ids(SortSpec s) async => [for (final t in await repo.watchTracks(sort: s).first) t.id];
+
+    test('today: each order is unchanged; the other direction is the reversed list, missing year, date and duration last',
+        () async {
+      await fill();
+      // Missing artist or album stays where SQLite puts it: first A-Z, last Z-A, as before.
+      for (final (s, forward, reversed) in [
+        (SortSpec.personal, [4, 2, 6, 3, 1, 5], [5, 1, 3, 6, 2, 4]),
+        (SortSpec.title, [2, 6, 3, 1, 4, 5], [5, 4, 1, 3, 6, 2]),
+        (SortSpec.artist, [4, 3, 1, 2, 6, 5], [5, 6, 2, 1, 3, 4]),
+        (SortSpec.album, [4, 2, 6, 1, 3, 5], [5, 3, 1, 6, 2, 4]),
+        // Reversed before this phase: 4, 5, then 6, 2, 1, 3.
+        (SortSpec.year, [3, 1, 2, 6, 5, 4], [6, 2, 1, 3, 4, 5]),
+        // Reversed before: 4 first.
+        (SortSpec.added, [5, 1, 3, 2, 6, 4], [6, 2, 3, 1, 5, 4]),
+      ]) {
+        expect(await ids(s), forward, reason: '$s');
+        expect(await ids(SortSpec(s.key, !s.ascending)), reversed, reason: '$s reversed');
+      }
+      expect((await ids(SortSpec.duration)).take(4), [2, 6, 3, 1]);
+      expect((await ids(const SortSpec(SortKey.duration, true))).take(4), [1, 3, 6, 2]);
+      expect((await ids(const SortSpec(SortKey.duration, true))).skip(4).toSet(), {4, 5});
+    });
+
+    test('recent, plays and favorited: missing last in both directions, title breaks ties', () async {
+      await fill();
+      for (final (key, desc, asc) in [
+        (SortKey.recent, [2, 6, 3, 1, 5, 4], [5, 3, 1, 2, 6, 4]),
+        (SortKey.plays, [2, 6, 3, 1, 5, 4], [4, 5, 3, 1, 2, 6]),
+        (SortKey.favorited, [2, 6, 3, 1, 4, 5], [3, 1, 2, 6, 4, 5]),
+      ]) {
+        expect(await ids(SortSpec(key, false)), desc, reason: '$key desc');
+        expect(await ids(SortSpec(key, true)), asc, reason: '$key asc');
+      }
+    });
   });
 
   test('mergeStreamRow carries the shadow trim to a file row that has none; the file own trim wins', () async {
@@ -1097,7 +1160,7 @@ class _FlakyRepo extends TrackRepository {
   @override
   Stream<List<Track>> watchTracks({
     String query = '',
-    SortOption sort = SortOption.defaultOrder,
+    SortSpec sort = SortSpec.personal,
     bool favoritesOnly = false,
     LibraryFilter filter = LibraryFilter.all,
   }) => fail() ? Stream.error(StateError('boom')) : Stream.value(const []);

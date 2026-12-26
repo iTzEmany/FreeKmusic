@@ -1143,18 +1143,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sortTrackCount => 'Número de canciones';
 
   @override
-  String get sortRecentShort => 'Recientes';
-
-  @override
-  String get sortAddedShort => 'Añadidos';
-
-  @override
-  String get sortTrackCountShort => 'Temas';
-
-  @override
-  String get sortMostPlayedShort => 'Más escuchadas';
-
-  @override
   String get sortAscending => 'Ascendente';
 
   @override
@@ -11533,4 +11521,46 @@ class AppLocalizationsEs extends AppLocalizations {
   String settingsSearchFoundAs(String word) {
     return 'Encontrado como «$word»';
   }
+
+  @override
+  String get syncSettingListSorts => 'Orden de las listas';
+
+  @override
+  String get sortName => 'Nombre';
+
+  @override
+  String get sortAddedDate => 'Fecha de incorporación';
+
+  @override
+  String get sortLastPlayed => 'Última escucha';
+
+  @override
+  String get sortAlbumCount => 'Número de álbumes';
+
+  @override
+  String get sortFavorited => 'Añadidos a favoritos';
+
+  @override
+  String get sortFollowed => 'Seguidos recientemente';
+
+  @override
+  String get sortLastEpisode => 'Último episodio';
+
+  @override
+  String get sortAtoZ => 'A-Z';
+
+  @override
+  String get sortZtoA => 'Z-A';
+
+  @override
+  String get sortNewestFirst => 'Primero los más recientes';
+
+  @override
+  String get sortOldestFirst => 'Primero los más antiguos';
+
+  @override
+  String get sortHighestFirst => 'De mayor a menor';
+
+  @override
+  String get sortLowestFirst => 'De menor a mayor';
 }

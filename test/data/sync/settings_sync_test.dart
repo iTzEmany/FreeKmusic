@@ -41,6 +41,7 @@ const _other = AppSettings(
   receiveFromLan: true,
   librarySort: 'alpha',
   librarySortAscending: true,
+  listSorts: {'tracks': 'year:desc'},
   playlistSorts: {'1': 'alpha:asc'},
   playlistShuffles: {'1': ShuffleMode.plus, 'smart:2': ShuffleMode.shuffle},
   smartMixOff: {2},
@@ -115,6 +116,7 @@ void main() {
     'normalizeVolume',
     'librarySort',
     'librarySortAscending',
+    'listSorts',
     'downloadFormat',
     'downloadQuality',
     'streamQuality',
@@ -242,8 +244,8 @@ void main() {
       final plan = planSettings(syncedSettings(mine), syncedSettings(_other));
       expect(
         {for (final c in plan) c.key},
-        allowed,
-        reason: 'every setting that travels differs here',
+        allowed.difference({'librarySort', 'librarySortAscending'}),
+        reason: 'every setting that travels differs here; the old pair hides behind the orders by screen',
       );
       final after = applySettings(mine, plan);
       final before = await _stored(mine), now = await _stored(after);
@@ -267,9 +269,9 @@ void main() {
           after.fontScale,
           after.crossfadeSeconds,
           after.downloadFormat,
-          after.librarySortAscending,
+          after.listSorts['albums'],
         ),
-        ('oled', 1.15, 10, DownloadFormat.mp3Low, true),
+        ('oled', 1.15, 10, DownloadFormat.mp3Low, 'title:asc'),
       );
       expect(
         planSettings(syncedSettings(after), syncedSettings(_other)),

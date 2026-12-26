@@ -1,6 +1,7 @@
 import 'package:codecore/data/repositories/track_trim.dart';
 import 'package:audio_service/audio_service.dart';
 
+import '../../data/sort_spec.dart';
 import '../../data/db/app_database.dart';
 import '../../l10n/l10n_for.dart';
 import '../../data/repositories/library_queries.dart';
@@ -136,7 +137,7 @@ class DbBrowseSource implements BrowseSource {
 
   @override
   Future<List<Track>> favorites() => _tracks
-      .watchTracks(favoritesOnly: true, sort: SortOption.title)
+      .watchTracks(favoritesOnly: true, sort: SortSpec.title)
       .first
       .then((l) => l.take(kBrowseLimit).toList());
 
@@ -157,13 +158,13 @@ class DbBrowseSource implements BrowseSource {
 
   @override
   Future<List<Track>> recent() => _tracks
-      .watchTracks(sort: SortOption.addedAt)
+      .watchTracks(sort: SortSpec.added)
       .first
       .then((l) => l.take(kBrowseLimit).toList());
 
   @override
   Future<List<Track>> search(String query) => _tracks
-      .watchTracks(query: query, sort: SortOption.title)
+      .watchTracks(query: query, sort: SortSpec.title)
       .first
       .then((l) => l.take(50).toList());
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
@@ -236,7 +237,7 @@ void main() {
 
   test('the new folders respect kBrowseLimit and skip missing tracks and keys without a row', () async {
     await seed(kBrowseLimit + 5);
-    final all = await tracks.watchTracks(sort: SortOption.title).first;
+    final all = await tracks.watchTracks(sort: SortSpec.title).first;
     final ids = [for (final t in all) t.id];
     await trackWrites.markMissing({all.first.path}, true);
     // Podcast: more episodes than the limit, the first one missing.

@@ -1,3 +1,4 @@
+import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
@@ -36,8 +37,8 @@ Track _t(int i, String? title, {int plays = 0, int? last, int year = 0, int adde
 
 void main() {
   test('order parses, falls back to personal, and sorts without touching the input', () {
-    expect(PlaylistOrder.parse(null).sort, PlaylistSort.personal);
-    expect(PlaylistOrder.parse('bogus:asc').sort, PlaylistSort.personal);
+    expect(PlaylistOrder.parse(null).key, SortKey.personal);
+    expect(PlaylistOrder.parse('bogus:asc').key, SortKey.personal);
     final o = PlaylistOrder.parse('title:desc');
     expect(o.encode(), 'title:desc');
     final src = [_t(1, 'b'), _t(2, 'C'), _t(3, 'a')];
@@ -45,7 +46,7 @@ void main() {
     expect([for (final t in src) t.id], [1, 2, 3]);
   });
 
-  List<int> ids(PlaylistOrder o, List<Track> src) => [for (final t in o.apply(src)) t.id];
+  List<int> ids(SortSpec o, List<Track> src) => [for (final t in o.apply(src)) t.id];
 
   test('text orders fold accents like the Library', () {
     final src = [
@@ -82,9 +83,9 @@ void main() {
     expect(ids(PlaylistOrder.parse('recent:asc'), src), [0, 3, 2, 1]);
     expect(ids(PlaylistOrder.parse('plays:desc'), src), [2, 0, 3, 1]);
     expect(ids(PlaylistOrder.parse('plays:asc'), src), [1, 0, 3, 2]);
-    expect(PlaylistSort.recent.ascendingByDefault, isFalse);
-    expect(PlaylistSort.plays.ascendingByDefault, isFalse);
-    expect(PlaylistOrder.parse('plays:desc').sort, PlaylistSort.plays);
+    expect(SortKey.recent.ascendingForTracks, isFalse);
+    expect(SortKey.plays.ascendingForTracks, isFalse);
+    expect(PlaylistOrder.parse('plays:desc').key, SortKey.plays);
   });
 
   testWidgets('the mosaic keeps the personal order whatever the view order', (tester) async {
@@ -206,7 +207,7 @@ void main() {
     await tester.tapAt(const Offset(200, 20)); // closes the menu
     await settle();
     await openSort();
-    await tester.tap(find.text('Decrescente'));
+    await tester.tap(find.text('Z-A'));
     await settle();
     await tester.tapAt(const Offset(200, 20));
     await settle();
@@ -251,7 +252,7 @@ void main() {
     await tester.tap(find.text('Titolo'));
     await settle();
     await openSort();
-    await tester.tap(find.text('Decrescente'));
+    await tester.tap(find.text('Z-A'));
     await settle();
     await tester.tapAt(const Offset(200, 20)); // closes the sheet
     await settle();

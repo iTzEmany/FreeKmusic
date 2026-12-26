@@ -13,8 +13,8 @@ class BlockItem<T> {
 }
 
 /// A row of blocks with icon and label; the selected one is filled with
-/// [CcColors.text]. When the row does not fit (large text) it becomes 2x2;
-/// [compact] rows scroll instead.
+/// [CcColors.text]. When the row does not fit (large text) it becomes 2x2, or
+/// two stacked blocks; [compact] rows scroll instead.
 class SegmentedBlocks<T> extends StatelessWidget {
   const SegmentedBlocks({
     super.key,
@@ -82,7 +82,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
                         ),
                       Text(
                         item.label,
-                        maxLines: compact ? 1 : 2,
+                        maxLines: compact ? 1 : 4,
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelLarge
@@ -148,8 +148,8 @@ class SegmentedBlocks<T> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         // 8 = horizontal padding of [_block]; a word wider than that would break.
-        if (n > 2 &&
-            (c.maxWidth / n < 72 * scale ||
+        if (n > 1 &&
+            ((n > 2 && c.maxWidth / n < 72 * scale) ||
                 _widestWord(context) > (c.maxWidth - _gap * (n - 1)) / n - 8)) {
           Widget line(Iterable<BlockItem<T>> its) => Row(
             children: [
