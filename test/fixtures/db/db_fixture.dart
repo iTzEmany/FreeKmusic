@@ -7,7 +7,7 @@ import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' show Database;
 
 /// Schema versions that have a `schema_v<N>.json` fixture (v14 is the zip in `fixtures/backup`).
-const kFixtureVersions = [19, 20, 24, 25, 28];
+const kFixtureVersions = [19, 20, 24, 25, 28, 31];
 
 /// `schema_v<N>.json`: `{version, schema: [{type,name,tbl_name,sql}], rows: {table: [row]}}`,
 /// produced by that version's own code on synthetic data.

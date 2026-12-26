@@ -176,7 +176,7 @@ def wait_for(dev, event, timeout_s):
 # Every scenario name, in order; the second tuple needs playback. gestures() asserts against it.
 SCENARIOS = ('Pallino schede', 'Tutti i brani', 'Album', 'Libreria Tutto→Playlist→Album→Artisti',
              'Ricerca «notte»', 'Scroll Libreria', 'Lente Libreria', 'Scroll Tutti i brani', 'Cambio scheda',
-             'Apri album', 'In riproduzione',
+             'Apri album', 'Cronologia', 'In riproduzione',
              'Lettore dal dock', 'Swipe mini player', 'Fogli', 'Apertura player')
 PLAYBACK_SCENARIOS = set(SCENARIOS[SCENARIOS.index('In riproduzione'):])
 
@@ -429,6 +429,9 @@ def main():
             timed(lambda: dev.sh('input keyevent KEYCODE_BACK'))
             time.sleep(0.7)
     gestures('Apri album', setup_album, open_albums)
+
+    # Deep enough to load several blocks of 200; needs the listens of gen_history_backup_test.dart restored.
+    gestures('Cronologia', lambda: (to_library_top(), dev.tap(r'^Cronologia')), lambda timed: flings(timed, 25))
 
     def setup_mini():
         mini_nodes = dev.nodes()
