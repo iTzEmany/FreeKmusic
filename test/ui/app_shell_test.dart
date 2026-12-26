@@ -396,7 +396,7 @@ void main() {
     await tester.tap(find.text('Libreria'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Aggiungi la tua cartella musicale'), findsWidgets);
+    expect(find.text('Nessuna cartella di musica'), findsWidgets);
     await h.dispose(tester);
   });
 
@@ -472,7 +472,9 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byIcon(Icons.arrow_back));
     await _settle(tester);
-    // Library lists the albums directly: open the first one.
+    // The Album button, then the first album.
+    await tester.tap(find.text('Album'));
+    await _settle(tester);
     await tester.tap(find.text('Album 0').first);
     await _settle(tester);
     expect(find.byType(MiniPlayer), findsOneWidget);
@@ -762,7 +764,7 @@ void main() {
     await _settle(tester);
     await _settle(tester);
     expect(find.text('Nessun preferito, per ora'), findsNothing);
-    expect(find.text('Aggiungi la tua cartella musicale'), findsWidgets);
+    expect(find.text('Nessuna cartella di musica'), findsWidgets);
     await h.dispose(tester);
   });
 

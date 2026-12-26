@@ -169,22 +169,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get libraryAll => 'Tudo';
 
   @override
-  String libraryItemsCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString itens',
-      one: '1 item',
-      zero: '0 itens',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String playlistsCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -11699,5 +11683,37 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String searchInName(String name) {
     return 'Pesquisar em $name';
+  }
+
+  @override
+  String get librarySearchEverything => 'Pesquisar em toda a biblioteca';
+
+  @override
+  String get libraryNoPermissionTitle =>
+      'É precisa permissão para ler a música';
+
+  @override
+  String get libraryNoPermissionHelp =>
+      'Sem ela o FreeKmusic não vê as tuas músicas. Nada é enviado para fora do telefone.';
+
+  @override
+  String get libraryAllowAccess => 'Permitir o acesso';
+
+  @override
+  String get libraryNoFolderTitle => 'Nenhuma pasta de música';
+
+  @override
+  String get libraryNoFolderHelp =>
+      'Escolhe a pasta com as tuas músicas: o FreeKmusic lê-a e não copia nada.';
+
+  @override
+  String get libraryReadFailed => 'Não consigo ler a biblioteca';
+
+  @override
+  String get libraryScanTitle => 'A analisar a música';
+
+  @override
+  String libraryScanProgress(int done, int total, String folder) {
+    return '$done de cerca de $total músicas, $folder';
   }
 }

@@ -53,15 +53,6 @@
     }
   },
   "libraryAll": "Alles",
-  "libraryItemsCount": "{count, plural, one{1 Eintrag} other{{count} Einträge}}",
-  "@libraryItemsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "playlistsCount": "{count, plural, one{1 Playlist} other{{count} Playlists}}",
   "@playlistsCount": {
     "placeholders": {
@@ -6240,6 +6231,28 @@
   "@searchInName": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySearchEverything": "Gesamte Bibliothek durchsuchen",
+  "libraryNoPermissionTitle": "Die Berechtigung zum Lesen der Musik fehlt",
+  "libraryNoPermissionHelp": "Ohne sie sieht FreeKmusic deine Titel nicht. Es wird nichts vom Telefon hochgeladen.",
+  "libraryAllowAccess": "Zugriff erlauben",
+  "libraryNoFolderTitle": "Kein Musikordner",
+  "libraryNoFolderHelp": "Wähle den Ordner mit deinen Titeln: FreeKmusic liest ihn und kopiert nichts.",
+  "libraryReadFailed": "Die Bibliothek kann nicht gelesen werden",
+  "libraryScanTitle": "Musik wird durchsucht",
+  "libraryScanProgress": "{done} von etwa {total} Titeln, {folder}",
+  "@libraryScanProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "folder": {
         "type": "String"
       }
     }

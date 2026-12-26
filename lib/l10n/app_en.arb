@@ -53,15 +53,6 @@
     }
   },
   "libraryAll": "All",
-  "libraryItemsCount": "{count, plural, one{1 item} other{{count} items}}",
-  "@libraryItemsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "playlistsCount": "{count, plural, one{1 playlist} other{{count} playlists}}",
   "@playlistsCount": {
     "placeholders": {
@@ -6243,6 +6234,28 @@
   "@searchInName": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySearchEverything": "Search the whole library",
+  "libraryNoPermissionTitle": "Permission to read your music is needed",
+  "libraryNoPermissionHelp": "Without it FreeKmusic cannot see your tracks. Nothing is uploaded from the phone.",
+  "libraryAllowAccess": "Allow access",
+  "libraryNoFolderTitle": "No music folder",
+  "libraryNoFolderHelp": "Choose the folder with your music: FreeKmusic reads it and copies nothing.",
+  "libraryReadFailed": "Cannot read the library",
+  "libraryScanTitle": "Scanning your music",
+  "libraryScanProgress": "{done} of about {total} tracks, {folder}",
+  "@libraryScanProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "folder": {
         "type": "String"
       }
     }

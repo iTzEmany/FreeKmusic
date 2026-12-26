@@ -61,10 +61,11 @@ void main() {
     await _tap(tester, find.text('Album').first);
     await _tap(tester, find.byKey(const ValueKey('sort-button')));
     await _tap(tester, find.text('Titolo').last);
-    await _tap(tester, find.text('Playlist').first);
+    await _tap(tester, find.byType(BackButton));
+    await _tap(tester, find.text('Artisti').first);
     await pumpUntil(tester, () => find.byKey(const ValueKey('sort-button')).evaluate().isNotEmpty);
     expect(find.textContaining('Titolo A-Z'), findsNothing);
-    final settings = ProviderScope.containerOf(tester.element(find.byType(LibraryScreen))).read(settingsProvider);
+    final settings = ProviderScope.containerOf(tester.element(find.byType(LibraryScreen, skipOffstage: false))).read(settingsProvider);
     expect(settings.listSorts['albums'], 'title:asc');
     expect(settings.listSorts['playlists'], 'recent:desc');
     await h.dispose(tester);

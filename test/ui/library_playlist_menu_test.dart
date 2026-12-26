@@ -3,11 +3,9 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
+import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart' show ValueKey;
 import 'package:flutter/services.dart';
-import 'package:codecore/providers/settings_providers.dart' show settingsProvider;
-import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -33,12 +31,13 @@ void main() {
     });
     await h.pump(t, const LibraryScreen());
     await _settle(t);
-    await t.tap(find.descendant(of: find.byKey(const ValueKey('library-tabs')), matching: find.text('Playlist')));
+    await t.tap(find.text('Playlist'));
     await _settle(t);
+    await t.pumpAndSettle();
     return h;
   }
 
-  testWidgets('phone: long press and ⋮ on a Library playlist row open Rinomina / Elimina, normal and smart (R-307)', (t) async {
+  testWidgets('phone: long press and ⋮ on a playlist row of the Library open Rinomina / Elimina, normal and smart (R-307)', (t) async {
     debugIsDesktopOverride = false;
     final h = await open(t);
     for (final name in ['Rock', 'Via']) {
@@ -49,16 +48,13 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pumpAndSettle();
     }
-    // The ⋮ is in the list layout.
-    ProviderScope.containerOf(t.element(find.byType(LibraryScreen))).read(settingsProvider.notifier).update((s) => s.copyWith(libraryGrid: false));
-    await _settle(t);
-    await t.tap(find.descendant(of: find.byType(LibraryScreen), matching: find.byTooltip('Altre azioni')).first);
+    await t.tap(find.descendant(of: find.byType(PlaylistsScreen), matching: find.byTooltip('Altre azioni')).first);
     await t.pumpAndSettle();
     expect(find.text('Rinomina'), findsOneWidget);
     await h.dispose(t);
   });
 
-  testWidgets('desktop: right click on a Library playlist row opens the pointer menu', (t) async {
+  testWidgets('desktop: right click on a playlist row of the Library opens the pointer menu', (t) async {
     debugIsDesktopOverride = true;
     final h = await open(t);
     for (final name in ['Rock', 'Via']) {

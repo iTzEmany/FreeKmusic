@@ -1,4 +1,5 @@
 import 'package:codecore/providers/settings_providers.dart' show settingsProvider;
+import 'package:codecore/ui/screens/library/library_recent_searches.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,7 +52,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     await _settle(t);
     expect(find.text('Ricerche recenti'), findsOneWidget);
-    await t.tap(find.byIcon(Icons.close_rounded).first);
+    await t.tap(find.descendant(of: find.byType(LibraryRecentSearches), matching: find.byIcon(Icons.close_rounded)).first);
     await t.pump();
     expect(saved().first, 'q0');
     expect(saved().length, 9);

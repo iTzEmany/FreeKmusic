@@ -29,7 +29,6 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
-import 'package:codecore/ui/screens/library/folders_sheet.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
@@ -341,27 +340,6 @@ void main() {
   });
 
   testWidgets(
-    'library «more»: folders, scan, share, exportAll; «folders» opens the sheet',
-    (tester) async {
-      _phone(tester);
-      final h = await Harness.create(tester);
-      await h.pump(tester, const Scaffold(body: LibraryScreen()));
-      await _settle(tester);
-      expect(await _open(tester, find.byTooltip('Altre azioni').first), [
-        'folders',
-        'scan',
-        'share',
-        'exportAll',
-        'health',
-      ]);
-      await tester.tap(find.text('Cartelle musicali'));
-      await _settle(tester);
-      expect(find.byType(FoldersSheet), findsOneWidget);
-      await h.dispose(tester);
-    },
-  );
-
-  testWidgets(
     'playlist page: edit, add, cover, export, rename, delete («clear» only with a custom cover); «rename» renames',
     (tester) async {
       _phone(tester);
@@ -602,6 +580,9 @@ void main() {
     final h = await Harness.create(tester, tracks: 2);
     await h.pump(tester, const Scaffold(body: LibraryScreen()));
     await _settle(tester);
+    await tester.tap(find.text('Album').first);
+    await _settle(tester);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('sort-button')));
     await _settle(tester);
     await _choose(tester, 'Titolo');
@@ -622,6 +603,9 @@ void main() {
     final h = await Harness.create(tester, tracks: 2);
     await h.pump(tester, const Scaffold(body: LibraryScreen()));
     await _settle(tester);
+    await tester.tap(find.text('Album').first);
+    await _settle(tester);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('sort-button')));
     await _settle(tester);
     final marked = find.descendant(

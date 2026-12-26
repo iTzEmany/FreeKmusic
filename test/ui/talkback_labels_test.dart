@@ -244,7 +244,8 @@ void main() {
     phone(tester);
     final h = await Harness.create(tester, tracks: 2);
     await h.pump(tester, const AppShell());
-    final tab = find.semantics.byLabel('Libreria');
+    // The tab is the button: the page it opens has a header with the same name.
+    final tab = find.semantics.byPredicate((n) => n.label == 'Libreria' && n.flagsCollection.isButton);
     expect(tab, findsOneWidget); // not «Libreria\nLibreria»
     expect(
       tab.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap),

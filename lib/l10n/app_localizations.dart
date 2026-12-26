@@ -373,12 +373,6 @@ abstract class AppLocalizations {
   /// **'Tutto'**
   String get libraryAll;
 
-  /// No description provided for @libraryItemsCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 elemento} other{{count} elementi}}'**
-  String libraryItemsCount(int count);
-
   /// No description provided for @playlistsCount.
   ///
   /// In it, this message translates to:
@@ -17865,6 +17859,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cerca in {name}'**
   String searchInName(String name);
+
+  /// No description provided for @librarySearchEverything.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca in tutta la libreria'**
+  String get librarySearchEverything;
+
+  /// No description provided for @libraryNoPermissionTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve il permesso di leggere la musica'**
+  String get libraryNoPermissionTitle;
+
+  /// No description provided for @libraryNoPermissionHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza il permesso FreeKmusic non vede i tuoi brani. Non carica nulla fuori dal telefono.'**
+  String get libraryNoPermissionHelp;
+
+  /// No description provided for @libraryAllowAccess.
+  ///
+  /// In it, this message translates to:
+  /// **'Consenti l’accesso'**
+  String get libraryAllowAccess;
+
+  /// No description provided for @libraryNoFolderTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna cartella di musica'**
+  String get libraryNoFolderTitle;
+
+  /// No description provided for @libraryNoFolderHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli la cartella con i tuoi brani: FreeKmusic la legge e non copia nulla.'**
+  String get libraryNoFolderHelp;
+
+  /// No description provided for @libraryReadFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere la libreria'**
+  String get libraryReadFailed;
+
+  /// No description provided for @libraryScanTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scansione della musica'**
+  String get libraryScanTitle;
+
+  /// No description provided for @libraryScanProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di circa {total} brani, {folder}'**
+  String libraryScanProgress(int done, int total, String folder);
 }
 
 class _AppLocalizationsDelegate
