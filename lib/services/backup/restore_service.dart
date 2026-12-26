@@ -426,7 +426,7 @@ Future<MergeReport> mergeBackup(
     final report = await db.transaction(() async {
       final r = await mergeUserData(db, data, resolver, coversDir: coversDir);
       if (staged != null) {
-        r.tables = await mergeBackupTables(db, staged, resolver, coversDir: coversDir);
+        r.addTables(await mergeBackupTables(db, staged, resolver, coversDir: coversDir));
       }
       return r;
     });

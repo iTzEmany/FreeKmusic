@@ -10,6 +10,7 @@ import '../backup/track_resolver.dart';
 import '../db/app_database.dart';
 import 'backup_merge_helpers.dart';
 import '../db/chunked.dart';
+import 'podcast_repository.dart';
 import './stream_row_repository.dart';
 import 'track_kinds.dart';
 import 'track_write_repository.dart';
@@ -23,6 +24,9 @@ class TablesMergeReport {
   int podcastsAdded = 0;
   int episodesAdded = 0;
   int coversLinked = 0;
+
+  /// (title, artist) of the backup's episodes whose heart is here after the merge.
+  final restoredHearts = <(String, String?)>{};
 
   /// The backup's database could not be read: none of the above was merged.
   bool backupDbUnreadable = false;
@@ -66,7 +70,7 @@ Future<TablesMergeReport> mergeTablesData(
     await _plays(db, data, tracks, report);
     await _smartPlaylists(db, data, report);
     await _podcasts(db, data, tracks, report);
-    await _episodeHearts(db, data, resolver);
+    await _episodeHearts(db, data, report);
     await _covers(db, data, tracks, covers, report);
     return report;
   });
@@ -192,29 +196,37 @@ Future<void> _podcasts(AppDatabase db, BackupDbData data, Map<int, int> tracks, 
   report.episodesAdded += fresh.length;
 }
 
-/// The hearts of the backup's episodes (F-1695), onto the episode rows of this device: matched by feed and guid,
-/// never created here. A merge never removes a heart.
-Future<void> _episodeHearts(AppDatabase db, BackupDbData data, TrackResolver resolver) async {
+/// The hearts of the backup's episodes (F-1695), matched by feed address and guid (both unique). An episode known
+/// here but never opened gets its row as a heart in the app would make it; an unknown one is skipped. A new heart
+/// takes the backup's date; a merge never removes one nor moves its date.
+Future<void> _episodeHearts(AppDatabase db, BackupDbData data, TablesMergeReport report) async {
   final hearted = {
     for (final t in data.tracks)
-      if (t['kind'] == kEpisodeKind && t['is_favorite'] == 1) t['id'],
+      if (t['kind'] == kEpisodeKind && t['is_favorite'] == 1) t['id']: t,
   };
   if (hearted.isEmpty) return;
   final feeds = {for (final r in data.podcasts) r['id']: r['feed_url']};
-  final found = <int>{};
-  var matched = 0;
+  final podcasts = PodcastRepository(db);
+  var restored = 0;
   for (final r in data.podcastEpisodes) {
-    if (!hearted.contains(r['track_id'])) continue;
+    final backup = hearted[r['track_id']];
     final feed = feeds[r['podcast_id']], guid = r['guid'];
-    final local = feed is String && guid is String ? resolver.episode(feed, guid) : null;
-    if (local == null) continue;
-    matched++;
-    found.add(local);
+    if (backup == null || feed is! String || guid is! String) continue;
+    final podcast = await podcasts.byFeedUrl(feed);
+    final episode = podcast == null ? null : await podcasts.episodeByGuid(podcast.id, guid);
+    final track = episode == null ? null : await podcasts.playableTrack(episode.id);
+    if (track == null || track.kind != kEpisodeKind) continue;
+    restored++;
+    report.restoredHearts.add(((backup['title'] as String?) ?? '', backup['artist'] as String?));
+    if (track.isFavorite) continue;
+    await TrackWriteRepository(db).setFavorite(track.id, true);
+    if (backup['favorited_at'] case final int at) {
+      await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(TracksCompanion(favoritedAt: Value(at)));
+    }
   }
-  if (matched < hearted.length) {
-    AppLog.w('backup: ${hearted.length - matched} episode hearts skipped (no single matching episode here)');
+  if (restored < hearted.length) {
+    AppLog.w('backup: ${hearted.length - restored} episode hearts skipped (episode unknown here)');
   }
-  await TrackWriteRepository(db).setFavoriteMany(found.toList(), true); // already hearted rows keep their date
 }
 
 Future<Set<String>> _coverNames(Directory dir) =>

@@ -22,7 +22,7 @@ class BackupDbData {
     this.error,
   });
 
-  /// Rows with `id`, `kind`, `is_favorite`, `cover_key`, `cover_source`, `has_cover`.
+  /// Rows with `id`, `kind`, `is_favorite`, `favorited_at`, `title`, `artist`, `cover_key`, `cover_source`, `has_cover`.
   final List<BackupRow> tracks;
   final List<BackupRow> plays;
   final List<BackupRow> smartPlaylists;
@@ -51,7 +51,7 @@ const _columns = <String, List<String>>{
   ],
   'tracks': [
     'id', 'path', 'folder_id', 'title', 'artist', 'duration_ms', 'sha256', 'kind',
-    'cover_key', 'cover_source', 'has_cover', 'is_favorite',
+    'cover_key', 'cover_source', 'has_cover', 'is_favorite', 'favorited_at',
   ],
   'folders': ['id', 'path'],
 };

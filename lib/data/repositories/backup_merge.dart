@@ -45,6 +45,12 @@ class MergeReport {
   TablesMergeReport tables = TablesMergeReport();
   bool get backupDbUnreadable => tables.backupDbUnreadable;
 
+  /// Takes the report of the database merge: a heart it restored is not «not found».
+  void addTables(TablesMergeReport t) {
+    tables = t;
+    notFound.removeWhere((m) => t.restoredHearts.contains((m.title, m.artist)));
+  }
+
   /// Transliterations typed by hand in the backup, by id of the track here, for
   /// tracks whose lyrics are the backup's; the caller keeps the ones it has none for.
   final Map<int, String> romanizations = {};

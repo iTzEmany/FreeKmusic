@@ -310,15 +310,8 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
       if (ref.relPath != null) relPaths[t.id] = ref.relPath!;
       if (t.sha256 != null) hashes[t.id] = t.sha256!;
     }
-    final e = _db.podcastEpisodes, t = _db.tracks, pod = _db.podcasts;
-    final episodes = await (_db.selectOnly(e).join([
-      innerJoin(t, t.id.equalsExp(e.trackId) & t.kind.equals(kEpisodeKind)),
-      innerJoin(pod, pod.id.equalsExp(e.podcastId)),
-    ])..addColumns([pod.feedUrl, e.guid, t.id]))
-        .map((r) => (r.read(pod.feedUrl)!, r.read(e.guid)!, r.read(t.id)!))
-        .get();
     return TrackResolver(entries, relPaths,
-        sha256ById: hashes, caseInsensitive: caseInsensitive, episodes: episodes);
+        sha256ById: hashes, caseInsensitive: caseInsensitive);
   }
 
   /// Writes the added and replaced playlists of [plan] in one transaction, so
