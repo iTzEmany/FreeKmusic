@@ -18,7 +18,7 @@ Aggiornato: 2026-12-26 · Stato: **refactor «giro-natale» chiuso** (fasi 243�
 
 ## Tocca a te
 **Rilascio**
-- [ ] **Tag `v1.10.0` sul commit di `master` della PR della 258, non dopo**: la 260 porta lo schema a 32 e toglie le Etichette (sono della 1.11.0). `git log --oneline --grep "258" origin/master` dà il commit; poi `git tag v1.10.0 <commit> && git push origin v1.10.0`.
+- [ ] **Tag `v1.10.0` sul commit di `master` della PR della 258, non dopo**: la 260 porta lo schema a 32 e toglie le Etichette (sono della 1.11.0). Il commit è `67bcd67d` (PR #411): `git tag v1.10.0 67bcd67d && git push origin v1.10.0`.
 - [ ] Rileggere `README.md`, `CLAUDE.md` e `.claude/pilot.md` (istruzioni dei prossimi agenti).
 - [ ] Protezione di `master` e segreti dalle impostazioni del repo se serve un cambio (`UPDATE_SIGNING_KEY` esiste, D-900). Patch Gradle 9 di `metadata_god`: proporla all'upstream, se vuoi.
 
