@@ -4843,23 +4843,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{0 seguiti} one{1 seguito} other{{count} seguiti}}'**
   String podcastsSubtitle(int count);
 
-  /// No description provided for @podcastsNotice.
-  ///
-  /// In it, this message translates to:
-  /// **'I podcast si aggiornano solo quando lo chiedi.'**
-  String get podcastsNotice;
-
   /// No description provided for @podcastsEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Non sei iscritto a nessun podcast.'**
+  /// **'Non segui ancora nessun podcast.'**
   String get podcastsEmpty;
-
-  /// No description provided for @podcastAdd.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi podcast'**
-  String get podcastAdd;
 
   /// No description provided for @podcastRefreshAll.
   ///
@@ -4894,7 +4882,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastSubscribe.
   ///
   /// In it, this message translates to:
-  /// **'Iscriviti'**
+  /// **'Segui'**
   String get podcastSubscribe;
 
   /// No description provided for @podcastSearchHint.
@@ -4912,7 +4900,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastSubscribed.
   ///
   /// In it, this message translates to:
-  /// **'Iscritto a «{name}»'**
+  /// **'Ora segui «{name}»'**
   String podcastSubscribed(String name);
 
   /// No description provided for @podcastEpisodesCount.
@@ -10150,12 +10138,6 @@ abstract class AppLocalizations {
   /// **'Rimuovi'**
   String get notSameRemove;
 
-  /// No description provided for @podcastYours.
-  ///
-  /// In it, this message translates to:
-  /// **'I tuoi podcast'**
-  String get podcastYours;
-
   /// No description provided for @podcastDiscover.
   ///
   /// In it, this message translates to:
@@ -10183,7 +10165,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastSubscribedLabel.
   ///
   /// In it, this message translates to:
-  /// **'Iscritto'**
+  /// **'Già seguito'**
   String get podcastSubscribedLabel;
 
   /// No description provided for @podcastOriginApple.
@@ -10309,7 +10291,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastSubscribeTo.
   ///
   /// In it, this message translates to:
-  /// **'Iscriviti a {name}'**
+  /// **'Segui {name}'**
   String podcastSubscribeTo(String name);
 
   /// Snackbar right after a pick in Search: the radio is being asked for similar songs.
@@ -18069,6 +18051,138 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cambia paese'**
   String get searchChangeCountry;
+
+  /// No description provided for @podcastLiked.
+  ///
+  /// In it, this message translates to:
+  /// **'Episodio tra quelli che ti piacciono'**
+  String get podcastLiked;
+
+  /// No description provided for @podcastUnliked.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimosso da quelli che ti piacciono'**
+  String get podcastUnliked;
+
+  /// No description provided for @podcastLikedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Episodi che mi piacciono'**
+  String get podcastLikedTitle;
+
+  /// No description provided for @podcastLikedEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun episodio con il cuore'**
+  String get podcastLikedEmpty;
+
+  /// No description provided for @podcastLikedEmptyHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca il cuore su un episodio: lo ritrovi qui, anche se poi smetti di seguire il podcast.'**
+  String get podcastLikedEmptyHelp;
+
+  /// No description provided for @podcastNotFollowed.
+  ///
+  /// In it, this message translates to:
+  /// **'Podcast che non segui più'**
+  String get podcastNotFollowed;
+
+  /// No description provided for @podcastEmptyHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Cercali per nome o per categoria, oppure aggiungi un programma con l’indirizzo del suo feed.'**
+  String get podcastEmptyHelp;
+
+  /// No description provided for @podcastAddByAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi per indirizzo'**
+  String get podcastAddByAddress;
+
+  /// No description provided for @podcastAddHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla l’indirizzo del feed (RSS) del podcast.'**
+  String get podcastAddHint;
+
+  /// No description provided for @podcastLoadFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere i tuoi podcast'**
+  String get podcastLoadFailed;
+
+  /// No description provided for @podcastLoadFailedHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database non risponde. Il problema è nel Registro.'**
+  String get podcastLoadFailedHelp;
+
+  /// No description provided for @podcastFailingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 podcast non si aggiorna} other{{count} podcast non si aggiornano}}'**
+  String podcastFailingTitle(int count);
+
+  /// No description provided for @podcastFailingHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Il suo indirizzo non risponde. Gli episodi che hai già restano.} other{Il loro indirizzo non risponde. Gli episodi che hai già restano.}}'**
+  String podcastFailingHelp(int count);
+
+  /// No description provided for @podcastFeedUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'Feed non raggiungibile'**
+  String get podcastFeedUnreachable;
+
+  /// No description provided for @podcastRefreshProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{current} di {total}, {name}'**
+  String podcastRefreshProgress(int current, int total, String name);
+
+  /// No description provided for @podcastNoneMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun podcast seguito con «{query}»'**
+  String podcastNoneMatch(String query);
+
+  /// No description provided for @podcastNoneMatchHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco solo tra i podcast che segui. Per trovarne di nuovi usa Cerca.'**
+  String get podcastNoneMatchHelp;
+
+  /// No description provided for @podcastSearchInSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca «{query}» in Podcast'**
+  String podcastSearchInSearch(String query);
+
+  /// No description provided for @podcastsCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 podcast} other{{count} podcast}}'**
+  String podcastsCount(int count);
+
+  /// No description provided for @sortToListen.
+  ///
+  /// In it, this message translates to:
+  /// **'Da ascoltare'**
+  String get sortToListen;
+
+  /// No description provided for @sortEpisodeDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data dell’episodio'**
+  String get sortEpisodeDate;
+
+  /// No description provided for @sortHeartDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data del cuore'**
+  String get sortHeartDate;
 }
 
 class _AppLocalizationsDelegate

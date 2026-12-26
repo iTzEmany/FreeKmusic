@@ -10,7 +10,7 @@ import 'package:codecore/services/online/catalog/ytm_podcasts.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/services/podcast/podcast_service.dart';
 import 'package:codecore/services/podcast/ytm_podcast_sync.dart';
-import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
+import 'package:codecore/ui/screens/search/search_podcast_section.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,7 +110,7 @@ void main() {
       web: web,
       searchLimiter: RateLimiter(minGap: Duration.zero),
     );
-    await h.pump(tester, const PodcastsScreen(), extraOverrides: [
+    await h.pump(tester, const Scaffold(body: SearchPodcastSection(bar: null, oneRow: false)), extraOverrides: [
       podcastServiceProvider.overrideWithValue(service),
       ytmPodcastsProvider.overrideWithValue(ytm),
       ytmPodcastSyncProvider.overrideWithValue(_Sync(repo)),
@@ -119,8 +119,6 @@ void main() {
   }
 
   Future<void> search(WidgetTester tester, String term) async {
-    await tester.tap(find.byKey(const ValueKey('podcast-lens')));
-    await tester.pump(const Duration(milliseconds: 300));
     await tester.enterText(find.byType(TextField), term);
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await _settle(tester);
@@ -129,13 +127,13 @@ void main() {
   Future<void> subscribeTo(String title, String author, {String url = 'https://x/f'}) =>
       repo.subscribe(url, PodcastFeed(title: title, author: author, episodes: const []), now: 1);
 
-  group('Scopri', () {
-    testWidgets('the Italian chart lists the shows; followed ones say «Iscritto», the others «Iscriviti»', (tester) async {
+  group('discovery in Search', () {
+    testWidgets('the Italian chart lists the shows; followed ones say «Già seguito», the others «Segui»', (tester) async {
       await open(tester, before: () => subscribeTo('Lo Zoo di 105', 'Radio 105'));
       expect(find.text('Classifica italiana di Apple Podcasts'), findsOneWidget);
       expect(find.text('Tintoria'), findsOneWidget);
-      expect(find.text('Iscritto'), findsOneWidget);
-      expect(find.text('Iscriviti'), findsNWidgets(2));
+      expect(find.text('Già seguito'), findsOneWidget);
+      expect(find.text('Segui'), findsNWidgets(2));
       await h.dispose(tester);
     });
 
@@ -158,7 +156,7 @@ void main() {
       await h.dispose(tester);
     });
 
-    testWidgets('«Iscriviti» on a chart row asks Apple for the feed, then subscribes', (tester) async {
+    testWidgets('«Segui» on a chart row asks Apple for the feed, then follows', (tester) async {
       await open(tester);
       feeds['https://feeds.simplecast.com/EmVW7VGp'] = const PodcastFeed(title: 'Lo Zoo di 105', author: 'Radio 105', episodes: []);
       await tester.tap(find.byKey(const ValueKey('subscribe-apple-1591647170')));
@@ -230,11 +228,11 @@ void main() {
       await search(tester, 'tintoria');
       expect(find.byKey(const ValueKey('subscribed-ytm-MPSPa')), findsOneWidget);
       expect(find.text('Tintoria'), findsOneWidget);
-      expect(find.text('Iscritto'), findsOneWidget);
+      expect(find.text('Già seguito'), findsOneWidget);
       await h.dispose(tester);
     }, skip: !kEnableYoutube);
 
-    testWidgets('a YouTube Music row subscribes through the YouTube Music sync and turns «Iscritto»', (tester) async {
+    testWidgets('a YouTube Music row subscribes through the YouTube Music sync and turns «Già seguito»', (tester) async {
       await open(tester);
       ytm.hits = const [YtmShowHit(id: 'MPSPz', title: 'Solo su YouTube', author: 'Rai')];
       await search(tester, 'rai');

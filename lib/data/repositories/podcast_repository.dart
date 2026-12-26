@@ -11,13 +11,16 @@ part 'podcast_playback.dart';
 
 /// A podcast with what the list shows next to it.
 class PodcastSummary {
-  const PodcastSummary(this.podcast, this.episodeCount, this.toListen);
+  const PodcastSummary(this.podcast, this.episodeCount, this.toListen, {this.lastEpisodeAt});
 
   final Podcast podcast;
   final int episodeCount;
 
   /// Downloaded episodes not played yet.
   final int toListen;
+
+  /// When the newest dated episode came out.
+  final int? lastEpisodeAt;
 }
 
 /// An episode and its track (with the bookmark): a file when downloaded, else a
@@ -347,6 +350,8 @@ class PodcastRepository with _PodcastPlayback {
           'SELECT p.*, '
           '(SELECT COUNT(*) FROM podcast_episodes e WHERE e.podcast_id = p.id) '
           'AS episode_count, '
+          '(SELECT MAX(e.published_at) FROM podcast_episodes e WHERE e.podcast_id = p.id) '
+          'AS last_episode, '
           '(SELECT COUNT(*) FROM podcast_episodes e WHERE e.podcast_id = p.id '
           'AND e.played = 0 AND EXISTS (SELECT 1 FROM tracks t WHERE t.id = e.track_id '
           "AND t.path NOT LIKE 'http%' AND t.path NOT LIKE 'stream:%')) AS to_listen "
@@ -361,6 +366,7 @@ class PodcastRepository with _PodcastPlayback {
                 _db.podcasts.map(r.data),
                 r.read<int>('episode_count'),
                 r.read<int>('to_listen'),
+                lastEpisodeAt: r.readNullable<int>('last_episode'),
               ),
           ],
         );

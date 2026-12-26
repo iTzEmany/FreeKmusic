@@ -8,7 +8,7 @@ import 'package:codecore/ui/screens/radio/radio_station_row.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/podcast_discover_providers.dart';
 import 'package:codecore/ui/screens/library/library_shortcuts.dart';
-import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
+import 'package:codecore/ui/screens/podcast/podcast_discover_widgets.dart';
 import 'package:codecore/ui/widgets/card_shelf.dart';
 import 'package:codecore/ui/widgets/focus_ring_button.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';

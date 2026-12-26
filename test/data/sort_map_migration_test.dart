@@ -55,6 +55,7 @@ void main() {
         ListScreen.followed: 'title:asc',
         ListScreen.genres: 'trackCount:desc',
         ListScreen.podcasts: 'title:asc',
+        ListScreen.likedEpisodes: 'favorited:desc',
         ListScreen.radios: 'personal:asc',
       });
       await c.read(settingsProvider.notifier).flush();

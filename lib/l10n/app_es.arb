@@ -1564,9 +1564,7 @@
       }
     }
   },
-  "podcastsNotice": "Los podcasts solo se actualizan cuando tú lo pides.",
-  "podcastsEmpty": "No estás suscrito a ningún podcast.",
-  "podcastAdd": "Añadir un podcast",
+  "podcastsEmpty": "Todavía no sigues ningún podcast.",
   "podcastRefreshAll": "Actualizar todos",
   "podcastRefresh": "Actualizar",
   "podcastRefreshed": "{count, plural, =0{Ningún episodio nuevo} one{1 episodio nuevo} other{{count} episodios nuevos}}",
@@ -1586,10 +1584,10 @@
     }
   },
   "podcastFeedUrl": "Dirección del feed",
-  "podcastSubscribe": "Suscribirse",
+  "podcastSubscribe": "Seguir",
   "podcastSearchHint": "Busca un podcast por nombre",
   "podcastSearchNone": "No se ha encontrado ningún podcast",
-  "podcastSubscribed": "Suscrito a «{name}»",
+  "podcastSubscribed": "Ahora sigues «{name}»",
   "@podcastSubscribed": {
     "placeholders": {
       "name": {
@@ -3180,12 +3178,11 @@
   "mergedArtistsSplitAll": "Separar todo",
   "notSameTitle": "Marcados como distintos",
   "notSameRemove": "Quitar",
-  "podcastYours": "Tus podcasts",
   "podcastDiscover": "Descubrir",
   "podcastChartTitle": "Lista de Apple Podcasts, Italia",
   "podcastGenreAll": "Todos",
   "podcastSearchLens": "Buscar podcasts",
-  "podcastSubscribedLabel": "Suscrito",
+  "podcastSubscribedLabel": "Siguiendo",
   "podcastOriginApple": "Apple Podcasts",
   "podcastChartError": "La lista no responde. Pasa, no es culpa tuya.",
   "podcastNoFeed": "Apple no tiene un feed para este podcast.",
@@ -3206,7 +3203,7 @@
   "podcastGenreGovernment": "Gobierno",
   "podcastGenreHistory": "Historia",
   "podcastGenreTrueCrime": "True crime",
-  "podcastSubscribeTo": "Suscribirse a {name}",
+  "podcastSubscribeTo": "Seguir {name}",
   "@podcastSubscribeTo": {
     "placeholders": {
       "name": {
@@ -6317,5 +6314,75 @@
     }
   },
   "searchTop100Open": "Abrir el Top 100",
-  "searchChangeCountry": "Cambiar país"
+  "searchChangeCountry": "Cambiar país",
+  "podcastLiked": "Episodio entre los que te gustan",
+  "podcastUnliked": "Quitado de los que te gustan",
+  "podcastLikedTitle": "Episodios que me gustan",
+  "podcastLikedEmpty": "Ningún episodio con corazón",
+  "podcastLikedEmptyHelp": "Toca el corazón de un episodio: lo encuentras aquí, aunque luego dejes de seguir el podcast.",
+  "podcastNotFollowed": "Podcast que ya no sigues",
+  "podcastEmptyHelp": "Búscalos por nombre o categoría, o añade un programa con la dirección de su feed.",
+  "podcastAddByAddress": "Añadir por dirección",
+  "podcastAddHint": "Pega la dirección del feed (RSS) del podcast.",
+  "podcastLoadFailed": "No puedo leer tus podcasts",
+  "podcastLoadFailedHelp": "La base de datos no responde. El problema está en el Registro.",
+  "podcastFailingTitle": "{count, plural, one{1 podcast no se actualiza} other{{count} podcasts no se actualizan}}",
+  "@podcastFailingTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastFailingHelp": "{count, plural, one{Su dirección no responde. Los episodios que ya tienes se quedan.} other{Sus direcciones no responden. Los episodios que ya tienes se quedan.}}",
+  "@podcastFailingHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastFeedUnreachable": "Feed no disponible",
+  "podcastRefreshProgress": "{current} de {total}, {name}",
+  "@podcastRefreshProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastNoneMatch": "Ningún podcast seguido con «{query}»",
+  "@podcastNoneMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastNoneMatchHelp": "Solo busco entre los podcasts que sigues. Para encontrar otros usa Buscar.",
+  "podcastSearchInSearch": "Buscar «{query}» en Podcasts",
+  "@podcastSearchInSearch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastsCount": "{count, plural, one{1 podcast} other{{count} podcasts}}",
+  "@podcastsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortToListen": "Por escuchar",
+  "sortEpisodeDate": "Fecha del episodio",
+  "sortHeartDate": "Fecha del corazón"
 }

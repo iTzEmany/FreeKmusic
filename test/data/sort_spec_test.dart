@@ -32,7 +32,8 @@ void main() {
       'favorites': '$tracks favorited',
       'followed': 'title followed',
       'genres': 'title trackCount',
-      'podcasts': 'title lastEpisode',
+      'podcasts': 'title lastEpisode toListen',
+      'likedEpisodes': 'favorited title album published duration',
       'radios': 'personal title added',
     });
   });

@@ -56,7 +56,7 @@ class _Web implements WebClient {
   }) async => null;
 }
 
-/// «Scopri» never asks the network in these tests (podcast_discover_test covers it).
+/// The catalog never asks the network in these tests (podcast_discover_test covers it).
 final _noDiscover = [
   podcastGenresProvider.overrideWith((ref) async => const []),
   podcastChartProvider.overrideWith((ref, genre) async => const []),
@@ -233,17 +233,17 @@ void main() {
 
   group('the list', () {
     testWidgets(
-      'empty: only «Scopri», nothing to refresh, and «+» offers to add one',
+      'empty: the way to Search, «+» by address, «Aggiorna» off',
       (tester) async {
         await open(tester, const PodcastsScreen());
         expect(find.text('Podcast'), findsOneWidget);
-        expect(find.text('I tuoi podcast'), findsNothing);
-        expect(find.text('Scopri'), findsOneWidget);
-        expect(find.text('Non sei iscritto a nessun podcast.'), findsOneWidget);
-        expect(find.widgetWithText(FilledButton, 'Aggiungi podcast'), findsOneWidget);
+        expect(find.text('Scopri'), findsNothing, reason: 'discovery lives in Search');
+        expect(find.text('Non segui ancora nessun podcast.'), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, 'Cerca podcast'), findsOneWidget);
+        expect(find.widgetWithText(OutlinedButton, 'Aggiungi per indirizzo'), findsOneWidget);
         expect(
-          find.byKey(const ValueKey('refresh-all')),
-          findsNothing,
+          tester.widget<IconButton>(find.byKey(const ValueKey('refresh-all'))).onPressed,
+          isNull,
           reason: 'nothing to refresh',
         );
 
@@ -260,7 +260,7 @@ void main() {
     );
 
     testWidgets(
-      '«I tuoi podcast»: a row by name, saying how many downloaded episodes wait, and the note that nothing updates by itself',
+      'the followed shows by name, saying how many downloaded episodes wait',
       (tester) async {
         await open(tester, const PodcastsScreen());
         final b = await subscribe(
@@ -273,16 +273,14 @@ void main() {
         await download(b, '1');
         await show(tester, const PodcastsScreen());
 
-        expect(find.text('I tuoi podcast'), findsOneWidget);
-        expect(
-          find.textContaining('I podcast si aggiornano solo quando lo chiedi.'),
-          findsOneWidget,
-        );
-        final alpha = tester.getTopLeft(find.text('Alpha show')).dx;
-        final beta = tester.getTopLeft(find.text('beta show')).dx;
+        Finder tile(String title) => find.ancestor(of: find.text(title), matching: find.byType(InkWell)).first;
+        await tester.ensureVisible(tile('beta show'));
+        await tester.pump();
+        final alpha = tester.getTopLeft(tile('Alpha show')).dx;
+        final beta = tester.getTopLeft(tile('beta show')).dx;
         expect(alpha, lessThan(beta));
         expect(
-          find.text('1 da ascoltare'),
+          find.descendant(of: find.byKey(ValueKey('podcast-$b')), matching: find.text('1')),
           findsOneWidget,
           reason: 'only beta has a downloaded episode left',
         );
@@ -361,7 +359,7 @@ void main() {
           findsNothing,
           reason: 'the sheet closed',
         );
-        expect(find.textContaining('Iscritto a'), findsOneWidget);
+        expect(find.textContaining('Ora segui'), findsOneWidget);
         await h.dispose(tester);
       },
     );
@@ -398,57 +396,6 @@ void main() {
         await h.dispose(tester);
       },
     );
-
-    testWidgets('by name: the directory results can be picked', (tester) async {
-      await openSheet(tester);
-      web.json = {
-        'results': [
-          {
-            'collectionName': 'Radiolab',
-            'artistName': 'WNYC Studios',
-            'feedUrl': 'https://feeds.simplecast.com/x',
-            'trackCount': 871,
-          },
-          {'collectionName': 'No feed here'},
-        ],
-      };
-      feeds['https://feeds.simplecast.com/x'] = PodcastFeed(
-        title: 'Radiolab',
-        episodes: [_ep('1', 'One')],
-      );
-
-      await tester.enterText(
-        find.byKey(const ValueKey('podcast-search')),
-        'radiolab',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.search);
-      await _settle(tester);
-      expect(find.text('Radiolab'), findsOneWidget);
-      expect(find.text('No feed here'), findsNothing);
-      expect(find.textContaining('WNYC Studios, 871 episodi'), findsOneWidget);
-
-      await tester.tap(
-        find.byKey(const ValueKey('hit-https://feeds.simplecast.com/x')),
-      );
-      await _settle(tester);
-      expect((await tester.runAsync(() => repo.all()))!.map((x) => x.title), [
-        'Radiolab',
-      ]);
-      await h.dispose(tester);
-    });
-
-    testWidgets('a search with no results says so', (tester) async {
-      await openSheet(tester);
-      web.json = {'results': <Object>[]};
-      await tester.enterText(
-        find.byKey(const ValueKey('podcast-search')),
-        'zzz',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.search);
-      await _settle(tester);
-      expect(find.text('Nessun podcast trovato'), findsOneWidget);
-      await h.dispose(tester);
-    });
   });
 
   group('one podcast', () {
@@ -1089,10 +1036,6 @@ void main() {
       expect(find.bySemanticsLabel('Podcast, 2 seguiti'), findsOneWidget);
       await tester.tap(find.text('Podcast'));
       await _settle(tester);
-      expect(
-        find.text('I podcast si aggiornano solo quando lo chiedi.'),
-        findsOneWidget,
-      );
       expect(
         find.descendant(
           of: find.byType(PodcastsScreen),

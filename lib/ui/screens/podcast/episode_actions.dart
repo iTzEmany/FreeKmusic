@@ -23,6 +23,7 @@ import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/track_actions.dart';
 import '../playlists/playlist_dialogs.dart';
+import 'liked_episodes_screen.dart';
 
 /// «Elimina il file»: one confirmation (with the number when several), then the files go one by one
 /// and the episodes stay listed (D-787). Null when cancelled; else the ids whose file could not be deleted
@@ -122,10 +123,25 @@ Future<void> _favorite(
   if (tracks.isEmpty || !context.mounted) return;
   final r = await ref.read(trackOpsProvider).toggleFavorites(tracks);
   if (!context.mounted) return;
-  showUndoSnack(
-    context,
-    r.added ? l.favoritesAdded(r.count) : l.favoritesRemoved(r.count),
-    r.undo,
+  final messenger = ScaffoldMessenger.of(context);
+  // Taken now: the page may be gone when «Apri» is tapped.
+  final navigator = Navigator.of(context);
+  showSnackOn(
+    messenger,
+    r.added ? l.podcastLiked : l.podcastUnliked,
+    action: SnackBarAction(label: l.undo, onPressed: r.undo),
+    extra: TextButton(
+      key: const ValueKey('open-liked'),
+      style: TextButton.styleFrom(
+        foregroundColor: Theme.of(context).snackBarTheme.actionTextColor,
+        minimumSize: const Size(CcDims.gap48, CcDims.gap48),
+      ),
+      onPressed: () {
+        messenger.hideCurrentSnackBar();
+        navigator.push(MaterialPageRoute<void>(builder: (_) => const LikedEpisodesScreen(onMenu: showEpisodeActions)));
+      },
+      child: Text(l.sharedFileOpen),
+    ),
   );
 }
 

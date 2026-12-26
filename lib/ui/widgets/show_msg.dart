@@ -62,6 +62,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showSnackOn(
   SnackBarAction? action,
   bool persist = false,
   Duration? duration,
+  Widget? extra,
 }) {
   final d =
       duration ??
@@ -73,7 +74,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showSnackOn(
   messenger.clearSnackBars();
   return messenger.showSnackBar(
     SnackBar(
-      content: CcSnackContent(text, d),
+      content: CcSnackContent(text, d, extra: extra),
       action: action,
       // Never Flutter's persist: every snackbar times out (D-541). With TalkBack on,
       // Flutter itself still keeps one with an action until it is used.
@@ -91,7 +92,10 @@ const _snackEnter = CcMotion.sheet; // Flutter's snackbar entrance: its timer st
 /// tab dot). Same [duration] as the SnackBar. Not read by TalkBack; with animations
 /// off the ring stays full.
 class CcSnackContent extends StatelessWidget {
-  const CcSnackContent(this.text, this.duration, {super.key});
+  const CcSnackContent(this.text, this.duration, {super.key, this.extra});
+
+  /// A second control beside the snackbar's one action.
+  final Widget? extra;
   final String text;
   final Duration duration;
 
@@ -113,6 +117,7 @@ class CcSnackContent extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: Text(text)),
+        ?extra,
         const SizedBox(width: CcDims.gap12),
         ExcludeSemantics(
           child: SizedBox(

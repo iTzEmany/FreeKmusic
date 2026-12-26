@@ -137,7 +137,7 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
       title: podcast.title,
       groups: [
         [
-          CcAction(
+          if (podcast.followed) CcAction(
             icon: Icons.bookmark_remove_outlined,
             label: l.podcastUnfollowLabel(podcast.title),
             value: _PodcastAction.unfollow,

@@ -14,11 +14,17 @@ enum SortKey {
   albumCount,
   favorited,
   followed,
-  lastEpisode;
+  lastEpisode,
+
+  /// Downloaded episodes not heard yet (podcasts).
+  toListen,
+
+  /// The date an episode came out.
+  published;
 
   /// Direction a criterion starts with in the Library: latest and most first.
   bool get ascendingByDefault => switch (this) {
-    added || recent || plays || favorited || followed || lastEpisode => false,
+    added || recent || plays || favorited || followed || lastEpisode || toListen || published => false,
     _ => true,
   };
 
@@ -108,7 +114,9 @@ enum ListScreen {
   favorites([..._trackKeys, SortKey.favorited]),
   followed([SortKey.title, SortKey.followed]),
   genres([SortKey.title, SortKey.trackCount]),
-  podcasts([SortKey.title, SortKey.lastEpisode]),
+  podcasts([SortKey.title, SortKey.lastEpisode, SortKey.toListen]),
+  /// «Episodi che mi piacciono»; `album` is the podcast there.
+  likedEpisodes([SortKey.favorited, SortKey.title, SortKey.album, SortKey.published, SortKey.duration]),
   radios([SortKey.personal, SortKey.title, SortKey.added]);
 
   const ListScreen(this.keys);

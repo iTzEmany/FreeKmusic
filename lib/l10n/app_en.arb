@@ -1564,9 +1564,7 @@
       }
     }
   },
-  "podcastsNotice": "Podcasts are only refreshed when you ask.",
-  "podcastsEmpty": "You are not subscribed to any podcast.",
-  "podcastAdd": "Add a podcast",
+  "podcastsEmpty": "You don’t follow any podcast yet.",
   "podcastRefreshAll": "Refresh all",
   "podcastRefresh": "Refresh",
   "podcastRefreshed": "{count, plural, =0{No new episodes} one{1 new episode} other{{count} new episodes}}",
@@ -1586,10 +1584,10 @@
     }
   },
   "podcastFeedUrl": "Feed address",
-  "podcastSubscribe": "Subscribe",
+  "podcastSubscribe": "Follow",
   "podcastSearchHint": "Search a podcast by name",
   "podcastSearchNone": "No podcast found",
-  "podcastSubscribed": "Subscribed to “{name}”",
+  "podcastSubscribed": "You now follow “{name}”",
   "@podcastSubscribed": {
     "placeholders": {
       "name": {
@@ -3180,12 +3178,11 @@
   "mergedArtistsSplitAll": "Split all",
   "notSameTitle": "Marked as different",
   "notSameRemove": "Remove",
-  "podcastYours": "Your podcasts",
   "podcastDiscover": "Discover",
   "podcastChartTitle": "Apple Podcasts top chart, Italy",
   "podcastGenreAll": "All",
   "podcastSearchLens": "Search podcasts",
-  "podcastSubscribedLabel": "Subscribed",
+  "podcastSubscribedLabel": "Following",
   "podcastOriginApple": "Apple Podcasts",
   "podcastChartError": "The chart is not responding. It happens, it is not your fault.",
   "podcastNoFeed": "Apple has no feed for this podcast.",
@@ -3206,7 +3203,7 @@
   "podcastGenreGovernment": "Government",
   "podcastGenreHistory": "History",
   "podcastGenreTrueCrime": "True Crime",
-  "podcastSubscribeTo": "Subscribe to {name}",
+  "podcastSubscribeTo": "Follow {name}",
   "@podcastSubscribeTo": {
     "placeholders": {
       "name": {
@@ -6320,5 +6317,75 @@
     }
   },
   "searchTop100Open": "Open the Top 100",
-  "searchChangeCountry": "Change country"
+  "searchChangeCountry": "Change country",
+  "podcastLiked": "Episode added to the ones you like",
+  "podcastUnliked": "Removed from the ones you like",
+  "podcastLikedTitle": "Episodes I like",
+  "podcastLikedEmpty": "No episode with a heart",
+  "podcastLikedEmptyHelp": "Tap the heart on an episode: you find it here, even if you later unfollow the podcast.",
+  "podcastNotFollowed": "Podcast you no longer follow",
+  "podcastEmptyHelp": "Search by name or category, or add a show with the address of its feed.",
+  "podcastAddByAddress": "Add by address",
+  "podcastAddHint": "Paste the address of the podcast feed (RSS).",
+  "podcastLoadFailed": "I can’t read your podcasts",
+  "podcastLoadFailedHelp": "The database does not answer. The problem is in the Log.",
+  "podcastFailingTitle": "{count, plural, one{1 podcast does not update} other{{count} podcasts do not update}}",
+  "@podcastFailingTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastFailingHelp": "{count, plural, one{Its address does not answer. The episodes you have stay.} other{Their addresses do not answer. The episodes you have stay.}}",
+  "@podcastFailingHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastFeedUnreachable": "Feed unreachable",
+  "podcastRefreshProgress": "{current} of {total}, {name}",
+  "@podcastRefreshProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastNoneMatch": "No followed podcast with “{query}”",
+  "@podcastNoneMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastNoneMatchHelp": "Only the podcasts you follow are searched. To find new ones use Search.",
+  "podcastSearchInSearch": "Search “{query}” in Podcasts",
+  "@podcastSearchInSearch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastsCount": "{count, plural, one{1 podcast} other{{count} podcasts}}",
+  "@podcastsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortToListen": "To listen to",
+  "sortEpisodeDate": "Episode date",
+  "sortHeartDate": "Date of the heart"
 }

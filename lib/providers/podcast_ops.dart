@@ -21,11 +21,23 @@ class PodcastOps {
 
   /// Reads every feed again: it shows in the Activity centre and leaves a
   /// line in the Registro, failed if any feed (or the whole run) failed.
-  Future<RefreshReport> refreshAll() async {
+  /// [onProgress] is told which show is about to be read ([done] of [total] already are).
+  Future<RefreshReport> refreshAll({void Function(int done, int total, String title)? onProgress}) async {
     _ref.read(podcastRefreshingProvider.notifier).set(true);
     var failed = true;
     try {
-      final report = await _ref.read(podcastServiceProvider).refreshAll();
+      // The same list, in the same order, the service reads.
+      final shows = onProgress == null ? null : await _ref.read(podcastRepositoryProvider).allFollowed();
+      var done = 0;
+      final report = await _ref.read(podcastServiceProvider).refreshAll(
+        proceed: shows == null
+            ? null
+            : () async {
+                if (done < shows.length) onProgress!(done, shows.length, shows[done].title);
+                done++;
+                return true;
+              },
+      );
       failed = report.failed.isNotEmpty;
       return report;
     } finally {
