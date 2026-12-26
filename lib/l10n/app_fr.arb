@@ -6516,5 +6516,16 @@
   "genreMixOnTitle": "Casuale+ activé",
   "genreMixOnHelp": "Après vos titres viennent des suggestions en ligne, marquées « Suggéré ». Elles ne sont pas enregistrées.",
   "genreMixNone": "Aucune suggestion trouvée pour ce genre",
-  "searchNoMusic": "Cette version ne recherche pas de musique en ligne"
+  "searchNoMusic": "Cette version ne recherche pas de musique en ligne",
+  "searchTopArtistsTitle": "Vos artistes les plus écoutés",
+  "searchTop100Title": "Top 100, {country}",
+  "@searchTop100Title": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTop100Open": "Ouvrir le Top 100",
+  "searchChangeCountry": "Changer de pays"
 }

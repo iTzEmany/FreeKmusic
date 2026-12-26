@@ -231,7 +231,7 @@ Future<CollectionPage> _readChart(Ref ref, ChartRef r) async {
   final done = ref.read(resolvedMatchesProvider(r));
   return CollectionPage(
     ExternalCollection(
-      title: 'Top 20 ${g.id}', // the page titles itself from the genre label
+      title: 'Top ${g.limit} ${g.id}', // the page titles itself (see chartTitleOf)
       kind: CollectionKind.playlist,
       sourceUrl: 'chart:$key',
       tracks: tracks,
@@ -282,7 +282,7 @@ Future<({bool apple, List<ExternalTrack> tracks})?> _fetchChart(
       return (
         apple: true,
         tracks: [
-          for (final (i, t) in songs.take(20).indexed)
+          for (final (i, t) in songs.take(g.limit).indexed)
             ExternalTrack(title: t.title, artists: [if (t.artist.isNotEmpty) t.artist], key: '$i'),
         ],
       );

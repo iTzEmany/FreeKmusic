@@ -18045,6 +18045,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Questa versione non cerca musica online'**
   String get searchNoMusic;
+
+  /// No description provided for @searchTopArtistsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi artisti più ascoltati'**
+  String get searchTopArtistsTitle;
+
+  /// No description provided for @searchTop100Title.
+  ///
+  /// In it, this message translates to:
+  /// **'Top 100, {country}'**
+  String searchTop100Title(String country);
+
+  /// No description provided for @searchTop100Open.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la Top 100'**
+  String get searchTop100Open;
+
+  /// No description provided for @searchChangeCountry.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia paese'**
+  String get searchChangeCountry;
 }
 
 class _AppLocalizationsDelegate

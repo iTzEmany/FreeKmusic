@@ -20,6 +20,7 @@ const _sameAsItalian = {
   'karaoke',
   'densityLarge', // es, fr and pt
   'karaokePercent', // only a placeholder and a unit
+  'searchTop100Title', // «Top 100, {country}» in every language
   'chartGenrePop',
   'eqPresetRock',
   'eqPresetPop',

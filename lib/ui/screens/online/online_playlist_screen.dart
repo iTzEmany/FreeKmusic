@@ -249,7 +249,8 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
     // A chart titles itself from the genre label; the line under it says where it comes from.
     final chartInfo = first?.chart;
     final collection = source is ChartRef
-        ? first?.collection.withTitle(l.chartTitle(chartGenreLabel(l, source.genre.id)))
+        ? first?.collection.withTitle(
+            chartTitleOf(l, Localizations.localeOf(context).languageCode, source.genre, chartInfo!.country))
         : first?.collection;
     final data = collection == null
         ? null

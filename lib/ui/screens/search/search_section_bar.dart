@@ -30,10 +30,12 @@ class SearchSectionBar extends StatelessWidget {
       final on = s == selected;
       final fg = on ? cc.bg : cc.textMuted;
       const radius = BorderRadius.all(Radius.circular(CcDims.rGrid));
+      // «Musica, Scheda 1 di 3», plus «selezionato» from the flag.
+      final position = MaterialLocalizations.of(context).tabLabel(tabIndex: sections.indexOf(s) + 1, tabCount: sections.length);
       return Semantics(
         button: true,
         selected: on,
-        label: names[s],
+        label: '${names[s]}, $position',
         excludeSemantics: true,
         onTap: () => onSelect(s),
         child: FocusRing(

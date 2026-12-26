@@ -6309,5 +6309,16 @@
   "genreMixOnTitle": "Casuale+ is on",
   "genreMixOnHelp": "Online suggestions follow your tracks, marked “Suggested”. They are not saved.",
   "genreMixNone": "No suggestions found for this genre",
-  "searchNoMusic": "This version does not search music online"
+  "searchNoMusic": "This version does not search music online",
+  "searchTopArtistsTitle": "Your most played artists",
+  "searchTop100Title": "Top 100, {country}",
+  "@searchTop100Title": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTop100Open": "Open the Top 100",
+  "searchChangeCountry": "Change country"
 }

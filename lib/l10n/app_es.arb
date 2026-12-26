@@ -6306,5 +6306,16 @@
   "genreMixOnTitle": "Casuale+ activado",
   "genreMixOnHelp": "Después de tus canciones aparecen sugerencias en línea, marcadas «Sugerida». No se guardan.",
   "genreMixNone": "No se han encontrado sugerencias para este género",
-  "searchNoMusic": "Esta versión no busca música en línea"
+  "searchNoMusic": "Esta versión no busca música en línea",
+  "searchTopArtistsTitle": "Tus artistas más escuchados",
+  "searchTop100Title": "Top 100, {country}",
+  "@searchTop100Title": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTop100Open": "Abrir el Top 100",
+  "searchChangeCountry": "Cambiar país"
 }

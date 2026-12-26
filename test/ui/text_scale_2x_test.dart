@@ -42,6 +42,7 @@ import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
 import 'package:codecore/ui/screens/playlists/add_tracks_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
+import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/ui/screens/share/track_picker_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +76,23 @@ void main() {
     'add tracks': (const AddTracksScreen(playlistId: 1), false),
     'track picker': (const TrackPickerScreen(), false),
   };
+  // The other two sections of Search, also as the lite build has them (265.8).
+  for (final (section, music) in const [('podcast', true), ('radio', true), ('podcast', false), ('radio', false)]) {
+    testWidgets('search $section${music ? '' : ', without Music'} has no overflow at 200% text', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = await Harness.create(tester, tracks: 2);
+      await h.pump(tester, const SearchScreen(), textScale: 2, extraOverrides: [searchHasMusicProvider.overrideWithValue(music)]);
+      await tester.tap(find.byKey(ValueKey('search-section-$section')));
+      await tester.runAsync(() => pumpEventQueue(times: 100));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      await h.dispose(tester);
+    });
+  }
+
   for (final e in screens.entries) {
     testWidgets('${e.key} has no overflow at 200% text', (tester) async {
       tester.view.physicalSize = const Size(400, 800);

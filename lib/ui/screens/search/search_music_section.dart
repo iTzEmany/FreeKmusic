@@ -26,10 +26,11 @@ import '../../widgets/track_row.dart';
 import '../youtube/online_results.dart';
 import '../online/online_playlist_screen.dart';
 import 'chart_genre_labels.dart';
+import 'search_music_extras.dart';
 import 'search_section_bar.dart';
 
 /// Search › Music: online only (D-355, the library is searched from Library).
-/// Under the field: recent searches and the Top 20 genre grid.
+/// Under the field: recent searches, top artists, Top 100 and the Top 20 genre grid.
 class SearchMusicSection extends ConsumerStatefulWidget {
   const SearchMusicSection({super.key, required this.bar, required this.oneRow});
 
@@ -211,7 +212,7 @@ class _TypingResults extends ConsumerWidget {
   }
 }
 
-/// Recent searches, then the 12 macro-genres that open a Top 20 (D-591).
+/// Recent searches, top artists, Top 100, then the 12 macro-genres that open a Top 20 (D-591).
 class _EmptyQuery extends ConsumerWidget {
   const _EmptyQuery({required this.onRecent});
 
@@ -245,6 +246,8 @@ class _EmptyQuery extends ConsumerWidget {
               ),
             ),
           ),
+        const SliverToBoxAdapter(child: SearchTopArtists()),
+        const SliverToBoxAdapter(child: SearchTop100()),
         SliverToBoxAdapter(child: SectionHeader(l.chartGridTitle)),
         GenreGrid(
           columns: 3,

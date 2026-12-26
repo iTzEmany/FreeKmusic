@@ -11854,4 +11854,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get searchNoMusic =>
       'Cette version ne recherche pas de musique en ligne';
+
+  @override
+  String get searchTopArtistsTitle => 'Vos artistes les plus écoutés';
+
+  @override
+  String searchTop100Title(String country) {
+    return 'Top 100, $country';
+  }
+
+  @override
+  String get searchTop100Open => 'Ouvrir le Top 100';
+
+  @override
+  String get searchChangeCountry => 'Changer de pays';
 }

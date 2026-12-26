@@ -37,6 +37,8 @@ import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/cc_search_field.dart';
+import 'package:codecore/providers/nav_providers.dart' show SearchSection;
+import 'package:codecore/ui/screens/search/search_section_bar.dart';
 import 'package:codecore/ui/screens/library/library_shortcuts.dart';
 import 'package:codecore/ui/widgets/shuffle_button.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
@@ -144,6 +146,21 @@ void main() {
     expect(play.flagsCollection.isButton, isTrue);
     expect(play.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
     await h.dispose(tester);
+  });
+
+  testWidgets('the Search buttons say name, place and the picked one', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('it'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: buildThemeFromColors(CcColors.notte, false),
+      home: Scaffold(
+        body: SearchSectionBar(sections: SearchSection.values, selected: SearchSection.music, onSelect: (_) {}),
+      ),
+    ));
+    final music = tester.getSemantics(find.bySemanticsLabel('Musica, Scheda 1 di 3'));
+    expect(music.flagsCollection.isSelected, Tristate.isTrue);
+    expect(find.bySemanticsLabel('Radio, Scheda 3 di 3'), findsOneWidget);
   });
 
   testWidgets('search field is named by its hint', (tester) async {

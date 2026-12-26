@@ -117,8 +117,8 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-087 | Cerca (tab, build full) | `lib/ui/screens/search/search_screen.dart:26 (SearchScreen)` | Campo unico: libreria e YouTube/YouTube Music, ricerche recenti, griglia dei generi, link incollati | D-399, D-430 · fase 11 d4ca85f0 2026-10-16 | recentSearches |
-| FE-088 | Ricerche recenti | `lib/ui/screens/search/search_screen.dart:86` | Elenco con rimozione di una voce; nelle impostazioni sincronizzabili | fase 11 d4ca85f0 2026-10-16 | recentSearches |
+| FE-087 | Cerca (tab, build full) | `lib/ui/screens/search/search_screen.dart:26 (SearchScreen)` | Tre sezioni (Musica, Podcast, Radio), un campo per sezione; in Musica libreria e YouTube/YouTube Music, link incollati, ricerche recenti, artisti più ascoltati, Top 100 con scelta del paese, griglia dei generi | D-399, D-430 · fase 11 d4ca85f0 2026-10-16 | recentSearches |
+| FE-088 | Ricerche recenti | `lib/ui/screens/search/search_screen.dart:86` | Solo in Cerca › Musica: una riga di chip con rimozione di una voce; nelle impostazioni sincronizzabili | fase 11 d4ca85f0 2026-10-16 | recentSearches |
 | FE-284 | Cronologia della ricerca in Libreria | `lib/ui/screens/library/library_recent_searches.dart` | Elenco di ricerche recenti sotto il campo; si salva su Invio o al tocco di un risultato, separata da quella online | D-1048 · 236 bdbd5870 2026-12-18 | recentLibrarySearches |
 | FE-287 | Playlist degli utenti YTM nella ricerca online | `lib/ui/screens/youtube/online_results_rows.dart (PlaylistsRow)` | Filtro e riga «Playlist» (solo flavor `full`); il tocco apre l'elenco via yt-dlp; filtro InnerTube provato dal vivo il 2026-12-18 | D-1055 · 238 d7dae507 2026-12-18 |  |
 | FE-089 | Pagina di un genere (classifiche e mix) | `lib/ui/screens/search/genre_screen.dart:96 (GenreScreen)` | Classifica del genere per paese e «Mix del genere» che parte come coda | fase 11 d4ca85f0 2026-10-16 | chartCountry |
@@ -200,14 +200,14 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-141 | Radio | `lib/ui/screens/radio/radio_screen.dart:21 (RadioScreen)` | Cerca, generi, vicino a te, preferite, ordina le tue | D-370 · 33 054af9dd 2026-10-22 | radioCountry, radioRegion, radioOnlyCountry |
+| FE-141 | Radio | `lib/ui/screens/radio/radio_screen.dart:21 (RadioScreen)` | Cerca, generi, vicino a te, preferite, ordina le tue; la scoperta è anche in Cerca › Radio | D-370 · 33 054af9dd 2026-10-22 | radioCountry, radioRegion, radioOnlyCountry |
 | FE-142 | Paese e regione della radio | `lib/ui/screens/radio/radio_region_sheet.dart` | Sceglie paese e regione per «Vicino a te» | 33 054af9dd 2026-10-22 | radioCountry, radioRegion |
 | FE-143 | Aggiungi stazione a mano | `lib/ui/screens/radio/add_station_dialog.dart` | Indirizzo, prova, nome; anche da un link playlist | 33 054af9dd 2026-10-22 |  |
 | FE-144 | Foglio e azioni della stazione | `lib/ui/screens/radio/radio_station_sheet.dart` | Salva, rinomina, rimuovi, vai al sito | 33 054af9dd 2026-10-22 |  |
 | FE-145 | Avviso dei dati della radio | `lib/services/radio/radio_prefs.dart` | Mostra una sola volta quanti dati consuma; ricorda l'ultimo aggiornamento | 33 054af9dd 2026-10-22 | radioDataNoticeSeen, radioRefreshedAt |
 | FE-146 | Aggiornamento delle stazioni salvate | `lib/services/radio/saved_refresh.dart` | Riallinea le stazioni salvate con il catalogo | 33 054af9dd 2026-10-22 | radioRefreshedAt |
 | FE-147 | Brano in onda e titolo ICY | `lib/ui/widgets/radio_now.dart` | Titolo corrente dalla stazione; cerca il brano | 33 efa24254 2026-10-22 |  |
-| FE-148 | Podcast | `lib/ui/screens/podcast/podcasts_screen.dart:32 (PodcastsScreen)` | Iscrizioni, scopri per genere, classifica, aggiorna tutto | D-387 · fase 23 85685080 2026-10-17 | podcastEpisodeOrder |
+| FE-148 | Podcast | `lib/ui/screens/podcast/podcasts_screen.dart:32 (PodcastsScreen)` | Iscrizioni, scopri per genere, classifica, aggiorna tutto; la scoperta è anche in Cerca › Podcast | D-387 · fase 23 85685080 2026-10-17 | podcastEpisodeOrder |
 | FE-149 | Pagina del podcast | `lib/ui/screens/podcast/podcast_detail_screen.dart:44 (PodcastDetailScreen)` | Episodi con filtri, ordine, scarica, ascolta, segna ascoltato | D-403 · fase 23 85685080 2026-10-17 | podcastEpisodeOrder |
 | FE-150 | Anteprima senza iscrizione | `lib/ui/screens/podcast/podcast_preview_screen.dart:70 (PodcastPreviewScreen)` | Ascolta in streaming senza seguire | fase 102 09ae16e0 2026-11-09 |  |
 | FE-151 | Iscriviti a un podcast | `lib/ui/screens/podcast/podcast_subscribe_sheet.dart` | Da indirizzo del feed o ricerca | fase 23 85685080 2026-10-17 |  |

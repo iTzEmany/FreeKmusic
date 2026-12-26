@@ -7356,5 +7356,16 @@
   "genreMixOnTitle": "Casuale+ attivo",
   "genreMixOnHelp": "Dopo i tuoi brani compaiono suggerimenti online, segnati «Suggerito». Non vengono salvati.",
   "genreMixNone": "Nessun suggerimento trovato per questo genere",
-  "searchNoMusic": "Questa versione non cerca musica online"
+  "searchNoMusic": "Questa versione non cerca musica online",
+  "searchTopArtistsTitle": "I tuoi artisti più ascoltati",
+  "searchTop100Title": "Top 100, {country}",
+  "@searchTop100Title": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTop100Open": "Apri la Top 100",
+  "searchChangeCountry": "Cambia paese"
 }
