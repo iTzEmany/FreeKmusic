@@ -44,7 +44,7 @@ import 'data/settings/settings_store.dart';
 import 'providers/external_share_actions.dart' show shareCardPainterProvider;
 import 'ui/widgets/share_card_maker.dart' show shareCardMaker;
 import 'providers/database_providers.dart';
-import 'providers/jam_hold.dart' show jamReleasedProvider;
+import 'providers/jam_hold.dart' show jamReleasedProvider, jamSettledProvider;
 import 'providers/jam_providers.dart' show jamProvider;
 import 'providers/task_removal_wiring.dart';
 import 'providers/jam_ui_models.dart' show JamRole;
@@ -396,6 +396,7 @@ Future<void> main(List<String> args) async {
       ytDlpServiceProvider.overrideWithValue(ytDlp),
       playbackPersistenceProvider.overrideWithValue(persistence),
       jamReleasedProvider.overrideWithValue(handler.taskRemoval.jamOver),
+      jamSettledProvider.overrideWithValue(handler.taskRemoval.recheck),
       playerErrorsProvider.overrideWithValue(errors.stream),
       coversDirProvider.overrideWithValue(covers.dir),
       streamCacheProvider.overrideWithValue(streamCache),

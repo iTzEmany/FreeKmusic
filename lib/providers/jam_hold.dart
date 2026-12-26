@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Told when a Jam lets go of the app, before its Android service stops (D-1150). Set by main.
 final jamReleasedProvider = Provider<Future<void> Function()?>((ref) => null);
 
+/// Told when an accept ends without a Jam: nothing may be left to wait for (D-1150). Set by main.
+final jamSettledProvider = Provider<Future<void> Function()?>((ref) => null);
+
 /// The hub's Jam endpoint held open for a Jam, an invitation or a request: LAN, or remote
 /// (the bridge). One hold at a time; [hold] may turn a LAN hold into a remote one.
 class JamHold {
@@ -34,9 +37,9 @@ class JamHold {
   }
 
   Future<void> release() async {
+    final held = _held, remote = _heldRemote;
+    _held = false; // before awaiting: a hold() during the park takes its own
     if (_mounted()) await _released();
-    if (!_held) return;
-    _held = false;
-    if (_mounted()) await _releaseJam(remote: _heldRemote);
+    if (held && _mounted()) await _releaseJam(remote: remote);
   }
 }

@@ -1,6 +1,7 @@
 package com.codecore.player
 
 import android.app.Activity
+import android.content.Context
 import android.content.ContentUris
 import android.media.MediaScannerConnection
 import android.net.Uri
@@ -26,23 +27,34 @@ import java.util.concurrent.TimeUnit
 object MediaDeleteBridge {
     private const val REQUEST_CODE = 6027
     private const val TAG = "MediaDeleteBridge"
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+    private var activity: Activity? = null
     private var pending: MethodChannel.Result? = null
     private var pendingPaths: List<String> = emptyList()
 
-    /** The engine is gone: its pending reply can no longer be delivered. */
-    fun detach() {
-        pending = null
-        pendingPaths = emptyList()
+    fun attach(a: Activity) {
+        activity = a
     }
 
-    fun register(messenger: BinaryMessenger, activity: Activity) {
+    /** The dialog's answer has nowhere to go: say so instead of leaving Dart waiting. */
+    fun detach(a: Activity) {
+        if (activity !== a) return
+        activity = null
+        // A recreated activity still gets the result.
+        if (pending != null && !a.isChangingConfigurations) fail(IllegalStateException("the app was closed"))
+    }
+
+    fun register(messenger: BinaryMessenger, context: Context) {
         MethodChannel(messenger, "codecore/media").setMethodCallHandler { call, result ->
             if (call.method != "deleteFiles") {
                 result.notImplemented()
                 return@setMethodCallHandler
             }
             val paths = call.argument<List<String>>("paths") ?: emptyList()
+            if (activity == null) {
+                result.error("no_activity", "the app is not on screen", null)
+                return@setMethodCallHandler
+            }
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || paths.isEmpty()) {
                 result.success(emptyList<String>())
                 return@setMethodCallHandler
@@ -57,8 +69,9 @@ object MediaDeleteBridge {
             // The lookups block (queries, media scanner): off the main thread.
             Thread {
                 try {
-                    val uris = findUris(activity, paths)
+                    val uris = findUris(context, paths)
                     main.post {
+                        if (pending !== result) return@post // answered meanwhile
                         try {
                             if (uris.isEmpty()) {
                                 // Unknown to MediaStore: nothing the system can delete.
@@ -66,9 +79,9 @@ object MediaDeleteBridge {
                                 finish()
                             } else {
                                 val sender = MediaStore.createDeleteRequest(
-                                    activity.contentResolver, uris).intentSender
+                                    context.contentResolver, uris).intentSender
                                 Log.i(TAG, "launching the delete request for ${uris.size} URI(s)")
-                                activity.startIntentSenderForResult(sender, REQUEST_CODE, null, 0, 0, 0)
+                                checkNotNull(activity).startIntentSenderForResult(sender, REQUEST_CODE, null, 0, 0, 0)
                             }
                         } catch (e: Exception) {
                             Log.w(TAG, "launch failed", e)
@@ -114,7 +127,7 @@ object MediaDeleteBridge {
      * file collections (one IN query, then path by path), then the media
      * scanner, which answers with the URI of a file it indexes.
      */
-    private fun findUris(activity: Activity, paths: List<String>): List<Uri> {
+    private fun findUris(ctx: Context, paths: List<String>): List<Uri> {
         val found = LinkedHashMap<String, Uri>()
         val sources = listOf(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
@@ -129,11 +142,11 @@ object MediaDeleteBridge {
             try {
                 for (chunk in missing.chunked(400)) {
                     val marks = chunk.joinToString(",") { "?" }
-                    queryInto(activity, source, columns,
+                    queryInto(ctx, source, columns,
                         "${MediaStore.MediaColumns.DATA} IN ($marks)", chunk.toTypedArray(), found)
                 }
                 for (path in missing.filter { it !in found }) {
-                    queryInto(activity, source, columns,
+                    queryInto(ctx, source, columns,
                         "${MediaStore.MediaColumns.DATA} = ?", arrayOf(path), found)
                 }
             } catch (e: Exception) {
@@ -144,7 +157,7 @@ object MediaDeleteBridge {
         val unknown = paths.filter { it !in found && File(it).exists() }
         if (unknown.isNotEmpty()) {
             val latch = CountDownLatch(unknown.size)
-            MediaScannerConnection.scanFile(activity, unknown.toTypedArray(), null) { path, uri ->
+            MediaScannerConnection.scanFile(ctx, unknown.toTypedArray(), null) { path, uri ->
                 Log.i(TAG, "scanner: $path -> $uri")
                 if (uri != null) synchronized(found) { found[path] = uri }
                 latch.countDown()
@@ -156,10 +169,10 @@ object MediaDeleteBridge {
     }
 
     private fun queryInto(
-        activity: Activity, source: Uri, columns: Array<String>,
+        ctx: Context, source: Uri, columns: Array<String>,
         selection: String, args: Array<String>, into: MutableMap<String, Uri>,
     ) {
-        activity.contentResolver.query(source, columns, selection, args, null)?.use { c ->
+        ctx.contentResolver.query(source, columns, selection, args, null)?.use { c ->
             while (c.moveToNext()) {
                 into[c.getString(1)] = ContentUris.withAppendedId(source, c.getLong(0))
             }

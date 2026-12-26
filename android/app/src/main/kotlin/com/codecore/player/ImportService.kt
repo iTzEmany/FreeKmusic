@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
@@ -154,7 +155,9 @@ object ImportNotifications {
 class ImportActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ImportNotifications.ACTION_PAUSE) return
-        Handler(Looper.getMainLooper()).post { ImportBridge.channel?.invokeMethod("pause", null) }
+        Handler(Looper.getMainLooper()).post {
+            ImportBridge.channel?.invokeMethod("pause", null) ?: Log.w("Codecore", "import pause not delivered: no Dart side")
+        }
     }
 }
 

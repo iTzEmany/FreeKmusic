@@ -1,6 +1,7 @@
 package com.codecore.player
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
@@ -19,17 +20,24 @@ import java.io.FileInputStream
 object SaveFileBridge {
     private const val REQUEST_CODE = 6028
     private const val TAG = "SaveFileBridge"
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+    private var activity: Activity? = null
     private var pending: MethodChannel.Result? = null
     private var pendingPath: String = ""
 
-    /** The engine is gone: its pending reply can no longer be delivered. */
-    fun detach() {
-        pending = null
-        pendingPath = ""
+    fun attach(a: Activity) {
+        activity = a
     }
 
-    fun register(messenger: BinaryMessenger, activity: Activity) {
+    /** The picker's answer has nowhere to go: say so instead of leaving Dart waiting. */
+    fun detach(a: Activity) {
+        if (activity !== a) return
+        activity = null
+        // A recreated activity still gets the result.
+        if (pending != null && !a.isChangingConfigurations) fail(IllegalStateException("the app was closed"))
+    }
+
+    fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, "codecore/save").setMethodCallHandler { call, result ->
             if (call.method != "saveFile") {
                 result.notImplemented()
@@ -39,6 +47,11 @@ object SaveFileBridge {
             val name = call.argument<String>("name")
             if (path == null || name == null) {
                 result.error("args", "path and name are required", null)
+                return@setMethodCallHandler
+            }
+            val host = activity
+            if (host == null) {
+                result.error("no_activity", "the app is not on screen", null)
                 return@setMethodCallHandler
             }
             if (pending != null) {
@@ -54,7 +67,7 @@ object SaveFileBridge {
                     putExtra(Intent.EXTRA_TITLE, name)
                 }
                 @Suppress("DEPRECATION")
-                activity.startActivityForResult(intent, REQUEST_CODE)
+                host.startActivityForResult(intent, REQUEST_CODE)
             } catch (e: Exception) {
                 Log.w(TAG, "launch failed", e)
                 fail(e)
@@ -70,7 +83,7 @@ object SaveFileBridge {
     }
 
     /** Returns true when the result was ours. */
-    fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?): Boolean {
+    fun onActivityResult(ctx: Context, requestCode: Int, resultCode: Int, data: Intent?): Boolean {
         if (requestCode != REQUEST_CODE) return false
         val result = pending
         val path = pendingPath
@@ -86,7 +99,7 @@ object SaveFileBridge {
             try {
                 // Input first: a missing source must not leave a 0-byte document or an open stream.
                 FileInputStream(path).use { input ->
-                    val out = activity.contentResolver.openOutputStream(uri)
+                    val out = ctx.contentResolver.openOutputStream(uri)
                     if (out == null) {
                         main.post { result?.error("no_output", "openOutputStream returned null", null) }
                         return@Thread
@@ -97,7 +110,7 @@ object SaveFileBridge {
             } catch (e: Exception) {
                 Log.w(TAG, "copy failed", e)
                 // The user's chosen document may now be empty or partial: remove it.
-                try { DocumentsContract.deleteDocument(activity.contentResolver, uri) } catch (d: Exception) { Log.w(TAG, "empty document not removed", d) }
+                try { DocumentsContract.deleteDocument(ctx.contentResolver, uri) } catch (d: Exception) { Log.w(TAG, "empty document not removed", d) }
                 main.post { result?.error("failed", e.message, null) }
             }
         }.start()

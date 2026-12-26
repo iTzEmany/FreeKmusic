@@ -1,4 +1,5 @@
 // «Removed from the recents» (Android, D-1150): what stops, what goes on, what waits for the Jam.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
@@ -16,11 +17,15 @@ import 'package:codecore/providers/library_providers.dart' show libraryQueriesPr
 import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider, playbackPersistenceProvider;
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
+import 'package:codecore/providers/share_providers.dart' show deviceNameProvider;
 import 'package:codecore/providers/task_removal_wiring.dart';
 import 'package:codecore/services/audio/codecore_audio_handler.dart';
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/services/audio/playback_persistence.dart';
+import 'package:codecore/services/jam/jam_guest.dart';
+import 'package:codecore/services/jam/jam_host.dart';
 import 'package:codecore/services/jam/jam_models.dart';
+import 'package:codecore/services/share/discovery.dart' show Peer;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
@@ -32,12 +37,40 @@ import '../support/fake_backend.dart';
 import '../support/temp_dir.dart';
 
 class _Hub extends ShareHubNotifier {
+  JamHost? host; // none unless a test asks for requests
+  @override
+  JamHost? get jamHost => host;
+  @override
+  int? get port => 4000;
   @override
   ShareHubState build() => const ShareHubState();
   @override
   Future<void> holdJam({bool remote = false}) async {} // no server, no sockets
   @override
   Future<void> releaseJam({bool remote = false}) async {}
+}
+
+/// Accepting starts no Jam (the request is gone meanwhile).
+class _GoneHost extends JamHost {
+  _GoneHost() : super(deviceId: 'h', deviceName: 'H');
+  @override
+  JamState? accept(String id) {
+    requests.remove(id); // silently: only the accept itself can tell the removal
+    return null;
+  }
+}
+
+class _Guest implements JamGuest {
+  _Guest(this.answer);
+  final Completer<JamJoinOutcome> answer;
+  @override
+  Future<JamJoinOutcome> join({required String host, required int port, required String ownDeviceId,
+          required String ownName, required int ownPort, Duration timeout = Duration.zero}) =>
+      answer.future;
+  @override
+  Future<void> dispose() async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -67,6 +100,7 @@ void main() {
     c = ProviderContainer(overrides: [
       settingsStoreProvider.overrideWithValue(store),
       shareHubProvider.overrideWith(_Hub.new),
+      deviceNameProvider.overrideWithValue('PC'),
       libraryQueriesProvider.overrideWithValue(LibraryQueries(db)),
       trackRepositoryProvider.overrideWithValue(TrackRepository(db)),
       audioHandlerProvider.overrideWithValue(handler),
@@ -74,6 +108,7 @@ void main() {
       jamCacheDirProvider.overrideWith((ref) => tempDir()),
       jamBackendFactoryProvider.overrideWithValue(FakeBackend.new),
       jamReleasedProvider.overrideWithValue(handler.taskRemoval.jamOver),
+      jamSettledProvider.overrideWithValue(handler.taskRemoval.recheck),
     ]);
     addTearDown(c.dispose);
     persistence.start(); // as main does: the saved position follows the player's
@@ -164,17 +199,115 @@ void main() {
     expectStopped();
   });
 
-  // An import runs in Dart, its service is native: removing the app ends the music only, and the
-  // service keeps the engine (bound to audio_service) until the import is over.
-  test('an import or transfer in progress keeps the engine while the music stops', () async {
-    await handler.play();
-    await remove();
-    expectStopped();
-    for (final name in ['ImportService', 'ReceiveService']) {
-      final kt = File('android/app/src/main/kotlin/com/codecore/player/$name.kt').readAsStringSync();
-      expect(kt, contains('engine.take()'), reason: name);
-      expect(kt, contains('engine.drop()'), reason: name);
+  _Hub hub() => c.read(shareHubProvider.notifier) as _Hub;
+
+  /// A host whose invitation is open and has [requests] waiting.
+  Future<JamHost> invited(List<String> requests, {JamHost? host}) async {
+    final h = hub().host = host ?? JamHost(deviceId: 'h', deviceName: 'H');
+    addTearDown(h.dispose);
+    await c.read(jamProvider.notifier).invite();
+    for (final id in requests) {
+      final r = JamRequest(id: id, fromId: id, fromName: id, fromHost: '10.0.0.5', fromPort: 4000,
+          token: 'tttttttt', receivedAt: DateTime.now());
+      h.requests[id] = r;
     }
+    return h;
+  }
+
+  test('removed with a request waiting: it survives, and the last refusal stops everything', () async {
+    final host = await invited(['a', 'b']);
+    await remove();
+    expect(c.read(jamProvider).inviting, isTrue);
+    expect(session(), AudioProcessingState.ready);
+    host.decline('a');
+    await pumpEventQueue();
+    expect(session(), AudioProcessingState.ready, reason: 'b still waits');
+    host.decline('b');
+    await pumpEventQueue();
+    expect(c.read(jamProvider).inviting, isFalse);
+    expectStopped();
+  });
+
+  test('removed with a request waiting: it expires, everything stops', () async {
+    final host = await invited(['a']);
+    await remove();
+    host.requests['a']!.status = JamRequestStatus.expired;
+    host.forwarded(host.requests['a']!); // tells the listeners, as the host's timer does
+    await pumpEventQueue();
+    expectStopped();
+  });
+
+  test('removed with a request waiting: accept starts no Jam, everything stops', () async {
+    final host = await invited(['a'], host: _GoneHost());
+    await remove();
+    await c.read(jamProvider.notifier).acceptRequest(host.requests['a']!);
+    await pumpEventQueue();
+    expectStopped();
+  });
+
+  test('removed while requesting, then refused: stops', () async {
+    final answer = Completer<JamJoinOutcome>();
+    hub().host = JamHost(deviceId: 'h', deviceName: 'H');
+    addTearDown(hub().host!.dispose);
+    final j = c.read(jamProvider.notifier)..guestFactory = (_) => _Guest(answer);
+    final asked = j.request(const Peer(id: 'p', name: 'P', platform: 'android', host: '10.0.0.5', port: 4000));
+    await pumpEventQueue();
+    await remove();
+    expect(session(), AudioProcessingState.ready);
+    answer.complete(JamJoinOutcome.declined);
+    await asked;
+    await pumpEventQueue();
+    expectStopped();
+  });
+
+  test('removed while a Jam is ending, the player still remote: stops at the end', () async {
+    final j = await jam(JamRole.guest);
+    expect(handler.hasRemote, isTrue);
+    final ending = j.debugFinish();
+    expect(c.read(jamProvider).phase, JamPhase.ended);
+    await handler.onTaskRemoved();
+    await ending;
+    await pumpEventQueue();
+    expectStopped();
+  });
+
+  test('a hold taken while the park runs is not lost', () async {
+    final calls = <String>[];
+    final parked = Completer<void>();
+    final hold = JamHold(({remote = false}) async => calls.add('hold'), ({remote = false}) async => calls.add('release'),
+        () => true, () => parked.future);
+    await hold.hold();
+    final releasing = hold.release();
+    await hold.hold();
+    parked.complete();
+    await releasing;
+    expect(calls, ['hold', 'hold', 'release']); // the hub counts holds: the new one stays
+  });
+
+  test('opened again while the stop is under way: it is abandoned', () async {
+    final saving = Completer<void>();
+    handler.taskRemoval.save = () => saving.future;
+    await handler.play();
+    final removing = handler.onTaskRemoved();
+    await pumpEventQueue();
+    handler.taskRemoval.reopened();
+    await handler.play();
+    saving.complete();
+    await removing;
+    await pumpEventQueue();
+    expect(session(), AudioProcessingState.ready);
+    expect(backend.playing, isTrue);
+  });
+
+  // Source guard, not a behaviour test: the hold on the engine is native (checked on the device).
+  test('source guard: import and transfer services bind audio_service and unbind it', () async {
+    String kt(String name) => File('android/app/src/main/kotlin/com/codecore/player/$name.kt').readAsStringSync();
+    for (final name in ['ImportService', 'ReceiveService']) {
+      expect(kt(name), contains('engine.take()'), reason: name);
+      expect(kt(name), contains('engine.drop()'), reason: name);
+    }
+    expect(kt('AudioEngineHold'), contains('service.bindService('));
+    expect(kt('AudioEngineHold'), contains('service.unbindService(this)'));
   });
 
   test('a save that fails is logged and the music stops anyway', () async {

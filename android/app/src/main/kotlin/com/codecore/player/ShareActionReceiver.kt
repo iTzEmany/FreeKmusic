@@ -9,25 +9,22 @@ import android.os.Looper
 /** Buttons on the notifications: accept / decline an offer, turn receiving off. */
 class ShareActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val ch = ShareBridge.channel
         val offerId = intent.getStringExtra(ShareNotifications.EXTRA_OFFER_ID)
         Handler(Looper.getMainLooper()).post {
             when (intent.action) {
                 ShareNotifications.ACTION_ACCEPT, ShareNotifications.ACTION_DECLINE -> {
                     if (offerId != null) {
-                        if (intent.getBooleanExtra(ShareNotifications.EXTRA_JAM, false))
-                            ShareNotifications.clearJamRequests(context)
-                        else ShareNotifications.clearOffer(context, offerId)
+                        val jam = intent.getBooleanExtra(ShareNotifications.EXTRA_JAM, false)
                         val kind = if (intent.action == ShareNotifications.ACTION_ACCEPT)
                             "accept" else "decline"
-                        ch?.invokeMethod("offerAction",
-                            mapOf("offerId" to offerId, "action" to kind))
+                        ShareBridge.deliver("offerAction", mapOf("offerId" to offerId, "action" to kind)) {
+                            if (jam) ShareNotifications.clearJamRequests(context)
+                            else ShareNotifications.clearOffer(context, offerId)
+                        }
                     }
                 }
-                ShareNotifications.ACTION_DISABLE -> {
-                    ReceiveService.stop(context)
-                    ch?.invokeMethod("disableReceive", null)
-                }
+                // Dart stops the service itself, or gives it the next text (Jam, sharing, receive).
+                ShareNotifications.ACTION_DISABLE -> ShareBridge.deliver("disableReceive", null)
             }
         }
     }

@@ -54,9 +54,12 @@ object JamBeaconBridge {
     private var startResult: MethodChannel.Result? = null
     private val startTimeout = Runnable { stopAdvertising() }
 
-    fun register(messenger: BinaryMessenger, activity: Activity) {
-        this.activity = activity
-        appContext = activity.applicationContext
+    fun attach(a: Activity) {
+        activity = a
+    }
+
+    fun register(messenger: BinaryMessenger, context: Context) {
+        appContext = context
         val ch = MethodChannel(messenger, "codecore/jam_beacon")
         channel = ch
         registerStateReceiver()
@@ -79,8 +82,9 @@ object JamBeaconBridge {
         }
     }
 
-    /** The engine goes away. The advertising is left to Dart's `stopAdvertising`. */
+    /** The engine goes away: no Dart side is left to stop anything. */
     fun detach() {
+        stopAdvertising()
         stopScan()
         answer()
         channel?.setMethodCallHandler(null)
