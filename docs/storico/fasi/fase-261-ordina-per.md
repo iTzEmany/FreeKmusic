@@ -5,7 +5,7 @@ Un solo tipo di ordinamento e un solo foglio «Ordina per» con il verso, con le
 
 ## Riferimenti
 Chiude F-1690, F-1691, F-1692, F-1754, F-1757, F-1758. Prepara F-1755, F-1756, F-1796 (collegati dalla 264), l'ordine di Podcast (266) e Radio (267).
-Piano: `../refactor/libreria-e-ricerca/analisi.md` (tabella D delle opzioni, «Rete» n. 2).
+Piano: `../../refactor/libreria-e-ricerca/analisi.md` (tabella D delle opzioni, «Rete» n. 2).
 Decisioni: «“Ordina per” unico (libreria-e-ricerca)» (sostituisce D-410, estende D-396), «Mockup: Libreria (libreria-e-ricerca)».
 Mockup: `../mockups/libreria-e-ricerca/libreria.html`, foglio «Ordina per» e riga col conteggio (`.sortbar`).
 Codice: `lib/data/repositories/library_entries.dart` (`LibrarySort`, `buildLibraryEntries`), `lib/ui/screens/playlists/playlist_order.dart` (`PlaylistSort`, `PlaylistOrder`), `lib/data/repositories/track_repository.dart` (`SortOption`, `_orderFor`, `_orderSql`), `lib/data/repositories/library_queries.dart` (`AlbumSort`), `lib/data/repositories/smart_playlist_repository.dart` (`SmartSort`), `lib/ui/widgets/sort_sheet.dart` (`showSortSheet`), `lib/data/settings/app_settings.dart`, `pref_keys.dart`, `lib/data/settings/codecs/library_codec.dart`, `lib/data/sync/settings_sync.dart`, `lib/ui/screens/share/sync_setting_labels.dart`. **Ricontrolla i numeri di riga.**
@@ -78,3 +78,4 @@ Cambia l'ordine degli album sul telefono e controlla che quello delle playlist s
 - 261.5: la riga della Libreria tiene il tasto elenco/griglia e la densità. Il verso si scrive sempre per A-Z/Z-A, per date e numeri solo se non è quello di partenza (lo screen reader lo dice sempre): la scelta di partenza sta su una riga a 360 dp. Quando non sta (verso lungo, testo al 150-200 %) conteggio e tasto vanno su due righe; l'isola ne misura l'altezza.
 - 261.5: il dettaglio playlist apre il foglio dal menu come prima, senza riga col conteggio. `libraryKeys` resta: serve a leggere la vecchia `librarySort` (preferenze e sync).
 - 261.5: a testo grande i due blocchi del verso si impilano se una parola non sta in metà foglio (`SegmentedBlocks`, vale per ogni coppia di blocchi).
+- Prova sul Redmi (26/12, insieme alla 262): Playlist «Titolo A-Z», Album «Anno», Artisti «Numero di album» restano ognuno il suo anche dopo la chiusura forzata; testo provato fino a 1,84 (il telefono non permette 2,0). Confronto col mockup: maniglia, binario del verso e icona corretti nella 262.
