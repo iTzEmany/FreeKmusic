@@ -6,7 +6,7 @@ import '../../../data/repositories/smart_search.dart' show SearchIndex;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/selection_providers.dart';
-import '../../../providers/ui_providers.dart' show librarySearchFocusProvider, librarySearchRequestProvider, searchPrefillProvider;
+import '../../../providers/ui_providers.dart' show librarySearchFocusProvider, librarySearchRequestProvider;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/activity_button.dart';
@@ -19,6 +19,7 @@ import '../smart/smart_playlist_editor.dart';
 import 'library_body.dart';
 import 'library_recent_searches.dart';
 import 'library_results.dart';
+import '../../shell/shazam_share.dart' show openSearchWith;
 
 /// The Library tab: a page of buttons with their counts, and the lens on everything saved.
 class LibraryScreen extends ConsumerStatefulWidget {
@@ -70,11 +71,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               onOpened: () => rememberLibrarySearch(ref, text),
                               text: text,
                               onOnline: () {
-                                ref
-                                    .read(searchPrefillProvider.notifier)
-                                    .set(text);
                                 _setSearching(false);
-                                ShellNav.showSearch(context, ref);
+                                openSearchWith(context, ref, text);
                               },
                             );
 

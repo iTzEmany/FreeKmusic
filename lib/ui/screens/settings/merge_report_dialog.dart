@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/repositories/backup_merge.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/nav_providers.dart' show searchHasMusicProvider;
 import '../../shell/shazam_share.dart';
 import '../../widgets/show_msg.dart';
 import '../../theme/tokens.dart';
@@ -56,7 +57,7 @@ class _MergeReportDialog extends ConsumerWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis),
                     subtitle: t.artist == null || t.artist!.isEmpty ? null : Text(t.artist!, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    trailing: Semantics(
+                    trailing: !ref.watch(searchHasMusicProvider) ? null : Semantics(
                       label: '${l.restoreSearchOnline}: ${t.title}${t.artist == null || t.artist!.isEmpty ? '' : ', ${t.artist}'}',
                       button: true,
                       excludeSemantics: true,

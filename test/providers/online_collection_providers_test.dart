@@ -511,6 +511,31 @@ void _chartTests() {
     expect(page.chart!.apple, isFalse);
   });
 
+  test('the page left while the cache is read: nothing more is asked, no error', () async {
+    final read = Completer<void>();
+    final errors = <Object>[];
+    await runZonedGuarded(() async {
+      final c = ProviderContainer(
+        observers: [_Errors(errors)],
+        overrides: [
+          catalogCacheProvider.overrideWithValue(_GatedCache(read.future)),
+          deezerClientProvider.overrideWithValue(deezer),
+          appleRssClientProvider.overrideWithValue(apple),
+          settingsProvider.overrideWith(_Settings.new),
+        ],
+      );
+      addTearDown(c.dispose);
+      final sub = c.listen(onlineCollectionProvider(ref), (_, _) {}, onError: (e, _) => errors.add(e));
+      await turn();
+      sub.close();
+      await turn();
+      read.complete();
+      await turn();
+    }, (e, _) => errors.add(e));
+    expect(errors, isEmpty);
+    expect(deezer.calls + apple.calls, 0);
+  });
+
   test('no copy and no source: the page fails', () async {
     deezer.fail = true;
     apple.fail = true;
@@ -619,4 +644,26 @@ void _chartTests() {
       expect(await refreshOnlineCollection(w, ref), isFalse);
     });
   });
+}
+
+class _GatedCache implements CatalogCache {
+  _GatedCache(this.gate);
+  final Future<void> gate;
+
+  @override
+  Future<CatalogEntry?> get(CatalogKind kind, String key) async {
+    await gate;
+    return null;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+base class _Errors extends ProviderObserver {
+  _Errors(this.errors);
+  final List<Object> errors;
+
+  @override
+  void providerDidFail(ProviderObserverContext context, Object error, StackTrace stackTrace) => errors.add(error);
 }

@@ -138,6 +138,7 @@ class ArtistAvatar extends ConsumerWidget {
       ),
       child: Text(
         artistMonogram(name),
+        textScaler: TextScaler.noScaling, // sized on the circle
         style: Theme.of(context).textTheme.titleSmall!.sized(size * 0.36).copyWith(
           color: text,
         ),

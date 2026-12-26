@@ -6305,5 +6305,17 @@
   "genreSuggestedTitle": "Online-Vorschläge",
   "genreMixOnTitle": "Casuale+ ist an",
   "genreMixOnHelp": "Nach deinen Titeln folgen Online-Vorschläge mit dem Hinweis „Vorgeschlagen“. Sie werden nicht gespeichert.",
-  "genreMixNone": "Keine Vorschläge für dieses Genre gefunden"
+  "genreMixNone": "Keine Vorschläge für dieses Genre gefunden",
+  "searchNoMusic": "Diese Version sucht keine Musik online",
+  "searchTopArtistsTitle": "Deine meistgehörten Künstler",
+  "searchTop100Title": "Top 100, {country}",
+  "@searchTop100Title": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTop100Open": "Top 100 öffnen",
+  "searchChangeCountry": "Land ändern"
 }

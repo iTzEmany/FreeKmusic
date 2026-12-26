@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../providers/nav_providers.dart' show searchHasMusicProvider;
 import '../../../l10n/l10n_ext.dart';
 import '../../../core/app_log.dart';
 import '../../../providers/favorite_collections_providers.dart';
@@ -11,12 +12,10 @@ import '../../../providers/settings_providers.dart' show settingsStoreProvider;
 import '../../../providers/online_collection_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
-import '../../../providers/ui_providers.dart' show searchPrefillProvider;
 import '../../../services/online/catalog/external_collection.dart';
 import '../../../services/online/catalog/external_links.dart';
 import '../../../services/radio/country_names.dart' show countryNameIn;
 import '../../../core/online/yt_types.dart' show YtResult;
-import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../search/chart_genre_labels.dart';
 import '../../widgets/track_row.dart' show TrackRow;
@@ -36,6 +35,7 @@ import 'online_page_frame.dart';
 import 'shared_playlist_view.dart';
 import 'online_song_row.dart';
 import '../../widgets/action_catalog.dart';
+import '../../shell/shazam_share.dart' show openSearchWith;
 
 /// A playlist, album or channel read from a link: cover, songs streamed on tap,
 /// Play, Shuffle and a ⋮ menu with «Scarica» and «Copia link». A Deezer or
@@ -109,10 +109,7 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
     }
   }
 
-  void _searchByHand(ExternalTrack t) {
-    ref.read(searchPrefillProvider.notifier).set([t.title, ?t.artists.firstOrNull].join(' '));
-    ShellNav.showSearch(context, ref);
-  }
+  void _searchByHand(ExternalTrack t) => openSearchWith(context, ref, [t.title, ?t.artists.firstOrNull].join(' '));
 
   /// «Salva in Libreria»: returns the playlist's uuid, or null when no row is ready (nothing is saved).
   Future<String?> _save(ExternalCollection c, List<TrackMatch> matches) async {
@@ -252,7 +249,8 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
     // A chart titles itself from the genre label; the line under it says where it comes from.
     final chartInfo = first?.chart;
     final collection = source is ChartRef
-        ? first?.collection.withTitle(l.chartTitle(chartGenreLabel(l, source.genre.id)))
+        ? first?.collection.withTitle(
+            chartTitleOf(l, Localizations.localeOf(context).languageCode, source.genre, chartInfo!.country))
         : first?.collection;
     final data = collection == null
         ? null
@@ -315,7 +313,7 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
                   onTap: () => unawaited(playFromSearchNotice(context, ref, track: track)),
                 ),
               TrackPending() => PendingRow(c!.tracks[i], i),
-              TrackNotFound() => NotFoundRow(c!.tracks[i], i, onSearch: () => _searchByHand(c.tracks[i])),
+              TrackNotFound() => NotFoundRow(c!.tracks[i], i, onSearch: ref.watch(searchHasMusicProvider) ? () => _searchByHand(c.tracks[i]) : null),
             },
           )
         else if (page.hasError)

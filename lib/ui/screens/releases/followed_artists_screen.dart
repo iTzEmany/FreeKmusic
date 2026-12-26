@@ -22,7 +22,6 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
-import '../search/search_screen.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../online/artist_page_sections.dart' show thumbAt;
 import '../online/artist_picker_sheet.dart' show ArtistPickerSheet;
@@ -158,7 +157,7 @@ class _FollowedArtistsScreenState extends ConsumerState<FollowedArtistsScreen> {
                 icon: Icons.notifications_none_rounded,
                 message: l.followedEmpty,
                 actionLabel: l.navSearch,
-                onAction: () => ShellNav.open<void>(context, const SearchScreen()),
+                onAction: () => ShellNav.showSearch(context, ref, focus: true),
               ),
               data: (_) => _list(rows, toConfirm),
             ),

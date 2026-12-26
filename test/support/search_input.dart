@@ -1,4 +1,5 @@
 import 'package:codecore/providers/library_providers.dart' show searchIndexProvider;
+import 'package:codecore/providers/nav_providers.dart' show SearchSection;
 import 'package:codecore/providers/ui_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, TextField;
@@ -10,7 +11,7 @@ ProviderContainer _container(WidgetTester t) =>
     ProviderScope.containerOf(t.element(find.byType(MaterialApp)));
 
 void typeSearch(WidgetTester t, String text) =>
-    _container(t).read(searchControllerProvider).text = text;
+    _container(t).read(searchControllerProvider(SearchSection.music)).text = text;
 
 // What Enter does in the field: its own submit, with the typed text.
 void submitSearch(WidgetTester t) {

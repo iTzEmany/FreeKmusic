@@ -8,12 +8,11 @@ import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/radio_ops.dart';
 import '../../../providers/radio_providers.dart';
-import '../../../providers/ui_providers.dart' show searchPrefillProvider;
 import '../../../providers/settings_providers.dart';
 import '../../../providers/shuffle_plus_providers.dart' show networkProbeProvider;
 import '../../../core/radio/radio_station.dart';
-import '../../shell/shell_nav.dart';
 import '../../widgets/show_msg.dart';
+import '../../shell/shazam_share.dart' show openSearchWith;
 
 /// Plays [stations] from [index]: next and previous move between them. The
 /// first time on mobile data a notice says what the radio costs.
@@ -61,7 +60,4 @@ Future<void> toggleSavedRadio(BuildContext context, WidgetRef ref, RadioStation 
 }
 
 /// «Cerca questo brano»: opens Search → Online with the title on air.
-void searchOnAir(BuildContext context, WidgetRef ref, String text) {
-  ref.read(searchPrefillProvider.notifier).set(text);
-  ShellNav.showSearch(context, ref);
-}
+void searchOnAir(BuildContext context, WidgetRef ref, String text) => openSearchWith(context, ref, text);

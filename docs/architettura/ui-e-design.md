@@ -14,7 +14,7 @@ Come è fatta la UI (`lib/ui/`): la shell con le schede e il dock, i token di de
 | `desktop_sidebar.dart`, `desktop_player_bar.dart`, `side_panel.dart` | `DesktopSidebar`, `SidePanelView` | Layout largo: colonna a sinistra, barra del player, pannello a destra (coda, testo, info). |
 | `shell_keys.dart` | `ShellKeys` | Scorciatoie che reggono il cambio di focus e non rubano lo spazio ai campi di testo. |
 | `lib/providers/nav_providers.dart` | `NavTab { home, search, library, settings }`, `navIndexProvider`, `tabNavigatorKeysProvider`, `SidePanel` | Stato della navigazione. |
-| `lib/providers/ui_providers.dart` | `searchFocusProvider`, `searchControllerProvider` | Fuoco e testo del campo di Cerca (in cima a `SearchScreen`); il tasto Cerca del dock chiede il fuoco, `_UnfocusOnPush` lo toglie quando da Cerca si apre una pagina. |
+| `lib/providers/ui_providers.dart` | `searchFocusProvider`, `searchControllerProvider` | Fuoco e testo dei campi di Cerca, uno per `SearchSection`; il tasto Cerca del dock chiede il fuoco, `_UnfocusOnPush` lo toglie quando da Cerca si apre una pagina. |
 
 ### Tema e token (`lib/ui/theme/`)
 | File | Simbolo | Ruolo |
@@ -86,6 +86,8 @@ La scrittura passa dagli Ops (`lib/providers/*_ops.dart`: `TrackOps`, `PlaylistO
 ## Come funziona
 
 ### Schede e dock
+Cerca ha tre sezioni (`SearchSection`: Musica, Podcast, Radio) in un `IndexedStack`: ogni sezione ha il suo campo, il suo scorrimento e il suo fuoco; la scelta sta in `searchSectionProvider` (solo in memoria, uscendo dalla scheda torna Musica) e la rete di Podcast e Radio parte solo con la sezione a schermo. Senza YouTube (`searchHasMusicProvider` falso) restano Podcast e Radio. «I tuoi artisti più ascoltati» si rilegge a ogni visita della scheda, non a ogni ascolto.
+
 Le schede sono quattro: Home, Cerca, Libreria, Impostazioni (`NavTab`). Memoria e Registro non hanno una scheda: si aprono dalle due schede dell’indice delle Impostazioni (il Registro anche dal foglio Attività). Ognuna ha il suo `Navigator`, quindi una pagina aperta dentro una scheda lascia visibili dock e mini player. Si aprono pagine con `ShellNav.open`, non con un `Navigator.push` sul navigator di radice; dal contesto del `TrackMenuHost` (un solo `ConsumerStatefulWidget` in `home`, vivo quanto l'app, da cui il menu ⋮ prende `context` e `ref`: niente `OverlayEntry` per menu; il `Rect` della riga, catturato all'apertura, arriva a `trackActions(anchor:)` per l'ancora del foglio di condivisione su iPad/desktop) `ShellNav.openOnTop` apre nella scheda attiva, o sulla radice solo se sopra la shell c'è già una route di radice (Now Playing). Toccare di nuovo la scheda attiva torna alla sua radice, ma una pagina che protegge l'uscita (modifiche non salvate, job in corso) chiede prima (`popToRoot`).
 - **Icona «Condividi» (145.4)**: `CollectionScaffold(onShare: (Rect?) => …)` mostra l'icona (48 dp, tooltip «Condividi») tra «Scarica» e il menu ⋮; nascosta se `onShare` è null (collezione vuota). Oggi la usano album, playlist e preferiti. Nel menu ⋮ del brano «Condividi» sta nel gruppo «Altro» con `anchor` della riga.
 

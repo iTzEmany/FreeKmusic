@@ -8,7 +8,6 @@ import 'package:codecore/ui/screens/online/online_playlist_screen.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
-import 'package:codecore/ui/shell/bottom_bar.dart';
 import 'package:codecore/core/theme/palette.dart' show chartGenreColors, contrastRatio;
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
@@ -220,20 +219,19 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('recent searches: five dense rows, none under the dock', (tester) async {
+  testWidgets('recent searches are one row of chips above the grid (F-1724)', (tester) async {
     _size(tester, const Size(400, 900));
-    tester.view.padding = const FakeViewPadding(bottom: 150);
     final h = await Harness.create(tester);
     await h.pump(tester, const SearchScreen());
-    ProviderScope.containerOf(tester.element(find.byType(SearchScreen)))
-        .read(settingsProvider.notifier)
-        .update((s) => s.copyWith(recentSearches: [for (var i = 0; i < 8; i++) 'q$i']));
+    final c = ProviderScope.containerOf(tester.element(find.byType(SearchScreen)));
+    c.read(settingsProvider.notifier).update((s) => s.copyWith(recentSearches: [for (var i = 0; i < 8; i++) 'q$i']));
     await _settle(tester);
-    expect(find.byIcon(Icons.search_rounded).evaluate().length, greaterThan(0));
-    expect(find.text('q4'), findsOneWidget);
-    expect(find.text('q5'), findsNothing);
-    expect(tester.getSize(find.widgetWithText(ListTile, 'q0')).height, lessThan(56));
-    expect(tester.getRect(find.text('q4')).bottom, lessThanOrEqualTo(900 - 150));
+    final tops = {for (var i = 0; i < 3; i++) tester.getRect(find.text('q$i')).top};
+    expect(tops, hasLength(1));
+    expect(tester.getSize(find.byKey(const ValueKey('search-recents'))).height, 48);
+    await tester.tap(find.byTooltip('Rimuovi «q0» dalle ricerche recenti'));
+    await _settle(tester);
+    expect(c.read(settingsProvider).recentSearches, isNot(contains('q0')));
     await h.dispose(tester);
   });
 
@@ -256,41 +254,6 @@ void main() {
     );
     expect(find.byTooltip('Cancella ricerca'), findsNothing);
     expect(find.byType(SearchScreen), findsOneWidget);
-    await h.dispose(tester);
-  });
-
-  testWidgets('the dock has no Search tab when YouTube is off (D-358)', (
-    tester,
-  ) async {
-    _size(tester, const Size(400, 800));
-    final h = await Harness.create(tester);
-    final picked = <int>[];
-    for (final show in [true, false]) {
-      await h.pump(
-        tester,
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: ShellDock(
-            showSearch: show,
-            items: const [
-              BottomBarItem(Icons.home_outlined, Icons.home_rounded, 'Home'),
-              BottomBarItem(Icons.search_rounded, Icons.search_rounded, 'Cerca'),
-              BottomBarItem(
-                Icons.library_music_outlined,
-                Icons.library_music_rounded,
-                'Libreria',
-              ),
-            ],
-            selected: 0,
-            onSelect: picked.add,
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(find.text('Cerca'), show ? findsOneWidget : findsNothing);
-    }
-    await tester.tap(find.text('Libreria'));
-    expect(picked, [2], reason: 'the index is the tab, not the position');
     await h.dispose(tester);
   });
 

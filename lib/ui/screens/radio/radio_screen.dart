@@ -5,9 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/radio_ops.dart';
-import '../../../providers/radio_providers.dart';
 import '../../../providers/settings_providers.dart';
-import '../../../services/radio/country_names.dart';
 import '../../theme/tokens.dart';
 import 'add_station_dialog.dart';
 import 'radio_region_sheet.dart';
@@ -56,46 +54,6 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final searching = _query.length >= 2;
-    final onlyCountry = ref.watch(
-      settingsProvider.select((s) => s.radioOnlyCountry),
-    );
-    final code = ref.watch(radioCountryProvider);
-    final countryName = countryNameIn(
-      code,
-      Localizations.localeOf(context).languageCode,
-      ref
-              .watch(radioCountriesProvider)
-              .value
-              ?.where((c) => c.code == code)
-              .map((c) => c.name)
-              .firstOrNull ??
-          code,
-    );
-    final List<Widget> body;
-    if (searching) {
-      body = [SearchResultsSection(query: _query)];
-    } else if (_genre != null) {
-      body = [
-        GenresSection(
-          selected: _genre,
-          onSelect: (t) => setState(() => _genre = t),
-        ),
-        GenreResultsSection(
-          tag: _genre!,
-          onClose: () => setState(() => _genre = null),
-        ),
-      ];
-    } else {
-      body = [
-        const MineSection(),
-        GenresSection(
-          selected: null,
-          onSelect: (t) => setState(() => _genre = t),
-        ),
-        const NearYouSection(),
-        const TopSection(),
-      ];
-    }
     return Scaffold(
       appBar: CcAppBar(
         title: l.radioTitle,
@@ -131,22 +89,17 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
                       onQuery: (v) => setState(() => _query = v),
                     ),
                     if (searching || _genre != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: CcDims.gap8),
-                        child: FilterChip(
-                          key: const ValueKey('radio-only-country'),
-                          label: Text(l.radioOnlyCountry(countryName)),
-                          selected: onlyCountry,
-                          onSelected: (v) => ref
-                              .read(settingsProvider.notifier)
-                              .update((s) => s.copyWith(radioOnlyCountry: v)),
-                        ),
-                      ),
+                      const RadioOnlyCountryChip(),
                   ],
                 ),
               ),
             ),
-            ...body,
+            ...radioDiscoverSlivers(
+              query: _query,
+              genre: _genre,
+              onGenre: (t) => setState(() => _genre = t),
+              mine: true,
+            ),
             SliverToBoxAdapter(child: SizedBox(height: 24 + context.dockInset)),
           ],
         ),

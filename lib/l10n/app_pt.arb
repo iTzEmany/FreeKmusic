@@ -6515,5 +6515,17 @@
   "genreSuggestedTitle": "Sugestões online",
   "genreMixOnTitle": "Casuale+ ligado",
   "genreMixOnHelp": "Depois das suas faixas aparecem sugestões online, marcadas «Sugerida». Não são guardadas.",
-  "genreMixNone": "Nenhuma sugestão encontrada para este género"
+  "genreMixNone": "Nenhuma sugestão encontrada para este género",
+  "searchNoMusic": "Esta versão não procura música online",
+  "searchTopArtistsTitle": "Os teus artistas mais ouvidos",
+  "searchTop100Title": "Top 100, {country}",
+  "@searchTop100Title": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTop100Open": "Abrir o Top 100",
+  "searchChangeCountry": "Mudar de país"
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/sync/track_meta.dart';
+import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/external_share_provider.dart';
 import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/services/jam/jam_guest.dart';
@@ -17,6 +18,7 @@ import 'package:codecore/ui/screens/now_playing/np_source_local.dart';
 import 'package:codecore/ui/screens/now_playing/panel_ids.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:codecore/ui/widgets/speed_button.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -280,6 +282,17 @@ void main() {
       await h.dispose(tester);
     });
   }
+
+  testWidgets('empty queue without Music: «Aggiungi brani» leads to the Library, not to Podcast', (tester) async {
+    final s = _jam();
+    final (_, h) = await _open(tester, s.copyWith(jam: s.jam!.copyWith(items: const [], currentIndex: -1)),
+        extra: [searchHasMusicProvider.overrideWithValue(false)]);
+    final container = ProviderScope.containerOf(tester.element(find.byType(JamScreen)));
+    await tester.tap(find.widgetWithText(FilledButton, 'Aggiungi brani'));
+    await tester.pumpAndSettle();
+    expect(container.read(navIndexProvider), NavTab.library.index);
+    await h.dispose(tester);
+  });
 
   testWidgets('no Jam: «Entra con un codice» and «Invita»', (tester) async {
     final (_, h) = await _open(tester, const JamUiState());

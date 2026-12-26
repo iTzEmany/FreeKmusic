@@ -34,12 +34,13 @@ class PendingRow extends StatelessWidget {
 }
 
 /// A song with no match: grey, and a tap opens Search with its words (R-196).
+/// Without [onSearch] (no music search) it only says it is missing.
 class NotFoundRow extends StatelessWidget {
-  const NotFoundRow(this.track, this.index, {required this.onSearch, super.key});
+  const NotFoundRow(this.track, this.index, {this.onSearch, super.key});
 
   final ExternalTrack track;
   final int index;
-  final VoidCallback onSearch;
+  final VoidCallback? onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +48,7 @@ class NotFoundRow extends StatelessWidget {
     final muted = TextStyle(color: context.cc.textMuted);
     return Semantics(
       label: '${_line(track)}, ${l.extNotFoundLabel}',
-      button: true,
+      button: onSearch != null,
       excludeSemantics: true,
       onTap: onSearch,
       child: ListTile(
@@ -55,7 +56,7 @@ class NotFoundRow extends StatelessWidget {
         onTap: onSearch,
         title: Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
         subtitle: Text(track.artists.join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
-        trailing: Text(l.extFindByHand,
+        trailing: onSearch == null ? null : Text(l.extFindByHand,
             style: TextStyle(color: context.cc.accentSoft, decoration: TextDecoration.underline)),
       ),
     );

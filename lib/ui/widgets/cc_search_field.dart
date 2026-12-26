@@ -65,7 +65,28 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
   String _last = '';
   String _query = '';
 
+  // Off screen (another tab, section or page): the query waits, so nothing reaches the network (D-1108).
+  bool _visible = true;
+  VoidCallback? _held;
+
   FocusNode get _node => widget.focusNode ?? (_own ??= FocusNode());
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _visible = TickerMode.valuesOf(context).enabled;
+    if (!_visible || _held == null) return;
+    // After the frame: onQuery changes the owner's state.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _visible) _release();
+    });
+  }
+
+  void _release() {
+    final run = _held;
+    _held = null;
+    run?.call();
+  }
 
   @override
   void didUpdateWidget(CcSearchField old) {
@@ -79,6 +100,7 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
     // A query still waiting for its debounce goes with the text.
     if (widget.controller.text.isEmpty) {
       _debounce?.cancel();
+      _held = null;
       _last = _query = '';
     }
   }
@@ -110,6 +132,7 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
     final onQuery = widget.onQuery;
     if (onQuery == null) return;
     _debounce?.cancel();
+    _held = null;
     final v = text.trim();
     if (v == _query && !force) return;
     void run() {
@@ -120,7 +143,7 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
     if (now || v.isEmpty) {
       run();
     } else {
-      _debounce = Timer(widget.debounce, run);
+      _debounce = Timer(widget.debounce, () => _visible ? run() : _held = run);
     }
   }
 
@@ -195,22 +218,36 @@ class _CcSearchFieldState extends ConsumerState<CcSearchField> {
 }
 
 /// The search of a list page, always visible under its title: «Search in
-/// [name]», 16 px sides, ✕ and Esc to clear.
+/// [name]» (or [hint]), 16 px sides, ✕ and Esc to clear.
 class PageSearchBar extends StatelessWidget {
   const PageSearchBar({
     super.key,
     required this.controller,
-    required this.name,
-    required this.onQuery,
+    this.name,
+    this.hint,
+    this.onQuery,
+    this.onSubmitted,
+    this.onClear,
     this.focusNode,
-  });
+    this.debounce = CcTiming.debounce,
+  }) : assert(name != null || hint != null);
 
   final TextEditingController controller;
 
   /// What is searched, as the page titles it.
-  final String name;
-  final ValueChanged<String> onQuery;
+  final String? name;
+
+  /// Replaces «Search in [name]».
+  final String? hint;
+  final ValueChanged<String>? onQuery;
+  final ValueChanged<String>? onSubmitted;
+
+  /// See [CcSearchField.onClear].
+  final VoidCallback? onClear;
   final FocusNode? focusNode;
+
+  /// See [CcSearchField.debounce].
+  final Duration debounce;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -221,7 +258,10 @@ class PageSearchBar extends StatelessWidget {
         controller: controller,
         focusNode: focusNode,
         onQuery: onQuery,
-        hint: context.l10n.searchInName(name),
+        onSubmitted: onSubmitted,
+        onClear: onClear,
+        debounce: debounce,
+        hint: hint ?? context.l10n.searchInName(name!),
         clearOnEscape: true,
       ),
     ),

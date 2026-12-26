@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/nav_providers.dart';
+import '../../providers/ui_providers.dart' show searchFocusProvider;
 
 /// Opens pages inside the tab's own navigator so the mini-player and the
 /// bottom bar stay on screen.
@@ -56,6 +57,13 @@ abstract final class ShellNav {
     nav?.push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
+  /// The Library tab on its root, closing the routes above the shell.
+  static void showLibrary(BuildContext context, WidgetRef ref) {
+    Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);
+    ref.read(tabNavigatorKeysProvider)[NavTab.library.index].currentState?.popUntil((r) => r.isFirst);
+    ref.read(navIndexProvider.notifier).set(NavTab.library.index);
+  }
+
   /// Same as [openInLibrary] but for the Home tab (a tap on a notification).
   static void openInHome(BuildContext context, WidgetRef ref, Widget page) {
     final root = Navigator.of(context, rootNavigator: true);
@@ -65,12 +73,17 @@ abstract final class ShellNav {
     nav?.push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
-  /// Same as [openInLibrary] but for the Search tab.
-  static void showSearch(BuildContext context, WidgetRef ref) {
+  /// Same as [openInLibrary] but for the Search tab, on [section].
+  static void showSearch(BuildContext context, WidgetRef ref, {SearchSection section = SearchSection.music, bool focus = false}) {
     final root = Navigator.of(context, rootNavigator: true);
     root.popUntil((r) => r.isFirst);
     // A page may sit above Search: the field is on its root.
     ref.read(tabNavigatorKeysProvider)[NavTab.search.index].currentState?.popUntil((r) => r.isFirst);
+    ref.read(searchSectionProvider.notifier).set(section);
     ref.read(navIndexProvider.notifier).set(NavTab.search.index);
+    if (!focus) return;
+    // Read now: the caller's page goes away with its tab.
+    final node = ref.read(searchFocusProvider(section));
+    WidgetsBinding.instance.addPostFrameCallback((_) => node.requestFocus());
   }
 }

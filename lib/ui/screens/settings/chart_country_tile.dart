@@ -8,10 +8,41 @@ import '../../widgets/cc_sheet.dart';
 import 'settings_value_tile.dart';
 
 /// Countries of Apple's feed offered for the Top 20 (D-614); Deezer's chart follows the IP.
-const _chartCountries = [
+const kChartCountries = [
   'IT', 'US', 'GB', 'DE', 'FR', 'ES', 'PT', 'BR', 'CH', 'AT',
   'NL', 'BE', 'IE', 'CA', 'AU', 'MX', 'AR', 'SE', 'PL', 'JP',
 ];
+
+/// The sheet of «Paese delle classifiche»: automatic (device region) or one
+/// country, saved in `chartCountry`. Used by Settings and by the Top 100.
+void showChartCountrySheet(BuildContext context, WidgetRef ref) {
+  final l = context.l10n;
+  final lang = Localizations.localeOf(context).languageCode;
+  final chosen = ref.read(settingsProvider).chartCountry;
+  final settings = ref.read(settingsProvider.notifier);
+  void set(String c) => settings.update((s) => s.copyWith(chartCountry: c));
+  showCcActionSheet<String>(
+    context: context,
+    title: l.chartCountryTitle,
+    groups: [
+      [
+        CcAction(
+          icon: Icons.auto_mode_rounded,
+          label: l.chartCountryAuto,
+          selected: chosen.isEmpty,
+          onTap: () => set(''),
+        ),
+        for (final c in kChartCountries)
+          CcAction(
+            icon: Icons.public_rounded,
+            label: countryNameIn(c, lang, c),
+            selected: chosen == c,
+            onTap: () => set(c),
+          ),
+      ],
+    ],
+  );
+}
 
 /// «Paese delle classifiche»: automatic (device region) or one country.
 class ChartCountryTile extends ConsumerWidget {
@@ -22,33 +53,11 @@ class ChartCountryTile extends ConsumerWidget {
     final l = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
     final chosen = ref.watch(settingsProvider.select((s) => s.chartCountry));
-    String name(String c) => countryNameIn(c, lang, c);
-    void set(String c) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(chartCountry: c));
     return SettingsValueTile(
       key: const ValueKey('chart-country'),
       title: l.chartCountryTitle,
-      value: chosen.isEmpty ? l.chartCountryAuto : name(chosen),
-      onTap: () => showCcActionSheet<String>(
-        context: context,
-        title: l.chartCountryTitle,
-        groups: [
-          [
-            CcAction(
-              icon: Icons.auto_mode_rounded,
-              label: l.chartCountryAuto,
-              selected: chosen.isEmpty,
-              onTap: () => set(''),
-            ),
-            for (final c in _chartCountries)
-              CcAction(
-                icon: Icons.public_rounded,
-                label: name(c),
-                selected: chosen == c,
-                onTap: () => set(c),
-              ),
-          ],
-        ],
-      ),
+      value: chosen.isEmpty ? l.chartCountryAuto : countryNameIn(chosen, lang, chosen),
+      onTap: () => showChartCountrySheet(context, ref),
     );
   }
 }

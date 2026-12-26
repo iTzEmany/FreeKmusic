@@ -160,7 +160,7 @@ void main() {
     await Clipboard.setData(const ClipboardData(text: 'https://example.com/a-link'));
     await press(LogicalKeyboardKey.keyL, ctrl: true);
     expect(c.read(navIndexProvider), NavTab.search.index, reason: 'Ctrl+L opens Search');
-    expect(c.read(searchControllerProvider).text, 'https://example.com/a-link');
+    expect(c.read(searchControllerProvider(SearchSection.music)).text, 'https://example.com/a-link');
 
     // Ctrl+, opens the settings, «?» the list of shortcuts, Esc closes it.
     await press(LogicalKeyboardKey.comma, ctrl: true);

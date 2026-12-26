@@ -204,6 +204,8 @@ Future<CollectionPage> _readChart(Ref ref, ChartRef r) async {
   final cache = ref.read(catalogCacheProvider);
   final key = _chartKey(g, country);
   final cached = await cache.get(CatalogKind.chart, key);
+  // The page was left during a read: nothing more to ask, and the error is dropped with it.
+  if (!ref.mounted) throw const CollectionUnreadable();
   var json = _readableChart(cached?.json) ? cached!.json as Map : null;
   var updated = cached?.storedAt;
   final refetch = ref.read(chartRefetchProvider).remove(r);
@@ -211,6 +213,7 @@ Future<CollectionPage> _readChart(Ref ref, ChartRef r) async {
     final cancel = CancelToken();
     ref.onDispose(cancel.cancel);
     final fresh = await _fetchChart(ref, g, country, cancel);
+    if (!ref.mounted) throw const CollectionUnreadable();
     if (fresh != null) {
       // Matches made for the same songs stay valid.
       final old = json?['m'];
@@ -222,6 +225,7 @@ Future<CollectionPage> _readChart(Ref ref, ChartRef r) async {
       json = {'apple': fresh.apple, 'tracks': [for (final t in fresh.tracks) _trackToJson(t)], 'm': keep};
       updated = DateTime.now();
       await cache.put(CatalogKind.chart, key, json);
+      if (!ref.mounted) throw const CollectionUnreadable();
     } else if (json == null) {
       throw const CollectionUnreadable();
     }
@@ -231,7 +235,7 @@ Future<CollectionPage> _readChart(Ref ref, ChartRef r) async {
   final done = ref.read(resolvedMatchesProvider(r));
   return CollectionPage(
     ExternalCollection(
-      title: 'Top 20 ${g.id}', // the page titles itself from the genre label
+      title: 'Top ${g.limit} ${g.id}', // the page titles itself (see chartTitleOf)
       kind: CollectionKind.playlist,
       sourceUrl: 'chart:$key',
       tracks: tracks,
@@ -282,7 +286,7 @@ Future<({bool apple, List<ExternalTrack> tracks})?> _fetchChart(
       return (
         apple: true,
         tracks: [
-          for (final (i, t) in songs.take(20).indexed)
+          for (final (i, t) in songs.take(g.limit).indexed)
             ExternalTrack(title: t.title, artists: [if (t.artist.isNotEmpty) t.artist], key: '$i'),
         ],
       );

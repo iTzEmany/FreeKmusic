@@ -6,6 +6,7 @@ class ChartGenre {
     this.appleGenreIds, {
     this.fallbackDeezer,
     this.fixedCountry,
+    this.limit = 20,
   });
 
   /// Stable key, also used in the cache key `chart:<id>:<country>`.
@@ -23,7 +24,14 @@ class ChartGenre {
 
   /// The whole feed of this country, whatever the user's country.
   final String? fixedCountry;
+
+  /// How many songs of Apple's feed make the chart.
+  final int limit;
 }
+
+/// «Top 100» of Search (F-1867): Apple's whole feed of the chosen country, no
+/// Deezer. Not one of the [chartGenres].
+const top100Chart = ChartGenre('top100', null, [], limit: 100);
 
 const chartGenres = <ChartGenre>[
   ChartGenre('pop', 132, ['14']),

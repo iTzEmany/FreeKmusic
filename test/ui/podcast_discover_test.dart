@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,11 +23,13 @@ Object _fixture(String name) => jsonDecode(File('test/fixtures/$name.json').read
 class _Web implements WebClient {
   final answers = <String, Object?>{};
   bool down = false;
+  Future<void>? gate;
   final asked = <String>[];
 
   @override
   Future<Object?> getJson(String url, {Map<String, String>? query, CancelToken? cancel, bool strict = false}) async {
     asked.add(url);
+    if (url.contains('lookup')) await gate;
     if (down) throw WebUnavailableException(url, 503);
     for (final e in answers.entries) {
       if (url.contains(e.key)) return e.value;
@@ -162,6 +165,29 @@ void main() {
       await _settle(tester);
       expect(web.asked.any((u) => u.contains('lookup')), isTrue);
       expect(find.byKey(const ValueKey('subscribed-apple-1591647170')), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a chart row gone while following: the message still comes and the button stays off', (tester) async {
+      final gate = Completer<void>();
+      await open(tester);
+      web.gate = gate.future;
+      feeds['https://feeds.simplecast.com/EmVW7VGp'] = const PodcastFeed(title: 'Lo Zoo di 105', author: 'Radio 105', episodes: []);
+      web.answers['genre=1303'] = {'feed': {'entry': <Object>[]}};
+      await tester.tap(find.byKey(const ValueKey('subscribe-apple-1591647170')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('genre-1303')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('genre-all')));
+      await _settle(tester);
+      // Still following: a second tap asks nothing more.
+      expect(web.asked.where((u) => u.contains('lookup')), hasLength(1), reason: 'first');
+      expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('subscribe-apple-1591647170'))).onPressed, isNull);
+      await tester.tap(find.byKey(const ValueKey('genre-1303')));
+      await _settle(tester);
+      gate.complete();
+      await _settle(tester);
+      expect(find.text('Iscritto a «Lo Zoo di 105»'), findsOneWidget, reason: 'the message, on another chart');
       await h.dispose(tester);
     });
 

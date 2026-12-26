@@ -1,36 +1,22 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/library_providers.dart' show searchTracksProvider;
-import '../../../providers/online_collection_providers.dart' show OnlineCollectionRef;
-import '../../../providers/player_providers.dart';
-import '../../../providers/player_streams.dart' show PlayContext;
-import '../../../data/db/app_database.dart' show Track;
-import '../../../services/online/catalog/chart_genres.dart';
-import '../../../services/online/search/shared_text.dart' show InvalidShareLink, SharedCollection, routeSharedText;
-import '../../../providers/settings_providers.dart';
+import '../../../providers/nav_providers.dart';
 import '../../../providers/ui_providers.dart';
-import '../../shell/shell_nav.dart';
-import '../../../core/theme/palette.dart' show chartGenreColors;
 import '../../theme/tokens.dart';
-import '../../widgets/page_frame.dart';
 import '../../widgets/activity_button.dart';
-import '../../widgets/cc_search_field.dart';
-import '../../widgets/genre_grid.dart';
-import '../../widgets/motion.dart' show RiseIn;
-import '../../widgets/section_header.dart';
+import '../../widgets/page_frame.dart';
 import '../../widgets/tab_header.dart';
-import '../../theme/app_theme.dart' show trackRowExtentOf;
-import '../../widgets/track_row.dart';
-import '../youtube/online_results.dart';
-import '../online/online_playlist_screen.dart';
-import 'chart_genre_labels.dart';
+import '../youtube/online_results.dart' show showLegalInfo;
+import 'search_music_section.dart';
+import 'search_podcast_section.dart';
+import 'search_radio_section.dart';
+import 'search_section_bar.dart';
 
-/// Search is online only (D-355): the library is searched from Library. Under
-/// the always-visible bar: recent searches and the Top 20 genre grid.
+/// The Search tab: Musica, Podcast and Radio, each with its own field. The
+/// sections stay alive while the tab is open, so text and scroll survive a
+/// switch. Without Music (lite) only the last two exist.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
@@ -39,252 +25,62 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
-  // Shared with the shell, which clears it when Search is left.
-  late final _controller = ref.read(searchControllerProvider);
-  Timer? _debounce;
-  late String _text = _controller.text.trim();
-  int _submitted = 0;
+  // The one row of buttons follows the section on screen, keeping its focus.
+  final _bar = GlobalKey();
 
-  /// The text the online search ran for: while the field differs from it, the
-  /// library results show instead and nothing goes to the network (D-866).
-  String _searched = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.addListener(_onTextChanged);
-    // A text sent here before this tab was ever opened.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _applyPrefill(ref.read(searchPrefillProvider));
-    });
-  }
-
-  /// «Cerca questo brano» from the radio: runs the text.
-  void _applyPrefill(String? text) {
-    if (text == null || text.trim().isEmpty) return;
-    ref.read(searchPrefillProvider.notifier).set(null);
-    _controller.text = text;
-    _controller.selection = TextSelection.collapsed(offset: text.length);
-    setState(() {
-      _text = _searched = text.trim();
-      _submitted++;
-    });
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _controller.removeListener(_onTextChanged);
-    super.dispose();
-  }
-
-  // Also fires on cursor moves, hence the comparison.
-  void _onTextChanged() {
-    _debounce?.cancel();
-    final v = _controller.text.trim();
-    if (v == _text) return;
-    _debounce = Timer(CcTiming.debounce, () {
-      if (mounted) {
-        setState(() {
-          _text = v;
-          if (v != _searched) _searched = '';
-        });
-      }
-    });
-  }
-
-  void _remember(String q) {
-    final t = q.trim();
-    if (t.isEmpty) return;
-    // A share link (up to 2000 characters, readable or not) opens its page: it is not a search to come back to.
-    final shared = routeSharedText(t);
-    if (shared is SharedCollection || shared is InvalidShareLink) return;
-    ref
-        .read(settingsProvider.notifier)
-        .update(
-          (s) => s.copyWith(
-            recentSearches: [
-              t,
-              ...s.recentSearches.where(
-                (e) => e.toLowerCase() != t.toLowerCase(),
-              ),
-            ].take(10).toList(),
-          ),
-        );
-  }
-
-  void _submit(String v) {
-    _debounce?.cancel();
-    _remember(v);
-    setState(() {
-      _text = _searched = v.trim();
-      _submitted++;
-    });
-  }
-
-  void _useRecent(String q) {
-    _controller.text = q;
-    _controller.selection = TextSelection.collapsed(offset: q.length);
-    _submit(q);
+  void _select(SearchSection s) {
+    // The field left behind must not keep the keyboard.
+    ref.read(searchFocusProvider(ref.read(searchSectionProvider))).unfocus();
+    ref.read(searchSectionProvider.notifier).set(s);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    ref.listen(searchPrefillProvider, (_, next) => _applyPrefill(next));
-    // F5: the same search again.
-    listenReload(context, ref, () {
-      if (_text.isNotEmpty) {
-        setState(() {
-          _searched = _text;
-          _submitted++;
-        });
-      }
-    });
+    final selected = ref.watch(searchSectionProvider);
+    final sections = [
+      if (ref.watch(searchHasMusicProvider)) SearchSection.music,
+      SearchSection.podcast,
+      SearchSection.radio,
+    ];
+    final bar = SearchSectionBar(key: _bar, sections: sections, selected: selected, onSelect: _select);
+    final title = TabHeader(
+      l.navSearch,
+      beside: IconButton(
+        tooltip: l.ytInfoTooltip,
+        icon: const Icon(Icons.info_outline_rounded),
+        onPressed: () => showLegalInfo(context),
+      ),
+      actions: const [ActivityButton()],
+    );
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: PageFrame(child: Column(
-        children: [
-          TabHeader(
-            l.navSearch,
-            beside: IconButton(
-              tooltip: l.ytInfoTooltip,
-              icon: const Icon(Icons.info_outline_rounded),
-              onPressed: () => showLegalInfo(context),
-            ),
-            actions: const [ActivityButton()],
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-            child: CcSearchField(
-              controller: _controller,
-              focusNode: ref.watch(searchFocusProvider),
-              hint: l.ytHint,
-              onSubmitted: _submit,
-              onClear: () {
-                _controller.clear();
-                setState(() => _text = '');
-              },
-            ),
-          ),
-          Expanded(
-            child: _text.isEmpty
-                ? _EmptyQuery(onRecent: _useRecent)
-                : _submitted > 0 && _text == _searched
-                ? OnlineResults(query: _text, submitted: _submitted)
-                : _TypingResults(text: _text, onOnline: () => _submit(_text)),
-          ),
-        ],
-      )),
-    );
-  }
-}
-
-/// While typing: the library matches at each (debounced) keystroke, under the
-/// row that sends the online search (D-866, D-881).
-class _TypingResults extends ConsumerWidget {
-  const _TypingResults({required this.text, required this.onOnline});
-
-  final String text;
-  final VoidCallback onOnline;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final tracks = ref.watch(searchTracksProvider(text)).value ?? const <Track>[];
-    final extent = trackRowExtentOf(context, false);
-    return ListView.builder(
-      padding: EdgeInsets.only(bottom: context.dockInset),
-      itemCount: tracks.length + 1,
-      itemBuilder: (_, i) => i == 0
-          ? ListTile(
-              key: const ValueKey('search-online-row'),
-              leading: const Icon(Icons.travel_explore_rounded),
-              title: Text(l.searchOnlineRow(text), maxLines: 1, overflow: TextOverflow.ellipsis),
-              onTap: onOnline,
-            )
-          : SizedBox(
-              key: ValueKey(tracks[i - 1].id),
-              height: extent,
-              child: LiveTrackRow(
-                track: tracks[i - 1],
-                onTap: () => ref.read(playerControllerProvider).playFromList(
-                  tracks,
-                  i - 1,
-                  context: const PlayContext(PlayContextKind.search),
-                ),
-              ),
-            ),
-    );
-  }
-}
-
-/// Recent searches, then the 12 macro-genres that open a Top 20 (D-591).
-class _EmptyQuery extends ConsumerWidget {
-  const _EmptyQuery({required this.onRecent});
-
-  final void Function(String) onRecent;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final recents = ref.watch(settingsProvider.select((s) => s.recentSearches));
-    return CustomScrollView(
-      slivers: [
-        if (recents.isNotEmpty)
-          SliverToBoxAdapter(
-            child: RiseIn(
-              child: Column(
-                children: [
-                  SectionHeader(l.recentSearches),
-                  // Five rows, dense: the genre grid stays near the top (F-733).
-                  for (final q in recents.take(5))
-                    ListTile(
-                      dense: true,
-                      leading: Icon(Icons.search_rounded, color: cc.textMuted),
-                      title: Text(
-                        q,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: IconButton(
-                        tooltip: l.removeRecentSearch(q),
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => ref
-                            .read(settingsProvider.notifier)
-                            .update(
-                              (s) => s.copyWith(
-                                recentSearches: [...s.recentSearches]
-                                  ..remove(q),
-                              ),
-                            ),
-                      ),
-                      onTap: () => onRecent(q),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        SliverToBoxAdapter(child: SectionHeader(l.chartGridTitle)),
-        GenreGrid(
-          columns: 3,
-          wideColumns: 6,
-          items: [
-            for (final g in chartGenres)
-              GenreItem(g.id, chartGenreLabel(l, g.id), color: chartGenreColors[g.id]),
-          ],
-          onSelect: (id) => ShellNav.open<void>(
-            context,
-            OnlinePlaylistScreen(
-              OnlineCollectionRef.chart(chartGenres.firstWhere((g) => g.id == id)),
-            ),
-          ),
+      body: PageFrame(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // Large text needs the whole width for each of the two.
+            final oneRow = box.maxWidth >= CcDims.searchOneRow && MediaQuery.textScalerOf(context).scale(1) < 1.5;
+            return IndexedStack(
+              index: sections.indexOf(selected),
+              sizing: StackFit.expand,
+              children: [
+                for (final s in sections)
+                  TickerMode(
+                    key: ValueKey(s),
+                    enabled: s == selected,
+                    child: _section(s, s == selected ? title : null, s == selected ? bar : null, oneRow),
+                  ),
+              ],
+            );
+          },
         ),
-        SliverToBoxAdapter(
-          child: SizedBox(height: 24 + context.dockInset),
-        ),
-      ],
+      ),
     );
   }
+
+  Widget _section(SearchSection s, Widget? title, Widget? bar, bool oneRow) => switch (s) {
+    SearchSection.music => SearchMusicSection(title: title, bar: bar, oneRow: oneRow),
+    SearchSection.podcast => SearchPodcastSection(title: title, bar: bar, oneRow: oneRow),
+    SearchSection.radio => SearchRadioSection(title: title, bar: bar, oneRow: oneRow),
+  };
 }

@@ -11804,4 +11804,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get genreMixNone => 'Nenhuma sugestão encontrada para este género';
+
+  @override
+  String get searchNoMusic => 'Esta versão não procura música online';
+
+  @override
+  String get searchTopArtistsTitle => 'Os teus artistas mais ouvidos';
+
+  @override
+  String searchTop100Title(String country) {
+    return 'Top 100, $country';
+  }
+
+  @override
+  String get searchTop100Open => 'Abrir o Top 100';
+
+  @override
+  String get searchChangeCountry => 'Mudar de país';
 }

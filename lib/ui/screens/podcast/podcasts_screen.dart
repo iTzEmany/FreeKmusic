@@ -1,14 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/app_log.dart';
 import '../../../data/repositories/podcast_repository.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/podcast_discover_providers.dart';
 import '../../../providers/podcast_ops.dart';
 import '../../../providers/podcast_providers.dart';
-import '../../../core/podcast/podcast_models.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/card_shelf.dart';
@@ -16,18 +13,14 @@ import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/error_state.dart';
-import '../../widgets/focus_ring_button.dart';
-import '../../widgets/net_thumbnail.dart';
-import '../../widgets/section_header.dart';
-import '../../widgets/shelf_scroller.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/show_msg.dart';
-import '../../widgets/skeleton.dart';
 import 'podcast_detail_screen.dart';
-import 'podcast_preview_screen.dart';
+import 'podcast_discover_widgets.dart';
 import 'podcast_subscribe_sheet.dart';
 import 'podcast_texts.dart';
+
+export 'podcast_discover_widgets.dart' show PodcastListingRow;
 
 /// Library → Podcast: «I tuoi podcast» on top, «Scopri» (genres and the Italian
 /// chart) below, and one search from the lens that merges Apple and YouTube
@@ -46,7 +39,6 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
   bool _searching = false;
   String _query = '';
   String? _genreId;
-  final _busy = <String>{};
 
   @override
   void dispose() {
@@ -76,110 +68,6 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
     });
   }
 
-  Future<void> _subscribe(PodcastListing item) async {
-    final l = context.l10n;
-    setState(() => _busy.add(item.key));
-    try {
-      final id = await ref.read(podcastOpsProvider).followListing(item);
-      if (id == null) {
-        if (mounted) showMsg(context, l.podcastNoFeed);
-        return;
-      }
-      if (mounted) showMsg(context, l.podcastSubscribed(item.title));
-    } on PodcastException catch (e) {
-      AppLog.w('podcast subscribe failed', e);
-      if (mounted) {
-        showMsg(context, podcastFailureText(context, l, e.kind, e.yt));
-      }
-    } finally {
-      if (mounted) setState(() => _busy.remove(item.key));
-    }
-  }
-
-  PodcastListingRow _row(
-    PodcastListing item,
-    PodcastSubscriptions subs, {
-    int? rank,
-    bool origin = false,
-  }) {
-    final id = subs.idOf(item);
-    return PodcastListingRow(
-      key: ValueKey('listing-${item.key}'),
-      item: item,
-      rank: rank,
-      showOrigin: origin,
-      subscribed: id != null,
-      busy: _busy.contains(item.key),
-      onSubscribe: () => _subscribe(item),
-      onOpen: () => ShellNav.open<void>(
-        context,
-        id == null
-            ? PodcastPreviewScreen(listing: item)
-            : PodcastDetailScreen(podcastId: id),
-      ),
-    );
-  }
-
-  List<Widget> _discover(AppLocalizations l, PodcastSubscriptions subs) {
-    final genres = ref.watch(podcastGenresProvider).value ?? const [];
-    final chart = ref.watch(podcastChartProvider(_genreId));
-    return [
-      SectionHeader(l.podcastDiscover),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-        child: Text(
-          l.podcastChartTitle,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: context.cc.textMuted),
-        ),
-      ),
-      ShelfScroller(
-        builder: (_, controller) => SingleChildScrollView(
-          controller: controller,
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: CcDims.margin,
-            vertical: CcDims.gap4,
-          ),
-          child: Row(
-            children: [
-              _chip(l.podcastGenreAll, null),
-              for (final g in genres) _chip(podcastGenreName(l, g), g.id),
-            ],
-          ),
-        ),
-      ),
-      ...chart.when(
-        loading: () => const [Skeleton.bigRow(rows: 5)],
-        error: (e, _) {
-          AppLog.w('podcast chart failed', e);
-          return [
-            ErrorState(
-              message: l.podcastChartError,
-              onRetry: () {
-                ref.invalidate(podcastGenresProvider);
-                ref.invalidate(podcastChartProvider(_genreId));
-              },
-            ),
-          ];
-        },
-        data: (items) => [
-          for (final (i, e) in items.indexed) _row(e, subs, rank: i + 1),
-        ],
-      ),
-    ];
-  }
-
-  Widget _chip(String label, String? id) => Padding(
-    padding: const EdgeInsets.only(right: CcDims.gap8),
-    child: ChoiceChip(
-      key: ValueKey('genre-${id ?? 'all'}'),
-      label: Text(label),
-      selected: _genreId == id,
-      onSelected: (_) => setState(() => _genreId = id),
-    ),
-  );
-
   /// A followed show in the top row.
   ShelfCard _yourPodcast(BuildContext context, PodcastSummary summary) {
     final p = summary.podcast;
@@ -190,39 +78,6 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
       subtitle: summary.toListen > 0 ? context.l10n.podcastToListen(summary.toListen) : null,
       onTap: () => ShellNav.open<void>(context, PodcastDetailScreen(podcastId: p.id)),
     );
-  }
-
-  List<Widget> _results(AppLocalizations l, PodcastSubscriptions subs) {
-    final arg = (
-      query: _query,
-      hl: Localizations.localeOf(context).languageCode,
-    );
-    return ref
-        .watch(podcastSearchProvider(arg))
-        .when(
-          loading: () => const [Skeleton.bigRow(rows: 5)],
-          error: (e, _) => [
-            ErrorState(
-              message: podcastErrorText(
-                l,
-                e is PodcastException ? e.kind : PodcastErrorKind.network,
-              ),
-              onRetry: () => ref.invalidate(podcastSearchProvider(arg)),
-            ),
-          ],
-          data: (items) {
-            final merged = mergeListings(items, subs);
-            if (merged.isEmpty) {
-              return [
-                Padding(
-                  padding: const EdgeInsets.all(CcDims.margin),
-                  child: Text(l.podcastSearchNone),
-                ),
-              ];
-            }
-            return [for (final e in merged) _row(e, subs, origin: true)];
-          },
-        );
   }
 
   @override
@@ -317,142 +172,18 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
                 actionLabel: l.podcastAdd,
                 onAction: () => PodcastSubscribeSheet.show(context),
               ),
-            ...searchingNow ? _results(l, subs) : _discover(l, subs),
+            ...searchingNow
+                ? podcastSearchList(context, ref, _query, subs)
+                : podcastDiscoverList(
+                    context,
+                    ref,
+                    subs,
+                    genreId: _genreId,
+                    onGenre: (id) => setState(() => _genreId = id),
+                  ),
             const SizedBox(height: CcDims.gap24),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// One show of the chart or of the search: cover, name, author, where it comes
-/// from (search only) and «Iscriviti» / «Iscritto».
-class PodcastListingRow extends StatelessWidget {
-  const PodcastListingRow({
-    super.key,
-    required this.item,
-    required this.subscribed,
-    required this.busy,
-    required this.onSubscribe,
-    this.onOpen,
-    this.rank,
-    this.showOrigin = false,
-  });
-
-  final PodcastListing item;
-  final bool subscribed, busy, showOrigin;
-  final int? rank;
-  final VoidCallback onSubscribe;
-  final VoidCallback? onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    final origin = item.origin == PodcastOrigin.ytm
-        ? l.searchSourceYoutubeMusic
-        : l.podcastOriginApple;
-    return FocusRing(
-      child: InkWell(
-      onTap: onOpen,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 72),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: CcDims.margin,
-            vertical: CcDims.gap8,
-          ),
-          child: Row(
-            children: [
-              if (rank != null)
-                SizedBox(
-                  width: 28,
-                  child: Text(
-                    '$rank',
-                    style: theme.titleSmall?.copyWith(color: cc.textMuted),
-                  ),
-                ),
-              NetThumbnail(
-                url: item.artworkUrl,
-                width: CcDims.rowCover,
-                height: CcDims.rowCover,
-                icon: Icons.podcasts_rounded,
-                radius: CcDims.rowCoverRadius,
-              ),
-              const SizedBox(width: CcDims.gap12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      style: theme.titleSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (item.author != null)
-                      Text(
-                        item.author!,
-                        style: theme.bodySmall?.copyWith(color: cc.textMuted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    if (showOrigin)
-                      Padding(
-                        padding: const EdgeInsets.only(top: CcDims.gap2),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: cc.surface2,
-                            borderRadius: BorderRadius.circular(CcDims.rList),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: CcDims.gap6,
-                              vertical: CcDims.gap2,
-                            ),
-                            child: Text(
-                              origin,
-                              key: ValueKey('origin-${item.key}'),
-                              style: theme.labelSmall,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: CcDims.gap8),
-              if (subscribed)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
-                  child: Text(
-                    l.podcastSubscribedLabel,
-                    key: ValueKey('subscribed-${item.key}'),
-                    style: theme.labelLarge?.copyWith(color: cc.textMuted),
-                  ),
-                )
-              else
-                Semantics(
-                  button: true,
-                  enabled: !busy,
-                  label: l.podcastSubscribeTo(item.title),
-                  excludeSemantics: true,
-                  onTap: busy ? null : onSubscribe,
-                  child: OutlinedButton(
-                    key: ValueKey('subscribe-${item.key}'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                    ),
-                    onPressed: busy ? null : onSubscribe,
-                    child: Text(l.podcastSubscribe),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:codecore/providers/nav_providers.dart' show SearchSection;
 import 'package:codecore/providers/ui_providers.dart';
 import 'package:codecore/ui/screens/library/library_results.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,7 @@ class ResultsHost extends ConsumerStatefulWidget {
 }
 
 class _ResultsHostState extends ConsumerState<ResultsHost> {
-  late final _c = ref.read(searchControllerProvider);
+  late final _c = ref.read(searchControllerProvider(SearchSection.music));
 
   void _changed() => setState(() {});
 

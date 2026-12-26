@@ -1,4 +1,5 @@
 import 'package:codecore/core/audio/queue_id.dart';
+import 'package:codecore/core/constants.dart' show kEnableYoutube;
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/ui_providers.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
@@ -106,7 +107,7 @@ void main() {
     await _settle(t);
     expect(t.getTopLeft(_field()), before);
     await h.dispose(t);
-  });
+  }, skip: !kEnableYoutube); // the grid is Music's
 
   testWidgets('the dock button opens Search without focusing the field (D-667)', (t) async {
     final h = await _shell(t);
@@ -114,7 +115,7 @@ void main() {
     await t.tap(_tab('Cerca'));
     await _settle(t);
     expect(c.read(navIndexProvider), NavTab.search.index);
-    expect(c.read(searchFocusProvider).hasFocus, isFalse);
+    expect(c.read(searchFocusProvider(SearchSection.music)).hasFocus, isFalse);
     expect(t.testTextInput.isVisible, isFalse);
     await h.dispose(t);
   });
@@ -128,7 +129,7 @@ void main() {
     await t.binding.handlePopRoute();
     await _settle(t);
     expect(c.read(navIndexProvider), NavTab.search.index);
-    expect(c.read(searchFocusProvider).hasFocus, isFalse);
+    expect(c.read(searchFocusProvider(SearchSection.music)).hasFocus, isFalse);
     await h.dispose(t);
   });
 

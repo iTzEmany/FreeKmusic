@@ -1,5 +1,6 @@
 import 'package:codecore/data/repositories/backup_merge.dart';
 import 'package:codecore/l10n/app_localizations_it.dart';
+import 'package:codecore/providers/nav_providers.dart' show searchHasMusicProvider;
 import 'package:codecore/providers/app_restart_provider.dart';
 import 'package:codecore/services/restart/app_restart.dart';
 import 'package:codecore/providers/ui_providers.dart';
@@ -208,6 +209,14 @@ void main() {
       expect(find.text('Due'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Cerca online: Uno')), findsOneWidget);
       sem.dispose();
+      await h.dispose(tester);
+    });
+
+    testWidgets('without Music there is no «Cerca online»', (tester) async {
+      final h = await Harness.create(tester);
+      await _open(tester, h, (c, _) => showMergeReport(c, report), [searchHasMusicProvider.overrideWithValue(false)]);
+      expect(find.byType(ListTile), findsNWidgets(3));
+      expect(find.text('Cerca online'), findsNothing);
       await h.dispose(tester);
     });
 
