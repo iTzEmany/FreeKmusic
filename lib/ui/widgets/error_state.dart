@@ -50,8 +50,10 @@ class ErrorState extends StatelessWidget {
               const SizedBox(height: CcDims.gap16),
               FilledButton(onPressed: onRetry, child: Text(context.l10n.retry)),
             ],
-            if (secondaryLabel != null)
-              TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
+            if (secondaryLabel != null) ...[
+              const SizedBox(height: CcDims.gap8),
+              OutlinedButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
+            ],
           ],
         ),
       ),

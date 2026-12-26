@@ -10,6 +10,13 @@ final searchFocusProvider = Provider<FocusNode>((ref) {
   return node;
 });
 
+/// The lens of the Library: the shell takes the keyboard down when a result opens.
+final librarySearchFocusProvider = Provider<FocusNode>((ref) {
+  final node = FocusNode(debugLabel: 'library search');
+  ref.onDispose(node.dispose);
+  return node;
+});
+
 /// The Search text, shared by the field in `SearchScreen` and the pages that read it.
 final searchControllerProvider = Provider<TextEditingController>((ref) {
   final c = TextEditingController();

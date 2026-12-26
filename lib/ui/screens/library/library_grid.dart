@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/library_entries.dart';
 import '../../../core/platform.dart' show isDesktop;
@@ -32,6 +33,37 @@ class LibraryGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    final scale = math.max(1.0, scaler.scale(14) / 14);
+    final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
+    final titleLines = scale >= 1.3 ? 2 : 1;
+    double line(TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: 'Ag', style: DefaultTextStyle.of(context).style.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      )..layout();
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    final textHeight = (titleLines * line(theme.bodyLarge) + line(theme.bodyMedium)).ceilToDouble();
+    // S, M, L on a wide screen (M is the size the grid always had); a phone has two columns.
+    final cellMax = wide ? const [140.0, 180.0, 240.0][density.clamp(0, 2)] : 220.0;
+    SliverGridDelegate delegate(double width) {
+      if (wide && scale == 1) {
+        return SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: cellMax, childAspectRatio: 0.8);
+      }
+      // Larger text asks for wider cells, so titles stay readable.
+      final columns = math.max(wide ? 1 : 2, (width / (cellMax * scale)).ceil());
+      return SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        // A square cover as wide as the column, then the gap and the text.
+        mainAxisExtent: width / columns + CcDims.gap6 + textHeight,
+      );
+    }
+
     Widget tile(LibraryEntry e) {
       return PressScale(
         child: FocusRing(
@@ -55,7 +87,7 @@ class LibraryGrid extends StatelessWidget {
                 const SizedBox(height: CcDims.gap6),
                 Text(
                   libraryEntryTitle(context, e),
-                  maxLines: 1,
+                  maxLines: titleLines,
                   overflow: TextOverflow.ellipsis,
                   style: theme.bodyLarge,
                 ),
@@ -83,18 +115,12 @@ class LibraryGrid extends StatelessWidget {
           if (header != null) SliverToBoxAdapter(child: header),
           SliverPadding(
             padding: const EdgeInsets.all(CcDims.margin - CcDims.gap6),
-            sliver: SliverGrid.builder(
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                // S, M, L; M is the size the grid always had.
-                maxCrossAxisExtent: const [
-                  140.0,
-                  180.0,
-                  240.0,
-                ][density.clamp(0, 2)],
-                childAspectRatio: 0.8,
+            sliver: SliverLayoutBuilder(
+              builder: (_, c) => SliverGrid.builder(
+                gridDelegate: delegate(c.crossAxisExtent),
+                itemCount: entries.length,
+                itemBuilder: (_, i) => tile(entries[i]),
               ),
-              itemCount: entries.length,
-              itemBuilder: (_, i) => tile(entries[i]),
             ),
           ),
           SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),

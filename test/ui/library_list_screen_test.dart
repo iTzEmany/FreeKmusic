@@ -215,6 +215,41 @@ void main() {
     await h.dispose(t);
   });
 
+  for (final (scale, lines) in [(1.0, 1), (2.0, 2)]) {
+    testWidgets('grid on 360 dp at $scale: two columns, covers fill them, title on $lines lines', (t) async {
+      t.view.physicalSize = const Size(360, 1400);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final h = await Harness.create(t);
+      await threeAlbums(h.db);
+      await h.pump(t, const AlbumsScreen(), textScale: scale);
+      await see(t, 'Bravo');
+      await t.tap(find.byIcon(Icons.grid_view_rounded));
+      await pumpUntil(t, () => find.byType(SliverGrid).evaluate().isNotEmpty, step: const Duration(milliseconds: 100), reason: 'grid');
+      await t.pumpAndSettle();
+      final covers = find.byType(CoverImage);
+      // Alfa and Bravo share the first row, Carlo starts the second.
+      expect(t.getTopLeft(covers.at(1)).dy, t.getTopLeft(covers.at(0)).dy);
+      expect(t.getTopLeft(covers.at(2)).dy, greaterThan(t.getTopLeft(covers.at(0)).dy));
+      expect(t.getSize(covers.at(0)).width, greaterThan(150));
+      expect(t.widget<Text>(find.text('Alfa')).maxLines, lines);
+      expect(t.takeException(), isNull);
+      await h.dispose(t);
+    });
+  }
+
+  testWidgets('Album subtitle: artist and year, only the artist without a year', (t) async {
+    final h = await open(t, const AlbumsScreen(), seed: (db) async {
+      await _album(db, 'Alfa');
+      await _album(db, 'Bravo');
+      await (db.update(db.tracks)..where((r) => r.album.equals('Alfa')))
+          .write(const TracksCompanion(year: Value(1974)));
+    });
+    await see(t, 'By Alfa, 1974');
+    expect(find.text('By Bravo'), findsOneWidget);
+    await h.dispose(t);
+  });
+
   testWidgets('empty: icon, sentence and the action', (t) async {
     final h = await open(t, const PlaylistsScreen());
     await see(t, 'Crea playlist');

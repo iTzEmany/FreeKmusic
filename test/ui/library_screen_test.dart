@@ -155,13 +155,13 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('the lens opens a search without the keyboard with grouped results; Back closes it', (t) async {
+  testWidgets('the lens opens focused with grouped results; Back closes it', (t) async {
     final sem = t.ensureSemantics();
     final h = await open(t, width: 900);
     await t.tap(find.byIcon(Icons.search_rounded));
     await _settle(t);
     expect(find.byType(CcSearchField), findsOneWidget);
-    expect(t.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus, isFalse);
+    expect(t.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus, isTrue);
     expect(find.text('Libreria'), findsNothing);
     expect(find.text('Tutti i brani').hitTestable(), findsNothing);
     await t.enterText(find.byType(TextField), 'Song');

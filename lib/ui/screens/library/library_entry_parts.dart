@@ -15,8 +15,11 @@ String libraryEntrySubtitle(BuildContext context, LibraryEntry e) {
   return switch (e) {
     SmartEntry() => l.smartPlaylistLabel,
     PlaylistEntry() => l.playlistCountLabel(e.count),
-    AlbumEntry(:final variousArtists, :final artist) =>
-      '${l.kindAlbum}, ${variousArtists ? l.variousArtists : (artist ?? l.unknownArtist)}',
+    // Only the Albums page shows these: the type would be noise there.
+    AlbumEntry(:final variousArtists, :final artist, :final year) => [
+      variousArtists ? l.variousArtists : (artist ?? l.unknownArtist),
+      if (year != null && year > 0) '$year',
+    ].join(', '),
     ArtistEntry(:final artist) => '${l.tracksCount(e.count)}, ${l.albumsCount(artist.albumCount)}',
   };
 }

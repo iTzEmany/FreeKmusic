@@ -6,7 +6,7 @@ import '../../../data/repositories/smart_search.dart' show SearchIndex;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/selection_providers.dart';
-import '../../../providers/ui_providers.dart' show librarySearchRequestProvider, searchPrefillProvider;
+import '../../../providers/ui_providers.dart' show librarySearchFocusProvider, librarySearchRequestProvider, searchPrefillProvider;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/activity_button.dart';
@@ -31,13 +31,12 @@ class LibraryScreen extends ConsumerStatefulWidget {
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   bool _searching = false;
   final _searchController = TextEditingController();
-  final _searchFocus = FocusNode();
+  late final FocusNode _searchFocus = ref.read(librarySearchFocusProvider);
 
   @override
   void dispose() {
     _warm?.close();
     _searchController.dispose();
-    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -52,6 +51,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     if (!v) _searchFocus.unfocus(); // the keyboard goes down at once
     _warm = v ? ref.listenManual(searchIndexProvider, (_, _) {}) : null;
     setState(() => _searching = v);
+    // Focused at once, so the keyboard is up; the field exists after this frame.
+    if (v) WidgetsBinding.instance.addPostFrameCallback((_) => _searchFocus.requestFocus());
   }
 
   /// Recent searches while the field is empty, the results otherwise.
@@ -134,8 +135,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen(librarySearchRequestProvider, (_, _) {
-      if (!_searching) _setSearching(true);
-      WidgetsBinding.instance.addPostFrameCallback((_) => _searchFocus.requestFocus());
+      _searching ? _searchFocus.requestFocus() : _setSearching(true);
     });
     return PopScope(
       canPop: !_searching,
