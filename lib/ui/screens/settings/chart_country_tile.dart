@@ -13,14 +13,21 @@ const kChartCountries = [
   'NL', 'BE', 'IE', 'CA', 'AU', 'MX', 'AR', 'SE', 'PL', 'JP',
 ];
 
-/// The sheet of «Paese delle classifiche»: automatic (device region) or one
-/// country, saved in `chartCountry`. Used by Settings and by the Top 100.
-void showChartCountrySheet(BuildContext context, WidgetRef ref) {
+/// The sheet of «Paese delle classifiche»: the first row (empty) or one country.
+/// By default it reads and saves `chartCountry` (Settings, Top 100); [value] and
+/// [onChanged] give it another setting, with [emptyLabel] for its first row.
+void showChartCountrySheet(
+  BuildContext context,
+  WidgetRef ref, {
+  String? value,
+  ValueChanged<String>? onChanged,
+  String? emptyLabel,
+}) {
   final l = context.l10n;
   final lang = Localizations.localeOf(context).languageCode;
-  final chosen = ref.read(settingsProvider).chartCountry;
+  final chosen = value ?? ref.read(settingsProvider).chartCountry;
   final settings = ref.read(settingsProvider.notifier);
-  void set(String c) => settings.update((s) => s.copyWith(chartCountry: c));
+  final set = onChanged ?? (String c) => settings.update((s) => s.copyWith(chartCountry: c));
   showCcActionSheet<String>(
     context: context,
     title: l.chartCountryTitle,
@@ -28,7 +35,7 @@ void showChartCountrySheet(BuildContext context, WidgetRef ref) {
       [
         CcAction(
           icon: Icons.auto_mode_rounded,
-          label: l.chartCountryAuto,
+          label: emptyLabel ?? l.chartCountryAuto,
           selected: chosen.isEmpty,
           onTap: () => set(''),
         ),

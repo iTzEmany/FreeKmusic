@@ -39,7 +39,7 @@ final librarySearchRequestProvider =
       LibrarySearchRequestNotifier.new,
     );
 
-/// A text for Search › Music to run; only `openSearchWith` writes it.
+/// A text for a Search section to run; only `openSearchWith` writes it.
 class SearchPrefillNotifier extends Notifier<String?> {
   @override
   String? build() => null;
@@ -49,6 +49,20 @@ class SearchPrefillNotifier extends Notifier<String?> {
 
 final searchPrefillProvider =
     NotifierProvider<SearchPrefillNotifier, String?>(SearchPrefillNotifier.new);
+
+/// The same for Search › Podcast.
+final podcastPrefillProvider =
+    NotifierProvider<SearchPrefillNotifier, String?>(SearchPrefillNotifier.new);
+
+/// Counts the «Apri» of an episode's heart outside Library; the shell opens the liked episodes.
+class OpenLikedNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void request() => state++;
+}
+
+final openLikedEpisodesProvider = NotifierProvider<OpenLikedNotifier, int>(OpenLikedNotifier.new);
 
 /// Counts the F5 requests: the page on screen (Search, Nuove uscite, the online
 /// pages) reads again, see [listenReload].

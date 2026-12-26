@@ -19,6 +19,7 @@ import '../../widgets/action_catalog.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/context_menu.dart';
+import '../../widgets/favorite_actions.dart' show showEpisodeLikedSnack;
 import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/track_actions.dart';
@@ -118,30 +119,16 @@ Future<void> _favorite(
   WidgetRef ref,
   int episodeId,
 ) async {
-  final l = context.l10n;
   final tracks = await ref.read(playableEpisodesProvider)([episodeId]);
   if (tracks.isEmpty || !context.mounted) return;
   final r = await ref.read(trackOpsProvider).toggleFavorites(tracks);
   if (!context.mounted) return;
-  final messenger = ScaffoldMessenger.of(context);
   // Taken now: the page may be gone when «Apri» is tapped.
   final navigator = Navigator.of(context);
-  showSnackOn(
-    messenger,
-    r.added ? l.podcastLiked : l.podcastUnliked,
-    action: SnackBarAction(label: l.undo, onPressed: r.undo),
-    extra: TextButton(
-      key: const ValueKey('open-liked'),
-      style: TextButton.styleFrom(
-        foregroundColor: Theme.of(context).snackBarTheme.actionTextColor,
-        minimumSize: const Size(CcDims.gap48, CcDims.gap48),
-      ),
-      onPressed: () {
-        messenger.hideCurrentSnackBar();
-        navigator.push(MaterialPageRoute<void>(builder: (_) => const LikedEpisodesScreen(onMenu: showEpisodeActions)));
-      },
-      child: Text(l.sharedFileOpen),
-    ),
+  showEpisodeLikedSnack(
+    context,
+    (added: r.added, undo: r.undo),
+    onOpen: () => navigator.push(MaterialPageRoute<void>(builder: (_) => const LikedEpisodesScreen(onMenu: showEpisodeActions))),
   );
 }
 

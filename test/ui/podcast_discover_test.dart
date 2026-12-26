@@ -5,6 +5,10 @@ import 'dart:io';
 import 'package:codecore/core/constants.dart' show kEnableYoutube;
 import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/providers/podcast_providers.dart';
+import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/ui_providers.dart';
+import 'package:codecore/ui/screens/podcast/podcast_category_screen.dart';
+import 'package:codecore/ui/screens/podcast/podcast_preview_screen.dart';
 import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/online/catalog/ytm_podcasts.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
@@ -13,6 +17,7 @@ import 'package:codecore/services/podcast/ytm_podcast_sync.dart';
 import 'package:codecore/ui/screens/search/search_podcast_section.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -23,7 +28,7 @@ Object _fixture(String name) => jsonDecode(File('test/fixtures/$name.json').read
 class _Web implements WebClient {
   final answers = <String, Object?>{};
   bool down = false;
-  Future<void>? gate;
+  Future<void>? gate, slowFeed;
   final asked = <String>[];
 
   @override
@@ -35,7 +40,7 @@ class _Web implements WebClient {
       if (url.contains(e.key)) return e.value;
     }
     return switch (url) {
-      final u when u.contains('ws/genres') => _fixture('apple_genres'),
+      final u when u.contains('ws/genres') => _fixture('podcast/apple_genres'),
       final u when u.contains('toppodcasts') => _fixture('apple_top_podcasts_it'),
       final u when u.contains('lookup') => _fixture('apple_lookup'),
       final u when u.contains('/search') => _fixture('apple_search_it_comedy'),
@@ -105,7 +110,10 @@ void main() {
     await tester.runAsync(() async => before?.call());
     final service = PodcastService(
       repo: repo,
-      fetch: (url) async => url,
+      fetch: (url) async {
+        await web.slowFeed;
+        return url;
+      },
       parse: (text) async => feeds[text] ?? (throw const FormatException('not rss')),
       web: web,
       searchLimiter: RateLimiter(minGap: Duration.zero),
@@ -128,16 +136,46 @@ void main() {
       repo.subscribe(url, PodcastFeed(title: title, author: author, episodes: const []), now: 1);
 
   group('discovery in Search', () {
-    testWidgets('the Italian chart lists the shows; followed ones say «Già seguito», the others «Segui»', (tester) async {
+    Finder place(String id) => find.byKey(ValueKey('listing-apple-$id'));
+
+    testWidgets('«Nel mondo» by default: ten stores, the followed show ticked, no «Segui» on the cells', (tester) async {
+      final sem = tester.ensureSemantics();
       await open(tester, before: () => subscribeTo('Lo Zoo di 105', 'Radio 105'));
-      expect(find.text('Classifica italiana di Apple Podcasts'), findsOneWidget);
-      expect(find.text('Tintoria'), findsOneWidget);
-      expect(find.text('Già seguito'), findsOneWidget);
-      expect(find.text('Segui'), findsNWidgets(2));
+      expect(web.asked.where((u) => u.contains('toppodcasts')), hasLength(10));
+      expect(find.textContaining('Raccolta da 10 paesi, aggiornata'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Numero \d, Lo Zoo di 105, Radio 105, Già seguito$')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Numero 1, ')), findsOneWidget);
+      expect(find.text('Segui'), findsNothing);
+      sem.dispose();
       await h.dispose(tester);
     });
 
-    testWidgets('a genre chip loads that genre chart', (tester) async {
+    testWidgets('a country chip saves the choice and asks only that store', (tester) async {
+      await open(tester);
+      web.asked.clear();
+      await tester.tap(find.byKey(const ValueKey('podcast-country-GB')));
+      await _settle(tester);
+      expect(web.asked.where((u) => u.contains('toppodcasts')), [contains('/gb/rss/toppodcasts/limit=50/')]);
+      final box = ProviderScope.containerOf(tester.element(find.byType(SearchPodcastSection)));
+      expect(box.read(settingsProvider).podcastChartCountry, 'GB');
+      expect(find.textContaining('Raccolta da'), findsNothing);
+      await h.dispose(tester);
+    });
+
+    testWidgets('«Altri paesi…» asks nothing by itself; a country picked there gets its chip', (tester) async {
+      await open(tester);
+      web.asked.clear();
+      await tester.ensureVisible(find.byKey(const ValueKey('podcast-country-more')));
+      await tester.tap(find.byKey(const ValueKey('podcast-country-more')));
+      await _settle(tester);
+      expect(web.asked, isEmpty);
+      await tester.tap(find.text('Germania'));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('podcast-country-DE')), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a category tile opens its own numbered chart', (tester) async {
       await open(tester);
       web.answers['genre=1303'] = {
         'feed': {
@@ -148,54 +186,26 @@ void main() {
           },
         },
       };
-      expect(find.text('Comicità'), findsOneWidget, reason: 'Apple Comedy, in the app language');
+      web.asked.clear();
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('genre-1303')), 200, scrollable: find.byType(Scrollable).last);
+      await tester.ensureVisible(find.byKey(const ValueKey('genre-1303')));
+      await _settle(tester);
       await tester.tap(find.byKey(const ValueKey('genre-1303')));
       await _settle(tester);
+      expect(find.byType(PodcastCategoryScreen), findsOneWidget);
+      expect(find.text('Comicità'), findsOneWidget);
       expect(find.text('Solo comici'), findsOneWidget);
-      expect(find.text('Lo Zoo di 105'), findsNothing);
-      await h.dispose(tester);
-    });
-
-    testWidgets('«Segui» on a chart row asks Apple for the feed, then follows', (tester) async {
-      await open(tester);
-      feeds['https://feeds.simplecast.com/EmVW7VGp'] = const PodcastFeed(title: 'Lo Zoo di 105', author: 'Radio 105', episodes: []);
-      await tester.tap(find.byKey(const ValueKey('subscribe-apple-1591647170')));
-      await _settle(tester);
-      expect(web.asked.any((u) => u.contains('lookup')), isTrue);
-      expect(find.byKey(const ValueKey('subscribed-apple-1591647170')), findsOneWidget);
-      await h.dispose(tester);
-    });
-
-    testWidgets('a chart row gone while following: the message still comes and the button stays off', (tester) async {
-      final gate = Completer<void>();
-      await open(tester);
-      web.gate = gate.future;
-      feeds['https://feeds.simplecast.com/EmVW7VGp'] = const PodcastFeed(title: 'Lo Zoo di 105', author: 'Radio 105', episodes: []);
-      web.answers['genre=1303'] = {'feed': {'entry': <Object>[]}};
-      await tester.tap(find.byKey(const ValueKey('subscribe-apple-1591647170')));
-      await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('genre-1303')));
-      await _settle(tester);
-      await tester.tap(find.byKey(const ValueKey('genre-all')));
-      await _settle(tester);
-      // Still following: a second tap asks nothing more.
-      expect(web.asked.where((u) => u.contains('lookup')), hasLength(1), reason: 'first');
-      expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('subscribe-apple-1591647170'))).onPressed, isNull);
-      await tester.tap(find.byKey(const ValueKey('genre-1303')));
-      await _settle(tester);
-      gate.complete();
-      await _settle(tester);
-      expect(find.text('Iscritto a «Lo Zoo di 105»'), findsOneWidget, reason: 'the message, on another chart');
+      // One store only: never the ten of «Nel mondo».
+      expect(web.asked.where((u) => u.contains('toppodcasts')), hasLength(1));
       await h.dispose(tester);
     });
 
     testWidgets('a chart that does not answer says so and «Riprova» brings it back', (tester) async {
-      await open(tester);
+      await open(tester, before: () async {});
       web.down = true;
-      await tester.tap(find.byKey(const ValueKey('genre-1303')));
+      await tester.tap(find.byKey(const ValueKey('podcast-country-US')));
       await _settle(tester);
       expect(find.textContaining('La classifica non risponde'), findsOneWidget);
-      expect(find.text('Riprova'), findsOneWidget);
       web.down = false;
       await tester.tap(find.text('Riprova'));
       await _settle(tester);
@@ -203,6 +213,52 @@ void main() {
       expect(find.text('Lo Zoo di 105'), findsOneWidget);
       await h.dispose(tester);
     });
+
+    testWidgets('a text sent from Library is searched by itself', (tester) async {
+      await open(tester);
+      ProviderScope.containerOf(tester.element(find.byType(SearchPodcastSection)))
+          .read(podcastPrefillProvider.notifier)
+          .set('tintoria');
+      await _settle(tester);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'tintoria');
+      expect(web.asked.where((u) => u.contains('/search')), hasLength(1));
+      expect(find.text('Tintoria'), findsWidgets);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a place tapped opens the preview', (tester) async {
+      await open(tester);
+      await tester.tap(place('1591647170'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(PodcastPreviewScreen), findsOneWidget);
+      await _settle(tester);
+      await h.dispose(tester);
+    });
+  });
+
+  testWidgets('a result row gone while following: the message still comes and the button stays off', (tester) async {
+    final gate = Completer<void>();
+    await open(tester);
+    web.gate = gate.future;
+    ytm.hits = const [];
+    feeds['https://x/gate'] = const PodcastFeed(title: 'Lenta', episodes: []);
+    web.answers['/search'] = {
+      'results': [
+        {'collectionName': 'Lenta', 'feedUrl': 'https://x/gate'},
+      ],
+    };
+    web.slowFeed = gate.future;
+    await search(tester, 'lenta');
+    await tester.tap(find.byKey(const ValueKey('subscribe-apple-https://x/gate')));
+    await tester.pump();
+    await search(tester, 'altro');
+    await search(tester, 'lenta');
+    expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('subscribe-apple-https://x/gate'))).onPressed, isNull);
+    gate.complete();
+    await _settle(tester);
+    expect(find.text('Ora segui «Lenta»'), findsOneWidget);
+    await h.dispose(tester);
   });
 
   group('search', () {
@@ -268,7 +324,10 @@ void main() {
       await open(tester);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      expect(tester.getSize(find.byKey(const ValueKey('subscribe-apple-1591647170'))).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(find.byKey(const ValueKey('listing-apple-1591647170'))).height, greaterThanOrEqualTo(48));
+      await search(tester, 'tintoria');
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await h.dispose(tester);
     } finally {
       sem.dispose();

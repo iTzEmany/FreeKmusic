@@ -59,7 +59,7 @@ class PodcastOps {
     }
   }
 
-  /// Follows a show of «Scopri» or of the search; null when Apple has no feed for it.
+  /// Follows a show of the search; null when Apple has no feed for it.
   Future<int?> followListing(PodcastListing item) async {
     if (item.origin == PodcastOrigin.ytm) {
       return _ref.read(ytmPodcastSyncProvider).subscribe(item.ytmId!);

@@ -162,7 +162,9 @@ void main() {
     expect(find.byKey(const ValueKey('liked-entry')), findsNothing);
     await tester.tap(find.widgetWithText(FilledButton, 'Cerca «zzz» in Podcast'));
     await tester.pump();
-    expect(container(tester).read(searchControllerProvider(SearchSection.podcast)).text, 'zzz');
+    // Search › Podcast takes it and runs the search by itself (podcast_discover_test).
+    expect(container(tester).read(podcastPrefillProvider), 'zzz');
+    expect(container(tester).read(searchSectionProvider), SearchSection.podcast);
     expect(fetched, isEmpty);
     await h.dispose(tester);
   });

@@ -3178,9 +3178,6 @@
   "mergedArtistsSplitAll": "Split all",
   "notSameTitle": "Marked as different",
   "notSameRemove": "Remove",
-  "podcastDiscover": "Discover",
-  "podcastChartTitle": "Apple Podcasts top chart, Italy",
-  "podcastGenreAll": "All",
   "podcastSearchLens": "Search podcasts",
   "podcastSubscribedLabel": "Following",
   "podcastOriginApple": "Apple Podcasts",
@@ -6387,5 +6384,32 @@
   },
   "sortToListen": "To listen to",
   "sortEpisodeDate": "Episode date",
-  "sortHeartDate": "Date of the heart"
+  "sortHeartDate": "Date of the heart",
+  "podcastWorld": "Worldwide",
+  "podcastMoreCountries": "More countries…",
+  "podcastCategories": "Categories",
+  "podcastCollecting": "Collected from {done} of {total} countries",
+  "@podcastCollecting": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastCollected": "{count, plural, one{Collected from 1 country, updated {date}} other{Collected from {count} countries, updated {date}}}",
+  "@podcastCollected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastGenreFiction": "Fiction",
+  "podcastGenreLeisure": "Leisure"
 }

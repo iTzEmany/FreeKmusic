@@ -1,0 +1,84 @@
+{
+ "26": {
+  "id": "26",
+  "name": "Podcasts",
+  "subgenres": {
+   "1301": {
+    "id": "1301",
+    "name": "Arts"
+   },
+   "1303": {
+    "id": "1303",
+    "name": "Comedy"
+   },
+   "1304": {
+    "id": "1304",
+    "name": "Education"
+   },
+   "1305": {
+    "id": "1305",
+    "name": "Kids & Family"
+   },
+   "1309": {
+    "id": "1309",
+    "name": "TV & Film"
+   },
+   "1310": {
+    "id": "1310",
+    "name": "Music"
+   },
+   "1314": {
+    "id": "1314",
+    "name": "Religion & Spirituality"
+   },
+   "1318": {
+    "id": "1318",
+    "name": "Technology"
+   },
+   "1321": {
+    "id": "1321",
+    "name": "Business"
+   },
+   "1324": {
+    "id": "1324",
+    "name": "Society & Culture"
+   },
+   "1483": {
+    "id": "1483",
+    "name": "Fiction"
+   },
+   "1487": {
+    "id": "1487",
+    "name": "History"
+   },
+   "1488": {
+    "id": "1488",
+    "name": "True Crime"
+   },
+   "1489": {
+    "id": "1489",
+    "name": "News"
+   },
+   "1502": {
+    "id": "1502",
+    "name": "Leisure"
+   },
+   "1511": {
+    "id": "1511",
+    "name": "Government"
+   },
+   "1512": {
+    "id": "1512",
+    "name": "Health & Fitness"
+   },
+   "1533": {
+    "id": "1533",
+    "name": "Science"
+   },
+   "1545": {
+    "id": "1545",
+    "name": "Sports"
+   }
+  }
+ }
+}

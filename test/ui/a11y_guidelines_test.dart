@@ -8,6 +8,8 @@ import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/library/artists_screen.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
+import 'package:codecore/ui/screens/podcast/podcast_chart_grid.dart';
+import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
@@ -17,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/podcast_chart_fakes.dart';
 
 /// Failure counts per node: its tooltip or label, else 'unnamed'. A line that
 /// cannot be parsed becomes its own key, so it fails loudly.
@@ -61,6 +64,8 @@ void main() {
     'artists': const ArtistsScreen(),
     'playlists': const PlaylistsScreen(),
     'settings': const Scaffold(body: SettingsScreen()),
+    'search podcasts': const Scaffold(body: PodcastChartView()),
+    'library podcasts': const PodcastsScreen(),
   };
   final guidelines = <String, AccessibilityGuideline>{
     'androidTapTarget': androidTapTargetGuideline,
@@ -83,6 +88,7 @@ void main() {
     'desktop search': const Scaffold(body: SearchScreen()),
     'desktop settings': const Scaffold(body: SettingsScreen()),
     'desktop now playing': const NowPlayingScreen(),
+    'desktop search podcasts': const Scaffold(body: PodcastChartView()),
   };
   final all = [
     for (final s in screens.entries) (s.key, s.value, false),
@@ -110,6 +116,7 @@ void main() {
             screen,
             extraOverrides: [
               clockProvider.overrideWithValue(() => DateTime(2026, 1, 1, 14)),
+              ...podcastChartOverrides(),
             ],
           );
           await tester.runAsync(

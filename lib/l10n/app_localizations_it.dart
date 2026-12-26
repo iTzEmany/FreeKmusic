@@ -6339,15 +6339,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notSameRemove => 'Rimuovi';
 
   @override
-  String get podcastDiscover => 'Scopri';
-
-  @override
-  String get podcastChartTitle => 'Classifica italiana di Apple Podcasts';
-
-  @override
-  String get podcastGenreAll => 'Tutti';
-
-  @override
   String get podcastSearchLens => 'Cerca podcast';
 
   @override
@@ -11753,4 +11744,35 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sortHeartDate => 'Data del cuore';
+
+  @override
+  String get podcastWorld => 'Nel mondo';
+
+  @override
+  String get podcastMoreCountries => 'Altri paesi…';
+
+  @override
+  String get podcastCategories => 'Categorie';
+
+  @override
+  String podcastCollecting(int done, int total) {
+    return 'Raccolta da $done di $total paesi';
+  }
+
+  @override
+  String podcastCollected(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Raccolta da $count paesi, aggiornata $date',
+      one: 'Raccolta da 1 paese, aggiornata $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get podcastGenreFiction => 'Narrativa';
+
+  @override
+  String get podcastGenreLeisure => 'Tempo libero';
 }

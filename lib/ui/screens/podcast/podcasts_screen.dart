@@ -10,7 +10,7 @@ import '../../../providers/list_sort_providers.dart';
 import '../../../providers/nav_providers.dart' show SearchSection;
 import '../../../providers/podcast_ops.dart';
 import '../../../providers/podcast_providers.dart';
-import '../../../providers/ui_providers.dart';
+import '../../shell/shazam_share.dart' show openSearchWith;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/async_body.dart';
@@ -84,11 +84,10 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
     setState(() => _query = '');
   }
 
-  /// Search › Podcast; [text] is left in its field.
-  void _discover([String? text]) {
-    if (text != null) ref.read(searchControllerProvider(SearchSection.podcast)).text = text;
-    ShellNav.showSearch(context, ref, section: SearchSection.podcast, focus: text != null);
-  }
+  /// Search › Podcast; with [text], searching it.
+  void _discover([String? text]) => text == null
+      ? ShellNav.showSearch(context, ref, section: SearchSection.podcast)
+      : openSearchWith(context, ref, text, section: SearchSection.podcast);
 
   void _openLiked() => ShellNav.open<void>(context, const LikedEpisodesScreen(onMenu: showEpisodeActions));
 

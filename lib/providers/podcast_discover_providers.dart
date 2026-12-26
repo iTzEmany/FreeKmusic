@@ -15,7 +15,7 @@ import 'ytm_catalog_providers.dart' show catalogCacheProvider;
 
 enum PodcastOrigin { apple, ytm }
 
-/// A show in «Scopri» or in the search: from the Apple chart or search, or from YouTube Music.
+/// A show of the charts or of the search: from the Apple chart or search, or from YouTube Music.
 class PodcastListing {
   const PodcastListing({
     required this.origin,
@@ -26,6 +26,9 @@ class PodcastListing {
     this.appleId,
     this.ytmId,
   });
+
+  PodcastListing.chart(PodcastChartEntry e)
+    : this(origin: PodcastOrigin.apple, title: e.name, author: e.author, artworkUrl: e.artworkUrl, appleId: e.appleId);
 
   final PodcastOrigin origin;
   final String title;
@@ -54,7 +57,7 @@ String _showKey(String s) {
   return k.isEmpty ? s.trim().toLowerCase() : k;
 }
 
-/// What the user already follows, to tell «Iscriviti» from «Iscritto».
+/// What the user already follows, to tell «Segui» from «Già seguito».
 class PodcastSubscriptions {
   PodcastSubscriptions(List<PodcastSummary> all)
     : _feeds = {for (final s in all) s.podcast.feedUrl: s.podcast.id},
@@ -157,16 +160,7 @@ final podcastChartProvider = FutureProvider.autoDispose
           .read(podcastServiceProvider)
           .apple
           .chart(country: ref.watch(podcastCountryProvider), genreId: genreId, limit: 50);
-      return [
-        for (final e in entries)
-          PodcastListing(
-            origin: PodcastOrigin.apple,
-            title: e.name,
-            author: e.author,
-            artworkUrl: e.artworkUrl,
-            appleId: e.appleId,
-          ),
-      ];
+      return [for (final e in entries) PodcastListing.chart(e)];
     }, retry: _noRetry);
 
 /// One search over Apple and (when the build has it) YouTube Music. One source

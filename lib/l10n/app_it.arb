@@ -4025,9 +4025,6 @@
   "mergedArtistsSplitAll": "Separa tutto",
   "notSameTitle": "Segnati come diversi",
   "notSameRemove": "Rimuovi",
-  "podcastDiscover": "Scopri",
-  "podcastChartTitle": "Classifica italiana di Apple Podcasts",
-  "podcastGenreAll": "Tutti",
   "podcastSearchLens": "Cerca podcast",
   "podcastSubscribedLabel": "Già seguito",
   "podcastOriginApple": "Apple Podcasts",
@@ -7434,5 +7431,32 @@
   },
   "sortToListen": "Da ascoltare",
   "sortEpisodeDate": "Data dell’episodio",
-  "sortHeartDate": "Data del cuore"
+  "sortHeartDate": "Data del cuore",
+  "podcastWorld": "Nel mondo",
+  "podcastMoreCountries": "Altri paesi…",
+  "podcastCategories": "Categorie",
+  "podcastCollecting": "Raccolta da {done} di {total} paesi",
+  "@podcastCollecting": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastCollected": "{count, plural, one{Raccolta da 1 paese, aggiornata {date}} other{Raccolta da {count} paesi, aggiornata {date}}}",
+  "@podcastCollected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastGenreFiction": "Narrativa",
+  "podcastGenreLeisure": "Tempo libero"
 }

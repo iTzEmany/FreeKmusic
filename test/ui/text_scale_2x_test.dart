@@ -27,6 +27,9 @@ import 'package:drift/drift.dart' show Value;
 import 'package:codecore/ui/screens/library/second_opinion_log_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/podcast/podcast_detail_screen.dart';
+import 'package:codecore/ui/screens/podcast/episode_actions.dart' show showEpisodeActions;
+import 'package:codecore/ui/screens/podcast/liked_episodes_screen.dart';
+import 'package:codecore/ui/screens/podcast/podcast_chart_grid.dart';
 import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
 import 'package:codecore/ui/screens/radio/radio_station_row.dart';
 import 'package:codecore/ui/theme/tokens.dart';
@@ -48,6 +51,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/podcast_chart_fakes.dart';
 import '../support/fake_ytm.dart';
 import '../support/releases_support.dart';
 
@@ -93,6 +97,24 @@ void main() {
     });
   }
 
+  testWidgets('search podcast with chart and categories has no overflow at 200% on 360 dp', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 2);
+    await h.pump(tester, const Scaffold(body: PodcastChartView()), textScale: 2, extraOverrides: podcastChartOverrides());
+    await tester.pump(const Duration(milliseconds: 300));
+    final tiles = find.byKey(const ValueKey('genre-1314'));
+    for (var i = 0; i < 40 && tiles.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // One column of categories: the long names are whole.
+    expect(tester.getSize(tiles).width, greaterThan(300));
+    expect(tester.takeException(), isNull);
+    await h.dispose(tester);
+  });
+
   for (final e in screens.entries) {
     testWidgets('${e.key} has no overflow at 200% text', (tester) async {
       tester.view.physicalSize = const Size(400, 800);
@@ -137,6 +159,10 @@ void main() {
       ]),
       now: 0,
     );
+    // Its heart, for «Episodi che mi piacciono».
+    final episode = await h.db.select(h.db.podcastEpisodes).getSingle();
+    final liked = await PodcastRepository(h.db).playableTrack(episode.id);
+    await (h.db.update(h.db.tracks)..where((t) => t.id.equals(liked!.id))).write(const TracksCompanion(isFavorite: Value(true)));
     final import = await ImportRepository(h.db).create(playlistId: pl, sourceName: 'Mood', rows: const [
       ImportRow(index: 0, title: 'Una canzone dal titolo lungo', artists: ['Band']),
     ]);
@@ -157,6 +183,7 @@ void main() {
     'import detail': (id) => ImportDetailScreen(importId: id),
     'second opinion log': (_) => const SecondOpinionLogScreen(),
     'podcasts': (_) => const PodcastsScreen(),
+    'liked episodes': (_) => const LikedEpisodesScreen(onMenu: showEpisodeActions),
     'podcast detail': (_) => const PodcastDetailScreen(podcastId: 1),
     'radio and search rows': (_) => Scaffold(
           body: ListView(children: [

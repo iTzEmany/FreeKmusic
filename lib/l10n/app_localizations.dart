@@ -10138,24 +10138,6 @@ abstract class AppLocalizations {
   /// **'Rimuovi'**
   String get notSameRemove;
 
-  /// No description provided for @podcastDiscover.
-  ///
-  /// In it, this message translates to:
-  /// **'Scopri'**
-  String get podcastDiscover;
-
-  /// No description provided for @podcastChartTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Classifica italiana di Apple Podcasts'**
-  String get podcastChartTitle;
-
-  /// No description provided for @podcastGenreAll.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutti'**
-  String get podcastGenreAll;
-
   /// No description provided for @podcastSearchLens.
   ///
   /// In it, this message translates to:
@@ -18183,6 +18165,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Data del cuore'**
   String get sortHeartDate;
+
+  /// No description provided for @podcastWorld.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel mondo'**
+  String get podcastWorld;
+
+  /// No description provided for @podcastMoreCountries.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri paesi…'**
+  String get podcastMoreCountries;
+
+  /// No description provided for @podcastCategories.
+  ///
+  /// In it, this message translates to:
+  /// **'Categorie'**
+  String get podcastCategories;
+
+  /// No description provided for @podcastCollecting.
+  ///
+  /// In it, this message translates to:
+  /// **'Raccolta da {done} di {total} paesi'**
+  String podcastCollecting(int done, int total);
+
+  /// No description provided for @podcastCollected.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Raccolta da 1 paese, aggiornata {date}} other{Raccolta da {count} paesi, aggiornata {date}}}'**
+  String podcastCollected(int count, String date);
+
+  /// No description provided for @podcastGenreFiction.
+  ///
+  /// In it, this message translates to:
+  /// **'Narrativa'**
+  String get podcastGenreFiction;
+
+  /// No description provided for @podcastGenreLeisure.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempo libero'**
+  String get podcastGenreLeisure;
 }
 
 class _AppLocalizationsDelegate

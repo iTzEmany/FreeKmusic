@@ -19,6 +19,7 @@ import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/podcast/podcast_service.dart';
 import 'package:codecore/services/radio/radio_browser_client.dart';
 import 'package:codecore/services/radio/radio_catalog.dart';
+import 'package:codecore/ui/screens/podcast/podcast_chart_grid.dart';
 import 'package:codecore/ui/screens/podcast/podcast_preview_screen.dart';
 import 'package:codecore/ui/screens/radio/radio_region_sheet.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
@@ -42,7 +43,7 @@ class _Web implements WebClient {
   Future<Object?> getJson(String url, {Map<String, String>? query, CancelToken? cancel, bool strict = false}) async {
     asked.add(url);
     return switch (url) {
-      final u when u.contains('ws/genres') => _fixture('apple_genres'),
+      final u when u.contains('ws/genres') => _fixture('podcast/apple_genres'),
       final u when u.contains('toppodcasts') => _fixture('apple_top_podcasts_it'),
       final u when u.contains('/search') => _fixture('apple_search_it_comedy'),
       _ => null,
@@ -193,13 +194,17 @@ void main() {
     await open(t);
     await tab(t, NavTab.search);
     if (kEnableYoutube) await go(t, SearchSection.podcast);
-    expect(find.text('Classifica italiana di Apple Podcasts'), findsOneWidget);
     expect(find.text('Lo Zoo di 105'), findsOneWidget);
-    await t.ensureVisible(find.byKey(const ValueKey('genre-1303')));
-    await t.pump();
-    await t.tap(find.byKey(const ValueKey('genre-1303')));
+    // Flipped by 266.5 (fase 266): the genre chips are category tiles with their own page.
+    final tile = find.byKey(const ValueKey('genre-1303'));
+    await t.scrollUntilVisible(tile, 300, scrollable: find.descendant(of: find.byType(PodcastChartView), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(tile);
+    await _settle(t);
+    await t.tap(tile);
     await _settle(t);
     expect(web.asked.any((u) => u.contains('genre=1303')), isTrue);
+    await t.tap(find.byType(BackButton));
+    await _settle(t);
 
     await _type(t, _podcast, 'comedy');
     expect(find.text('Apple Podcasts'), findsNWidgets(3));

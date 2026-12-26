@@ -12,83 +12,13 @@ import '../../theme/tokens.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/focus_ring_button.dart';
 import '../../widgets/net_thumbnail.dart';
-import '../../widgets/section_header.dart';
-import '../../widgets/shelf_scroller.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/skeleton.dart';
 import 'podcast_detail_screen.dart';
 import 'podcast_preview_screen.dart';
 import 'podcast_texts.dart';
 
-// «Scopri» and the search, shared by the Podcast page and Search › Podcast.
-
-/// The Italian chart under its genre chips. [ref] is the caller's.
-List<Widget> podcastDiscoverList(
-  BuildContext context,
-  WidgetRef ref,
-  PodcastSubscriptions subs, {
-  required String? genreId,
-  required ValueChanged<String?> onGenre,
-}) {
-  final l = context.l10n;
-  final genres = ref.watch(podcastGenresProvider).value ?? const [];
-  final chart = ref.watch(podcastChartProvider(genreId));
-  Widget chip(String label, String? id) => Padding(
-    padding: const EdgeInsets.only(right: CcDims.gap8),
-    child: ChoiceChip(
-      key: ValueKey('genre-${id ?? 'all'}'),
-      label: Text(label),
-      selected: genreId == id,
-      onSelected: (_) => onGenre(id),
-    ),
-  );
-  return [
-    SectionHeader(l.podcastDiscover),
-    Padding(
-      padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-      child: Text(
-        l.podcastChartTitle,
-        style: Theme.of(context).textTheme.bodySmall
-            ?.copyWith(color: context.cc.textMuted),
-      ),
-    ),
-    ShelfScroller(
-      builder: (_, controller) => SingleChildScrollView(
-        controller: controller,
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: CcDims.margin,
-          vertical: CcDims.gap4,
-        ),
-        child: Row(
-          children: [
-            chip(l.podcastGenreAll, null),
-            for (final g in genres) chip(podcastGenreName(l, g), g.id),
-          ],
-        ),
-      ),
-    ),
-    ...chart.when(
-      loading: () => const [Skeleton.bigRow(rows: 5)],
-      error: (e, _) {
-        AppLog.w('podcast chart failed', e);
-        return [
-          ErrorState(
-            message: l.podcastChartError,
-            onRetry: () {
-              ref.invalidate(podcastGenresProvider);
-              ref.invalidate(podcastChartProvider(genreId));
-            },
-          ),
-        ];
-      },
-      data: (items) => [
-        for (final (i, e) in items.indexed)
-          PodcastListingTile(key: ValueKey('listing-${e.key}'), item: e, subs: subs, rank: i + 1),
-      ],
-    ),
-  ];
-}
+// The search of Search › Podcast; the charts are in podcast_chart_grid.dart.
 
 /// Apple and YouTube Music results for [query], one row per show.
 List<Widget> podcastSearchList(
@@ -140,19 +70,23 @@ class _Following extends Notifier<Set<String>> {
   void set(String key, bool busy) => state = busy ? {...state, key} : state.difference({key});
 }
 
+/// The preview of a show, or its page when it is followed ([id]).
+void openPodcastListing(BuildContext context, PodcastListing item, int? id) => ShellNav.open<void>(
+  context,
+  id == null ? PodcastPreviewScreen(listing: item) : PodcastDetailScreen(podcastId: id),
+);
+
 /// A [PodcastListingRow] that follows and opens its own show.
 class PodcastListingTile extends ConsumerWidget {
   const PodcastListingTile({
     super.key,
     required this.item,
     required this.subs,
-    this.rank,
     this.origin = false,
   });
 
   final PodcastListing item;
   final PodcastSubscriptions subs;
-  final int? rank;
   final bool origin;
 
   // Everything is read before the await: the row may be gone by then.
@@ -179,23 +113,17 @@ class PodcastListingTile extends ConsumerWidget {
     final id = subs.idOf(item);
     return PodcastListingRow(
       item: item,
-      rank: rank,
       showOrigin: origin,
       subscribed: id != null,
       busy: ref.watch(_followingProvider.select((s) => s.contains(item.key))),
       onSubscribe: () => _subscribe(context, ref),
-      onOpen: () => ShellNav.open<void>(
-        context,
-        id == null
-            ? PodcastPreviewScreen(listing: item)
-            : PodcastDetailScreen(podcastId: id),
-      ),
+      onOpen: () => openPodcastListing(context, item, id),
     );
   }
 }
 
-/// One show of the chart or of the search: cover, name, author, where it comes
-/// from (search only) and «Iscriviti» / «Iscritto».
+/// One show of the search: cover, name, author, where it comes
+/// from and «Segui» / «Già seguito».
 class PodcastListingRow extends StatelessWidget {
   const PodcastListingRow({
     super.key,
@@ -204,13 +132,11 @@ class PodcastListingRow extends StatelessWidget {
     required this.busy,
     required this.onSubscribe,
     this.onOpen,
-    this.rank,
     this.showOrigin = false,
   });
 
   final PodcastListing item;
   final bool subscribed, busy, showOrigin;
-  final int? rank;
   final VoidCallback onSubscribe;
   final VoidCallback? onOpen;
 
@@ -234,14 +160,6 @@ class PodcastListingRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (rank != null)
-                SizedBox(
-                  width: 28,
-                  child: Text(
-                    '$rank',
-                    style: theme.titleSmall?.copyWith(color: cc.textMuted),
-                  ),
-                ),
               NetThumbnail(
                 url: item.artworkUrl,
                 width: CcDims.rowCover,
