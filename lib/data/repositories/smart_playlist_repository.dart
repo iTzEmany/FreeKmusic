@@ -36,6 +36,9 @@ enum SmartSort {
   };
 }
 
+/// A saved `tag:` term, negated too: the labels are gone, so the rule no longer selects what it did.
+bool usesRemovedField(ParsedRules parsed) => parsed.warnings.any((w) => w.term.toLowerCase().startsWith('tag:'));
+
 /// Playlists defined by rules in the search language, computed live from the
 /// library: they have no rows in `playlist_tracks`.
 class SmartPlaylistRepository {
@@ -50,7 +53,7 @@ class SmartPlaylistRepository {
   /// The labels are gone: a saved `tag:` term now reads as free text. The id only, never the rule.
   RuleExpr _parseSaved(SmartPlaylist p) {
     final parsed = parseRules(p.rules);
-    if (parsed.warnings.any((w) => w.term.toLowerCase().startsWith('tag:')) && _staleLogged.add(p.id)) {
+    if (usesRemovedField(parsed) && _staleLogged.add(p.id)) {
       AppLog.w('smart playlist ${p.id} has a rule on a removed field');
     }
     return parsed.expr;

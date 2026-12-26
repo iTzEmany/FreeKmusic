@@ -373,7 +373,7 @@ Future<_MergeInput> _extractOffThread(String zip, String tmp, String? theme, Str
 
 /// «Unisci a questa libreria»: merges the user data of [zip] into [db] (see
 /// [mergeUserData]) and copies its covers into [coversDir] without
-/// overwriting any. The backup's database is read for history, tags, smart
+/// overwriting any. The backup's database is read for history, smart
 /// playlists and podcasts. With [prefs] the backup's settings are applied too
 /// (see [kMergeSkippedKeys]).
 Future<MergeReport> mergeBackup(

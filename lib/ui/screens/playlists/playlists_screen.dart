@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/playlist_delete_providers.dart';
 import '../../../providers/playlist_ops.dart';
+import '../../../providers/database_providers.dart' show smartPlaylistRepositoryProvider;
 import '../../../providers/smart_playlist_providers.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/smart_cover.dart';
@@ -43,7 +44,8 @@ void showSmartPlaylistMenu(BuildContext context, WidgetRef ref, SmartPlaylist p,
   ref,
   at,
   name: p.name,
-  tracks: () => ref.read(smartTracksProvider(p.id).future),
+  // Not smartTracksProvider: with its page closed nobody listens, and its future never completes.
+  tracks: () => ref.read(smartPlaylistRepositoryProvider).watchTracks(p, randomSeed: sessionSeed).first,
   rename: (n) => ref.read(playlistOpsProvider).renameSmart(p.id, n),
   target: PlaylistRef(PlaylistKind.smart, p.id),
 );

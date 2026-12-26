@@ -2,6 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/rules/rule_parser.dart';
+import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_editor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,7 +46,9 @@ void main() {
 
       await h.pump(tester, SmartPlaylistEditor(existing: p));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.textContaining('tag:gym'), findsWidgets);
+      final warning = lookupAppLocalizations(const Locale('it')).ruleWarning('tag:gym');
+      expect(warning, contains('«tag:gym»'));
+      expect(find.text(warning), findsOneWidget);
       expect(tester.takeException(), isNull);
       expect((await tester.runAsync(() => repo.get(p.id)))!.rules, rules);
       await h.dispose(tester);

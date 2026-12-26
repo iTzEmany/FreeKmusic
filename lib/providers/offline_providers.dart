@@ -16,6 +16,8 @@ import '../services/daylist/daylist_builder.dart' show DaylistItem;
 import '../services/online/ytdlp/download_queue.dart' show DownloadStatus;
 import '../data/repositories/library_queries.dart' show LibraryQueries;
 import '../data/repositories/offline_repository.dart';
+import '../data/repositories/smart_playlist_repository.dart' show usesRemovedField;
+import '../data/rules/rule_parser.dart' show parseRules;
 import '../data/repositories/track_kinds.dart';
 import '../services/memory/disk_space.dart';
 import '../services/offline/offline_plan.dart';
@@ -135,8 +137,15 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
         if (pid != null) lists3.addAll(await ref.read(playlistRepositoryProvider).watchTracks(pid).first);
       } else if (e.startsWith(PlaylistRef.albumPrefix)) {
         lists3.addAll(await LibraryQueries(db).watchAlbumTracks(e.substring(2)).first);
-      } else if (e.startsWith(PlaylistRef.smartPrefix) && id != null && await ref.read(smartPlaylistRepositoryProvider).get(id) != null) {
-        lists3.addAll(await ref.read(smartTracksProvider(id).future));
+      } else if (e.startsWith(PlaylistRef.smartPrefix) && id != null) {
+        final smart = await ref.read(smartPlaylistRepositoryProvider).get(id);
+        if (smart == null) continue;
+        if (usesRemovedField(parseRules(smart.rules))) {
+          ready = false; // the rule changed meaning at the upgrade: not known, its files stay
+          continue;
+        }
+        // Not smartTracksProvider: with its page closed nobody listens, and its future never completes.
+        lists3.addAll(await ref.read(smartPlaylistRepositoryProvider).watchTracks(smart, randomSeed: sessionSeed).first);
       }
     }
     final play = own(lists3.where(_isStreamRow), 3);

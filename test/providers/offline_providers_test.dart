@@ -199,6 +199,44 @@ void main() {
     expect(yt.seen.length, 1, reason: 'the favourite is not in the lists, the album track is fetched once');
   });
 
+  Future<String> taggedMark(String rules) async {
+    await savedAlbumTrack('bbbbbbbbbbb', 'art|alb');
+    // Stored as an older version wrote it: `create` would rewrite it.
+    final id = await db.into(db.smartPlaylists).insert(SmartPlaylistsCompanion.insert(name: 'Old', rules: rules, createdAt: 1));
+    return 's:$id';
+  }
+
+  test('a marked smart playlist with a removed `tag:` rule keeps its offline copies', () async {
+    final mark = await taggedMark('tag:gym');
+    final c = make(_Net(const NetworkKind()), lists: const [], marks: [mark]);
+    final store = c.read(offlineStoreProvider);
+    await store.put('youtube:bbbbbbbbbbb', File(p.join(tmp.path, 'x.m4a.part'))..writeAsBytesSync([1]), source: 3);
+    await c.read(offlineRunnerProvider).poke();
+    expect(await store.fileFor('youtube:bbbbbbbbbbb'), isNotNull);
+  });
+
+  test('a marked smart playlist with `-tag:` queues nothing', () async {
+    final mark = await taggedMark('-tag:gym');
+    final c = make(_Net(const NetworkKind()), lists: const [], marks: [mark]);
+    await c.read(offlineRunnerProvider).poke();
+    expect(yt.seen, isEmpty);
+  });
+
+  test('a marked smart playlist is fetched with its page closed', () async {
+    final mark = await taggedMark('-zzz');
+    final c = make(_Net(const NetworkKind()), lists: const [], marks: [mark]);
+    await c.read(offlineRunnerProvider).poke();
+    expect(await c.read(offlineStoreProvider).fileFor('youtube:bbbbbbbbbbb'), isNotNull);
+  }, timeout: const Timeout(Duration(seconds: 10)));
+
+  test('beside a removed `tag:` rule the other lists still download', () async {
+    final mark = await taggedMark('-tag:gym');
+    final c = make(_Net(const NetworkKind()), marks: [mark]);
+    await c.read(offlineRunnerProvider).poke();
+    expect(yt.seen.length, 1);
+    expect(await c.read(offlineStoreProvider).fileFor(key), isNotNull);
+  });
+
   test('offlineAuto off: nothing', () async {
     final c = make(_Net(const NetworkKind()), auto: false);
     await c.read(offlineRunnerProvider).poke();
