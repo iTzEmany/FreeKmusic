@@ -142,7 +142,7 @@ python3 scripts/perf_device.py 8bbad1cd --apk <perf.apk> --no-push --playback --
 | S1 PSS MB (≤ 289,4) | 278,2 | 246,5 | rispettata |
 | S1 mAh (≤ 11,5) | 11,30 | 10,95 | rispettata |
 | S2 senza arricchimento CPU % (≤ 0,55) | 0,52 | 0,44; ripetuto 0,44 | rispettata |
-| S2 senza arricchimento PSS MB (≤ 220,6) | 219,0 | 229,9; ripetuto 226,0 | **fuori soglia** (+5,4 MB, +2,5 % alla ripetizione, spread 0,2 %) |
+| S2 senza arricchimento PSS MB (≤ 220,6) | 219,0 | 229,9; ripetuto 226,0 | fuori soglia rispetto alla base del 20/12, **uguale alla base misurata lo stesso giorno** (sotto) |
 | S2 senza arricchimento mAh (≤ 0,08) | 0,07 | 0,07; ripetuto 0,05 (spread 14 %) | rispettata (la ripetizione da sola non è concludente) |
 | S2 con arricchimento CPU % / PSS MB / mAh (nessuna soglia) | 2,47 / 247,3 / 0,30 (non concludente) | 0,46 / 230,4 / 0,05 | informazione |
 | S3 CPU %, barre e sfondo animato (≤ 62,6) | 54,44 | 62,6 e 64,5 (mediana 63,6); ripetuto 63,9 e 60,8 (mediana 62,4) | rispettata alla ripetizione, **al limite**: la mediana dei 4 giri è 63,2 |
@@ -150,14 +150,14 @@ python3 scripts/perf_device.py 8bbad1cd --apk <perf.apk> --no-push --playback --
 | In riproduzione: p90 build / raster ms (≤ 16) | 3,9 / 9,6 | 2,2 / 12,5; ripetuto 2,2 / 10,8 | rispettata |
 | In riproduzione: > 16,7 ms (≤ 5,8 %) | 3,8 % | 0,0 %; ripetuto 2,8 % | rispettata |
 | Lettore dal dock: p90 build / raster ms (≤ 16) | 2,3 / 9,2 | 2,4 / 11,5; ripetuto 2,2 / 9,9 | rispettata |
-| Lettore dal dock: > 16,7 ms (≤ 2,0 %) | 0,0 % | 2,9 %; ripetuto 2,7 % | **fuori soglia** |
+| Lettore dal dock: > 16,7 ms (≤ 2,0 %) | 0,0 % | effetti spenti 0,8 e 0,3 %; barre e sfondo animato accesi 2,9 e 2,7 % | rispettata con gli effetti spenti; **fuori soglia con gli effetti accesi**, accettata fino alla 271 (sotto) |
 | Apertura player: p90 build / raster ms (≤ 16) | 3,0 / 10,7 | 3,2 / 13,4; ripetuto 3,4 / 11,3 | rispettata |
 | Apertura player: > 16,7 ms (≤ 2,9 %) | 0,9 % | 4,3 %; ripetuto 1,4 % | rispettata alla ripetizione |
 | Fotogrammi a schermo spento, musica in corso, barre e sfondo animato (0) | — | 0 e 0 (2 finestre da 22 s; a schermo acceso 1005 e 1180) | rispettata |
 | Servizi | solo `AudioService` | invariato | rispettata |
 | Allarmi | nessuno | nessuno | rispettata |
 | Wakelock | S1 `AudioMix` + `AudioService`; S2 nessuno | invariato (4 min 45 s su 10 in S1; S2 nessuno) | rispettata |
-| Job (`jobscheduler`) | nessun job proprio rilevato | un job `com.google.android.datatransport…JobInfoSchedulerService` (rete non a consumo, telefono inattivo, latenza 1 giorno) | **fuori soglia** (vedi sotto) |
+| Job (`jobscheduler`) | nessun job proprio rilevato | un job `com.google.android.datatransport…JobInfoSchedulerService` (rete non a consumo, telefono inattivo, latenza 1 giorno) | **uguale alla base** aprendo la stessa pagina (sotto) |
 | Analisi di un brano da 4 min (≤ 12 s) | — | 0,71–1,01 s (fase 249, non ripetuta) | rispettata |
 | `.bin` di un brano da 4 min (≤ 60 kB) | — | 57,6 kB (fase 249) | rispettata |
 | 1000 brani analizzati (≤ 60 MB) | — | circa 58 MB, calcolato dal file per brano, non misurato | rispettata (stima) |
@@ -170,3 +170,17 @@ python3 scripts/perf_device.py 8bbad1cd --apk <perf.apk> --no-push --playback --
 - **S3**: thread più attivi thread principale 30–32 %, raster 19 %, motore audio 6–7 %. Rispetto alle sole barre (51,3 %, fase 249) lo sfondo animato aggiunge circa 12 punti.
 - **Lettore dal dock**: p90 e p99 sono bassi; i fotogrammi oltre 16,7 ms sono circa 13 su 450–480.
 
+### Stesso giorno: 1.9.2 e finale alternate (258.1b, 2026-12-26)
+Ordine base, finale, base, finale; a ogni giro installazione pulita e gli stessi 3000 brani; barre e sfondo animato spenti, come di serie. Base: APK `.perf` da `afb3a046` (1.9.2) con lo script di allora.
+
+| Riga | Base oggi | Finale oggi | Esito |
+|---|---|---|---|
+| S2 senza arricchimento, PSS MB (4 giri) | 217,9 / 217,0 / 219,3 / 212,5 (mediana 217,5) | 221,3 / 210,9 / 222,6 / 215,9 (mediana 218,6) | uguale: +1,1 MB, la base da sola oscilla di 6,8 |
+| S2 senza arricchimento, CPU % | 0,52 / 0,51 | 0,48 / 0,45 | sotto la base |
+| Lettore dal dock, > 16,7 ms, effetti spenti | 0,8 / 1,3 % | 0,8 / 0,3 % | uguale |
+| Lettore dal dock, > 16,7 ms, barre e sfondo animato | non esistono | 4,3 % (un giro) | costo degli effetti |
+| Job di ML Kit | presente dopo «Modelli e dizionari» | presente dopo la stessa pagina | uguale |
+
+Memoria finale rispetto alla base: +2,3 MB grafica, +2,1 MB privata, -2,9 MB codice.
+
+**Resta aperto**: con barre e sfondo animato accesi (spenti di serie) l'apertura del player dal dock perde dal 2,7 al 4,3 % dei fotogrammi, sopra il limite del 2 %, e la CPU è sul limite (mediana 63,2 % contro 62,6). Se ne occupa il task 271.1b.

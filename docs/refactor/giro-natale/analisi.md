@@ -322,7 +322,7 @@ Dal `test-strategist` del 2026-12-19. Regole anti-instabilità: cartella tempora
 | Schermate/performance dati | invariate | `flutter test test/data/performance_stats_test.dart test/data/stats_snapshot_characterization_test.dart` |
 
 ## Esito
-Stato reale di ogni reperto (fasi 243-256 in `docs/storico/fasi/`, 257 in `docs/fasi/`; note di deviazione nel file di ciascuna). Prove e misure sul Redmi della 248 e della 249 fatte il 25/12 ([`misure.md`](misure.md), «Barre»). Le misure finali (F-1650..F-1664) sono da completare con la 258.1. Le prove non fatte sui dispositivi restano scritte nelle fasi.
+Stato reale di ogni reperto (fasi 243-256 in `docs/storico/fasi/`, 257 in `docs/fasi/`; note di deviazione nel file di ciascuna). Prove e misure sul Redmi della 248 e della 249 fatte il 25/12 ([`misure.md`](misure.md), «Barre»). Le misure finali (F-1650..F-1664) sono del 26/12 (`misure.md`, «Dopo» e «Stesso giorno»). Le prove non fatte sui dispositivi restano scritte nelle fasi.
 
 | F-NN | Fase | Stato | Note |
 |---|---|---|---|
@@ -425,21 +425,21 @@ Stato reale di ogni reperto (fasi 243-256 in `docs/storico/fasi/`, 257 in `docs/
 | F-1635 | 256 | fatto | due ripristini separati con nome chiaro |
 | F-1636 | 256 | parziale | equalizzatore spiegato solo sul computer; su Android senza motore resta nascosto |
 | F-1637 | 258 | fatto | [`features.md`](../../features.md) aggiornato (258.4) |
-| F-1650 | 247 | fatto | timer fermo in background; da completare con le misure (258.1) |
-| F-1651 | 247 | fatto | in riproduzione si scrive la posizione, la coda se cambia; da completare con le misure (258.1) |
-| F-1652 | 247 | fatto | da completare con le misure (258.1) |
-| F-1653 | 247 | fatto | annuncio ogni 30 s in background (D-1166: con un’app vecchia l’elenco può sfarfallare); da completare con le misure (258.1) |
-| F-1654 | 247 | verificato senza modifiche | solo misura; lo scenario S4 (Jam) è stato saltato; da completare con le misure (258.1) |
-| F-1655 | 247 | parziale | scadenze karaoke solo con file da far scadere; il controllo orario delle uscite non si ferma in background; da completare con le misure (258.1) |
-| F-1656 | 247 | Verificato, nessuna modifica | vedi [`misure.md`](misure.md); da completare con le misure (258.1) |
-| F-1657 | 247 | Verificato, nessuna modifica | vedi [`misure.md`](misure.md); da completare con le misure (258.1) |
-| F-1658 | 247 | parziale | `am kill` provato dopo una pausa (recupero in 3,7 s); telefonata e focus perso 30 s non risultano provati; da completare con le misure (258.1) |
-| F-1659 | 249 | fatto | analisi al primo ascolto; ticker fermo a schermo spento, in background e sotto un foglio; da completare con le misure (258.1) |
-| F-1660 | 247 | fatto | regole applicate in 247, 249 e 253; da completare con le misure (258.1) |
-| F-1661 | 251 | fatto | equalizzatore solo sull’uscita locale, senza timer né messaggi (con F-1553); da completare con le misure (258.1) |
-| F-1662 | 246 | fatto | crediti nello stesso giro di sincronizzazione, nessun giro periodico nuovo; byte da completare con le misure (258.1) |
-| F-1663 | 243 | fatto | `scripts/perf_background.py`; da completare con le misure (258.1) |
-| F-1664 | 243 | parziale | confronto solo relativo fra APK `.perf`; il giro `--real` non si fa (sul Redmi manca l’app vera); da completare con le misure (258.1) |
+| F-1650 | 247 | fatto | timer fermo in background; pausa in background 0,44 % di CPU contro 0,52 % della base |
+| F-1651 | 247 | fatto | in riproduzione si scrive la posizione, la coda se cambia; suono a schermo spento 23,8 % di CPU contro 26,5 % della base |
+| F-1652 | 247 | fatto | consumo in pausa e in riproduzione sotto la base ([`misure.md`](misure.md), «Dopo») |
+| F-1653 | 247 | fatto | annuncio ogni 30 s in background (D-1166: con un’app vecchia l’elenco può sfarfallare); il periodo è provato nei test, sul telefono non è stato misurato |
+| F-1654 | 247 | verificato senza modifiche | solo misura; lo scenario S4 (Jam) è stato saltato, anche nel giro finale |
+| F-1655 | 247 | parziale | scadenze karaoke solo con file da far scadere; il controllo orario delle uscite non si ferma in background; nessun allarme nel giro finale |
+| F-1656 | 247 | Verificato, nessuna modifica | vedi [`misure.md`](misure.md); invariato nel giro finale |
+| F-1657 | 247 | Verificato, nessuna modifica | vedi [`misure.md`](misure.md); invariato nel giro finale |
+| F-1658 | 247 | parziale | `am kill` provato dopo una pausa (recupero in 3,7 s); telefonata e focus perso 30 s non risultano provati |
+| F-1659 | 249 | fatto | analisi al primo ascolto; ticker fermo a schermo spento (0 fotogrammi, misurato), in background e sotto un foglio; durante l’analisi 7 fotogrammi lenti su 618, non ripetuto (249.5) |
+| F-1660 | 247 | fatto | regole applicate in 247, 249 e 253; giro finale entro le soglie con gli effetti spenti |
+| F-1661 | 251 | fatto | equalizzatore solo sull’uscita locale, senza timer né messaggi (con F-1553); consumo in Jam non misurato |
+| F-1662 | 246 | fatto | crediti nello stesso giro di sincronizzazione, nessun giro periodico nuovo; i byte in più non sono stati misurati |
+| F-1663 | 243 | fatto | `scripts/perf_background.py`, seguito dalle Impostazioni nuove in 258.1 |
+| F-1664 | 243 | parziale | confronto solo relativo fra APK `.perf`, fatto lo stesso giorno in 258.1b; il giro `--real` non si fa (sul Redmi manca l’app vera) |
 | F-1875 | 256 | fatto | barra in basso e testate seguono la scala del testo |
 
 Visto nella prova della 252 e non cambiato: in una Jam «Riproduci» su «Tutti i brani» mette in coda un solo brano. È la regola D-89 (`PlayerController.playMixed`), presente dalla fase 81: non è una regressione della 251/252.
