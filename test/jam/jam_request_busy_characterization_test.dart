@@ -1,4 +1,4 @@
-// Flipped by F-1561 (fase 252): requests wait side by side instead of answering «busy».
+// Requests wait side by side instead of answering «busy».
 // Characterization test (phase 243.4), turned round: a second sender is queued after the first one, on
 // the LAN host (HTTP 202) and on the remote one; the same LAN sender asking again replaces its own request
 // (a remote one has no proof of being the same, so the first stays).

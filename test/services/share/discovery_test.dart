@@ -9,7 +9,7 @@ import '../../support/wait_until.dart';
 
 void main() {
   _beaconTests();
-  // Flipped by F-1653 (fase 247): 30 s with the screen off.
+  // 30 s with the screen off.
   test('the beacon goes out every 2 s by default and a peer lives 7 s, whatever the screen does', () {
     final d = LanDiscovery(deviceId: 'd', deviceName: 'D');
     expect(d.interval, const Duration(seconds: 2));

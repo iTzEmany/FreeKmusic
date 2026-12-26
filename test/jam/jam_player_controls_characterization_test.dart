@@ -1,4 +1,4 @@
-// Flipped by F-1551/F-1555/F-1557 (fase 250..252): the Jam gets shuffle, repeat, heart; the timer follows the Jam.
+// The Jam gets shuffle, repeat, heart; the timer follows the Jam.
 // Characterization test (phase 243.4): the controls of the Jam player today.
 // - `NpControls` on a `JamNpSource`: its own one-shot shuffle (not the player's) and repeat (251.2);
 // - the heart (favourite) of the playing item (251.3);

@@ -1,4 +1,4 @@
-// Flipped by F-1570/F-1572 (fase 247): the ring shows the progress the item carries (`ResumeItem.progress`):
+// The ring shows the progress the item carries (`ResumeItem.progress`):
 // queue = index/length, album/playlist = last track reached, track/podcast = resume position.
 // A side tile always draws 0; radio and daylist (not playing) have no ring fill.
 import 'package:codecore/data/db/app_database.dart';

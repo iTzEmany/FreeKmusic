@@ -1,4 +1,3 @@
-// Flipped by F-1530 and F-1533 (fase 245)
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/services/import/m3u_reader.dart';
 import 'package:codecore/services/share/share_m3u8.dart';
