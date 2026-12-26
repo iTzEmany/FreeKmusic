@@ -36,7 +36,6 @@ import '../playlists/playlist_detail_screen.dart';
 import 'album_detail_screen.dart' show AlbumDetailScreen, collectionMeta;
 import 'all_tracks_screen.dart';
 
-/// The favourites as a collection page (pinned in the Library).
 const _menuSorts = [
   SortSpec.personal,
   SortSpec.title,
@@ -47,6 +46,7 @@ const _menuSorts = [
   SortSpec.duration,
 ];
 
+/// The favourites as a collection page (pinned in the Library).
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
 

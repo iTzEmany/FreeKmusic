@@ -303,6 +303,16 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('initialSort keeps a list shown from the last row up that way', (tester) async {
+    final h = await _open(tester);
+    final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
+    c.read(trackQueryProvider(false).notifier).update((q) => q.copyWith(sort: const SortSpec(SortKey.title, false)));
+    await h.pump(tester, const AllTracksScreen(key: ValueKey('again'), initialSort: SortSpec.added));
+    await _settle(tester);
+    expect(c.read(trackQueryProvider(false)).sort, const SortSpec(SortKey.added, true));
+    await h.dispose(tester);
+  });
+
   testWidgets('initialSort is applied and typing filters this screen', (
     tester,
   ) async {

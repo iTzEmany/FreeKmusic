@@ -42,13 +42,28 @@ String sortDirectionName(AppLocalizations l, SortKey key, bool ascending) => swi
     ascending ? l.sortLowestFirst : l.sortHighestFirst,
 };
 
-/// Criterion and direction as one phrase: «Titolo A-Z», «Anno, prima i meno recenti».
+/// Track lists, and an open playlist (null), start year and duration from the top.
+bool _forTracks(ListScreen? screen) => const [
+  null,
+  ListScreen.tracks,
+  ListScreen.downloaded,
+  ListScreen.genre,
+  ListScreen.favorites,
+].contains(screen);
+
+/// [key] in the direction it starts with on [screen].
+SortSpec _startingSpec(SortKey key, ListScreen? screen) =>
+    _forTracks(screen) ? SortSpec.tracks(key) : SortSpec(key, key.ascendingByDefault);
+
+/// The order as written on screen: «Titolo A-Z» always says its direction, the
+/// others only when it is not the starting one («Anno, prima i più recenti»).
 String sortSpecName(AppLocalizations l, SortSpec spec, ListScreen? screen) {
   final name = sortKeyName(l, spec.key, screen);
   if (spec.key == SortKey.personal) return name;
   final direction = sortDirectionName(l, spec.key, spec.ascending);
   return switch (spec.key) {
     SortKey.title || SortKey.artist || SortKey.album => '$name $direction',
+    _ when spec == _startingSpec(spec.key, screen) => name,
     _ => '$name, ${direction[0].toLowerCase()}${direction.substring(1)}',
   };
 }
@@ -64,8 +79,6 @@ Future<void> showSortSheet({
   required ValueChanged<SortSpec> onChanged,
 }) {
   final l = context.l10n;
-  final forTracks = const [null, ListScreen.tracks, ListScreen.downloaded, ListScreen.genre, ListScreen.favorites]
-      .contains(screen);
   var current = selected;
   return showCcSheet<void>(
     context: context,
@@ -89,11 +102,20 @@ Future<void> showSortSheet({
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Semantics(header: true, child: ListTile(title: Text(l.sortBy))),
+                      Semantics(
+                        header: true,
+                        child: ListTile(
+                          title: Text(
+                            l.sortBy,
+                            style: Theme.of(sheet).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
                       for (final key in screen?.keys ?? ListScreen.tracks.keys)
                         ListTile(
                           key: ValueKey(key),
                           minTileHeight: 48,
+                          horizontalTitleGap: CcDims.gap12,
                           leading: Icon(
                             key == current.key
                                 ? Icons.radio_button_checked_rounded
@@ -105,7 +127,7 @@ Future<void> showSortSheet({
                           onTap: () {
                             Navigator.of(sheet).pop();
                             if (key != current.key) {
-                              onChanged(forTracks ? SortSpec.tracks(key) : SortSpec(key, key.ascendingByDefault));
+                              onChanged(_startingSpec(key, screen));
                             } else if (hasDirection) {
                               onChanged(SortSpec(key, !current.ascending));
                             }

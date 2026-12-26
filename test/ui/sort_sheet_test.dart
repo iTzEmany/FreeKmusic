@@ -1,6 +1,7 @@
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/ui/widgets/sort_sheet.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -84,6 +85,46 @@ void main() {
     await tester.tap(find.text('Anno'));
     await settle(tester);
     expect(calls, [SortSpec.year]);
+    await h.dispose(tester);
+  });
+
+  testWidgets('at 200 % on 360 dp, in French, no label of the sheet is cut', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final h = await Harness.create(tester);
+    // One criterion per pair of direction labels.
+    for (final key in [SortKey.title, SortKey.added, SortKey.duration]) {
+      await h.pump(
+        tester,
+        Scaffold(
+          key: ValueKey(key),
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showSortSheet(
+                context: context,
+                screen: ListScreen.albums,
+                selected: SortSpec(key, true),
+                onChanged: (_) {},
+              ),
+              child: const Text('apri'),
+            ),
+          ),
+        ),
+        locale: const Locale('fr'),
+      );
+      await tester.tap(find.text('apri'));
+      await settle(tester);
+      expect(tester.takeException(), isNull, reason: '$key');
+      final texts = find.descendant(of: find.byType(BottomSheet), matching: find.byType(RichText));
+      for (final p in tester.renderObjectList<RenderParagraph>(texts)) {
+        expect(p.didExceedMaxLines, isFalse, reason: '$key: ${p.text.toPlainText()}');
+      }
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await settle(tester);
+    }
     await h.dispose(tester);
   });
 }

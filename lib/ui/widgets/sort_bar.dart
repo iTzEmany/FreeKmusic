@@ -44,9 +44,9 @@ class SortBar extends StatelessWidget {
         onTap: pick,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12),
-            child: Row(
+          // No side padding: on a second line it starts where the count does,
+          // and the default choice fits one line at 360 dp.
+          child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.sort_rounded, size: 20, color: cc.textMuted),
@@ -64,12 +64,12 @@ class SortBar extends StatelessWidget {
                 ),
               ],
             ),
-          ),
         ),
       ),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.gap4, 0),
+      // The view switches bring their own air on the right.
+      padding: EdgeInsets.fromLTRB(CcDims.margin, 0, trailing.isEmpty ? CcDims.margin : CcDims.gap4, 0),
       child: Row(
         children: [
           Expanded(
@@ -78,7 +78,11 @@ class SortBar extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: CcDims.gap8,
               children: [
-                Text(countLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodyMedium),
+                // Inside the 48 dp of one line; on two, the air under what is above.
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
+                  child: Text(countLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodyMedium),
+                ),
                 button,
               ],
             ),

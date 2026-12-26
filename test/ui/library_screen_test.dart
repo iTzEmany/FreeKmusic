@@ -1,3 +1,4 @@
+import 'package:codecore/providers/list_sort_providers.dart';
 import 'package:codecore/data/sort_spec.dart';
 import 'dart:async';
 
@@ -122,7 +123,13 @@ void main() {
     final semantics = tester.ensureSemantics();
     final h = await open(tester);
     expect(find.bySemanticsLabel('Ordina per: Ultimo ascolto, Prima i più recenti'), findsOneWidget);
-    expect(find.textContaining('Ordina per Ultimo ascolto, prima i più recenti'), findsOneWidget);
+    // The starting direction is said, not written.
+    expect(find.textContaining('Ordina per Ultimo ascolto'), findsOneWidget);
+    expect(find.textContaining('prima i'), findsNothing);
+    final c = ProviderScope.containerOf(tester.element(find.byType(LibraryScreen)));
+    c.read(listSortProvider(ListScreen.playlists).notifier).set(const SortSpec(SortKey.recent, true));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ultimo ascolto, prima i meno recenti'), findsOneWidget);
     semantics.dispose();
     await h.dispose(tester);
   });
@@ -740,7 +747,8 @@ void main() {
     await t.tap(find.text('Z-A'));
     await t.pumpAndSettle();
     final s = c.read(settingsProvider);
-    expect(s.listSorts, {'artists': 'title:desc', 'albums': 'trackCount:asc', 'playlists': 'trackCount:asc'});
+    // The map also marks the old pair it was written with: not a screen.
+    expect({...s.listSorts}..remove('librarySort'), {'artists': 'title:desc', 'albums': 'trackCount:asc', 'playlists': 'trackCount:asc'});
     await h.dispose(t);
   });
 
