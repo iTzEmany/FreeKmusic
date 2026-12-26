@@ -379,7 +379,7 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
           if (!seen)
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height / 3),
-              child: const SingleChildScrollView(child: OnlineLegalNotice()),
+              child: const SingleChildScrollView(primary: false, child: OnlineLegalNotice()),
             ),
           if (request == null)
             Expanded(
