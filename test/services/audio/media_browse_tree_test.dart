@@ -175,6 +175,8 @@ void main() {
     expect(items.every((i) => i.playable == true), isTrue);
     expect((await tree.item('radio:a'))!.title, 'Radio a');
     expect(await tree.item('radio:zzz'), isNull);
+    // Guard of fase 267: what plays is the same list, in the same order.
+    expect((await tree.resolveRadio('radio:a'))!.stations.map((s) => s.id), ['c', 'a', 'b']);
   });
 
   test('choosing a station resolves to the saved list from it; track ids are not radios', () async {

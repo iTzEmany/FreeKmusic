@@ -6,6 +6,7 @@ import '../../../core/app_log.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/radio_repository.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/radio_genre_provider.dart';
 import '../../../providers/radio_ops.dart';
 import '../../../providers/radio_providers.dart';
 import '../../../providers/settings_providers.dart';
@@ -322,6 +323,9 @@ class GenreResultsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final name = radioGenreLabel(l, tag);
+    final genre = radioGenreProvider(
+      (tag: tag, countryCode: ref.watch(radioOnlyCountryProvider)),
+    );
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -329,9 +333,9 @@ class GenreResultsSection extends ConsumerWidget {
         ),
         _stationsOf(
           context,
-          ref.watch(radioGenreProvider(tag)),
+          ref.watch(genre).whenData((g) => g.stations),
           name,
-          () => ref.invalidate(radioGenreProvider(tag)),
+          () => ref.invalidate(genre),
         ),
       ],
     );

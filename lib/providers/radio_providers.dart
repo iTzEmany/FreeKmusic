@@ -72,22 +72,18 @@ final radioRegionsProvider = FutureProvider.autoDispose<List<RadioRegion>>((ref)
   return regionsFor(country, await client.states(name));
 }, retry: (_, _) => null);
 
-String? _onlyCountry(Ref ref) => ref.watch(settingsProvider.select((s) => s.radioOnlyCountry))
-    ? ref.watch(radioCountryProvider)
-    : null;
+/// The country the searches are limited to («Solo paese»), or null for all.
+final radioOnlyCountryProvider = Provider<String?>(
+  (ref) => ref.watch(settingsProvider.select((s) => s.radioOnlyCountry))
+      ? ref.watch(radioCountryProvider)
+      : null,
+);
 
 final radioSearchProvider =
     FutureProvider.autoDispose.family<List<RadioStation>, String>((ref, query) async {
-  final only = _onlyCountry(ref);
+  final only = ref.watch(radioOnlyCountryProvider);
   final catalog = await ref.watch(radioCatalogProvider.future);
   return catalog.search(query, countryCode: only);
-}, retry: (_, _) => null);
-
-final radioGenreProvider =
-    FutureProvider.autoDispose.family<List<RadioStation>, String>((ref, tag) async {
-  final only = _onlyCountry(ref);
-  final catalog = await ref.watch(radioCatalogProvider.future);
-  return catalog.byGenre(tag, countryCode: only);
 }, retry: (_, _) => null);
 
 final radioPrefsProvider = Provider<RadioPrefs>((ref) => RadioPrefs());

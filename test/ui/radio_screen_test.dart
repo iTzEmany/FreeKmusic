@@ -4,6 +4,7 @@ import 'package:codecore/core/network_kind.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:codecore/data/repositories/radio_repository.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
+import 'package:codecore/providers/radio_genre_provider.dart';
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/services/radio/radio_browser_client.dart';
@@ -47,6 +48,15 @@ class _FailingReorder extends RadioRepository {
   Future<void> reorder(List<String> ids) async => throw Exception('disk full');
 }
 
+class _Genre extends RadioGenreNotifier {
+  _Genre(super.key, this.load);
+
+  final Future<List<RadioStation>> Function(String) load;
+
+  @override
+  Future<GenreStations> build() async => GenreStations(await load(key.tag), finished: true);
+}
+
 void main() {
   late Harness h;
   late RadioRepository repo;
@@ -88,7 +98,7 @@ void main() {
               : RadioList(near, stale: stale, fetchedAt: DateTime(2026, 10, 1))),
       radioCountryStationsProvider.overrideWith((ref) async => RadioList(top)),
       radioSearchProvider.overrideWith((ref, q) => (search ?? (_) async => [near.first])(q)),
-      radioGenreProvider.overrideWith((ref, t) => (genre ?? (_) async => [near.last])(t)),
+      radioGenreProvider.overrideWith2((key) => _Genre(key, genre ?? (_) async => [near.last])),
     ]);
     await _settle(tester);
   }

@@ -79,10 +79,15 @@ class _Radio implements RadioBrowserClient {
   }
 
   @override
-  Future<List<RadioStation>> search({String? name, String? tag, String? countryCode, int limit = 100}) async {
+  Future<List<RadioStation>> search({String? name, String? tag, String? countryCode, int limit = 100, int offset = 0}) async {
     asked.add('search ${name ?? tag}');
     return [_st('Radio ${name ?? tag}')];
   }
+
+  @override
+  Future<({List<RadioStation> stations, int raw})> searchPage(
+          {String? name, String? tag, String? countryCode, int limit = 100, int offset = 0}) async =>
+      (stations: await search(name: name, tag: tag), raw: 1);
 
   @override
   Future<List<RadioCountry>> countries() async {
