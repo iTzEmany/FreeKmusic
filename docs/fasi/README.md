@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 260 | Etichette via, schema 32 |
 | 261 | «Ordina per» unico |
 | 262 | Pezzi grafici comuni |
 | 263 | Libreria a pulsanti e lente |

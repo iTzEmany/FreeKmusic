@@ -5,9 +5,9 @@ Le Etichette spariscono dall'app e dal database: schermata, pulsanti, campo nell
 
 ## Riferimenti
 Chiude F-1665, F-1666, F-1676, F-1677, F-1679, F-1680, F-1871, F-1872, F-1873.
-Piano: `../refactor/libreria-e-ricerca/analisi.md` («Rete» n. 1, «Correzioni ai reperti» 1 e 2). F-1667..F-1675 non si fanno come scritti.
+Piano: `../../refactor/libreria-e-ricerca/analisi.md` («Rete» n. 1, «Correzioni ai reperti» 1 e 2). F-1667..F-1675 non si fanno come scritti.
 Decisioni: «Etichette: via del tutto (libreria-e-ricerca)»; D-892 (un'app vecchia non apre un database più nuovo); D-668 (le etichette non hanno segni di cancellazione).
-Mockup: nessuno. Area: `../architettura/libreria-e-dati.md`, `../architettura/sync-backup-jam.md`.
+Mockup: nessuno. Area: `../../architettura/libreria-e-dati.md`, `../../architettura/sync-backup-jam.md`.
 Codice: elencato nei task. **Ricontrolla i numeri di riga**; conta il simbolo.
 Regole: file ≤ 600 righe, `build` ≤ 150; errori con `AppLog`; testi nelle 6 lingue.
 
@@ -70,3 +70,5 @@ Prima di installare la versione nuova fai un backup dalla 1.9.2: è l'unico modo
 - 260.4: per la 14 e la 6 si ripete solo il passo nuovo (31→32): i passi sotto il 18 non sono ripetibili (già noto). L'errore iniettato è una tabella che riferisce `user_tags` con le chiavi esterne accese: la seconda `DROP` fallisce dopo la prima.
 - 260.5: «identico a prima» provato confrontando il codice di prima (commit 260.1-2) con il nuovo su `v14`, `v28` e `v31_labels` in «Sostituisci» e «Unisci»: uguali tutte le tabelle (etichette escluse) e le preferenze, a parte le date prese dall'orologio. Il confronto è stato fatto una volta, non è nel repo.
 - 260, dopo la revisione: il pianificatore Offline salta una playlist intelligente salvata con `tag:` (anche negato) e non riconcilia (`ready = false`): nessuna copia cancellata né accodata per quella regola.
+- Prova sul Redmi (26/12): 1.9.2 con `v31_labels_backup.zip` aggiornata sul posto, schema 32, stessi brani, playlist, ascolti, preferiti e impostazioni; «Sostituisci» riuscito; «Unisci» solo nei test (il selettore dei file mostrerebbe i file personali).
+- Prima della 260 una playlist intelligente segnata «Offline» non si scaricava con la pagina chiusa: corretto qui.
