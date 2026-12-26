@@ -123,3 +123,50 @@ Prima della correzione (`b9e3d62c`, 60 fotogrammi al secondo): S3 accese 53,5 / 
 - **Resta aperto**: la riga dei fotogrammi durante l'analisi è «con riserva» (7 lenti su 618, non ripetuta sul codice finale), quindi 249.5 non è spuntata.
 - **Foglio su «Coda»**: 60 fotogrammi al secondo anche con le barre spente. La causa probabile (letta nel codice, non provata spegnendola) è l'icona animata sulla riga del brano in riproduzione (`EqualizerBars`, un `AnimationController` a ogni vsync): è fuori dalle barre e non è stata cambiata. Per questo le barre sotto il foglio si verificano su «Crediti», che è fermo: stesso ritmo con barre accese e spente.
 - Visto durante la prima scansione della prima sessione, fuori dalle barre: 272 righe `cover save failed` (`PathNotFoundException` nel rinominare il file della copertina) nel registro dell'app; non indagato.
+
+## Dopo (258.1, 2026-12-26)
+Codice di prodotto della fase 257 (dopo di essa è cambiato solo un sottotitolo delle Impostazioni), APK `.perf` `--profile` arm64 (sha256 `f4eafcce09bd09a7…`), stesso Redmi e stessa libreria di `scripts/perf_library.py` (3000 brani muti), volume 0. S1 e S2: barre e sfondo animato spenti, come di serie. S3 e frame: «Barre» acceso e un tema con sfondo «3-4 colori» animato, «In riproduzione: tinta della copertina» spenta. I brani sono muti, quindi le barre si ridisegnano ma restano piatte: il caso con contenuto vero è in «Barre (fase 249)».
+
+Comandi:
+```
+python3 scripts/perf_background.py 8bbad1cd --label dopo --scenarios S1,S2 --apk <perf.apk>
+python3 scripts/perf_background.py 8bbad1cd --label dopo-senza-arricchimento --scenarios S2 --no-push --no-enrich --apk <perf.apk>   # due volte
+python3 scripts/perf_background.py 8bbad1cd --label dopo-s3-N --scenarios S3 --no-push --apk <perf.apk>   # N = 1..4
+python3 scripts/perf_device.py 8bbad1cd --apk <perf.apk> --no-push --playback --only "In riproduzione,Apertura player,Lettore dal dock" --label dopo   # due volte
+```
+`--no-enrich` non funzionava più con le Impostazioni della fase 256: lo script ora spegne «Completa da solo i brani nuovi» e «Autori e produttori dei brani» dove stanno oggi.
+
+| Misura | Base | Finale | Esito |
+|---|---|---|---|
+| S1 CPU % (soglia ≤ 26,9) | 26,49 | 23,84 | rispettata |
+| S1 PSS MB (≤ 289,4) | 278,2 | 246,5 | rispettata |
+| S1 mAh (≤ 11,5) | 11,30 | 10,95 | rispettata |
+| S2 senza arricchimento CPU % (≤ 0,55) | 0,52 | 0,44; ripetuto 0,44 | rispettata |
+| S2 senza arricchimento PSS MB (≤ 220,6) | 219,0 | 229,9; ripetuto 226,0 | **fuori soglia** (+5,4 MB, +2,5 % alla ripetizione, spread 0,2 %) |
+| S2 senza arricchimento mAh (≤ 0,08) | 0,07 | 0,07; ripetuto 0,05 (spread 14 %) | rispettata (la ripetizione da sola non è concludente) |
+| S2 con arricchimento CPU % / PSS MB / mAh (nessuna soglia) | 2,47 / 247,3 / 0,30 (non concludente) | 0,46 / 230,4 / 0,05 | informazione |
+| S3 CPU %, barre e sfondo animato (≤ 62,6) | 54,44 | 62,6 e 64,5 (mediana 63,6); ripetuto 63,9 e 60,8 (mediana 62,4) | rispettata alla ripetizione, **al limite**: la mediana dei 4 giri è 63,2 |
+| S3 PSS MB (nessuna soglia) | 310,4 | 307–311 | informazione |
+| In riproduzione: p90 build / raster ms (≤ 16) | 3,9 / 9,6 | 2,2 / 12,5; ripetuto 2,2 / 10,8 | rispettata |
+| In riproduzione: > 16,7 ms (≤ 5,8 %) | 3,8 % | 0,0 %; ripetuto 2,8 % | rispettata |
+| Lettore dal dock: p90 build / raster ms (≤ 16) | 2,3 / 9,2 | 2,4 / 11,5; ripetuto 2,2 / 9,9 | rispettata |
+| Lettore dal dock: > 16,7 ms (≤ 2,0 %) | 0,0 % | 2,9 %; ripetuto 2,7 % | **fuori soglia** |
+| Apertura player: p90 build / raster ms (≤ 16) | 3,0 / 10,7 | 3,2 / 13,4; ripetuto 3,4 / 11,3 | rispettata |
+| Apertura player: > 16,7 ms (≤ 2,9 %) | 0,9 % | 4,3 %; ripetuto 1,4 % | rispettata alla ripetizione |
+| Fotogrammi a schermo spento, musica in corso, barre e sfondo animato (0) | — | 0 e 0 (2 finestre da 22 s; a schermo acceso 1005 e 1180) | rispettata |
+| Servizi | solo `AudioService` | invariato | rispettata |
+| Allarmi | nessuno | nessuno | rispettata |
+| Wakelock | S1 `AudioMix` + `AudioService`; S2 nessuno | invariato (4 min 45 s su 10 in S1; S2 nessuno) | rispettata |
+| Job (`jobscheduler`) | nessun job proprio rilevato | un job `com.google.android.datatransport…JobInfoSchedulerService` (rete non a consumo, telefono inattivo, latenza 1 giorno) | **fuori soglia** (vedi sotto) |
+| Analisi di un brano da 4 min (≤ 12 s) | — | 0,71–1,01 s (fase 249, non ripetuta) | rispettata |
+| `.bin` di un brano da 4 min (≤ 60 kB) | — | 57,6 kB (fase 249) | rispettata |
+| 1000 brani analizzati (≤ 60 MB) | — | circa 58 MB, calcolato dal file per brano, non misurato | rispettata (stima) |
+| Cache delle analisi (≤ 150 MB) | — | non misurata sul telefono | non concludente |
+| Analisi senza fotogrammi persi | — | 7 lenti su 618 (fase 249) | non concludente |
+| Beacon LAN 30 s a schermo spento, 2 s da acceso | 2 s | non misurato sul telefono | non concludente |
+
+- **S2 PSS**: thread più attivi `ExoPlayer:Playb` 0,24 %, thread principale 0,09 %, `MediaCodec_loop` 0,04 %. La CPU è sotto la base; il PSS è stabile fra le due sessioni e sopra la soglia. Nella fase 247 era 226,2 MB, nella 249 218,9 MB.
+- **Job**: viene da ML Kit (`google_mlkit_translation`, `mobile_scanner`), dipendenze che c'erano già nella base. Compare dopo il giro che apre «Dati dei brani online», dove la riga delle traduzioni scaricate interroga ML Kit (causa dedotta, non provata). Non è comparso in S1 e S2 sull'installazione appena fatta.
+- **S3**: thread più attivi thread principale 30–32 %, raster 19 %, motore audio 6–7 %. Rispetto alle sole barre (51,3 %, fase 249) lo sfondo animato aggiunge circa 12 punti.
+- **Lettore dal dock**: p90 e p99 sono bassi; i fotogrammi oltre 16,7 ms sono circa 13 su 450–480.
+

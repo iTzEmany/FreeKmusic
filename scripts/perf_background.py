@@ -371,9 +371,9 @@ def write_outputs(data, outdir):
 
 def selftest():
     stat = '1234 (com.freekmusic (x)) S 1 2 3 4 5 6 7 8 9 10 111 22 0 0 20 0 30 0 1 2'
-    sw = '<h><node class="android.widget.Switch" content-desc="Crediti e dettagli&#10;x" checked="%s"/></h>'
-    assert switch_is_off(sw % 'false', 'Crediti e dettagli') and not switch_is_off(sw % 'true', 'Crediti e dettagli')
-    assert not switch_is_off('<h/>', 'Crediti e dettagli')
+    sw = '<h><node class="android.widget.Switch" content-desc="Autori e produttori&#10;x" checked="%s"/></h>'
+    assert switch_is_off(sw % 'false', 'Autori e produttori') and not switch_is_off(sw % 'true', 'Autori e produttori')
+    assert not switch_is_off('<h/>', 'Autori e produttori')
     assert parse_stat(stat) == ('com.freekmusic (x)', 133), parse_stat(stat)
     tasks = parse_task_stats(stat + '\n77 (raster) S 1 2 3 4 5 6 7 8 9 10 5 5 0 0\n')
     assert tasks[77] == ('raster', 10) and len(tasks) == 2
@@ -514,16 +514,23 @@ def main():
         """The perf build turns both switches on at every start: they go off after it, in the app's own settings."""
         dev.tap(r'^Impostazioni$')
         dev.tap(r'^Online e download')
-        for label in ('Arricchimento automatico', 'Crediti e dettagli'):
+        def switch_off(label):
             dev.tap(rf'^{label}', cls='Switch')
             if not switch_is_off(dev.ui_xml(), label):
                 raise RuntimeError(f'«{label}» is still on')
-            dev.sh('input swipe 540 1500 540 700 600')  # the next switch comes out from behind the dock
+
+        def scroll():
+            dev.sh('input swipe 540 1500 540 700 600')  # out from behind the dock
             time.sleep(1)
-        dev.sh('input keyevent KEYCODE_BACK')
-        time.sleep(1)
-        dev.sh('input keyevent KEYCODE_BACK')
-        time.sleep(1)
+
+        switch_off('Completa da solo i brani nuovi')
+        scroll()
+        dev.tap(r'^Dati dei brani online')
+        scroll()
+        switch_off('Autori e produttori dei brani')
+        for _ in range(3):
+            dev.sh('input keyevent KEYCODE_BACK')
+            time.sleep(1)
 
     def setup(name):
         """Starts playback from the library, then shapes the state the scenario needs."""
