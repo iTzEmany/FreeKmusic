@@ -17217,6 +17217,690 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Un’unica scelta per qualità e formato'**
   String get qualityDownloadHint;
+
+  /// No description provided for @settingsKwA1.
+  ///
+  /// In it, this message translates to:
+  /// **'scuro chiaro notte nero modalità scura'**
+  String get settingsKwA1;
+
+  /// No description provided for @settingsKwA2.
+  ///
+  /// In it, this message translates to:
+  /// **'colori personalizza creare tema mio'**
+  String get settingsKwA2;
+
+  /// No description provided for @settingsKwA3.
+  ///
+  /// In it, this message translates to:
+  /// **'copia salva file cancella tema cambia colori'**
+  String get settingsKwA3;
+
+  /// No description provided for @settingsKwA4.
+  ///
+  /// In it, this message translates to:
+  /// **'carica tema apri file tema'**
+  String get settingsKwA4;
+
+  /// No description provided for @settingsKwA5.
+  ///
+  /// In it, this message translates to:
+  /// **'colore tinta evidenziare'**
+  String get settingsKwA5;
+
+  /// No description provided for @settingsKwA6.
+  ///
+  /// In it, this message translates to:
+  /// **'trasparenza vetro sfocatura effetto'**
+  String get settingsKwA6;
+
+  /// No description provided for @settingsKwA7.
+  ///
+  /// In it, this message translates to:
+  /// **'icona launcher schermata home'**
+  String get settingsKwA7;
+
+  /// No description provided for @settingsKwA8.
+  ///
+  /// In it, this message translates to:
+  /// **'testo grande caratteri ingrandire leggere meglio font'**
+  String get settingsKwA8;
+
+  /// No description provided for @settingsKwA9.
+  ///
+  /// In it, this message translates to:
+  /// **'righe spazi più brani insieme densità compatta'**
+  String get settingsKwA9;
+
+  /// No description provided for @settingsKwA10.
+  ///
+  /// In it, this message translates to:
+  /// **'movimento effetti fermare animazioni'**
+  String get settingsKwA10;
+
+  /// No description provided for @settingsKwA11.
+  ///
+  /// In it, this message translates to:
+  /// **'disco giradischi rotazione'**
+  String get settingsKwA11;
+
+  /// No description provided for @settingsKwA12.
+  ///
+  /// In it, this message translates to:
+  /// **'italiano inglese idioma'**
+  String get settingsKwA12;
+
+  /// No description provided for @settingsKwA13.
+  ///
+  /// In it, this message translates to:
+  /// **'barre onde player animazione musica'**
+  String get settingsKwA13;
+
+  /// No description provided for @settingsKwR1.
+  ///
+  /// In it, this message translates to:
+  /// **'bassi alti suono preset'**
+  String get settingsKwR1;
+
+  /// No description provided for @settingsKwR2.
+  ///
+  /// In it, this message translates to:
+  /// **'sfumare crossfade pause gapless'**
+  String get settingsKwR2;
+
+  /// No description provided for @settingsKwR3.
+  ///
+  /// In it, this message translates to:
+  /// **'secondi sfumatura'**
+  String get settingsKwR3;
+
+  /// No description provided for @settingsKwR4.
+  ///
+  /// In it, this message translates to:
+  /// **'album senza sovrapporre'**
+  String get settingsKwR4;
+
+  /// No description provided for @settingsKwR6.
+  ///
+  /// In it, this message translates to:
+  /// **'suggeriti consigli mix shuffle casuale'**
+  String get settingsKwR6;
+
+  /// No description provided for @settingsKwR9.
+  ///
+  /// In it, this message translates to:
+  /// **'blocca escludi non voglio più non mi piace'**
+  String get settingsKwR9;
+
+  /// No description provided for @settingsKwR10.
+  ///
+  /// In it, this message translates to:
+  /// **'microfono cantare voce'**
+  String get settingsKwR10;
+
+  /// No description provided for @settingsKwR11.
+  ///
+  /// In it, this message translates to:
+  /// **'storia ascolti privacy statistiche'**
+  String get settingsKwR11;
+
+  /// No description provided for @settingsKwR12.
+  ///
+  /// In it, this message translates to:
+  /// **'undo avviso rimettere a posto'**
+  String get settingsKwR12;
+
+  /// No description provided for @settingsKwR13.
+  ///
+  /// In it, this message translates to:
+  /// **'normalizza livellare brani troppo forti replaygain'**
+  String get settingsKwR13;
+
+  /// No description provided for @settingsKwR14.
+  ///
+  /// In it, this message translates to:
+  /// **'muto silenzio volume zero'**
+  String get settingsKwR14;
+
+  /// No description provided for @settingsKwR15.
+  ///
+  /// In it, this message translates to:
+  /// **'cuffie auto bluetooth riprendere cassa'**
+  String get settingsKwR15;
+
+  /// No description provided for @settingsKwR16.
+  ///
+  /// In it, this message translates to:
+  /// **'automatico bluetooth conferma cuffie'**
+  String get settingsKwR16;
+
+  /// No description provided for @settingsKwI1.
+  ///
+  /// In it, this message translates to:
+  /// **'pc computer tray sottofondo chiudere finestra'**
+  String get settingsKwI1;
+
+  /// No description provided for @settingsKwI5.
+  ///
+  /// In it, this message translates to:
+  /// **'reset velocità ritardo reimposta'**
+  String get settingsKwI5;
+
+  /// No description provided for @settingsKwL1.
+  ///
+  /// In it, this message translates to:
+  /// **'permessi accesso non vedo la musica'**
+  String get settingsKwL1;
+
+  /// No description provided for @settingsKwL2.
+  ///
+  /// In it, this message translates to:
+  /// **'cartella musica percorso togliere cartella'**
+  String get settingsKwL2;
+
+  /// No description provided for @settingsKwL3.
+  ///
+  /// In it, this message translates to:
+  /// **'nuova cartella scheda sd'**
+  String get settingsKwL3;
+
+  /// No description provided for @settingsKwL4.
+  ///
+  /// In it, this message translates to:
+  /// **'aggiorna riscansiona scansione brani mancanti'**
+  String get settingsKwL4;
+
+  /// No description provided for @settingsKwL5.
+  ///
+  /// In it, this message translates to:
+  /// **'streaming scaricare occupare spazio'**
+  String get settingsKwL5;
+
+  /// No description provided for @settingsKwL6.
+  ///
+  /// In it, this message translates to:
+  /// **'cache memoria liberare'**
+  String get settingsKwL6;
+
+  /// No description provided for @settingsKwL12.
+  ///
+  /// In it, this message translates to:
+  /// **'audio qualità risparmiare dati'**
+  String get settingsKwL12;
+
+  /// No description provided for @settingsKwL13.
+  ///
+  /// In it, this message translates to:
+  /// **'memoria piena pulizia cancellare'**
+  String get settingsKwL13;
+
+  /// No description provided for @settingsKwL14.
+  ///
+  /// In it, this message translates to:
+  /// **'duplicati errori brani senza copertina'**
+  String get settingsKwL14;
+
+  /// No description provided for @settingsKwL15.
+  ///
+  /// In it, this message translates to:
+  /// **'nascosti rimossi ripristina brano'**
+  String get settingsKwL15;
+
+  /// No description provided for @settingsKwL16.
+  ///
+  /// In it, this message translates to:
+  /// **'tag titolo artista id3 scrivere'**
+  String get settingsKwL16;
+
+  /// No description provided for @settingsKwL17.
+  ///
+  /// In it, this message translates to:
+  /// **'tag download metadati'**
+  String get settingsKwL17;
+
+  /// No description provided for @settingsKwL18.
+  ///
+  /// In it, this message translates to:
+  /// **'backup tag ripristina originale annulla modifica'**
+  String get settingsKwL18;
+
+  /// No description provided for @settingsKwI2.
+  ///
+  /// In it, this message translates to:
+  /// **'import soglia abbinare brani sicuro'**
+  String get settingsKwI2;
+
+  /// No description provided for @settingsKwI3.
+  ///
+  /// In it, this message translates to:
+  /// **'import da verificare soglia'**
+  String get settingsKwI3;
+
+  /// No description provided for @settingsKwI4.
+  ///
+  /// In it, this message translates to:
+  /// **'reimposta reset'**
+  String get settingsKwI4;
+
+  /// No description provided for @settingsKwL7.
+  ///
+  /// In it, this message translates to:
+  /// **'senza rete in aereo viaggio offline'**
+  String get settingsKwL7;
+
+  /// No description provided for @settingsKwL8.
+  ///
+  /// In it, this message translates to:
+  /// **'preferiti liste ultimi 50'**
+  String get settingsKwL8;
+
+  /// No description provided for @settingsKwL9.
+  ///
+  /// In it, this message translates to:
+  /// **'memoria limite'**
+  String get settingsKwL9;
+
+  /// No description provided for @settingsKwL10.
+  ///
+  /// In it, this message translates to:
+  /// **'scarica subito'**
+  String get settingsKwL10;
+
+  /// No description provided for @settingsKwL11.
+  ///
+  /// In it, this message translates to:
+  /// **'cancella offline libera spazio'**
+  String get settingsKwL11;
+
+  /// No description provided for @settingsKwO1.
+  ///
+  /// In it, this message translates to:
+  /// **'copertine testi metadati scarica info arricchisci'**
+  String get settingsKwO1;
+
+  /// No description provided for @settingsKwO2.
+  ///
+  /// In it, this message translates to:
+  /// **'top hit nazione regione'**
+  String get settingsKwO2;
+
+  /// No description provided for @settingsKwO3.
+  ///
+  /// In it, this message translates to:
+  /// **'copertine info automatico arricchimento'**
+  String get settingsKwO3;
+
+  /// No description provided for @settingsKwO4.
+  ///
+  /// In it, this message translates to:
+  /// **'parole lyrics canzone'**
+  String get settingsKwO4;
+
+  /// No description provided for @settingsKwO5.
+  ///
+  /// In it, this message translates to:
+  /// **'wikipedia storie sapere'**
+  String get settingsKwO5;
+
+  /// No description provided for @settingsKwO6.
+  ///
+  /// In it, this message translates to:
+  /// **'deezer copertine album'**
+  String get settingsKwO6;
+
+  /// No description provided for @settingsKwO7.
+  ///
+  /// In it, this message translates to:
+  /// **'acoustid shazam brano sconosciuto impronta'**
+  String get settingsKwO7;
+
+  /// No description provided for @settingsKwO8.
+  ///
+  /// In it, this message translates to:
+  /// **'crediti compositore produttore'**
+  String get settingsKwO8;
+
+  /// No description provided for @settingsKwO9.
+  ///
+  /// In it, this message translates to:
+  /// **'artisti seguire novità'**
+  String get settingsKwO9;
+
+  /// No description provided for @settingsKwO10.
+  ///
+  /// In it, this message translates to:
+  /// **'avvisi album nuovi notifica'**
+  String get settingsKwO10;
+
+  /// No description provided for @settingsKwO11.
+  ///
+  /// In it, this message translates to:
+  /// **'doppioni artisti separa profili'**
+  String get settingsKwO11;
+
+  /// No description provided for @settingsKwO12.
+  ///
+  /// In it, this message translates to:
+  /// **'episodi nuovi puntate'**
+  String get settingsKwO12;
+
+  /// No description provided for @settingsKwO13.
+  ///
+  /// In it, this message translates to:
+  /// **'cartella scheda sd memoria interna'**
+  String get settingsKwO13;
+
+  /// No description provided for @settingsKwO14.
+  ///
+  /// In it, this message translates to:
+  /// **'qualità kbps dimensione file mp3 m4a formato'**
+  String get settingsKwO14;
+
+  /// No description provided for @settingsKwO15.
+  ///
+  /// In it, this message translates to:
+  /// **'yt-dlp aggiornare non scarica'**
+  String get settingsKwO15;
+
+  /// No description provided for @settingsKwO16.
+  ///
+  /// In it, this message translates to:
+  /// **'insieme velocità quanti per volta'**
+  String get settingsKwO16;
+
+  /// No description provided for @settingsKwO18.
+  ///
+  /// In it, this message translates to:
+  /// **'banda rallentare kb/s'**
+  String get settingsKwO18;
+
+  /// No description provided for @settingsKwO19.
+  ///
+  /// In it, this message translates to:
+  /// **'cancella ricerche risultati salvati'**
+  String get settingsKwO19;
+
+  /// No description provided for @settingsKwO20.
+  ///
+  /// In it, this message translates to:
+  /// **'playlist del giorno mattina sera'**
+  String get settingsKwO20;
+
+  /// No description provided for @settingsKwO21.
+  ///
+  /// In it, this message translates to:
+  /// **'umore generi tabella'**
+  String get settingsKwO21;
+
+  /// No description provided for @settingsKwO22.
+  ///
+  /// In it, this message translates to:
+  /// **'reimposta daylist'**
+  String get settingsKwO22;
+
+  /// No description provided for @settingsKwO23.
+  ///
+  /// In it, this message translates to:
+  /// **'traduzione cinese karaoke modelli'**
+  String get settingsKwO23;
+
+  /// No description provided for @settingsKwN1.
+  ///
+  /// In it, this message translates to:
+  /// **'4g 5g wifi risparmio dati giga traffico'**
+  String get settingsKwN1;
+
+  /// No description provided for @settingsKwN2.
+  ///
+  /// In it, this message translates to:
+  /// **'anticipare brani giga dati mobili'**
+  String get settingsKwN2;
+
+  /// No description provided for @settingsKwN3.
+  ///
+  /// In it, this message translates to:
+  /// **'copertine testi giga dati mobili'**
+  String get settingsKwN3;
+
+  /// No description provided for @settingsKwN4.
+  ///
+  /// In it, this message translates to:
+  /// **'consigli mix giga dati mobili'**
+  String get settingsKwN4;
+
+  /// No description provided for @settingsKwN5.
+  ///
+  /// In it, this message translates to:
+  /// **'novità artisti giga dati mobili'**
+  String get settingsKwN5;
+
+  /// No description provided for @settingsKwN6.
+  ///
+  /// In it, this message translates to:
+  /// **'altro telefono inviare brani sincronizzare jam'**
+  String get settingsKwN6;
+
+  /// No description provided for @settingsKwN7.
+  ///
+  /// In it, this message translates to:
+  /// **'ip pin codice ricevere'**
+  String get settingsKwN7;
+
+  /// No description provided for @settingsKwN8.
+  ///
+  /// In it, this message translates to:
+  /// **'continua sull’altro telefono riprendi'**
+  String get settingsKwN8;
+
+  /// No description provided for @settingsKwN9.
+  ///
+  /// In it, this message translates to:
+  /// **'jam amici lontani server broker'**
+  String get settingsKwN9;
+
+  /// No description provided for @settingsKwN10.
+  ///
+  /// In it, this message translates to:
+  /// **'jam vicine bluetooth'**
+  String get settingsKwN10;
+
+  /// No description provided for @settingsKwN11.
+  ///
+  /// In it, this message translates to:
+  /// **'amici jam ingresso'**
+  String get settingsKwN11;
+
+  /// No description provided for @settingsKwN12.
+  ///
+  /// In it, this message translates to:
+  /// **'impronta abbinamento verifica'**
+  String get settingsKwN12;
+
+  /// No description provided for @settingsKwN13.
+  ///
+  /// In it, this message translates to:
+  /// **'nome telefono come mi vedono'**
+  String get settingsKwN13;
+
+  /// No description provided for @settingsKwN14.
+  ///
+  /// In it, this message translates to:
+  /// **'fidati revoca abbinati'**
+  String get settingsKwN14;
+
+  /// No description provided for @settingsKwN15.
+  ///
+  /// In it, this message translates to:
+  /// **'bloccati sblocca'**
+  String get settingsKwN15;
+
+  /// No description provided for @settingsKwN16.
+  ///
+  /// In it, this message translates to:
+  /// **'cassa bluetooth altoparlante'**
+  String get settingsKwN16;
+
+  /// No description provided for @settingsKwB1.
+  ///
+  /// In it, this message translates to:
+  /// **'copia di sicurezza salvataggio cartella'**
+  String get settingsKwB1;
+
+  /// No description provided for @settingsKwB2.
+  ///
+  /// In it, this message translates to:
+  /// **'salva libreria esporta tutto'**
+  String get settingsKwB2;
+
+  /// No description provided for @settingsKwB3.
+  ///
+  /// In it, this message translates to:
+  /// **'recupera nuovo telefono importa'**
+  String get settingsKwB3;
+
+  /// No description provided for @settingsKwB4.
+  ///
+  /// In it, this message translates to:
+  /// **'file playlist m3u'**
+  String get settingsKwB4;
+
+  /// No description provided for @settingsKwB5.
+  ///
+  /// In it, this message translates to:
+  /// **'spotify csv carica playlist'**
+  String get settingsKwB5;
+
+  /// No description provided for @settingsKwB6.
+  ///
+  /// In it, this message translates to:
+  /// **'trasloco cambio telefono trasferire'**
+  String get settingsKwB6;
+
+  /// No description provided for @settingsKwI6.
+  ///
+  /// In it, this message translates to:
+  /// **'numero versione'**
+  String get settingsKwI6;
+
+  /// No description provided for @settingsKwI7.
+  ///
+  /// In it, this message translates to:
+  /// **'licenza open source gpl'**
+  String get settingsKwI7;
+
+  /// No description provided for @settingsKwI8.
+  ///
+  /// In it, this message translates to:
+  /// **'dizionario cinese'**
+  String get settingsKwI8;
+
+  /// No description provided for @settingsKwI9.
+  ///
+  /// In it, this message translates to:
+  /// **'nuova versione aggiorna app'**
+  String get settingsKwI9;
+
+  /// No description provided for @settingsKwI10.
+  ///
+  /// In it, this message translates to:
+  /// **'cosa cambia changelog'**
+  String get settingsKwI10;
+
+  /// No description provided for @settingsKwI11.
+  ///
+  /// In it, this message translates to:
+  /// **'aggiornamenti automatici'**
+  String get settingsKwI11;
+
+  /// No description provided for @settingsKwI12.
+  ///
+  /// In it, this message translates to:
+  /// **'log errori diagnostica esporta'**
+  String get settingsKwI12;
+
+  /// No description provided for @settingsKwI13.
+  ///
+  /// In it, this message translates to:
+  /// **'bug errore contattare'**
+  String get settingsKwI13;
+
+  /// No description provided for @settingsKwS1.
+  ///
+  /// In it, this message translates to:
+  /// **'tasti comandi tastiera pc computer'**
+  String get settingsKwS1;
+
+  /// No description provided for @settingsKwMemory.
+  ///
+  /// In it, this message translates to:
+  /// **'spazio giga pulizia svuota'**
+  String get settingsKwMemory;
+
+  /// No description provided for @settingsKwLog.
+  ///
+  /// In it, this message translates to:
+  /// **'errori attività storico'**
+  String get settingsKwLog;
+
+  /// No description provided for @settingsKwRomanization.
+  ///
+  /// In it, this message translates to:
+  /// **'pinyin romaji lettere latine pronuncia'**
+  String get settingsKwRomanization;
+
+  /// No description provided for @settingsKwLibrarySort.
+  ///
+  /// In it, this message translates to:
+  /// **'ordine ordinare crescente decrescente verso'**
+  String get settingsKwLibrarySort;
+
+  /// No description provided for @settingsKwPlaybackSpeed.
+  ///
+  /// In it, this message translates to:
+  /// **'veloce lento rallentare accelerare'**
+  String get settingsKwPlaybackSpeed;
+
+  /// No description provided for @settingsSearchTry1.
+  ///
+  /// In it, this message translates to:
+  /// **'tema'**
+  String get settingsSearchTry1;
+
+  /// No description provided for @settingsSearchTry2.
+  ///
+  /// In it, this message translates to:
+  /// **'cuffie'**
+  String get settingsSearchTry2;
+
+  /// No description provided for @settingsSearchTry3.
+  ///
+  /// In it, this message translates to:
+  /// **'dati mobili'**
+  String get settingsSearchTry3;
+
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nelle impostazioni'**
+  String get settingsSearchHint;
+
+  /// No description provided for @settingsSearchNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente trovato per «{q}»'**
+  String settingsSearchNone(String q);
+
+  /// No description provided for @settingsSearchCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{1 risultato} other{{n} risultati}}'**
+  String settingsSearchCount(int n);
+
+  /// No description provided for @settingsSearchChangedFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Si cambia da: {where}'**
+  String settingsSearchChangedFrom(String where);
 }
 
 class _AppLocalizationsDelegate

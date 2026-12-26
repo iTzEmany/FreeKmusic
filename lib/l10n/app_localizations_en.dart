@@ -11189,4 +11189,360 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qualityDownloadHint => 'One choice for quality and format';
+
+  @override
+  String get settingsKwA1 => 'dark light night black mode theme';
+
+  @override
+  String get settingsKwA2 => 'colors customize create own theme';
+
+  @override
+  String get settingsKwA3 => 'copy save file delete theme change colors';
+
+  @override
+  String get settingsKwA4 => 'load open theme file';
+
+  @override
+  String get settingsKwA5 => 'color accent tint highlight';
+
+  @override
+  String get settingsKwA6 => 'transparency glass blur effect';
+
+  @override
+  String get settingsKwA7 => 'icon launcher home screen';
+
+  @override
+  String get settingsKwA8 => 'big text font size larger read easier';
+
+  @override
+  String get settingsKwA9 => 'rows spacing more tracks at once density compact';
+
+  @override
+  String get settingsKwA10 => 'motion effects stop animations';
+
+  @override
+  String get settingsKwA11 => 'disc vinyl turntable spinning rotation';
+
+  @override
+  String get settingsKwA12 => 'language English Italian';
+
+  @override
+  String get settingsKwA13 => 'bars waves player animation music';
+
+  @override
+  String get settingsKwR1 => 'bass treble sound preset equalizer EQ';
+
+  @override
+  String get settingsKwR2 => 'fade crossfade pauses gapless';
+
+  @override
+  String get settingsKwR3 => 'seconds fade length';
+
+  @override
+  String get settingsKwR4 => 'album no overlap';
+
+  @override
+  String get settingsKwR6 => 'suggestions recommendations mix shuffle random';
+
+  @override
+  String get settingsKwR9 => 'block exclude never again dislike';
+
+  @override
+  String get settingsKwR10 => 'microphone sing voice';
+
+  @override
+  String get settingsKwR11 => 'history listening privacy statistics';
+
+  @override
+  String get settingsKwR12 => 'undo notice put back';
+
+  @override
+  String get settingsKwR13 => 'normalize level loud tracks replaygain';
+
+  @override
+  String get settingsKwR14 => 'mute silent volume zero';
+
+  @override
+  String get settingsKwR15 => 'headphones car bluetooth resume speaker';
+
+  @override
+  String get settingsKwR16 => 'automatic bluetooth confirm headphones';
+
+  @override
+  String get settingsKwI1 => 'pc computer tray background close window';
+
+  @override
+  String get settingsKwI5 => 'reset speed delay restore';
+
+  @override
+  String get settingsKwL1 => 'permissions access cannot see my music';
+
+  @override
+  String get settingsKwL2 => 'music folder path remove folder';
+
+  @override
+  String get settingsKwL3 => 'new folder sd card';
+
+  @override
+  String get settingsKwL4 => 'refresh rescan scan missing tracks';
+
+  @override
+  String get settingsKwL5 => 'streaming download take up space';
+
+  @override
+  String get settingsKwL6 => 'cache memory free up';
+
+  @override
+  String get settingsKwL12 => 'audio quality save data';
+
+  @override
+  String get settingsKwL13 => 'storage full cleanup delete';
+
+  @override
+  String get settingsKwL14 => 'duplicates errors tracks without cover';
+
+  @override
+  String get settingsKwL15 => 'hidden removed restore track';
+
+  @override
+  String get settingsKwL16 => 'tags title artist id3 write';
+
+  @override
+  String get settingsKwL17 => 'tags download metadata';
+
+  @override
+  String get settingsKwL18 => 'backup tags restore original undo edit';
+
+  @override
+  String get settingsKwI2 => 'import threshold match tracks sure';
+
+  @override
+  String get settingsKwI3 => 'import to check threshold';
+
+  @override
+  String get settingsKwI4 => 'reset defaults';
+
+  @override
+  String get settingsKwL7 => 'no network airplane travel offline';
+
+  @override
+  String get settingsKwL8 => 'favorites lists last 50';
+
+  @override
+  String get settingsKwL9 => 'storage limit';
+
+  @override
+  String get settingsKwL10 => 'download now';
+
+  @override
+  String get settingsKwL11 => 'delete offline free space';
+
+  @override
+  String get settingsKwO1 => 'covers lyrics metadata fetch info enrich';
+
+  @override
+  String get settingsKwO2 => 'top hits country nation region';
+
+  @override
+  String get settingsKwO3 => 'covers info automatic enrichment';
+
+  @override
+  String get settingsKwO4 => 'words lyrics song';
+
+  @override
+  String get settingsKwO5 => 'wikipedia stories trivia facts';
+
+  @override
+  String get settingsKwO6 => 'deezer covers album';
+
+  @override
+  String get settingsKwO7 => 'acoustid shazam unknown track fingerprint';
+
+  @override
+  String get settingsKwO8 => 'credits composer producer';
+
+  @override
+  String get settingsKwO9 => 'artists follow new releases';
+
+  @override
+  String get settingsKwO10 => 'alerts new albums notification';
+
+  @override
+  String get settingsKwO11 => 'duplicate artists split profiles';
+
+  @override
+  String get settingsKwO12 => 'new episodes';
+
+  @override
+  String get settingsKwO13 => 'folder sd card internal storage';
+
+  @override
+  String get settingsKwO14 => 'quality kbps file size mp3 m4a format';
+
+  @override
+  String get settingsKwO15 => 'yt-dlp update download fails';
+
+  @override
+  String get settingsKwO16 => 'at once speed how many simultaneous';
+
+  @override
+  String get settingsKwO18 => 'bandwidth slow down throttle kb/s';
+
+  @override
+  String get settingsKwO19 => 'clear searches saved results';
+
+  @override
+  String get settingsKwO20 => 'daily playlist morning evening';
+
+  @override
+  String get settingsKwO21 => 'mood genres table';
+
+  @override
+  String get settingsKwO22 => 'reset daylist';
+
+  @override
+  String get settingsKwO23 => 'translation Chinese karaoke models';
+
+  @override
+  String get settingsKwN1 => '4g 5g wifi data saver gigabytes cellular traffic';
+
+  @override
+  String get settingsKwN2 => 'preload tracks gigabytes mobile data';
+
+  @override
+  String get settingsKwN3 => 'covers lyrics gigabytes mobile data';
+
+  @override
+  String get settingsKwN4 => 'recommendations mix gigabytes mobile data';
+
+  @override
+  String get settingsKwN5 => 'new releases artists gigabytes mobile data';
+
+  @override
+  String get settingsKwN6 => 'other phone send tracks sync jam';
+
+  @override
+  String get settingsKwN7 => 'ip pin code receive';
+
+  @override
+  String get settingsKwN8 => 'continue on the other phone resume';
+
+  @override
+  String get settingsKwN9 => 'jam remote friends server broker';
+
+  @override
+  String get settingsKwN10 => 'nearby jam bluetooth';
+
+  @override
+  String get settingsKwN11 => 'friends jam join';
+
+  @override
+  String get settingsKwN12 => 'fingerprint pairing verify';
+
+  @override
+  String get settingsKwN13 => 'phone name how others see me';
+
+  @override
+  String get settingsKwN14 => 'trusted revoke paired';
+
+  @override
+  String get settingsKwN15 => 'blocked unblock';
+
+  @override
+  String get settingsKwN16 => 'bluetooth speaker';
+
+  @override
+  String get settingsKwB1 => 'safety copy saving folder';
+
+  @override
+  String get settingsKwB2 => 'save library export everything';
+
+  @override
+  String get settingsKwB3 => 'recover new phone import';
+
+  @override
+  String get settingsKwB4 => 'playlist file m3u';
+
+  @override
+  String get settingsKwB5 => 'spotify csv load playlist';
+
+  @override
+  String get settingsKwB6 => 'move switch phone transfer';
+
+  @override
+  String get settingsKwI6 => 'version number';
+
+  @override
+  String get settingsKwI7 => 'license open source gpl';
+
+  @override
+  String get settingsKwI8 => 'Chinese dictionary';
+
+  @override
+  String get settingsKwI9 => 'new version update app';
+
+  @override
+  String get settingsKwI10 => 'what changed changelog';
+
+  @override
+  String get settingsKwI11 => 'automatic updates';
+
+  @override
+  String get settingsKwI12 => 'log errors diagnostics export';
+
+  @override
+  String get settingsKwI13 => 'bug error contact';
+
+  @override
+  String get settingsKwS1 => 'keys shortcuts keyboard pc computer';
+
+  @override
+  String get settingsKwMemory => 'space gigabytes cleanup empty storage';
+
+  @override
+  String get settingsKwLog => 'errors activity history log';
+
+  @override
+  String get settingsKwRomanization =>
+      'pinyin romaji latin letters pronunciation';
+
+  @override
+  String get settingsKwLibrarySort =>
+      'order sorting ascending descending direction';
+
+  @override
+  String get settingsKwPlaybackSpeed => 'fast slow slow down speed up';
+
+  @override
+  String get settingsSearchTry1 => 'theme';
+
+  @override
+  String get settingsSearchTry2 => 'headphones';
+
+  @override
+  String get settingsSearchTry3 => 'mobile data';
+
+  @override
+  String get settingsSearchHint => 'Search settings';
+
+  @override
+  String settingsSearchNone(String q) {
+    return 'Nothing found for “$q”';
+  }
+
+  @override
+  String settingsSearchCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsSearchChangedFrom(String where) {
+    return 'Changed from: $where';
+  }
 }

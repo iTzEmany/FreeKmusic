@@ -49,6 +49,7 @@ const _sameAsItalian = {
   'releaseAlbumYear',
   'releaseAlbumPlain',
   'settingsPageBackup',
+  'settingsSearchTry1', // «tema» in es, pt
   'summaryCrossfade',
   'tokenSurface1',
   'tokenSurface2',

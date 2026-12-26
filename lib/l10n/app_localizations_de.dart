@@ -11276,4 +11276,371 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get qualityDownloadHint => 'Eine Wahl für Qualität und Format';
+
+  @override
+  String get settingsKwA1 => 'dunkel hell Nacht schwarz Dunkelmodus Design';
+
+  @override
+  String get settingsKwA2 => 'Farben anpassen erstellen eigenes Design';
+
+  @override
+  String get settingsKwA3 =>
+      'kopieren speichern Datei Design löschen Farben ändern';
+
+  @override
+  String get settingsKwA4 => 'Design laden Datei öffnen';
+
+  @override
+  String get settingsKwA5 => 'Farbe Akzent Farbton hervorheben';
+
+  @override
+  String get settingsKwA6 => 'Transparenz Glas Unschärfe Effekt';
+
+  @override
+  String get settingsKwA7 => 'Symbol Icon Launcher Startbildschirm';
+
+  @override
+  String get settingsKwA8 =>
+      'große Schrift Schriftgröße vergrößern besser lesen';
+
+  @override
+  String get settingsKwA9 =>
+      'Zeilen Abstand mehr Titel gleichzeitig Dichte kompakt';
+
+  @override
+  String get settingsKwA10 => 'Bewegung Effekte Animationen stoppen';
+
+  @override
+  String get settingsKwA11 => 'Schallplatte Plattenspieler drehen Rotation';
+
+  @override
+  String get settingsKwA12 => 'Sprache Deutsch Englisch';
+
+  @override
+  String get settingsKwA13 => 'Balken Wellen Player Animation Musik';
+
+  @override
+  String get settingsKwR1 => 'Bass Höhen Klang Voreinstellung EQ';
+
+  @override
+  String get settingsKwR2 => 'überblenden Crossfade Pausen lückenlos';
+
+  @override
+  String get settingsKwR3 => 'Sekunden Überblendung Länge';
+
+  @override
+  String get settingsKwR4 => 'Album ohne Überlappung';
+
+  @override
+  String get settingsKwR6 => 'Vorschläge Empfehlungen Mix Zufall Shuffle';
+
+  @override
+  String get settingsKwR9 =>
+      'sperren ausschließen nicht mehr gefällt mir nicht';
+
+  @override
+  String get settingsKwR10 => 'Mikrofon singen Stimme';
+
+  @override
+  String get settingsKwR11 => 'Verlauf gehört Datenschutz Statistik';
+
+  @override
+  String get settingsKwR12 => 'rückgängig Hinweis wiederherstellen';
+
+  @override
+  String get settingsKwR13 =>
+      'normalisieren angleichen zu laute Titel ReplayGain';
+
+  @override
+  String get settingsKwR14 => 'stumm Ruhe Lautstärke null';
+
+  @override
+  String get settingsKwR15 =>
+      'Kopfhörer Auto Bluetooth fortsetzen Lautsprecher';
+
+  @override
+  String get settingsKwR16 => 'automatisch Bluetooth Bestätigung Kopfhörer';
+
+  @override
+  String get settingsKwI1 =>
+      'PC Computer Infobereich Hintergrund Fenster schließen';
+
+  @override
+  String get settingsKwI5 =>
+      'zurücksetzen Geschwindigkeit Verzögerung wiederherstellen';
+
+  @override
+  String get settingsKwL1 => 'Berechtigung Zugriff Musik fehlt';
+
+  @override
+  String get settingsKwL2 => 'Musikordner Pfad Ordner entfernen';
+
+  @override
+  String get settingsKwL3 => 'neuer Ordner SD-Karte';
+
+  @override
+  String get settingsKwL4 => 'aktualisieren neu einlesen Scan fehlende Titel';
+
+  @override
+  String get settingsKwL5 => 'Streaming herunterladen Speicherplatz belegen';
+
+  @override
+  String get settingsKwL6 => 'Cache Speicher freigeben';
+
+  @override
+  String get settingsKwL12 => 'Audio Qualität Daten sparen';
+
+  @override
+  String get settingsKwL13 => 'Speicher voll aufräumen löschen';
+
+  @override
+  String get settingsKwL14 => 'Duplikate Fehler Titel ohne Cover';
+
+  @override
+  String get settingsKwL15 => 'ausgeblendet entfernt Titel wiederherstellen';
+
+  @override
+  String get settingsKwL16 => 'Tags Titel Interpret ID3 schreiben';
+
+  @override
+  String get settingsKwL17 => 'Tags Download Metadaten';
+
+  @override
+  String get settingsKwL18 =>
+      'Sicherung Tags Original wiederherstellen Änderung rückgängig';
+
+  @override
+  String get settingsKwI2 => 'Import Schwelle Titel zuordnen sicher';
+
+  @override
+  String get settingsKwI3 => 'Import prüfen Schwelle';
+
+  @override
+  String get settingsKwI4 => 'zurücksetzen Standardwerte';
+
+  @override
+  String get settingsKwL7 => 'ohne Netz Flugzeug Reise offline';
+
+  @override
+  String get settingsKwL8 => 'Favoriten Listen letzte 50';
+
+  @override
+  String get settingsKwL9 => 'Speicher Grenze Limit';
+
+  @override
+  String get settingsKwL10 => 'jetzt herunterladen';
+
+  @override
+  String get settingsKwL11 => 'offline löschen Platz schaffen';
+
+  @override
+  String get settingsKwO1 => 'Cover Songtexte Metadaten Infos laden ergänzen';
+
+  @override
+  String get settingsKwO2 => 'Charts Hits Land Region';
+
+  @override
+  String get settingsKwO3 => 'Cover Infos automatisch ergänzen';
+
+  @override
+  String get settingsKwO4 => 'Liedtext Songtext Lied';
+
+  @override
+  String get settingsKwO5 => 'Wikipedia Geschichten Wissenswertes';
+
+  @override
+  String get settingsKwO6 => 'Deezer Cover Alben';
+
+  @override
+  String get settingsKwO7 => 'AcoustID Shazam unbekannter Titel Fingerabdruck';
+
+  @override
+  String get settingsKwO8 => 'Mitwirkende Komponist Produzent';
+
+  @override
+  String get settingsKwO9 => 'Künstler folgen Neuerscheinungen';
+
+  @override
+  String get settingsKwO10 => 'Benachrichtigung neue Alben Hinweis';
+
+  @override
+  String get settingsKwO11 => 'doppelte Künstler Profile trennen';
+
+  @override
+  String get settingsKwO12 => 'neue Folgen Episoden';
+
+  @override
+  String get settingsKwO13 => 'Ordner SD-Karte interner Speicher';
+
+  @override
+  String get settingsKwO14 => 'Qualität kbps Dateigröße mp3 m4a Format';
+
+  @override
+  String get settingsKwO15 => 'yt-dlp aktualisieren lädt nicht';
+
+  @override
+  String get settingsKwO16 => 'gleichzeitig Geschwindigkeit wie viele';
+
+  @override
+  String get settingsKwO18 => 'Bandbreite drosseln verlangsamen kb/s';
+
+  @override
+  String get settingsKwO19 => 'Suchen löschen gespeicherte Ergebnisse';
+
+  @override
+  String get settingsKwO20 => 'Playlist des Tages Morgen Abend';
+
+  @override
+  String get settingsKwO21 => 'Stimmung Genres Tabelle';
+
+  @override
+  String get settingsKwO22 => 'Daylist zurücksetzen';
+
+  @override
+  String get settingsKwO23 => 'Übersetzung Chinesisch Karaoke Modelle';
+
+  @override
+  String get settingsKwN1 =>
+      '4G 5G WLAN Datensparen Gigabyte Mobilfunk Datenverbrauch';
+
+  @override
+  String get settingsKwN2 => 'vorladen Titel Gigabyte mobile Daten';
+
+  @override
+  String get settingsKwN3 => 'Cover Songtexte Gigabyte mobile Daten';
+
+  @override
+  String get settingsKwN4 => 'Empfehlungen Mix Gigabyte mobile Daten';
+
+  @override
+  String get settingsKwN5 => 'Neuheiten Künstler Gigabyte mobile Daten';
+
+  @override
+  String get settingsKwN6 => 'anderes Handy Titel senden synchronisieren Jam';
+
+  @override
+  String get settingsKwN7 => 'IP PIN Code empfangen';
+
+  @override
+  String get settingsKwN8 => 'auf dem anderen Handy weiterhören fortsetzen';
+
+  @override
+  String get settingsKwN9 => 'Jam entfernte Freunde Server Broker';
+
+  @override
+  String get settingsKwN10 => 'Jam in der Nähe Bluetooth';
+
+  @override
+  String get settingsKwN11 => 'Freunde Jam Beitritt';
+
+  @override
+  String get settingsKwN12 => 'Fingerabdruck Kopplung prüfen';
+
+  @override
+  String get settingsKwN13 => 'Handyname wie mich andere sehen';
+
+  @override
+  String get settingsKwN14 => 'vertraut widerrufen gekoppelt';
+
+  @override
+  String get settingsKwN15 => 'gesperrt entsperren';
+
+  @override
+  String get settingsKwN16 => 'Bluetooth Box Lautsprecher';
+
+  @override
+  String get settingsKwB1 => 'Sicherheitskopie Sicherung Ordner';
+
+  @override
+  String get settingsKwB2 => 'Bibliothek sichern alles exportieren';
+
+  @override
+  String get settingsKwB3 => 'wiederherstellen neues Handy importieren';
+
+  @override
+  String get settingsKwB4 => 'Playlist-Datei m3u';
+
+  @override
+  String get settingsKwB5 => 'Spotify CSV Playlist laden';
+
+  @override
+  String get settingsKwB6 => 'Umzug Handywechsel übertragen';
+
+  @override
+  String get settingsKwI6 => 'Versionsnummer';
+
+  @override
+  String get settingsKwI7 => 'Lizenz Open Source GPL';
+
+  @override
+  String get settingsKwI8 => 'chinesisches Wörterbuch';
+
+  @override
+  String get settingsKwI9 => 'neue Version App aktualisieren';
+
+  @override
+  String get settingsKwI10 => 'was ist neu Änderungen Changelog';
+
+  @override
+  String get settingsKwI11 => 'automatische Updates';
+
+  @override
+  String get settingsKwI12 => 'Protokoll Fehler Diagnose exportieren';
+
+  @override
+  String get settingsKwI13 => 'Bug Fehler Kontakt melden';
+
+  @override
+  String get settingsKwS1 => 'Tasten Befehle Tastatur PC Computer';
+
+  @override
+  String get settingsKwMemory => 'Speicherplatz Gigabyte aufräumen leeren';
+
+  @override
+  String get settingsKwLog => 'Fehler Aktivität Verlauf Protokoll';
+
+  @override
+  String get settingsKwRomanization =>
+      'Pinyin Romaji lateinische Buchstaben Aussprache';
+
+  @override
+  String get settingsKwLibrarySort =>
+      'Reihenfolge sortieren aufsteigend absteigend Richtung';
+
+  @override
+  String get settingsKwPlaybackSpeed =>
+      'schnell langsam verlangsamen beschleunigen Tempo';
+
+  @override
+  String get settingsSearchTry1 => 'Design';
+
+  @override
+  String get settingsSearchTry2 => 'Kopfhörer';
+
+  @override
+  String get settingsSearchTry3 => 'mobile Daten';
+
+  @override
+  String get settingsSearchHint => 'In den Einstellungen suchen';
+
+  @override
+  String settingsSearchNone(String q) {
+    return 'Nichts gefunden für „$q“';
+  }
+
+  @override
+  String settingsSearchCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Ergebnisse',
+      one: '1 Ergebnis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsSearchChangedFrom(String where) {
+    return 'Ändern unter: $where';
+  }
 }

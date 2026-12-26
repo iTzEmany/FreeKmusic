@@ -11,12 +11,12 @@ Codice: `lib/core/text_utils.dart:51` (`searchFold`) e `:89` (`filterByText`, co
 Regole: errori con `AppLog`; testi nelle 6 lingue con `scripts/arb_add.py`; file ≤ 600 righe e `build` ≤ 150; contrasto ≥ 4,5:1 (anche del testo evidenziato); bersagli ≥ 48 dp; testo al 200 %; nessun timer vero nei test (`fake_async`); nessuna impostazione cambia valore: la ricerca non scrive nulla.
 
 ## Task
-- [ ] 257.1 Sinonimi nei file di lingua (F-1623)
+- [x] 257.1 Sinonimi nei file di lingua (F-1623)
   - File: `lib/l10n/app_*.arb` (6 file) con `scripts/arb_add.py`, `test/l10n/glossary_test.dart`, `test/l10n/arb_test.dart`.
   - Passi: 1) una chiave `settingsKw<Id>` per ogni voce del registro (id come in `impostazioni.md`, es. `settingsKwA1`) più `settingsKwMemory` (spazio, giga, pulizia, svuota), `settingsKwLog` (errori, attività, storico), `settingsKwRomanization`, `settingsKwLibrarySort`, `settingsKwPlaybackSpeed`: valore = parole separate da spazio, almeno una, **solo parole che l'utente scrive davvero** (in italiano si parte dalla colonna «Sinonimi» del documento; nelle altre 5 lingue si traducono con le parole d'uso, non alla lettera); 2) il glossario resta com'è per tutti i testi tranne le chiavi `settingsKw*`, dove «PC», «LAN», «computer», «song» sono ammessi: l'eccezione è scritta nel test con un commento; 3) 3 parole proposte per «Niente trovato» (`settingsSearchTry1..3`: «tema», «cuffie», «dati mobili» e le equivalenti); 4) testi del campo e degli stati: «Cerca nelle impostazioni», «Niente trovato per «{q}»», «{n} risultati» (plurale), «Si cambia da: {dove}».
   - Comando mirato: `flutter gen-l10n && flutter test test/l10n` + `python3 scripts/arb_unused.py`
   - Fatto quando: 6 lingue in parità, nessuna chiave inutilizzata, glossario verde, ogni voce del registro ha una chiave `settingsKw`.
-- [ ] 257.2 Motore di ricerca (F-1620)
+- [x] 257.2 Motore di ricerca (F-1620)
   - File: nuovo `lib/ui/screens/settings/registry/settings_search.dart` (puro, nessun widget), `test/ui/settings_search_test.dart`.
   - Passi: 1) `searchSettings(String q, List<SettingsEntry> entries, AppLocalizations l, SettingsContext ctx)`: termini separati da spazio, tutti devono trovare qualcosa; ogni campo si confronta con `searchFold` (maiuscole, accenti e simboli ignorati); 2) punteggio per termine: parola del titolo che inizia con il termine 4; termine dentro il titolo (≥ 3 lettere) 3; sinonimo 2; pagina, sezione, schermata «Altre opzioni» e sottotitolo 1; i termini di 1-2 lettere valgono solo come inizio di parola; 3) si cercano solo voci visibili per piattaforma e flavor del contesto; 4) ordine: punteggio, poi ordine del registro; 5) i campi normalizzati si calcolano una volta per lingua (come `_haystacks`), non a ogni tasto; 6) lettere evidenziate nel titolo solo se la normalizzazione non cambia la lunghezza; altrimenti titolo intero.
   - Comando mirato: `flutter test test/ui/settings_search_test.dart` + `flutter analyze`
@@ -44,3 +44,6 @@ Regole: errori con `AppLog`; testi nelle 6 lingue con `scripts/arb_add.py`; file
 Provare sul Redmi tre ricerche vere («cuffie», «giga», «velocità») e dire se manca una parola che useresti.
 
 ## Note di deviazione
+
+- 257.2: i sottotitoli non sono nel modello delle voci, quindi non si cercano (li coprono i sinonimi). I titoli di pagina, pannello e «Altre opzioni» sono ora in `registry/settings_titles.dart`.
+- 257.1: le 3 parole proposte non trovano tutte qualcosa su ogni piattaforma («cuffie» e «dati mobili» sono voci solo Android): l'interfaccia mostra solo quelle con risultati.

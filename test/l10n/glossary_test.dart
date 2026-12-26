@@ -53,6 +53,8 @@ void main() {
       for (final e in arb.entries) {
         final v = e.value;
         if (e.key.startsWith('@') || v is! String) continue;
+        // The search synonyms are what users type, not UI text: «PC», «computer», «song» are fine.
+        if (e.key.startsWith('settingsKw')) continue;
         for (final re in _banned[lang]!) {
           if (!re.hasMatch(v)) continue;
           if (allowed.containsKey(e.key)) {
