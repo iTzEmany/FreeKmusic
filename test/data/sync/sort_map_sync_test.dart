@@ -24,7 +24,8 @@ void main() {
     for (final s in ListScreen.values) {
       expect(listSortOf(after, s), listSortOf(a, s), reason: s.name);
     }
-    expect((after.librarySort, after.librarySortAscending), ('alpha', false));
+    // The old pair follows what was accepted, for a 1.9.2 met later.
+    expect((after.librarySort, after.librarySortAscending), ('added', false));
     expect(_plan(after, syncedSettings(a)), isEmpty);
     expect(_plan(a, syncedSettings(after)), isEmpty);
   });
@@ -62,6 +63,32 @@ void main() {
     expect((sent['librarySort'], sent['librarySortAscending']), ('plays', false));
   });
 
+  test('a direction a 1.9.x did not send is the default one', () {
+    const mine = AppSettings(librarySort: 'alpha', librarySortAscending: true);
+    const theirs = AppSettings(librarySort: 'recent');
+    final after = applySettings(mine, _plan(mine, _old(theirs)));
+    for (final s in kLibrarySortScreens) {
+      expect(listSortOf(after, s).encode(), 'recent:desc', reason: s.name);
+    }
+    expect(_plan(after, _old(theirs)), isEmpty);
+    // Nothing to choose when the two show the same.
+    expect(_plan(const AppSettings(librarySort: 'recent', librarySortAscending: false), _old(theirs)), isEmpty);
+  });
+
+  test('after accepting from a new device the pair is the accepted one', () {
+    const mine = AppSettings(librarySort: 'alpha', librarySortAscending: true);
+    const theirs = AppSettings(listSorts: {'albums': 'plays:desc', 'artists': 'albumCount:desc'});
+    const same = AppSettings(librarySort: 'alpha', librarySortAscending: true, listSorts: {'albums': 'plays:desc'});
+    final after = applySettings(mine, _plan(mine, syncedSettings(same)));
+    expect((after.librarySort, after.librarySortAscending), ('plays', false));
+    expect(listSortOf(after, ListScreen.playlists).encode(), 'title:asc');
+    expect(listSortOf(after, ListScreen.albums).encode(), 'plays:desc');
+    // The playlists come first; «numero di album» is never written.
+    final both = applySettings(mine, _plan(mine, syncedSettings(theirs)));
+    expect((both.librarySort, both.librarySortAscending), ('recent', false));
+    expect(listSortOf(both, ListScreen.artists).encode(), 'albumCount:desc');
+  });
+
   test('a ruined, huge or wrongly typed text never throws and changes nothing by itself', () {
     for (final bad in <Object>[
       '{broken',
@@ -82,6 +109,8 @@ void main() {
 
   test('an unknown entry is left out alone', () {
     final plan = _plan(b, {'listSorts': '{"albums":"year:desc","genres":"mood:asc","shelves":"title:asc"}'});
-    expect(applySettings(b, plan).listSorts, {'albums': 'year:desc'});
+    final sorts = applySettings(b, plan).listSorts;
+    expect(sorts['albums'], 'year:desc');
+    expect((sorts['genres'], sorts['shelves']), (null, null));
   });
 }

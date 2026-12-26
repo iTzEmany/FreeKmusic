@@ -96,8 +96,11 @@ Future<void> applySettingsJson(
   if (json.containsKey(PrefKeys.downloadFormat) && !json.containsKey(PrefKeys.downloadQuality)) {
     await prefs.remove(PrefKeys.downloadQuality);
   }
+  // The pair is one choice: a backup without a direction means the criterion's own, not the one of here.
+  if (json.containsKey(PrefKeys.librarySort) && !json.containsKey(PrefKeys.librarySortAscending)) {
+    await prefs.remove(PrefKeys.librarySortAscending);
+  }
   // A backup from before the orders by screen: its one library order must show again on the three lists.
-  // shortcut: 1.9.2 re-exports a `listSorts` it received from a newer backup, and that stale one wins here.
   if (json.containsKey(PrefKeys.librarySort) && !json.containsKey(PrefKeys.listSorts)) await _dropLibrarySorts(prefs);
   // A backup that carries new mobile-data keys wins over the old ones it also carries; a 1.9.0 one moves only what it carries.
   final newCarried = json.keys.any((k) => k == PrefKeys.mobileData || k.startsWith('${PrefKeys.mobileData}.'));
@@ -108,13 +111,7 @@ Future<void> applySettingsJson(
 Future<void> _dropLibrarySorts(SharedPreferences prefs) async {
   final raw = prefs.get(PrefKeys.listSorts);
   if (raw == null) return;
-  var kept = <String, String>{};
-  try {
-    final m = jsonDecode('$raw');
-    if (m is Map) kept = withoutLibrarySorts({for (final e in m.entries) '${e.key}': '${e.value}'});
-  } on FormatException catch (e) {
-    AppLog.w('${PrefKeys.listSorts} unreadable, removed', e);
-  }
+  final kept = withoutLibrarySorts(decodeListSorts(raw));
   kept.isEmpty ? await prefs.remove(PrefKeys.listSorts) : await prefs.setString(PrefKeys.listSorts, jsonEncode(kept));
 }
 

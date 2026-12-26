@@ -67,7 +67,8 @@ void main() {
       return _three(c);
     }
 
-    expect(await read('artist', false), ('title:asc', 'artist:desc', 'title:asc'));
+    // 1.9.2 sorts the artists by name, in the saved direction, under «Artista».
+    expect(await read('artist', false), ('title:asc', 'artist:desc', 'title:desc'));
     expect(await read('year', null), ('title:asc', 'year:asc', 'title:asc'));
     // Today's Artisti tab has no track count, though the new sheet will.
     expect(await read('trackCount', false), ('trackCount:desc', 'trackCount:desc', 'title:asc'));
@@ -104,7 +105,7 @@ void main() {
     expect(p.getString('librarySort'), 'added');
   });
 
-  test('unknown entries are ignored one by one, logged once, and kept for the app that wrote them', () async {
+  test('unknown entries are ignored one by one and logged once; an unknown screen is kept', () async {
     final lines = <String>[];
     final print = debugPrint;
     debugPrint = (m, {wrapWidth}) => lines.add('$m');
@@ -122,7 +123,8 @@ void main() {
     expect(lines, isEmpty);
 
     await _set(c, ListScreen.playlists, SortKey.title, true);
-    expect(p.getString('listSorts'), contains('"albums":"mood:asc"'));
+    // The one this version cannot read on a Library screen is replaced by what it showed there.
+    expect(p.getString('listSorts'), contains('"albums":"added:desc"'));
     expect(p.getString('listSorts'), contains('"shelves":"title:asc"'));
   });
 
@@ -133,7 +135,69 @@ void main() {
     }
   });
 
+  test('an unknown entry does not stop the pinning', () async {
+    final (c, _) = await _open({'librarySort': 'added', 'listSorts': '{"albums":"mood:asc"}'});
+    await _set(c, ListScreen.playlists, SortKey.title, true);
+    expect(_three(c), ('title:asc', 'added:desc', 'added:desc'));
+  });
+
+  group('the pair written with the map', () {
+    Future<void> as192(SharedPreferences p, String sort) => p.setString('librarySort', sort);
+    AppSettings read(SharedPreferences p) => SettingsStore(p).readSettings();
+    String shown(SharedPreferences p, ListScreen s) => listSortOf(read(p), s).encode();
+
+    test('a choice made in 1.9.2 wins over the three saved, not over the other screens', () async {
+      final (c, p) = await _open({});
+      await _set(c, ListScreen.albums, SortKey.year, false);
+      await _set(c, ListScreen.tracks, SortKey.plays, false);
+      await as192(p, 'plays');
+      final before = _snapshot(p);
+      for (final s in kLibrarySortScreens) {
+        expect(shown(p, s), 'plays:desc', reason: s.name);
+      }
+      expect(shown(p, ListScreen.tracks), 'plays:desc');
+      expect(_snapshot(p), before);
+      // The next choice starts from what is shown.
+      final (again, _) = await _open({for (final k in p.getKeys()) k: p.get(k)!});
+      await _set(again, ListScreen.artists, SortKey.added, false);
+      expect(_three(again), ('plays:desc', 'plays:desc', 'added:desc'));
+    });
+
+    test('«numero di album» keeps the pair, so the map stays good', () async {
+      final (c, p) = await _open({'librarySort': 'added'});
+      await _set(c, ListScreen.artists, SortKey.albumCount, false);
+      expect(shown(p, ListScreen.artists), 'albumCount:desc');
+    });
+
+    test('a map without it is taken as it is, and it never travels', () async {
+      expect(
+        listSortOf(const AppSettings(librarySort: 'plays', listSorts: {'albums': 'year:desc'}), ListScreen.albums).encode(),
+        'year:desc',
+      );
+      final (c, p) = await _open({});
+      await _set(c, ListScreen.albums, SortKey.year, false);
+      expect(p.getString('listSorts'), contains('"librarySort":"year|false"'));
+      expect(listSortsText(read(p)), isNot(contains('librarySort')));
+    });
+
+    test('a backup that went through 1.9.2 keeps the old map: its pair wins', () async {
+      final (c, p) = await _open({});
+      await _set(c, ListScreen.albums, SortKey.year, false);
+      final json = settingsToJson(p).cast<String, dynamic>();
+      json['librarySort'] = {'t': 'string', 'v': 'added'};
+      final (_, fresh) = await _open({});
+      await applySettingsJson(fresh, json);
+      expect(shown(fresh, ListScreen.albums), 'added:desc');
+    });
+  });
+
   group('backup', () {
+    test('a pair without a direction brings the default one, not the direction of here', () async {
+      final (_, p) = await _open({'librarySort': 'alpha', 'librarySortAscending': true});
+      await applySettingsJson(p, {'librarySort': {'t': 'string', 'v': 'recent'}});
+      expect(listSortOf(SettingsStore(p).readSettings(), ListScreen.albums).encode(), 'recent:desc');
+    });
+
     const mine = '{"albums":"year:desc","artists":"title:asc","playlists":"title:asc","tracks":"plays:desc"}';
 
     test('one of 1.9.x shows its order again on the three lists, the other screens stay', () async {

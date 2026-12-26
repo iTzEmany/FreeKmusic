@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../repositories/library_entries.dart' show libraryKeys, librarySortName;
+import '../repositories/library_entries.dart' show libraryKeyOf, libraryKeys, librarySortName;
 import '../settings/list_sorts.dart';
 import '../settings/pref_keys.dart';
 import '../settings/settings_store.dart';
@@ -283,6 +283,24 @@ bool _sameDownloadChoice(Map<String, Object> local, Map<String, Object> remote) 
   return here != null && here == read({...local, ...remote});
 }
 
+/// The two changes of an old pair, both with a value: a direction not sent means the criterion's own. Empty
+/// when the two pairs show the same; null when [remote] has no pair.
+List<SettingChange>? _oldPairChanges(Map<String, Object> local, Map<String, Object> remote) {
+  final theirs = remote[PrefKeys.librarySort];
+  if (theirs is! String || _synced[PrefKeys.librarySort]?.valid(theirs) != true) return null;
+  final mine = local[PrefKeys.librarySort] ?? const AppSettings().librarySort;
+  bool direction(Map<String, Object> m, Object sort) => switch (m[PrefKeys.librarySortAscending]) {
+    final bool v => v,
+    _ => libraryKeyOf('$sort').ascendingByDefault,
+  };
+  final here = direction(local, mine), there = direction(remote, theirs);
+  if (libraryKeyOf('$mine') == libraryKeyOf(theirs) && here == there) return const [];
+  return [
+    SettingChange(PrefKeys.librarySort, mine, theirs),
+    SettingChange(PrefKeys.librarySortAscending, here, there),
+  ];
+}
+
 /// Every allowed setting whose value differs. Settings have no date, so nothing wins: the user chooses which
 /// changes to apply ([applySettings]).
 List<SettingChange> planSettings(
@@ -296,11 +314,14 @@ List<SettingChange> planSettings(
   final skipDownload = _sameDownloadChoice(local, remote);
   // A device that sends its orders by screen speaks through them: its old pair is neither shown nor applied.
   final hasSorts = parseListSorts(remote[PrefKeys.listSorts]).isNotEmpty;
+  // A 1.9.x sends its pair alone: one choice for the three lists, so both keys or neither.
+  final oldPair = hasSorts ? null : _oldPairChanges(local, remote);
   bool hidden(String key, Object value) =>
-      (hasSorts && _librarySortKeys.contains(key)) ||
+      ((hasSorts || oldPair != null) && _librarySortKeys.contains(key)) ||
       // The texts differ too when this device only has screens the other one does not send.
       (key == PrefKeys.listSorts && differingListSorts(local[key], value).isEmpty);
   return [
+    ...?oldPair,
     for (final e in remote.entries)
       if (_synced[e.key]?.valid(e.value) ?? false)
         if (local[e.key] != e.value && !hidden(e.key, e.value) && !(skipDownload && _downloadKeys.contains(e.key)))

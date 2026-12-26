@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:codecore/providers/settings_providers.dart' show settingsProvider;
 import 'package:codecore/data/repositories/backup_merge.dart' show MergeReport;
 import 'package:codecore/providers/move_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
@@ -22,6 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
 import '../support/wait_until.dart';
@@ -150,6 +152,8 @@ class _Copy implements MoveCopy {
 class _Apply implements MoveApply {
   int applies = 0;
   bool fails = false, empty = true;
+  /// What «Unisci» writes into the preferences, as the real merge does.
+  Future<void> Function()? merge;
   @override
   Future<bool> isEmptyLibrary() async => empty;
   @override
@@ -162,6 +166,10 @@ class _Apply implements MoveApply {
   }) async {
     applies++;
     if (fails) throw StateError('apply failed');
+    if (mode == MoveMode.merge && merge != null) {
+      await merge!();
+      return MergeReport();
+    }
     return null;
   }
 
@@ -416,6 +424,21 @@ void main() {
     await _wait(tester, 300);
     expect(calls.where((e) => e == 'startMove').length, 2);
     expect(calls.last, 'stopMove');
+    await h.dispose(tester);
+  });
+
+  testWidgets('after «Unisci» the settings in memory are read again', (tester) async {
+    final h = await Harness.create(tester);
+    final rig = _Rig();
+    rig.apply.empty = false;
+    rig.apply.merge = () async => (await SharedPreferences.getInstance()).setString('accent', 'rosa');
+    rig.copy.gate.complete();
+    final c = await _start(tester, h, rig);
+    await _wait(tester, 300);
+    expect(c.read(settingsProvider).accent, 'viola');
+    c.read(moveProvider.notifier).choose(MoveMode.merge);
+    await _wait(tester, 300);
+    expect(c.read(settingsProvider).accent, 'rosa');
     await h.dispose(tester);
   });
 

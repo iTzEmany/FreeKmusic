@@ -371,7 +371,7 @@ class MoveController extends Notifier<MoveState> {
         unawaited(_keepAwake());
       }
       _put(state.copyWith(phase: MovePhase.applying));
-      await apply.apply(
+      final merged = await apply.apply(
         backupZip: zip,
         folderMap: MoveCopy.plan(
           manifest,
@@ -382,6 +382,8 @@ class MoveController extends Notifier<MoveState> {
         podcastsDir: copy.podcastsDir,
         mode: mode,
       );
+      // Also when cancelled meanwhile: what was merged is in the preferences already.
+      if (merged != null) await reloadAfterMerge(ref, merged);
       if (_stop) return;
       _put(
         state.copyWith(

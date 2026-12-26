@@ -31,6 +31,7 @@ abstract final class LibraryCodec {
   static Map<String, String> _readListSorts(SettingsReader r) {
     final sorts = r.jsonMap(PrefKeys.listSorts, (v) => v is String ? v : null);
     for (final e in sorts.entries) {
+      if (e.key == kListSortPairMark) continue;
       final screen = ListScreen.values.asNameMap()[e.key];
       if (screen == null || storedListSort(sorts, screen) == null) {
         r.warnOnce('${PrefKeys.listSorts}.${e.key}', '${PrefKeys.listSorts}: ${e.key}=${e.value} not known here, ignored');

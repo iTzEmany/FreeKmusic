@@ -16,6 +16,7 @@ import '../../data/repositories/backup_merge.dart';
 import '../../data/repositories/backup_merge_helpers.dart';
 import '../../data/repositories/backup_merge_tables.dart';
 import '../../data/repositories/playlist_sync_repository.dart';
+import '../../data/settings/list_sorts.dart';
 import '../../data/settings/legacy_id_prefs_import.dart' show idPrefsImportedKey;
 import '../../data/settings/pref_keys.dart';
 import '../../core/theme/custom_theme.dart';
@@ -183,6 +184,15 @@ Future<int> _applyMergedSettings(SharedPreferences prefs, Map<String, dynamic> j
       't': 'list',
       'v': [...theirs, ...mineS],
     };
+  }
+  final sorts = rest[PrefKeys.listSorts];
+  if (sorts is Map && sorts['v'] is String) {
+    final united = unitedListSorts(
+      decodeListSorts(prefs.get(PrefKeys.listSorts)),
+      decodeListSorts(sorts['v']),
+      hasPair: rest.containsKey(PrefKeys.librarySort),
+    );
+    rest[PrefKeys.listSorts] = {'t': 'string', 'v': jsonEncode(united)};
   }
   await applySettingsJson(prefs, rest);
   if (themeDir != null) await _relinkThemeImages(prefs, themeDir, ids: fromBackup);

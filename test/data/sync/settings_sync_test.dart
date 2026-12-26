@@ -255,7 +255,7 @@ void main() {
       };
       expect(
         changed,
-        allowed.difference({'librarySort', 'librarySortAscending'}),
+        allowed,
         reason:
             'only the allowed ones moved: folders, name and the rest stayed',
       );
