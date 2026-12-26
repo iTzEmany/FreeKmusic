@@ -237,6 +237,7 @@ Dalle vecchie trappole (archivio `../storico/gotchas.md`):
 - **Aggiornamento, `$APPIMAGE` ereditato**: un'app lanciata da un'altra AppImage eredita la sua `$APPIMAGE`; per questo si sostituisce il file solo se l'eseguibile è sotto `APPDIR` o `/tmp/.mount_`.
 - **Aggiornamento, SnackBar con azione**: senza `persist: false` non scade mai (Flutter 3.47); l'avviso all'avvio lo imposta.
 - **Aggiornamento, `late final` di `AppLifecycleListener`**: non lo crea finché nessuno lo legge; va creato esplicitamente (il ritorno dalle impostazioni del permesso dipende da lui).
+- **FK3 e lettori vecchi** (fase 244): app e pagina pubblicata prima di FK3 lo rifiutano come link non valido. FK1 e FK2 si leggono per sempre; un formato nuovo va insieme in `share_fragment.dart` e `docs/site/fragment.js`.
 
 ## Decisioni chiave
 

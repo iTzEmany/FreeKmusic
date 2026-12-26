@@ -28,7 +28,7 @@ Sei lingue: italiano, English, Deutsch, español, français e português.
   playlist), poi in Libreria tocca «+» → «Importa da Exportify (CSV)». I brani già in libreria vengono collegati, gli
   altri cercati su YouTube Music e scaricati, nello stesso ordine; i dubbi finiscono in «Rivedi». Serve `yt-dlp`
   recente (≥ 2025.11, `pip install -U yt-dlp`).
-- **Offline automatico**: Impostazioni → Offline scarica da solo i brani delle liste scelte (Preferiti, Daylist, playlist), senza dati mobili.
+- **Scarica da solo i brani delle liste**: Impostazioni → Libreria → Altre opzioni → scarica da solo i brani delle liste scelte (Preferiti, Daylist, playlist), senza dati mobili.
 - **Backup settimanale automatico**: acceso di serie sulle installazioni nuove (spento su quelle che aggiornano), in una cartella a tua scelta; si cambia in Impostazioni → Backup.
 - **Import** di preferiti, testi e playlist dalla vecchia app Python (Impostazioni → «Importa dalla vecchia app»).
 
@@ -62,8 +62,8 @@ Firma Android: crea `android/key.properties` (non versionato) con `storeFile`, `
 senza il file la build release usa la chiave di debug.
 
 
-## Download (Impostazioni → Download)
-- **Download contemporanei** 1–3 (predefinito 2), **limite di velocità** e **qualità originale** (M4A/Opus senza ricodifica; spenta = MP3 256 kbps).
+## Download (Impostazioni → Online e download)
+- **Qualità dei download**: una scelta sola (Originale, M4A di serie, MP3 alta, MP3 leggera, Risparmia spazio). In Altre opzioni: **Download contemporanei** 1–3 (predefinito 2) e **limite di velocità**.
 - Un errore di rete o un 403 passeggero viene ritentato da solo (dopo 5, 20 e 60 secondi); un limite di YouTube (429) mette in pausa.
 - **yt-dlp (desktop):** l'app usa quello scaricato da lei (`Aggiorna`) prima di quello nel PATH; se è più vecchio di `2025.11.12` mostra un avviso.
 - Le ricerche dell'importazione da CSV sono ricordate 30 giorni (**Svuota cache ricerche**); un file di durata molto diversa dal CSV finisce in «Da verificare».
@@ -76,19 +76,19 @@ senza il file la build release usa la chiave di debug.
 - Al primo avvio una guida in 4 pagine (saltabile) spiega cartelle, funzioni online, download, Jam e condivisione.
 
 ## Libreria intelligente (fase 20)
-- **Cronologia e statistiche:** Libreria → Cronologia (per giorno, con l'ora) e Statistiche (mese o anno: tempo ascoltato, grafico, ora preferita, brani/artisti/album più ascoltati); la Home mostra «Il tuo mese» da 10 ascolti. Tutto resta sul dispositivo; si può spegnere in Impostazioni → Riproduzione.
+- **Cronologia e statistiche:** Libreria → Cronologia (per giorno, con l'ora) e Statistiche (mese o anno: tempo ascoltato, grafico, ora preferita, brani/artisti/album più ascoltati); la Home mostra «Il tuo mese» da 10 ascolti. Tutto resta sul dispositivo; si può spegnere in Impostazioni → Riproduzione → Altre opzioni («Ricorda cosa ascolto»).
 - **Ricerca intelligente**: una frase sola trova per titolo, artista, album, genere, anno ed etichette, in qualsiasi ordine e senza badare agli accenti; due chip, «Preferiti» e «Recenti», restringono i risultati. Le regole con operatori (`artista:"pink floyd" -live anno:1970..1979`, `durata>5m`, `tag:live`, `rock OR jazz`) restano per le playlist intelligenti.
 - **Playlist intelligenti:** Libreria → + → Nuova playlist intelligente: le stesse regole, l'elenco si aggiorna da solo (ordine, limite, modelli pronti); si può convertire in playlist normale.
 - **Etichette tue:** dal menu di un brano o dalla selezione multipla; Libreria → Etichette.
 
 ## Pulizia libreria (fase 21)
-- **Duplicati:** Impostazioni → Pulizia libreria → Duplicati. Trova lo stesso file in più cartelle («Identici», confronto per SHA-256 solo dei file della stessa dimensione) e lo stesso brano in più qualità («Probabili»: stesso titolo e artista, durata entro 2 s). Ogni gruppo mostra i percorsi, il formato e la dimensione, con il brano proposto (lossless, poi bitrate più alto); preferiti, playlist, ascolti, testi ed etichette passano a quello che tieni e gli altri vengono solo nascosti («Brani nascosti», dove si ripristinano). «Elimina anche i file» chiede due conferme con l'elenco dei percorsi.
+- **Duplicati:** Impostazioni → Libreria → Controllo libreria, sezione duplicati. Trova lo stesso file in più cartelle («Identici», confronto per SHA-256 solo dei file della stessa dimensione) e lo stesso brano in più qualità («Probabili»: stesso titolo e artista, durata entro 2 s). Ogni gruppo mostra i percorsi, il formato e la dimensione, con il brano proposto (lossless, poi bitrate più alto); preferiti, playlist, ascolti, testi ed etichette passano a quello che tieni e gli altri vengono solo nascosti («Brani nascosti», dove si ripristinano). «Elimina anche i file» chiede due conferme con l'elenco dei percorsi.
 - **Album a mano:** menu ⋯ di un album → «Unisci con…»; dalla selezione di brani → «Sposta in un nuovo album…». Con «Annulla» nello snackbar; i file non si toccano.
-- **Tag nei file (facoltativo):** Impostazioni → Pulizia libreria → «Scrivi le modifiche nei file» (spenta di default, con avviso). Quando salvi «Modifica info» o unisci/sposti album, spuntando «Scrivi anche nel file» titolo, artista, album, album artist, anno, genere e traccia vengono scritti anche in MP3, FLAC, M4A e OGG. Si lavora su una copia, si rilegge e si confronta, l'originale va in «Backup dei tag» (ultimi 200 o 2 GB, «Ripristina originale») e solo allora il file viene sostituito; copertina e ReplayGain restano. Un campo svuotato nell'app resta com'era nel file. La libreria resta la fonte principale e si aggiorna comunque, anche se il file non può essere scritto (sola lettura, formato non supportato).
+- **Tag nei file (facoltativo):** Impostazioni → Libreria → Altre opzioni → «Salva le modifiche dentro i file musicali» (spenta di default, con avviso). Quando salvi «Modifica info» o unisci/sposti album, spuntando «Scrivi anche nel file» titolo, artista, album, album artist, anno, genere e traccia vengono scritti anche in MP3, FLAC, M4A e OGG. Si lavora su una copia, si rilegge e si confronta, l'originale va in «Copie dei file prima della modifica» (ultimi 200 o 2 GB, «Ripristina originale») e solo allora il file viene sostituito; copertina e ReplayGain restano. Un campo svuotato nell'app resta com'era nel file. La libreria resta la fonte principale e si aggiorna comunque, anche se il file non può essere scritto (sola lettura, formato non supportato).
 
 ## Nuove fonti (fase 22)
 - **Cerca online:** tre chip sopra i risultati — **YouTube · YouTube Music · SoundCloud** (si ricorda la scelta). SoundCloud mostra solo brani interi: le anteprime da 30 s e i brani con DRM non si scaricano.
-- **Importazione:** Impostazioni → Download → «Cerca anche su SoundCloud se un brano non si trova» (spento di serie): una ricerca in più per le righe che YouTube non trova.
+- **Importazione:** Impostazioni → Online e download → «Cerca anche su SoundCloud se un brano non si trova» (spento di serie): una ricerca in più per le righe che YouTube non trova.
 - **Playlist e canali YouTube:** incolla l'indirizzo in Cerca → foglio con i video (tutti spuntati), un nome e «Scarica in una playlist»; i brani arrivano nell'ordine della playlist, con pausa, ripresa e annulla.
 
 ## Podcast (fase 23)
@@ -100,7 +100,7 @@ senza il file la build release usa la chiave di debug.
 - **Esportare una playlist**: menu della playlist → «Esporta…» (M3U8, CSV Exportify, JSON); Libreria → ⋮ → «Esporta tutte le playlist» (zip).
 
 ## Dispositivi fidati e sincronia (fase 24, in parte)
-- Impostazioni → «Rete locale» → **Dispositivi fidati**: per ogni dispositivo abbinato si vede l'impronta, si può attivare «Accetta automaticamente» e **revocare** (con conferma). Il gruppo compare solo quando c'è almeno un abbinato.
+- Impostazioni → Rete e dispositivi → Altre opzioni → **Dispositivi abbinati**: per ogni dispositivo abbinato si vede l'impronta, si può attivare «Accetta automaticamente» e **revocare** (con conferma). Il gruppo compare solo quando c'è almeno un abbinato.
 - Le playlist hanno un'identità (`uuid`) e una data di ultima modifica; il confronto tra due dispositivi (la più recente vince, con anteprima e conferma, mai cancellazioni) è pronto e provato nei test. Le fasi successive hanno aggiunto l'abbinamento con PIN/QR e l'HTTPS con impronta (vedi `docs/architettura/sync-backup-jam.md`).
 
 ## Widget, tile, Android Auto (fase 25, Android)
@@ -113,11 +113,11 @@ senza il file la build release usa la chiave di debug.
 - **Riprendi da qui:** i brani lunghi (≥ 20 min: podcast, audiolibri, DJ set) ripartono da dove li hai lasciati.
 - **Anteprima di 20 s:** tieni premuta la copertina (desktop: menu del brano).
 - **Equalizzatore** (Android): preset e curva propria, con profili separati per cuffie e altoparlante.
-- **Passaggio tra i brani** (Impostazioni → Riproduzione): *Normale*, *Senza pause* (album dal vivo, classica) o *Dissolvenza* da 2 a 12 s, con l'opzione di non sfumare dentro un album.
+- **Tra un brano e l'altro** (Impostazioni → Riproduzione): *Normale*, *Senza pause* (album dal vivo, classica) o *Dissolvenza* da 2 a 12 s, con l'opzione di non sfumare dentro un album.
 - **Jam:** notifica e schermata di blocco mostrano il brano della Jam, con pausa/play e, per l'host, «avanti».
 
 ## Formati accettati dall'importazione
-CSV di **Exportify** (Spotify), **TuneMyMusic**, **Soundiiz**, **Last.fm** o qualunque CSV con una colonna titolo e una artista, e playlist **M3U/M3U8** e **XSPF** (VLC, Poweramp…). Le voci locali si cercano prima nella libreria (per percorso, anche se la cartella è cambiata). Nell'anteprima: **solo collega** (nessun download), **rivedi prima di scaricare**, cartella dedicata, file numerati, copertine, blocchi da 100 per file grandi. Soglie di abbinamento in Impostazioni → Avanzate. «Esporta esito» in «Rivedi» salva un CSV con il motivo di ogni riga non risolta.
+CSV di **Exportify** (Spotify), **TuneMyMusic**, **Soundiiz**, **Last.fm** o qualunque CSV con una colonna titolo e una artista, e playlist **M3U/M3U8** e **XSPF** (VLC, Poweramp…). Le voci locali si cercano prima nella libreria (per percorso, anche se la cartella è cambiata). Nell'anteprima: **solo collega** (nessun download), **rivedi prima di scaricare**, cartella dedicata, file numerati, copertine, blocchi da 100 per file grandi. Soglie di abbinamento in Impostazioni → Libreria → Altre opzioni. «Esporta esito» in «Rivedi» salva un CSV con il motivo di ogni riga non risolta.
 
 ## Sincronizzare una playlist
 Importando di nuovo un file aggiornato nella stessa playlist si sceglie **Sincronizza**: i brani nuovi vengono importati, quelli spariti dal file escono dalla playlist (restano in libreria e su disco), l'ordine segue il file e i brani aggiunti a mano restano al loro posto accanto al brano che li precedeva.
@@ -128,7 +128,7 @@ Importando di nuovo un file aggiornato nella stessa playlist si sceglie **Sincro
 - Controlli multimediali di sistema: MPRIS su Linux (`mpris_controls.dart`) e SMTC su Windows (`smtc_windows`).
 - Condivisione LAN: HTTPS con l'identità del dispositivo per abbinamento e sincronia; la Jam sulla rete locale e le offerte restano su HTTP in chiaro (protetta da PIN o abbinamento, solo per reti domestiche).
 - Lo scanner QR c'è (`qr_scan_screen.dart`); in alternativa si inserisce IP:porta e PIN o si incolla il link del QR.
-- yt-dlp cambia spesso: su Android viene aggiornato a ogni avvio; su desktop l'app avvisa se è troppo vecchio e lo aggiorna con «Aggiorna» (Impostazioni → Download).
+- yt-dlp cambia spesso: su Android viene aggiornato a ogni avvio; su desktop l'app avvisa se è troppo vecchio e lo aggiorna con «Aggiorna» (Impostazioni → Online e download → Altre opzioni).
 
 ## Note legali
 Il download da YouTube e da SoundCloud può violare i termini del servizio e il diritto d'autore: la funzione è pensata per uso strettamente

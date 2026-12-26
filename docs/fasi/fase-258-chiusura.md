@@ -20,17 +20,17 @@ Regole: le misure sul Redmi seguono il protocollo (avvisare le chat con `ListAge
   - Passi: uno alla volta: `flutter analyze`; `flutter test test/architecture/ratchet_test.dart` e `scripts/ratchet.sh`; `flutter gen-l10n && flutter test test/l10n test/ui/no_hardcoded_strings_test.dart` e `python3 scripts/arb_unused.py`; `flutter test test/ui/a11y_guidelines_test.dart test/ui/accessibility_characterization_test.dart test/ui/theme_contrast_test.dart test/ui/text_scale_2x_test.dart test/ui/anello_text_scale_test.dart`; compatibilità: `flutter test test/services/share test/jam test/data/sync test/services/backup test/data/settings_prefs_fixture_test.dart && node --test test/site`; schema: `flutter test test/data/migration_chain_test.dart test/data/migration_schema_equality_test.dart` (31, nessuna migrazione nuova); `flutter test test/data/performance_stats_test.dart test/data/stats_snapshot_characterization_test.dart`; Libreria: `flutter test test/ui/library_screen_test.dart test/ui/flows` senza modifiche rispetto a 243.
   - Comando mirato: i comandi sopra.
   - Fatto quando: tutti verdi, con la CI di `master` verde; i test «ribaltati» non portano più il commento `// Flipped by`.
-- [ ] 258.3 «Esito» di ogni reperto
+- [x] 258.3 «Esito» di ogni reperto
   - File: `docs/refactor/giro-natale/analisi.md` (nuova sezione «Esito» in fondo, formato di `giro-dicembre`).
   - Passi: 1) l'elenco dei F-NN viene dal testo di `analisi.md`; la fase di ognuno dalle righe «Chiude» dei file `fase-243…257` (`grep -h "Chiude" docs/fasi/fase-2[45]*.md`); 2) per ogni F-NN una riga: fase, stato reale (fatto, parziale, rinviato, verificato senza modifiche) e il motivo se non «fatto»; 3) F-1598..F-1601 (Libreria) = «Rinviato» (decisione «Libreria: rimandata») con il rimando al refactor **libreria-e-ricerca** che li riprende (fasi 259-271: `docs/refactor/libreria-e-ricerca/analisi.md`; la chiusura di quel refactor, fase 271, ne scrive l'esito finale); F-1656, F-1657 = «Verificato, nessuna modifica» con il riferimento a `misure.md`; reperti rimasti senza fase = si assegnano qui con motivo; 4) la riga «Dati salvati toccati» ripetuta con lo stato finale (schema 31).
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: nessun F-NN senza fase né esito.
-- [ ] 258.4 `features.md` (F-1637)
+- [x] 258.4 `features.md` (F-1637)
   - File: `docs/features.md`.
   - Passi: 1) righe FE nuove da FE-296 (ID mai riusati) per ogni cambio visibile: pagina di playlist e di brano condivisi, link FK3, file `.m3u8` con metadati e «Importa», crediti e testi in sincronizzazione, traduzione salvata, metadati dei brani in streaming sul dispositivo, anello di «Riprendi», pannelli del player, barre di frequenza, player della Jam, casuale e ripeti, cuore, cronologia, equalizzatore e timer in Jam, richieste d'ingresso, sfondi a colori, caselle di testo, colonna di Memoria, Statistiche «Il podio», foto degli artisti, Impostazioni (scheda nella barra in basso, Memoria e Registro dentro, schede, «Altre opzioni», ricerca), scelta unica dei download, annuncio LAN a 30 s; 2) correggere FE-051 (`playback_page.dart`), FE-117 (`mobile_data_tiles.dart:56`), FE-163 (Daylist ha la sua pagina), FE-221 (indice a schede) e le FE toccate (FE-160, FE-166 Highlights, Memoria, qualità download); 3) intestazione: commit e data.
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: ogni cambio visibile del piano ha una riga FE e nessuna FE punta a un file che non esiste.
-- [ ] 258.5 Documenti d'area, glossario e registro
+- [x] 258.5 Documenti d'area, glossario e registro
   - File: i documenti in `docs/architettura/` elencati sopra, `docs/decisioni.md`.
   - Passi: 1) per area, lo stato di oggi e le «Trappole» nuove (registro delle Impostazioni, scelta download = coppia vecchia, `artist_photos.json`, cache `spectra/` e `translation_cache.json` fuori dal backup, formato tema v2 e tipo sconosciuto, FK3 e lettori vecchi, `rep` e peer vecchi nella Jam, nessun timer nuovo); 2) glossario: «Casuale+» (fatto in 256, verificare); 3) `decisioni.md`: le righe «D-?» di giro-natale prendono i numeri da D-1081 nell'ordine in cui stanno; D-08, D-21, D-23 e D-54 annotate «sostituita per sfondi e pagine da: Sfondi a colori»; D-1059 annotata «Memoria: azioni sotto la dimensione»; l'indice per area del registro aggiornato.
   - Comando mirato: `python3 scripts/check_docs_links.py`
@@ -53,3 +53,7 @@ Regole: le misure sul Redmi seguono il protocollo (avvisare le chat con `ListAge
 Mettere il tag `v1.10.0` quando vuoi; ascoltare l'app sul tuo telefono per qualche giorno (barre, sfondi, Jam con un amico); dire se la batteria ti sembra diversa.
 
 ## Note di deviazione
+
+- 258.3: le note «da completare con le misure (258.1)» in `analisi.md` (F-1650..F-1664, F-1662) restano da chiudere con la 258.1.
+- 258.4: i testi nell’app non sono stati toccati; l’elenco è in `~/.claude/pilot/FreeKmusic-49704a/plans/step-258-guide.md`. Aggiornata anche `docs/guida/`.
+- 258.5: le righe «D-?» avevano già il numero e D-08, D-21, D-23, D-54 l’annotazione.

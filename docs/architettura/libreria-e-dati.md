@@ -244,6 +244,8 @@ Dalle vecchie trappole (archivio `../storico/gotchas.md`):
 - Mai passare file grandi come `Uint8List` su un MethodChannel: usare `saveFileAt` (canale `codecore/save`).
 - I segreti Jam stanno in `jam_secrets.json` su desktop.
 - Test su Windows: `deleteSync` di un file aperto lancia.
+- **La scelta dei download è la coppia vecchia** (fase 256, `core/online/download_choice.dart`): si salvano `downloadFormat` e `downloadQuality`, nessuna chiave nuova. Le coppie senza scelta esatta si leggono come la più vicina e non si riscrivono finché l’utente non sceglie: aprire la voce non deve scrivere nulla.
+- **Fuori dal backup e dalla sincronizzazione** (giro-natale): `translation_cache.json`, `artist_photos.json` (con le foto) e la cache `spectra/`. Si rifanno da soli: non aggiungerli al backup.
 
 ## Decisioni chiave
 

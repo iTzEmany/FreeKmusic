@@ -257,6 +257,7 @@ Dalle vecchie trappole (archivio `../storico/gotchas.md`):
 - **Test di cache e controller del video**: niente attese a tempo dove si può (`StreamCache.touch` usa l'orologio vero).
 
 - **`playPending` non deve sopravvivere a una pausa del backend.** Se resta vero dopo una pausa esterna, la sessione resta `playing` (servizio in primo piano, WakeLock, tasto pausa) senza che suoni nulla, e `togglePlayPause` chiede due tocchi. Vale il limite di 5 s (D-1162); un test con un backend che emette solo sui cambi (come just_audio) e un `play()` a porte chiuse copre il vuoto.
+- **Nessun timer periodico nuovo in sottofondo** (giro-natale, limite di consumo): un timer o un ticker si ferma con l’app nascosta o lo schermo spento; l’anello di «Riprendi» segue la posizione senza timer.
 
 ## Decisioni chiave
 

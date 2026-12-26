@@ -257,6 +257,7 @@ Capacità: chiave `"continue": 1` nel JSON di `/hello` (`offer_node.dart`, prese
 - **Un `ref.listen` su uno stato che emette due valori di fila** vede solo l'ultimo: l'esito di un job va letto dal risultato finale.
 - **«Test (Windows)» cancella un file ancora aperto** (`deleteSync` lancia): i `tearDown` che ripuliscono cartelle temporanee sono tolleranti. `jam_gate_test` «concurrent writes» è rosso su Windows (confronto di percorsi), ma non è il check obbligatorio.
 - **Pausa a volume zero in secondo piano**: la ripresa col tasto volume funziona solo entro circa 2 s (limite di Android).
+- **Jam con versioni vecchie** (`rep`, `shuffle`, `repeat`, fase 251): un ospite vecchio ignora `rep`; un host vecchio risponde `invalid` in rete locale e tace a distanza, e l’ospite nasconde i tasti. Ogni chiave nuova di `JamState` è facoltativa, ogni comando nuovo va in coda all’enum.
 
 ## File `.m3u8` arricchito (fase 245)
 - **Formato `#FK-META`**: riga di commento con il JSON di `TrackMeta` in base64url (una riga: `\n` e `#` nei testi non escono dal commento); tetti: 6 MB di `#FK-META` in scrittura (il file intero sta sotto il tetto di 8 MB del lettore), 5000 righe e 128 KB per riga in lettura. Gli altri lettori ignorano le righe in più.

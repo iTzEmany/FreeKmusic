@@ -12,7 +12,7 @@ Con la casuale accesa, ogni tanto entra in coda un brano che **non hai**, simile
 ## Dati e rete
 - È **spenta di serie**. La rete parte solo con Casuale+ attiva e mentre ascolti.
 - Un suggerito consuma circa 3–4 MB; con uno ogni 4 brani sono circa **15 MB all'ora**.
-- Sui dati mobili di serie niente suggeriti: la casuale resta normale. Per usarli, in Impostazioni > Rete accendi «Usa i dati mobili» oppure l'eccezione «Suggeriti, Casuale+, Daylist». Lo stesso senza rete, durante una Jam o senza yt-dlp.
+- Sui dati mobili di serie niente suggeriti: la casuale resta normale. Per usarli, in Impostazioni > Rete e dispositivi accendi «Usa i dati mobili» oppure, in Altre opzioni, l'eccezione «Suggeriti, Casuale+ e Daylist». Lo stesso senza rete, durante una Jam o senza yt-dlp.
 - Se YouTube chiede di rallentare, i suggeriti si fermano per 15 minuti.
 
 ## Da sapere
