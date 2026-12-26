@@ -87,12 +87,17 @@ void main() {
   });
 
   test('«Unisci» a backup with other screens only: its pair is the order of the three', () async {
+    // Marked with the same pair as the backup, so only dropping them shows the backup's one.
     final prefs = await merge(
-      await backup({'librarySort': 'added', 'listSorts': '{"tracks":"year:desc"}'}),
-      mine,
+      await backup({'librarySort': 'plays', 'librarySortAscending': false, 'listSorts': '{"tracks":"year:desc"}'}),
+      {
+        ...mine,
+        'listSorts':
+            '{"albums":"year:desc","artists":"albumCount:desc","favorites":"plays:desc","librarySort":"plays|false","playlists":"added:desc"}',
+      },
     );
     for (final s in kLibrarySortScreens) {
-      expect(shown(prefs, s), 'added:desc', reason: s.name);
+      expect(shown(prefs, s), 'plays:desc', reason: s.name);
     }
     expect((shown(prefs, ListScreen.tracks), shown(prefs, ListScreen.favorites)), ('year:desc', 'plays:desc'));
   });

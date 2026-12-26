@@ -87,6 +87,16 @@ void main() {
     final both = applySettings(mine, _plan(mine, syncedSettings(theirs)));
     expect((both.librarySort, both.librarySortAscending), ('recent', false));
     expect(listSortOf(both, ListScreen.artists).encode(), 'albumCount:desc');
+    // With the artists alone changed, «numero di album» leaves the pair as it is.
+    const count = AppSettings(librarySort: 'alpha', librarySortAscending: true, listSorts: {'artists': 'albumCount:desc'});
+    final only = applySettings(mine, _plan(mine, syncedSettings(count)));
+    expect((only.librarySort, only.librarySortAscending), ('alpha', true));
+  });
+
+  test('a 1.9.2 pair with the same criterion and the other direction gives its row', () {
+    const mine = AppSettings(librarySort: 'year', librarySortAscending: true);
+    const theirs = AppSettings(librarySort: 'year', librarySortAscending: false);
+    expect(_keys(_plan(mine, _old(theirs))), ['librarySort', 'librarySortAscending']);
   });
 
   test('a ruined, huge or wrongly typed text never throws and changes nothing by itself', () {
@@ -95,6 +105,8 @@ void main() {
       '[]',
       '{"albums":5,"shelves":"title:asc","genres":"year:asc"}',
       '{"albums":"${'x' * 100000}"}',
+      // Valid, only too long: the length cap alone refuses it.
+      '{"albums":"year:desc","shelves":"${'x' * 4000}"}',
       '[' * 100000,
       7,
       true,

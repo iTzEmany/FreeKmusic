@@ -163,6 +163,22 @@ void main() {
       expect(_three(again), ('plays:desc', 'plays:desc', 'added:desc'));
     });
 
+    test('the sync text after a choice in 1.9.2 carries the pair, not the stale entries', () async {
+      final (c, p) = await _open({});
+      await _set(c, ListScreen.albums, SortKey.year, false);
+      await as192(p, 'plays');
+      expect(listSortsText(read(p)), '{"albums":"plays:desc","artists":"plays:desc","playlists":"plays:desc"}');
+    });
+
+    test('a direction-only flip in 1.9.2 wins on the three lists', () async {
+      final (c, p) = await _open({});
+      await _set(c, ListScreen.albums, SortKey.plays, false);
+      await p.setBool('librarySortAscending', true);
+      for (final s in kLibrarySortScreens) {
+        expect(shown(p, s), 'plays:asc', reason: s.name);
+      }
+    });
+
     test('«numero di album» keeps the pair, so the map stays good', () async {
       final (c, p) = await _open({'librarySort': 'added'});
       await _set(c, ListScreen.artists, SortKey.albumCount, false);

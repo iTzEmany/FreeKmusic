@@ -63,6 +63,14 @@ void main() {
   });
   tearDown(() => db.close());
 
+  test('the album order puts a whole disc before the next one', () async {
+    for (final (disc, number) in [(2, 1), (1, 2), (2, 2), (1, 1)]) {
+      await db.into(db.tracks).insert(row('/$disc-$number', '$disc-$number').copyWith(discNumber: Value(disc), trackNumber: Value(number)));
+    }
+    final sorted = await repo.watchTracks(sort: SortSpec.album).first;
+    expect(sorted.map((t) => t.title), ['1-1', '1-2', '2-1', '2-2']);
+  });
+
   test('setVideoId keeps a YouTube id on a file row only: other sources and malformed ids leave it alone', () async {
     await trackWrites.upsertBatch([row('/a.mp3', 'A')]);
     final id = (await db.select(db.tracks).getSingle()).id;
