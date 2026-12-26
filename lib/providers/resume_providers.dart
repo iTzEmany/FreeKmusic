@@ -51,7 +51,7 @@ final _reachedProvider = FutureProvider.autoDispose<Map<String, double>>((ref) a
       final n = e is PlaylistEntry
           ? await q.reachedIndexInPlaylist(e.playlist.playlist.id, id)
           : await q.reachedIndexInAlbum(e.id, id);
-      out['${e.kind.name}${e.id}'] = (n / e.count).clamp(0.0, 1.0);
+      out[e.resumeKey] = (n / e.count).clamp(0.0, 1.0);
     } catch (err, st) {
       AppLog.e('resume: reached position failed', err, st);
     }
@@ -66,6 +66,6 @@ final resumeItemsProvider = Provider.autoDispose<List<ResumeItem>>((ref) {
     for (final i in ref.watch(_baseResumeItemsProvider))
       i.entry == null || i.progress != null
           ? i
-          : i.withProgress(reached['${i.entry!.kind.name}${i.entry!.id}'] ?? 0),
+          : i.withProgress(reached[i.entry!.resumeKey] ?? 0),
   ];
 });

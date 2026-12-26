@@ -5,11 +5,9 @@ import '../sort_spec.dart';
 import 'library_queries.dart';
 import 'playlist_repository.dart';
 
-enum LibraryKind { playlist, album, artist }
-
 /// The criteria the old `librarySort` (up to 1.9.2) knows; «numero di brani»
 /// did not apply to artists (D-410). The sheet uses [ListScreen.keys].
-List<SortKey> libraryKeys(LibraryKind? kind) => [
+List<SortKey> libraryKeys({bool artists = false}) => [
   SortKey.recent,
   SortKey.added,
   SortKey.title,
@@ -17,13 +15,13 @@ List<SortKey> libraryKeys(LibraryKind? kind) => [
   SortKey.year,
   SortKey.plays,
   SortKey.duration,
-  if (kind != LibraryKind.artist) SortKey.trackCount,
+  if (!artists) SortKey.trackCount,
 ];
 
 /// The criterion saved in `librarySort`; unknown or not of the Library = recent.
 SortKey libraryKeyOf(String? saved) {
   final key = SortSpec.parse(saved)?.key;
-  return libraryKeys(null).contains(key) ? key! : SortKey.recent;
+  return libraryKeys().contains(key) ? key! : SortKey.recent;
 }
 
 /// The stored name: title keeps `alpha` (D-396).
@@ -34,7 +32,11 @@ String librarySortName(SortKey key) => key == SortKey.title ? 'alpha' : key.name
 sealed class LibraryEntry {
   const LibraryEntry();
 
-  LibraryKind get kind;
+  /// A normal or a smart playlist.
+  bool get isPlaylist => this is PlaylistEntry || this is SmartEntry;
+
+  /// One «Riprendi» card per album or playlist.
+  String get resumeKey => '${this is AlbumEntry ? 'album' : 'playlist'}$id';
 
   /// Unique inside its kind (album key, artist key, playlist id).
   String get id;
@@ -56,8 +58,6 @@ class PlaylistEntry extends LibraryEntry {
   final PlaylistSummary playlist;
 
   @override
-  LibraryKind get kind => LibraryKind.playlist;
-  @override
   String get id => '${playlist.playlist.id}';
   @override
   String? get title => playlist.playlist.name;
@@ -75,14 +75,12 @@ class PlaylistEntry extends LibraryEntry {
   int? get durationMs => playlist.durationMs;
 }
 
-/// A smart playlist (its [kind] is `playlist` too).
+/// A smart playlist.
 class SmartEntry extends LibraryEntry {
   const SmartEntry(this.smart);
 
   final SmartPlaylist smart;
 
-  @override
-  LibraryKind get kind => LibraryKind.playlist;
   @override
   String get id => PlaylistRef(PlaylistKind.smart, smart.id).settingsKey;
   @override
@@ -106,8 +104,6 @@ class AlbumEntry extends LibraryEntry {
 
   final AlbumSummary album;
 
-  @override
-  LibraryKind get kind => LibraryKind.album;
   @override
   String get id => album.albumKey;
   @override
@@ -138,8 +134,6 @@ class ArtistEntry extends LibraryEntry {
   final ArtistSummary artist;
 
   @override
-  LibraryKind get kind => LibraryKind.artist;
-  @override
   String get id => artist.key;
   @override
   String? get title => artist.name;
@@ -166,8 +160,7 @@ String sortKeyOfText(String text) {
   return (RegExp(r'^[a-z]').hasMatch(t) ? 'b' : 'a') + t;
 }
 
-/// Mixes the three collections, filters by [kind] (null = everything) and
-/// orders them ([ascending] null = the criterion's own direction). Entries
+/// Mixes the collections given and orders them ([ascending] null = the criterion's own direction). Entries
 /// without the value (never played, no year, no artist) come last whatever
 /// the direction; ties always fall back to the alphabetical order.
 List<LibraryEntry> buildLibraryEntries({
@@ -175,19 +168,14 @@ List<LibraryEntry> buildLibraryEntries({
   required List<AlbumSummary> albums,
   required List<ArtistSummary> artists,
   List<SmartPlaylist> smart = const [],
-  LibraryKind? kind,
   SortKey sort = SortKey.recent,
   bool? ascending,
 }) {
   final all = <LibraryEntry>[
-    if (kind == null || kind == LibraryKind.playlist) ...[
-      for (final p in playlists) PlaylistEntry(p),
-      for (final x in smart) SmartEntry(x),
-    ],
-    if (kind == null || kind == LibraryKind.album)
-      for (final a in albums) AlbumEntry(a),
-    if (kind == null || kind == LibraryKind.artist)
-      for (final a in artists) ArtistEntry(a),
+    for (final p in playlists) PlaylistEntry(p),
+    for (final x in smart) SmartEntry(x),
+    for (final a in albums) AlbumEntry(a),
+    for (final a in artists) ArtistEntry(a),
   ];
   // Keys computed once per entry, not once per comparison.
   final keys = Map<LibraryEntry, String>.identity();

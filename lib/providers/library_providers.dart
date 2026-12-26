@@ -17,7 +17,6 @@ import '../data/db/app_database.dart';
 import '../data/repositories/home_sections.dart';
 import '../data/repositories/library_entries.dart';
 import '../data/repositories/library_queries.dart';
-import '../data/repositories/library_search.dart';
 import '../data/repositories/smart_search.dart';
 import '../data/repositories/track_kinds.dart' show LibraryFilter;
 import '../data/repositories/track_repository.dart';
@@ -35,7 +34,6 @@ import '../data/rules/rule_parser.dart';
 import '../services/library/track_editor.dart';
 import '../services/library/track_file_sync.dart';
 import '../core/paths.dart';
-import 'credits_providers.dart' show searchCreditedProvider;
 import 'database_providers.dart';
 import 'playlist_delete_providers.dart';
 import 'smart_playlist_providers.dart';
@@ -237,33 +235,56 @@ final favoriteCountProvider = StreamProvider<int>(
   (ref) => ref.watch(trackRepositoryProvider).watchCount(favoritesOnly: true),
 );
 
-/// Library rows for a (tab, order): sorted once and kept, so switching tabs
-/// back and forth does not sort again.
+/// The filter each filtered list was read under: a failed source keeps its last list, which is
+/// shown only as the answer to its own filter.
+final _readUnder = Expando<LibraryFilter>();
+final _loggedStale = Expando<bool>();
+
+/// Library rows for a (screen, order; null screen = everything): sorted once and kept. [filtered]: the Album and Artisti
+/// screens apply their own filter; the Library buttons never do.
 final libraryEntriesProvider = Provider.family<
   AsyncValue<List<LibraryEntry>>,
-  (LibraryKind?, SortKey, bool)
+  (ListScreen?, SortKey, bool, bool)
 >((ref, key) {
-  final playlists = ref.watch(playlistsProvider);
-  // Only the Album and Artisti tabs show the filter; the others stay whole.
-  final filtered = key.$1 == LibraryKind.album || key.$1 == LibraryKind.artist;
-  final albums = ref.watch(filtered ? filteredAlbumsProvider : albumsProvider);
-  final artists = ref.watch(filtered ? filteredArtistsProvider : artistsProvider);
-  final smart = ref.watch(smartPlaylistsProvider).value ?? const [];
-  if (!playlists.hasValue || !albums.hasValue || !artists.hasValue) {
-    return const AsyncLoading();
+  final (screen, sort, ascending, filtered) = key;
+  bool has(ListScreen s) => screen == null || screen == s;
+  final playlists = has(ListScreen.playlists) ? ref.watch(playlistsProvider) : null;
+  final smart = has(ListScreen.playlists) ? ref.watch(smartPlaylistsProvider) : null;
+  final albums = has(ListScreen.albums) ? ref.watch(filtered ? filteredAlbumsProvider : albumsProvider) : null;
+  final artists = has(ListScreen.artists) ? ref.watch(filtered ? filteredArtistsProvider : artistsProvider) : null;
+  final sources = <AsyncValue<Object>?>[playlists, smart, albums, artists].nonNulls;
+  final filter = filtered && screen != null ? ref.watch(libraryFilterProvider(screen)) : null;
+  for (final v in sources) {
+    if (!v.hasError) continue;
+    final under = v.hasValue ? _readUnder[v.value!] : null;
+    if (!v.hasValue || (under != null && under != filter)) {
+      return AsyncError(v.error!, v.stackTrace ?? StackTrace.current);
+    }
+    // A failed refresh of the same query keeps the list: logged once, whatever the orders that read it.
+    if (!v.isLoading && _loggedStale[v] == null) {
+      _loggedStale[v] = true;
+      AppLog.e('library list refresh failed', v.error, v.stackTrace);
+    }
   }
+  if (sources.any((v) => !v.hasValue)) return const AsyncLoading();
   return AsyncData(
     buildLibraryEntries(
-      playlists: playlists.value!,
-      albums: albums.value!,
-      artists: artists.value!,
-      smart: smart,
-      kind: key.$1,
-      sort: key.$2,
-      ascending: key.$3,
+      playlists: playlists?.value ?? const [],
+      albums: albums?.value ?? const [],
+      artists: artists?.value ?? const [],
+      smart: smart?.value ?? const [],
+      sort: sort,
+      ascending: ascending,
     ),
   );
 });
+
+/// Normal and smart playlists together: the one number of Home, Libreria and the sidebar (F-1861).
+final playlistTotalProvider = Provider<int>(
+  (ref) =>
+      ref.watch(playlistsProvider.select((p) => p.value?.length ?? 0)) +
+      ref.watch(smartPlaylistsProvider.select((p) => p.value?.length ?? 0)),
+);
 
 /// Home: playlists and albums by last play, for «Riprendi».
 final recentEntriesProvider = Provider<List<LibraryEntry>>((ref) {
@@ -336,27 +357,38 @@ final libraryQueriesProvider = Provider<LibraryQueries>(
   (ref) => LibraryQueries(ref.watch(databaseProvider)),
 );
 
-/// The filter on top of Brani, Album and Artisti; one for the three tabs.
+/// The filter on top of Tutti i brani, Album and Artisti, one per screen; leaving the Library resets them.
 class LibraryFilterNotifier extends Notifier<LibraryFilter> {
+  LibraryFilterNotifier(this.screen);
+
+  final ListScreen screen;
+
   @override
   LibraryFilter build() => LibraryFilter.all;
 
   void set(LibraryFilter f) => state = f;
 }
 
-final libraryFilterProvider = NotifierProvider<LibraryFilterNotifier, LibraryFilter>(LibraryFilterNotifier.new);
+final libraryFilterProvider =
+    NotifierProvider.family<LibraryFilterNotifier, LibraryFilter, ListScreen>(LibraryFilterNotifier.new);
 
-/// [albumsProvider] under the filter. One provider that re-runs when the filter changes, so the
-/// previous list stays (reloading) while the new one loads: the tab does not flash.
-final filteredAlbumsProvider = StreamProvider<List<AlbumSummary>>(
-  (ref) => ref
-      .watch(libraryQueriesProvider)
-      .watchAlbums(filter: ref.watch(libraryFilterProvider)),
-);
+/// [albumsProvider] under the Album screen's filter. One provider that re-runs when the filter changes,
+/// so the previous list stays (reloading) while the new one loads: the page does not flash.
+final filteredAlbumsProvider = StreamProvider<List<AlbumSummary>>((ref) {
+  final filter = ref.watch(libraryFilterProvider(ListScreen.albums));
+  return ref.watch(libraryQueriesProvider).watchAlbums(filter: filter).map((list) {
+    _readUnder[list] = filter;
+    return list;
+  });
+});
 
-final filteredArtistsProvider = StreamProvider<List<ArtistSummary>>(
-  (ref) => ref.watch(libraryQueriesProvider).watchArtists(filter: ref.watch(libraryFilterProvider)),
-);
+final filteredArtistsProvider = StreamProvider<List<ArtistSummary>>((ref) {
+  final filter = ref.watch(libraryFilterProvider(ListScreen.artists));
+  return ref.watch(libraryQueriesProvider).watchArtists(filter: filter).map((list) {
+    _readUnder[list] = filter;
+    return list;
+  });
+});
 
 final albumsProvider = StreamProvider<List<AlbumSummary>>(
   (ref) => ref
@@ -436,21 +468,11 @@ final searchTracksProvider = Provider.autoDispose
       return AsyncData(smartSearch(i, text, nowMs: now));
     });
 
-/// What the Library search shows for [text]: a few tracks and a few of each
-/// other kind, computed once per change of the data and not at every build.
-final libraryResultsProvider = Provider.autoDispose
-    .family<LibrarySearchResults, String>(
-      (ref, text) => searchLibrary(
-        text: text,
-        credited: ref.watch(searchCreditedProvider(text)).value ?? const [],
-        tracks: ref.watch(searchTracksProvider(text)).value ?? const [],
-        artists: ref.watch(artistsProvider).value ?? const [],
-        albums: ref.watch(albumsProvider).value ?? const [],
-        playlists: ref.watch(playlistsProvider).value ?? const [],
-        trackLimit: 5,
-        sectionLimit: 3,
-      ),
-    );
+/// «Riprova» of a failed search: the index alone would only await again the cached error of the read under it.
+void retrySearch(WidgetRef ref, String text) => ref
+  ..invalidate(_indexTracksProvider)
+  ..invalidate(_ruleTracksProvider(text))
+  ..invalidate(searchIndexProvider);
 
 /// The music added last, for the empty player (D-379).
 final recentlyAddedTracksProvider = StreamProvider.autoDispose<List<Track>>(

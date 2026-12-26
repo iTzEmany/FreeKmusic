@@ -32,7 +32,7 @@ Track track(int id, {int kind = 0, int? lastPlayedAt}) => Track(hiddenByFolder: 
 LibraryEntry entry(
   String id,
   int played, [
-  LibraryKind k = LibraryKind.album,
+  FakeKind k = FakeKind.album,
 ]) => fakeEntry(k, id, id, played: played);
 
 SavedRadio radio(int? played) => SavedRadio(
@@ -102,7 +102,7 @@ void main() {
       entries: [
         entry('a', 30),
         entry('b', 20),
-        entry('p', 5, LibraryKind.playlist),
+        entry('p', 5, FakeKind.playlist),
       ],
       radios: [radio(45)],
     );
@@ -211,9 +211,9 @@ void main() {
   test('entries without a last play are skipped, artists never show', () {
     final items = recentResumeItems(
       entries: [
-        fakeEntry(LibraryKind.album, 'none', 'none'),
+        fakeEntry(FakeKind.album, 'none', 'none'),
         entry('ok', 5),
-        entry('artist', 99, LibraryKind.artist),
+        entry('artist', 99, FakeKind.artist),
       ],
     );
     expect(items.map((i) => i.entry!.id), ['ok']);
@@ -241,7 +241,7 @@ void main() {
     expect(items.single.track!.id, 3);
   });
 
-  LibraryEntry album(String key, String title, int played) => fakeEntry(LibraryKind.album, key, title, played: played);
+  LibraryEntry album(String key, String title, int played) => fakeEntry(FakeKind.album, key, title, played: played);
   Track inAlbum(int id, String key) => track(id).copyWith(albumKey: key);
 
   test('an album played as an album shows once, with the entry of its key', () {
@@ -267,13 +267,13 @@ void main() {
         (kind: PlayContextKind.playlist, track: track(1), at: 10, name: 'A', uuid: null),
       ],
       entries: [
-        entry('A', 10, LibraryKind.playlist),
-        entry('B', 90, LibraryKind.playlist),
+        entry('A', 10, FakeKind.playlist),
+        entry('B', 90, FakeKind.playlist),
       ],
     );
     expect(withPlay.map((i) => i.entry!.title), ['B', 'A']);
     final without = recentResumeItems(
-      entries: [entry('B', 90, LibraryKind.playlist)],
+      entries: [entry('B', 90, FakeKind.playlist)],
     );
     expect(without.single.entry!.title, 'B');
   });

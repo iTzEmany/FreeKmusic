@@ -50,8 +50,9 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Playlist'), findsWidgets);
-      await tester.tap(find.text('Playlist').last);
+      final row = find.descendant(of: find.byType(CustomScrollView), matching: find.text('Playlist'));
+      expect(row, findsOneWidget);
+      await tester.tap(row);
       await tester.pumpAndSettle();
       expect(find.byType(PlaylistDetailScreen), findsOneWidget);
       expect(find.text('Playlist'), findsWidgets);
@@ -118,7 +119,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rinomina'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), to);
+      await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), to);
       await tester.tap(find.widgetWithText(FilledButton, 'Salva'));
       await tester.pumpAndSettle();
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
@@ -134,7 +135,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rinomina'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '   ');
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), '   ');
     await tester.tap(find.widgetWithText(FilledButton, 'Salva'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);

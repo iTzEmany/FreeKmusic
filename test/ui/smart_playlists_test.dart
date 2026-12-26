@@ -794,6 +794,9 @@ void main() {
       addTearDown(tester.view.reset);
       await h.pump(tester, const Scaffold(body: LibraryScreen()));
       await _settle(tester);
+      await tester.tap(find.text('Playlist'));
+      await _settle(tester);
+      await tester.pumpAndSettle();
       expect(find.text('Intelligente'), findsOneWidget);
       expect(find.text('Playlist intelligente'), findsOneWidget);
       expect(find.text('Normale'), findsOneWidget);

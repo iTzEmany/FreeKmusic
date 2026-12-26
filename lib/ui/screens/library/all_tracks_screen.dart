@@ -199,7 +199,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final query = ref.watch(trackQueryProvider(false)).copyWith(text: _text, filter: ref.watch(libraryFilterProvider));
+    final query = ref.watch(trackQueryProvider(false)).copyWith(text: _text, filter: ref.watch(libraryFilterProvider(ListScreen.tracks)));
     final fresh = widget.downloadedNoPlaylist
         ? ref.watch(downloadedNoPlaylistProvider(query))
         : ref.watch(tracksProvider(query));
@@ -319,7 +319,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
                     onChanged: (o) => _query.update((q) => q.copyWith(sort: o)),
                   ),
                 ),
-                  if (!widget.downloadedNoPlaylist) const LibraryFilterBar(),
+                  if (!widget.downloadedNoPlaylist) const LibraryFilterBar(screen: ListScreen.tracks),
                 ],
               ],
             ),
@@ -373,7 +373,7 @@ class _WideChips extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final filter = ref.watch(libraryFilterProvider);
+    final filter = ref.watch(libraryFilterProvider(ListScreen.tracks));
     final names = {
       LibraryFilter.all: l.showAll,
       LibraryFilter.device: l.storageModeDevice,
@@ -401,7 +401,7 @@ class _WideChips extends ConsumerWidget {
                     label: Text(names[f]!),
                     selected: filter == f,
                     onSelected: (_) =>
-                        ref.read(libraryFilterProvider.notifier).set(f),
+                        ref.read(libraryFilterProvider(ListScreen.tracks).notifier).set(f),
                   ),
               FilterChip(
                 label: Text(l.sortAdded),

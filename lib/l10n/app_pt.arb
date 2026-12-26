@@ -59,16 +59,6 @@
       }
     }
   },
-  "libraryAll": "Tudo",
-  "libraryItemsCount": "{count, plural, =0{0 itens} one{1 item} other{{count} itens}}",
-  "@libraryItemsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "playlistsCount": "{count, plural, =0{0 playlists} one{1 playlist} other{{count} playlists}}",
   "@playlistsCount": {
     "placeholders": {
@@ -1700,7 +1690,7 @@
     }
   },
   "podcastsTitle": "Podcasts",
-  "podcastsSubtitle": "{count, plural, =0{0 podcasts} one{1 podcast} other{{count} podcasts}}",
+  "podcastsSubtitle": "{count, plural, =0{0 seguidos} one{1 seguido} other{{count} seguidos}}",
   "@podcastsSubtitle": {
     "placeholders": {
       "count": {
@@ -6450,6 +6440,54 @@
   "@searchInName": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySearchEverything": "Pesquisar em toda a biblioteca",
+  "libraryNoPermissionTitle": "É precisa permissão para ler a música",
+  "libraryNoPermissionHelp": "Sem ela o FreeKmusic não vê as tuas músicas. Nada é enviado para fora do telefone.",
+  "libraryAllowAccess": "Permitir o acesso",
+  "libraryNoFolderTitle": "Nenhuma pasta de música",
+  "libraryNoFolderHelp": "Escolhe a pasta com as tuas músicas: o FreeKmusic lê-a e não copia nada.",
+  "libraryReadFailed": "Não consigo ler a biblioteca",
+  "libraryScanTitle": "A analisar a música",
+  "libraryScanProgress": "{done} de cerca de {total} músicas, {folder}",
+  "@libraryScanProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryReadFailedHelp": "O banco de dados não responde. O problema foi anotado no Registro.",
+  "openActivityLog": "Abrir o Registro",
+  "libraryRadiosCount": "{count, plural, =0{0 salvas} one{1 salva} other{{count} salvas}}",
+  "@libraryRadiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNoAlbums": "Nenhum álbum",
+  "libraryNoArtists": "Nenhum artista",
+  "libraryCreatePlaylist": "Criar playlist",
+  "playlistsFilterLabel": "Quais playlists mostrar",
+  "playlistsAll": "Todas",
+  "playlistsMine": "Suas",
+  "playlistsSmart": "Inteligentes",
+  "settingsSearchListSortHint": "“Ordenar por” muda-se dentro de cada página da Biblioteca",
+  "showAllOf": "Todos: {group}",
+  "@showAllOf": {
+    "placeholders": {
+      "group": {
         "type": "String"
       }
     }

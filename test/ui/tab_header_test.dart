@@ -1,4 +1,5 @@
 import 'package:codecore/ui/screens/home/home_screen.dart';
+import 'package:codecore/ui/screens/library/library_big_shortcuts.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/theme/tokens.dart';
@@ -38,9 +39,9 @@ void main() {
         await tester.pump(const Duration(seconds: 10));
       }
       expect(spots.values.toSet(), hasLength(1), reason: '$spots');
-      // The Library's count starts on the same edge as its title and tabs.
-      final count = find.textContaining('elementi');
-      expect(tester.getTopLeft(count).dx, spots['library']!.dx, reason: 'count');
+      // The Library's buttons start on the same edge as its title.
+      final buttons = find.byType(LibraryBigShortcuts);
+      expect(tester.getTopLeft(buttons).dx + CcDims.margin, spots['library']!.dx, reason: 'buttons');
       await h.dispose(tester);
     });
   }

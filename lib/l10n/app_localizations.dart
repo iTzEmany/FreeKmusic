@@ -367,18 +367,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 album} other{{count} album}}'**
   String albumsCount(int count);
 
-  /// No description provided for @libraryAll.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutto'**
-  String get libraryAll;
-
-  /// No description provided for @libraryItemsCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 elemento} other{{count} elementi}}'**
-  String libraryItemsCount(int count);
-
   /// No description provided for @playlistsCount.
   ///
   /// In it, this message translates to:
@@ -4852,7 +4840,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastsSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 podcast} other{{count} podcast}}'**
+  /// **'{count, plural, =0{0 seguiti} one{1 seguito} other{{count} seguiti}}'**
   String podcastsSubtitle(int count);
 
   /// No description provided for @podcastsNotice.
@@ -17865,6 +17853,132 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cerca in {name}'**
   String searchInName(String name);
+
+  /// No description provided for @librarySearchEverything.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca in tutta la libreria'**
+  String get librarySearchEverything;
+
+  /// No description provided for @libraryNoPermissionTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve il permesso di leggere la musica'**
+  String get libraryNoPermissionTitle;
+
+  /// No description provided for @libraryNoPermissionHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza il permesso FreeKmusic non vede i tuoi brani. Non carica nulla fuori dal telefono.'**
+  String get libraryNoPermissionHelp;
+
+  /// No description provided for @libraryAllowAccess.
+  ///
+  /// In it, this message translates to:
+  /// **'Consenti l’accesso'**
+  String get libraryAllowAccess;
+
+  /// No description provided for @libraryNoFolderTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna cartella di musica'**
+  String get libraryNoFolderTitle;
+
+  /// No description provided for @libraryNoFolderHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli la cartella con i tuoi brani: FreeKmusic la legge e non copia nulla.'**
+  String get libraryNoFolderHelp;
+
+  /// No description provided for @libraryReadFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere la libreria'**
+  String get libraryReadFailed;
+
+  /// No description provided for @libraryScanTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scansione della musica'**
+  String get libraryScanTitle;
+
+  /// No description provided for @libraryScanProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di circa {total} brani, {folder}'**
+  String libraryScanProgress(int done, int total, String folder);
+
+  /// No description provided for @libraryReadFailedHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database non risponde. Il problema è stato registrato nel Registro.'**
+  String get libraryReadFailedHelp;
+
+  /// No description provided for @openActivityLog.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il Registro'**
+  String get openActivityLog;
+
+  /// No description provided for @libraryRadiosCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{0 salvate} one{1 salvata} other{{count} salvate}}'**
+  String libraryRadiosCount(int count);
+
+  /// No description provided for @libraryNoAlbums.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun album'**
+  String get libraryNoAlbums;
+
+  /// No description provided for @libraryNoArtists.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun artista'**
+  String get libraryNoArtists;
+
+  /// No description provided for @libraryCreatePlaylist.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea playlist'**
+  String get libraryCreatePlaylist;
+
+  /// No description provided for @playlistsFilterLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Quali playlist mostrare'**
+  String get playlistsFilterLabel;
+
+  /// No description provided for @playlistsAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte'**
+  String get playlistsAll;
+
+  /// No description provided for @playlistsMine.
+  ///
+  /// In it, this message translates to:
+  /// **'Create da te'**
+  String get playlistsMine;
+
+  /// No description provided for @playlistsSmart.
+  ///
+  /// In it, this message translates to:
+  /// **'Intelligenti'**
+  String get playlistsSmart;
+
+  /// No description provided for @settingsSearchListSortHint.
+  ///
+  /// In it, this message translates to:
+  /// **'“Ordina per” si cambia dentro ogni pagina della Libreria'**
+  String get settingsSearchListSortHint;
+
+  /// No description provided for @showAllOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti: {group}'**
+  String showAllOf(String group);
 }
 
 class _AppLocalizationsDelegate

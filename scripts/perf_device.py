@@ -174,7 +174,7 @@ def wait_for(dev, event, timeout_s):
 
 
 # Every scenario name, in order; the second tuple needs playback. gestures() asserts against it.
-SCENARIOS = ('Pallino schede', 'Tutti i brani', 'Album', 'Libreria Tutto→Playlist→Album→Artisti',
+SCENARIOS = ('Pallino schede', 'Tutti i brani', 'Album', 'Libreria, Playlist, Album e Artisti',
              'Ricerca «notte»', 'Scroll Libreria', 'Lente Libreria', 'Scroll Tutti i brani', 'Cambio scheda',
              'Apri album', 'Cronologia', 'In riproduzione',
              'Lettore dal dock', 'Swipe mini player', 'Fogli', 'Apertura player')
@@ -345,7 +345,7 @@ def main():
             time.sleep(1)
 
     def to_library_top():
-        leave_search(), tab('Libreria'), dev.tap(r'^Tutto$'), dev.top()
+        leave_search(), tab('Libreria'), tab('Libreria'), dev.top()  # the second tap goes back to the page of buttons
 
     def find_docks(*names):
         pos['dock'] = {t: find(rf'^{t}$', cls='Button', last=True) for t in names}
@@ -366,17 +366,19 @@ def main():
              tabs('Libreria', 'Memoria', 'Home', 'Libreria', 'Home'))
     # Each of the next two starts from any screen (no --only dependency): to_library_top first.
     gestures('Tutti i brani', lambda: (to_library_top(), dev.tap(r'^Tutti i brani')), flings)
-    gestures('Album', lambda: (to_library_top(), dev.tap(r'^Album$')), flings)
+    gestures('Album', lambda: (to_library_top(), dev.tap(r'^Album\b')), flings)
 
-    def setup_library_tabs():
+    def setup_library_pages():
         to_library_top()
-        pos['lib'] = {b: find(rf'^{b}$') for b in ('Tutto', 'Playlist', 'Album', 'Artisti')}
+        # A button reads «Title, count».
+        pos['lib'] = {b: find(rf'^{b}\b', cls='Button') for b in ('Playlist', 'Album', 'Artisti')}
 
-    def library_tabs(timed):
+    def library_pages(timed):
         for _ in range(3):
-            for b in ('Tutto', 'Playlist', 'Album', 'Artisti'):
-                timed(lambda: press(pos['lib'][b]), wait=0.6)
-    gestures('Libreria Tutto→Playlist→Album→Artisti', setup_library_tabs, library_tabs)
+            for b in ('Playlist', 'Album', 'Artisti'):
+                timed(lambda: press(pos['lib'][b]), wait=0.8)
+                timed(lambda: dev.sh('input keyevent KEYCODE_BACK'), wait=0.8)
+    gestures('Libreria, Playlist, Album e Artisti', setup_library_pages, library_pages)
 
     def setup_search():
         leave_search(), tab('Cerca')  # the search tab, not the Library lens: that one would keep the query
@@ -392,8 +394,7 @@ def main():
 
     def setup_lens():
         to_library_top()
-        time.sleep(2.5)  # the header finishes expanding before its buttons are looked up
-        pos['lens'] = find(r'^Cerca$', cls='Button')  # in tree order the header comes before the dock
+        pos['lens'] = find(r'^Cerca in tutta la libreria$', cls='Button')
         if pos['lens'][1] > h // 2:
             raise RuntimeError('the Library header (with its lens) is not on screen')
         press(pos['lens'])
@@ -420,7 +421,7 @@ def main():
              tabs(*('Cerca', 'Memoria', 'Home', 'Libreria') * 3))
 
     def setup_album():
-        leave_search(), tab('Libreria'), dev.tap(r'^Album$')  # alphabetical: «Tutto» by recency can put other albums on top (197)
+        to_library_top(), dev.tap(r'^Album\b')
         pos['album'] = find(r'^Album \d+')
 
     def open_albums(timed):
@@ -513,7 +514,7 @@ def main():
 
     if args.playback:
         def setup_playing():
-            leave_search(), tab('Libreria'), dev.tap(r'^Tutto$'), dev.top(), dev.tap(r'^Tutti i brani')
+            to_library_top(), dev.tap(r'^Tutti i brani')
             dev.tap(r'^[A-Z].* \d+')
             time.sleep(2)
             setup_mini()

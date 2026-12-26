@@ -153,7 +153,7 @@ void main() {
     'library list row': LibraryList(
       header: null, topInset: 0, entries: const [artist], onOpen: (_) {}, onMenu: (_, _) {}, showLetters: false),
     'library grid tile': LibraryGrid(
-      header: null, topInset: 0, entries: const [artist], onOpen: (_) {}, onMenu: (_, _) {}, density: 1),
+      header: null, topInset: 0, entries: const [artist], onOpen: (_) {}, onMenu: (_, _) {}, density: 1, alphabetical: false),
   };
   for (final e in rows.entries) {
     testWidgets('Tab draws the accent ring on a ${e.key}', (t) async {

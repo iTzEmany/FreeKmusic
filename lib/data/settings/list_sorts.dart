@@ -16,13 +16,6 @@ const kListSortPairMark = 'librarySort';
 /// Longer received texts are refused (every known screen fits in under 500).
 const _maxWireLength = 4000;
 
-/// The screen whose order a Library tab uses; the mixed list follows the playlists.
-ListScreen libraryScreenOf(LibraryKind? kind) => switch (kind) {
-  LibraryKind.album => ListScreen.albums,
-  LibraryKind.artist => ListScreen.artists,
-  LibraryKind.playlist || null => ListScreen.playlists,
-};
-
 /// The saved entry of [screen]; null when missing or not known here.
 SortSpec? storedListSort(Map<String, String> sorts, ListScreen screen) {
   final spec = SortSpec.parse(sorts[screen.name]);
@@ -60,7 +53,7 @@ SortSpec _librarySortOf(AppSettings s, ListScreen screen) {
   if (screen == ListScreen.artists && key == SortKey.artist) {
     return SortSpec(SortKey.title, s.librarySortAscending ?? true);
   }
-  final shown = libraryKeys(screen == ListScreen.artists ? LibraryKind.artist : null);
+  final shown = libraryKeys(artists: screen == ListScreen.artists);
   if (!shown.contains(key) || !screen.keys.contains(key)) return SortSpec.title;
   return SortSpec(key, s.librarySortAscending ?? key.ascendingByDefault);
 }

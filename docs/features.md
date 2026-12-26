@@ -11,16 +11,16 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-001 | Libreria (tab) con lenti brani/album/artisti/playlist/generi | `lib/ui/screens/library/library_screen.dart:65 (LibraryScreen)` | Elenco della musica locale e salvata, con ricerca, lenti e scorciatoie (Preferiti, Cronologia, Radio, Podcast, Nuove uscite) | D-28 · fase 3 dda28df1 2026-10-14 | librarySort, librarySortAscending, libraryGrid, libraryGridChosen, libraryDensity |
-| FE-002 | Ordina, griglia/lista e densità | `lib/ui/screens/library/library_toolbar.dart:92` | Menu di ordinamento (recenti, titolo, artista, durata, anno, più ascoltati), vista a griglia o lista, tre densità | anello 6d1e8894 2026-10-22 | librarySort, librarySortAscending, libraryGrid, libraryDensity |
-| FE-003 | Isola della Libreria (menu ⋮ e cartelle) | `lib/ui/screens/library/library_island.dart:29 (LibraryIsland)` | Barra con Cerca (il Registro non è più qui: FE-316); menu ⋮ con Cartelle, «Aggiorna libreria», Dispositivi, «Esporta tutte le playlist», «Controllo libreria» | fase 90 3a22efc7 2026-11-06 |  |
+| FE-001 | Libreria (tab): pagina di pulsanti con il conteggio | `lib/ui/screens/library/library_screen.dart (LibraryScreen)`, `library_body.dart` | Tre pulsanti grandi con copertina (Playlist, Album, Artisti) e i compatti; in testata lente, «Esporta playlist», «+»; stati di permesso, primo avvio, errore e scansione (fase 263) | D-28 · fase 3 dda28df1 2026-10-14 | librarySort, librarySortAscending, libraryGrid, libraryGridChosen, libraryDensity |
+| FE-002 | Ordina, griglia/lista e densità | `lib/ui/screens/library/library_list_screen.dart (LibraryListScreen)` | La schermata di Album, Artisti e Playlist: campo di ricerca, filtri, «Ordina per», griglia o lista, tre densità (fase 263) | anello 6d1e8894 2026-10-22 | librarySort, librarySortAscending, libraryGrid, libraryDensity |
+| FE-003 | Isola della Libreria (menu ⋮ e cartelle) | rimossa nella fase 263 | Sostituita dalla pagina di pulsanti (FE-001) | fase 90 3a22efc7 2026-11-06 |  |
 | FE-004 | Tutti i brani | `lib/ui/screens/library/all_tracks_screen.dart:119 (AllTracksScreen)` | Tabella/elenco di ogni brano con filtri e azioni di gruppo | fase 11 c1afb307 2026-10-15 |  |
 | FE-005 | Preferiti | `lib/ui/screens/library/favorites_screen.dart:38 (FavoritesScreen)` | Raccolta dei brani col cuore (anche online salvati) | fase 11 56e47a4b 2026-10-15 |  |
 | FE-006 | Pagina album | `lib/ui/screens/library/album_detail_screen.dart:72 (AlbumDetailScreen)` | Brani dell'album, riproduzione, download dell'album mancante da YouTube Music (non nella build lite) | fase 3 dda28df1 2026-10-14 |  |
 | FE-007 | Pagina artista | `lib/ui/screens/library/artist_screen.dart:39 (ArtistDetailScreen)` | Album e brani dell'artista, segui, link a YouTube Music | fase 11 7af6d93b 2026-10-16 |  |
 | FE-008 | Generi della libreria | `lib/ui/screens/library/library_genres_screen.dart:15 (LibraryGenresScreen)` | Elenco dei generi con i loro brani | 124 3bbbb1fc 2026-11-16 |  |
-| FE-009 | Risultati di ricerca in libreria | `lib/ui/screens/library/library_results.dart:117 (SearchTracksScreen)` | Ricerca nel testo sui brani, album, artisti; sezioni «mostra tutto» | D-399 · (storia non rintracciabile per questo file) |  |
-| FE-010 | Sezione dei risultati | `lib/ui/screens/library/search_section_screen.dart:188 (SearchSectionScreen)` | Pagina intera di una sezione dei risultati (album, artisti, playlist) | (storia non rintracciabile per questo file) |  |
+| FE-009 | Lente della Libreria | `lib/ui/screens/library/library_results.dart (LibraryResults)`, `search_tracks_screen.dart` | Cerca in tutto il salvato: Brani, Album, Artisti, Playlist (anche intelligenti), Generi, Podcast, Radio, ognuno con «Tutti» (fase 263) | D-399 · (storia non rintracciabile per questo file) |  |
+| FE-010 | Sezione dei risultati | `lib/ui/screens/library/search_section_screen.dart (SearchSectionScreen)` | Pagina intera di un gruppo dei risultati (album, artisti, playlist, generi, podcast, radio) | (storia non rintracciabile per questo file) |  |
 | FE-011 | Cartelle musicali (aggiungi, rimuovi, riscansiona) | `lib/ui/screens/library/folders_sheet.dart:28 (FoldersSheet)` | Gestione delle cartelle scansionate; da Impostazioni > Libreria e dall'onboarding | D-12 · fase 3 dda28df1 2026-10-14 |  |
 | FE-012 | Scansione incrementale e stato | `lib/ui/screens/library/scan_status.dart` | Scanner che legge i tag, mostra l'avanzamento e il motivo di un fallimento | fase 1 c223e936 2026-10-14 | scan_needs_permission |
 | FE-013 | Nuova scansione dopo il permesso audio (job) | `lib/providers/startup_providers.dart:85` | Android: ripete la scansione saltata quando il permesso arriva | 535a8d38 2026-10-20 | scan_needs_permission |
@@ -44,7 +44,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-035 | Azioni di gruppo su selezione | `lib/ui/widgets/bulk_actions.dart` | Barra di selezione: in coda, playlist, preferiti, scarica, condividi, elimina | fase 19 72ec5a06 2026-10-16 |  |
 | FE-036 | Menu azioni di un brano | `lib/ui/widgets/track_actions.dart:95 (TrackActionGroup)` | Un solo menu (foglio su telefono, menu contestuale su PC) con Raccolta, Vai a, Modifica, Coda, Altro | fase 11 94e69f20 2026-10-16 |  |
 | FE-037 | Tabella brani con colonne (computer) | `lib/ui/widgets/track_table.dart` | Tabella ordinabile con selezione e trascinamento | 156 84e849c9 2026-11-25 |  |
-| FE-038 | Scorciatoie della Libreria | `lib/ui/screens/library/library_shortcuts.dart` | Righe di accesso rapido sotto la ricerca | D-28 · anello 6d1e8894 2026-10-22 |  |
+| FE-038 | Scorciatoie della Libreria | `lib/ui/screens/library/library_shortcuts.dart`, `library_big_shortcuts.dart` | I pulsanti della pagina Libreria; `LibraryShortcuts` anche in Home | D-28 · anello 6d1e8894 2026-10-22 |  |
 
 ## Riproduzione e coda
 

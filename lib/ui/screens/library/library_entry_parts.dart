@@ -15,17 +15,20 @@ String libraryEntrySubtitle(BuildContext context, LibraryEntry e) {
   return switch (e) {
     SmartEntry() => l.smartPlaylistLabel,
     PlaylistEntry() => l.playlistCountLabel(e.count),
-    AlbumEntry(:final variousArtists, :final artist) =>
-      '${l.kindAlbum}, ${variousArtists ? l.variousArtists : (artist ?? l.unknownArtist)}',
-    ArtistEntry() => l.kindArtist,
+    // Only the Albums page shows these: the type would be noise there.
+    AlbumEntry(:final variousArtists, :final artist, :final year) => [
+      variousArtists ? l.variousArtists : (artist ?? l.unknownArtist),
+      if (year != null && year > 0) '$year',
+    ].join(', '),
+    ArtistEntry(:final artist) => '${l.tracksCount(e.count)}, ${l.albumsCount(artist.albumCount)}',
   };
 }
 
-String libraryEntryTitle(BuildContext context, LibraryEntry e) =>
-    e.title ??
-    (e.kind == LibraryKind.artist
-        ? context.l10n.unknownArtist
-        : context.l10n.unknownAlbum);
+String libraryEntryTitle(BuildContext context, LibraryEntry e) => switch (e) {
+  PlaylistEntry() || SmartEntry() => context.l10n.playlistLabel(e.title ?? ''),
+  ArtistEntry() => e.title ?? context.l10n.unknownArtist,
+  AlbumEntry() => e.title ?? context.l10n.unknownAlbum,
+};
 
 Widget libraryEntryCover(LibraryEntry e, double size) => switch (e) {
   SmartEntry() => SmartCover(size: size),

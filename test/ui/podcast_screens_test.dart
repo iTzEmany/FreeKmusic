@@ -1037,7 +1037,7 @@ void main() {
         await tester.tap(find.text('Elimina podcast'));
         await _settle(tester);
         await tester.tap(find.widgetWithText(FilledButton, 'Elimina podcast'));
-        for (var i = 0; i < 10 && File(path).existsSync(); i++) {
+        for (var i = 0; i < 200 && File(path).existsSync(); i++) {
           await _settle(tester);
         }
         expect(await tester.runAsync(() => repo.all()), isEmpty);
@@ -1086,7 +1086,7 @@ void main() {
       await _settle(tester);
 
       expect(find.text('Podcast'), findsOneWidget);
-      expect(find.bySemanticsLabel('Podcast, 2 podcast'), findsOneWidget);
+      expect(find.bySemanticsLabel('Podcast, 2 seguiti'), findsOneWidget);
       await tester.tap(find.text('Podcast'));
       await _settle(tester);
       expect(

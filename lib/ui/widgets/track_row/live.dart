@@ -20,7 +20,11 @@ class LiveTrackRow extends ConsumerWidget {
     this.current,
     this.artistColumn = false,
     this.equalizer = false,
+    this.highlight,
   });
+
+  /// See [TrackRow.highlight].
+  final String? highlight;
 
   /// See [TrackRow.equalizer].
   final bool equalizer;
@@ -136,6 +140,7 @@ class LiveTrackRow extends ConsumerWidget {
       inLibrary: inLibrary,
       artistColumn: artistColumn,
       equalizer: equalizer,
+      highlight: highlight,
       onSecondaryTap: actions,
       onFavorite: () => toggleFavorite(context, ref, track),
       compact: compact,

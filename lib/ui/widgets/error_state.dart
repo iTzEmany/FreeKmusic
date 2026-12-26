@@ -6,10 +6,21 @@ import '../theme/tokens.dart';
 
 /// Friendly failure view. The exception itself goes to `AppLog`, never here.
 class ErrorState extends StatelessWidget {
-  const ErrorState({super.key, required this.message, this.onRetry});
+  const ErrorState({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.icon,
+    this.help,
+    this.secondaryLabel,
+    this.onSecondary,
+  });
 
   final String message;
   final VoidCallback? onRetry;
+  final IconData? icon;
+  final String? help, secondaryLabel;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +37,22 @@ class ErrorState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (icon != null) ...[
+              Icon(icon, size: 32, color: context.cc.textMuted),
+              const SizedBox(height: CcDims.gap8),
+            ],
             Text(message, style: Theme.of(context).textTheme.titleSmall),
+            if (help != null) ...[
+              const SizedBox(height: CcDims.gap4),
+              Text(help!, style: Theme.of(context).textTheme.bodyMedium),
+            ],
             if (onRetry != null) ...[
               const SizedBox(height: CcDims.gap16),
               FilledButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+            ],
+            if (secondaryLabel != null) ...[
+              const SizedBox(height: CcDims.gap8),
+              OutlinedButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
             ],
           ],
         ),
@@ -47,7 +70,15 @@ class LoadError extends StatefulWidget {
     super.key,
     this.onRetry,
     this.message,
+    this.icon,
+    this.help,
+    this.secondaryLabel,
+    this.onSecondary,
   });
+
+  final IconData? icon;
+  final String? help, secondaryLabel;
+  final VoidCallback? onSecondary;
 
   final Object error;
   final StackTrace stack;
@@ -77,5 +108,9 @@ class _LoadErrorState extends State<LoadError> {
   Widget build(BuildContext context) => ErrorState(
     message: widget.message ?? context.l10n.loadFailed,
     onRetry: widget.onRetry,
+    icon: widget.icon,
+    help: widget.help,
+    secondaryLabel: widget.secondaryLabel,
+    onSecondary: widget.onSecondary,
   );
 }

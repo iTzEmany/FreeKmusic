@@ -52,16 +52,6 @@
       }
     }
   },
-  "libraryAll": "All",
-  "libraryItemsCount": "{count, plural, one{1 item} other{{count} items}}",
-  "@libraryItemsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "playlistsCount": "{count, plural, one{1 playlist} other{{count} playlists}}",
   "@playlistsCount": {
     "placeholders": {
@@ -1566,7 +1556,7 @@
     }
   },
   "podcastsTitle": "Podcasts",
-  "podcastsSubtitle": "{count, plural, one{1 podcast} other{{count} podcasts}}",
+  "podcastsSubtitle": "{count, plural, =0{0 followed} one{1 followed} other{{count} followed}}",
   "@podcastsSubtitle": {
     "placeholders": {
       "count": {
@@ -6243,6 +6233,54 @@
   "@searchInName": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySearchEverything": "Search the whole library",
+  "libraryNoPermissionTitle": "Permission to read your music is needed",
+  "libraryNoPermissionHelp": "Without it FreeKmusic cannot see your tracks. Nothing is uploaded from the phone.",
+  "libraryAllowAccess": "Allow access",
+  "libraryNoFolderTitle": "No music folder",
+  "libraryNoFolderHelp": "Choose the folder with your music: FreeKmusic reads it and copies nothing.",
+  "libraryReadFailed": "Cannot read the library",
+  "libraryScanTitle": "Scanning your music",
+  "libraryScanProgress": "{done} of about {total} tracks, {folder}",
+  "@libraryScanProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryReadFailedHelp": "The database is not answering. The problem has been written to the Log.",
+  "openActivityLog": "Open the Log",
+  "libraryRadiosCount": "{count, plural, =0{0 saved} one{1 saved} other{{count} saved}}",
+  "@libraryRadiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNoAlbums": "No albums",
+  "libraryNoArtists": "No artists",
+  "libraryCreatePlaylist": "Create playlist",
+  "playlistsFilterLabel": "Which playlists to show",
+  "playlistsAll": "All",
+  "playlistsMine": "Yours",
+  "playlistsSmart": "Smart",
+  "settingsSearchListSortHint": "“Sort by” is changed inside each page of the Library",
+  "showAllOf": "All: {group}",
+  "@showAllOf": {
+    "placeholders": {
+      "group": {
         "type": "String"
       }
     }

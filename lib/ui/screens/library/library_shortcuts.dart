@@ -9,6 +9,7 @@ class LibraryShortcut {
     required this.label,
     this.icon,
     this.meta,
+    this.dim = false,
     required this.onTap,
   });
 
@@ -20,15 +21,21 @@ class LibraryShortcut {
   /// The second line under the label, count with its unit («87 brani»).
   final String? meta;
   final VoidCallback onTap;
+
+  /// Nothing in it yet: icon and label muted.
+  final bool dim;
 }
 
 /// Grid of equal-width blocks. Blocks without an icon (Home, Libreria): up to 3 on one row, else
 /// 2 columns; from 720 dp more than 3 become chips as wide as their text that wrap. Blocks with an
-/// icon (Memoria): one column per 160 dp, up to 4.
+/// icon (Memoria, and Libreria with [library]): one column per 160 dp, up to 4.
 class LibraryShortcuts extends StatelessWidget {
-  const LibraryShortcuts({super.key, required this.items});
+  const LibraryShortcuts({super.key, required this.items, this.library = false});
 
   final List<LibraryShortcut> items;
+
+  /// The Library's compact buttons (mockup B): taller, accent icon, text never cut.
+  final bool library;
 
   static const _gap = 8.0;
   static const _radius = BorderRadius.all(Radius.circular(CcDims.rCard));
@@ -51,7 +58,7 @@ class LibraryShortcuts extends StatelessWidget {
             borderRadius: _radius,
             onTap: s.onTap,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
+              constraints: BoxConstraints(minHeight: library ? 64 : 56),
               child: Padding(
                 // 6 dp like the mockup, so nine labels fit one row at 1280 px.
                 padding: s.icon == null
@@ -86,7 +93,7 @@ class LibraryShortcuts extends StatelessWidget {
                       )
                     : Row(
                         children: [
-                          Icon(s.icon, size: 22, color: cc.textMuted),
+                          Icon(s.icon, size: 22, color: library && !s.dim ? cc.accentSoft : cc.textMuted),
                           const SizedBox(width: CcDims.gap12),
                           Expanded(
                             child: Column(
@@ -94,15 +101,15 @@ class LibraryShortcuts extends StatelessWidget {
                               children: [
                                 Text(
                                   s.label,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.labelLarge,
+                                  maxLines: library ? null : 2,
+                                  overflow: library ? null : TextOverflow.ellipsis,
+                                  style: s.dim ? theme.labelLarge?.copyWith(color: cc.textMuted) : theme.labelLarge,
                                 ),
                                 if (s.meta != null)
                                   Text(
                                     s.meta!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: library ? null : 1,
+                                    overflow: library ? null : TextOverflow.ellipsis,
                                     style: theme.bodySmall?.copyWith(
                                       color: cc.textMuted,
                                     ),
@@ -125,6 +132,11 @@ class LibraryShortcuts extends StatelessWidget {
   Widget build(BuildContext context) {
     final visible = items;
     final scale = MediaQuery.textScalerOf(context).scale(1);
+    final gap = !library
+        ? _gap
+        : MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint
+        ? CcDims.gap16
+        : CcDims.gap12;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         CcDims.margin,
@@ -151,7 +163,7 @@ class LibraryShortcuts extends StatelessWidget {
           return Column(
             children: [
               for (var i = 0; i < visible.length; i += cols) ...[
-                if (i > 0) const SizedBox(height: _gap),
+                if (i > 0) SizedBox(height: gap),
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,7 +173,7 @@ class LibraryShortcuts extends StatelessWidget {
                         j < i + cols && (iconic || j < visible.length);
                         j++
                       ) ...[
-                        if (j > i) const SizedBox(width: _gap),
+                        if (j > i) SizedBox(width: gap),
                         Expanded(
                           child: j < visible.length
                               ? _block(context, visible[j])

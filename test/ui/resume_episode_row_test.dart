@@ -140,8 +140,8 @@ void main() {
           current: _song(1),
           queue: [_song(1)],
           entries: [
-            fakeEntry(LibraryKind.album, 'a', 'Disco', played: 5),
-            fakeEntry(LibraryKind.playlist, 'p', 'Mix', played: 5),
+            fakeEntry(FakeKind.album, 'a', 'Disco', played: 5),
+            fakeEntry(FakeKind.playlist, 'p', 'Mix', played: 5),
           ],
           radios: [
             SavedRadio(
@@ -210,8 +210,8 @@ void main() {
         LastPlay(2, _song(2), 4, contextName: ' '),
       ],
       entries: [
-        fakeEntry(LibraryKind.album, 'k', '', played: 5),
-        fakeEntry(LibraryKind.playlist, 'p', ' ', played: 4),
+        fakeEntry(FakeKind.album, 'k', '', played: 5),
+        fakeEntry(FakeKind.playlist, 'p', ' ', played: 4),
       ],
     );
     final l = AppLocalizations.of(tester.element(find.byType(ResumeList)));

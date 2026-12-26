@@ -20,6 +20,7 @@ import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
+import 'package:codecore/ui/screens/library/library_shortcuts_section.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:drift/drift.dart' show Value;
@@ -64,7 +65,7 @@ Future<void> _libraryTab(Shot s, WidgetTester tester, String file, [String? labe
   await s.show(const AppShell(), extra: [navIndexProvider.overrideWith(_LibraryTab.new)]);
   if (label != null) {
     await tester.tap(find.descendant(
-        of: find.byKey(const ValueKey('library-tabs')), matching: find.text(label)));
+        of: find.byType(LibraryShortcutsSection), matching: find.text(label)));
     await s.settle();
   }
   await s.expectGolden(file);

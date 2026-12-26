@@ -3,9 +3,12 @@ import 'package:codecore/core/audio/queue_id.dart';
 // (38.6). Every failure is listed in an exception map, so the test is green now
 // and goes red when a NEW failure appears; phase 40 shrinks the maps.
 import 'package:codecore/ui/screens/home/home_screen.dart' show clockProvider;
+import 'package:codecore/ui/screens/library/albums_screen.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
+import 'package:codecore/ui/screens/library/artists_screen.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
+import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
@@ -53,6 +56,10 @@ void main() {
     'shell (home, mini player, dock)': const AppShell(),
     'now playing': const NowPlayingScreen(),
     'all tracks': const AllTracksScreen(),
+    'library': const Scaffold(body: LibraryScreen()),
+    'albums': const AlbumsScreen(),
+    'artists': const ArtistsScreen(),
+    'playlists': const PlaylistsScreen(),
     'settings': const Scaffold(body: SettingsScreen()),
   };
   final guidelines = <String, AccessibilityGuideline>{
@@ -70,6 +77,9 @@ void main() {
   final desktopScreens = <String, Widget>{
     'desktop shell (home, sidebar, player bar)': const AppShell(),
     'desktop library': const Scaffold(body: LibraryScreen()),
+    'desktop albums': const AlbumsScreen(),
+    'desktop artists': const ArtistsScreen(),
+    'desktop playlists': const PlaylistsScreen(),
     'desktop search': const Scaffold(body: SearchScreen()),
     'desktop settings': const Scaffold(body: SettingsScreen()),
     'desktop now playing': const NowPlayingScreen(),

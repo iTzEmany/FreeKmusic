@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import 'focus_ring_button.dart';
+import 'match_text.dart';
 import 'section_header.dart';
 import 'shelf_scroller.dart';
 
@@ -20,9 +21,26 @@ class ShelfCard {
 /// built only as they show; its height follows the text size and the longest
 /// title of the whole row, so it does not jump while scrolling.
 class CardShelf extends StatelessWidget {
-  const CardShelf({super.key, required this.title, required this.itemCount, required this.itemBuilder});
+  const CardShelf({
+    super.key,
+    required this.title,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.count,
+    this.actionLabel,
+    this.onAction,
+    this.actionSemantics,
+    this.highlight,
+  });
 
   final String title;
+
+  /// As in [SectionHeader].
+  final String? count, actionLabel, actionSemantics;
+
+  /// The searched text, marked in titles and subtitles (see [MatchText]).
+  final String? highlight;
+  final VoidCallback? onAction;
   final int itemCount;
   final ShelfCard Function(BuildContext context, int index) itemBuilder;
 
@@ -64,7 +82,13 @@ class CardShelf extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(title),
+        SectionHeader(
+          title,
+          count: count,
+          actionLabel: actionLabel,
+          actionSemantics: actionSemantics,
+          onAction: onAction,
+        ),
         SizedBox(
           height: height,
           child: ShelfScroller(
@@ -94,9 +118,10 @@ class CardShelf extends StatelessWidget {
                             children: [
                               card.cover,
                               const SizedBox(height: CcDims.gap6),
-                              Text(card.title, style: titleStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                              MatchText(card.title, highlight, style: titleStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
                               if (card.subtitle != null)
-                                Text(card.subtitle!, style: subtitleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                MatchText(card.subtitle!, highlight,
+                                    style: subtitleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
                             ],
                           ),
                         ),

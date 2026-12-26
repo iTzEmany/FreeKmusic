@@ -25,7 +25,6 @@ class SegmentedBlocks<T> extends StatelessWidget {
     this.radius = CcDims.chipRadius,
     this.idleWeight = FontWeight.w500,
     this.track = false,
-    this.idleColor,
   });
 
   final List<BlockItem<T>> items;
@@ -46,9 +45,6 @@ class SegmentedBlocks<T> extends StatelessWidget {
   /// one raised to `surface3`, its label in the text colour.
   final bool track;
 
-  /// Fill of the blocks not picked where `surface2` is already the ground.
-  final Color? idleColor;
-
   static const _compactHeight = 40.0;
   static const _compactInset = (48 - _compactHeight) / 2;
 
@@ -57,8 +53,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
 
   double get _space => track ? 0 : _gap;
 
-  Color _idleFill(CcColors cc) =>
-      idleColor ?? (radius == CcDims.chipRadius ? cc.surface2 : cc.surface1);
+  Color _idleFill(CcColors cc) => radius == CcDims.chipRadius ? cc.surface2 : cc.surface1;
 
   BorderRadius get _radius => BorderRadius.circular(radius);
 

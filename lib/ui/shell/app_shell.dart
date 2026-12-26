@@ -182,6 +182,7 @@ class AppShell extends ConsumerWidget {
       }
       if (prev == NavTab.library.index) {
         ref.invalidate(trackQueryProvider(false));
+        ref.invalidate(libraryFilterProvider); // every screen's filter (D-392)
       }
     });
   }
@@ -269,10 +270,12 @@ class AppShell extends ConsumerWidget {
     ];
     Widget tab(int i, Widget root) => Navigator(
       key: keys[i],
-      // A page opened from Search takes the keyboard down, and Back does not bring it up.
+      // A page opened from Search or the lens takes the keyboard down, and Back does not bring it up.
       observers: [
         if (i == NavTab.search.index)
           _UnfocusOnPush(ref.read(searchFocusProvider).unfocus),
+        if (i == NavTab.library.index)
+          _UnfocusOnPush(ref.read(librarySearchFocusProvider).unfocus),
         ref.read(forwardStacksProvider)[i],
       ],
       onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => root),

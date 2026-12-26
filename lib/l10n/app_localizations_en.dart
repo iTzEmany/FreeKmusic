@@ -164,24 +164,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get libraryAll => 'All';
-
-  @override
-  String libraryItemsCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString items',
-      one: '1 item',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String playlistsCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -3026,8 +3008,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count podcasts',
-      one: '1 podcast',
+      other: '$count followed',
+      one: '1 followed',
+      zero: '0 followed',
     );
     return '$_temp0';
   }
@@ -11490,5 +11473,86 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String searchInName(String name) {
     return 'Search in $name';
+  }
+
+  @override
+  String get librarySearchEverything => 'Search the whole library';
+
+  @override
+  String get libraryNoPermissionTitle =>
+      'Permission to read your music is needed';
+
+  @override
+  String get libraryNoPermissionHelp =>
+      'Without it FreeKmusic cannot see your tracks. Nothing is uploaded from the phone.';
+
+  @override
+  String get libraryAllowAccess => 'Allow access';
+
+  @override
+  String get libraryNoFolderTitle => 'No music folder';
+
+  @override
+  String get libraryNoFolderHelp =>
+      'Choose the folder with your music: FreeKmusic reads it and copies nothing.';
+
+  @override
+  String get libraryReadFailed => 'Cannot read the library';
+
+  @override
+  String get libraryScanTitle => 'Scanning your music';
+
+  @override
+  String libraryScanProgress(int done, int total, String folder) {
+    return '$done of about $total tracks, $folder';
+  }
+
+  @override
+  String get libraryReadFailedHelp =>
+      'The database is not answering. The problem has been written to the Log.';
+
+  @override
+  String get openActivityLog => 'Open the Log';
+
+  @override
+  String libraryRadiosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saved',
+      one: '1 saved',
+      zero: '0 saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryNoAlbums => 'No albums';
+
+  @override
+  String get libraryNoArtists => 'No artists';
+
+  @override
+  String get libraryCreatePlaylist => 'Create playlist';
+
+  @override
+  String get playlistsFilterLabel => 'Which playlists to show';
+
+  @override
+  String get playlistsAll => 'All';
+
+  @override
+  String get playlistsMine => 'Yours';
+
+  @override
+  String get playlistsSmart => 'Smart';
+
+  @override
+  String get settingsSearchListSortHint =>
+      '“Sort by” is changed inside each page of the Library';
+
+  @override
+  String showAllOf(String group) {
+    return 'All: $group';
   }
 }

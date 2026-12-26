@@ -396,7 +396,7 @@ void main() {
     await tester.tap(find.text('Libreria'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Aggiungi la tua cartella musicale'), findsWidgets);
+    expect(find.text('Nessuna cartella di musica'), findsWidgets);
     await h.dispose(tester);
   });
 
@@ -472,7 +472,9 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byIcon(Icons.arrow_back));
     await _settle(tester);
-    // Library lists the albums directly: open the first one.
+    // The Album button, then the first album.
+    await tester.tap(find.text('Album'));
+    await _settle(tester);
     await tester.tap(find.text('Album 0').first);
     await _settle(tester);
     expect(find.byType(MiniPlayer), findsOneWidget);
@@ -656,6 +658,31 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('back from a result of the lens, the field does not take the keyboard again', (t) async {
+    t.view.physicalSize = const Size(1200, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final h = await Harness.create(t, tracks: 2);
+    await h.pump(t, const AppShell());
+    await t.tap(find.text('La tua libreria'));
+    await _settle(t);
+    await t.tap(find.byTooltip('Cerca in tutta la libreria'));
+    await _settle(t);
+    bool focused() => t
+        .widget<TextField>(find.descendant(
+            of: find.byKey(const ValueKey('library-search-bar')), matching: find.byType(TextField)))
+        .focusNode!
+        .hasFocus;
+    expect(focused(), isTrue);
+    final nav = _container(t).read(tabNavigatorKeysProvider)[NavTab.library.index].currentState!;
+    unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold())));
+    await _settle(t);
+    nav.pop();
+    await _settle(t);
+    expect(focused(), isFalse);
+    await h.dispose(t);
+  });
+
   Future<Harness> shellWithPageInSearch(WidgetTester t) async {
     t.view.physicalSize = const Size(1200, 800);
     t.view.devicePixelRatio = 1;
@@ -762,7 +789,7 @@ void main() {
     await _settle(tester);
     await _settle(tester);
     expect(find.text('Nessun preferito, per ora'), findsNothing);
-    expect(find.text('Aggiungi la tua cartella musicale'), findsWidgets);
+    expect(find.text('Nessuna cartella di musica'), findsWidgets);
     await h.dispose(tester);
   });
 

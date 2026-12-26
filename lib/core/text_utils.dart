@@ -100,6 +100,50 @@ List<T> filterByText<T>(
   ];
 }
 
+/// Where [query] shows in [text], as (start, end) offsets of the original: folded as
+/// [filterByText] does, a letter that expands («ß», «æ») is marked whole. The whole query
+/// when it is there, else each of its words (the track search matches them apart).
+List<(int, int)> matchRanges(String text, String query) {
+  final needle = searchFold(query);
+  if (needle.isEmpty) return const [];
+  final folded = StringBuffer();
+  final from = <int>[], to = <int>[]; // for each folded unit, its letter in [text]
+  var at = 0;
+  var space = false;
+  for (final r in text.runes) {
+    final char = String.fromCharCode(r);
+    final end = at + char.length;
+    var piece = _strip(char, _searchMap, true).toLowerCase();
+    if (piece.isEmpty && to.isNotEmpty) to.last = end; // a combining mark stays with its letter
+    final blank = _spaces.hasMatch(piece);
+    if (blank) piece = space ? '' : ' ';
+    if (piece.isNotEmpty) space = blank;
+    for (var i = 0; i < piece.length; i++) {
+      from.add(at);
+      to.add(end);
+    }
+    folded.write(piece);
+    at = end;
+  }
+  final hay = folded.toString();
+  List<(int, int)> find(String n) => [
+        for (var i = hay.indexOf(n); i >= 0; i = hay.indexOf(n, i + n.length)) (from[i], to[i + n.length - 1]),
+      ];
+  var found = find(needle);
+  if (found.isEmpty) {
+    found = [for (final word in needle.split(' ')) ...find(word)]..sort((a, b) => a.$1 - b.$1);
+  }
+  final out = <(int, int)>[];
+  for (final (start, end) in found) {
+    if (out.isNotEmpty && start <= out.last.$2) {
+      if (end > out.last.$2) out.last = (out.last.$1, end);
+    } else {
+      out.add((start, end));
+    }
+  }
+  return out;
+}
+
 const _unknownAlbums = {'album sconosciuto', 'unknown', 'unknown album'};
 
 String computeAlbumKey({

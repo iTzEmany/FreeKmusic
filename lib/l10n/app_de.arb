@@ -52,16 +52,6 @@
       }
     }
   },
-  "libraryAll": "Alles",
-  "libraryItemsCount": "{count, plural, one{1 Eintrag} other{{count} Einträge}}",
-  "@libraryItemsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "playlistsCount": "{count, plural, one{1 Playlist} other{{count} Playlists}}",
   "@playlistsCount": {
     "placeholders": {
@@ -1566,7 +1556,7 @@
     }
   },
   "podcastsTitle": "Podcasts",
-  "podcastsSubtitle": "{count, plural, one{1 Podcast} other{{count} Podcasts}}",
+  "podcastsSubtitle": "{count, plural, =0{0 abonniert} one{1 abonniert} other{{count} abonniert}}",
   "@podcastsSubtitle": {
     "placeholders": {
       "count": {
@@ -6240,6 +6230,54 @@
   "@searchInName": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySearchEverything": "Gesamte Bibliothek durchsuchen",
+  "libraryNoPermissionTitle": "Die Berechtigung zum Lesen der Musik fehlt",
+  "libraryNoPermissionHelp": "Ohne sie sieht FreeKmusic deine Titel nicht. Es wird nichts vom Telefon hochgeladen.",
+  "libraryAllowAccess": "Zugriff erlauben",
+  "libraryNoFolderTitle": "Kein Musikordner",
+  "libraryNoFolderHelp": "Wähle den Ordner mit deinen Titeln: FreeKmusic liest ihn und kopiert nichts.",
+  "libraryReadFailed": "Die Bibliothek kann nicht gelesen werden",
+  "libraryScanTitle": "Musik wird durchsucht",
+  "libraryScanProgress": "{done} von etwa {total} Titeln, {folder}",
+  "@libraryScanProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryReadFailedHelp": "Die Datenbank antwortet nicht. Das Problem wurde im Protokoll festgehalten.",
+  "openActivityLog": "Protokoll öffnen",
+  "libraryRadiosCount": "{count, plural, =0{0 gespeichert} one{1 gespeichert} other{{count} gespeichert}}",
+  "@libraryRadiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryNoAlbums": "Keine Alben",
+  "libraryNoArtists": "Keine Künstler",
+  "libraryCreatePlaylist": "Playlist erstellen",
+  "playlistsFilterLabel": "Welche Playlists anzeigen",
+  "playlistsAll": "Alle",
+  "playlistsMine": "Eigene",
+  "playlistsSmart": "Intelligent",
+  "settingsSearchListSortHint": "„Sortieren nach“ wird auf jeder Seite der Bibliothek geändert",
+  "showAllOf": "Alle: {group}",
+  "@showAllOf": {
+    "placeholders": {
+      "group": {
         "type": "String"
       }
     }
