@@ -110,9 +110,10 @@ void main() {
       final av = RegExp(r'^AV(\d)').firstMatch(proposed)?.group(1);
       table[cells[1]] = av != null ? 'av$av' : (proposed == 'Daylist' ? 'avd' : pages[proposed]!);
     }
-    // R5, R7, R8 are the subtitle of R6, O17 is part of O14 (F-1627); A13 (player bars) is newer than the table.
+    // R5, R7, R8 are the subtitle of R6, O17 is part of O14 (F-1627); A13 (player bars) and L19 (trash) are newer than the table.
     table.removeWhere((id, _) => const {'R5', 'R7', 'R8', 'O17'}.contains(id));
     table['A13'] = 'av1';
+    table['L19'] = 'library';
     expect({for (final e in settingsEntries) e.id: e.advanced?.name ?? e.page.name}, table);
   });
 
