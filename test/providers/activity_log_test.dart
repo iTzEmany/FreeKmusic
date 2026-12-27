@@ -4,6 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/activity_log_repository.dart';
 import 'package:codecore/data/repositories/import_repository.dart';
 import 'package:codecore/providers/activity_log_providers.dart';
+import 'package:codecore/providers/backup_providers.dart';
 import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/import_providers.dart';
@@ -901,4 +902,41 @@ void main() {
       expect(e.newIdent, (title: '', artist: null));
     });
   });
+
+  test('a backup failing again for the same reason keeps one line; a success ends the series', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      activityProvider.overrideWithValue(const ActivityState([], [])),
+      backupLastAtProvider.overrideWith(_LastBackup.new),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(activityLogProvider, (_, _) {});
+    final log = c.read(activityLogProvider.notifier);
+    final start = DateTime.now().subtract(const Duration(hours: 5));
+    Future<void> fail(int hour, String error) => log.add(LogEntry(
+          at: start.add(Duration(hours: hour)),
+          item: ActivityItem(kind: ActivityKind.backup, key: 'backup-$hour', name: null, running: false, failed: true),
+          detail: {'error': error},
+        ));
+    await fail(0, 'no space, freekmusic-auto-2026-01-01.zip');
+    await fail(1, 'no space, freekmusic-auto-2026-01-02.zip');
+    var s = c.read(activityLogProvider);
+    expect(s.entries.single.at.millisecondsSinceEpoch, start.add(const Duration(hours: 1)).millisecondsSinceEpoch);
+    expect(s.attention, hasLength(1));
+
+    await fail(2, 'no writable backup folder');
+    expect(c.read(activityLogProvider).entries, hasLength(2), reason: 'another reason');
+
+    (c.read(backupLastAtProvider.notifier) as _LastBackup).ok(start.add(const Duration(hours: 3)));
+    await fail(4, 'no writable backup folder');
+    expect(c.read(activityLogProvider).entries, hasLength(3), reason: 'a success in between');
+  });
+}
+
+class _LastBackup extends AutoBackupLast {
+  @override
+  DateTime? build() => null;
+  void ok(DateTime at) => state = at;
 }

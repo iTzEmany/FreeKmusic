@@ -56,11 +56,14 @@ class ActivityLogRepository {
         updateKind: UpdateKind.update,
       );
 
-  /// At start: a retry still `pending` never ran to its end (the queues live in memory).
-  Future<void> releaseStaleRetries() => _db.customUpdate(
+  /// A retry still `pending` never ran to its end: row [id] (cancelled), or every one at start
+  /// (the queues live in memory).
+  Future<void> releaseRetries({int? id}) => _db.customUpdate(
         'UPDATE ${_db.activityLogRows.actualTableName} '
         r"SET detail = json_remove(detail, '$.retried', '$.retriedAt', '$.pending') "
-        r"WHERE CASE WHEN json_valid(detail) THEN json_extract(detail, '$.pending') END = 1",
+        r"WHERE CASE WHEN json_valid(detail) THEN json_extract(detail, '$.pending') END = 1"
+        '${id == null ? '' : ' AND id = ?'}',
+        variables: [if (id != null) Variable.withInt(id)],
         updates: {_db.activityLogRows},
         updateKind: UpdateKind.update,
       );
@@ -77,6 +80,13 @@ class ActivityLogRepository {
             ))
         ..orderBy([(r) => OrderingTerm.desc(r.at), (r) => OrderingTerm.desc(r.id)]))
       .get();
+
+  /// The newest line of [kind].
+  Future<ActivityLogRow?> lastOfKind(String kind) => (_db.select(_db.activityLogRows)
+        ..where((r) => r.kind.equals(kind))
+        ..orderBy([(r) => OrderingTerm.desc(r.at), (r) => OrderingTerm.desc(r.id)])
+        ..limit(1))
+      .getSingleOrNull();
 
   /// The import line whose detail carries [key] (null = none yet).
   Future<int?> idOfImport(String key) async {

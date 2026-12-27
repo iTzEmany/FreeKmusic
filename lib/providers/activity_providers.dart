@@ -271,6 +271,7 @@ ActivityState buildActivity({
         waiting;
     // The songs of an import are counted in its one item, not one by one.
     if (parseImportTag(d.tag) != null) continue;
+    if (d.status == DownloadStatus.cancelled) continue; // not running, and never «done»
     final item = ActivityItem(
       kind: ActivityKind.download,
       key: 'dl-${d.id}',

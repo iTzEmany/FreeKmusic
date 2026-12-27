@@ -2959,12 +2959,6 @@ abstract class AppLocalizations {
   /// **'{mb} MB/s'**
   String downloadRateMb(int mb);
 
-  /// No description provided for @activityDownloadRetry.
-  ///
-  /// In it, this message translates to:
-  /// **'Download, {title}, nuovo tentativo tra {seconds} s ({attempt}/{max})'**
-  String activityDownloadRetry(String title, int seconds, int attempt, int max);
-
   /// No description provided for @searchCacheClear.
   ///
   /// In it, this message translates to:
@@ -18663,6 +18657,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La puntata non c’è più: segui di nuovo il podcast e riprova.'**
   String get logRetryGone;
+
+  /// No description provided for @activityDownloadRetrySoon.
+  ///
+  /// In it, this message translates to:
+  /// **'Download, {title}, nuovo tentativo a breve ({attempt}/{max})'**
+  String activityDownloadRetrySoon(String title, int attempt, int max);
 }
 
 class _AppLocalizationsDelegate

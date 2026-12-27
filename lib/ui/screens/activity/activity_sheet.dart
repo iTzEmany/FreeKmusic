@@ -287,9 +287,8 @@ String activityTitle(AppLocalizations l, ActivityItem a) => switch (a.kind) {
   ActivityKind.download =>
     a.retryDelaySec == null
         ? l.activityDownload(a.name ?? '')
-        : l.activityDownloadRetry(
+        : l.activityDownloadRetrySoon(
             a.name ?? '',
-            a.retryDelaySec!,
             a.done,
             a.total,
           ),

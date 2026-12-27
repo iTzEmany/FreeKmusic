@@ -9,6 +9,8 @@ import 'package:codecore/providers/activity_log_providers.dart';
 import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/download_log_detail.dart';
+import 'package:codecore/providers/library_providers.dart';
+import 'package:codecore/providers/online_providers.dart';
 import 'package:codecore/providers/podcast_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/services/online/ytdlp/download_index.dart';
@@ -50,7 +52,10 @@ class _Episodes extends PodcastDownloadsNotifier {
   @override
   List<EpisodeDownload> build() => const [];
   @override
-  void add(int episodeId, String title) => added.add((episodeId, title));
+  void add(int episodeId, String title) {
+    added.add((episodeId, title));
+    state = [EpisodeDownload(episodeId: episodeId, title: title, serial: added.length)]; // queued
+  }
 }
 
 class _BrokenRepo extends ActivityLogRepository {
@@ -191,6 +196,49 @@ void main() {
     expect((old.detail!['retried'], old.detail!['pending']), (true, null));
     expect(c.read(activityLogProvider).attention, isEmpty);
   });
+
+  for (final song in [true, false]) {
+    test('a «Riprova» of ${song ? 'a song' : 'an episode'} then cancelled: no line, retriable at once', () async {
+      var episode = 0;
+      if (!song) {
+        final pod = await db.into(db.podcasts).insert(PodcastsCompanion.insert(feedUrl: 'http://f', title: 'P', addedAt: 1));
+        episode = await db.into(db.podcastEpisodes).insert(
+            PodcastEpisodesCompanion.insert(podcastId: pod, guid: 'g', title: 'Puntata', audioUrl: 'u'));
+      }
+      await row(song ? failed : {'kindOf': 'podcast', 'episodeId': episode, 'reason': 'offline'});
+      final c = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        downloadsProvider.overrideWith(_Downloads.new),
+        podcastDownloadsProvider.overrideWith(_Episodes.new),
+        downloadIndexProvider.overrideWith((ref) => Completer<Never>().future),
+        logYoutubeProvider.overrideWithValue(true),
+        activityProvider.overrideWith((ref) => buildActivity(
+            scan: const ScanState(),
+            enrich: const EnrichJobState(),
+            downloads: ref.watch(downloadsProvider),
+            episodes: ref.watch(podcastDownloadsProvider),
+            outgoing: const [])),
+      ]);
+      addTearDown(c.dispose);
+      c.listen(activityLogProvider, (_, _) {});
+      final (log, e) = await loaded(c);
+      expect(await log.retry(e), RetryResult.queued);
+      await pumpEventQueue(times: 100);
+      expect(c.read(activityLogProvider).attention, isEmpty);
+
+      song
+          ? (c.read(downloadsProvider.notifier) as _Downloads).put(DownloadStatus.cancelled)
+          : c.read(podcastDownloadsProvider.notifier).cancel(episode);
+      await pumpEventQueue(times: 100);
+
+      final s = c.read(activityLogProvider);
+      expect(s.entries.map((x) => x.id), [e.id], reason: 'a cancelled download writes no line');
+      expect(s.attention.map((x) => x.id), [e.id]);
+      expect(s.entries.single.detail!['pending'], null);
+      expect(log.retryAvailability(s.entries.single).enabled, isTrue);
+      expect(log.retryAvailability(e).enabled, isTrue);
+    });
+  }
 
   test('off with its reason: old line, no YouTube, same song already going', () async {
     await row(null);

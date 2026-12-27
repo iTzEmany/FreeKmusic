@@ -17,6 +17,7 @@ import '../services/import/playlist_import_service.dart';
 import '../services/online/ytdlp/download_queue.dart' show DownloadStatus;
 import 'activity_log_areas.dart';
 import 'activity_providers.dart';
+import 'backup_providers.dart';
 import 'database_providers.dart';
 import 'download_log_detail.dart';
 import 'import_providers.dart';
@@ -125,7 +126,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
     if (!_released) {
       _released = true;
       try {
-        await _repo.releaseStaleRetries();
+        await _repo.releaseRetries();
       } on Object catch (e, st) {
         AppLog.w('stale retry marks not released', e, st);
       }
@@ -153,6 +154,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
   }
 
   /// Reads the pages loaded so far again (at least the first).
+  @override
   Future<void> _reloadPages() async {
     try {
       final rows = await _repo.page(limit: max(pageSize, state.entries.length));
@@ -248,8 +250,10 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
       unawaited(_importProgress(r));
     }
     final still = {for (final r in s.running) r.key};
+    final ended = {for (final c in s.completed) c.key};
     _ended.removeWhere((k) => !still.contains(k));
     for (final r in prev?.running ?? const <ActivityItem>[]) {
+      if (!still.contains(r.key) && !ended.contains(r.key)) _releaseRetry(r);
       if (r.kind == ActivityKind.import && !still.contains(r.key)) unawaited(_dropIfCancelled(r.key));
       if (_oneLine.contains(r.kind) && !still.contains(r.key)) {
         // The last snapshot seen may be the one before the end: the batch
@@ -393,9 +397,26 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
   /// Writes [e] to the database (off the UI thread); it then shows where its time puts it.
   Future<void> add(LogEntry e) async {
     await _run(() async {
-      await e.save(_repo);
+      if (!await _moveBackupFailure(e)) await e.save(_repo);
     });
     await _refresh();
+  }
+
+  /// A backup that keeps failing for the same reason is one line, moved to the latest try;
+  /// a success in between ends the series.
+  Future<bool> _moveBackupFailure(LogEntry e) async {
+    if (e.item?.kind != ActivityKind.backup || !e.storedFailed) return false;
+    final last = await _repo.lastOfKind(e.kind);
+    if (last == null || last.failed == 0) return false;
+    final ok = ref.read(backupLastAtProvider);
+    if (ok != null && ok.millisecondsSinceEpoch >= last.at) return false;
+    // The file of the day is in some messages: the date does not make another reason.
+    String cause(Map<String, Object?>? d) => '${d?['error']}'.replaceAll(RegExp(r'\d{4}-\d{2}-\d{2}'), '');
+    if (cause(LogEntry.fromRow(last).detail) != cause(e.detail)) return false;
+    await _repo.update(last.id,
+        at: e.at.millisecondsSinceEpoch, done: 0, total: 0, failed: true, detail: jsonEncode(e.detail));
+    await _reloadPages(); // the line moves on top
+    return true;
   }
 
   /// The next page, when the list reaches its end.

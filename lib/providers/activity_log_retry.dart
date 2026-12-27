@@ -20,6 +20,7 @@ mixin _Retry on Notifier<ActivityLogState> {
   ActivityLogRepository get _repo;
   Future<T?> _run<T>(Future<T> Function() job);
   Future<void> _replace(int id);
+  Future<void> _reloadPages();
 
   /// Taps being served (a second one is refused at once) and rows retried in this session
   /// (a line held by an open detail may be older than its row).
@@ -34,16 +35,40 @@ mixin _Retry on Notifier<ActivityLogState> {
 
   /// The job of [c] ended and wrote its own line: the retried ones it came from stay retried.
   void _settleRetry(ActivityItem c) {
-    if (_pending.isEmpty) return;
+    for (final id in _takePending(c)) {
+      _run(() => _repo.settleRetry(id)); // logs its own failure
+    }
+  }
+
+  /// [c] left the running ones with no outcome: when it was cancelled, the old failure is retriable again.
+  void _releaseRetry(ActivityItem c) {
+    final cancelled = switch (c.ref) {
+      DownloadRef(:final id) =>
+        ref.read(downloadsProvider).any((d) => d.id == id && d.status == DownloadStatus.cancelled),
+      PodcastDownloadRef(:final episodeId) => !ref.read(podcastDownloadsProvider).any((d) => d.episodeId == episodeId),
+      ImportRef() || TransferRef() || null => false,
+    };
+    if (!cancelled) return;
+    for (final id in _takePending(c)) {
+      _retried.remove(id);
+      _run(() async {
+        await _repo.releaseRetries(id: id);
+        await _reloadPages();
+      });
+    }
+  }
+
+  /// The retried rows waiting for the job of [c], no longer pending.
+  List<int> _takePending(ActivityItem c) {
+    if (_pending.isEmpty) return const [];
     final job = switch (c.ref) {
       DownloadRef(:final id) => ref.read(downloadsProvider).firstWhereOrNull((d) => d.id == id)?.result.indexKey,
       PodcastDownloadRef(:final episodeId) => _episodeJob(episodeId),
       ImportRef() || TransferRef() || null => null,
     };
-    for (final id in [for (final e in _pending.entries) if (e.value == job) e.key]) {
-      _pending.remove(id);
-      _run(() => _repo.settleRetry(id)); // logs its own failure
-    }
+    final ids = [for (final e in _pending.entries) if (e.value == job) e.key];
+    ids.forEach(_pending.remove);
+    return ids;
   }
 
   RetryAvailability retryAvailability(LogEntry e) {

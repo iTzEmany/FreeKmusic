@@ -220,7 +220,15 @@ class PodcastDownloadsNotifier extends Notifier<List<EpisodeDownload>> {
     _pump();
   }
 
-  void cancel(int episodeId) => _tokens[episodeId]?.cancel();
+  /// A queued one has no token yet: it just leaves the queue.
+  void cancel(int episodeId) {
+    final token = _tokens[episodeId];
+    if (token != null) return token.cancel();
+    state = [
+      for (final d in state)
+        if (d.episodeId != episodeId || !d.active) d,
+    ];
+  }
 
   /// Cancels the running downloads of these episodes (the podcast is going away).
   void cancelAll(Iterable<int> episodeIds) => episodeIds.forEach(cancel);

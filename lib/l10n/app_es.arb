@@ -832,23 +832,6 @@
       }
     }
   },
-  "activityDownloadRetry": "Descarga, {title}, nuevo intento en {seconds} s ({attempt}/{max})",
-  "@activityDownloadRetry": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "seconds": {
-        "type": "int"
-      },
-      "attempt": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "searchCacheClear": "Vaciar caché de búsquedas",
   "searchCacheCount": "{count, plural, =0{Vacía} one{1 búsqueda guardada} other{{count} búsquedas guardadas}}",
   "searchCacheCleared": "Caché vaciada",
@@ -6588,5 +6571,19 @@
     }
   },
   "logSummaryOk": "Todo en orden",
-  "logRetryGone": "El episodio ya no está: vuelve a seguir el pódcast e inténtalo de nuevo."
+  "logRetryGone": "El episodio ya no está: vuelve a seguir el pódcast e inténtalo de nuevo.",
+  "activityDownloadRetrySoon": "Descarga, {title}, nuevo intento en breve ({attempt}/{max})",
+  "@activityDownloadRetrySoon": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "attempt": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

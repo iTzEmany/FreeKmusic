@@ -151,7 +151,7 @@ class LogRowTile extends ConsumerWidget {
       if (e.revertible)
         l.logCorrectionSem(CorrectionLines.ident(l, e.oldIdent), CorrectionLines.ident(l, e.newIdent)),
       time.format(e.at),
-    ].where((s) => s.isNotEmpty).join('. ');
+    ].where((s) => s.isNotEmpty).map(_noStop).join('. ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -169,6 +169,8 @@ class LogRowTile extends ConsumerWidget {
       ],
     );
   }
+
+  static String _noStop(String s) => s.endsWith('.') ? s.substring(0, s.length - 1) : s;
 
   Widget _content(BuildContext context, LogText text, String title, String short, String time) {
     final cc = context.cc;
@@ -207,7 +209,7 @@ class LogRowTile extends ConsumerWidget {
   Widget _underLine(BuildContext context, LogOutcome outcome, String short, String time, TextStyle? muted) {
     final s = logStateOf(context, outcome);
     // A cause that is a sentence loses its full stop before the comma.
-    final cause = short.endsWith('.') ? short.substring(0, short.length - 1) : short;
+    final cause = _noStop(short);
     return Text.rich(
       TextSpan(
         style: muted,

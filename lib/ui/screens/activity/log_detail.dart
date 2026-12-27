@@ -16,8 +16,11 @@ class LogDetailPage extends ConsumerWidget {
         : ref.watch(activityLogProvider.select(
             (s) => s.entries.firstWhereOrNull((e) => e.id == id) ?? s.attention.firstWhereOrNull((e) => e.id == id)));
     final shown = live ?? entry;
+    final text = logText(l, shown);
+    // When the heading below already is the title, the bar only names the screen.
+    final title = group.isNotEmpty || logObject(l, shown, text) == text.title ? l.activityLog : text.title;
     return Scaffold(
-      appBar: CcAppBar(title: group.isEmpty ? logText(l, shown).title : l.logDlGroup(group.length)),
+      appBar: CcAppBar(title: title),
       body: PageFrame.list(child: LogDetail(shown, group: group)),
     );
   }

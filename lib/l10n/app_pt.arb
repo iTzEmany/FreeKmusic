@@ -966,23 +966,6 @@
       }
     }
   },
-  "activityDownloadRetry": "Transferência, {title}, nova tentativa em {seconds} s ({attempt}/{max})",
-  "@activityDownloadRetry": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "seconds": {
-        "type": "int"
-      },
-      "attempt": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "searchCacheClear": "Esvaziar cache de pesquisas",
   "searchCacheCount": "{count, plural, =0{Vazia} one{1 pesquisa guardada} other{{count} pesquisas guardadas}}",
   "@searchCacheCount": {
@@ -6798,5 +6781,19 @@
     }
   },
   "logSummaryOk": "Está tudo bem",
-  "logRetryGone": "O episódio já não está disponível: volte a seguir o podcast e tente novamente."
+  "logRetryGone": "O episódio já não está disponível: volte a seguir o podcast e tente novamente.",
+  "activityDownloadRetrySoon": "Download, {title}, nova tentativa em breve ({attempt}/{max})",
+  "@activityDownloadRetrySoon": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "attempt": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

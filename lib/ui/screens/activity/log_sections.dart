@@ -39,7 +39,8 @@ class LogSectionHeader extends ConsumerWidget {
         ),
       ),
     );
-    if (!backdrop) return ColoredBox(color: cc.bg, child: body);
+    // As the day header of Cronologia: the page's own colour, see-through over a theme backdrop.
+    if (!backdrop) return ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: body);
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),

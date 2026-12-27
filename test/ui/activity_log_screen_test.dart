@@ -12,6 +12,7 @@ import 'package:codecore/data/repositories/track_identity.dart';
 import 'package:codecore/l10n/app_localizations_it.dart';
 import 'package:codecore/ui/screens/activity/activity_log_entry.dart' show logDayLabel;
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
+import 'package:codecore/ui/screens/activity/activity_sheet.dart' show activityTitle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -144,6 +145,40 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
+  testWidgets('the spoken row never ends a sentence twice', (tester) async {
+    await pump(tester, only: [
+      LogEntry(
+        id: 9,
+        at: noon,
+        item: const ActivityItem(kind: ActivityKind.enrichBackground, key: 'e', name: null, running: false),
+        detail: const {'noAnswer': true},
+      ),
+    ]);
+    expect(find.bySemanticsLabel(RegExp('in questo momento')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'\.\.')), findsNothing);
+  });
+
+  testWidgets('the detail page does not repeat its heading in the bar', (tester) async {
+    await pump(tester, only: [
+      LogEntry(
+        id: 9,
+        at: noon,
+        item: const ActivityItem(kind: ActivityKind.backup, key: 'b', name: null, running: false, failed: true),
+        detail: const {'error': 'boom'},
+      ),
+    ]);
+    await tester.tap(find.textContaining('boom'));
+    await tester.pumpAndSettle();
+    expect(find.text('Backup automatico non riuscito'), findsOneWidget);
+  });
+
+  test('a waiting retry says no seconds: the line does not tick', () {
+    final text = activityTitle(AppLocalizationsIt(), const ActivityItem(
+        kind: ActivityKind.download, key: 'dl-1', name: 'Uno', done: 2, total: 5, retryDelaySec: 58));
+    expect(text, isNot(contains('58')));
+    expect(text, contains('2/5'));
+  });
+
   testWidgets('a backup with no folder says it in the app language', (tester) async {
     await pump(tester, only: [
       LogEntry(
@@ -181,6 +216,8 @@ void main() {
       final box = find.descendant(of: header, matching: find.byType(ColoredBox));
       final blur = find.descendant(of: header, matching: find.byType(BackdropFilter));
       expect(box, backdrop && blurred ? findsNothing : findsOneWidget);
+      // With a page backdrop the header is see-through like the day header of Cronologia, never a band of `bg`.
+      if (backdrop && !blurred) expect(tester.widget<ColoredBox>(box).color.a, 0);
       expect(blur, backdrop && blurred ? findsOneWidget : findsNothing);
     });
   }

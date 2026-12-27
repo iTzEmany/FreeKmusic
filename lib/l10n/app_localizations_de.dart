@@ -1761,16 +1761,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String activityDownloadRetry(
-    String title,
-    int seconds,
-    int attempt,
-    int max,
-  ) {
-    return 'Download, $title, neuer Versuch in $seconds s ($attempt/$max)';
-  }
-
-  @override
   String get searchCacheClear => 'Suchcache leeren';
 
   @override
@@ -12134,4 +12124,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get logRetryGone =>
       'Die Folge ist nicht mehr da: Folge dem Podcast erneut und versuche es noch einmal.';
+
+  @override
+  String activityDownloadRetrySoon(String title, int attempt, int max) {
+    return 'Download, $title, neuer Versuch in Kürze ($attempt/$max)';
+  }
 }
