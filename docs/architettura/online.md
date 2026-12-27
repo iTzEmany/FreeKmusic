@@ -142,7 +142,7 @@ La notifica c'è su Android (`NotifyBridge.kt`) e sul computer (Linux e Windows,
 
 ### Radio
 
-`RadioBrowserClient.standard()` + `RadioCatalog` per il catalogo, `RadioRepository` per le stazioni salvate, `near_you` per le vicine, `icy_title` per il titolo in onda, `saved_refresh` per aggiornare le salvate. La pulizia cache non tocca le stazioni salvate. `RadioCatalog.country` condivide la lettura in corso di un paese (una richiesta); i generi vanno a pagine di 50 (`radioGenreProvider`), finite quando il server manda meno di 50 righe (contate prima di togliere quelle non riproducibili o ripetute).
+`RadioBrowserClient.standard()` + `RadioCatalog` per il catalogo, `RadioRepository` per le stazioni salvate, `near_you` per le vicine, `icy_title` per il titolo in onda e la divisione artista e titolo, `radio_aired` per «Appena passati», `saved_refresh` per aggiornare le salvate. La pulizia cache non tocca le stazioni salvate. `RadioCatalog.country` condivide la lettura in corso di un paese (una richiesta); i generi vanno a pagine di 50 (`radioGenreProvider`), finite quando il server manda meno di 50 righe (contate prima di togliere quelle non riproducibili o ripetute).
 
 ### Classifiche (Top 20 per genere)
 
@@ -151,6 +151,8 @@ La notifica c'è su Android (`NotifyBridge.kt`) e sul computer (Linux e Windows,
 ### Podcast
 
 `lib/services/podcast/`: `feed_fetcher` (Dio a flusso, max 20 MB, solo http/https), `podcast_service` (`refreshIfStale` a 6 ore), `episode_downloader`, `apple_podcasts` (ricerca iTunes), `ytm_podcast_sync`, `rss_parser`, `podcast_cleanup`.
+
+- **Capitoli e link (fase 272)**: `episode_extras.dart` legge dal feed `psc:chapters`, l'indirizzo `podcast:chapters` e i link della descrizione; il file JSON dei capitoli si chiede solo quando l'episodio è aperto nel player (`episodeDetailsProvider`: 1 MB, 15 s, 200 capitoli, copia su disco, annullato quando nessuno lo guarda). Trappola: il repository che legge i feed deve avere `info` (anche quello di `main.dart`).
 
 - **Potatura episodi** (fase 193.5, F-317): a ogni aggiornamento di un feed RSS (non YouTube Music, dove la pagina è parziale) `PodcastRepository.pruneGone` (`podcast_prune.dart`) cancella gli episodi assenti dal feed, pubblicati da oltre `kPodcastPruneDays` = 90 giorni, mai ascoltati e senza riga di libreria (`track_id` nullo: niente scaricati, in coda, in playlist, col cuore). Non c'è una colonna «visto l'ultima volta» (nessuna migrazione): valgono l'elenco del feed e la data di pubblicazione; senza data resta; un feed vuoto non pota. La descrizione di un episodio nuovo o aggiornato è limitata a 4000 unità UTF-16 (`capDescription`, senza spezzare una coppia surrogata); una riga esistente con una descrizione più lunga viene ridotta allo stesso modo al primo aggiornamento successivo (il confronto vede una modifica e la riscrive). La potatura non usa `NOT IN` (SQLite limita le variabili): legge i candidati vecchi e filtra in Dart, cancellando a gruppi di 500; un suo errore si registra e non fa fallire l'aggiornamento.
 

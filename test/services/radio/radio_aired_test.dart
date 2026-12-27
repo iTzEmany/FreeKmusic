@@ -1,0 +1,63 @@
+import 'dart:io';
+
+import 'package:codecore/core/radio/radio_station.dart';
+import 'package:codecore/services/radio/icy_title.dart';
+import 'package:codecore/services/radio/radio_aired.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/temp_dir.dart';
+
+const _station = RadioStation(id: 's1', name: 'Radio 105', streamUrl: 'https://radio.test/a');
+
+void main() {
+  test('splitting artist and title', () {
+    IcySong? split(String s) => splitIcyTitle(s, 'Radio 105');
+    expect(split('Queen - Radio Ga Ga'), (artist: 'Queen', title: 'Radio Ga Ga', doubtful: false));
+    expect(split('Queen – Radio Ga Ga - RADIO 105'), (artist: 'Queen', title: 'Radio Ga Ga', doubtful: false));
+    expect(split('A - B - C'), (artist: 'A', title: 'B - C', doubtful: true));
+    expect(split('Il notiziario'), (artist: '', title: 'Il notiziario', doubtful: true));
+    expect(split('QUEEN - RADIO GA GA')!.doubtful, isTrue);
+    expect(split('BeyoncÃ© - Halo')!.doubtful, isTrue);
+    expect(split('Jay-Z - Run This Town')!.artist, 'Jay-Z');
+    for (final nothing in ['', ' - ', 'radio105', 'Pubblicità', 'Advertisement', 'www.radio105.it']) {
+      expect(split(nothing), isNull, reason: nothing);
+    }
+  });
+
+  test('saved newest first, repeats and adverts skipped, gone after 7 days, cleared', () async {
+    final path = '${tempDir().path}/aired.json';
+    var now = DateTime(2026, 12, 27, 12);
+    RadioAiredStore open() => RadioAiredStore(() async => path, now: () => now);
+    final store = open();
+    final seen = <int>[];
+    final sub = store.watch().listen((l) => seen.add(l.length));
+    store.record(_station, 'Queen - Radio Ga Ga');
+    store.record(_station, 'queen - radio ga ga');
+    store.record(_station, 'Radio 105');
+    store.record(_station, 'Pubblicità');
+    now = now.add(const Duration(minutes: 4));
+    store.record(_station, 'ABBA - SOS');
+    expect([for (final s in await store.all()) s.title], ['SOS', 'Radio Ga Ga']);
+    await Future<void>.value();
+    await sub.cancel();
+    expect(seen.last, 2);
+
+    final again = open(); // read from disk
+    expect((await again.all()).first.artist, 'ABBA');
+    now = DateTime(2027, 1, 3, 12, 2);
+    expect([for (final s in await again.all()) s.title], ['SOS']);
+    await again.clear();
+    expect(await open().all(), isEmpty);
+    await store.close();
+    await again.close();
+  });
+
+  test('a broken file starts empty and is written again', () async {
+    final path = '${tempDir().path}/aired.json';
+    await File(path).writeAsString('{not json');
+    final store = RadioAiredStore(() async => path, now: () => DateTime(2026, 12, 27));
+    store.record(_station, 'ABBA - SOS');
+    expect(await store.all(), hasLength(1));
+    await store.close();
+  });
+}

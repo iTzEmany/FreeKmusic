@@ -17,6 +17,7 @@ import 'providers/player_streams.dart' show audioHandlerProvider;
 import 'providers/volume_zero_pause_provider.dart';
 import 'providers/podcast_providers.dart' show podcastOrphansStartProvider;
 import 'providers/offline_providers.dart' show offlineStartProvider;
+import 'providers/radio_providers.dart' show radioAiredStoreProvider;
 import 'providers/settings_providers.dart';
 import 'providers/share_hub.dart';
 import 'providers/genre_reread_providers.dart';
@@ -199,6 +200,7 @@ class CodecoreApp extends ConsumerWidget {
     final themeBackground = ref.watch(themeBackgroundProvider);
     ref.read(audioHandlerProvider)
       ..recordHistory = s.recordHistory
+      ..onAired = ref.read(radioAiredStoreProvider).record
       ..setNormalize(s.normalizeVolume)
       ..setSpeed(s.playbackSpeed)
       ..setTransition(

@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../core/app_log.dart';
 import '../core/paths.dart';
 import '../data/db/app_database.dart';
+import '../data/podcast/episode_info_store.dart';
 import '../data/repositories/podcast_repository.dart';
 import '../services/covers/cover_store.dart';
 import '../services/online/net/http_client.dart';
@@ -32,8 +33,14 @@ import 'episode_download.dart';
 
 export 'episode_download.dart';
 
+/// `<appSupportDir>/podcast_info`: chapters and links of the episodes (see [EpisodeInfoStore]).
+final episodeInfoStoreProvider = Provider<EpisodeInfoStore>((ref) => newEpisodeInfoStore());
+
+EpisodeInfoStore newEpisodeInfoStore() =>
+    EpisodeInfoStore(() async => p.join(await appSupportDir(), 'podcast_info'));
+
 final podcastRepositoryProvider = Provider<PodcastRepository>(
-  (ref) => PodcastRepository(ref.watch(databaseProvider)),
+  (ref) => PodcastRepository(ref.watch(databaseProvider), info: ref.watch(episodeInfoStoreProvider)),
 );
 
 /// The albumKey every episode of a podcast shares (its cover hangs on it).

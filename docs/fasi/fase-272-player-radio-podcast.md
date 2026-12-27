@@ -9,7 +9,7 @@ Scelte dell'utente: «+» sul brano in onda salva il primo risultato con «Annul
 Regole: file ≤ 600 righe, `build` ≤ 150; testi nelle 6 lingue; errori con `AppLog`; bersagli ≥ 48 dp, testo al 200 %; niente in più in background (D-1108); nessun pacchetto nuovo; nessuna ricerca online senza un tocco.
 
 ## Task
-- [ ] 272.1 I dati degli episodi: capitoli, link, orari
+- [x] 272.1 I dati degli episodi: capitoli, link, orari
   - Capitoli da `psc:chapters` (nel feed, nessuna richiesta in più) e da `podcast:chapters` (indirizzo JSON: una richiesta alla prima apertura dell'episodio, poi copia su disco; limiti su dimensione, numero e tempo; solo http/https). La descrizione tiene i link (oggi il lettore li scarta), sempre come testo e mai come HTML eseguito; gli orari nel testo diventano toccabili. Un feed ostile o rotto non ferma l'aggiornamento.
   - Fatto quando: test su feed veri ridotti, su capitoli disordinati, doppi, oltre la durata, senza titolo; un episodio già salvato prende i capitoli al primo aggiornamento.
 - [ ] 272.2 Il player dell'episodio (variante A)
@@ -34,3 +34,6 @@ Test mirati e `flutter analyze` verdi; confronto con il mockup da un agente indi
 Niente.
 
 ## Note di deviazione
+
+- 272.1: nessun passo di schema. Capitoli in linea, indirizzo del file e link stanno in `<appSupport>/podcast_info/` (`EpisodeInfoStore`), scritti a ogni lettura del feed: un episodio già salvato li ha dal primo aggiornamento. Con `psc:chapters` il file `podcast:chapters` non si chiede. Specifiche: https://podlove.org/simple-chapters/ , https://podcasting2.org/docs/podcast-namespace/tags/chapters , https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/examples/chapters/jsonChapters.md
+- 272.3: dati fatti, manca il pannello (lista, «Svuota», avviso a cronologia spenta).

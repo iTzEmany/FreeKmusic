@@ -56,7 +56,7 @@ import 'providers/karaoke_video_providers.dart';
 import 'providers/library_providers.dart';
 import 'providers/open_files_providers.dart' show openFilesProvider;
 import 'providers/offline_providers.dart' show offlineRepositoryProvider, pruneOrphanOfflineMarks;
-import 'providers/podcast_providers.dart' show podcastRepositoryProvider;
+import 'providers/podcast_providers.dart' show episodeInfoStoreProvider, newEpisodeInfoStore, podcastRepositoryProvider;
 import 'providers/player_providers.dart';
 import 'providers/player_streams.dart' show audioHandlerProvider, playbackPersistenceProvider, playerErrorsProvider;
 import 'services/platform/window_title.dart';
@@ -200,7 +200,8 @@ Future<void> main(List<String> args) async {
   final playlists = PlaylistRepository(db);
   final libraryQueries = LibraryQueries(db);
   final history = PlayHistoryRepository(db);
-  final podcasts = PodcastRepository(db);
+  final episodeInfo = newEpisodeInfoStore();
+  final podcasts = PodcastRepository(db, info: episodeInfo);
   final offline = OfflineRepository(db);
   final covers = CoverStore(
     Directory(await coversDir()),
@@ -387,6 +388,7 @@ Future<void> main(List<String> args) async {
       libraryQueriesProvider.overrideWithValue(libraryQueries),
       playHistoryRepositoryProvider.overrideWithValue(history),
       podcastRepositoryProvider.overrideWithValue(podcasts),
+      episodeInfoStoreProvider.overrideWithValue(episodeInfo),
       offlineRepositoryProvider.overrideWithValue(offline),
       radioRepositoryProvider.overrideWithValue(radioRepo),
       settingsStoreProvider.overrideWithValue(settingsStore),

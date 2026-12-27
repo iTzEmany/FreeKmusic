@@ -26,6 +26,7 @@ class RadioSession {
     required this.onAirChanged,
     required this.now,
     this.onRadioStart,
+    this.onAired,
   });
 
   /// Waits before the 1st, 2nd and 3rd new attempt when a radio stream drops.
@@ -60,6 +61,9 @@ class RadioSession {
   final void Function() onAirChanged;
   final DateTime Function() now;
   final void Function(RadioStation station)? onRadioStart;
+
+  /// Told each new non-empty «on air» text with its station.
+  final void Function(RadioStation station, String text)? onAired;
 
   String? _onAir;
   final _onAirController = StreamController<String?>.broadcast();
@@ -246,7 +250,9 @@ class RadioSession {
   void onStreamTitle(String? raw) {
     final radio = nowPlaying();
     if (radio == null) return;
-    _setOnAir(cleanIcyTitle(raw, radio.station.name));
+    final text = cleanIcyTitle(raw, radio.station.name);
+    _setOnAir(text);
+    if (text != null) onAired?.call(radio.station, text); // repeats are collapsed by the listener
   }
 
   void _setOnAir(String? value) {

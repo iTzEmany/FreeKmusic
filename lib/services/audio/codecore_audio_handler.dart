@@ -210,6 +210,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQue
 
   /// The listening history (`plays`) is written only while this is on.
   bool recordHistory = true;
+  void Function(RadioStation station, String text)? onAired; // «Appena passati», same switch
   // Set by dispose(): a load or a track end still in flight must not add to the closed streams.
   bool _disposed = false;
 
@@ -344,6 +345,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQue
       if (t != null && _remote == null) mediaItem.add(_toMediaItem(t));
     },
     now: () => _clock(), onRadioStart: onRadioStart,
+    onAired: (s, t) => recordHistory && wantsPlay ? onAired?.call(s, t) : null,
   );
 
   @override

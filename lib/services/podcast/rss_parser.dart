@@ -2,9 +2,8 @@ import 'dart:isolate';
 
 import 'package:xml/xml.dart';
 
-import '../../core/text_utils.dart';
-import '../../data/repositories/track_kinds.dart' show isHttpAddress;
 import '../../core/podcast/podcast_models.dart';
+import 'episode_extras.dart';
 
 /// Reads an RSS 2.0 podcast feed (with the `itunes:` tags) off the main
 /// isolate. Anything that is not RSS (Atom, an HTML page) is a
@@ -37,7 +36,7 @@ PodcastFeed parseFeedSync(String xml) {
   return PodcastFeed(
     title: _text(channel, 'title') ?? '',
     author: _text(channel, 'itunes:author') ?? _text(channel, 'author'),
-    description: _plain(_text(channel, 'description') ?? _text(channel, 'itunes:summary')),
+    description: plainText(_text(channel, 'description') ?? _text(channel, 'itunes:summary')),
     imageUrl: channel.getElement('itunes:image')?.getAttribute('href') ??
         channel.getElement('image')?.getElement('url')?.innerText.trim(),
     language: _text(channel, 'language'),
@@ -62,9 +61,6 @@ bool _isAudio(String url, String? type) {
   return dot >= 0 && _audioExtensions.contains(path.substring(dot + 1).toLowerCase());
 }
 
-bool _isPageLink(String l) =>
-    l.length <= 2048 && !RegExp(r'\s').hasMatch(l) && isHttpAddress(l) && (Uri.tryParse(l)?.host.isNotEmpty ?? false);
-
 PodcastEpisodeInfo? _episode(XmlElement item) {
   final enclosure = item.getElement('enclosure');
   final url = enclosure?.getAttribute('url')?.trim();
@@ -73,17 +69,20 @@ PodcastEpisodeInfo? _episode(XmlElement item) {
   if (!_isAudio(url, type)) return null;
   final guid = _text(item, 'guid') ?? url;
   // The first <link> that is a real page address (an empty one must not hide a later one).
-  final link = [for (final l in item.findElements('link')) l.innerText.trim()].where(_isPageLink).firstOrNull;
+  final link = [for (final l in item.findElements('link')) l.innerText.trim()].where(isWebAddress).firstOrNull;
   return PodcastEpisodeInfo(
     guid: guid,
-    title: _plain(_text(item, 'title')) ?? guid,
+    title: plainText(_text(item, 'title')) ?? guid,
     audioUrl: url,
     publishedAt: parseRfc822(_text(item, 'pubDate')),
     duration: parseItunesDuration(_text(item, 'itunes:duration')),
     mimeType: type == null || type.isEmpty ? null : type,
     sizeBytes: int.tryParse(enclosure.getAttribute('length')?.trim() ?? ''),
-    description: _plain(_text(item, 'description') ?? _text(item, 'itunes:summary') ?? _text(item, 'content:encoded')),
+    description: plainText(_text(item, 'description') ?? _text(item, 'itunes:summary') ?? _text(item, 'content:encoded')),
     link: link,
+    chapters: pscChapters(item, parseItunesDuration),
+    chaptersUrl: chaptersAddress(item),
+    links: descriptionLinks([_text(item, 'description'), _text(item, 'content:encoded'), _text(item, 'itunes:summary')]),
   );
 }
 
@@ -94,7 +93,7 @@ Duration? parseItunesDuration(String? raw) {
   final parts = raw.trim().split(':');
   if (parts.isEmpty || parts.length > 3) return null;
   final nums = [for (final p in parts) double.tryParse(p)];
-  if (nums.any((n) => n == null || n < 0)) return null;
+  if (nums.any((n) => n == null || !(n >= 0 && n <= 1e7))) return null; // also NaN and Infinity
   var seconds = 0.0;
   for (final n in nums) {
     seconds = seconds * 60 + n!;
@@ -138,17 +137,4 @@ DateTime? parseRfc822(String? raw) {
   final utc = DateTime.utc(year, month, day, hour, minute, second);
   if (utc.month != month) return null; // 31 Feb and the like
   return utc.subtract(offset);
-}
-
-final _tag = RegExp(r'<[^>]*>');
-final _breaks = RegExp(r'<\s*(?:br\s*/?|/p|/div|/li)\s*>', caseSensitive: false);
-
-/// A description as plain text: tags out (breaks become newlines), entities
-/// decoded, blank runs collapsed. Null for nothing.
-String? _plain(String? html) {
-  if (html == null) return null;
-  var s = html.replaceAll(_breaks, '\n').replaceAll(_tag, '');
-  s = htmlUnescape(s).replaceAll('&nbsp;', ' ').replaceAll(' ', ' ');
-  s = s.replaceAll(RegExp(r'[ \t]+'), ' ').replaceAll(RegExp(r' ?\n ?'), '\n').replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
-  return s.isEmpty ? null : s;
 }
