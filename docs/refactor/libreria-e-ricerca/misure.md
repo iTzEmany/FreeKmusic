@@ -80,7 +80,7 @@ Rispettata (+0,8 punti in media su > 16,7 ms, meno fotogrammi oltre 25 ms). La c
 | Scenario | Prima | Dopo | Esito |
 |---|---|---|---|
 | Libreria: Playlist, Album, Artisti (prima: cambio di lente; dopo: apri e torna) | 4,1/18,2 ms; 14,9 % | 1,8/11,1 ms; 0,6 % | Rispettata (gesti non identici) |
-| Lente della Libreria con «notte» | 4,8/8,1 ms; 0,4 % (454 frame) | 14,3/9,2 ms; 5,3 % (151 frame; un giro prima: 3,6 %) | **Non concludente**: jank sopra la soglia (base +2 punti), p95 dentro; 151 frame, 8 lenti, un giro. Nel codice non c’è una causa chiara (sotto) |
+| Lente della Libreria con «notte» | 4,8/8,1 ms; 0,4 % (454 frame) | 2,3/6,7 e 2,4/7,0 ms; 0,5 % e 0,6 % (887 e 823 frame; rimisura 271.1b) | Rispettata |
 | Cerca: ricerca «notte» e scorrimento | 5,8/18,2 ms; 10,4 % | 5,7/10,1 ms; 1,3 % | Rispettata |
 | Cerca: Musica, Podcast, Radio con rete vera | non esisteva | 4,1/9,6 ms; 2,3 % | Rispettata sul p95 (nessuna base) |
 | Cronologia, 25 lanci su e 25 giù, due giri | 2,8 % e 3,7 % (268.6) | 7,0/11,0 ms; 2,2 % e 7,3/14,1 ms; 3,2 % | Rispettata |
@@ -117,9 +117,21 @@ Soglia ≤ 2,0 %: **non rispettata** con gli effetti accesi (4,5 %). CPU S3 risp
 
 **Correzione** (27/12, da rimisurare sul telefono): la «dissolvenza, ruotate e scalate» era un `saveLayer` per copia (`FadeTransition`) e la copia non ridisegnava le immagini: le ricomponeva. Ora, durante apertura e chiusura, la copia è **una sola immagine ferma** (le due fuse una volta nella fase in cui si trovano) e il movimento aspetta, anche sotto: il primo fotogramma animato è uguale a quello fermo. L’opacità della seconda immagine sta sul pennello, senza livello. Prova: `now_playing_test` («a see-through player paints…»).
 
+**Rimisura** (27/12 sera, `app271.apk`, `e518ae36`; tema «3-4 colori» animato scritto nelle preferenze, tinta della copertina spenta, 3000 brani, permesso di lettura della musica revocato):
+
+| Barre / sfondo animato | > 16,7 ms | p95 build/raster ms |
+|---|---|---|
+| accese / acceso (due coppie) | 1,3 %, 3,1 %, 2,6 %, 2,0 % (mediana 2,3) | 4,0/13,9 · 4,7/13,2 · 2,9/12,4 · 2,8/13,2 |
+| spente / acceso | 1,4 % e 0,8 % | 3,1/12,0 e 2,9/11,9 |
+| accese / spento | 0,2 % e 0,0 % | 2,8/9,3 e 3,4/9,1 |
+
+Soglia ≤ 2,0 %: **non rispettata di poco** con gli effetti accesi (era 4,5 %). A vista (registrazione, sfondi «3-4 colori» e «macchie», con brano successivo a lettore aperto): apertura e chiusura senza salti né lampi (le copertine di prova sono quasi uguali fra loro).
+
+Altri controlli: `perf_background.py` parte con la UI nuova (riscaldamento e giro 1 di S1 a scala 0,05 completi; il giro 2 interrotto da me). Radio senza Wi-Fi: dopo circa 30 s di buffer il mini player dice «Mi collego…» come quello intero. Episodio in streaming senza Wi-Fi: fermo dopo circa 2 minuti di buffer; «Riprendi l'ultima coda» riparte da circa 2:07 (entro 10 s). Cuore di un brano in streaming rimosso e «Annulla»: **non provato** (tempo).
+
 ### Lente della Libreria (lettura del codice, 27/12)
 
-**Non concludente**: nessuna causa chiara. La ricerca parte dopo la pausa di battitura; i risultati si calcolano in un provider, una volta a ogni cambio dei dati e non in `build`; i nomi di artisti, album e playlist sono normalizzati una volta per elenco; l’indice dei brani si costruisce fuori dal thread dell’interfaccia; l’elenco ha al massimo 5 brani, 20 brani dai crediti e 3 voci per gruppo; le copertine sono decodificate alla misura mostrata. I pochi fotogrammi lenti (build p99 29 ms, 5 su 151) sono compatibili con il primo disegno di righe e scaffali tutti insieme, ma senza traccia non è provato. Si rimisura con due giri.
+Rimisurata due volte: sotto soglia (tabella sopra). Lettura del codice, nessuna causa chiara per i giri precedenti: la ricerca parte dopo la pausa di battitura; i risultati si calcolano in un provider, una volta a ogni cambio dei dati e non in `build`; i nomi di artisti, album e playlist sono normalizzati una volta per elenco; l’indice dei brani si costruisce fuori dal thread dell’interfaccia; l’elenco ha al massimo 5 brani, 20 brani dai crediti e 3 voci per gruppo; le copertine sono decodificate alla misura mostrata. I pochi fotogrammi lenti (build p99 29 ms, 5 su 151) sono compatibili con il primo disegno di righe e scaffali tutti insieme, ma senza traccia non è provato. Si rimisura con due giri.
 
 ### Cronologia, classifiche, prove a mano
 
