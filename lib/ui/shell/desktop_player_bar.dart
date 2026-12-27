@@ -166,7 +166,7 @@ class _TrackInfo extends ConsumerWidget {
         ? ref.watch(currentShadowRowProvider)
         : track;
     final onAir = radio == null ? null : ref.watch(onAirProvider).value;
-    final texts = radio == null ? null : radioTexts(l, radio, onAir);
+    final texts = radio == null ? null : radioTexts(l, radio, onAir, radioLinkOf(ref));
     final listeningOn = ref.watch(
       continueProvider.select((s) => s.listeningOnName),
     );
@@ -364,6 +364,8 @@ class _Center extends ConsumerWidget {
     final repeat = ref.watch(repeatProvider).value ?? PlayRepeat.off;
     final hasTrack = track != null;
     final episode = isEpisodeTrack(track);
+    final link = live ? radioLinkOf(ref) : null;
+    final lost = link?.retryAt != null;
     Widget skip(bool forward) => IconButton(
       tooltip: forward ? l.skipAhead30 : l.skipBack15,
       icon: SkipIcon(forward: forward, size: 28),
@@ -390,10 +392,16 @@ class _Center extends ConsumerWidget {
               PlayCircleButton(
                 size: 36,
                 playing: playing,
-                tooltip: hasTrack
+                icon: lost ? Icons.replay_rounded : null,
+                tooltip: lost
+                    ? l.retry
+                    : hasTrack
                     ? null
                     : emptyPlayerAction(l, ref.watch(lastQueueProvider).value),
-                onPressed: hasTrack
+                // Lost: not the toggle, which pauses during the wait.
+                onPressed: lost
+                    ? ref.read(audioHandlerProvider).play
+                    : hasTrack
                     ? ctrl.togglePlayPause
                     : ref.read(trackOpsProvider).playWhenEmpty,
               ),
@@ -418,9 +426,9 @@ class _Center extends ConsumerWidget {
             ],
           ),
         ),
-        if (live)
+        if (link != null)
           Text(
-            l.radioLive,
+            radioState(l, link),
             style: Theme.of(context).textTheme.labelMedium
                 ?.copyWith(color: cc.accentText),
           )

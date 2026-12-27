@@ -223,6 +223,32 @@ void main() {
     await f.h.dispose(t);
   });
 
+  for (final (where, size) in [('mini player', const Size(411, 850)), ('desktop bar', const Size(1280, 800))]) {
+    testWidgets('$where: connecting and lost as the full player, its button tries again', (t) async {
+      final bar = where == 'desktop bar';
+      final f = await RadioFixture.create(t, tempDir().path);
+      debugIsDesktopOverride = bar;
+      await f.open(t, Scaffold(body: Align(alignment: Alignment.bottomCenter, child: bar ? const DesktopPlayerBar() : const MiniPlayer())),
+          onAir: _song, size: size);
+      f.h.backend.stateC.add(BackendState.loading);
+      await f.settle(t);
+      expect(find.text('Mi collego…'), findsWidgets);
+      expect(find.textContaining('n diretta'), findsNothing);
+      f.h.backend.failing.add(kOnda.streamUrl);
+      f.h.backend.stateC.add(BackendState.error);
+      await f.settle(t);
+      expect(find.text('Connessione persa'), findsWidgets);
+      expect(find.textContaining('n diretta'), findsNothing);
+      f.h.backend.failing.clear();
+      final loads = f.h.backend.loadedUris.length;
+      await t.tap(find.byTooltip('Riprova'));
+      await f.settle(t);
+      expect(f.h.backend.loadedUris.length, loads + 1);
+      expect(find.byTooltip('Riprova'), findsNothing);
+      await f.h.dispose(t);
+    });
+  }
+
   testWidgets('pause during the wait of a lost radio: paused, no new attempt', (t) async {
     final f = await _open(t);
     for (final viaButton in [false, true]) {

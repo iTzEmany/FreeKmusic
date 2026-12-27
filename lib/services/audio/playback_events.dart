@@ -178,7 +178,10 @@ class PlaybackEvents {
     }
     final url = ls.url;
     if (url != null) {
-      if (!url.recovering) streams.onUrlError();
+      if (!url.recovering) {
+        bookmarks.save(); // a recovery that fails saves nothing
+        streams.onUrlError();
+      }
     } else if (current == null) {
       return;
     } else if (wasPaused || !ls.playWhenReady) {

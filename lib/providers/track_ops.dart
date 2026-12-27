@@ -198,16 +198,29 @@ class TrackOps {
 
   /// «Rimuovi dalla libreria» of saved streamed rows: they stay in playlists and history. Returns how many left.
   Future<int> removeSavedStreams(List<Track> rows) async {
-    final keys = <String>[];
+    var removed = 0;
     for (final t in rows) {
       final key = keyOfStreamPath(t.path);
-      if (t.kind == kStreamKind && t.saved && key != null) keys.add(key);
+      if (t.kind == kStreamKind && t.saved && key != null && await removeStream(key) != null) removed++;
     }
-    return _streams.unsaveMany(keys);
+    return removed;
   }
 
   /// The «saved» flag of the streamed track [key] (270.11: remove and «Annulla»); returns the rows changed.
   Future<int> setStreamSaved(String key, bool saved) => _streams.setSaved(key, saved);
+
+  /// Takes the saved stream [key] out of the library, heart included (Preferiti lists saved rows only, so the
+  /// players must not keep it filled). Null when nothing changed, else what puts both back.
+  Future<Future<void> Function()?> removeStream(String key) async {
+    final row = await _streams.streamRow(key);
+    if (await _streams.setSaved(key, false) == 0) return null;
+    final hearted = row != null && row.isFavorite;
+    if (hearted) await _writes.setFavorite(row.id, false);
+    return () async {
+      await _streams.setSaved(key, true);
+      if (hearted) await _writes.setFavoriteMany([row.id], true, keepDate: true);
+    };
+  }
 
   /// The library row of the file at [path], or null.
   Future<int?> idAtPath(String path) async => (await _repo.byPath(path))?.id;

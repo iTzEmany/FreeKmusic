@@ -62,7 +62,9 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
 
   // Every 200 ms: `positionStream` ticks every 16 ms when there is no length (a live radio), screen off too.
   @override
-  late final Stream<Duration> position = _player.createPositionStream();
+  // Not the place of an error event: Android sends it with the position of the last pause, seek or rebuffer.
+  late final Stream<Duration> position =
+      _player.createPositionStream().where((_) => _player.playbackEvent.errorCode == null);
 
   @override
   Stream<Duration?> get duration => _player.durationStream;

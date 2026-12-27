@@ -5,11 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/radio/radio_station.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/clock_provider.dart';
 import '../../../providers/nav_providers.dart' show searchHasMusicProvider;
-import '../../../providers/radio_providers.dart';
 import '../../../services/radio/icy_title.dart';
 import '../../theme/cover_tint.dart' show ringArcColor;
 import '../../theme/tokens.dart';
@@ -19,13 +17,6 @@ import '../../widgets/station_disc.dart';
 import '../radio/radio_actions.dart';
 import '../radio/radio_labels.dart';
 import '../radio/radio_station_sheet.dart' show openStationSite;
-
-typedef _Link = ({bool connecting, DateTime? retryAt});
-
-_Link _link(WidgetRef ref) => ref.watch(radioLinkProvider).value ?? (connecting: false, retryAt: null);
-
-String _state(AppLocalizations l, _Link link) =>
-    link.retryAt != null ? l.radioLost : (link.connecting ? l.radioConnecting : l.radioLive);
 
 /// The station's disc in a full, still ring (dim while not live) with the state written under it:
 /// it must not look like something loading.
@@ -39,7 +30,7 @@ class RadioCover extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
-    final link = _link(ref);
+    final link = radioLinkOf(ref);
     final lost = link.retryAt != null;
     final live = !lost && !link.connecting;
     final page = Scaffold.maybeOf(context)?.widget.backgroundColor;
@@ -74,7 +65,7 @@ class RadioCover extends ConsumerWidget {
                   children: [
                     Icon(Icons.circle, size: 8, color: lost ? cc.bg : cc.error),
                     Text(
-                      _state(l, link),
+                      radioState(l, link),
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: lost ? cc.bg : cc.text,
@@ -131,7 +122,7 @@ class RadioHeading extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
-    final line = [if (state) _state(l, _link(ref)), radioQualityLine(station)].where((e) => e.isNotEmpty).join(', ');
+    final line = [if (state) radioState(l, radioLinkOf(ref)), radioQualityLine(station)].where((e) => e.isNotEmpty).join(', ');
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
     return Row(
       children: [
@@ -176,7 +167,7 @@ class RadioOnAirCard extends ConsumerWidget {
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
-    final link = _link(ref);
+    final link = radioLinkOf(ref);
     final retryAt = link.retryAt;
     final song = retryAt != null || link.connecting ? null : splitIcyTitle(onAir, station.name);
     final (label, message) = retryAt != null

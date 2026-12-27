@@ -192,6 +192,7 @@ void main() {
     await t.tap(find.byType(LibraryMark));
     await settle(t);
     expect((await row(h, _a.id)).saved, isFalse);
+    expect((await row(h, _a.id)).isFavorite, isFalse, reason: 'out of the library, the players show no heart');
     expect(find.text('1 brano rimosso dalla libreria'), findsOneWidget);
 
     page.value = false;

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import '../../support/temp_dir.dart';
 
+import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/services/audio/audio_backend.dart';
@@ -11,6 +12,7 @@ import 'package:codecore/services/audio/online_entries.dart';
 import 'package:codecore/services/audio/play_queue.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/stream/stream_preparer.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
@@ -172,6 +174,23 @@ void main() {
       expect(preparer.restarted, ['youtube:v1']);
       expect(backend.loaded.single, endsWith('youtube_v1.m4a'));
       expect(backend.seeks.last, pos);
+    });
+
+    test('an episode whose stream fails for good keeps the last place reached', () async {
+      final id = await db.into(db.tracks).insert(TracksCompanion.insert(
+          path: 'stream:youtube:e1', title: 'Ep', albumKey: 'p', format: 'm4a', sizeBytes: 0, mtimeMs: 0,
+          addedAt: 0, kind: const Value(1), durationMs: const Value(3600000)));
+      preparer.urls['youtube:e1'] = (first, const {});
+      await handler.playQueue([QueueId(id)], 0);
+      backend.stateC.add(BackendState.playing);
+      backend.posC.add(const Duration(minutes: 5));
+      await pumpEventQueue();
+      backend.posC.add(const Duration(minutes: 5, seconds: 10)); // too soon for the periodic save
+      await pumpEventQueue();
+      preparer.failing.add('youtube:e1');
+      fail();
+      await until(() => failures.isNotEmpty);
+      expect((await TrackRepository(db).getById(id))!.resumePositionMs, 310000);
     });
   });
 }

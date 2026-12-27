@@ -37,10 +37,10 @@ class _Player extends AudioPlayerPlatform {
   @override
   Stream<PlayerDataMessage> get playerDataMessageStream => _data.stream;
 
-  void emit(ProcessingStateMessage state, {int? code, int index = 0}) => _events.add(PlaybackEventMessage(
+  void emit(ProcessingStateMessage state, {int? code, int index = 0, Duration at = Duration.zero}) => _events.add(PlaybackEventMessage(
         processingState: state,
         updateTime: DateTime(2026),
-        updatePosition: Duration.zero,
+        updatePosition: at,
         bufferedPosition: Duration.zero,
         duration: const Duration(seconds: 100),
         icyMetadata: null,
@@ -113,6 +113,18 @@ void main() {
     await pumpEventQueue();
     states.clear();
   }
+
+  test('the position an error carries is not a place: native leaves it at the last pause or seek', () async {
+    await backend.loadUri(uri);
+    final places = <Duration>[];
+    final sub = backend.position.listen(places.add);
+    addTearDown(sub.cancel);
+    platform.player!.emit(ProcessingStateMessage.ready, at: const Duration(minutes: 18));
+    await pumpEventQueue();
+    platform.player!.emit(ProcessingStateMessage.idle, code: 0, at: const Duration(minutes: 14));
+    await pumpEventQueue();
+    expect(places.last, const Duration(minutes: 18));
+  });
 
   test('an error while playing is told as error, once, with no idle beside it', () async {
     await playing();

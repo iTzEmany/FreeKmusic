@@ -11,10 +11,11 @@ import '../../providers/player_streams.dart' show PlayContext;
 import '../../providers/track_ops.dart';
 import '../theme/tokens.dart';
 import 'cc_tile.dart';
+import 'radio_now.dart';
 import 'track_art.dart';
 
 /// «Title, artist» of a song, for the line under «Niente in riproduzione».
-String songName(Track t) => t.artist == null ? t.title : '${t.title}, ${t.artist}';
+String songName(Track t) => (t.artist ?? '').isEmpty ? t.title : '${t.title}, ${t.artist}';
 
 /// The line under «Niente in riproduzione»: the last queue, else a hint.
 String emptyPlayerSubtitle(BuildContext context, LastQueue? last) => last == null
@@ -78,8 +79,8 @@ class EmptyPlayerBody extends ConsumerWidget {
             accent: true,
             icon: Icons.play_arrow_rounded,
             title: l.playerResumeLastQueue,
-            // An episode is not a «brano»: its name and podcast say enough.
-            subtitle: last.first.kind == kEpisodeKind
+            // An episode or a radio is not a «brano»: its name (and podcast) say enough.
+            subtitle: last.first.kind == kEpisodeKind || radioOfTrack(ref, last.first) != null
                 ? songName(last.first)
                 : l.playerResumeLastQueueSub(songName(last.first), l.tracksCount(last.count)),
             onTap: ctrl.resumeLastQueue,

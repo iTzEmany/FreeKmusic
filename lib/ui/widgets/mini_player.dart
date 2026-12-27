@@ -151,7 +151,8 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
     final width = MediaQuery.sizeOf(context).width;
 
     final radio = (!inJam && track != null) ? radioOfTrack(ref, track) : null;
-    final onAir = radio == null ? null : ref.watch(onAirProvider).value;
+    final link = radio == null ? null : radioLinkOf(ref);
+    final onAir = link == null || !radioIsLive(link) ? null : ref.watch(onAirProvider).value;
     final String title;
     final String subtitle;
     final bool playing;
@@ -170,7 +171,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
       final texts = radio == null
           ? null
           : onAir == null
-          ? radioTexts(l, radio, null)
+          ? radioTexts(l, radio, null, link!)
           : (title: song?.title ?? onAir, subtitle: l.radioLiveOn(radio.name));
       title = listeningOn == null ? texts?.title ?? t.title : l.continueListeningOn(listeningOn);
       final loading = ref.watch(streamLoadingProvider).value ?? false;
@@ -192,6 +193,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
       playing: playing,
       // «+» takes the place of the heart while a song is on air.
       song: radio == null || !ref.watch(searchHasMusicProvider) ? null : splitIcyTitle(onAir, radio.name),
+      lost: link?.retryAt != null,
     );
 
     return RiseIn(
@@ -240,6 +242,7 @@ class _MiniCard extends ConsumerWidget {
     required this.subtitle,
     required this.playing,
     required this.song,
+    required this.lost,
   });
 
   final bool inJam;
@@ -252,6 +255,9 @@ class _MiniCard extends ConsumerWidget {
   final String subtitle;
   final bool playing;
   final IcySong? song;
+
+  /// The radio is down: the button tries again, as the full player's does.
+  final bool lost;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -365,13 +371,15 @@ class _MiniCard extends ConsumerWidget {
                       ),
                     )
                   : null,
-              icon: playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              icon: lost ? Icons.replay_rounded : playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
               color: empty ? cc.accent : cc.text,
               size: 28,
               tooltip: empty
                   ? emptyPlayerAction(l, ref.watch(lastQueueProvider).value)
-                  : playing ? l.pause : l.play,
-              onPressed: empty
+                  : lost ? l.retry : playing ? l.pause : l.play,
+              onPressed: lost
+                  ? ref.read(audioHandlerProvider).play // not the toggle: during the wait that one pauses
+                  : empty
                   ? ref.read(trackOpsProvider).playWhenEmpty
                   : inJam
                   ? () => ref

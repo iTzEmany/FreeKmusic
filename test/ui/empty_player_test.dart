@@ -1,6 +1,8 @@
 import 'package:codecore/core/audio/queue_id.dart';
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
+import 'package:codecore/ui/widgets/empty_player.dart';
 import 'package:codecore/ui/widgets/mini_player.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -99,6 +101,23 @@ void main() {
     expect(h.handler.currentTrack?.title, 'Song 2');
     expect(h.handler.queueIds, hasLength(3));
     sem.dispose();
+    await t.pumpWidget(const SizedBox());
+    await h.dispose(t);
+  });
+
+  testWidgets('a radio as the last queue: no empty piece and no «brani»', (t) async {
+    final h = await Harness.create(t, radio: true);
+    await t.runAsync(() async {
+      await h.handler.playStations(const [
+        RadioStation(id: 'a', name: 'Radio Alfa', streamUrl: 'http://radio.test/a'),
+        RadioStation(id: 'b', name: 'Radio Beta', streamUrl: 'http://radio.test/b'),
+      ], 0);
+      await h.handler.stop();
+    });
+    await h.pump(t, const Scaffold(body: EmptyPlayerBody()));
+    await _settle(t);
+    expect(find.text('Radio Alfa'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'\d+ bran')), findsNothing);
     await t.pumpWidget(const SizedBox());
     await h.dispose(t);
   });

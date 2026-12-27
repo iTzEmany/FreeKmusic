@@ -170,9 +170,8 @@ Future<void> removeFromLibraryMark(BuildContext context, List<MarkSubject> subje
           ? SnackBarAction(
               label: l.undo,
               onPressed: () => fireAndLog(() async {
-                final ops = c.read(trackOpsProvider);
-                for (final k in r.removed) {
-                  await ops.setStreamSaved(k, true);
+                for (final undo in r.undo) {
+                  await undo();
                 }
               }(), 'undo remove from library'),
             )
@@ -188,7 +187,7 @@ Future<void> removeFromLibraryMark(BuildContext context, List<MarkSubject> subje
 
 /// Files first («Libera spazio», which only takes a file the app downloaded and nobody is playing), then
 /// the «saved» flag. [kept] counts the files that stayed: those songs are left as they were.
-Future<({List<String> removed, int kept, bool scanning})> _drop(ProviderContainer c, List<String> keys) async {
+Future<({List<String> removed, List<Future<void> Function()> undo, int kept, bool scanning})> _drop(ProviderContainer c, List<String> keys) async {
   final index = await c.read(downloadIndexProvider.future);
   final rows = <String, int>{};
   final kept = <String>{};
@@ -211,8 +210,13 @@ Future<({List<String> removed, int kept, bool scanning})> _drop(ProviderContaine
   }
   final ops = c.read(trackOpsProvider);
   final removed = <String>[];
+  final undo = <Future<void> Function()>[];
   for (final k in keys) {
-    if (!kept.contains(k) && await ops.setStreamSaved(k, false) > 0) removed.add(k);
+    if (kept.contains(k)) continue;
+    final back = await ops.removeStream(k);
+    if (back == null) continue;
+    removed.add(k);
+    undo.add(back);
   }
-  return (removed: removed, kept: kept.length, scanning: scanning);
+  return (removed: removed, undo: undo, kept: kept.length, scanning: scanning);
 }
