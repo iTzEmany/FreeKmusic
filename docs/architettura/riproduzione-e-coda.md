@@ -13,7 +13,7 @@ Lo stack audio, la coda (`PlayQueue`) con il blocco dell'utente, shuffle e ripet
 | Crossfade | `services/audio/crossfade_engine.dart` (`CrossfadeEngine`, due backend, `MirrorEqualizer`) |
 | Finestra del prossimo | `services/audio/next_window.dart` (`NextWindow`: `refresh`, `consume`, `invalidate`) |
 | Coda | `services/audio/play_queue.dart` (`PlayQueue`) |
-| Handler (facciata) | `services/audio/codecore_audio_handler.dart` (`CodecoreAudioHandler extends BaseAudioHandler with SeekHandler`): solo API pubblica che delega, più il cablaggio dei collaboratori |
+| Handler (facciata) | `services/audio/codecore_audio_handler.dart` (`CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, EpisodeSkips`, `episode_skips.dart`): solo API pubblica che delega, più il cablaggio dei collaboratori |
 | Collaboratori del handler (fasi 202 e 203) | tutti in `services/audio/`: `listen_tracker`, `episode_bookmarks`, `radio_session`, `karaoke_link`, `playable_finder`, `media_session_publisher`, `remote_link`, `track_loader`, `stream_loader`, `load_failure_policy`, `load_state`, `player_state`, `resume_restorer`, `queue_editor`, `playback_events`, `play_controls`, `window_control`, `volume_control` (vedi «Collaboratori del handler») |
 | Persistenza | `services/audio/playback_persistence.dart` (`PlaybackPersistence`) |
 | Riprese | `services/audio/resume_point.dart` |
@@ -188,14 +188,14 @@ Gli id di coda sono `QueueId` (`core/audio/queue_id.dart`; negativo = voce onlin
 
 ### Podcast
 
-Gli episodi sono `kind = 1`. Soglie: `kEpisodeEdge` 10 s, `kEpisodeHeardAt` 0.95 (ascoltato). Ripresa come sopra. Pulizia in `podcast_cleanup.dart`. Il giro in background dei feed e la notifica dei nuovi episodi sono in [online.md](online.md) (sezione Podcast).
+Gli episodi sono `kind = 1`. Soglie: `kEpisodeEdge` 10 s, `kEpisodeHeardAt` 0.95 (ascoltato). Ripresa come sopra. Salti: `rewind`/`fastForward` su un episodio sono 15 s indietro e 30 avanti (`EpisodeSkips`, fino a 1 s dalla fine; niente in Jam), per player, mini player, tastiera e notifica; la notifica aggiunge i due tasti (sotto Android 13 la versione piccola mostra salto, pausa, salto). Pulizia in `podcast_cleanup.dart`. Il giro in background dei feed e la notifica dei nuovi episodi sono in [online.md](online.md) (sezione Podcast).
 
 ### Ascolti e radio
 
 - Conteggio ascolti: `ListenTracker` (`begin`, `tick`, `end`, chiamato da `PlaybackEvents.onPosition`) scrive in `plays`.
 - `LoadState.shadowId` (la riga ombra a cui vanno gli ascolti di un brano online in coda) segue `QueueEditor.replaceQueueId` (riga ombra fusa in una scaricata: gli ascolti contano sulla riga tenuta) e si azzera in `QueueEditor.removeTracks` (la riga cancellata non riceve ascolti).
 - `replaceQueueId(old, new)` (in `QueueEditor`) è l'unico punto del riallaccio dopo una fusione di riga ombra: aggiorna coda (anche lo slot corrente, così «indietro» non porta a un id morto), `LoadState.shadowId`, `PlayerState.source`, il brano corrente e (`online?.rebindRow`) le voci online. Per una voce online in corso (id negativo) il brano corrente e il suo slot restano com'erano: continua in streaming. Chi fonde ne propaga l'id cancellato: `demoteToStream` e `rekeyStream` lo danno al callback `onMerged` a transazione chiusa (Libera spazio e sostituzione dei brani spariti lo girano a `replaceQueueId`), `mergeStreamRow` lo restituisce a promozione e download.
-- Radio: `playStations`, ritentativi e riconnessione, titolo in onda da ICY. Le stazioni sono `RadioEntry` con id negativo.
+- Radio: `playStations`, ritentativi e riconnessione, titolo in onda da ICY. Le stazioni sono `RadioEntry` con id negativo; casuale e ripeti sono messi da parte finché suona una radio. Caduta: nuovi tentativi dopo 2, 5 e 15 s sulla stessa stazione, poi `onFailure` e riposo; la pausa li ferma (`RadioSession.hold`) e ▶ ricollega, come dopo oltre 30 s di pausa; cuffie staccate e interruzioni fermano anche una radio in attesa (`radio_interruptions.dart`, Android). `radioLink` (collegamento in corso, ora del prossimo tentativo) alimenta il player. Ogni titolo nuovo va a «Appena passati» (`radio_aired.dart`) solo con la cronologia accesa e l’utente che vuole ascoltare.
 
 ## Invarianti da non rompere
 

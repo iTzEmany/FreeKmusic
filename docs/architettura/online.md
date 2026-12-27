@@ -38,7 +38,7 @@ Fuori da `online/`: `files/media_publisher.dart` e `lyrics/lyrics_translator(_ml
 | Testi | `online/catalog/lyrics_chain.dart` (`LyricsChain`), `lyrics/` (`lrc_parser`, `lyrics_translator(_mlkit)`, `romanization_resolver`, `hangul_romanizer`, `pinyin_dictionary`, `cedict_download`); `karaokeLyricsQuery`, `LyricsChain.find(ignoreDuration:)` |
 | Video karaoke | `karaoke_video/` (`karaoke_video.dart`: `isKaraokeVideo`, `karaokeVideoId`; `karaoke_video_cache.dart`: `KaraokeVideoCache`), `core/online/karaoke_video_source.dart` (`KaraokeVideoStream`, `KaraokeVideoSource`), `jam/jam_karaoke_video.dart` (`jamKaraokeVideoId`), `online/search/karaoke_filter.dart` (`karaokeResults`), `online/search/karaoke_channels.dart` (`kKnownKaraokeChannels`), `providers/karaoke_video_cache_providers.dart` |
 | Nuove uscite | `releases/` (`ReleaseCheckController`, `release_checker`, `check_schedule`, `auto_follow_service`, `release_diff`, `release_notification_text`) |
-| Radio | `radio/` (`RadioBrowserClient`, `RadioCatalog`, `radio_prefs`, `near_you`, `icy_title`, `saved_refresh`), `data/repositories/radio_repository.dart` |
+| Radio | `radio/` (`RadioBrowserClient`, `RadioCatalog`, `radio_prefs`, `near_you`, `icy_title`, `radio_aired`, `saved_refresh`), `data/repositories/radio_repository.dart` |
 | Provider enrich | `providers/enrich_completer_providers`, `recognition_providers`, `second_opinion_providers` |
 | Aggiornamento dall'app | `update/update_target.dart` (`detectUpdateTarget`, `pickUpdateAsset`, `selfInstalls`), `update/update_installer.dart`, `update/android_update.dart`, `update/desktop_update.dart`; `providers/update_providers.dart`; `online/net/update_checker.dart` (`UpdateInfo`, `UpdateAsset` con nome, URL, dimensione, `digest`) |
 | Android | `android/app/src/{full,lite}/kotlin/com/codecore/player/YtDlpChannel.kt`, `full/.../NewPipeUrl.kt`, `main/.../IncomingBridge.kt` |
@@ -143,6 +143,8 @@ La notifica c'è su Android (`NotifyBridge.kt`) e sul computer (Linux e Windows,
 ### Radio
 
 `RadioBrowserClient.standard()` + `RadioCatalog` per il catalogo, `RadioRepository` per le stazioni salvate, `near_you` per le vicine, `icy_title` per il titolo in onda e la divisione artista e titolo, `radio_aired` per «Appena passati», `saved_refresh` per aggiornare le salvate. La pulizia cache non tocca le stazioni salvate. `RadioCatalog.country` condivide la lettura in corso di un paese (una richiesta); i generi vanno a pagine di 50 (`radioGenreProvider`), finite quando il server manda meno di 50 righe (contate prima di togliere quelle non riproducibili o ripetute).
+
+Dal player: «Simili» (`similarRadiosProvider`: stesso genere e paese) chiede solo all’apertura della scheda; il «+» sul brano in onda (`radio_song_providers.dart`) cerca solo al tocco e prende da solo il primo risultato da `kRadioSureScore` (0,70) in su, altrimenti fa scegliere. Il titolo ICY c’è solo su Android: `just_audio_media_kit` non lo dà.
 
 ### Classifiche (Top 20 per genere)
 

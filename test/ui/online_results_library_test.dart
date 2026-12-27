@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/core/import_row.dart';
+import 'package:codecore/providers/library_add_providers.dart' show savedStreamKeysProvider;
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/smart_search_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
@@ -83,6 +84,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     int n = 5,
+    String? savedStream,
   }) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
@@ -97,6 +99,9 @@ void main() {
           artist: t.artist,
           durationMs: t.durationMs,
         ),
+      // A song saved for streaming from another video.
+      if (savedStream != null)
+        LibraryEntryLite(id: 999, title: 'Mother', artist: 'Pink Floyd', durationMs: 200000, path: 'stream:$savedStream'),
     ]);
     engine = StreamController<SmartSearchState>.broadcast();
     addTearDown(engine.close);
@@ -114,6 +119,7 @@ void main() {
         libraryIndexProvider.overrideWith((ref) async => index),
         downloadsProvider.overrideWith(() => downloads),
         downloadIndexProvider.overrideWith((ref) async => downloadIndex),
+        if (savedStream != null) savedStreamKeysProvider.overrideWith((ref) => Stream.value({savedStream})),
       ],
     );
   }
@@ -212,6 +218,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('nascost'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a result saved for streaming from another video has the outline check', (tester) async {
+    await open(tester, savedStream: 'ytm:other');
+    await emit(tester, best: [_row('a', 'Mother', artist: 'Pink Floyd')]);
+    final row = find.byKey(const ValueKey('row-a'));
+    expect(find.descendant(of: row, matching: markIcon(Icons.check_circle_outline_rounded)), findsOneWidget);
+    expect(find.descendant(of: row, matching: markIcon(Icons.check_circle_rounded)), findsNothing);
     await h.dispose(tester);
   });
 

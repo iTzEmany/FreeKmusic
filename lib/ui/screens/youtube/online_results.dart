@@ -278,11 +278,11 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
 
   /// Starts a download for each picked row that is not already in the library
   /// or on its way.
-  void _downloadSelection(Map<int, SmartResult> bySlot, Set<String> owned) {
+  void _downloadSelection(Map<int, SmartResult> bySlot, Map<String, String?> owned) {
     final picked = ref.read(selectionProvider(_selectionKey));
     startOnlineDownloads(context, ref, [
       for (final i in picked.orderedIds)
-        if (bySlot[i] case final r? when !owned.contains(r.primary.id)) r.primary,
+        if (bySlot[i] case final r? when !owned.containsKey(r.primary.id)) r.primary,
     ]);
     ref.read(selectionProvider(_selectionKey).notifier).clear();
   }
@@ -312,7 +312,7 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
         : ref.watch(smartSearchProvider(request));
     final s = async?.value;
     final inLibrary = s != null && s.showsLibrary;
-    final owned = s == null ? const <String>{} : ref.watch(ownedRowsProvider(s));
+    final owned = s == null ? const <String, String?>{} : ref.watch(ownedRowsProvider(s));
     final bestRows = s?.best ?? const <SmartResult>[];
     final othersRows = s?.others ?? const <SmartResult>[];
     final all = [...bestRows, ...othersRows];
@@ -440,7 +440,7 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
     List<(int, SmartResult)> others,
     bool selecting, {
     required bool showLibrary,
-    required Set<String> owned,
+    required Map<String, String?> owned,
   }) {
     final l = context.l10n;
     var n = 0;
@@ -451,7 +451,8 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
         SmartRow(
           key: ValueKey('row-${r.primary.id}'),
           row: r,
-          owned: owned.contains(r.primary.id),
+          owned: owned.containsKey(r.primary.id),
+          savedKey: owned[r.primary.id],
           index: i,
           selectionKey: _selectionKey,
           onArtistTap: _openArtist,

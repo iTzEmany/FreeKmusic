@@ -105,23 +105,27 @@ class _PodcastPreviewScreenState extends ConsumerState<PodcastPreviewScreen> {
   }
 
   /// The heart is a fact of its own: a show not saved yet is saved without following it, so the Library has it.
-  Future<bool> _toggleFavorite(PodcastPreview data) async {
-    if (_favoriting) return false;
-    _favoriting = true;
-    final ops = ref.read(podcastOpsProvider), toggle = ref.read(toggleFavoriteCollectionProvider);
+  /// Everything is read up front: «Annulla» calls it again when the page may be gone.
+  Future<bool> Function() _favoriteToggle(PodcastPreview data) {
+    final container = ProviderScope.containerOf(context);
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
-    try {
-      if (await ref.read(savedPodcastProvider(data.feedUrl).future) == null) await ops.save(data, followed: false);
-      await toggle(favoritePodcastKind, data.feedUrl);
-      return true;
-    } on Object catch (e, st) {
-      AppLog.w('podcast preview: heart failed', e, st);
-      if (messenger.mounted) showMsgOn(messenger, l.loadFailed);
-      return false;
-    } finally {
-      _favoriting = false;
-    }
+    return () async {
+      if (_favoriting) return false;
+      _favoriting = true;
+      final ops = container.read(podcastOpsProvider), toggle = container.read(toggleFavoriteCollectionProvider);
+      try {
+        if (await container.read(savedPodcastProvider(data.feedUrl).future) == null) await ops.save(data, followed: false);
+        await toggle(favoritePodcastKind, data.feedUrl);
+        return true;
+      } on Object catch (e, st) {
+        AppLog.w('podcast preview: heart failed', e, st);
+        if (messenger.mounted) showMsgOn(messenger, l.loadFailed);
+        return false;
+      } finally {
+        _favoriting = false;
+      }
+    };
   }
 
   Future<void> _play(
@@ -175,7 +179,7 @@ class _PodcastPreviewScreenState extends ConsumerState<PodcastPreviewScreen> {
                     onToggle: () =>
                         _toggleFollow(data, followedId),
                     favorite: ref.watch(isFavoriteCollectionProvider((kind: favoritePodcastKind, key: data.feedUrl))).value ?? false,
-                    onFavorite: () => _toggleFavorite(data),
+                    onFavorite: _favoriteToggle(data),
                   )
                 : _EpisodeTile(
                     episode: eps[i - 1],
