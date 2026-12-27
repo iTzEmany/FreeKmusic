@@ -9,6 +9,7 @@ import '../data/db/app_database.dart';
 import '../data/db/chunked.dart';
 import '../data/repositories/history_queries.dart';
 import '../data/repositories/play_history_repository.dart';
+import 'cache_for.dart' show shortRetry;
 import 'database_providers.dart';
 
 final historyQueriesProvider = Provider<HistoryQueries>(
@@ -56,7 +57,7 @@ class HistoryBlocks {
 /// [toNewest] from today; [search] filters by title, artist and album. The list follows the database by itself (new,
 /// removed and restored listens, edited tracks) without reading again what it holds.
 final historyBlocksProvider =
-    AsyncNotifierProvider.autoDispose<HistoryBlocksNotifier, HistoryBlocks>(HistoryBlocksNotifier.new);
+    AsyncNotifierProvider.autoDispose<HistoryBlocksNotifier, HistoryBlocks>(HistoryBlocksNotifier.new, retry: shortRetry);
 
 class HistoryBlocksNotifier extends AsyncNotifier<HistoryBlocks> {
   late HistoryQueries _queries;
@@ -88,7 +89,8 @@ class HistoryBlocksNotifier extends AsyncNotifier<HistoryBlocks> {
 
   bool _stale(int generation) => !ref.mounted || generation != _generation;
 
-  Future<void> _run(Future<void> Function(int generation) job) {
+  /// [background]: a failure is only logged, what is shown stays and the next change reads everything again.
+  Future<void> _run(Future<void> Function(int generation) job, {bool background = false}) {
     final generation = _generation;
     return _queue = _queue.then((_) async {
       if (_stale(generation)) return;
@@ -96,7 +98,11 @@ class HistoryBlocksNotifier extends AsyncNotifier<HistoryBlocks> {
         await job(generation);
       } on Object catch (e, st) {
         AppLog.e('history: read failed', e, st);
-        if (!_stale(generation)) state = AsyncError(e, st);
+        if (background) {
+          _tracksDirty = true;
+        } else if (!_stale(generation)) {
+          state = AsyncError(e, st);
+        }
       }
     });
   }
@@ -144,7 +150,9 @@ class HistoryBlocksNotifier extends AsyncNotifier<HistoryBlocks> {
     _typed = text.trim();
     _debounce?.cancel();
     _debounce = Timer(ref.read(historyDebounceProvider), () {
-      if (!ref.mounted || (_typed == _query && state.value?.query == _typed)) return;
+      final shown = ref.mounted ? state.value : null;
+      // [until] too: the answer of a jump made while typing was dropped.
+      if (!ref.mounted || (_typed == _query && shown?.query == _typed && shown?.until == _until)) return;
       _query = _typed;
       reload();
     });
@@ -158,6 +166,7 @@ class HistoryBlocksNotifier extends AsyncNotifier<HistoryBlocks> {
     state = AsyncData(now._copy(loadingMore: true));
     return _run((generation) async {
       try {
+        if (state.hasError) return; // a jump failed meanwhile: only [reload] goes on
         final held = state.requireValue.entries;
         final page = await _queries.page(
             before: held.isEmpty ? _start : historyCursorOf(held.last), trackIds: state.requireValue.matched);
@@ -176,11 +185,12 @@ class HistoryBlocksNotifier extends AsyncNotifier<HistoryBlocks> {
     if (updates.any((u) => u.table == _db.tracks.actualTableName)) _tracksDirty = true;
     if (_refreshQueued) return;
     _refreshQueued = true;
-    _run(_refresh);
+    _run(_refresh, background: true);
   }
 
-  /// Compares the ids of the loaded stretch (up to the newest) with what is held: only new listens are read with
-  /// their track, and held tracks are read again by id only when the tracks changed.
+  /// Compares the ids of the loaded stretch (up to the newest) with what is held: only listens that are new
+  /// or moved to another track (a download, a merge of copies) are read with it, and held tracks are read again by id
+  /// only when the tracks changed.
   Future<void> _refresh(int generation) async {
     _refreshQueued = false;
     final tracksDirty = _tracksDirty;
@@ -194,9 +204,9 @@ class HistoryBlocksNotifier extends AsyncNotifier<HistoryBlocks> {
       trackIds: matched,
     );
     final held = {for (final e in now.entries) e.play.id: e};
-    final added = [for (final id in ids) if (!held.containsKey(id)) id];
-    if (added.length > kHistoryBlock) {
-      // A merge brought more than a block: start over.
+    final added = [for (final MapEntry(:key, :value) in ids.entries) if (held[key]?.track.id != value) key];
+    if (added.where((id) => !held.containsKey(id)).length > kHistoryBlock || (ids.isEmpty && !now.atEnd)) {
+      // A merge brought more than a block, or all that was loaded is gone and older listens are left: start over.
       final next = await _first();
       if (!_stale(generation)) state = AsyncData(next);
       return;
@@ -216,7 +226,7 @@ class HistoryBlocksNotifier extends AsyncNotifier<HistoryBlocks> {
       held[e.play.id] = e;
     }
     if (_stale(generation)) return;
-    final entries = [for (final id in ids) ?held[id]];
+    final entries = [for (final id in ids.keys) ?held[id]];
     final current = state.requireValue;
     state = AsyncData(current._copy(
         entries: entries, loadingMore: current.loadingMore, moreError: current.moreError, matched: matched));

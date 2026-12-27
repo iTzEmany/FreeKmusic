@@ -6753,5 +6753,6 @@
       }
     }
   },
-  "historyActionFailed": "Não foi possível. Tente novamente."
+  "historyActionFailed": "Não foi possível. Tente novamente.",
+  "historyUndoGone": "A música já não existe: a reprodução não voltou ao histórico."
 }

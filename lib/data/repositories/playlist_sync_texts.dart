@@ -116,7 +116,14 @@ mixin _PlaylistSyncTexts {
       for (final m in marks)
         if (m.kind == TombstoneKind.play) int.tryParse(m.key),
     };
-    final clearedAt = marks.where((m) => m.kind == TombstoneKind.playsCleared).firstOrNull?.deletedAt;
+    var clearedAt = marks.where((m) => m.kind == TombstoneKind.playsCleared).firstOrNull?.deletedAt;
+    if (clearedAt != null && plays && remote.plays.isNotEmpty && clearedAt > nowMs() + kTombstoneMaxFuture.inMilliseconds) {
+      // Cleared with the clock ahead: real listens would stay out until that date, so it becomes now, and is saved.
+      AppLog.w('sync: the history was cleared with the clock ahead, date corrected');
+      clearedAt = nowMs();
+      await (_db.update(_db.syncTombstones)..where((t) => t.kind.equals(TombstoneKind.playsCleared)))
+          .write(SyncTombstonesCompanion(deletedAt: Value(clearedAt)));
+    }
     final newPlays = <PlayEntry>[];
     for (final p in plays ? remote.plays : const <PlayEntry>[]) {
       if (removed.contains(p.playedAt) || (clearedAt != null && p.playedAt <= clearedAt)) continue;

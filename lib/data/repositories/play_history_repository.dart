@@ -118,19 +118,22 @@ class PlayHistoryRepository {
       });
 
   /// «Annulla»: puts [rows] back with their ids and drops their marks. A row whose mark is gone (cleared since, or
-  /// already brought back by a backup) or whose track is gone is left out.
-  Future<void> restore(List<Play> rows) => _db.transaction(() async {
+  /// already brought back by a backup) or whose track is gone is left out; in the second case the mark goes too, so a
+  /// sync can still bring the listen. Returns how many came back.
+  Future<int> restore(List<Play> rows) => _db.transaction(() async {
         final marks = SyncTombstoneRepository(_db);
-        final back = [
+        final marked = [
           for (final r in rows)
-            if (await marks.deletedAt(TombstoneKind.play, '${r.playedAt}') != null &&
-                await (_db.select(_db.tracks)..where((t) => t.id.equals(r.trackId))).getSingleOrNull() != null)
-              r,
+            if (await marks.deletedAt(TombstoneKind.play, '${r.playedAt}') != null) r,
         ];
-        for (final r in back) {
-          await _db.into(_db.plays).insert(r, mode: InsertMode.insertOrIgnore);
+        var back = 0;
+        for (final r in marked) {
           await marks.clear(TombstoneKind.play, '${r.playedAt}');
+          if (await (_db.select(_db.tracks)..where((t) => t.id.equals(r.trackId))).getSingleOrNull() == null) continue;
+          await _db.into(_db.plays).insert(r, mode: InsertMode.insertOrIgnore);
+          back++;
         }
+        return back;
       });
 
   /// «Svuota»: forgets every listen here and marks the moment, so a sync brings none of them back. Play counts,
@@ -138,18 +141,19 @@ class PlayHistoryRepository {
   Future<int> clear() => _db.transaction(() async {
         final now = nowMs();
         // Dated ahead of now (a wrong clock): the date of the clear does not cover them, a mark each does.
-        final ahead = await (_db.select(_db.plays)..where((p) => p.playedAt.isBiggerThanValue(now))).get();
+        await _db.customInsert(
+          'INSERT OR REPLACE INTO sync_tombstones (kind, key, deleted_at) '
+          'SELECT DISTINCT ?, CAST(played_at AS TEXT), ? FROM plays WHERE played_at > ?',
+          variables: [Variable.withString(TombstoneKind.play), Variable.withInt(now), Variable.withInt(now)],
+          updates: {_db.syncTombstones},
+        );
         final gone = await _db.delete(_db.plays).go();
-        final marks = SyncTombstoneRepository(_db);
         await _db.customUpdate(
           'DELETE FROM sync_tombstones WHERE kind = ? AND CAST(key AS INTEGER) <= ?',
           variables: [Variable.withString(TombstoneKind.play), Variable.withInt(now)],
           updates: {_db.syncTombstones},
         );
-        await marks.record(TombstoneKind.playsCleared, kPlaysClearedKey, at: now);
-        for (final r in ahead) {
-          await marks.record(TombstoneKind.play, '${r.playedAt}', at: now);
-        }
+        await SyncTombstoneRepository(_db).record(TombstoneKind.playsCleared, kPlaysClearedKey, at: now);
         return gone;
       });
 }

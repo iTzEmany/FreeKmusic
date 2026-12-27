@@ -12140,4 +12140,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get historyActionFailed => 'Não foi possível. Tente novamente.';
+
+  @override
+  String get historyUndoGone =>
+      'A música já não existe: a reprodução não voltou ao histórico.';
 }

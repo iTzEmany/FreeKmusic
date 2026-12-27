@@ -12024,4 +12024,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get historyActionFailed =>
       'Das hat nicht geklappt. Versuche es erneut.';
+
+  @override
+  String get historyUndoGone =>
+      'Der Titel ist nicht mehr da: Die Wiedergabe konnte nicht in den Verlauf zurück.';
 }

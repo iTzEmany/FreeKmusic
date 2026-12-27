@@ -11975,4 +11975,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get historyActionFailed => 'Operazione non riuscita. Riprova.';
+
+  @override
+  String get historyUndoGone =>
+      'Il brano non c’è più: l’ascolto non è tornato nella cronologia.';
 }

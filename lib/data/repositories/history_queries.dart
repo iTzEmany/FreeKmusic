@@ -69,17 +69,17 @@ class HistoryQueries {
           _entry(r),
       ];
 
-  /// The ids of the listens from [from] (included) to [to] (excluded), newest first; null = no bound.
-  Future<List<int>> ids({HistoryCursor? from, HistoryCursor? to, List<int>? trackIds}) async => [
+  /// The listens from [from] (included) to [to] (excluded), newest first, as id -> track id; null = no bound.
+  Future<Map<int, int>> ids({HistoryCursor? from, HistoryCursor? to, List<int>? trackIds}) async => {
         for (final r in await _q(
-          historyPageSql(before: to != null, from: from != null, trackIds: trackIds, columns: 'p.id AS p_id'),
+          historyPageSql(before: to != null, from: from != null, trackIds: trackIds, columns: 'p.id AS p_id, p.track_id AS p_track'),
           [
             if (to != null) ...[to.playedAt, to.id],
             if (from != null) ...[from.playedAt, from.id],
           ],
         ))
-          r.read<int>('p_id'),
-      ];
+          r.read<int>('p_id'): r.read<int>('p_track'),
+      };
 
   /// The listens [playIds] with their tracks, in no given order.
   Future<List<HistoryEntry>> byIds(List<int> playIds) => inChunks(

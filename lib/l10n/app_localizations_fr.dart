@@ -12186,4 +12186,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyActionFailed => 'L’opération a échoué. Réessayez.';
+
+  @override
+  String get historyUndoGone =>
+      'Le titre n’est plus là : l’écoute n’a pas pu revenir dans l’historique.';
 }

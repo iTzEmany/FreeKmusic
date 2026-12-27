@@ -6753,5 +6753,6 @@
       }
     }
   },
-  "historyActionFailed": "L’opération a échoué. Réessayez."
+  "historyActionFailed": "L’opération a échoué. Réessayez.",
+  "historyUndoGone": "Le titre n’est plus là : l’écoute n’a pas pu revenir dans l’historique."
 }

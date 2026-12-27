@@ -5,6 +5,7 @@ import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/history_providers.dart';
 import 'package:codecore/ui/screens/history/history_calendar.dart';
+import 'package:codecore/ui/screens/history/history_list.dart' show HistoryDayHeader;
 import 'package:codecore/ui/screens/history/history_screen.dart';
 import 'package:codecore/ui/screens/history/history_week_strip.dart';
 import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
@@ -12,6 +13,7 @@ import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
 import 'package:codecore/ui/widgets/alpha_scroller.dart' show alphaScrollerMinItems;
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,7 +41,8 @@ class _Broken extends HistoryQueries {
 
   @override
   Future<List<HistoryEntry>> page({HistoryCursor? before, List<int>? trackIds, int limit = kHistoryBlock}) async {
-    if (failFirst || (before != null && failMore)) throw StateError('no database');
+    // An [Exception], as the database's own: Riverpod reads those again before it gives up.
+    if (failFirst || (before != null && failMore)) throw Exception('no database');
     return super.page(before: before, trackIds: trackIds, limit: limit);
   }
 }
@@ -58,8 +61,10 @@ void main() {
     double textScale = 1,
     Widget home = const HistoryScreen(),
     HistoryQueries Function(AppDatabase db)? queries,
+    Duration debounce = Duration.zero,
+    DateTime? now,
   }) async {
-    nowMsOverride = () => _now.millisecondsSinceEpoch;
+    nowMsOverride = () => (now ?? _now).millisecondsSinceEpoch;
     addTearDown(() => nowMsOverride = null);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -84,7 +89,7 @@ void main() {
     }
     await h.store.writeSettings(AppSettings(recordHistory: recordHistory));
     await h.pump(tester, home, textScale: textScale, extraOverrides: [
-      historyDebounceProvider.overrideWithValue(Duration.zero),
+      historyDebounceProvider.overrideWithValue(debounce),
       if (queries != null) historyQueriesProvider.overrideWithValue(queries(h.db)),
     ]);
     await _settle(tester);
@@ -118,6 +123,9 @@ void main() {
     await tester.tap(find.text('Song 1'));
     await _settle(tester);
     expect(h.handler.currentTrack?.title, 'Song 1');
+    await tester.tap(find.text('Song 2'));
+    await _settle(tester);
+    expect(h.handler.currentTrack?.title, 'Song 2', reason: 'the second day counts the rows of the first');
     await h.dispose(tester);
   });
 
@@ -132,11 +140,19 @@ void main() {
     await _settle(tester);
     expect(find.text('Ascolto rimosso dalla cronologia'), findsOneWidget);
     expect(find.text('× 2'), findsOneWidget);
+    expect(find.textContaining('21:44'), findsOneWidget, reason: 'the newest one went');
     expect(find.text('3 ascolti, 3 min'), findsOneWidget);
     await tester.tap(find.text('Annulla'));
     await _settle(tester);
     expect(find.text('× 3'), findsOneWidget);
     expect(find.text('4 ascolti, 4 min'), findsOneWidget);
+
+    await menuOf(tester, 'Song 0');
+    await tester.ensureVisible(find.text('Rimuovi tutti e 3 gli ascolti'));
+    await tester.tap(find.text('Rimuovi tutti e 3 gli ascolti'));
+    await _settle(tester);
+    final left = (await tester.runAsync(() => h.db.select(h.db.plays).get()))!;
+    expect({for (final p in left) p.playedAt}, {_ms(20, 21, 20), _ms(19, 23, 12), _ms(14, 9)});
 
     await menuOf(tester, 'Song 2');
     expect(find.text('Esce anche dalle statistiche'), findsOneWidget);
@@ -280,12 +296,95 @@ void main() {
   testWidgets('a failed first read offers «Riprova» and the Registro', (tester) async {
     late _Broken broken;
     await open(tester, queries: (db) => broken = _Broken(db, failFirst: true));
+    await _settle(tester); // the three quick new tries
     expect(find.text('Non riesco a leggere la cronologia'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Apri il Registro'), findsOneWidget);
     broken.failFirst = false;
     await tester.tap(find.widgetWithText(FilledButton, 'Riprova'));
     await _settle(tester);
     expect(find.text('Oggi'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('clearing after a jump shows the empty state, and the listens made after', (tester) async {
+    await open(tester, size: const Size(400, 1400));
+    await tester.tap(find.byKey(const ValueKey('day-14')));
+    await _settle(tester);
+    await tester.tap(find.byTooltip('Svuota cronologia'));
+    await _settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Svuota cronologia'));
+    await _settle(tester);
+    expect(find.text('La cronologia è vuota'), findsOneWidget);
+    await tester.runAsync(() => PlayHistoryRepository(h.db).start(tracks[1].id, _ms(20, 22, 59)));
+    await _settle(tester);
+    expect(find.text('Song 1'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('after a jump a search finds the later listens; erased at once, the list is back to today',
+      (tester) async {
+    await open(tester, size: const Size(400, 1400), debounce: const Duration(milliseconds: 250));
+    await tester.tap(find.byKey(const ValueKey('day-14')));
+    await _settle(tester);
+    expect(find.text('Oggi'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'x');
+    // The answer of the jump to today comes in while the letter is there: fake time stands, so the search waits.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // negative wait: that answer must be dropped
+    await tester.enterText(find.byType(TextField), '');
+    await _settle(tester);
+    expect(find.text('Oggi'), findsOneWidget);
+    expect(day('scelto'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('day-14')));
+    await _settle(tester);
+    await tester.enterText(find.byType(TextField), 'song 1');
+    await _settle(tester);
+    expect(find.text('Oggi'), findsOneWidget);
+    expect(find.text('1 trovato'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('at 200% a week whose title takes more lines than the first one fits', (tester) async {
+    // «1 giu – 7 giu» on top at first, then «25 mag – 31 mag».
+    await open(tester,
+        size: const Size(360, 800),
+        textScale: 2,
+        withData: false,
+        now: DateTime(2026, 6, 7, 23));
+    await tester.runAsync(() async {
+      for (var i = 0; i < 40; i++) {
+        await PlayHistoryRepository(h.db)
+            .start(tracks[i % 2].id, DateTime(2026, 5, 31, 22).millisecondsSinceEpoch - i * 60000, msPlayed: 60000);
+      }
+    });
+    await _settle(tester);
+    tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!.jumpTo(1500);
+    await _settle(tester);
+    expect(find.text('25 mag – 31 mag'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    final title = tester.getRect(find.text('25 mag – 31 mag'));
+    final box = tester.getRect(find.ancestor(of: find.text('25 mag – 31 mag'), matching: find.byType(CalendarTitle)));
+    expect(title.height, lessThanOrEqualTo(box.height));
+    final painter = TextPainter(
+        text: tester.renderObject<RenderParagraph>(find.text('25 mag – 31 mag')).text,
+        textDirection: TextDirection.ltr,
+        textScaler: const TextScaler.linear(2))
+      ..layout(maxWidth: title.width);
+    expect(box.height, greaterThanOrEqualTo(painter.height));
+    painter.dispose();
+    await h.dispose(tester);
+  });
+
+  testWidgets('on a short page a tapped day ends right under the strip', (tester) async {
+    await open(tester, size: const Size(700, 280), extra: 60);
+    final controller = tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!;
+    controller.jumpTo(1200);
+    await _settle(tester);
+    await tester.tap(find.descendant(of: find.byType(HistoryWeekStrip), matching: day('10 dicembre')));
+    await _settle(tester);
+    final strip = tester.getRect(find.byType(HistoryWeekStrip));
+    final title = tester.getRect(find.byWidgetPredicate((w) => w is HistoryDayHeader && w.selected));
+    expect(title.top, moreOrLessEquals(strip.bottom, epsilon: 1));
     await h.dispose(tester);
   });
 

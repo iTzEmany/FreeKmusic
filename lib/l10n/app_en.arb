@@ -6546,5 +6546,6 @@
       }
     }
   },
-  "historyActionFailed": "That didn’t work. Try again."
+  "historyActionFailed": "That didn’t work. Try again.",
+  "historyUndoGone": "The track is gone: the play could not go back into the history."
 }

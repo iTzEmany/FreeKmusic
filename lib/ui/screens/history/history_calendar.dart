@@ -88,9 +88,11 @@ class DayCell extends StatelessWidget {
     required this.enabled,
     required this.height,
     required this.onTap,
+    this.focusNode,
   });
 
   final DateTime day;
+  final FocusNode? focusNode;
   final int plays;
   final bool today, selected, enabled;
   final double height;
@@ -134,6 +136,7 @@ class DayCell extends StatelessWidget {
               child: Material(
                 type: MaterialType.transparency,
                 child: InkWell(
+                  focusNode: focusNode,
                   onTap: enabled ? onTap : null,
                   borderRadius: radius,
                   child: Column(
@@ -178,7 +181,7 @@ class DayCell extends StatelessWidget {
 
 /// The month: title, arrows, seven columns from the language's first day of the week. PageUp and PageDown
 /// change the month; arrows and Enter are the framework's.
-class HistoryCalendar extends StatelessWidget {
+class HistoryCalendar extends StatefulWidget {
   const HistoryCalendar({
     super.key,
     required this.month,
@@ -215,13 +218,44 @@ class HistoryCalendar extends StatelessWidget {
       titleHeight + CalendarSizes.weekdays(context) + _weeks(context, month) * CalendarSizes.cell(context);
 
   @override
+  State<HistoryCalendar> createState() => _HistoryCalendarState();
+}
+
+class _HistoryCalendarState extends State<HistoryCalendar> {
+  /// One per day number: a month change keeps the keyboard on the same day.
+  final _nodes = List.generate(31, (_) => FocusNode());
+
+  @override
+  void didUpdateWidget(HistoryCalendar old) {
+    super.didUpdateWidget(old);
+    if (old.month == widget.month) return;
+    final focused = _nodes.indexWhere((n) => n.hasPrimaryFocus);
+    if (focused < 0) return;
+    final month = widget.month, today = widget.today;
+    // The last day that can be picked, when the month is shorter or not over.
+    final last = month == monthOf(today) ? today.day : DateTime(month.year, month.month + 1, 0).day;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _nodes[math.min(focused, last - 1)].requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final n in _nodes) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final material = MaterialLocalizations.of(context);
-    final offset = _offset(context, month);
+    final HistoryCalendar(:month, :today, :first, :titleHeight, :onMonth, :onTitle) = widget;
+    final offset = HistoryCalendar._offset(context, month);
     final days = DateTime(month.year, month.month + 1, 0).day;
     final cell = CalendarSizes.cell(context);
-    final back = first != null && month.isAfter(monthOf(first!));
+    final back = first != null && month.isAfter(monthOf(first));
     final forward = month.isBefore(monthOf(today));
     void previous() {
       if (back) onMonth(DateTime(month.year, month.month - 1));
@@ -242,7 +276,7 @@ class HistoryCalendar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             CalendarTitle(
-              title: titleOf(context, month),
+              title: HistoryCalendar.titleOf(context, month),
               height: titleHeight,
               onTap: onTitle,
               actions: [
@@ -275,7 +309,7 @@ class HistoryCalendar extends StatelessWidget {
                 ),
               ),
             ),
-            for (var week = 0; week < _weeks(context, month); week++)
+            for (var week = 0; week < HistoryCalendar._weeks(context, month); week++)
               Row(
                 children: [
                   for (var slot = week * 7; slot < week * 7 + 7; slot++)
@@ -290,6 +324,7 @@ class HistoryCalendar extends StatelessWidget {
 
   Widget _cell(int number, int days, double height) {
     if (number < 1 || number > days) return SizedBox(height: height);
+    final HistoryCalendar(:month, :today, :totals, :selected, :onDay) = widget;
     final day = DateTime(month.year, month.month, number);
     return DayCell(
       key: ValueKey('day-$number'),
@@ -299,6 +334,7 @@ class HistoryCalendar extends StatelessWidget {
       selected: day == selected,
       enabled: !day.isAfter(today),
       height: height,
+      focusNode: _nodes[number - 1],
       onTap: () => onDay(day),
     );
   }

@@ -18495,6 +18495,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Operazione non riuscita. Riprova.'**
   String get historyActionFailed;
+
+  /// No description provided for @historyUndoGone.
+  ///
+  /// In it, this message translates to:
+  /// **'Il brano non c’è più: l’ascolto non è tornato nella cronologia.'**
+  String get historyUndoGone;
 }
 
 class _AppLocalizationsDelegate

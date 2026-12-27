@@ -12003,4 +12003,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyActionFailed => 'No ha funcionado. Inténtalo de nuevo.';
+
+  @override
+  String get historyUndoGone =>
+      'La canción ya no está: la escucha no ha vuelto al historial.';
 }

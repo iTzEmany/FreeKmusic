@@ -167,4 +167,51 @@ void main() {
     await a.sync.apply(plan, applyCollections: true, resolver: await a.sync.resolver());
     expect(await a.listens(), isEmpty);
   });
+
+  test('cleared with the clock ahead: once it is right, a sync lets the later listens in and the old ones stay out',
+      () async {
+    await b.listen(_june(1));
+    nowMsOverride = () => _ms(DateTime(2030));
+    await a.history.clear();
+    nowMsOverride = () => _ms(_now);
+    await a.pull(b);
+    expect(await a.listens(), isEmpty);
+    await b.listen(_june(16));
+    nowMsOverride = () => _ms(_june(18));
+    await a.pull(b);
+    expect(await a.listens(), [_ms(_june(16))]);
+  });
+
+  test('cleared while the preview is open: its listens do not come in', () async {
+    await b.listen(_june(1));
+    final plan = await a.planFrom(b);
+    expect(plan.collections.tables.plays, hasLength(1));
+    await a.history.clear();
+    await a.sync.apply(plan, applyCollections: true, resolver: await a.sync.resolver());
+    expect(await a.listens(), isEmpty);
+  });
+
+  test('«Annulla» after a sync puts the listen back once', () async {
+    final id = await a.listen(_june(1));
+    await b.pull(a);
+    final removed = await a.history.remove([id]);
+    await a.pull(b);
+    expect(await a.history.restore(removed), 1);
+    await a.pull(b);
+    expect(await a.listens(), [_ms(_june(1))]);
+  });
+
+  test('two listens at the same instant, removed together, both come back', () async {
+    final removed = await a.history.remove([await a.listen(_june(1)), await a.listen(_june(1))]);
+    expect(await a.history.restore(removed), 2);
+    expect(await a.listens(), hasLength(2));
+    expect(await a.db.select(a.db.syncTombstones).get(), isEmpty);
+  });
+
+  test('«Annulla» when the track is gone says so, and leaves no mark that would keep the listen out', () async {
+    final removed = await a.history.remove([await a.listen(_june(1))]);
+    await a.db.delete(a.db.tracks).go();
+    expect(await a.history.restore(removed), 0);
+    expect(await a.db.select(a.db.syncTombstones).get(), isEmpty);
+  });
 }

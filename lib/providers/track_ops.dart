@@ -225,8 +225,8 @@ class TrackOps {
   /// «Togli dalla cronologia», on this device only; the returned rows are what [restoreListens] takes.
   Future<List<Play>> removeListens(List<int> playIds) => _history((h) => h.remove(playIds));
 
-  /// «Annulla» after [removeListens].
-  Future<void> restoreListens(List<Play> rows) => _history((h) => h.restore(rows));
+  /// «Annulla» after [removeListens]; returns how many came back.
+  Future<int> restoreListens(List<Play> rows) => _history((h) => h.restore(rows));
 
   /// «Cronologia» wiped, on this device only; returns how many plays went.
   Future<int> clearHistory() => _history((h) => h.clear());

@@ -11924,4 +11924,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyActionFailed => 'That didn’t work. Try again.';
+
+  @override
+  String get historyUndoGone =>
+      'The track is gone: the play could not go back into the history.';
 }

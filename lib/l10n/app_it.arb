@@ -7593,5 +7593,6 @@
       }
     }
   },
-  "historyActionFailed": "Operazione non riuscita. Riprova."
+  "historyActionFailed": "Operazione non riuscita. Riprova.",
+  "historyUndoGone": "Il brano non c’è più: l’ascolto non è tornato nella cronologia."
 }

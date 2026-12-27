@@ -45,7 +45,7 @@ class HistoryScreen extends ConsumerStatefulWidget {
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   final _scroll = ScrollController();
   final _search = TextEditingController();
-  final _view = GlobalKey(), _strip = GlobalKey(), _below = GlobalKey();
+  final _view = GlobalKey(), _strip = GlobalKey(), _below = GlobalKey(), _bar = GlobalKey();
 
   /// The day under the week strip.
   final _topDay = ValueNotifier<DateTime?>(null);
@@ -55,7 +55,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   String _query = '';
 
   /// How far the calendar shrinks into the strip, and the strip's height (phone layout only).
-  double _collapse = 0, _stripHeight = 0;
+  double _collapse = 0, _stripHeight = 0, _stripTitle = 0, _width = 0;
 
   HistoryBlocksNotifier get _notifier => ref.read(historyBlocksProvider.notifier);
 
@@ -92,11 +92,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     for (final entry in hit.path) {
       final target = entry.target;
       if (target is RenderMetaData && target.metaData is DateTime) {
-        _topDay.value = target.metaData as DateTime;
+        final day = target.metaData as DateTime;
+        if (day == _topDay.value) return;
+        _topDay.value = day;
+        // Another week's title can take one line more or less at a large text size.
+        if (_measureStripTitle() != _stripTitle) setState(() {});
         return;
       }
     }
   }
+
+  double _measureStripTitle() => CalendarSizes.title(
+      context, _width, weekTitle(context, _topDay.value ?? _selected ?? ref.read(todayProvider)), buttons: 1);
 
   void _moveTo(double offset) {
     if (!_scroll.hasClients) return;
@@ -123,7 +130,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       if (!mounted) return;
       // The day's title goes to the top: past the calendar, the legend and the statistics row.
       final below = _below.currentContext?.size?.height ?? 0;
-      _moveTo(_collapse == 0 ? 0 : _collapse + below);
+      // On a short page the search scrolls away too.
+      final bar = _scroll.hasClients && shortViewport(context, _scroll.position.viewportDimension)
+          ? _bar.currentContext?.size?.height ?? 0
+          : 0;
+      _moveTo(_collapse == 0 ? 0 : _collapse + below + bar);
     });
     WidgetsBinding.instance.scheduleFrame();
   }
@@ -179,6 +190,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     if (!mounted) return;
     setState(() => _month = _selected = null);
     showMsg(context, l.historyCleared);
+    await _notifier.toNewest(); // a day jumped to would keep the calendar over nothing
   }
 
   Future<void> _remove(List<int> playIds) async {
@@ -192,7 +204,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       if (!mounted || rows.isEmpty) return;
       showUndoSnack(context, l.historyRemoved(rows.length), () async {
         try {
-          await ops.restoreListens(rows);
+          final back = await ops.restoreListens(rows);
+          if (back < rows.length && messenger.mounted) showMsgOn(messenger, l.historyUndoGone);
         } on Object catch (e, st) {
           AppLog.e('history: undo failed', e, st);
           if (messenger.mounted) showMsgOn(messenger, l.historyActionFailed);
@@ -276,8 +289,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final searching = _query.isNotEmpty;
     final titleHeight = CalendarSizes.title(context, width, HistoryCalendar.titleOf(context, month));
     final full = HistoryCalendar.heightOf(context, month, titleHeight);
-    final stripTitle = CalendarSizes.title(context, width, weekTitle(context, _topDay.value ?? today), buttons: 1);
-    _stripHeight = HistoryWeekStrip.heightOf(context, stripTitle);
+    _width = width;
+    _stripTitle = _measureStripTitle();
+    _stripHeight = HistoryWeekStrip.heightOf(context, _stripTitle);
     _collapse = searching ? 0 : full - _stripHeight;
     return _scrollView(
       blocks,
@@ -299,7 +313,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   today: today,
                   first: ref.watch(historyFirstProvider).value,
                   selected: _selected,
-                  titleHeight: stripTitle,
+                  titleHeight: _stripTitle,
                   onDay: _showDay,
                   onTitle: () => _pickMonth(monthOf(day ?? today)),
                   onOpen: () => _moveTo(0),
@@ -344,6 +358,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   Widget _searchBar() => PageSearchBar(
+    key: _bar,
     controller: _search,
     hint: context.l10n.historySearchHint,
     onQuery: _onQuery,

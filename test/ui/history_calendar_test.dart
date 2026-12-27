@@ -84,9 +84,12 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('keyboard: arrows move, Enter picks, PageUp goes back, no month after today or before the first',
-      (tester) async {
-    await pump(tester, DateTime(2028, 12), first: DateTime(2028, 11, 3));
+  /// The number of the day the keyboard is on (null: on none).
+  int? focusedDay() => FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<DayCell>()?.day.day;
+
+  testWidgets('keyboard: arrows move, Enter picks, PageUp and PageDown change the month and keep the day', (tester) async {
+    final first = DateTime(2028, 11, 3);
+    await pump(tester, DateTime(2028, 12), first: first);
     Focus.of(tester.element(find.text('5'))).requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -97,8 +100,24 @@ void main() {
     await tester.pump();
     expect(picked, [DateTime(2028, 12, 13)]);
     await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    expect(months, isEmpty, reason: 'no month after today');
     await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
     expect(months, [DateTime(2028, 11)]);
+
+    await pump(tester, DateTime(2028, 11), first: first);
+    expect(focusedDay(), 13);
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+    expect(months, isEmpty, reason: 'no month before the first listen');
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    expect(months, [DateTime(2028, 12)]);
+  });
+
+  testWidgets('keyboard: a shorter month takes the focus to its last day', (tester) async {
+    await pump(tester, DateTime(2028, 12));
+    Focus.of(tester.element(find.text('31'))).requestFocus();
+    await tester.pump();
+    await pump(tester, DateTime(2028, 11));
+    expect(focusedDay(), 30);
   });
 
   testWidgets('days after today are off', (tester) async {
