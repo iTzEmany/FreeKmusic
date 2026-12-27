@@ -88,7 +88,8 @@ class RadioAiredStore {
     PendingWrites.track(
       _queued(() async {
         final list = await _load();
-        final mine = list.where((s) => s.stationId == station.id);
+        // Expired rows block nothing.
+        final mine = _recent(list).where((s) => s.stationId == station.id);
         bool same(AiredSong s) =>
             s.artist.toLowerCase() == song.artist.toLowerCase() && s.title.toLowerCase() == song.title.toLowerCase();
         // The latest row, or any recent one: stations alternate the song with a slogan.

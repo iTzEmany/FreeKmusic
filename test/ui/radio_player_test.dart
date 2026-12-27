@@ -223,6 +223,31 @@ void main() {
     await f.h.dispose(t);
   });
 
+  testWidgets('pause during the wait of a lost radio: paused, no new attempt', (t) async {
+    final f = await _open(t);
+    for (final viaButton in [false, true]) {
+      f.h.backend.stateC.add(BackendState.playing);
+      await f.settle(t);
+      f.h.backend.stateC.add(BackendState.error);
+      await f.settle(t);
+      expect(find.textContaining('Riprovo fra'), findsOneWidget);
+      // The notification calls pause, the mini player the toggle.
+      await t.runAsync(viaButton ? f.h.handler.togglePlayPause : f.h.handler.pause);
+      await f.settle(t);
+      final loads = f.h.backend.loadedUris.length;
+      await t.pump(const Duration(seconds: 30));
+      await f.settle(t);
+      expect(f.h.backend.loadedUris.length, loads);
+      expect(find.textContaining('Riprovo fra'), findsNothing);
+      expect(find.text('Connessione persa'), findsNothing);
+      expect(f.h.handler.playbackState.value.playing, isFalse);
+      await t.runAsync(f.h.handler.play);
+      await f.settle(t);
+      expect(f.h.backend.loadedUris.length, loads + 1);
+    }
+    await f.h.dispose(t);
+  });
+
   testWidgets('the four panels; «Appena passati» with «Ora», older days and «Svuota»', (t) async {
     final f = await _open(t);
     await t.runAsync(() async {

@@ -534,6 +534,21 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('Shift+→ leaves a song where it is: the skips are for episodes', (tester) async {
+    _phone(tester);
+    final h = await Harness.create(tester, tracks: 1);
+    final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
+    await tester.runAsync(() => h.handler.playQueue([QueueId(rows!.first.id)], 0));
+    await h.pump(tester, const AppShell());
+    await _settle(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await _settle(tester);
+    expect(h.handler.place.at, Duration.zero);
+    await h.dispose(tester);
+  });
+
   testWidgets('system back in selection mode ends the selection and keeps the page',
       (tester) async {
     _phone(tester);

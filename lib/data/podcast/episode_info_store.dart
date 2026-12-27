@@ -31,6 +31,10 @@ class EpisodeInfoStore {
   final Future<String> Function() _dir;
   Future<void> _tail = Future.value();
 
+  /// Removed in this run (ids are never reused): a late refresh or download writes nothing.
+  final _gone = <int>{};
+  bool _swept = false;
+
   Future<T> _queued<T>(Future<T> Function() op) {
     final done = _tail.then((_) => op());
     _tail = done.then<void>((_) {}, onError: (Object _) {});
@@ -39,11 +43,34 @@ class EpisodeInfoStore {
 
   /// A feed was read: its extras replace the old ones; episodes that left the feed but are still in
   /// [known] keep theirs, the others are cleaned. Does not wait; failures are logged.
-  void feedRead(int podcastId, List<PodcastEpisodeInfo> feed, Set<String> known) =>
-      PendingWrites.track(_queued(() => _write(podcastId, feed, known)), 'episode info of podcast $podcastId');
+  void feedRead(int podcastId, List<PodcastEpisodeInfo> feed, Set<String> known) => PendingWrites.track(
+    _queued(() async {
+      if (!_gone.contains(podcastId)) await _write(podcastId, feed, known);
+    }),
+    'episode info of podcast $podcastId',
+  );
+
+  /// Once per run: deletes what belongs to no podcast. [alive] is asked in turn with the writes.
+  void sweep(Future<Set<int>> Function() alive) {
+    if (_swept) return;
+    _swept = true;
+    PendingWrites.track(
+      _queued(() async {
+        final dir = Directory(await _dir());
+        if (!await dir.exists()) return;
+        final ids = await alive();
+        await for (final f in dir.list()) {
+          final id = int.tryParse(p.basenameWithoutExtension(f.path));
+          if (id != null && !ids.contains(id)) await f.delete(recursive: true);
+        }
+      }),
+      'episode info sweep',
+    );
+  }
 
   /// The podcast is gone.
   Future<void> forget(int podcastId) => _queued(() async {
+    _gone.add(podcastId);
     try {
       final dir = await _dir();
       final file = File(p.join(dir, '$podcastId.json'));
@@ -78,6 +105,7 @@ class EpisodeInfoStore {
 
   Future<void> writeChapters(int podcastId, String guid, String url, List<EpisodeChapter> chapters) =>
       _queued(() async {
+        if (_gone.contains(podcastId)) return;
         try {
           final file = _chaptersFile(await _dir(), podcastId, guid);
           await file.parent.create(recursive: true);

@@ -23,6 +23,7 @@ Duration skipTarget(Duration at, Duration delta, Duration? length) {
 mixin EpisodeSkips on BaseAudioHandler, SeekHandler {
   Track? get currentTrack;
   ({Duration at, Duration? of}) get place;
+  bool get hasRemote;
 
   @override
   Future<void> rewind() => isEpisodeTrack(currentTrack) ? _skip(-kEpisodeSkipBack) : super.rewind();
@@ -31,6 +32,8 @@ mixin EpisodeSkips on BaseAudioHandler, SeekHandler {
   Future<void> fastForward() => isEpisodeTrack(currentTrack) ? _skip(kEpisodeSkipAhead) : super.fastForward();
 
   Future<void> _skip(Duration delta) {
+    // With a Jam the local place says nothing about what plays: as for a song's shortcut, nothing.
+    if (hasRemote) return Future.value();
     final p = place;
     return seek(skipTarget(p.at, delta, p.of));
   }

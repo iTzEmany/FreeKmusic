@@ -80,4 +80,38 @@ void main() {
     expect([for (final s in await open().all()) s.title], isNot(contains('Africa')));
     await store.close();
   });
+
+  test('an expired row does not block the same song', () async {
+    var now = DateTime(2026, 12, 1, 12);
+    final path = '${tempDir().path}/aired.json';
+    final store = RadioAiredStore(() async => path, now: () => now);
+    store.record(_station, 'ABBA - SOS');
+    expect(await store.all(), hasLength(1));
+    now = now.add(const Duration(days: 8));
+    store.record(_station, 'ABBA - SOS');
+    expect(await store.all(), hasLength(1));
+    await store.close();
+  });
+
+  test('never more than $kAiredMax rows', () async {
+    final path = '${tempDir().path}/aired.json';
+    final at = DateTime(2026, 12, 1, 12).millisecondsSinceEpoch;
+    await File(path).writeAsString(
+      '[${[for (var i = 0; i <= kAiredMax; i++) '{"s":"s1","n":"R","w":$at,"a":"a","t":"$i"}'].join(',')}]',
+    );
+    final store = RadioAiredStore(() async => path, now: () => DateTime(2026, 12, 1, 13));
+    expect(await store.all(), hasLength(kAiredMax));
+    await store.close();
+  });
+
+  test('a missing side leaves no separator', () {
+    for (final (raw, title) in [
+      (' - Radio Ga Ga', 'Radio Ga Ga'),
+      ('Queen - ', 'Queen'),
+      ('- Radio Ga Ga', 'Radio Ga Ga'),
+      (' | Notizie', 'Notizie'),
+    ]) {
+      expect(splitIcyTitle(cleanIcyTitle(raw, 'x'), 'x')?.title, title, reason: raw);
+    }
+  });
 }

@@ -37,6 +37,9 @@ abstract class NpSource {
   /// A live stream that is down and waits to try again: ▶ becomes «Riprova».
   bool lost(WidgetRef ref) => false;
 
+  /// What «Riprova» does.
+  VoidCallback? retry(BuildContext context, WidgetRef ref) => playPause(context, ref);
+
   /// The bottom row's left button.
   String devicesLabel(BuildContext context, {required bool jam});
   /// Null: the devices sheet.

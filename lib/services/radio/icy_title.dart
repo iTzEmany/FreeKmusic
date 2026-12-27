@@ -23,6 +23,8 @@ String? cleanIcyTitle(String? raw, String stationName) {
 typedef IcySong = ({String artist, String title, bool doubtful});
 
 final _separator = RegExp(r'\s+[-–—|/]\s+');
+/// A separator with nothing on one side.
+final _dangling = RegExp(r'^[-–—|/]+(\s+|$)|\s+[-–—|/]+$');
 final _advert = RegExp(
     r'pubblicit[aà]|publicit[eé]|publicidad|werbung|advertisement|\badbreak\b|\bad break\b|^spot$|^https?://|^www\.',
     caseSensitive: false);
@@ -33,7 +35,7 @@ String _key(String s) => s.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', uni
 /// Splits an «on air» text (as [cleanIcyTitle] gives it) into artist and title, in the usual
 /// `Artist - Title` order. Null when it names no song: empty, the station's name, an advert.
 IcySong? splitIcyTitle(String? raw, String stationName) {
-  final text = raw?.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '';
+  final text = (raw?.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '').replaceAll(_dangling, '').trim();
   final station = _key(stationName);
   if (_key(text).isEmpty || _key(text) == station || _advert.hasMatch(text)) return null;
   final parts = [

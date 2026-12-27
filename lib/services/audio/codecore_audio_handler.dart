@@ -435,7 +435,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, EpisodeSki
       _remote == null && _queue.currentId != null && _ls.playWhenReady && (_ps.current != null || _ls.loadBusy);
 
   /// A Jam or other remote transport owns playback.
-  bool get hasRemote => _remote != null;
+  @override bool get hasRemote => _remote != null;
   List<QueueId> get queueIds => [for (final i in _queue.items) QueueId(i)]; // a snapshot: callers await while holding it
   List<int> get queueKeys => List.of(_queue.keys);
   int get currentIndex => _queue.currentIndex;

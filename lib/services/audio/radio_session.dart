@@ -72,6 +72,9 @@ class RadioSession {
   /// A load or a reconnection is in flight: a drop is not new.
   bool busy = false;
   bool _stale = false;
+
+  /// The user paused while the stream was down or opening: no attempt until play.
+  bool _held = false;
   Timer? _retryTimer;
   Timer? _steadyTimer;
 
@@ -128,6 +131,19 @@ class RadioSession {
     _steadyTimer = null;
     busy = false;
     retryAt = null;
+    _held = false;
+  }
+
+  /// A load or a new attempt is pending.
+  bool get attempting => busy || (_retryTimer?.isActive ?? false);
+
+  /// The user paused: cancels what is pending, play connects again. False: nothing was.
+  bool hold() {
+    if (!attempting) return false;
+    cancelTimers();
+    _held = true;
+    _stale = true;
+    return true;
   }
 
   /// The handler goes idle: nothing of the session is left.
@@ -183,6 +199,10 @@ class RadioSession {
   /// The stream dropped or could not be opened: tries again after 2, 5 and
   /// 15 seconds, then gives up. It never jumps to another station.
   void scheduleRetry(RadioEntry radio, int token) {
+    if (_held) {
+      _stale = true;
+      return;
+    }
     if (_retries >= retryDelays.length) {
       _retries = 0;
       retryAt = null;
@@ -212,10 +232,11 @@ class RadioSession {
   Future<void> reconnect(RadioEntry radio, int token) async {
     busy = true;
     retryAt = null;
+    _held = false;
     try {
       publishLoading();
       await backend.loadUri(streamUri(radio.station));
-      if (token != loadToken()) return;
+      if (token != loadToken() || _held) return;
       busy = false;
       _stale = false;
       _pausedAt = null;

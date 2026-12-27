@@ -353,4 +353,23 @@ void main() {
       expect(loadings, 1); // no new attempt for a stale load
     });
   });
+
+  test('a pause during the wait cancels the attempt, also one already loading', () {
+    fakeAsync((async) {
+      radio.scheduleRetry(entry, token);
+      expect(radio.hold(), isTrue);
+      async.elapse(const Duration(minutes: 1));
+      expect(backend.loadedUris, isEmpty);
+      expect(radio.retryAt, isNull);
+      expect(radio.wentStale(), isTrue, reason: 'play connects again');
+      // A drop seen while held asks for nothing.
+      radio.onBackendState(entry, BackendState.error, wasPlaying: false, wasLive: true);
+      expect(radio.retryAt, isNull);
+
+      radio.resume(entry, token);
+      radio.hold(); // while the stream is opening
+      async.flushMicrotasks();
+      expect(backend.playing, isFalse);
+    });
+  });
 }

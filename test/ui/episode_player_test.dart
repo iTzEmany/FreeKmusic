@@ -1,6 +1,8 @@
 // Phase 272.2 and the episode share of 272.5: the episode player.
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
+import 'package:codecore/data/repositories/podcast_repository.dart';
+import 'package:codecore/services/audio/remote_transport.dart';
 import 'package:codecore/services/audio/episode_skips.dart';
 import 'package:codecore/ui/screens/now_playing/episode_panels.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
@@ -18,6 +20,24 @@ import 'package:material_ui/material_ui.dart';
 import '../support/app_harness.dart';
 import '../support/episode_fixture.dart';
 import '../support/temp_dir.dart';
+
+class _Jam implements RemoteTransport {
+  final seeks = <Duration>[];
+  @override
+  RemoteStatus get status => const RemoteStatus(title: 'Jam song', duration: Duration(minutes: 4), position: Duration(minutes: 2), playing: true);
+  @override
+  Stream<RemoteStatus> get changes => const Stream.empty();
+  @override
+  Future<void> play() async {}
+  @override
+  Future<void> pause() async {}
+  @override
+  Future<void> next() async {}
+  @override
+  Future<void> previous() async {}
+  @override
+  Future<void> seek(Duration position) async => seeks.add(position);
+}
 
 Future<void> _settle(WidgetTester t) async {
   for (var i = 0; i < 10; i++) {
@@ -40,6 +60,7 @@ Future<(Harness, EpisodeFixture)> _open(
   WidgetTester t, {
   bool chapters = true,
   bool description = true,
+  bool many = false,
   Widget screen = const NowPlayingScreen(),
   Size size = const Size(411, 850),
   double textScale = 1,
@@ -50,7 +71,7 @@ Future<(Harness, EpisodeFixture)> _open(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final h = await Harness.create(t, tracks: 2);
-  final f = await EpisodeFixture.create(t, h, tempDir(), chapters: chapters, description: description);
+  final f = await EpisodeFixture.create(t, h, tempDir(), chapters: chapters, description: description, many: many);
   await t.runAsync(() => h.handler.playQueue([QueueId(f.track.id)], 0));
   await h.pump(t, screen, textScale: textScale, extraOverrides: f.overrides);
   h.backend.durC.add(const Duration(minutes: 45, seconds: 36));
@@ -149,6 +170,59 @@ void main() {
     expect(find.textContaining('Il prossimo'), findsOneWidget);
     expect(find.descendant(of: find.byType(OtherEpisodesPanel), matching: find.text(kTestEpisodeTitle)), findsNothing);
     expect(find.text('Vai al podcast'), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('«Altri episodi»: the next, the older ones, then the other newer', (t) async {
+    final (h, _) = await _open(t, many: true);
+    await _panels(t, PlayerPanel.others);
+    final titles = ['Miami, seconda parte', 'Milano, 14 maggio 1977', 'Il più vecchio', 'Il più nuovo'];
+    final tops = [
+      for (final title in titles)
+        t.getTopLeft(find.descendant(of: find.byType(OtherEpisodesPanel), matching: find.text(title))).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    await h.dispose(t);
+  });
+
+  testWidgets('a chapter tapped while paused plays', (t) async {
+    final (h, _) = await _open(t);
+    await t.runAsync(h.handler.pause);
+    await _panels(t, PlayerPanel.chapters);
+    expect(h.backend.playing, isFalse);
+    await t.tap(find.descendant(of: find.byType(ChaptersPanel), matching: find.text('Il guardiano')));
+    await _settle(t);
+    expect(h.backend.playing, isTrue);
+    await h.dispose(t);
+  });
+
+  testWidgets('«Annulla» after another episode started leaves its place alone', (t) async {
+    final (h, _) = await _open(t);
+    await _panels(t, PlayerPanel.episode);
+    await t.tapOnText(find.textRange.ofSubstring('11:45'));
+    await _settle(t);
+    final other = await t.runAsync(() async {
+      final repo = PodcastRepository(h.db);
+      final id = (await h.db.select(h.db.podcasts).get()).single.id;
+      return repo.playableTrack((await repo.episodeByGuid(id, 'old'))!.id);
+    });
+    await t.runAsync(() => h.handler.playQueue([QueueId(other!.id)], 0));
+    await t.runAsync(() => h.handler.seek(const Duration(minutes: 3)));
+    await _settle(t);
+    await t.tap(find.text('Annulla'));
+    await _settle(t);
+    expect(h.handler.place.at, const Duration(minutes: 3));
+    await h.dispose(t);
+  });
+
+  testWidgets('in a Jam the skips do nothing: never a seek from the local place', (t) async {
+    final (h, _) = await _open(t);
+    final jam = _Jam();
+    h.handler.attachRemote(jam);
+    await t.runAsync(h.handler.fastForward);
+    await t.runAsync(h.handler.rewind);
+    expect(jam.seeks, isEmpty);
+    h.handler.attachRemote(null);
     await h.dispose(t);
   });
 

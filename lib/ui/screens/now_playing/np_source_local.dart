@@ -36,6 +36,10 @@ class LocalNpSource extends NpSource {
   @override
   bool lost(WidgetRef ref) => radio && ref.watch(radioLinkProvider).value?.retryAt != null;
 
+  // Not the toggle: during the wait that one pauses.
+  @override
+  VoidCallback retry(BuildContext context, WidgetRef ref) => ref.read(audioHandlerProvider).play;
+
   @override
   ValueListenable<Duration>? get position => null;
 

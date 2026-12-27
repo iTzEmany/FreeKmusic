@@ -132,8 +132,10 @@ class PodcastRepository with _PodcastPlayback {
     return added;
   }
 
-  Future<void> _remember(int podcastId, List<PodcastEpisodeInfo> list) async =>
-      info?.feedRead(podcastId, list, await episodeGuids(podcastId));
+  Future<void> _remember(int podcastId, List<PodcastEpisodeInfo> list) async {
+    info?.sweep(() async => {for (final p in await _db.select(_db.podcasts).get()) p.id});
+    info?.feedRead(podcastId, list, await episodeGuids(podcastId));
+  }
 
   Future<int> _upsert(int podcastId, List<PodcastEpisodeInfo> list) {
     return _db.transaction(() async {

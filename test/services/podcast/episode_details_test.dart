@@ -159,4 +159,64 @@ void main() {
     expect(parts.where((p) => p.time != null).length, kMaxTextMarks);
     expect(parts.map((p) => p.text).join(), text);
   });
+
+  const file = '<podcast:chapters url="https://voci.test/c.json" type="application/json+chapters"/>';
+  Future<String> one(String _, CancelToken _) async => '{"chapters":[{"startTime":1,"title":"file"}]}';
+
+  test('the feed’s own chapters win: the file is not asked', () async {
+    final id = await subscribe(_item('a', '$_psc$file'));
+    expect((await open(id, 'a')).chapters.first.title, 'Intro');
+  });
+
+  test('a new chapters address is asked again, a refresh alone is not', () async {
+    var asked = 0;
+    Future<String> fetch(String url, CancelToken c) {
+      asked++;
+      return one(url, c);
+    }
+
+    final id = await subscribe(_item('a', file));
+    await open(id, 'a', fetch: fetch);
+    await subscribe(_item('a', file));
+    await open(id, 'a', fetch: fetch);
+    expect(asked, 1, reason: 'the refresh keeps the copy');
+    await subscribe(_item('a', file.replaceFirst('c.json', 'd.json')));
+    await open(id, 'a', fetch: fetch);
+    expect(asked, 2);
+  });
+
+  test('link words are whole words', () {
+    final parts = episodeTextParts('Un acquisto, poi qui', const [EpisodeLink('qui', 'https://x.test')]);
+    expect(parts.first.text, 'Un acquisto, poi ');
+    expect(parts.last.url, 'https://x.test');
+  });
+
+  test('chapters: at most 200, a titled one wins its time, none at the very end', () {
+    final many = [for (var i = 0; i < 300; i++) EpisodeChapter(Duration(seconds: i), 't')];
+    expect(normalizeChapters(many), hasLength(kMaxChapters));
+    const at = Duration(seconds: 5);
+    expect(normalizeChapters(const [EpisodeChapter(at), EpisodeChapter(at, 'con titolo')]).single.title, 'con titolo');
+    expect(normalizeChapters(const [EpisodeChapter(at)], duration: at), isEmpty);
+  });
+
+  test('a balanced ) stays in the address', () {
+    String url(String text) => episodeTextParts(text, const []).singleWhere((p) => p.url != null).url!;
+    const wiki = 'https://en.wikipedia.org/wiki/Heat_(1995_film)';
+    expect(url('Vedi $wiki oggi'), wiki);
+    expect(url('(vedi $wiki).'), wiki);
+    expect(url('(vedi https://x.test/a).'), 'https://x.test/a');
+  });
+
+  test('nothing is written for a removed podcast, and leftovers go', () async {
+    // Left by a removal in an earlier run.
+    await File('${dir.path}/999.json').writeAsString('{}');
+    await Directory('${dir.path}/999').create();
+    final id = await subscribe(_item('a', _psc));
+    await repo.unsubscribe(id);
+    // A refresh and a chapters download that end after the removal.
+    store.feedRead(id, parseFeedSync(_feed(_item('a', _psc))).episodes, const {'a'});
+    await store.writeChapters(id, 'a', 'https://voci.test/c.json', const [EpisodeChapter(Duration.zero)]);
+    await PendingWrites.drain();
+    expect(dir.listSync(), isEmpty);
+  });
 }

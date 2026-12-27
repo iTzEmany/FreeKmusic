@@ -121,7 +121,10 @@ List<EpisodeTextPart> episodeTextParts(String text, List<EpisodeLink> links, {Du
     // A loop, not an anchored pattern: that is quadratic on a long run of dots.
     var url = m[0]!;
     var end = url.length;
+    // A «)» that closes one opened inside the address belongs to it.
+    var open = '('.allMatches(url).length - ')'.allMatches(url).length;
     while (end > 0 && _trailing.contains(url[end - 1])) {
+      if (url[end - 1] == ')' && open++ >= 0) break;
       end--;
     }
     url = url.substring(0, end);

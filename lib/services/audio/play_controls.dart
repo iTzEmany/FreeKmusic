@@ -116,7 +116,8 @@ class PlayControls {
 
   Future<void> togglePlayPause() async {
     if (queue.currentId == null) return;
-    if (ps.backend == BackendState.playing || (ls.waitingStream && ls.playWhenReady)) {
+    final connecting = radioNow() != null && radio.attempting;
+    if (ps.backend == BackendState.playing || (ls.waitingStream && ls.playWhenReady) || connecting) {
       await pause();
     } else {
       await play();
@@ -165,6 +166,7 @@ class PlayControls {
     final jam = remote();
     final wasPending = ls.playPending;
     if (jam == null) ls.playWhenReady = ls.playPending = false;
+    if (jam == null && radioNow() != null && radio.hold()) showPaused();
     // Nothing loaded: a pause must not publish a session out of nothing.
     if ((ls.waitingStream || ps.current == null) && jam == null) {
       if (ls.waitingStream) republish(); // the wanted-to-play state just ended (247.10)

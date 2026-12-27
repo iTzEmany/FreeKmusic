@@ -42,6 +42,7 @@ class EpisodeFixture {
     Directory dir, {
     bool chapters = true,
     bool description = true,
+    bool many = false,
   }) async {
     final store = EpisodeInfoStore(() async => dir.path);
     final repo = PodcastRepository(h.db, info: store);
@@ -65,6 +66,7 @@ class EpisodeFixture {
             episode('next', 'Miami, seconda parte', 10),
             episode('main', kTestEpisodeTitle, 3, main: true),
             episode('old', 'Milano, 14 maggio 1977', 1),
+            if (many) ...[episode('newest', 'Il più nuovo', 20), episode('oldest', 'Il più vecchio', 0)],
           ],
         ),
         now: 1,
