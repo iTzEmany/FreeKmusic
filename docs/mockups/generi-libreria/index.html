@@ -58,6 +58,17 @@
 .state{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:calc(13*var(--u))}.state svg{width:20px;height:20px}
 .ok{color:var(--ok)}.no{color:var(--err)}
 .lk{color:var(--acs);font-weight:700;min-height:48px;display:inline-flex;align-items:center}
+/* chosen version: styles accordion */
+.acc{margin:4px 16px;border-radius:12px;background:var(--s1);border:1px solid var(--line);flex:none}
+.ah{display:flex;align-items:center;gap:4px;min-height:calc(56*var(--u));padding:4px 4px 4px 14px;cursor:pointer}
+.ah .lab{font-weight:700;font-size:calc(15*var(--u));line-height:1.25;min-width:0}
+.ah .x{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none}
+.ah .x svg{width:32px;height:32px;padding:7px;border-radius:50%;background:var(--s3);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ah .ar{margin-left:auto;width:48px;height:48px;display:grid;place-items:center;flex:none;color:var(--acs)}
+.acc .sh2{padding:0 4px 4px;gap:2px}
+.more{width:100%;min-height:48px;padding:0 14px;color:var(--acs);font-weight:700;font-size:calc(14*var(--u))}
+.pin{padding:4px 0 8px;background:var(--bg);border-bottom:1px solid var(--line);position:relative;z-index:2}
+.under{margin-top:-30px}
 /* page chrome */
 .vh{margin:0 0 10px}.vh h2{margin:0 0 4px}.vh p{color:#B3AAC2;font-size:14px}.vh p b{color:#F4F0FA}
 .flex{gap:24px;flex-wrap:wrap}
@@ -66,7 +77,7 @@ body.one .vh h2{font-size:18px}
 </style>
 </head>
 <body>
-<header class="top"><h1>Generi su due livelli</h1><nav class="dirs" aria-label="Varianti"><a href="#A">A, tessere</a><a href="#B">B, elenco</a><a href="#C">C, barrette</a><a href="#altro">Altri stati</a></nav></header>
+<header class="top"><h1>Generi su due livelli</h1><nav class="dirs" aria-label="Varianti"><a href="#scelta">Versione scelta</a><a href="#A">A, tessere</a><a href="#B">B, elenco</a><a href="#C">C, barrette</a><a href="#altro">Altri stati</a></nav></header>
 <main class="wrap" id="app"></main>
 <script src="../libreria-e-ricerca/base.js"></script>
 <script>
@@ -142,9 +153,15 @@ const V={
  x3:['Ricerca in corso, senza genere, correzione a mano','La correzione si apre dai tre puntini di un brano, voce «Genere».',[[busy,'Ricerca dei generi in corso'],[noG,'Brani senza genere'],[fix,'Correggere genere e stile']]],
  x4:['Rinominare e unire, chiave Discogs','Rinomina e Unisci stanno nei tre puntini del genere. La chiave sta nelle Impostazioni.',[[menu,'Tre puntini del genere'],[merge,'Unisci a un altro genere'],[setp('missing'),'Chiave assente'],[setp('ok'),'Chiave che funziona'],[setp('bad'),'Chiave rifiutata']]],
 };
+/* ---- chosen version ---- */
+const ST=[['Trap',188,46],['Rap italiano',141,34],['Drill',37,9],['Boom bap',19,5],['Conscious rap',14,3],['Cloud rap',13,3]];
+const acc=(open,chosen)=>`<div class="acc"><div class="ah" role="button" tabindex="0" aria-expanded="${!!open}"><span class="lab">${open?'Stili':chosen?'Trap, 188 brani':'Stili, 6'}</span>${!open&&chosen?'<button class="x" aria-label="Rimuovi il filtro Trap"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button>':''}<span class="ar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${open?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></span></div>${open?`<div class="sh2">${ST.slice(0,5).map((h,i)=>`<button class="m sty ${i?'':'on'}" style="--p:${h[2]}" aria-pressed="${!i}"><span class="t"><b>${h[0]}</b><i class="len"></i></span>${i?'':ck}<span class="n"><b>${h[1]}</b></span></button>`).join('')}</div><button class="more">Mostra tutti gli stili</button>`:''}</div>`;
+const page=(open,chosen,o={})=>phone({...o,head:ph('Hip hop',ibt('more','Altre azioni'))+(o.x2?'':cMeta),body:(o.x2?cMeta:'')+playrow+acc(open,chosen)+sortbar(chosen?'188 brani':'412 brani','Titolo')+list(open?3:8)});
+const pinned=phone({head:ph('Hip hop',ibt('more','Altre azioni'))+`<div class="pin">${acc(0,1)}</div>`,body:`<div class="under">${list(8)}${list(3)}</div>`});
+V.scelta=['Versione scelta','Elenco a tessere, pagina del genere con gli stili a barrette che si aprono e si chiudono. La riga intera apre e chiude, la ✕ torna a tutti i brani.',[[aList,'1. Libreria, Generi'],[page(1,1),'2. Stili aperti, Trap scelto'],[page(0,1),'3. Chiusi, con lo stile scelto'],[page(0,0),'4. Chiusi, nessuno stile scelto'],[pinned,'5. Scorrendo, la riga resta sotto il titolo'],[page(0,1,{x2:1}),'6. Chiusi, testo al 200%']]];
 const one=new URLSearchParams(location.search).get('v');
 if(one)document.body.classList.add('one');
-document.getElementById('app').innerHTML=(one?[one]:Object.keys(V)).map(k=>{const [t,p,screens]=V[k];return `<section id="${k=='x1'?'altro':k}"><div class="vh"><h2>${t}</h2><p>${p}</p></div><div class="flex">${screens.map(([h,c])=>fig(h,c)).join('')}</div></section>`}).join('');
+document.getElementById('app').innerHTML=(one?[one]:['scelta',...Object.keys(V).filter(k=>k!='scelta')]).map(k=>{let [t,p,screens]=V[k];const r=new URLSearchParams(location.search).get('r');if(r)screens=screens.slice((r-1)*3,r*3);return `<section id="${k=='x1'?'altro':k}"><div class="vh"><h2>${t}</h2><p>${p}</p></div><div class="flex">${screens.map(([h,c])=>fig(h,c)).join('')}</div></section>`}).join('');
 </script>
 </body>
 </html>
