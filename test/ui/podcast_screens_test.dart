@@ -29,6 +29,7 @@ import 'package:path/path.dart' as p;
 import '../support/app_harness.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
 import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
@@ -852,6 +853,7 @@ void main() {
           },
         );
         // Picked old first, then mid: the queue still follows the list (mid, old).
+        await pumpUntil(tester, () => find.text('Oldest episode').evaluate().isNotEmpty);
         await tester.longPress(find.text('Oldest episode'));
         await tester.tap(find.text('Middle episode'));
         await _settle(tester);
@@ -871,6 +873,7 @@ void main() {
         await _settle(tester);
         await tester.tap(find.text('Aggiungi in coda'));
         await _settle(tester);
+        await pumpUntil(tester, () => h.handler.queueIds.length == 2, reason: 'queued');
         final queued = await tester.runAsync(
           () async => [
             for (final id in h.handler.queueIds)
@@ -888,7 +891,11 @@ void main() {
         await _settle(tester);
         await tester.tap(find.text('Elimina'));
         await _settle(tester);
-        await _settle(tester);
+        await pumpUntil(
+          tester,
+          () => !File(pathMid).existsSync() && find.text('1 file non eliminato').evaluate().isNotEmpty,
+          reason: 'delete done and the failure told',
+        );
         expect(File(pathMid).existsSync(), isFalse);
         expect(find.text('1 file non eliminato'), findsOneWidget);
         expect(

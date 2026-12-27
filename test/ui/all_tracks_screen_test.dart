@@ -362,7 +362,7 @@ void main() {
     expect(_visibleTitles(tester), ['Song 0', 'Song 1', 'Song 2', 'Song 3']);
     final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
     expect(c.read(listSortProvider(ListScreen.tracks)), SortSpec.title);
-    // Flipped by F-1755: «Scaricati senza playlist» keeps its own.
+    // F-1755: «Scaricati senza playlist» keeps its own.
     expect(c.read(listSortProvider(ListScreen.downloaded)), SortSpec.personal);
     await h.dispose(tester);
   });

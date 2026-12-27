@@ -498,9 +498,20 @@ void main() {
     expect(find.byType(ThemeBackdrop), findsOneWidget);
     final opening = await pixels();
     expect(opening[1], isNot(0xFF0000FF), reason: 'the page below is hidden');
-    await tester.pump(const Duration(milliseconds: 600));
+    // One still picture while the player moves: the drift waits for it, on the copy and behind.
+    final copy = find.byType(ThemeBackdrop);
+    expect(find.descendant(of: copy, matching: find.byType(RawImage)), findsOneWidget);
+    final behind = find.descendant(of: find.byType(AppBackground), matching: find.byType(RawImage)).first;
+    Matrix4 phase() => tester.renderObject(behind).getTransformTo(null);
+    final still = phase();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(phase(), still, reason: 'no step during the transition');
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
     expect(find.byType(ThemeBackdrop), findsNothing);
+    expect(phase(), still, reason: 'the first settled frame is the still one');
+    await tester.pump(const Duration(seconds: 2));
+    expect(phase(), isNot(still), reason: 'the drift runs once settled');
     final settled = await pixels();
     final ticking = tester.binding.transientCallbackCount;
     nav.pop();

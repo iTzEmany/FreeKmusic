@@ -55,7 +55,7 @@ Nessuna colonna si toglie (sarebbe una ricostruzione di tabella): si smette di s
 | 3 | `replayGainDb` |
 | 4-5 | tabelle import, `sourceKind`, `folderPath` |
 | 6 | `resumePositionMs` |
-| 7 | `plays`, `smartPlaylists`, `userTags`, `trackTags` |
+| 7 | `plays`, `smartPlaylists` (le tabelle delle Etichette non si creano più: le classi non ci sono) |
 | 8 | `ignored` |
 | 9 | `kind` + podcast |
 | 10 | playlist `uuid`, `updatedAt` |
@@ -159,6 +159,9 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - «Da Shazam»: `kShazamPlaylistName` in `providers/shazam_providers.dart`; `ShazamInbox.add(ShazamShare)` restituisce `ShazamAdded/Duplicate/NotFound/Retry`; impostazione `shazamPlaylistUuid` (`shazamAutoDownload` è tolta dalla fase 182, in `kRetiredSettingKeys`).
 - Daylist: `daylist_builder` compone per fasce (`daylist_slots`) e salva in `daylist.json` (`daylist_store`). Dalla fase 231 la parte propria è un'estrazione pesata (radice degli ascolti nella fascia) dai primi 150 brani, con penalità decrescente sui brani delle ultime 5 daylist (`recent` in `daylist.json`, mantenuto da `clear(keepRecent: true)` ma tolto da `clear()`), ~15% di «riscoperte» (brani fermi da 60 giorni) e 5 semi estratti fra i primi 20; il seme casuale è derivato dalla fine della fascia finché la daylist non è salvata (D-474). Sovrapposizione fra due daylist consecutive ≤ 30% (`daylist_variety_test`).
 
+### Segno «+»/spunta (fase 270)
+`ui/widgets/library_mark_actions.dart` è l'unico punto che salva e toglie dal segno. «+» su un brano: come il vecchio «Salva in libreria» (in modalità dispositivo scarica); su un album o una playlist intera salva senza scaricare. La spunta toglie il flag «salvato» e, per un brano in streaming, anche il cuore (`TrackOps.removeStream`: Preferiti elenca solo le righe salvate, i player non devono restare col cuore pieno); playlist e ascolti restano; il file va via solo se l'app l'ha scaricato e passa da `FreeSpaceService` (con conferma): il brano in riproduzione, il file cambiato o una scansione in corso lo trattengono, e il brano resta com'era. «Annulla» rimette il brano in Libreria e il cuore con la sua data, **non** il file cancellato. Un file dell'utente non si tocca: la spunta è solo un segno.
+
 ### «Ordina per» (fase 261)
 - Un solo tipo, `SortSpec` (`lib/data/sort_spec.dart`: criterio e verso, salvato come «criterio:asc|desc»); `ListScreen` è la mappa schermata → criteri, nell'ordine del foglio.
 - Un solo foglio, `showSortSheet` (`lib/ui/widgets/sort_sheet.dart`, nullo = playlist aperta), e una sola riga col conteggio, `SortBar` (`sort_bar.dart`): scrive il verso di date e numeri solo se non è quello di partenza e va su due righe se non ci sta. Il criterio già scelto, toccato di nuovo, cambia verso.
@@ -234,6 +237,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - **Nuovo tipo di dato ripulibile**: valore in `AppDataKind`, poi decidere se entra in `clearableKinds`.
 
 ## Trappole
+- **Etichette tolte (fase 260)**: nella migrazione 32 si scrive SQL (`DROP TABLE IF EXISTS`, prima `track_tags` poi `user_tags`, perché la prima punta alla seconda). Le regole `tag:` di playlist intelligenti dei backup vecchi restano testo libero. Sul filo di sincronizzazione `tags` e `tagged` partono vuoti e in arrivo si ignorano.
 - **Esclusi dalle statistiche (fase 232, D-1047)**: un solo frammento SQL, `statsIncludedSql([alias])` in `track_kinds.dart`, per Statistiche, Highlights, «Un anno fa oggi», «più ascoltati» di Android Auto e seguire automatico degli artisti; non per `listensSinceSql` (Daylist) né per `memory_queries.dart` (pulizia). I totali di ascolti per album e artista in Libreria usano `CASE` per non nascondere i brani. Una query nuova sulle statistiche deve usarlo.
 - **`watchPeriod` ascolta `plays` e `tracks`** (`readsFrom`): cambiare il flag su `tracks` ricalcola le statistiche; togliere `tracks` dal set le lascerebbe vecchie.
 - **Brani per formato (fase 235)**: `MemoryQueries` filtra per `lower(format)` con lo stesso filtro della riga di Memoria (`_music`), non col motore delle regole (che esclude gli ignorati e darebbe conteggi diversi).

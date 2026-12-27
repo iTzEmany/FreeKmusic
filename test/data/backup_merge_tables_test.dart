@@ -12,6 +12,7 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
+import '../support/file_db.dart';
 import '../support/temp_dir.dart';
 
 Future<void> addTracks(AppDatabase db, {String? coverKeyOfA}) async {
@@ -32,7 +33,7 @@ void main() {
 
   /// Backup DB: track 'a' (id 1) and 'c' (id 2, unknown here), with data on both.
   Future<void> buildBackup({String? coverKey}) async {
-    final b = AppDatabase(NativeDatabase(backup));
+    final b = fileDb(backup);
     final folder = await b.into(b.folders).insert(FoldersCompanion.insert(path: '/other', addedAt: 1));
     for (final n in ['a', 'c']) {
       await b.into(b.tracks).insert(TracksCompanion.insert(
@@ -171,7 +172,7 @@ void main() {
     }
 
     final path = streamPathOf('youtube:v1');
-    final b = AppDatabase(NativeDatabase(backup));
+    final b = fileDb(backup);
     await streamTrack(b, path, at: 10);
     await b.close();
 
@@ -225,7 +226,7 @@ void main() {
           ]));
     }
 
-    final b = AppDatabase(NativeDatabase(backup));
+    final b = fileDb(backup);
     await fill(b, key: 'abc');
     await b.close();
     await fill(local);

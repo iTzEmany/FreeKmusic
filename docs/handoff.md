@@ -1,76 +1,50 @@
 # Handoff
-Aggiornato: 2026-12-26 · Stato: **refactor «giro-natale» chiuso** (fasi 243–258, D-1081..D-1293; [`storico/refactor/giro-natale/analisi.md`](storico/refactor/giro-natale/analisi.md), misure finali ed «Esito»); **refactor «libreria-e-ricerca» in corso** (fasi 259–271, 259–270 e 272 chiuse; richiesta, analisi e scelte in [`refactor/libreria-e-ricerca/`](refactor/libreria-e-ricerca/analisi.md), righe «D-?» in `decisioni.md`; porta lo schema DB a 32); il refactor «giro-dicembre» (fasi 230–239, D-1046..D-1061, D-1076..D-1078) è chiuso e archiviato in [`storico/refactor/giro-dicembre/`](storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito» di ogni F-1501..F-1523, mockup). La feature «Taglio inizio e fine» è finita (fasi 240 #377, 241 #380, 242 #379, schema 31; due correzioni dal tablet vero: foglio sopra la barra di navigazione, «Ascolta intero» che si riarma); nessuna fase aperta. Dopo: anello di «Riprendi» (#385), coda dell'host a fine Jam (#386, D-1079), Highlights come da mockup (#387) e «I più ascoltati» del mese. Ultimo rilascio: 1.9.2 (tag `v1.9.2`); **1.10.0 pronta e senza tag** (note in `release-notes/1.10.0.md`, vedi «Tocca a te»). Schema DB 32 (vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Le fasi chiuse sono in [`storico/fasi/`](storico/fasi/), la tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-27 · Stato: **refactor «libreria-e-ricerca» chiuso** (fasi 259–272, D-1118..D-1149 e D-1294..D-1414; richiesta, analisi con «Esito», misure e mockup in [`storico/refactor/libreria-e-ricerca/`](storico/refactor/libreria-e-ricerca/analisi.md)). **Versione 1.11.0+20 pronta**, schema DB **32** (note in `release-notes/1.11.0.md`, vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Ultimo rilascio con tag: 1.9.2; anche la 1.10.0 è senza tag. Nessun refactor aperto; segue la fase 273. Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
 
-## Cosa cambia per l'utente (rispetto alla 1.9.0)
-- **1.10.0 (243–258)**: pagine per i link condivisi, file `.m3u8` con dati e testi, crediti e traduzioni in sincronizzazione; player con quattro pannelli, barre di frequenza e sfondi a colori; Jam con lo stesso player e le richieste d'ingresso; Statistiche «Il podio» con le foto degli artisti; Impostazioni nella barra in basso, pagine corte, ricerca con sinonimi.
-- Controllo della libreria; «Collegamento manuale» e foglio Dispositivi unico (invio, «Continua qui», Jam con la cassa, Sincronizza, Trasloco); un solo «Offline» e un solo «Usa i dati mobili» con eccezioni per funzione (181–185).
-- Impostazioni riordinate in quattro gruppi, tema «Sistema», backup automatico nella pagina Backup; podcast aggiornati in background, notifiche sul computer, Podcast/Daylist/Offline in Android Auto, «Apri con», «Svuota» la coda con «Annulla» (186–187).
-- Schema v29 con «Rimuovi cartella» che nasconde senza perdere ascolti e playlist; su Android la scrittura dei tag non tronca più il file; backup, ripristino e trasloco senza residui; errori che dicono la verità (188–194).
-- Passaggio fra dispositivi più robusto (timeout di «Continua qui», Jam, rete locale), PIN su HTTPS, download, cache e podcast affidabili, avvio con splash (205–206, 212–214).
-- Android e computer: cleartext solo in rete locale, sospensione/ripresa, aggiornamenti Windows e AppImage **firmati** (Ed25519), CI con permessi minimi (215–217).
-- Percorsi più corti (Libreria, Home, playlist, Dettagli del brano, Radio, Podcast), Now Playing rifatto, contrasti ≥ 4,5:1 e bersagli ≥ 48 dp, token e dialoghi comuni, meno memoria nelle liste (219–224).
-- Tutti i testi nelle sei lingue (notifica, widget, tile), glossario unico («Rimuovi», «Elimina», «Svuota», «Cancella» solo per un campo), apostrofi e tono (225–226).
-- Home: «Riprendi» a ruota con tessere rotonde, titolo grande e rotazione (anche da tastiera e lettore di schermo); «Highlights» con il mese in primo piano e classifica numerata; Daylist più varia, con «Salva come playlist» (231, 233, 234).
-- Statistiche: si possono escludere brani (schema v30, backup e sincronizzazione); Memoria con «Apri» solo icona, un solo «Controllo libreria» ed elenco dei brani per formato; Artisti uniti con avatar; cronologia della ricerca in Libreria; anteprima delle playlist intelligenti (232, 235, 236).
-- Equalizzatore con preset per genere (sul computer una nota dice che non c'è), playlist degli utenti YouTube Music nella ricerca online, nota nella playlist «Da Shazam» (237, 238).
-- Taglio di inizio e fine dei brani: riproduzione con dissolvenza di 0,5 s e «Ascolta intero», campi in «Modifica brano», editor con anteprime, taglio in blocco, backup, sincronizzazione e Jam (240–242).
-- Interno: nessun file di `lib/` sopra 600 righe, nessun `build` sopra 150, strati rispettati, protocollo Jam tipizzato, suite più veloce (196–211, 218, 227–228).
+## Cosa cambia per l'utente
+**1.11.0 (259–272)**
+- Cerca in tre sezioni (Musica, Podcast, Radio): Top 100 di un paese, classifiche dei podcast del mondo, radio vicino a te e le più ascoltate.
+- Libreria fatta di pulsanti, con Playlist, Album e Artisti in grande; la lente cerca in tutto il salvato; «Ordina per» uguale ovunque.
+- Cronologia a calendario con ricerca e «Togli questo ascolto»; Registro che mette in cima ciò che è andato storto, con «Riprova».
+- Podcast e radio salvati in Libreria; player nuovi per radio ed episodi.
+- Gli stessi segni ovunque, anello e tacche nuove, generi con un disegno. **Le Etichette non ci sono più.**
+
+**1.10.0 (243–258)**: link condivisi, file `.m3u8` con dati e testi, player a quattro pannelli con barre e sfondi a colori, Jam con lo stesso player, Statistiche «Il podio», Impostazioni nella barra in basso con ricerca.
 
 ## Tocca a te
 **Rilascio**
-- [ ] **Tag `v1.10.0` sul commit di `master` della PR della 258, non dopo**: la 260 porta lo schema a 32 e toglie le Etichette (sono della 1.11.0). Il commit è `67bcd67d` (PR #411): `git tag v1.10.0 67bcd67d && git push origin v1.10.0`.
-- [ ] Rileggere `README.md`, `CLAUDE.md` e `.claude/pilot.md` (istruzioni dei prossimi agenti).
-- [ ] Protezione di `master` e segreti dalle impostazioni del repo se serve un cambio (`UPDATE_SIGNING_KEY` esiste, D-900). Patch Gradle 9 di `metadata_god`: proporla all'upstream, se vuoi.
+- [ ] Tag della 1.10.0 (commit della PR #411, prima dello schema 32): `git tag v1.10.0 67bcd67d && git push origin v1.10.0`.
+- [ ] Poi tag `v1.11.0` sul commit di unione della PR di chiusura (271).
+- [ ] **Prima di tornare a una versione più vecchia serve un backup fatto prima di aggiornare**: database e backup della 1.11.0 non si aprono con la 1.10.0 o precedenti (i backup vecchi si aprono sempre).
+- [ ] Usare l'app qualche giorno con i tuoi dati: Cerca con podcast e radio, Libreria, Cronologia, un download fallito e «Riprova»; dopo l'aggiornamento controllare che brani, playlist e ascolti ci siano tutti.
 
-**Test dal vivo**
-- [ ] I test di YouTube non girano più di notte: lanciarli sul PC prima di un rilascio (comando in [`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md), «Test live»).
-- [ ] Cancellare 9 download di prova finiti il 16/12 nella cartella vera `~/Music/FreeKmusic` (Lucio Corsi «Sigarette» (2)-(4), Bob Dylan «Blowin' in the Wind» (3)-(5), Michael Jackson «Rockin' Robin» (3)-(5)): `ls -l --time-style=+%F ~/Music/FreeKmusic | grep 2026-12-16`.
+**Mai provato** (dettaglio in [`misure.md`](storico/refactor/libreria-e-ricerca/misure.md))
+- [ ] Salto a un mese lontano in Cronologia; aggiornamento di una 1.9.2 con dati veri; due dispositivi col tablet (dopo «Svuota cronologia»); «Riprova» di un download; riordino delle radio col dito; S1 e S3 sulla 1.9.2; cuore dopo aver rimosso un brano in streaming, sul telefono; TalkBack e testo al 200 % dal vivo.
 
-**Misure non chiuse** (`misure.md`, «Misure finali»)
-- [ ] Dimensione dell'APK lite e RSS del desktop: **non misurati** (memoria insufficiente, `perf_test` fermo sulla HOME isolata); da rifare a macchina libera.
-- [ ] Rimisurare i 10 test più lenti su una macchina senza altri job (le durate sono gonfiate dalla coda).
-- [ ] Decidere su `flutter pub outdated`: 5 dipendenze dirette con versione più recente (drift, file_picker, material_ui, mobile_scanner, permission_handler).
-
-**Testi e lingue**
-- [ ] Un solo registro per le stringhe fr/pt più vecchie: francese «tu» o «vous», portoghese «tu» o «você» (le nuove usano vous/você).
-- [ ] Divieti del glossario per lingua (de, es, fr, pt) e, in portoghese, «apagar» o «eliminar»; rileggere le stringhe tedesche, spagnole, francesi e portoghesi se hai chi le controlla.
-- [ ] Provare su un desktop Linux o Windows vero che la tray cambi etichette dopo un cambio lingua.
-- [ ] Android Auto aggiorna i nomi delle cartelle solo alla prossima navigazione (subito servirebbe `rxdart`, non approvato).
-
-**Prove su telefono** (Redmi `8bbad1cd`, regole in `.claude/pilot.md`)
-- [ ] Barre (fase 249): accendere «Barre» nelle Impostazioni e ascoltare musica vera, anche a schermo spento e con «Riduci animazioni».
-- [ ] Player (fase 248) sul Redmi: bordo del testo e foglio dei pannelli, testo grande, orizzontale.
-- [ ] Giro-dicembre: escludere e riammettere un brano e vedere Statistiche e Highlights cambiare (232); ruota di Riprendi con il dito, con TalkBack e col centro che gira (234); preset per genere dell'equalizzatore all'ascolto (237).
-- [ ] Taglio: la dissolvenza di 0,5 s a orecchio; TalkBack sulle maniglie del taglio e sulla ruota di Riprendi; rotazione con il foglio del taglio aperto; suono dei preset per genere; taglio fra due dispositivi (sync, Jam, backup) su Redmi e tablet; prove sul Redmi di 232, 234 e 237. Mai provato con mpv reale.
-- [ ] Ascolto di controllo: coda, radio, podcast, cambio uscita, Bluetooth, chiamata, Android Auto in auto vera (202–203, 215, 187); avvio dopo un riavvio (214); un giorno d'uso normale (224).
-- [ ] Guardare Home, Libreria, Dettagli, Radio, Podcast (anche senza rete), Now Playing chiaro/scuro, editor dei temi e playlist intelligenti, Impostazioni (182, 186, 219–223).
-- [ ] Dati veri: rimuovere e riaggiungere una cartella (188); tag su qualche brano dopo un backup completo (192); backup e ripristino (193); «Gestiti da soli» per un giorno (185); lingua del telefono cambiata, poi notifica, widget e tile (225).
-- [ ] Due dispositivi tuoi: invio, «Continua qui», Jam a distanza con un amico, collegamento con PIN, import Exportify/CSV (184, 204–206, 212).
-
-**Desktop**
-- [ ] Windows: aggiornamento firmato, installer, avvio con il file delle impostazioni danneggiato a mano, runner (istanza unica, tray, finestra rimostrata) (187, 191, 216).
-- [ ] Linux: AppImage, Flatpak (`flatpak install --user` del bundle, brano AAC, «Apri con»), GNOME con e senza AppIndicator, posizione della finestra su un desktop vero, sospensione/ripresa (197, 215).
+**Rimasti da prima**
+- [ ] Test di YouTube dal PC prima di un rilascio ([`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md), «Test live»).
+- [ ] Cancellare i 9 download di prova del 16/12 in `~/Music/FreeKmusic`: `ls -l --time-style=+%F ~/Music/FreeKmusic | grep 2026-12-16`.
+- [ ] Sul Redmi e sul tablet: barre e player (248, 249), taglio dei brani (240–242), ascolto di controllo (coda, Bluetooth, chiamata, Android Auto in auto).
+- [ ] Desktop: Windows (aggiornamento firmato, installer, tray), Linux (AppImage, Flatpak, sospensione), cambio lingua nella tray.
+- [ ] Un solo registro per le vecchie stringhe fr e pt, pt-PT o pt-BR; decidere sulle dipendenze di `flutter pub outdated`; APK lite e RSS del desktop mai misurati.
 
 ## Limiti noti
-- **Ritorno alla 1.9.0 sul PC**: si ritrovano le impostazioni del giorno dell'aggiornamento (le chiavi nuove non tornano indietro); i dati per brano si copiano anche nelle preferenze vecchie (doppia scrittura, 189), le 10 chiavi di sessione vecchie si tolgono solo nella versione dopo (191).
-- **Taglio**: i tagli dei brani in streaming non si sincronizzano; nella Jam a distanza i tagli degli ospiti si scartano; la modifica del taglio del brano che sta per partire vale al prossimo cambio di coda.
-- **Backup nuovi (v30 e v31) rifiutati dalla 1.9.0** (schema 29) con «non è un backup»; le versioni nuove leggono sempre i backup vecchi (193).
-- Build di release locali: `key.properties` punta a una cartella che non c'è più (alla firma falliscono; la CI usa i secret). Cicli di import fra file: 3 (fase 211.4).
+- **Schema 32**: database e backup nuovi rifiutati dalle versioni precedenti; le Etichette non si recuperano dalle versioni nuove.
+- Apertura del lettore con sfondo animato e barre accesi: 2,3 % di fotogrammi lenti contro un limite di 2,0 % (D-1414).
+- La copia su disco delle classifiche dei podcast dura 6 ore.
+- Ritorno alla 1.9.0 sul PC: si ritrovano le impostazioni del giorno dell'aggiornamento.
+- Taglio: i tagli dei brani in streaming non si sincronizzano; nella Jam a distanza quelli degli ospiti si scartano.
+- Build di release locali: `key.properties` punta a una cartella che non c'è più (la CI usa i secret).
+- Script di misura: non danno più il permesso audio (non riprovati sul telefono); l'evento «scan» può non arrivare ([`prossimi-lavori.md`](prossimi-lavori.md)).
 
 ## Da sapere
-- **libreria-e-ricerca**: analisi [`refactor/libreria-e-ricerca/analisi.md`](refactor/libreria-e-ricerca/analisi.md), richiesta [`refactor/libreria-e-ricerca/richiesta.md`](refactor/libreria-e-ricerca/richiesta.md); mockup scelti in `docs/mockups/libreria-e-ricerca/`: [`libreria.html`](mockups/libreria-e-ricerca/libreria.html) (variante B), [`cerca.html`](mockups/libreria-e-ricerca/cerca.html) (A), [`podcast-radio.html`](mockups/libreria-e-ricerca/podcast-radio.html) (A), [`cronologia.html`](mockups/libreria-e-ricerca/cronologia.html) (B), [`registro.html`](mockups/libreria-e-ricerca/registro.html) (A). Le Etichette spariscono (schema 32: database e backup nuovi non si aprono con 1.10.0 e precedenti). Le fasi sono in [`fasi/README.md`](fasi/README.md).
-- **Storico dei piani**: «giro-dicembre» (analisi, misure finali, «Esito», mockup in `mockup/`) in [`storico/refactor/giro-dicembre/`](storico/refactor/giro-dicembre/analisi.md); «audit-completo» in `storico/refactor/audit-completo/`. Debiti nuovi in [`prossimi-lavori.md`](prossimi-lavori.md) § «Dal giro-dicembre».
-- Misure di velocità e memoria solo con la build `--profile`/release `CODECORE_PERF=1` (app `.perf`); telefono di test solo il Redmi, `~/.claude/scripts/device.sh`. Avvii di prova su Linux: Xvfb, HOME finto vuoto e nuovo, `FREEKMUSIC_NON_UNIQUE=1`.
+- Misure di velocità e memoria solo con la build `--profile` `CODECORE_PERF=1` (app `.perf`); telefoni di test secondo `.claude/pilot.md`, con `~/.claude/scripts/device.sh`. Avvii di prova su Linux: Xvfb, HOME finto, `FREEKMUSIC_NON_UNIQUE=1`.
 - Stringhe nuove nelle 6 lingue con `scripts/arb_add.py`, poi `flutter gen-l10n`; `scripts/guardie.sh` è l'hook `pre-push`. CI con emulatore: `gh workflow run integration-android.yml --ref <ramo>`.
-- Debiti minori per area: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md) (I-17..I-23 ancora proposte).
+- Debiti: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md).
 
 ## Prossima sessione
-Chat nuova nella cartella del progetto, con:
+La fase 273 «Generi in due livelli» (chiesta dall'utente) è aperta sul ramo `feat/273-genres`. Il suo mockup `docs/mockups/generi-libreria/index.html` usa `../libreria-e-ricerca/base.css` e `base.js`, che ora stanno in `docs/storico/refactor/libreria-e-ricerca/mockup/`: vanno corretti i due percorsi su quel ramo. Chat nuova nella cartella del progetto:
 
 ```
-/pilot phase 271
+/pilot phase 273
 ```
-
-Fasi 243 (rete di test e misure «prima», base in `storico/refactor/giro-natale/misure.md`), 244 (link condivisi), 245 (file .m3u8), 246 (metadati), 247 (anello di «Riprendi», #396), 248 (player: bordo del testo e pannelli, #397), 249 (barre di frequenza, #398), 250 (Jam: un solo player, #400), 251 (Jam: comandi del player, #401), 252 (Jam: richieste d'ingresso), 253 (sfondi a colori, #402), 254 (caselle di testo e Memoria, #399), 255 (statistiche e foto degli artisti, #404) e 256 (Impostazioni: pagine e «Schede»), 257 (Impostazioni: ricerca), 258 (chiusura di giro-natale), 259 (rete di test di libreria-e-ricerca), 260 (Etichette via, schema 32), 261 («Ordina per»), 262 (pezzi comuni), 263 (Libreria a pulsanti), 264 (schermate della Libreria), 265 (Cerca in tre sezioni), 266 (Podcast in Cerca e in Libreria), 267 (Radio in Cerca e in Libreria), 268 (Cronologia con calendario), 269 (Registro), 270 (segni e nomi) chiuse. Avanti con le fasi in ordine, elenco in [`fasi/README.md`](fasi/README.md).
-
-Altri obiettivi possibili, dopo: dipendenze e ultimi cicli di import; prove di «Tocca a te»; debito di [`prossimi-lavori.md`](prossimi-lavori.md); idee I-17 o I-18 di [`ideas.md`](ideas.md).

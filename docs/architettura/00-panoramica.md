@@ -38,7 +38,7 @@ Esempi: `core/online/yt_types.dart` (tipi di youtube_service: `YtResult`, `Downl
 | Cartella | Cosa contiene |
 |---|---|
 | `tools/` | Fuori dall'app: `report-worker/` (Cloudflare Worker delle segnalazioni anonime, test con `node --test`) |
-| `docs/site/` | Pagina di condivisione su GitHub Pages (fase 145): decodifica il frammento del link nel browser, nessun dato in rete; test con `node --test test/site/` |
+| `docs/site/` | Pagina di condivisione su GitHub Pages (fase 145): decodifica il frammento del link nel browser, nessun dato in rete; test con `node --test test/site/fragment.test.mjs` |
 | `lib/core/` | Utilità senza stato di app, `theme/`, `text/`, `online/yt_types.dart`: `app_log`, `clock` (`nowMs()`, `nowMsOverride`), `constants` (`kEnableYoutube`), `paths`, `platform` (`isAndroid`, `isDesktop`), `storage_volumes` (volumi SD, `effectiveLocation`), `artist_key`, `text_utils` (`songKey`), `share/track_ref` (`TrackRef.tryParse`), `memory_budget`, `network_kind`, `system_volume`, `uuid`, `playlist_order` |
 | `lib/data/db/` | drift: `tables.dart` (barrel) e `tables/<area>.dart`, `app_database.dart` (`kSchemaVersion`, migrazioni) |
 | `lib/data/repositories/` | Query e scritture sul DB (`TrackRepository`, `PlaylistRepository`, ...). Espongono `Stream` drift |
@@ -242,7 +242,7 @@ Il glossario dei testi dell'interfaccia sta in `ui-e-design.md` § Testi.
 | Shuffle+ | Shuffle che inserisce brani simili/consigliati (`services/shuffle_plus/`) |
 | Smart playlist | Playlist a regole, calcolata al volo (`watchByRules`) |
 | «Da Shazam» | Playlist (`kShazamPlaylistName`) che raccoglie i brani condivisi da Shazam |
-| Registro | Log delle modifiche automatiche ai brani (`activity_log`) |
+| Registro | Ciò che ha fatto l’app negli ultimi 30 giorni (`activity_log`), comprese le modifiche automatiche ai brani |
 | `albumKey` / `coverKey` | Identità di un album / chiave della copertina (SHA-1 di `albumKey`) |
 | `artistKey` | Chiave normalizzata dell'artista, formato salvato (`lib/core/artist_key.dart`) |
 | Flavor `full` / `lite` | Android con o senza yt-dlp (`CODECORE_LITE=1`, `CODECORE_YOUTUBE=false`) |

@@ -340,6 +340,7 @@ void main() {
       final h = await Harness.create(tester);
       final rig = _Rig();
       await _runMove(tester, h, rig);
+      await pumpUntil(tester, () => rig.restarts == 1, reason: 'applied and restarted', step: const Duration(milliseconds: 100));
       expect(find.text('Qui ci sono già dei brani'), findsNothing);
       expect(rig.apply.modes, [MoveMode.replace]);
       expect(rig.restarts, 1);

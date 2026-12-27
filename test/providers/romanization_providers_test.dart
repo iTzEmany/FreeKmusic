@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 class _BrokenCache extends RomanizationCache {
   _BrokenCache() : super(file: tempFileFn('c.json'));
@@ -121,7 +122,8 @@ void main() {
         done.complete(v);
       }
     }, fireImmediately: true);
-    return done.future.timeout(const Duration(seconds: 5));
+    // No deadline of its own: a second wall-clock bound only fails under load (the test timeout covers a hang).
+    return done.future;
   }
 
   setUp(() {
@@ -226,11 +228,7 @@ void main() {
       await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(
         const TracksCompanion(lyricsPlain: Value('좋아')),
       );
-      for (var i = 0; i < 100; i++) {
-        if (seen.any((l) => l.contains('joa'))) break;
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
-      expect(seen, isNotEmpty);
+      await waitUntil(() => seen.any((l) => l.contains('joa')), reason: 'new transliteration');
       expect(seen.any((l) => l.contains('annyeonghaseyo')), isFalse);
       expect(c.read(romanizationProvider(id)).value!.lines, ['joa']);
     },

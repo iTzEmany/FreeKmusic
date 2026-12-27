@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import '../../support/file_db.dart';
 import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
@@ -57,7 +58,7 @@ void main() {
     await stageFullRestore(zip, staging);
     final dbFile = File(p.join(dir.path, 'codecore.sqlite'));
     expect(await applyPendingRestore(dbFile: dbFile, staging: staging, prefs: prefs, coversDir: Directory(p.join(dir.path, 'c')), schemaVersion: kSchemaVersion), isTrue);
-    final db = AppDatabase(NativeDatabase(dbFile));
+    final db = fileDb(dbFile);
     addTearDown(db.close);
     expect((await db.select(db.tracks).get()).map((t) => (t.title, t.isFavorite)), [('a', false), ('b', true), ('c', false)]);
     final order = await (db.select(db.playlistTracks)..orderBy([(r) => OrderingTerm.asc(r.position)])).get();

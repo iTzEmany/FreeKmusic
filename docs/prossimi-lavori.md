@@ -147,6 +147,10 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - **libmpv per Windows con `pan`/`asplit`/`amix`/`lowpass` per il karaoke** (17/11, D-617): quella di `media_kit_libs_windows_audio` 1.0.9 ha `--disable-filters`, quindi il microfono non compare su Windows; con una libmpv che li abbia, abilitare `DesktopVoiceFilter.supported` anche lì.
 
 ## UI e design
+- **«Aggiunti di recente» in due chiavi** (F-1843): `sortAdded` (editor delle playlist intelligenti) e `sortAddedRecently` (anteprima di sincronizzazione) hanno lo stesso testo: tenerne una.
+- **Suggerimenti dei campi di Cerca** (F-1845): Musica, Podcast e Radio hanno ancora le frasi di prima; renderle parallele.
+- **Errori senza azione** (F-1847): `test/l10n/error_shape_test.dart` guarda solo i messaggi fino a 3 parole; estenderlo a quelli più lunghi con «Impossibile» o «non riuscito».
+- **«Nessuna novità» per un artista seguito** (F-1850): `followedNoNews` usa «novità» per le uscite (riga di «Artisti seguiti», accanto a «N uscite nuove»); allineare a «Nuove uscite» nelle 6 lingue.
 - **Dialogo dell'icona dopo una cancellazione dei dati** (11/11, prova fase 117 sul Mi A3): dopo `pm clear` l'alias dell'icona resta il vecchio (Arancio) e a ogni avvio compare «Cambiare anche l'icona dell'app?», prima dell'onboarding. Allineare la preferenza all'alias attivo all'avvio.
 - **`libraryEntriesProvider`** tiene vive fino a 64 combinazioni (scheda, ordine, verso) che si riordinano sul thread UI a ogni cambio della libreria; tenerle è voluto. Rimedio: tenere viva solo l'ultima combinazione per scheda.
 - **`PlaylistOrder.apply`** viene chiamato dentro `build`.
@@ -238,7 +242,6 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 ## Dal giro-natale (19/12)
 - Barra di navigazione di Android: dopo il passaggio da tema chiaro a scuro resta bianca fino al riavvio (`ui/theme/status_bar.dart` imposta solo la barra di stato, per scelta); visto sul Redmi il 25/12.
 - `third_party/metadata_god/rust/src/api/fingerprint.rs`: con un MP3 senza etichetta Xing la decodifica può fermarsi prima della fine (`trim_end` stimato da symphonia 0.6.1); impronta e durata possono venire corte. Corretto solo nell'analisi delle barre (249.1).
-- **Libreria, Cerca, Cronologia e Registro da rifare**: richiesta scritta in [`refactor/libreria-e-ricerca/richiesta.md`](refactor/libreria-e-ricerca/richiesta.md), da pianificare con `/refactor`; riprende F-1598..F-1601 di [`storico/refactor/giro-natale/analisi.md`](storico/refactor/giro-natale/analisi.md).
 
 ## Dalla fase 249 (barre di frequenza)
 - Nessun job della CI esegue `cargo test` del plugin `third_party/metadata_god`.
@@ -247,3 +250,6 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - `cover save failed` (visto sul Redmi, 272 righe in una prima scansione, `PathNotFoundException` nel rinominare): ipotesi non provata, due brani dello stesso album salvati insieme usano lo stesso file temporaneo di `writeAtomic` (`cover_store.dart`, `saveFromBytes`) e il secondo resta senza copertina.
 - Foglio del player su «Coda»: 60 fotogrammi al secondo anche a barre spente; causa probabile l'icona animata della riga in riproduzione (`EqualizerBars`), non provata.
 - Fotogrammi lenti durante l'analisi delle barre (7 su 618): da confrontare con l'analisi spenta.
+
+## Da libreria-e-ricerca (27/12)
+- Script di misura: con 3000 brani già nel database l'evento «scan» non è arrivato in 8 minuti (`wait_for("scan")`), causa non nota.

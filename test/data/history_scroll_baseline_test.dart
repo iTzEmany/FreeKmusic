@@ -1,4 +1,4 @@
-// Flipped by F-1766 (fase 268): each block is read once, from where the last one ended.
+// F-1766: each block is read once, from where the last one ended.
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/history_queries.dart';
 import 'package:drift/drift.dart';

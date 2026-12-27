@@ -26,7 +26,8 @@ void main() {
   }
 
   Future<File> backup(Map<String, Object> values) async {
-    final db = AppDatabase(NativeDatabase(File(p.join(dir.path, 'source.sqlite'))));
+    // In memory: creating the schema in a file is one fsync'd transaction per table, over 30 s on a busy disk.
+    final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final zip = p.join(dir.path, 'b.zip');
     await BackupService(

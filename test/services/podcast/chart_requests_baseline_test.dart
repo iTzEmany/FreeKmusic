@@ -1,4 +1,3 @@
-// Flipped by F-1868 (fase 266)
 // What opening the Podcast section costs: the genres and «Nel mondo» (one request for each of the ten countries);
 // then nothing while the copy on disk is fresh.
 import 'package:codecore/services/online/catalog/catalog_cache.dart';

@@ -2,6 +2,7 @@ import 'package:codecore/core/app_info.dart' show kAppVersion;
 import 'package:codecore/data/settings/settings_store.dart' show lastSeenVersionKey;
 import 'dart:convert';
 import 'dart:io';
+import '../../support/file_db.dart';
 import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
@@ -215,7 +216,7 @@ void main() {
     });
 
     Future<List<String>> titles(File f) async {
-      final db = AppDatabase(NativeDatabase(f));
+      final db = fileDb(f);
       final t = [for (final r in await db.select(db.tracks).get()) r.title];
       await db.close();
       return t;
@@ -260,7 +261,7 @@ void main() {
         },
       );
       expect(await apply(), isTrue);
-      final db = AppDatabase(NativeDatabase(dbFile));
+      final db = fileDb(dbFile);
       expect([for (final t in await db.select(db.tracks).get()) t.path], ['/new/n1.mp3']);
       await db.close();
       expect(await titles(File('${dbFile.path}.before-restore')), ['old'], reason: 'R24');
@@ -283,7 +284,7 @@ void main() {
       );
       await stageFullRestore(zip, staging);
       expect(await apply(), isTrue);
-      final db = AppDatabase(NativeDatabase(dbFile));
+      final db = fileDb(dbFile);
       expect(await db.select(db.deviceInventories).get(), isEmpty);
       expect(await db.select(db.deviceTracks).get(), isEmpty);
       expect((await db.select(db.tracks).get()).length, 1);
@@ -301,7 +302,7 @@ void main() {
       );
       await stageFullRestore(zip, staging);
       expect(await apply(), isTrue);
-      final db = AppDatabase(NativeDatabase(dbFile));
+      final db = fileDb(dbFile);
       expect(await db.select(db.offlineFiles).get(), isEmpty);
       expect((await db.select(db.tracks).get()).length, 1);
       expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), kSchemaVersion);
@@ -320,7 +321,7 @@ void main() {
       );
       await stageFullRestore(zip, staging);
       expect(await apply(), isTrue);
-      final db = AppDatabase(NativeDatabase(dbFile));
+      final db = fileDb(dbFile);
       final eps = await db.select(db.podcastEpisodes).get();
       expect([for (final e in eps) (e.guid, e.link)], [('g', null)]);
       expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), kSchemaVersion);
@@ -634,7 +635,7 @@ void main() {
         ],
         [false, false],
       );
-      final db = AppDatabase(NativeDatabase(dbFile));
+      final db = fileDb(dbFile);
       addTearDown(db.close);
       expect(
         [for (final g in await db.select(db.trackGenres).get()) g.genre],
@@ -661,7 +662,7 @@ void main() {
         );
         await stageFullRestore(zip, staging);
         expect(await apply(), isTrue);
-        final db = AppDatabase(NativeDatabase(dbFile));
+        final db = fileDb(dbFile);
         addTearDown(db.close);
         expect((await db.select(db.artistAliases).getSingle()).mainId, 'UC1');
         expect((await db.select(db.artistNotSame).getSingle()).b, 'UC3');
@@ -698,7 +699,7 @@ void main() {
         );
         await stageFullRestore(zip, staging);
         expect(await apply(), isTrue);
-        final db = AppDatabase(NativeDatabase(dbFile));
+        final db = fileDb(dbFile);
         addTearDown(db.close);
         final rows = await db.select(db.podcasts).get();
         expect(
@@ -780,6 +781,7 @@ void main() {
       staging.createSync(recursive: true);
       final staged = File(p.join(staging.path, 'codecore.sqlite'));
       final raw = sqlite3.open(staged.path);
+      raw.execute('PRAGMA synchronous = OFF'); // 300 inserts, 300 commits
       raw.execute(
         'PRAGMA page_size = 4096; CREATE TABLE t(x TEXT); PRAGMA user_version = 1;',
       );

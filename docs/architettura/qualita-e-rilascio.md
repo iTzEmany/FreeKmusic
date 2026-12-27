@@ -13,6 +13,7 @@ Questo documento dice come si verifica una modifica e come esce una versione. Co
 | `test/core`, `test/data`, `test/services`, `test/providers` | Test di logica: utilità, DB drift, servizi, provider. |
 | `test/jam` | Jam locale, della cassa e a distanza (cifratura inclusa). |
 | `test/ui`, `test/theme` | Test di widget e di convenzione (`architecture_test.dart`, `no_stray_colors_test.dart`, `no_stray_dims_test.dart`, `no_separator_literals_test.dart`). |
+| `test/architecture` | Guardie sul sorgente: `ratchet_test.dart` (vedi «Ratchet architetturale»), `input_borders_test.dart` (caselle di testo), `row_cover_test.dart` (copertina di riga 48 nelle schermate) e `page_width_test.dart` (nessun 960/1136 scritto a mano: `PageFrame`); le ultime due hanno le eccezioni nel file, con il motivo. |
 | `test/l10n` | `arb_test.dart`: le sei lingue hanno le stesse chiavi. |
 | `test/goldens` | `*_golden_test.dart`, PNG di riferimento, `tolerant_comparator.dart`. |
 | `test/live` | Prove contro la rete vera, attive solo con `CODECORE_LIVE=1`. |
@@ -73,6 +74,7 @@ Ogni fork ha un `MODIFICHE.md` con la riga `Base: \`<pacchetto>\` <versione>`, l
 - In locale si lanciano solo i test toccati dalla modifica. La suite completa la esegue la CI.
 - Prima di ogni PR: `flutter analyze` pulito e i test mirati verdi. Se la modifica tocca `lib/ui`, anche `scripts/guardie.sh`.
 - I test usano `Harness` (`test/support/app_harness.dart`) con i finti di `test/support`: niente rete e niente audio vero.
+- Database su file nei test: si apre con `fileDb` (`test/support/file_db.dart`, `PRAGMA synchronous = OFF`); con l'fsync a ogni commit la sola creazione dello schema può durare decine di secondi su un disco occupato (`docs/flaky.md`).
 - Tempo nei test: mai `Future.delayed` reale per far passare tempo. Un servizio a timer prende l'orologio per parametro (`now:`, `confirmTimeout`, ...) e il test gira in `fakeAsync` con `async.getClock(inizio).now` (esempi: `resume_on_connect_test`, `move_routes_test`); l'attesa di una condizione usa `waitUntil`/`pumpUntil`; un'attesa fissa lunga ≥ 40 ms è ammessa solo con l'etichetta `// negative wait` o `// fixed wait: perché` (ratchet `test-fixed-wait`).
 - Test instabile: si corregge alla radice e si annota in `docs/flaky.md`. Se non si può subito, `@Tags(['flaky'])` sul file/test con il motivo nel commento (il tag è dichiarato in `dart_test.yaml`; `retry: 2` ripete solo quelli). Mai tollerato senza tag e motivo.
 - Copertura: `bash scripts/coverage.sh [file…]` scrive `build/coverage/lcov.info`, ne stampa il percorso e il rapporto per cartella (righe coperte/trovate sotto `lib/`). `scripts/real_io_tests.sh` elenca i test che toccano disco, orologio o rete veri (peggiori in cima).
@@ -269,6 +271,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../storico/refac
 - `gradlew --stop` ferma anche le build degli altri.
 - Mai `dart format` su una cartella intera: riformatta file non toccati. Formatta i file che hai cambiato.
 - Un `FutureProvider` che fallisce può non riprovare come ti aspetti: vedi `../storico/gotchas.md`.
+- `perf_device.py` e `perf_background.py` non danno il permesso audio (lo revocano): i brani di prova stanno nella cartella dell'app, e col permesso l'app aggiunge anche la cartella Music del telefono, che non va letta.
 - La classe dell'activity sta nel namespace `com.codecore.player`, mentre l'applicationId è `com.freekmusic.player*`: `perf_device.py` avvia `{PKG}/com.codecore.player.MainActivity`.
 - Scrivere uno scenario di `perf_device.py`: dipende dalla semantica del mini player (`mini()`, `setup_mini()`: se cambia il mini player vanno aggiornati); le liste non tornano in cima fra uno scenario e l'altro (`dev.top()` prima di un tap su una riga in alto); la lente di ricerca della Libreria resta aperta con la query, quindi ogni scenario parte da `to_library_top`.
 - Chiusura dei lavori in background: ferma le shell e i monitor che non servono più; per aspettare usa comandi che escono da soli.

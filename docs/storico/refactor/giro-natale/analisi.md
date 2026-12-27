@@ -390,10 +390,10 @@ Stato reale di ogni reperto (fasi 243-256 in `docs/storico/fasi/`, 257 in `docs/
 | F-1595 | 253 | fatto | con la tinta spenta il player mostra lo sfondo del tema, anche mentre si apre e si chiude |
 | F-1596 | 253 | fatto | regole riscritte in `ui-e-design.md` e nelle decisioni D-08, D-21, D-23, D-54 |
 | F-1597 | 253 | fatto | editor con tipi, stili, 3-4 colori, sei tavolozze, animazione, intensità e colori adattati |
-| F-1598 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
-| F-1599 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
-| F-1600 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
-| F-1601 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../../../refactor/libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1598 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1599 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1600 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
+| F-1601 | — | Rinviato | decisione «Libreria: rimandata»; lo riprende il refactor **libreria-e-ricerca** (fasi 259-271, [`analisi.md`](../libreria-e-ricerca/analisi.md)); l’esito finale lo scrive la fase 271 |
 | F-1602 | 254 | fatto | forma delle caselle nel tema (riquadro, raggio 12, bordo in ogni stato) |
 | F-1603 | 254 | fatto | pillola solo per le ricerche: `CcSearchField` e `searchInputDecoration` |
 | F-1604 | 254 | fatto | nessun bordo scritto dalle schermate; lo controlla `input_borders_test.dart` |

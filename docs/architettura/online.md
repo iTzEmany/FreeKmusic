@@ -59,6 +59,8 @@ Fuori da `online/`: `files/media_publisher.dart` e `lyrics/lyrics_translator(_ml
 3. `merge_results`, `query_match` e `query_cleaner` fondono e ripuliscono. `SearchCache` e `CatalogCache` evitano richieste ripetute.
 4. **Mentre si scrive** (fase 187.6, F-712, D-866, D-881): a ogni tasto (dopo 250 ms) la ricerca interroga solo la libreria; in cima c'è la riga «Cerca online: <testo>». La richiesta a YouTube parte solo con Invio o con un tocco su quella riga: nessuna richiesta di rete mentre si scrive (test con client finto).
 
+Dalla fase 270 i risultati già in Libreria **non si nascondono**: restano con la spunta, e lo scaricamento di una selezione li salta.
+
 ### Streaming, cache e righe ombra
 
 - Un brano online riceve un id negativo (`OnlineEntries`). Chiave: `downloadIndexKey(source, id)` (`<source>:<id>`).

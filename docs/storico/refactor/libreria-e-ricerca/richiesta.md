@@ -59,7 +59,7 @@ Questa richiesta sostituisce «Libreria: rimandata» (D-1097) e riprende F-1598.
 
 ## Vincoli
 - **Non contraddire i mockup approvati** in `docs/storico/refactor/giro-natale/mockup/`: `player-scelto.html`, `jam-condivisione.html` (richieste A), `sfondi.html`, `statistiche.html` (A), `impostazioni.html` (B), `libreria-memoria.html` (parti b e c). Sono il riferimento dello schema comune al punto 7; se una schermata approvata stona, si segnala all'utente e non si cambia da soli.
-- Mockup con `design-taste-frontend`, 2-3 direzioni davvero diverse per: Cerca (tre sezioni), Libreria, Podcast e Radio salvati, Cronologia, Registro. Telefono e computer, scuro e chiaro, testo grande. File `.html` in `docs/mockups/libreria-e-ricerca/`.
+- Mockup con `design-taste-frontend`, 2-3 direzioni davvero diverse per: Cerca (tre sezioni), Libreria, Podcast e Radio salvati, Cronologia, Registro. Telefono e computer, scuro e chiaro, testo grande. File `.html` in `docs/storico/refactor/libreria-e-ricerca/mockup/`.
 - Le fasi nuove partono da 259, **dopo** la 258: Memoria, Impostazioni, caselle di testo e immagini degli artisti saranno già cambiate. Se conviene anticiparne una, si propone all'utente.
 - Nessun pacchetto nuovo senza via dell'utente; testi nelle 6 lingue; contrasto ≥ 4,5:1, bersagli ≥ 48 dp, testo al 200 %; in background nessun consumo in più (D-1108).
 

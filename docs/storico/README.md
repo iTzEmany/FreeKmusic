@@ -5,10 +5,10 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 ## Cosa c'è
 | Percorso | Contenuto |
 |---|---|
-| `fasi/` | Un file per fase (247 file): obiettivo, task, verifiche, note di deviazione. Tabella sotto. |
+| `fasi/` | Un file per fase (277 file): obiettivo, task, verifiche, note di deviazione. Tabella sotto. |
 | `13-idee-future.md` | Idee raccolte per dopo (le nuove stanno in [`../ideas.md`](../ideas.md)). |
 | `feature/` | Specifiche di feature (anche le sei della 1.9.0: azioni complete, «Continua qui», libreria e regole, offline, podcast, trasloco, con i loro mockup `mockup-*`), (requisiti R-…, rischi K-…) che hanno originato le fasi: streaming, arricchimento, riconoscimento, Jam a distanza, Jam della cassa, link e Shazam, libreria leggera, karaoke e Cerca con le classifiche (con l'analisi su Google Drive e i mockup HTML). |
-| `refactor/` | Analisi, mockup, misure e rete di sicurezza dei refactor (`ui-fluida`, `superfici-e-ricerca`, `grande-revisione` per le fasi 135-147, `giro-dicembre` per le fasi 230-239 (analisi, misure finali ed «Esito», mockup in `mockup/`), `giro-natale` per le fasi 243-258 (stessa struttura), `audit-completo` per le fasi 181-229 con i suoi mockup in `mockup/`, …). |
+| `refactor/` | Analisi, mockup, misure e rete di sicurezza dei refactor (`ui-fluida`, `superfici-e-ricerca`, `grande-revisione` per le fasi 135-147, `giro-dicembre` per le fasi 230-239 (analisi, misure finali ed «Esito», mockup in `mockup/`), `giro-natale` per le fasi 243-258 (stessa struttura), `libreria-e-ricerca` per le fasi 259-272 (richiesta, analisi con «Esito», misure, mockup in `mockup/`), `audit-completo` per le fasi 181-229 con i suoi mockup in `mockup/`, …). |
 | `superpowers/` | Piani e specifiche di lavoro di agenti (identità «anello» e simili). |
 | `PROGRESS.md` | Registro globale dell'avanzamento fino alla fase 116, con le «Note di deviazione» e i «Pacchetti approvati». |
 | `misure-e-risparmio-agenti.md` | Stime misurate e risparmio di token del profilo dell'agente (fasi 45-161), tolti da `.claude/pilot.md` nella fase 228. |
@@ -300,4 +300,5 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 268 | [Cronologia: calendario, ricerca, togliere un ascolto](fasi/fase-268-cronologia.md) | Cronologia: calendario, ricerca e rimozione di un ascolto, solo su questo dispositivo |
 | 269 | [Registro](fasi/fase-269-registro.md) | Il Registro si apre su ciò che va guardato, con la causa dei download falliti e «Riprova» |
 | 270 | [Coerenza e nomi](fasi/fase-270-coerenza-e-nomi.md) | Gli stessi segni ovunque, anello e raggi nuovi, tessere dei generi con un disegno, nomi uguali in sei lingue |
+| 271 | [Chiusura libreria-e-ricerca](fasi/fase-271-chiusura.md) | Misure finali sul Redmi, «Esito» di F-1665..F-1874, funzioni, documenti e decisioni allineati, versione 1.11.0 (schema 32); piano e mockup nello storico |
 | 272 | [Player di radio ed episodi](fasi/fase-272-player-radio-podcast.md) | Player nuovi per radio (brano in onda, appena passati, riconnessione) ed episodi (capitoli, salti, descrizione) |
