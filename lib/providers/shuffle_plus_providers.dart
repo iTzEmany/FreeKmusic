@@ -27,6 +27,7 @@ import '../services/stream/stream_preparer.dart' show StreamPhase;
 import '../services/shuffle_plus/shuffle_plus_controller.dart';
 import 'cache_for.dart';
 import 'database_providers.dart';
+import 'genre_list_providers.dart' show GenreFilter;
 import 'library_providers.dart' show genreTracksProvider, libraryIndexProvider;
 import 'jam_providers.dart';
 import 'list_shuffle_providers.dart';
@@ -393,7 +394,7 @@ final karaokeSwapProvider = Provider<Future<YtResult?> Function(YtResult)>(
 /// download or a promotion does not restart it. It stays for 5 minutes after
 /// the page is left, so opening the genre again does not repeat the requests.
 final genreMixProvider = StreamProvider.autoDispose
-    .family<GenreMixState, String>((ref, genre) {
+    .family<GenreMixState, GenreFilter>((ref, genre) {
       if (!kEnableYoutube) return const Stream.empty();
       // Listened (not restarting): an unlistened stream provider stays paused.
       ref.listen(genreTracksProvider(genre), (_, _) {});

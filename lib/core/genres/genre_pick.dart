@@ -42,8 +42,8 @@ const _trust = {
   GenreSource.deezer: 1,
 };
 
-/// «Pop» alone is what shops write on everything: anything more precise beats it.
-bool _vague(_Item i) => i.ref.genre == 'pop' && i.ref.style == null;
+/// «Pop» (or «Musica italiana») alone is what shops write on everything: anything more precise beats it.
+bool _vague(_Item i) => (i.ref.genre == 'pop' || i.ref.genre == 'italian') && i.ref.style == null;
 
 bool _known(_Item i) => i.ref.genre != kOtherGenre;
 

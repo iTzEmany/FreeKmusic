@@ -27,6 +27,9 @@ import '../services/online/catalog/apple_rss_client.dart';
 import '../services/online/catalog/deezer_client.dart';
 import '../services/online/catalog/deezer_gw_client.dart';
 import '../services/online/catalog/discogs_client.dart';
+import '../services/online/catalog/discogs_key.dart';
+import '../services/online/enrich/genre_enricher.dart';
+import 'jam_gate_providers.dart' show jamSecretStoreProvider;
 import '../core/app_log.dart';
 import '../services/online/catalog/musicbrainz_client.dart';
 import '../services/online/net/request_budget.dart' show apiIdentified;
@@ -124,12 +127,21 @@ final wikipediaClientProvider = Provider(
 final musicBrainzClientProvider = Provider(
   (ref) => MusicBrainzClient(ref.watch(webClientProvider)),
 );
+final discogsKeyProvider = Provider((ref) => DiscogsKeyStore(ref.watch(jamSecretStoreProvider)));
+final discogsClientProvider = Provider((ref) => DiscogsClient(ref.watch(discogsKeyProvider)));
+final genreEnricherProvider = Provider(
+  (ref) => GenreEnricher(
+    ref.watch(musicBrainzClientProvider),
+    ref.watch(discogsClientProvider),
+    ref.watch(genrePickRepositoryProvider),
+  ),
+);
 final curiosityFinderProvider = Provider(
   (ref) => CuriosityFinder(
     wikipedia: ref.watch(wikipediaClientProvider),
     musicBrainz: ref.watch(musicBrainzClientProvider),
     wikidata: WikidataClient(ref.watch(webClientProvider)),
-    discogs: DiscogsClient(ref.watch(webClientProvider)),
+    discogs: ref.watch(discogsClientProvider),
     ytmArtist: (name, cancel) => ytmQuiet(() async {
       final catalog = ref.read(ytmCatalogProvider);
       final hl = ref.read(ytmLanguageProvider);
@@ -254,6 +266,7 @@ final enrichEngineProvider = Provider<EnrichEngine>((ref) {
     language: () => ref.read(settingsProvider).language,
     useCredits: () => ref.read(settingsProvider).creditsDetails,
     recognizer: ref.watch(trackRecognizerProvider),
+    genres: ref.watch(genreEnricherProvider),
     onSure: (t, rec) => ref.read(trackCorrectionsProvider).apply(t, rec, byUser: false).then((_) {}),
     limiter: ref.watch(enrichLimiterProvider),
   );
@@ -313,6 +326,7 @@ Set<EnrichPart> manualParts(AppSettings s) => {
   EnrichPart.lyrics,
   EnrichPart.synced,
   EnrichPart.curio,
+  EnrichPart.genres,
   if (s.creditsDetails) EnrichPart.credits,
 };
 
@@ -442,7 +456,7 @@ final enrichJobProvider = NotifierProvider<EnrichJobNotifier, EnrichJobState>(
 
 /// The parts the switches turn on for a song that has just arrived.
 Set<EnrichPart> autoParts(AppSettings s) => {
-  if (s.autoEnrich) EnrichPart.meta,
+  if (s.autoEnrich) ...[EnrichPart.meta, EnrichPart.genres],
   if (s.autoLyrics) ...[EnrichPart.lyrics, EnrichPart.synced],
   if (s.autoCuriosities) EnrichPart.curio,
   if (s.creditsDetails) EnrichPart.credits,

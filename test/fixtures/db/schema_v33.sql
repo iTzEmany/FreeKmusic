@@ -157,6 +157,9 @@ CREATE INDEX genre_picks_shown ON genre_picks (shown_genre, shown_style);
 -- index genre_picks_artist (genre_picks)
 CREATE INDEX genre_picks_artist ON genre_picks (artist_key);
 
+-- index genre_picks_version (genre_picks)
+CREATE INDEX genre_picks_version ON genre_picks (table_version);
+
 -- trigger genre_stale_track (tracks)
 CREATE TRIGGER genre_stale_track AFTER UPDATE OF genre, artist, album, album_key, user_edited ON tracks WHEN old.genre IS NOT new.genre OR old.artist IS NOT new.artist OR old.album IS NOT new.album OR old.album_key IS NOT new.album_key OR old.user_edited IS NOT new.user_edited BEGIN UPDATE genre_picks SET table_version = 0 WHERE track_id = new.id; END;
 

@@ -1,3 +1,5 @@
+import 'package:codecore/providers/genre_list_providers.dart';
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/core/clock.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/ui/screens/history/history_screen.dart';
@@ -147,6 +149,7 @@ void main() {
   // Fase 262.2: list rows grow with the text, on the narrowest phone.
   Future<int> seed(Harness h) async {
     await h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'), isFavorite: Value(true)));
+    await GenrePickRepository(h.db).refresh();
     await h.db.into(h.db.followedArtists).insert(FollowedArtistsCompanion.insert(
         ytmId: 'UCf', name: 'Un artista seguito dal nome piuttosto lungo', followedAt: const Value(0)));
     final pl = await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Viaggio in macchina', createdAt: 0));
@@ -182,7 +185,7 @@ void main() {
     'favorites': (_) => const FavoritesScreen(),
     'followed artists': (_) => const FollowedArtistsScreen(),
     'genres': (_) => const LibraryGenresScreen(),
-    'genre': (_) => const GenreScreen(genre: 'Rock'),
+    'genre': (_) => const GenreScreen(genre: 'rock'),
     'albums': (_) => const AlbumsScreen(),
     'artists': (_) => const ArtistsScreen(),
     'playlists': (_) => const PlaylistsScreen(),
@@ -297,7 +300,7 @@ void main() {
   ]) {
     for (final (name, screen, override) in <(String, Widget, Override)>[
       ('followed', const FollowedArtistsScreen(), followedArtistsProvider.overrideWith((ref) => Stream.value(const []))),
-      ('genres', const LibraryGenresScreen(), genresProvider.overrideWith((ref) => Stream.value(const []))),
+      ('genres', const LibraryGenresScreen(), genreListProvider.overrideWith((ref) => Stream.value(const []))),
     ]) {
       testWidgets('$name empty fits $size x$scale keyboard $keyboard', (tester) async {
         tester.view.physicalSize = size;
@@ -326,7 +329,10 @@ void main() {
         addTearDown(tester.view.reset);
         final h = await Harness.create(tester, tracks: 3);
         await tester.runAsync(
-          () => h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'), isFavorite: Value(true))),
+          () async {
+            await h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'), isFavorite: Value(true)));
+            await GenrePickRepository(h.db).refresh();
+          },
         );
         final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
         await h.pump(tester, screen, textScale: scale, extraOverrides: [

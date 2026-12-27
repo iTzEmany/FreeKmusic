@@ -16,6 +16,7 @@ import 'enrich_gather.dart';
 import 'track_memo.dart';
 import '../../../data/repositories/enrich_parts.dart';
 import 'enrich_writer.dart';
+import 'genre_enricher.dart';
 import '../net/http_client.dart' show RateLimiter;
 import '../catalog/lyrics_chain.dart';
 import '../catalog/musicbrainz_client.dart' show MusicBrainzClient;
@@ -56,6 +57,7 @@ class EnrichEngine {
     this.curiosities,
     required this.language,
     this.useCredits = _never,
+    this.genres,
     this.recognizer,
     this.onSure,
     RateLimiter? limiter,
@@ -86,6 +88,9 @@ class EnrichEngine {
   /// The automatic curiosity search (`curio` part); without it that part is skipped.
   final CuriosityService? curiosities;
   final String Function() language;
+
+  /// The genre labels (phase 273); without it that part is skipped.
+  final GenreEnricher? genres;
 
   /// Who the track is, asked before the parts; without it nothing new is
   /// asked and no `rec` is written.
@@ -178,6 +183,7 @@ class EnrichEngine {
     final now = g.now = nowMs();
     final at = DateTime.fromMillisecondsSinceEpoch(now);
     bool? hasCredits; // read once, only when credits are due-checked
+    final hasGenres = genres != null && parts.contains(EnrichPart.genres) && await genres!.done(trackId);
     Future<Set<EnrichPart>> dueUnder(AskMode m) async {
       bool due(EnrichPart p) =>
           parts.contains(p) && isDue(p, t, enrich, at, mode: m);
@@ -201,6 +207,10 @@ class EnrichEngine {
                 )))
           EnrichPart.credits,
         if (curiosities != null && due(EnrichPart.curio)) EnrichPart.curio,
+        if (genres != null &&
+            parts.contains(EnrichPart.genres) &&
+            isDue(EnrichPart.genres, t, enrich, at, mode: m, hasGenres: hasGenres))
+          EnrichPart.genres,
       };
     }
 
@@ -214,7 +224,7 @@ class EnrichEngine {
     if (recognizer != null &&
         !t.userEdited &&
         known == null &&
-        (todo.isNotEmpty || needsRecognition(t, enrich, known))) {
+        (todo.any((p) => p != EnrichPart.genres) || (todo.isEmpty && needsRecognition(t, enrich, known)))) {
       final r = await attemptSource(
         'recognition',
         () => recognizer!.recognize(
@@ -369,6 +379,21 @@ class EnrichEngine {
           l.pair.song != null ? PartOutcome.found : PartOutcome.none,
         );
       }
+    }
+
+    throwIfCancelled(cancel);
+    // After the others: it uses the recording id they found.
+    if (todo.contains(EnrichPart.genres)) {
+      final r = g.genres = await genres!.gather(
+        t,
+        mbid: (known != null && known.sure ? identity?.mbid : null) ?? enrich?.mbid ?? g.credits?.mbid,
+        cancel: cancel,
+      );
+      out[EnrichPart.genres] = r.failed
+          ? lostOutcome(r.limited)
+          : r.found
+          ? PartOutcome.found
+          : PartOutcome.none;
     }
 
     // The cover file is saved here (network); [commit] only points the album at it.

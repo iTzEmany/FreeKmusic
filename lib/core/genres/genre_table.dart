@@ -18,8 +18,8 @@ const kBigGenres = <String, String>{
   'rock': 'rock|rock music|rockmusik|rocknroll',
   'metal': 'metal|heavy metal|metallo',
   'electronic': 'electronic|electronica|elettronica|electronique|electronic music|musica elettronica|elektronisch|'
-      'elektronische musik|electro|dance|dance electronic|baile|tanzmusik|danse|musica dance|edm|club|dance music',
-  'rnb': 'rnb|r&b|r and b|rhythm and blues|r&b soul|soul r&b|soul and r&b|contemporary r&b|soul|soul funk|soul and funk',
+      'elektronische musik|electro|uk garage|dance|dance electronic|baile|tanzmusik|danse|musica dance|edm|club|dance music',
+  'rnb': 'rnb|r&b|r and b|rhythm and blues|r&b soul|soul r&b|soul and r&b|contemporary r&b|soul|soul funk|soul and funk|funk soul',
   'cantautori': 'cantautori|cantautore|cantautorato|cantautorato italiano|canzone d autore|musica d autore|'
       'singer songwriter|cantautor|cantautora|cantautores|liedermacher|auteur compositeur interprete|chanteur auteur',
   'italian': 'musica italiana|italian music|canzone italiana|italienische musik|musique italienne',
@@ -28,9 +28,9 @@ const kBigGenres = <String, String>{
   'jazz': 'jazz',
   'blues': 'blues',
   'classical': 'classical|classica|klassik|clasica|classique|classical music|musica classica|musica clasica|'
-      'musique classique',
+      'musique classique|chamber music|symphony|orchestral',
   'soundtrack': 'soundtrack|soundtracks|colonna sonora|colonne sonore|filmmusik|banda sonora|bandas sonoras|'
-      'bande originale|bande originale de film|film soundtrack|film score|film scores|score|stage and screen|original score|'
+      'bande originale|bande originale de film|film soundtrack|original soundtrack|ost|film|film music|original motion picture soundtrack|film score|film scores|score|stage and screen|original score|'
       'trilha sonora|films games|films and games|films',
   'folk': 'folk|country|folk country|country folk|folk music|country music|folk and country|folk world and country',
   'religious': 'religious|musica religiosa|religious music|christian|christian and gospel|christian music|'
@@ -65,19 +65,19 @@ const kStyles = <String, String>{
   'hiphop.drill': 'Drill|uk drill|italian drill|drill italiana|brooklyn drill',
   'hiphop.boombap': 'Boom bap|golden age hip hop',
   'hiphop.gangsta': 'Gangsta rap|gangster rap',
-  'hiphop.conscious': 'Conscious hip hop|conscious rap|political hip hop',
+  'hiphop.conscious': 'Conscious hip hop|conscious rap|rap conscious|political hip hop',
   'hiphop.pop': 'Pop rap|melodic rap',
   'hiphop.cloud': 'Cloud rap|emo rap',
   'hiphop.french': 'Rap français|french rap|french hip hop',
   'hiphop.phonk': 'Phonk|drift phonk',
   'rock.classic': 'Classic rock',
-  'rock.alternative': 'Alternative|alternative rock|alternativa|alternativo|alternatif|alt rock|musica alternativa',
+  'rock.alternative': 'Alternative|rock alternativo|alternative rock|alternativa|alternativo|alternatif|alt rock|musica alternativa',
   'rock.indie': 'Indie rock|indie',
   'rock.hard': 'Hard rock',
   'rock.punk': 'Punk|punk rock|pop punk|hardcore punk',
   'rock.grunge': 'Grunge',
-  'rock.progressive': 'Progressive rock|prog rock|prog',
-  'rock.psychedelic': 'Psychedelic rock|psychedelia|psychedelic',
+  'rock.progressive': 'Progressive rock|rock progressivo|rock progresivo|prog rock|prog',
+  'rock.psychedelic': 'Psychedelic rock|rock psichedelico|psychedelia|psychedelic',
   'rock.new_wave': 'New wave|post punk',
   'rock.soft': 'Soft rock|aor',
   'rock.rocknroll': 'Rock and roll|rock & roll|rock n roll|rockabilly',
@@ -96,7 +96,7 @@ const kStyles = <String, String>{
   'metal.metalcore': 'Metalcore|deathcore',
   'metal.glam': 'Glam metal|hair metal',
   'electronic.house': 'House|deep house|tech house|progressive house|electro house|french house',
-  'electronic.techno': 'Techno|minimal techno|hard techno',
+  'electronic.techno': 'Techno|minimal techno|minimal|hard techno',
   'electronic.trance': 'Trance|psytrance|progressive trance',
   'electronic.dnb': 'Drum and bass|drum & bass|drum n bass|dnb|jungle|liquid drum and bass',
   'electronic.dubstep': 'Dubstep|brostep',
@@ -134,11 +134,11 @@ const kStyles = <String, String>{
   'reggae.dub': 'Dub',
   'reggae.dancehall': 'Dancehall|ragga',
   'reggae.ska': 'Ska|ska punk|rocksteady',
-  'reggae.roots': 'Roots reggae|roots',
+  'reggae.roots': 'Roots reggae',
   'jazz.swing': 'Swing|big band',
   'jazz.bebop': 'Bebop|hard bop|bop',
   'jazz.smooth': 'Smooth jazz',
-  'jazz.fusion': 'Jazz fusion|fusion',
+  'jazz.fusion': 'Jazz fusion|fusion|jazz funk|jazz+funk',
   'jazz.vocal': 'Vocal jazz|jazz vocals',
   'jazz.cool': 'Cool jazz|modal jazz',
   'jazz.acid': 'Acid jazz|nu jazz',
@@ -146,7 +146,7 @@ const kStyles = <String, String>{
   'blues.delta': 'Delta blues|country blues|acoustic blues',
   'blues.chicago': 'Chicago blues|electric blues',
   'classical.baroque': 'Barocca|baroque|baroque music',
-  'classical.romantic': 'Romantica|romantic classical|romantic era',
+  'classical.romantic': 'Romantic classical|romantic era|classica romantica',
   'classical.opera': 'Opera|lirica|opera lirica|operatic pop|classical crossover',
   'classical.contemporary': 'Contemporary classical|modern classical|neoclassical|neoclassic|minimalism',
   'classical.piano': 'Piano classico|classical piano|solo piano',
@@ -187,7 +187,7 @@ const _ignored = {
   'genere', 'default', 'misc', 'various', 'varie', 'podcast', 'audiobook', 'sanremo', 'compilation', 'oldies', 'anni',
 };
 
-/// The last word of an unknown compound that still names its big genre («modern hard bop rock»).
+/// A last or first word of an unknown compound that still names its big genre («modern hard bop rock»).
 const _lastWords = {'rock', 'metal', 'pop', 'jazz', 'blues', 'rap', 'folk', 'reggae', 'soul', 'punk', 'house', 'techno'};
 
 final _number = RegExp(r'^(\d{2}|\d{4})s?$');
@@ -238,8 +238,13 @@ final _byKey = {for (final (a, ref) in genreAliases()) genreKey(a): ref};
 final genreOrder = {for (final (i, g) in kBigGenres.keys.indexed) g: i};
 final styleOrder = {for (final (i, s) in kStyles.keys.indexed) s: i};
 
+final _looked = <String, List<GenreRef>>{};
+
 /// What [label] means: nothing (not a genre), one ref, or several («Pop, Trap»). Unknown names give «other».
-List<GenreRef> lookupGenre(String label) {
+/// Kept by label: the same few are read for thousands of songs.
+List<GenreRef> lookupGenre(String label) => _looked[label] ??= List.unmodifiable(_lookup(label));
+
+List<GenreRef> _lookup(String label) {
   var s = label.trim();
   // ID3v1 numbers: «17», «(17)», «(17)Rock» (the text wins).
   final id3 = RegExp(r'^\((\d{1,3})\)\s*(.*)$').firstMatch(s) ?? RegExp(r'^(\d{1,3})()$').firstMatch(s);
@@ -267,6 +272,13 @@ List<GenreRef> lookupGenre(String label) {
   if (rest.isEmpty) return const [];
   final stripped = _byKey[rest.join()];
   if (stripped != null) return [stripped];
+  // «east coast hip hop»: a big genre of two words.
+  if (rest.length > 2) {
+    final two = _byKey[rest.sublist(rest.length - 2).join()];
+    if (two != null && two.style == null) return [two];
+  }
   if (_lastWords.contains(rest.last)) return [_byKey[rest.last]!];
+  // Italian and Spanish put the genre first: «rock sinfonico».
+  if (_lastWords.contains(rest.first)) return [_byKey[rest.first]!];
   return const [(genre: kOtherGenre, style: null)];
 }

@@ -1,7 +1,6 @@
 // F-1791: a list whose read fails shows the error with «Riprova», never the empty text.
-import 'package:codecore/data/repositories/library_queries.dart' show GenreSummary;
+import 'package:codecore/providers/genre_list_providers.dart';
 import 'package:codecore/providers/duplicate_providers.dart' show hiddenTracksProvider;
-import 'package:codecore/providers/library_providers.dart' show genresProvider;
 import 'package:codecore/providers/memory_providers.dart' show neverPlayedTracksProvider;
 import 'package:codecore/providers/releases_providers.dart';
 import 'package:codecore/providers/tag_backup_providers.dart';
@@ -75,7 +74,7 @@ Stream<List<T>> _stream<T>(bool fails) => fails ? Stream.error(_broken()) : Stre
 
 void main() {
   testWidgets('Generi', (t) => _errorRetryEmpty(t, const LibraryGenresScreen(),
-      (fails) => genresProvider.overrideWith((ref) => _stream(fails())), 'Nessun genere'));
+      (fails) => genreListProvider.overrideWith((ref) => _stream(fails())), 'Nessun genere'));
 
   testWidgets('Nuove uscite', (t) => _errorRetryEmpty(t, const NewReleasesScreen(),
       (fails) => recentReleasesProvider.overrideWith((ref, _) => _stream(fails())), 'Nessuna nuova uscita'));
@@ -108,14 +107,14 @@ void main() {
 
   testWidgets('a failed refresh keeps the data on screen, and is logged once', (t) {
     var calls = 0;
-    return _open(t, const LibraryGenresScreen(), genresProvider.overrideWith((ref) async* {
-      if (calls++ == 0) yield const [GenreSummary('Folk', 2)];
+    return _open(t, const LibraryGenresScreen(), genreListProvider.overrideWith((ref) async* {
+      if (calls++ == 0) yield [(id: 'folk', count: 2, coverKey: null, styles: const <({String id, int count})>[])];
       throw _broken();
     }), (logged) async {
-      await pumpUntil(t, () => find.text('Folk').evaluate().isNotEmpty);
+      await pumpUntil(t, () => find.textContaining('Folk').evaluate().isNotEmpty);
       await _retries(t);
       expect(calls, greaterThan(1));
-      expect(find.text('Folk'), findsOneWidget);
+      expect(find.textContaining('Folk'), findsOneWidget);
       expect(find.text('Riprova'), findsNothing);
       expect(logged, hasLength(1));
     });

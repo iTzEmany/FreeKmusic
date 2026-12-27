@@ -12497,4 +12497,187 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get genreStyleChristmas => 'Natal';
+
+  @override
+  String get genreSourcesTitle => 'Fontes dos géneros';
+
+  @override
+  String get discogsKeyTitle => 'Chave Discogs, opcional';
+
+  @override
+  String get discogsKeyWhat =>
+      'Com a chave os estilos são mais precisos, álbum a álbum, e voltam as curiosidades dos álbuns. Sem ela, a aplicação usa MusicBrainz e Apple.';
+
+  @override
+  String get discogsKeyWhere =>
+      'A chave é gratuita: crie uma conta em discogs.com, abra Definições, Programadores e gere um token.';
+
+  @override
+  String get discogsOpenPage => 'Abrir a página do Discogs';
+
+  @override
+  String get discogsKeyHint => 'Cole aqui a chave';
+
+  @override
+  String get discogsKeyTest => 'Testar a chave';
+
+  @override
+  String get discogsKeyWorks => 'A chave funciona.';
+
+  @override
+  String get discogsKeyRefused =>
+      'O Discogs recusou a chave. Verifique se a copiou por inteiro.';
+
+  @override
+  String get discogsKeyUnreachable =>
+      'Agora não é possível verificar a chave. Tente mais tarde.';
+
+  @override
+  String get discogsRowOff => 'MusicBrainz e Apple';
+
+  @override
+  String get discogsRowOn => 'Com a chave Discogs';
+
+  @override
+  String get discogsOpenFailed =>
+      'Não é possível abrir o navegador. Vá a discogs.com.';
+
+  @override
+  String get settingsKwO24 => 'discogs chave token géneros estilos musicbrainz';
+
+  @override
+  String get enrichPartGenres => 'Géneros';
+
+  @override
+  String get genresSearchHint => 'Pesquisar nos géneros';
+
+  @override
+  String genreShareOfLibrary(String tracks, int percent) {
+    return '$tracks, $percent% da Biblioteca';
+  }
+
+  @override
+  String get genreStylesTitle => 'Estilos';
+
+  @override
+  String genreStylesCount(int count) {
+    return 'Estilos, $count';
+  }
+
+  @override
+  String genreStyleClear(String style) {
+    return 'Remover o filtro $style';
+  }
+
+  @override
+  String get genreStylesShowAll => 'Mostrar todos os estilos';
+
+  @override
+  String get genreStyleRest => 'Outros';
+
+  @override
+  String genreStyleBar(String name, int count, int total) {
+    return '$name, $count de $total faixas';
+  }
+
+  @override
+  String get genreNone => 'Sem género';
+
+  @override
+  String get genreNoneHelp =>
+      'Nenhuma fonte as reconheceu: toque nos três pontos de uma faixa para lhe dar um género.';
+
+  @override
+  String genreProgress(int done, int total) {
+    return 'A procurar géneros mais precisos, $done de $total';
+  }
+
+  @override
+  String get genreProgressHelp =>
+      'Pode continuar a ouvir, a lista atualiza-se sozinha.';
+
+  @override
+  String get genreMergeGenre => 'Unir a outro género';
+
+  @override
+  String get genreMergeStyle => 'Unir a outro estilo';
+
+  @override
+  String genreMergeTitle(String name) {
+    return 'Unir $name a';
+  }
+
+  @override
+  String genreMergeNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'As $count faixas passam para $to, tal como as que chegarem. Os ficheiros não mudam.',
+      one:
+          'A faixa passa para $to, tal como as que chegarem. Os ficheiros não mudam.',
+      zero:
+          'As 0 faixas passam para $to, tal como as que chegarem. Os ficheiros não mudam.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get genreMergeAction => 'Unir';
+
+  @override
+  String genreMerged(String from, String to) {
+    return '$from unido a $to';
+  }
+
+  @override
+  String genreSeparate(String name) {
+    return 'Separar $name';
+  }
+
+  @override
+  String get genreRenamed => 'Nome alterado';
+
+  @override
+  String get genreOriginalName => 'Voltar ao nome original';
+
+  @override
+  String genreStyleGroup(String name) {
+    return 'Estilo $name';
+  }
+
+  @override
+  String genreSheetTitle(String title) {
+    return 'Género de «$title»';
+  }
+
+  @override
+  String genreSheetMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Género de $count faixas',
+      one: 'Género de 1 faixa',
+      zero: 'Género de 0 faixas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get genreSheetNote =>
+      'O ficheiro não muda; a escolha vale na app e mantém-se após as pesquisas.';
+
+  @override
+  String genreSheetStyle(String genre) {
+    return 'Estilo em $genre';
+  }
+
+  @override
+  String get genreStyleNone => 'Nenhum';
+
+  @override
+  String get genreStyleNew => 'Novo estilo';
+
+  @override
+  String get genreAuto => 'Voltar à escolha automática';
 }

@@ -1,5 +1,6 @@
 // Fase 263.1: what the Library page and its lens did before the buttons, updated where the phase changed it.
 // Flows of test/ui/flows, declared taps before the phase: flow 1 = 3, flow 3 = 5, flow 4 = 3, flow 6 = 2.
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/core/online/credits.dart' show creditNameKey;
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/core/radio/radio_station.dart';
@@ -106,7 +107,11 @@ void main() {
     await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/m/z.mp3', title: 'Zeta Song', albumKey: 'zeta artist|zeta album', format: 'mp3',
         sizeBytes: 1, mtimeMs: 1, addedAt: 9, artist: const Value('Zeta Artist'),
-        album: const Value('Zeta Album'), genre: const Value('Zetacore')));
+        album: const Value('Zeta Album'), genre: const Value('Jazz')));
+    // The lens searches the computed genres: jazz renamed by the user.
+    final picks = GenrePickRepository(db);
+    await picks.refresh();
+    await picks.rename('jazz', 'Zetacore');
     await db.into(db.trackCredits).insert(TrackCreditsCompanion.insert(
         trackId: 1, name: 'Zeta Producer', nameKey: creditNameKey('Zeta Producer'), role: 'producer', source: 'deezer'));
     await db.into(db.playlists).insert(PlaylistsCompanion.insert(name: 'Zeta Mix', createdAt: 1));

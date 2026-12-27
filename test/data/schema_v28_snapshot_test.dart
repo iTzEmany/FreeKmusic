@@ -39,6 +39,7 @@ void main() {
       '-- table genre_rules (genre_rules)',
       '-- index genre_picks_shown (genre_picks)',
       '-- index genre_picks_artist (genre_picks)',
+      '-- index genre_picks_version (genre_picks)',
       '-- trigger genre_stale_track (tracks)',
       '-- trigger genre_stale_added (track_genres)',
       '-- trigger genre_stale_removed (track_genres)',

@@ -182,6 +182,33 @@ class MarkCursor implements EnrichIds {
   }
 }
 
+/// The genre pass (phase 273.3): the tracks not through the genre part, the vaguest genres first.
+class GenreIds implements EnrichIds {
+  GenreIds(this.repo);
+
+  final CreditsRepository repo;
+  final _tried = <int>{}; // one that failed waits for the next run
+
+  @override
+  Future<List<int>> chunk(Set<EnrichPart> parts, AskMode mode, DateTime now, int limit) =>
+      repo.dueGenreIds(_tried, limit: limit);
+
+  @override
+  void tried(int id) => _tried.add(id);
+
+  @override
+  void checkpoint() {}
+
+  @override
+  bool get perTrack => false;
+
+  @override
+  Future<({int done, int total})> progress(Set<EnrichPart> parts, DateTime now) async {
+    final c = await repo.enrichCounts(const {EnrichPart.genres}, now);
+    return (done: c.complete, total: c.total);
+  }
+}
+
 /// The one-off re-pass of R-176: tracks with a finished enrichment and no
 /// recognition of this version, by id, from a bookmark. [query] gives the
 /// candidates (see `recogPassQuery`); [needs] is `needsRecognition` on one of

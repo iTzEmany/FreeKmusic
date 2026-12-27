@@ -6,6 +6,7 @@ import '../../../core/app_log.dart';
 import '../../../data/db/app_database.dart';
 import '../catalog/cover_fetcher.dart';
 import 'credits_enricher.dart';
+import 'genre_enricher.dart';
 import '../catalog/curiosity_service.dart';
 import '../../../data/repositories/enrich_parts.dart';
 import '../net/http_client.dart';
@@ -42,6 +43,7 @@ class EnrichGather {
   String? plain, synced;
   bool instrumental = false; // LRCLIB said so; written in commit (D-684)
   CreditsPart? credits;
+  GenreGather? genres;
   CuriosityLookup? curio;
   Recognition? rec; // freshly recognized, to write; null when saved already or lost
   bool recAsked = false; // the recognizer answered (also «nothing»)

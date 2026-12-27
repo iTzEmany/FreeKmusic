@@ -8,9 +8,12 @@ import '../../../core/online/credits.dart';
 import '../net/http_client.dart';
 import 'wikipedia_client.dart';
 import '../../../core/artist_key.dart';
+import '../../../core/genres/genre_table.dart';
 import 'musicbrainz_models.dart';
 export 'musicbrainz_models.dart';
 export 'wikidata_client.dart';
+
+part 'musicbrainz_genres.dart';
 
 /// MusicBrainz, the open music database: it says *which* song and *which*
 /// artist a title is, with links to Wikidata, from where the exact Wikipedia
@@ -521,47 +524,6 @@ class MusicBrainzClient {
       }, cancel);
       final q = _wikidataOf(data);
       if (q != null) return q;
-    }
-    return null;
-  }
-
-  static final _discogsMaster = RegExp(r'discogs\.com/master/(\d+)');
-
-  /// The Discogs master id linked from the release-group (the album) a
-  /// recording appears on, or null. Two requests; the link sits on the
-  /// release-group, not on the release.
-  Future<int?> discogsMasterOf(
-    String recordingId, {
-    CancelToken? cancel,
-  }) async {
-    final rec = await _get('recording/$recordingId', {
-      'inc': 'releases+release-groups',
-    }, cancel);
-    final releases = rec?['releases'];
-    if (releases is! List) return null;
-    var tried = 0;
-    final seen = <String>{};
-    for (final r in releases) {
-      final rg = r is Map ? r['release-group'] : null;
-      if (rg is! Map || rg['id'] is! String) continue;
-      // Plain albums only: a single, compilation or live master speaks of another thing.
-      if (rg['primary-type'] != 'Album') continue;
-      final secondary = rg['secondary-types'];
-      if (secondary is List && secondary.isNotEmpty) continue;
-      if (!seen.add(rg['id'] as String)) continue;
-      if (++tried > 3) break;
-      final data = await _get('release-group/${rg['id']}', {
-        'inc': 'url-rels',
-      }, cancel);
-      final rels = data?['relations'];
-      if (rels is! List) continue;
-      for (final rel in rels) {
-        if (rel is! Map || rel['type'] != 'discogs') continue;
-        final url = rel['url'];
-        final res = url is Map ? url['resource'] : null;
-        final m = res is String ? _discogsMaster.firstMatch(res) : null;
-        if (m != null) return int.parse(m.group(1)!);
-      }
     }
     return null;
   }

@@ -6945,5 +6945,158 @@
   "genreBigKids": "Infantil",
   "genreBigOther": "Outros",
   "genreStyleItalianRap": "Rap italiano",
-  "genreStyleChristmas": "Natal"
+  "genreStyleChristmas": "Natal",
+  "genreSourcesTitle": "Fontes dos géneros",
+  "discogsKeyTitle": "Chave Discogs, opcional",
+  "discogsKeyWhat": "Com a chave os estilos são mais precisos, álbum a álbum, e voltam as curiosidades dos álbuns. Sem ela, a aplicação usa MusicBrainz e Apple.",
+  "discogsKeyWhere": "A chave é gratuita: crie uma conta em discogs.com, abra Definições, Programadores e gere um token.",
+  "discogsOpenPage": "Abrir a página do Discogs",
+  "discogsKeyHint": "Cole aqui a chave",
+  "discogsKeyTest": "Testar a chave",
+  "discogsKeyWorks": "A chave funciona.",
+  "discogsKeyRefused": "O Discogs recusou a chave. Verifique se a copiou por inteiro.",
+  "discogsKeyUnreachable": "Agora não é possível verificar a chave. Tente mais tarde.",
+  "discogsRowOff": "MusicBrainz e Apple",
+  "discogsRowOn": "Com a chave Discogs",
+  "discogsOpenFailed": "Não é possível abrir o navegador. Vá a discogs.com.",
+  "settingsKwO24": "discogs chave token géneros estilos musicbrainz",
+  "enrichPartGenres": "Géneros",
+  "genresSearchHint": "Pesquisar nos géneros",
+  "genreShareOfLibrary": "{tracks}, {percent}% da Biblioteca",
+  "@genreShareOfLibrary": {
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "genreStylesTitle": "Estilos",
+  "genreStylesCount": "Estilos, {count}",
+  "@genreStylesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreStyleClear": "Remover o filtro {style}",
+  "@genreStyleClear": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "genreStylesShowAll": "Mostrar todos os estilos",
+  "genreStyleRest": "Outros",
+  "genreStyleBar": "{name}, {count} de {total} faixas",
+  "@genreStyleBar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "genreNone": "Sem género",
+  "genreNoneHelp": "Nenhuma fonte as reconheceu: toque nos três pontos de uma faixa para lhe dar um género.",
+  "genreProgress": "A procurar géneros mais precisos, {done} de {total}",
+  "@genreProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "genreProgressHelp": "Pode continuar a ouvir, a lista atualiza-se sozinha.",
+  "genreMergeGenre": "Unir a outro género",
+  "genreMergeStyle": "Unir a outro estilo",
+  "genreMergeTitle": "Unir {name} a",
+  "@genreMergeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreMergeNote": "{count, plural, =0{As 0 faixas passam para {to}, tal como as que chegarem. Os ficheiros não mudam.} one{A faixa passa para {to}, tal como as que chegarem. Os ficheiros não mudam.} other{As {count} faixas passam para {to}, tal como as que chegarem. Os ficheiros não mudam.}}",
+  "@genreMergeNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "genreMergeAction": "Unir",
+  "genreMerged": "{from} unido a {to}",
+  "@genreMerged": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSeparate": "Separar {name}",
+  "@genreSeparate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreRenamed": "Nome alterado",
+  "genreOriginalName": "Voltar ao nome original",
+  "genreStyleGroup": "Estilo {name}",
+  "@genreStyleGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSheetTitle": "Género de «{title}»",
+  "@genreSheetTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSheetMany": "{count, plural, =0{Género de 0 faixas} one{Género de 1 faixa} other{Género de {count} faixas}}",
+  "@genreSheetMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreSheetNote": "O ficheiro não muda; a escolha vale na app e mantém-se após as pesquisas.",
+  "genreSheetStyle": "Estilo em {genre}",
+  "@genreSheetStyle": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "genreStyleNone": "Nenhum",
+  "genreStyleNew": "Novo estilo",
+  "genreAuto": "Voltar à escolha automática"
 }

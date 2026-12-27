@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories/library_search.dart';
 import 'credits_providers.dart' show searchCreditedProvider;
+import 'genre_list_providers.dart';
 import 'library_providers.dart';
 import 'playlist_delete_providers.dart' show playlistsProvider;
 import 'podcast_providers.dart' show podcastsProvider;
@@ -21,7 +22,7 @@ final libraryResultsProvider = Provider.autoDispose
         albums: ref.watch(albumsProvider).value ?? const [],
         playlists: ref.watch(playlistsProvider).value ?? const [],
         smart: ref.watch(smartPlaylistsProvider).value ?? const [],
-        genres: ref.watch(genresProvider).value ?? const [],
+        genres: ref.watch(genreSummariesProvider),
         podcasts: ref.watch(podcastsProvider).value ?? const [],
         radios: ref.watch(savedRadiosProvider).value ?? const [],
         trackLimit: 5,
@@ -40,7 +41,7 @@ final libraryResultsPendingProvider = Provider.autoDispose.family<bool, String>(
         ref.watch(albumsProvider),
         ref.watch(playlistsProvider),
         ref.watch(smartPlaylistsProvider),
-        ref.watch(genresProvider),
+        ref.watch(genreListProvider),
         ref.watch(podcastsProvider),
         ref.watch(savedRadiosProvider),
       ].any((v) => v.isLoading && !v.hasValue);

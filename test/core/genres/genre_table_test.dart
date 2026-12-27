@@ -42,9 +42,16 @@ bossa nova>latin.bossa; smooth jazz>jazz.smooth; vocal jazz>jazz.vocal; delta bl
 italian>-; italiano>-; seen live>-; 80s>-; 2000s>-; anni 80>-; worldwide>-; female vocalists>-; british>-;
 80s pop>pop; italian rock>rock.italian; modern hard rock>rock; melodic hardcore punk>rock.punk; bubblegum pop>pop;
 chill-out>electronic.downtempo; musica da camera>other; zydeco stomp>other;
-Pop Rock>pop.rock; Hip Hop/RnB>hiphop+rnb; Funk / Soul>rnb.funk+rnb; Folk, World, & Country>folk;
+Pop Rock>pop.rock; Hip Hop/RnB>hiphop+rnb; Funk / Soul>rnb; Folk, World, & Country>folk;
 Stage & Screen>soundtrack; Classical Crossover>classical.opera; Trap>hiphop.trap; Gangsta>other;
 Neo-Classical>classical.contemporary; Europop>other; Eurobeat>other; Schlager>pop.schlager; Vocal>-;
+east coast hip hop>hiphop; alternative hip hop>hiphop; underground hip hop>hiphop; hardcore hip hop>hiphop;
+Rock alternativo>rock.alternative; Rock progressivo>rock.progressive; Rock psichedelico>rock.psychedelic;
+Rock sinfonico>rock; Pop español>pop; Rap conscious>hiphop.conscious; Rap romano>hiphop;
+Original Soundtrack>soundtrack; OST>soundtrack; Film>soundtrack; Original Motion Picture Soundtrack>soundtrack;
+Funk and Soul>rnb; Musica romantica>other; Música romántica>other; romantic classical>classical.romantic;
+Roots music>other; roots reggae>reggae.roots; Chamber music>classical; Symphony>classical; Orchestral>classical;
+UK garage>electronic; Minimal>electronic.techno; Jazz+Funk>jazz.fusion;
 ''';
 
 String _show(List<GenreRef> refs) => refs.isEmpty ? '-' : [for (final r in refs) r.style ?? r.genre].join('+');
@@ -61,6 +68,10 @@ void main() {
         if (!want.split('|').contains(_show(lookupGenre(label)))) '$label: ${_show(lookupGenre(label))}, not $want',
     ];
     expect(wrong, isEmpty);
+  });
+
+  test('a label is read once', () {
+    expect(identical(lookupGenre('Pop, Trap'), lookupGenre('Pop, Trap')), isTrue);
   });
 
   test('no name is in two places', () {

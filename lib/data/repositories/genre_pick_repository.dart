@@ -19,7 +19,10 @@ typedef TrackGenrePick = ({String? genre, String? style, bool byHand});
 const _manual = 2;
 
 /// Artists of compilations: their labels say nothing about a song.
-const _variousArtists = {'', 'various artists', 'artisti vari', 'various', 'aa vv'};
+const _variousArtists = {
+  '', 'various artists', 'artisti vari', 'various', 'aa vv', 'vv aa', 'va', 'v a', 'unknown artist',
+  'artista sconosciuto', 'sconosciuto',
+};
 
 /// Computed genres, raw online labels and the user's choices (v33, phase 273).
 class GenrePickRepository {
@@ -30,6 +33,22 @@ class GenrePickRepository {
   static String trackScope(int trackId) => 't:$trackId';
   static String albumScope(String albumKey) => 'al:$albumKey';
   static String artistScope(String artist) => 'ar:${artistKey(artist)}';
+
+  /// Compilation artist keys, whose labels say nothing about a song.
+  static bool isVariousArtists(String key) => _variousArtists.contains(key);
+
+  /// The day [source] was asked about [scopeKey] (the mark `genre_enricher.dart` writes), null if never.
+  Future<int?> askedDay(String scopeKey, GenreSource source) async {
+    final mark = await (_db.select(_db.genreLabels)
+          ..where((l) => l.scopeKey.equals(scopeKey) & l.source.equals(source.index) & l.label.equals('')))
+        .getSingleOrNull();
+    return mark == null ? null : -mark.weight;
+  }
+
+  /// A new Discogs key: every song goes through the genre part again (MusicBrainz, already marked, is not asked).
+  Future<void> reaskSongs() => (_db.delete(_db.genreLabels)
+        ..where((l) => l.source.equals(GenreSource.file.index) & l.label.equals('') & l.scopeKey.like('t:%')))
+      .go();
 
   /// Computes the songs that have no genre yet or a stale one, [block] per transaction; returns how many.
   /// Stopped or killed, the next call carries on.
@@ -44,18 +63,33 @@ class GenrePickRepository {
     return done;
   }
 
+  /// Songs never computed (by the index on `kind`, no walk of the long rows) and stale ones (by the index on
+  /// `table_version`): this runs after every write, mostly to find nothing.
+  static const _staleIds =
+      // Materialized, or the planner scans genre_picks in id order to merge the three parts.
+      'WITH stale(id) AS MATERIALIZED (SELECT id FROM tracks INDEXED BY tracks_kind WHERE kind IN ($kMusicKind, $kStreamKind) AND id > ?1 '
+      'AND id NOT IN (SELECT track_id FROM genre_picks) '
+      'UNION ALL SELECT track_id FROM genre_picks WHERE table_version < ?2 AND +track_id > ?1 '
+      'UNION ALL SELECT track_id FROM genre_picks WHERE table_version > ?2 AND +track_id > ?1 '
+      ') SELECT id FROM stale ORDER BY id LIMIT ?3';
+
   Future<List<int>> _computeBlock(int after, int block) async {
-    final rows = await _db
+    final stale = await _db
         .customSelect(
-          'SELECT t.id, t.genre, t.artist, t.album, t.album_key, t.user_edited, p.source, p.genre AS pg, p.style AS ps '
-          'FROM tracks t LEFT JOIN genre_picks p ON p.track_id = t.id '
-          'WHERE t.id > ?1 AND t.kind <> $kEpisodeKind AND (p.track_id IS NULL OR p.table_version <> ?2) '
-          'ORDER BY t.id LIMIT ?3',
+          _staleIds,
           variables: [Variable<int>(after), const Variable<int>(kGenreTableVersion), Variable<int>(block)],
         )
         .get();
-    if (rows.isEmpty) return const [];
-    final ids = [for (final r in rows) r.read<int>('id')];
+    if (stale.isEmpty) return const [];
+    final ids = [for (final r in stale) r.read<int>('id')];
+    final rows = await _db
+        .customSelect(
+          'SELECT t.id, t.genre, t.artist, t.album, t.album_artist, t.album_key, t.user_edited, '
+          'p.source, p.genre AS pg, p.style AS ps FROM tracks t LEFT JOIN genre_picks p ON p.track_id = t.id '
+          'WHERE t.id IN (${List.filled(ids.length, '?').join(',')})',
+          variables: [for (final id in ids) Variable<int>(id)],
+        )
+        .get();
     final artists = {for (final r in rows) r.read<int>('id'): artistKey(r.readNullable<String>('artist'))};
 
     final tags = <int, List<String>>{};
@@ -76,7 +110,10 @@ class GenrePickRepository {
     };
     final online = <String, List<GenreLabel>>{};
     for (final chunk in chunked(scopes.toList())) {
-      for (final l in await (_db.select(_db.genreLabels)..where((l) => l.scopeKey.isIn(chunk))).get()) {
+      final found = _db.select(_db.genreLabels)
+        ..where((l) => l.scopeKey.isIn(chunk) & l.source.isSmallerThanValue(GenreSource.values.length))
+        ..orderBy([(l) => OrderingTerm.asc(l.source), (l) => OrderingTerm.asc(l.label)]);
+      for (final l in await found.get()) {
         final level = l.scopeKey.startsWith('t:')
             ? GenreLevel.song
             : l.scopeKey.startsWith('al:')
@@ -94,11 +131,15 @@ class GenrePickRepository {
       var source = r.readNullable<int>('source');
       var genre = r.readNullable<String>('pg'), style = r.readNullable<String>('ps');
       if (source != _manual) {
+        // A compilation's album styles are not those of each of its songs.
+        final albumArtist = r.readNullable<String>('album_artist') ?? '';
+        final ownAlbum = (r.readNullable<String>('album') ?? '').isNotEmpty &&
+            (albumArtist.isEmpty || !isVariousArtists(artistKey(albumArtist)));
         final first = r.readNullable<String>('genre');
         final pick = pickGenre([
           for (final name in {?first, ...?tags[id]}) GenreLabel(name, GenreSource.file, GenreLevel.file),
           ...?online[trackScope(id)],
-          if ((r.readNullable<String>('album') ?? '').isNotEmpty) ...?online[albumScope(r.read<String>('album_key'))],
+          if (ownAlbum) ...?online[albumScope(r.read<String>('album_key'))],
           if (!_variousArtists.contains(artist)) ...?online['ar:$artist'],
         ], handEdited: r.read<bool>('user_edited'));
         genre = pick.genre;
@@ -213,7 +254,8 @@ class GenrePickRepository {
     if (rule.name == null && rule.mergedInto == null) {
       await (_db.delete(_db.genreRules)..where((r) => r.id.equals(id))).go();
     } else {
-      await _db.into(_db.genreRules).insertOnConflictUpdate(rule);
+      // As a companion: a null name or target must overwrite the old one, not be left out.
+      await _db.into(_db.genreRules).insertOnConflictUpdate(rule.toCompanion(false));
     }
     if (rule.mergedInto != old?.mergedInto) await _applyMerges();
   });

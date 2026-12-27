@@ -2,7 +2,8 @@ import '../db/app_database.dart';
 import 'track_kinds.dart';
 
 /// The parts [EnrichmentService.completeOne] can fill.
-enum EnrichPart { meta, lyrics, synced, curio, credits }
+/// [genres]: the labels for the two-level genres (phase 273), kept in `genre_labels`.
+enum EnrichPart { meta, lyrics, synced, curio, credits, genres }
 
 /// What one part of [EnrichmentService.completeOne] came to. [failed]: a source
 /// did not answer; [limited]: a source refused (too many requests). Neither
@@ -72,6 +73,7 @@ bool isDue(
   TrackEnrichData? enrich,
   DateTime now, {
   bool hasCredits = false,
+  bool hasGenres = false,
   AskMode mode = AskMode.due,
 }) {
   final byUser = enrich?.lyricsByUser ?? false;
@@ -98,6 +100,7 @@ bool isDue(
     // A refresh replaces the curiosities, so force asks over a full column too.
     EnrichPart.curio => (mode == AskMode.force || track.curiosities == null, enrich?.curioNoneAt),
     EnrichPart.credits => (!hasCredits, enrich?.creditsNoneAt),
+    EnrichPart.genres => (mode == AskMode.force || !hasGenres, null),
   };
   if (!empty) return false;
   return mode != AskMode.due ||
@@ -164,6 +167,9 @@ String dueSql(Set<EnrichPart> parts, AskMode mode) {
           'NOT EXISTS (SELECT 1 FROM track_credits c WHERE c.track_id = t.id)',
           'credits_none_at',
         ),
+        // The done mark of `genre_enricher.dart` (source 0 = file, label '').
+        EnrichPart.genres => "NOT EXISTS (SELECT 1 FROM genre_labels gl WHERE gl.scope_key = 't:' || t.id "
+            "AND gl.source = 0 AND gl.label = '')",
       },
   ].join(' OR ');
 }
@@ -186,14 +192,14 @@ enum EnrichStatus {
 /// D-285), or null to leave it as it is. `found` if any part found something;
 /// `nothing` only from `untried`, when metadata was asked and came out `none`
 /// and so did every other part asked.
-/// A part that failed or was refused, a `found` track and credits never lower it.
+/// A part that failed or was refused, a `found` track and credits never lower it; genres never count.
 EnrichStatus? statusAfter(
   EnrichStatus before,
   Map<EnrichPart, PartOutcome> out,
 ) {
   final asked = [
     for (final MapEntry(key: p, value: o) in out.entries)
-      if (p != EnrichPart.credits && o != PartOutcome.skipped) o,
+      if (p != EnrichPart.credits && p != EnrichPart.genres && o != PartOutcome.skipped) o,
   ];
   if (asked.contains(PartOutcome.found)) return EnrichStatus.found;
   if (before == EnrichStatus.untried &&

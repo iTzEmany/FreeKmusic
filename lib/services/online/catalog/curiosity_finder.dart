@@ -135,7 +135,8 @@ class CuriosityFinder {
     CancelToken? cancel,
   ) async {
     final d = discogs;
-    if (d == null || recordingId == null) return null;
+    // Without the user's key Discogs answers nothing: not even MusicBrainz is asked for the master.
+    if (d == null || recordingId == null || !await d.usable) return null;
     final id = await musicBrainz.discogsMasterOf(recordingId, cancel: cancel);
     if (id == null) return null;
     final notes = await d.master(id, cancel: cancel);

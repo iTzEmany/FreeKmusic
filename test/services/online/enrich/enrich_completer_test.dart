@@ -5,6 +5,7 @@ import 'package:codecore/services/online/enrich/enrich_completer.dart';
 import 'package:codecore/data/repositories/lyrics_repository.dart';
 import 'package:codecore/data/repositories/enrich_parts.dart' as parts_lib;
 import 'package:codecore/services/online/enrich/enrich_engine.dart';
+import 'package:codecore/services/online/enrich/genre_enricher.dart';
 import 'package:codecore/services/online/enrich/enrichment_service.dart';
 import 'package:codecore/services/online/catalog/lrclib_client.dart';
 import 'package:codecore/services/online/catalog/lyrics_chain.dart';
@@ -22,6 +23,9 @@ const _day = 24 * 3600 * 1000;
 /// An engine whose first [failCommits] commits throw as a whole.
 class _Flaky implements EnrichEngine {
   _Flaky(this.s, this.failCommits);
+
+  @override
+  GenreEnricher? get genres => null;
 
   final EnrichEngine s;
   int failCommits;
@@ -898,7 +902,9 @@ void main() {
         EnrichPart.curio: 'curio_none_at',
         EnrichPart.credits: 'credits_none_at',
       };
-      for (final part in EnrichPart.values) {
+      // The genre part has no «nothing» mark: genre_enricher_test covers it.
+      final marked = {...EnrichPart.values}..remove(EnrichPart.genres);
+      for (final part in marked) {
         final ids = <int>[];
         for (final noneAt in marks) {
           // Complete in every part but [part]; for meta only the cover is missing.
@@ -961,7 +967,7 @@ void main() {
           );
         }
         // Nothing else is due on these tracks.
-        final others = {...EnrichPart.values}..remove(part);
+        final others = {...marked}..remove(part);
         final due = await r.credits.dueTrackIds(others, now, limit: 1000);
         expect(due.where(ids.contains), isEmpty, reason: '$part');
       }

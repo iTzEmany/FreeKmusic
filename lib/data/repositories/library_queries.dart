@@ -3,8 +3,6 @@ import 'track_trim.dart';
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
-import '../sort_spec.dart';
-import 'track_order_sql.dart';
 import 'light_tracks.dart';
 import 'favorite_collections_repository.dart' show favoriteAlbumKey;
 import 'track_kinds.dart';
@@ -44,13 +42,16 @@ class AlbumSummary {
 }
 
 class GenreSummary {
-  const GenreSummary(this.name, this.trackCount, [this.coverKey]);
+  const GenreSummary(this.name, this.trackCount, [this.coverKey, this.id]);
 
   final String name;
   final int trackCount;
 
   /// The cover of one of its tracks (null: none).
   final String? coverKey;
+
+  /// The computed genre's id (null: a raw genre of the tags).
+  final String? id;
 }
 
 class ArtistSummary {
@@ -350,23 +351,6 @@ ORDER BY g.k COLLATE NOCASE
               for (final r in rows)
                 GenreSummary(r.read<String>('g'), r.read<int>('n'), r.readNullable<String>('c')),
             ]);
-  }
-
-  /// [sort] «Predefinito»: artist, album, disc order.
-  Stream<List<Track>> watchGenreTracks(String genre, {SortSpec sort = SortSpec.personal}) {
-    final order = sort.key == SortKey.personal
-        ? 'artist COLLATE NOCASE, album COLLATE NOCASE, disc_number, track_number, title COLLATE NOCASE'
-        : trackOrderSql(sort, null);
-    return _db
-        .customSelect(
-          'SELECT ${lightTrackColumns(_db)} FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} '
-          'AND lower(trim(genre)) = lower(trim(?)) '
-          'ORDER BY $order',
-          variables: [Variable<String>(genre)],
-          readsFrom: {_db.tracks},
-        )
-        .watch()
-        .map((rows) => [for (final r in rows) _db.tracks.map(r.data)]);
   }
 
   /// The tracks of an album, under its key in either form (`stream|k` or `k`): a page opened on one form

@@ -1,0 +1,51 @@
+{
+ "artists": [
+  {
+   "id": "c8dd3b3d-dcf8-44d1-8c5d-1456c78f6b1c",
+   "name": "Lazza",
+   "score": 100,
+   "tags": [
+    {
+     "count": 2,
+     "name": "hip hop"
+    },
+    {
+     "count": 1,
+     "name": "pop rap"
+    },
+    {
+     "count": 1,
+     "name": "trap music"
+    },
+    {
+     "count": 1,
+     "name": "italian rap"
+    },
+    {
+     "count": 1,
+     "name": "european rap"
+    }
+   ]
+  },
+  {
+   "id": "dc999240-731a-416d-bb87-816bf47b7984",
+   "name": "Lazza",
+   "score": 88
+  },
+  {
+   "id": "1d2f2016-a22a-4da0-ac22-c4bbc33c8c34",
+   "name": "Sphere Lazza",
+   "score": 85
+  },
+  {
+   "id": "32cb2a87-5034-4523-9b1b-b917921bbb34",
+   "name": "Lazza Gio",
+   "score": 81
+  },
+  {
+   "id": "2cb929b1-5653-4394-adea-a7ff768157e4",
+   "name": "Luc Lazza",
+   "score": 81
+  }
+ ]
+}

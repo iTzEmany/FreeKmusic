@@ -1,9 +1,10 @@
 import 'package:codecore/core/genres/genre_pick.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/genre_pick_repository.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_genre_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
-import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
+import 'package:drift/drift.dart' show QueryExecutor, QueryInterceptor, Value, Variable, ApplyInterceptor, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,6 +21,17 @@ TracksCompanion _track(String path, {String? genre, String artist = 'Lazza', Str
       album: Value(album),
       genre: Value(genre),
     );
+
+class _Spy extends QueryInterceptor {
+  _Spy(this.seen);
+  final List<String> seen;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(QueryExecutor executor, String statement, List<Object?> args) {
+    seen.add(statement);
+    return super.runSelect(executor, statement, args);
+  }
+}
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -120,6 +132,67 @@ void main() {
     await picks.rename('classical', null);
     expect([await shown('/s'), await shown('/later')], [('soundtrack', null), ('soundtrack', null)]);
     expect(await picks.watchRules().first, isEmpty);
+  });
+
+  test('a merge is undone and a name given back on a rule that has both', () async {
+    await add([_track('/s', genre: 'Soundtrack')]);
+    await picks.refresh();
+    await picks.rename('soundtrack', 'OST');
+    await picks.merge('soundtrack', 'classical');
+    await picks.unmerge('soundtrack');
+    expect(await shown('/s'), ('soundtrack', null));
+    await picks.merge('soundtrack', 'classical');
+    await picks.rename('soundtrack', null);
+    final rule = (await picks.watchRules().first)['soundtrack'];
+    expect((rule?.name, rule?.mergedInto), (null, 'classical'));
+  });
+
+  test('a saved stream merged into the kept file keeps the choice made by hand', () async {
+    await add([
+      _track('stream:abc', genre: 'Pop').copyWith(kind: const Value(2), saved: const Value(true)),
+      _track('/file', genre: 'Pop'),
+    ]);
+    await picks.refresh();
+    await picks.setManual([await idOf('stream:abc')], 'rock', 'rock.grunge');
+    await StreamRowRepository(db).mergeStreamRow('abc', await idOf('/file'));
+    expect(await picks.pickOf(await idOf('/file')), (genre: 'rock', style: 'rock.grunge', byHand: true));
+  });
+
+  test('the labels of a compilation album are not those of its songs', () async {
+    await add([
+      _track('/va', genre: 'Pop', album: 'Hits').copyWith(albumArtist: const Value('VV.AA.'), albumKey: const Value('vv.aa.|hits')),
+      _track('/own', genre: 'Pop', album: 'Sirio').copyWith(albumArtist: const Value('Lazza')),
+      _track('/unknown', genre: 'Pop', artist: 'Unknown artist'),
+    ]);
+    await picks.saveLabels(GenrePickRepository.albumScope('vv.aa.|hits'), GenreSource.discogs, {'House': 1});
+    await picks.saveLabels(GenrePickRepository.albumScope('lazza|sirio'), GenreSource.discogs, {'Trap': 1});
+    await picks.saveLabels(GenrePickRepository.artistScope('Unknown artist'), GenreSource.musicbrainz, {'jazz': 1});
+    await picks.refresh();
+    expect([await shown('/va'), await shown('/own'), await shown('/unknown')],
+        [('pop', null), ('hiphop', 'hiphop.trap'), ('pop', null)]);
+  });
+
+  test('looking for stale songs does not walk the table of songs', () async {
+    final seen = <String>[];
+    final spied = AppDatabase(NativeDatabase.memory().interceptWith(_Spy(seen)));
+    addTearDown(spied.close);
+    await TrackWriteRepository(spied).upsertBatch([_track('/a', genre: 'Jazz')]);
+    seen.clear();
+    await GenrePickRepository(spied).refresh();
+    final sql = seen.firstWhere((s) => s.contains('genre_picks'));
+    final plan = await spied
+        .customSelect('EXPLAIN QUERY PLAN $sql', variables: [for (var i = 0; i < 3; i++) const Variable<int>(1)])
+        .get();
+    final steps = [for (final r in plan) r.read<String>('detail')];
+    expect(steps.where((s) => s.contains('tracks_kind')), isNotEmpty, reason: '$steps');
+    expect(steps.where((s) => s.contains('genre_picks_version')), isNotEmpty, reason: '$steps');
+  });
+
+  test('labels of an unknown source (a newer app) are skipped, not fatal', () async {
+    await add([_track('/a', genre: 'Jazz')]);
+    await db.customStatement("INSERT INTO genre_labels VALUES ('ar:lazza', 99, 'trap', 1)");
+    expect(await picks.refresh(), 1);
+    expect(await shown('/a'), ('jazz', null));
   });
 
   test('the list and the page: counts, styles, «Altro», without genre', () async {

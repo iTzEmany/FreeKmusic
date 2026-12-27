@@ -6738,5 +6738,158 @@
   "genreBigKids": "Children",
   "genreBigOther": "Other",
   "genreStyleItalianRap": "Italian rap",
-  "genreStyleChristmas": "Christmas"
+  "genreStyleChristmas": "Christmas",
+  "genreSourcesTitle": "Genre sources",
+  "discogsKeyTitle": "Discogs key, optional",
+  "discogsKeyWhat": "With the key, styles are more precise, album by album, and album trivia comes back. Without it, the app uses MusicBrainz and Apple.",
+  "discogsKeyWhere": "The key is free: create an account on discogs.com, open Settings, Developers and generate a token.",
+  "discogsOpenPage": "Open the Discogs page",
+  "discogsKeyHint": "Paste the key here",
+  "discogsKeyTest": "Test the key",
+  "discogsKeyWorks": "The key works.",
+  "discogsKeyRefused": "Discogs refused the key. Check that you copied all of it.",
+  "discogsKeyUnreachable": "The key cannot be checked right now. Try again later.",
+  "discogsRowOff": "MusicBrainz and Apple",
+  "discogsRowOn": "With the Discogs key",
+  "discogsOpenFailed": "The browser cannot be opened. Go to discogs.com.",
+  "settingsKwO24": "discogs key token genres styles musicbrainz",
+  "enrichPartGenres": "Genres",
+  "genresSearchHint": "Search genres",
+  "genreShareOfLibrary": "{tracks}, {percent}% of your Library",
+  "@genreShareOfLibrary": {
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "genreStylesTitle": "Styles",
+  "genreStylesCount": "Styles, {count}",
+  "@genreStylesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreStyleClear": "Remove the {style} filter",
+  "@genreStyleClear": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "genreStylesShowAll": "Show all styles",
+  "genreStyleRest": "More",
+  "genreStyleBar": "{name}, {count} of {total} tracks",
+  "@genreStyleBar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "genreNone": "No genre",
+  "genreNoneHelp": "No source recognised them: tap the three dots of a track to give it a genre.",
+  "genreProgress": "Looking for more precise genres, {done} of {total}",
+  "@genreProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "genreProgressHelp": "Keep listening, the list updates by itself.",
+  "genreMergeGenre": "Merge into another genre",
+  "genreMergeStyle": "Merge into another style",
+  "genreMergeTitle": "Merge {name} into",
+  "@genreMergeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreMergeNote": "{count, plural, one{The track moves to {to}, and so will future ones. Files do not change.} other{The {count} tracks move to {to}, and so will future ones. Files do not change.}}",
+  "@genreMergeNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "genreMergeAction": "Merge",
+  "genreMerged": "{from} merged into {to}",
+  "@genreMerged": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSeparate": "Split off {name}",
+  "@genreSeparate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreRenamed": "Name changed",
+  "genreOriginalName": "Back to the original name",
+  "genreStyleGroup": "Style {name}",
+  "@genreStyleGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSheetTitle": "Genre of “{title}”",
+  "@genreSheetTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSheetMany": "{count, plural, one{Genre of 1 track} other{Genre of {count} tracks}}",
+  "@genreSheetMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreSheetNote": "The file does not change; the choice applies in the app and stays after searches.",
+  "genreSheetStyle": "Style in {genre}",
+  "@genreSheetStyle": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "genreStyleNone": "None",
+  "genreStyleNew": "New style",
+  "genreAuto": "Back to automatic choice"
 }

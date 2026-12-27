@@ -53,7 +53,7 @@ void main() {
           .descendant(of: find.byType(PageFrame), matching: find.byType(ConstrainedBox))
           .first;
       final r = tester.getRect(box);
-      expect(r.width, const ['followed artists', 'genres'].contains(key) ? CcDims.listWidth : PageFrame.maxWidth);
+      expect(r.width, key == 'followed artists' ? CcDims.listWidth : PageFrame.maxWidth);
       expect(r.center.dx, 720);
       if (key == 'favorites') expect(find.byType(TrackTable), findsOneWidget);
       await h.dispose(tester);

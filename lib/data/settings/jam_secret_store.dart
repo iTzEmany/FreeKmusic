@@ -13,6 +13,9 @@ const jamFriendsKey = 'jamFriends';
 const jamAnnounceKeyKey = 'jamAnnounceKey';
 const jamAlwaysKey = 'jamAlways';
 
+/// The user's Discogs token lives here too: outside the backup, the Android one included, and the sync.
+const discogsTokenKey = 'discogsToken';
+
 /// Minimal key-value store for the Jam secrets. Backed by the async
 /// shared_preferences API (a separate file from the one the backup exports,
 /// and excluded from the Android backup).

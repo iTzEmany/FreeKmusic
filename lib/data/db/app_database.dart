@@ -360,6 +360,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(genreRules);
         await customStatement('CREATE INDEX IF NOT EXISTS genre_picks_shown ON genre_picks (shown_genre, shown_style)');
         await customStatement('CREATE INDEX IF NOT EXISTS genre_picks_artist ON genre_picks (artist_key)');
+        await customStatement('CREATE INDEX IF NOT EXISTS genre_picks_version ON genre_picks (table_version)');
         await _createGenreTriggers();
       }
       // In the same transaction, so a migrated schema is never left with the old version (drift sets it again later).

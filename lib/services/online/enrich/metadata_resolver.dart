@@ -14,7 +14,11 @@ bool _never() => false;
 
 /// [match] holds the merged fields; [disc], [isrc] and [hit] only exist on Deezer.
 class ResolvedMeta {
-  const ResolvedMeta(this.match, this.source, {this.disc, this.isrc, this.hit});
+  const ResolvedMeta(this.match, this.source, {this.disc, this.isrc, this.hit, this.appleGenre, this.deezerGenres = const []});
+
+  /// What each source said, kept as genre labels (phase 273).
+  final String? appleGenre;
+  final List<String> deezerGenres;
 
   final ItunesMatch match;
   final String source;
@@ -58,7 +62,7 @@ class MetadataResolver {
           cancel: cancel, strict: strict, durationMs: ms);
     }
     if (dz == null && it == null) return null;
-    if (dz == null) return ResolvedMeta(it!, 'itunes');
+    if (dz == null) return ResolvedMeta(it!, 'itunes', appleGenre: it.genre);
     final d = dz.match;
     final match = ItunesMatch(
       title: d.title,
@@ -70,7 +74,7 @@ class MetadataResolver {
       artworkUrl: d.artworkUrl ?? it?.artworkUrl,
     );
     return ResolvedMeta(match, it == null ? 'deezer' : 'deezer+itunes',
-        disc: dz.disc, isrc: dz.isrc, hit: dz.hit);
+        disc: dz.disc, isrc: dz.isrc, hit: dz.hit, appleGenre: it?.genre, deezerGenres: dz.deezerGenres);
   }
 
   /// Null when Deezer does not confirm the track (or cannot answer). With
@@ -110,6 +114,7 @@ class MetadataResolver {
         disc: usable ? hit.diskNumber : null,
         isrc: hit.isrc,
         hit: hit,
+        deezerGenres: usable ? album.genres : const [],
       );
     } on RateLimitedException catch (e) {
       if (strict) rethrow;

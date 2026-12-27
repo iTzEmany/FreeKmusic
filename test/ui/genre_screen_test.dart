@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:async';
 import 'dart:io';
@@ -46,6 +47,7 @@ void main() {
           .update(h.db.tracks)
           .write(const TracksCompanion(genre: Value('Rock'))),
     );
+    await tester.runAsync(() => GenrePickRepository(h.db).refresh());
     await h.pump(
       tester,
       extraOverrides: [_noMix],
@@ -54,7 +56,7 @@ void main() {
           size: Size(360, 800),
           textScaler: TextScaler.linear(2.0),
         ),
-        child: const GenreScreen(genre: 'Rock'),
+        child: const GenreScreen(genre: 'rock'),
       ),
     );
     await tester.runAsync(
@@ -62,8 +64,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
     expect(tester.takeException(), isNull);
-    expect(find.byKey(const ValueKey('collection-name')), findsOneWidget);
-    expect(find.byTooltip('Riproduci'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Rock'), findsOneWidget);
+    expect(find.text('Riproduci'), findsOneWidget);
     expect(find.byIcon(Icons.shuffle_rounded), findsOneWidget);
     await h.dispose(tester);
   });
@@ -78,17 +80,18 @@ void main() {
           .update(h.db.tracks)
           .write(const TracksCompanion(genre: Value('Rock'))),
     );
+    await tester.runAsync(() => GenrePickRepository(h.db).refresh());
     await h.pump(
       tester,
-      const GenreScreen(genre: 'Rock'),
+      const GenreScreen(genre: 'rock'),
       extraOverrides: [_noMix],
     );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 150)),
     );
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('collection-name')), findsOneWidget);
-    expect(find.byKey(const ValueKey('collection-cover')), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Rock'), findsOneWidget);
+    expect(find.text('2 brani, il 100% della Libreria'), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -107,9 +110,10 @@ void main() {
           .update(h.db.tracks)
           .write(const TracksCompanion(genre: Value('Rock'))),
     );
+    await tester.runAsync(() => GenrePickRepository(h.db).refresh());
     await h.pump(
       tester,
-      const GenreScreen(genre: 'Rock'),
+      const GenreScreen(genre: 'rock'),
       extraOverrides: [genreMixProvider.overrideWith((ref, genre) => mix), ...extra],
     );
     await tester.runAsync(
@@ -117,7 +121,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
     ProviderScope.containerOf(tester.element(find.byType(GenreScreen)))
-        .read(listShuffleProvider(GenreShuffleKey('Rock')).notifier)
+        .read(listShuffleProvider(GenreShuffleKey('rock')).notifier)
         .set(ShuffleMode.plus);
     await tester.pump();
     return h;
@@ -194,7 +198,7 @@ void main() {
         ],
       );
       await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.byTooltip('Riproduci'));
+      await tester.tap(find.text('Riproduci'));
       for (var i = 0; i < 100 && h.handler.queueIds.isEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),

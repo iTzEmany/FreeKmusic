@@ -7,6 +7,7 @@ import 'library.dart';
 @DataClassName('GenrePickRow')
 @TableIndex(name: 'genre_picks_shown', columns: {#shownGenre, #shownStyle})
 @TableIndex(name: 'genre_picks_artist', columns: {#artistKey})
+@TableIndex(name: 'genre_picks_version', columns: {#tableVersion})
 class GenrePicks extends Table {
   IntColumn get trackId => integer().references(Tracks, #id, onDelete: KeyAction.cascade)();
 

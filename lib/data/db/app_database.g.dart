@@ -16515,6 +16515,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'genre_picks_artist',
     'CREATE INDEX genre_picks_artist ON genre_picks (artist_key)',
   );
+  late final Index genrePicksVersion = Index(
+    'genre_picks_version',
+    'CREATE INDEX genre_picks_version ON genre_picks (table_version)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -16573,6 +16577,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     notDuplicatePairsB,
     genrePicksShown,
     genrePicksArtist,
+    genrePicksVersion,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([

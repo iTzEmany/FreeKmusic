@@ -16,18 +16,18 @@ Regole: nessun pacchetto nuovo; un solo punto decide genere e stile (`core/genre
   - File: `lib/data/db/tables/library.dart`, `app_database.dart`, nuovo `lib/data/repositories/genre_pick_repository.dart`, istantanea dello schema e test di migrazione.
   - Passi: una riga per brano con genere, stile, fonte (file, online, a mano) e versione della tabella; le etichette online restano salvate per ricalcolare senza rete; rinomine e unioni dell'utente. Primo calcolo dalle etichette già presenti, a blocchi e fuori dal thread UI; ricalcolo quando cambia la tabella, il tag o la scelta. `tracks.genre` e `track_genres` non si toccano.
   - Fatto quando: catena delle migrazioni verde da ogni istantanea; 3.000 brani calcolati senza fermare lo scorrimento.
-- [ ] 273.3 Fonti più precise
+- [x] 273.3 Fonti più precise
   - File: `lib/services/online/catalog/musicbrainz_client.dart`, `discogs_client.dart`, `lib/services/online/enrich/`.
   - Passi: nuova parte dell'arricchimento «generi»: etichette MusicBrainz di brano, album e artista (l'artista una volta sola per tutti i suoi brani); con la chiave, stili Discogs dell'album. Tutto ripreso dopo una chiusura; 401, 429 e 503 fanno riposare la fonte, non segnano il brano come fatto. Rispetta Wi-Fi, risparmio e interruttori che già valgono per l'arricchimento.
   - Fatto quando: test con risposte vere salvate; un artista con 100 brani fa una sola richiesta d'artista; senza chiave nessuna richiesta a Discogs.
-- [ ] 273.4 Libreria › Generi e pagina del genere
+- [x] 273.4 Libreria › Generi e pagina del genere
   - File: `lib/ui/screens/library/library_genres_screen.dart`, `lib/ui/screens/search/genre_screen.dart`, `lib/data/repositories/library_queries.dart`, segni.
   - Passi: griglia di tessere con segno, numero e stili principali; pagina con gli stili in righe con barretta e numero, che filtrano i brani (le prime cinque, poi «Mostra tutti gli stili»); il blocco degli stili si chiude e si apre con una freccetta: chiuso è una riga sola che dice lo stile scelto e il suo numero («Trap, 188 brani», con la ✕ per tornare a tutti) e il filtro resta; aperto o chiuso si ricorda; uno stile con meno di 3 brani sta in «Altro»; «Senza genere» in fondo; riga «Sto cercando generi più precisi, N di M»; testo al 200 %, tema chiaro, computer come nelle bozze.
   - Fatto quando: confronto con le bozze senza differenze aperte; una sola interrogazione per l'elenco.
-- [ ] 273.5 Correggere, rinominare, unire
+- [x] 273.5 Correggere, rinominare, unire
   - Passi: «Genere» nei tre puntini di un brano e di una selezione (genere, stile, «Torna alla scelta automatica»); rinomina e unione dai tre puntini del genere, valide anche per i brani che arrivano dopo, annullabili.
   - Fatto quando: una scelta a mano resta dopo scansione, arricchimento, cambio di tabella, backup e ripristino.
-- [ ] 273.6 Chiave Discogs
+- [x] 273.6 Chiave Discogs
   - Passi: riga e pagina nelle Impostazioni come nelle bozze (assente, funziona, rifiutata), «Prova la chiave», «Rimuovi»; la chiave non entra in backup, sincronizzazione, registro e diagnostica; con la chiave tornano le curiosità degli album (oggi `masters/{id}` risponde 401 senza chiave), senza chiave quella richiesta non parte.
   - Fatto quando: test che la chiave non compare nel registro né nel backup.
 - [ ] 273.7 Chi usa il genere
@@ -46,3 +46,7 @@ Facoltativo: creare la chiave gratuita su discogs.com e incollarla nell'app.
 
 - 273.1: «Pop» da solo (file o online) cede a un'informazione più precisa, anche dell'artista; un brano modificato a mano tiene il genere del file, tranne «Pop» da solo; un'etichetta sconosciuta va in «Altri», nessuna etichetta lascia il brano senza genere.
 - 273.2: tre tabelle (`genre_picks`, `genre_labels`, `genre_rules`) in `tables/genres.dart`; i trigger (`genre_triggers.dart`) segnano da ricalcolare qualunque scrittura, senza agganci nei punti che scrivono; il calcolo sta sul filo dell'interfaccia a blocchi di 200 (il database è già in un isolate).
+- 273.3: nessuna colonna nuova, lo stato è in `genre_labels` (righe con etichetta vuota); l'album si cerca su Discogs per nome (una o due richieste), non passando da MusicBrainz; l'artista di un brano senza id si cerca con una sola richiesta (i «tag» noti alla tabella).
+- 273.6: la chiave sta nel file dei segreti locali (quello della Jam), non nelle preferenze, che il backup Android copia; la riga è in Online e download; `/oauth/identity` con token personale non verificato dalla documentazione ufficiale (403).
+- 273.4: rispetto alle bozze, la pagina del genere tiene la ricerca dietro una lente nella barra e «Senza genere» non ha «Cerca di nuovo» (arriva con la ricerca); «Altro» comprende anche i brani senza stile; la lente della Libreria trova i generi calcolati e i loro stili, non più il testo grezzo.
+- 273.5: rinomina e unione dello stile stanno nei tre puntini del genere, con lo stile scelto («Stile Trap»); corretto in `genre_pick_repository.dart` l'annullo di unione su un genere rinominato (il valore vuoto non veniva scritto).

@@ -13,8 +13,10 @@ import 'startup_providers.dart' show startupSettledProvider;
 final genrePickStartProvider = Provider<void>((ref) {
   var disposed = false, running = false, again = false;
   StreamSubscription<Object?>? changes;
+  Timer? soon;
   ref.onDispose(() {
     disposed = true;
+    soon?.cancel();
     changes?.cancel();
   });
 
@@ -39,7 +41,13 @@ final genrePickStartProvider = Provider<void>((ref) {
   ref.read(startupSettledProvider.future).then((_) {
     if (disposed) return;
     final db = ref.read(databaseProvider);
-    changes = db.tableUpdates(TableUpdateQuery.onAllTables([db.tracks, db.trackGenres])).listen((_) => fireAndLog(run(), 'genres'));
+    changes = db.tableUpdates(TableUpdateQuery.onAllTables([db.tracks, db.trackGenres, db.genreLabels])).listen((_) {
+      // A scan or a round of enrichment writes hundreds of times: one look a second is enough.
+      soon ??= Timer(const Duration(seconds: 1), () {
+        soon = null;
+        fireAndLog(run(), 'genres');
+      });
+    });
     fireAndLog(run(), 'genres');
   });
 });

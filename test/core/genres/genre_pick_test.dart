@@ -33,6 +33,11 @@ void main() {
     expect(_pick([_file('Pop'), _artist('mai sentito', 3)]), ('pop', null));
   });
 
+  test('«Musica italiana» is as vague as «Pop»', () {
+    expect(_pick([_file('Musica italiana'), _artist('trap', 3)]), ('hiphop', 'hiphop.trap'));
+    expect(_pick([_file('Musica italiana')]), ('italian', null));
+  });
+
   test('the artist never covers what the song or the album say, it only adds a style inside', () {
     expect(_pick([_file('Rock'), _artist('trap', 9)]), ('rock', null));
     expect(_pick([_file('Rock'), _artist('grunge', 2), _artist('trap', 9)]), ('rock', 'rock.grunge'));

@@ -278,3 +278,66 @@ Path drumSign() => Path()
   ..lineTo(12, 7.5)
   ..lineTo(15, 14.5)
   ..lineTo(17.5, 8.5);
+
+/// A clapper board.
+Path clapperSign() {
+  final p = Path();
+  _box(p, 3, 10, 18, 11, 2);
+  return p
+    ..moveTo(3, 10)
+    ..lineTo(3.8, 6)
+    ..lineTo(20, 3)
+    ..lineTo(21, 7)
+    ..lineTo(3, 10)
+    ..moveTo(9, 9)
+    ..lineTo(8, 5.2)
+    ..moveTo(15, 8)
+    ..lineTo(14, 4.2);
+}
+
+/// A mandolin: the round body and its neck.
+Path mandolinSign() {
+  final p = Path()
+    ..moveTo(12.5, 8.5)
+    ..cubicTo(8.5, 8, 3, 13, 3, 17)
+    ..cubicTo(3, 19.5, 4.5, 21, 7, 21)
+    ..cubicTo(11, 21, 16, 15.5, 15.5, 11.5)
+    ..close()
+    ..moveTo(12, 12)
+    ..lineTo(20, 4)
+    ..moveTo(18.3, 2.3)
+    ..lineTo(21.7, 5.7)
+    ..moveTo(6, 15.5)
+    ..lineTo(8.5, 18);
+  _circle(p, 10, 14, 1.5);
+  return p;
+}
+
+Path candleSign() {
+  final p = Path();
+  _box(p, 8.5, 11, 7, 11, 1.5);
+  return p
+    ..moveTo(12, 11)
+    ..lineTo(12, 8.8)
+    ..moveTo(12, 8.8)
+    ..cubicTo(9.5, 8.8, 9.2, 5.8, 12, 2)
+    ..cubicTo(14.8, 5.8, 14.5, 8.8, 12, 8.8);
+}
+
+Path balloonSign() => Path()
+  ..addOval(const Rect.fromLTWH(5.5, 2, 13, 14.5))
+  ..moveTo(12, 16.5)
+  ..lineTo(10.8, 18.3)
+  ..lineTo(13.2, 18.3)
+  ..close()
+  ..moveTo(12, 18.3)
+  ..cubicTo(10, 19.8, 14, 20.8, 12, 22.5);
+
+/// A dashed circle: nothing known.
+Path noGenreSign() {
+  final p = Path();
+  for (var i = 0; i < 9; i++) {
+    p.addArc(Rect.fromCircle(center: const Offset(12, 12), radius: 9), i * 6.2832 / 9, .38);
+  }
+  return p;
+}

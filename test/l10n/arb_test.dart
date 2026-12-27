@@ -8,6 +8,7 @@ const _langs = ['en', 'de', 'es', 'fr', 'pt'];
 /// Strings that may read the same as the Italian: names, formats, units and
 /// words that are the same in the other languages.
 const _sameAsItalian = {
+  'discogsRowOff', // «MusicBrainz e Apple» in pt
   'bgPresetLagoon', // «Laguna» in es
   'creditsCopyright', // «Copyright» in every language
   'creditRoleArtist', // «Artista» in es, pt

@@ -51,6 +51,7 @@ final Map<String, String Function(AppLocalizations)> settingsKeywords = {
   'O2': (l) => l.settingsKwO2,
   'O3': (l) => l.settingsKwO3,
   'O4': (l) => l.settingsKwO4,
+  'O24': (l) => l.settingsKwO24,
   'O5': (l) => l.settingsKwO5,
   'O6': (l) => l.settingsKwO6,
   'O7': (l) => l.settingsKwO7,

@@ -1,13 +1,15 @@
 import 'package:codecore/providers/online_providers.dart' show ytmQuiet;
 import 'package:codecore/core/online/yt_types.dart' show YtException, YtErrorKind;
 import 'package:codecore/services/online/catalog/curiosity_finder.dart';
-import 'package:codecore/services/online/enrich/track_memo.dart';
 import 'package:codecore/services/online/catalog/discogs_client.dart';
+import 'package:codecore/services/online/enrich/track_memo.dart';
 import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/online/catalog/musicbrainz_client.dart';
 import 'package:codecore/services/online/catalog/wikipedia_client.dart';
 import 'package:dio/dio.dart' show CancelToken, DioException, RequestOptions;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/fake_discogs.dart';
 
 /// All three services behind one fake: it answers by address and records the calls.
 class _World implements WebClient {
@@ -63,7 +65,6 @@ class _World implements WebClient {
       }
       if (path.endsWith('/artist')) return {'artists': []};
     }
-    if (host == 'api.discogs.com') return {'notes': discogsNotes};
     if (host == 'www.wikidata.org') {
       if (wikidataDown) {
         if (strict) throw WebUnavailableException(url, 503);
@@ -113,11 +114,11 @@ Map<String, Object?> _rec(String id, String title, String artist, String artistI
 
 final _long = ' è una pagina abbastanza lunga da contare come introduzione di un articolo vero. ' * 2;
 
-CuriosityFinder _finder(_World w, {List<Duration>? pauses, YtmArtistDescription? ytm}) => CuriosityFinder(
+CuriosityFinder _finder(_World w, {List<Duration>? pauses, YtmArtistDescription? ytm, String? token = 'key'}) => CuriosityFinder(
       wikipedia: WikipediaClient(w),
       musicBrainz: MusicBrainzClient(w, pause: (d) async => pauses?.add(d), now: () => DateTime(2026)),
       wikidata: WikidataClient(w),
-      discogs: DiscogsClient(w),
+      discogs: fakeDiscogs(FakeDiscogsAdapter((_) => (200, {'notes': w.discogsNotes})), token: token).$1,
       ytmArtist: ytm,
     );
 
@@ -354,7 +355,14 @@ void main() {
   group('fallbacks', () {
     final notes = 'Initially released in early 2008 as a ten track album, later re-issued as a special edition. [b]Bold[/b] notes.';
 
-    test('Wikipedia has no page for the song: the notes of the album master on Discogs, BBCode removed', () async {
+    test('without a Discogs key neither Discogs nor MusicBrainz is asked for the album notes', () async {
+    final w = _World(mbRecordings: [_rec('r1', 'Viva la Vida', 'Coldplay', 'a1')], discogsNotes: 'A long story of the album. ' * 8);
+    final r = await _finder(w, token: null).find('Viva la Vida', 'Coldplay', 'it');
+    expect(r.song, isNull);
+    expect(w.calls.where((c) => c.contains('/release-group/')), isEmpty);
+  });
+
+  test('Wikipedia has no page for the song: the notes of the album master on Discogs, BBCode removed', () async {
       final w = _World(mbRecordings: [_rec('r1', 'Viva la Vida', 'Coldplay', 'a1')], discogsNotes: notes);
       final r = await _finder(w).find('Viva la Vida', 'Coldplay', 'it');
       expect(r.song!.text, startsWith('Initially released'));
