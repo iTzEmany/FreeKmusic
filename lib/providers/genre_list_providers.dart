@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
@@ -81,16 +83,17 @@ final genreSummariesProvider = Provider<List<GenreSummary>>((ref) {
 
 /// The shown genre and style names of every song with a computed genre, for the search and the album header.
 /// Never fails: without them the raw text alone is used.
-final genreNamesByTrackProvider = StreamProvider<Map<int, List<String>>>((ref) async* {
-  try {
-    final l = l10nFor(ref.watch(settingsProvider.select((s) => s.language)));
-    yield* ref.watch(genrePickRepositoryProvider).watchShownGenres().map(
-      (all) => {for (final e in all.entries) e.key: genreNamesOf(l, e.value)},
-    );
-  } on Object catch (e, st) {
-    AppLog.w('genre names of the songs not read', e, st);
-    yield const {};
-  }
+final genreNamesByTrackProvider = StreamProvider<Map<int, List<String>>>((ref) {
+  final l = l10nFor(ref.watch(settingsProvider.select((s) => s.language)));
+  return ref
+      .watch(genrePickRepositoryProvider)
+      .watchShownGenres()
+      .map((all) => {for (final e in all.entries) e.key: genreNamesOf(l, e.value)})
+      // Not a try around yield*: that forwards the stream's errors.
+      .transform(StreamTransformer.fromHandlers(handleError: (e, st, sink) {
+        AppLog.w('genre names of the songs not read', e, st);
+        sink.add(const {});
+      }));
 });
 
 List<String> genreNamesOf(AppLocalizations l, ShownGenre g) => [

@@ -27,7 +27,7 @@ import 'package:codecore/services/daylist/daylist_taste.dart';
 import 'package:codecore/services/library/track_editor.dart';
 import 'package:codecore/services/shuffle_plus/seed_resolver.dart';
 import 'package:codecore/core/tags/tag_reader.dart';
-import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
+import 'package:drift/drift.dart' show TableUpdate, Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +39,13 @@ import '../support/temp_dir.dart';
 class _Tags implements TagReader {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Broken extends GenrePickRepository {
+  _Broken(super.db);
+
+  @override
+  Stream<Map<int, ShownGenre>> watchShownGenres() => Stream.error(StateError('broken'));
 }
 
 /// «a»: Pop in the file, Indie pop online. «b»: Jazz. Both in the music folder [root].
@@ -107,6 +114,25 @@ void main() {
     expect({for (final e in list) e.value.value: e.value.count}, {'Pop': 1, 'Jazz': 1, 'Indie pop': 1});
   });
 
+  test('the count beside every value is what its rule finds, in any language and spelling', () async {
+    for (final (n, genre) in [('c', 'Electronic'), ('d', 'Hip-Hop'), ('e', 'Ambient'), ('f', 'Trap')]) {
+      await db.into(db.tracks).insert(TracksCompanion.insert(
+          path: '/music/$n.mp3', title: n, albumKey: 'k$n', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1,
+          genre: Value(genre)));
+    }
+    await picks.refresh();
+    await picks.setManual([5], 'electronic');
+    await picks.setManual([6], 'hiphop', customStyleId('hiphop', 'Da viaggio'));
+    final l = l10nFor('it');
+    final list = await FilterCountsRepository(db)
+        .load(FilterList.genres, genreName: (id, renamed) => genreLabelOf(l, id, renamed));
+    final counts = {for (final e in list) e.value.value: e.value.count};
+    expect(counts.keys, containsAll(['Electronic', 'Hip-Hop', genreLabelOf(l, 'electronic')]));
+    for (final v in counts.entries) {
+      expect(await TrackRepository(db).countByRules(parseRules('genere:"${v.key}"').expr), v.value, reason: v.key);
+    }
+  });
+
   test('search: the computed names from the start of a word, the tag anywhere as before', () async {
     final tracks = await db.select(db.tracks).get();
     final index = SearchIndex(tracks, {1: ['Pop', 'Indie pop'], 2: ['K-pop']});
@@ -138,8 +164,42 @@ void main() {
     final own = table.withMoods('indie pop', {Mood.focus});
     expect(tasteOf(['pop'], pick, own).moods, {Mood.focus});
     const trap = (genre: 'hiphop', style: 'hiphop.trap', genreName: null, styleName: null);
-    expect(tasteOf(['pop'], trap, table).moods, table.moodsOf('hip hop'));
+    // The computed moods are added to the tags' ones.
+    expect(tasteOf(['pop'], trap, table).moods, {...table.moodsOf('pop'), ...table.moodsOf('hip hop')});
     expect(tasteOf(['pop'], null, table).moods, isNull);
+  });
+
+  test('daylist: the user\'s entry wins on any name, and computed moods never take the tags\' ones away', () {
+    final table = MoodTable.defaults();
+    const rap = (genre: 'hiphop', style: null, genreName: null, styleName: null);
+    expect(tasteOf(['rap'], rap, table.withMoods('rap', {Mood.calm})).moods, {Mood.calm});
+    const rock = (genre: 'rock', style: null, genreName: null, styleName: null);
+    expect(tasteOf(['rock', 'ambient'], rock, table).moods, {...table.moodsOf('rock'), ...table.moodsOf('ambient')});
+  });
+
+  test('a failing query leaves the search without genre names, not broken', () async {
+    SharedPreferences.setMockInitialValues({'language': 'it'});
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      genrePickRepositoryProvider.overrideWithValue(_Broken(db)),
+      settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(genreNamesByTrackProvider, (_, _) {});
+    expect(await c.read(genreNamesByTrackProvider.future), isEmpty);
+  });
+
+  test('the names are sent again only when one of them changes', () async {
+    final seen = <Map<int, ShownGenre>>[];
+    final sub = picks.watchShownGenres().listen(seen.add);
+    addTearDown(sub.cancel);
+    await pumpEventQueue();
+    db.notifyUpdates({TableUpdate.onTable(db.genrePicks)}); // a write of the genre pass that changes no name
+    await pumpEventQueue();
+    expect(seen, hasLength(1));
+    await picks.setManual([2], 'blues');
+    await pumpEventQueue();
+    expect(seen.map((m) => m[2]?.genre), ['jazz', 'blues']);
   });
 
   test('Casuale+ seeds: the style first, then the genre', () async {
@@ -203,6 +263,50 @@ void main() {
       addTearDown(restored.close);
       expect((await GenrePickRepository(restored).pickOf(2))?.style, customStyleId('pop', 'Da viaggio'));
       expect(await rules(restored), await rules(db));
+    });
+
+    Future<AppDatabase> other() async {
+      final here = AppDatabase(NativeDatabase.memory());
+      addTearDown(here.close);
+      await _fill(here, root: '/other');
+      await _compute(here);
+      return here;
+    }
+
+    test('«Unisci» does not replace a genre typed by hand on the song', () async {
+      final here = await other();
+      await (here.update(here.tracks)..where((t) => t.id.equals(2))).write(const TracksCompanion(userEdited: Value(true)));
+      await GenrePickRepository(here).refresh();
+      await mergeBackup(zip, here, Directory(p.join(dir.path, 'c')));
+      final b = await GenrePickRepository(here).pickOf(2);
+      expect((b?.genre, b?.byHand), ('jazz', false));
+    });
+
+    test('«Unisci» brings the pick of a song whose genre was also edited in the backup', () async {
+      await (db.update(db.tracks)..where((t) => t.id.equals(2))).write(const TracksCompanion(userEdited: Value(true)));
+      final edited = p.join(dir.path, 'edited.zip');
+      await BackupService(
+        db: db, prefs: await SharedPreferences.getInstance(), coversDir: Directory(p.join(dir.path, 'none')),
+        downloadsFile: File(p.join(dir.path, 'none.json')), deviceId: 'A',
+      ).createBackup(edited);
+      final here = await other();
+      await mergeBackup(File(edited), here, Directory(p.join(dir.path, 'c')));
+      expect((await GenrePickRepository(here).pickOf(2))?.style, customStyleId('pop', 'Da viaggio'));
+    });
+
+    test('«Unisci» skips genres this app does not have', () async {
+      await picks.setManual([1], 'xyz', 'xyz.abc');
+      await picks.rename('xyz', 'Strano');
+      await picks.merge('rock', 'xyz');
+      final bad = p.join(dir.path, 'bad.zip');
+      await BackupService(
+        db: db, prefs: await SharedPreferences.getInstance(), coversDir: Directory(p.join(dir.path, 'none')),
+        downloadsFile: File(p.join(dir.path, 'none.json')), deviceId: 'A',
+      ).createBackup(bad);
+      final here = await other();
+      await mergeBackup(File(bad), here, Directory(p.join(dir.path, 'c')));
+      expect((await GenrePickRepository(here).pickOf(1))?.genre, 'pop');
+      expect((await rules(here)).keys, unorderedEquals(['pop', 'pop.indie']));
     });
 
     test('«Unisci» takes them for the same songs; what is chosen here wins', () async {

@@ -246,4 +246,22 @@ void main() {
     }
     expect(autoKey, isNot('manual:album:k:1'));
   });
+
+  test('a file retagged outside the app is asked about online again; an untouched one is not', () async {
+    final d = music();
+    final folder = await folders.add(d.path);
+    await scanner.scan(folder).drain<void>();
+    final ids = [for (final n in ['a.mp3', 'b.mp3']) (await tracks.byPath(p.join(d.path, n)))!.id];
+    for (final id in ids) {
+      await db.into(db.genreLabels)
+          .insert(GenreLabelsCompanion.insert(scopeKey: 't:$id', source: 0, label: '', weight: -1));
+    }
+    // Both files are rewritten; only the first with another artist.
+    for (final n in ['a.mp3', 'b.mp3']) {
+      File(p.join(d.path, n)).writeAsBytesSync([0, 1, 2, 3]);
+    }
+    reader.byName['a.mp3'] = const TagInfo(title: 'a.mp3', artist: 'Other', album: 'Alb', durationMs: 1000);
+    await scanner.scan(folder).drain<void>();
+    expect([for (final l in await db.select(db.genreLabels).get()) l.scopeKey], ['t:${ids[1]}']);
+  });
 }

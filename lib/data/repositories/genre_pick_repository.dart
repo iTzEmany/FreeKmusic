@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 
 import '../../core/artist_key.dart';
 import '../../core/genres/genre_pick.dart';
@@ -43,22 +44,22 @@ class GenrePickRepository {
   /// The whole credit («Earth, Wind & Fire»), not cut to its first name; the same as [artistScope] for one name.
   static String creditScope(String? credit) => 'ar:${matchKey(credit ?? '')}';
 
-  Future<bool> hasLabels(String scopeKey, GenreSource source) async => (await (_db.select(_db.genreLabels)
-            ..where((l) => l.scopeKey.equals(scopeKey) & l.source.equals(source.index) & l.label.equals('').not())
-            ..limit(1))
-          .get())
-      .isNotEmpty;
-
   /// Compilation artist keys, whose labels say nothing about a song.
   static bool isVariousArtists(String key) => _variousArtists.contains(key);
 
   /// The day [source] was asked about [scopeKey] (the mark `genre_enricher.dart` writes), null if never.
   Future<int?> askedDay(String scopeKey, GenreSource source) async {
-    final mark = await (_db.select(_db.genreLabels)
-          ..where((l) => l.scopeKey.equals(scopeKey) & l.source.equals(source.index) & l.label.equals('')))
-        .getSingleOrNull();
-    return mark == null ? null : -mark.weight;
+    final mark = await _mark(scopeKey, source);
+    return mark?.weight.abs();
   }
+
+  /// Asked, and no artist of that name was there (a positive mark).
+  Future<bool> notFound(String scopeKey, GenreSource source) async =>
+      ((await _mark(scopeKey, source))?.weight ?? 0) > 0;
+
+  Future<GenreLabelRow?> _mark(String scopeKey, GenreSource source) => (_db.select(_db.genreLabels)
+        ..where((l) => l.scopeKey.equals(scopeKey) & l.source.equals(source.index) & l.label.equals('')))
+      .getSingleOrNull();
 
   /// A new Discogs key: every song goes through the genre part again (MusicBrainz, already marked, is not asked).
   Future<void> reaskSongs() => (_db.delete(_db.genreLabels)
@@ -163,16 +164,16 @@ class GenrePickRepository {
         final ownAlbum = (r.readNullable<String>('album') ?? '').isNotEmpty &&
             (albumArtist.isEmpty || !isVariousArtists(artistKey(albumArtist)));
         final first = r.readNullable<String>('genre');
-        // The first name speaks only when the whole credit was asked and gave nothing.
+        // The first name speaks only when the whole credit was asked and no artist is called so.
         var byArtist = online[credits[id]];
-        if (credits[id] != 'ar:$artist' && (byArtist?.every((l) => l.name.isEmpty) ?? false)) {
+        if (credits[id] != 'ar:$artist' && (byArtist?.any((l) => l.name.isEmpty && l.weight > 0) ?? false)) {
           byArtist = online['ar:$artist'];
         }
         final pick = pickGenre([
           for (final name in {?first, ...?tags[id]}) GenreLabel(name, GenreSource.file, GenreLevel.file),
           ...?online[trackScope(id)],
           if (ownAlbum) ...?online[albumScope(r.read<String>('album_key'))],
-          if (!_variousArtists.contains(artist)) ...?byArtist,
+          if (!_variousArtists.contains(artist)) ...?byArtist?.where((l) => l.name.isNotEmpty),
         ], handEdited: r.read<bool>('user_edited'));
         genre = pick.genre;
         style = pick.style;
@@ -290,7 +291,8 @@ class GenrePickRepository {
     };
   }
 
-  Stream<Map<int, ShownGenre>> watchShownGenres() => _shownQuery('').watch().map(_shown);
+  /// Sent only when a name changes: the genre pass writes picks for hours, and each event rebuilds the search.
+  Stream<Map<int, ShownGenre>> watchShownGenres() => _shownQuery('').watch().map(_shown).distinct(mapEquals);
 
   /// Renames and merges, by genre or style id.
   Stream<Map<String, GenreRule>> watchRules() =>

@@ -35,6 +35,7 @@ class TrackWriteRepository {
     final genres = TrackGenreRepository(_db);
     await _db.transaction(() async {
       final newGenres = <int, List<String>>{};
+      final retagged = <int>[]; // another title or artist: what was found online is of the old ones
       for (var row in rows) {
         final path = row.path.value;
         // The album's hand-picked cover may have changed since the scan read it.
@@ -51,6 +52,11 @@ class TrackWriteRepository {
           continue;
         }
         final keepText = existing.userEdited;
+        if (!keepText &&
+            (row.title.present && row.title.value != existing.title ||
+                row.artist.present && row.artist.value != existing.artist)) {
+          retagged.add(existing.id);
+        }
         // A row moved to another album leaves the album's hand-picked cover behind.
         final moved =
             existing.coverSource == 1 &&
@@ -115,6 +121,7 @@ class TrackWriteRepository {
         if (g != null) newGenres[existing.id] = g;
       }
       await genres.replaceMany(newGenres);
+      if (retagged.isNotEmpty) await GenrePickRepository(_db).forgetSongs(retagged);
     });
   }
 

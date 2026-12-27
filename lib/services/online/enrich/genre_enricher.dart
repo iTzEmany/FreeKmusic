@@ -23,7 +23,8 @@ class GenreGather {
 /// The `genres` part (phase 273.3): MusicBrainz labels of recording, album and artist, and with the user's key
 /// the Discogs styles of the album. The marks (label '') live in `genre_labels` beside the labels:
 /// `t:` under [GenreSource.file] = the part is done; under a source = that source was asked for the song;
-/// `ar:` / `al:` = the artist or album was asked, with the day in the (negative) weight.
+/// `ar:` / `al:` = the artist or album was asked, with the day in the weight: negative, or positive when no
+/// artist of that name was found.
 class GenreEnricher {
   GenreEnricher(this.musicBrainz, this.discogs, this.repo, {int Function()? nowMs}) : _nowMs = nowMs ?? _clock;
 
@@ -48,10 +49,11 @@ class GenreEnricher {
     final g = GenreGather();
     final song = GenrePickRepository.trackScope(t.id);
     final day = _nowMs() ~/ Duration.millisecondsPerDay;
-    Map<String, int> marked(Map<String, int> labels) => {...labels, '': -day};
-    void save(String scope, GenreSource source, Map<String, int> labels) {
-      if (labels.isNotEmpty) g.found = true;
-      g.saves.add((scope: scope, source: source, labels: marked(labels)));
+    Map<String, int> marked(Map<String, int> labels, {bool notFound = false}) =>
+        {...labels, '': notFound ? day : -day};
+    void save(String scope, GenreSource source, Map<String, int>? labels) {
+      if (labels?.isNotEmpty ?? false) g.found = true;
+      g.saves.add((scope: scope, source: source, labels: marked(labels ?? const {}, notFound: labels == null)));
     }
 
     final full = (t.artist ?? '').trim();
@@ -71,7 +73,7 @@ class GenreEnricher {
 
       var creditDue = await due(credit);
       var firstDue = first != credit && await due(first);
-      bool? creditKnown; // what this run learnt about the whole credit, before it is written
+      bool? creditFound; // what this run learnt about the whole credit, before it is written
       final rec = mbid == null || mbid.isEmpty ? null : await musicBrainz.recordingGenres(mbid, cancel: cancel);
       if (rec != null) {
         for (final e in rec.albums.entries) {
@@ -85,19 +87,19 @@ class GenreEnricher {
         if (rec.artist.isNotEmpty && creditDue && by == matchKey(full)) {
           save(credit!, GenreSource.musicbrainz, rec.artist);
           creditDue = false;
-          creditKnown = true;
+          creditFound = true;
         } else if (rec.artist.isNotEmpty && firstDue && by == matchKey(artist!)) {
           save(first!, GenreSource.musicbrainz, rec.artist);
           firstDue = false;
         }
       }
-      // «Earth, Wind & Fire» is one band: the whole credit first, its first name only when that gives nothing.
+      // «Earth, Wind & Fire» is one band: the whole credit first, its first name only when no artist is called so.
       if (creditDue) {
         final found = await musicBrainz.artistLabels(full, cancel: cancel);
         save(credit!, GenreSource.musicbrainz, found);
-        creditKnown = found.isNotEmpty;
+        creditFound = found != null;
       }
-      if (firstDue && !(creditKnown ?? await repo.hasLabels(credit!, GenreSource.musicbrainz))) {
+      if (firstDue && !(creditFound ?? !await repo.notFound(credit!, GenreSource.musicbrainz))) {
         save(first!, GenreSource.musicbrainz, await musicBrainz.artistLabels(artist!, cancel: cancel));
       }
       save(song, GenreSource.musicbrainz, rec?.song ?? const {});

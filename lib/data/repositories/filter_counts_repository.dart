@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'track_kinds.dart';
 import '../../core/text_utils.dart';
+import '../../l10n/genre_names.dart' show genreIdsNamed;
 import '../db/app_database.dart';
 import 'artist_info_repository.dart';
 import 'enrich_filter_queries.dart';
@@ -88,16 +89,18 @@ class FilterCountsRepository {
       );
 
   // `genere:"X"`: any genre of track_genres or the old tracks.genre column, and with [genreName] the computed
-  // genre and style under their shown names (phase 273): one value when the two are written alike.
+  // genre and style (phase 273). Every value counts both sides, as the rule does: the computed genres called so
+  // in any language, renamed so or of a user's own style of that name.
   Future<List<ValueCount>> _genres(String Function(String id, String? renamed)? genreName) async {
+    // ASCII case only, as the rule's NOCASE.
+    String fold(String s) => s.replaceAllMapped(RegExp('[A-Z]'), (m) => m[0]!.toLowerCase());
     final byName = <String, ({String name, Set<int> ids})>{};
-    void add(int id, String name) {
-      // ASCII case only, as the rule's NOCASE.
-      final key = name.replaceAllMapped(RegExp('[A-Z]'), (m) => m[0]!.toLowerCase());
+    Set<int> value(String name) {
+      final key = fold(name);
       final entry = byName.putIfAbsent(key, () => (name: name, ids: <int>{}));
       // The smallest spelling, as MIN() did.
       if (name.compareTo(entry.name) < 0) byName[key] = (name: name, ids: entry.ids);
-      entry.ids.add(id);
+      return entry.ids;
     }
 
     final raw = await _db.customSelect(
@@ -107,16 +110,26 @@ class FilterCountsRepository {
       "JOIN tracks t ON t.id = x.id WHERE $_visible AND trim(g) <> ''",
     ).get();
     for (final r in raw) {
-      add(r.read<int>('id'), r.read<String>('v'));
+      value(r.read<String>('v')).add(r.read<int>('id'));
     }
     if (genreName != null) {
+      final byId = <String, Set<int>>{}, byOwnName = <String, Set<int>>{};
       final computed = await _db.customSelect(
-        'SELECT t.id AS id, j.value AS g, r.name AS n FROM genre_picks p JOIN tracks t ON t.id = p.track_id '
-        'JOIN json_each(json_array(p.shown_genre, p.shown_style)) j LEFT JOIN genre_rules r ON r.id = j.value '
-        'WHERE $_visible AND j.value IS NOT NULL',
+        'SELECT t.id AS id, j.key AS k, j.value AS g, r.name AS n FROM genre_picks p JOIN tracks t ON t.id = p.track_id '
+        'JOIN json_each(json_array(p.genre, p.style, p.shown_genre, p.shown_style)) j '
+        'LEFT JOIN genre_rules r ON r.id = j.value WHERE $_visible AND j.value IS NOT NULL',
       ).get();
       for (final r in computed) {
-        add(r.read<int>('id'), genreName(r.read<String>('g'), r.readNullable<String>('n')));
+        final id = r.read<int>('id'), genre = r.read<String>('g'), renamed = r.readNullable<String>('n');
+        (byId[genre] ??= {}).add(id);
+        final own = genre.indexOf('.u:');
+        for (final name in [?renamed, if (own >= 0) genre.substring(own + 3)]) {
+          (byOwnName[fold(name.trim())] ??= {}).add(id);
+        }
+        if (r.read<int>('k') >= 2) value(genreName(genre, renamed)).add(id); // the shown ones are values
+      }
+      for (final MapEntry(:key, value: e) in byName.entries) {
+        e.ids.addAll([for (final id in genreIdsNamed(e.name)) ...?byId[id], ...?byOwnName[key]]);
       }
     }
     return [for (final e in byName.values) ValueCount(e.name, e.ids.length)];

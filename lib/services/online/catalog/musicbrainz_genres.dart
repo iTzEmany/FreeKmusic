@@ -52,20 +52,21 @@ extension MusicBrainzGenres on MusicBrainzClient {
     return MbRecordingGenres(mbLabels(r), albums, a is Map && a['name'] is String ? a['name'] as String : null, mbLabels(a));
   }
 
-  /// The labels of the artist called [name], from one search. Empty when nobody, or more than one artist, is
-  /// surely that name: a homonym gives nothing.
-  Future<MbLabels> artistLabels(String name, {CancelToken? cancel}) async {
+  /// The labels of the artist called [name], from one search. Null when nobody is surely that name; empty when
+  /// found with no genre, or when more than one artist is: a homonym gives nothing.
+  Future<MbLabels?> artistLabels(String name, {CancelToken? cancel}) async {
     final n = name.replaceAll('"', ' ').trim();
-    if (n.isEmpty) return const {};
+    if (n.isEmpty) return null;
     final data = await _get('artist', {'query': 'artist:"$n"', 'limit': '5'}, cancel);
     final list = data?['artists'];
-    if (list is! List) return const {};
+    if (list is! List) return null;
     final want = matchKey(n);
     final sure = [
       for (final a in list)
         if (MusicBrainzClient._artistHit({'artists': [a]}, n) != null) a,
     ];
-    return sure.length == 1 && want.isNotEmpty ? mbLabels(sure.single) : const {};
+    if (sure.isEmpty || want.isEmpty) return null;
+    return sure.length == 1 ? mbLabels(sure.single) : const {};
   }
 
   /// The Discogs master id linked from the release-group (the album) a

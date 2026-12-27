@@ -324,6 +324,21 @@ void main() {
     });
   }
 
+  test('a full credit found with no genres we know never becomes its first name, now or later', () async {
+    web.artists = {
+      'artists': [
+        {'id': 'e', 'name': 'Earth, Wind & Fire', 'score': 100},
+        {'id': 'x', 'name': 'Earth', 'score': 100, 'tags': [{'name': 'doom metal', 'count': 3}]},
+      ],
+    };
+    final first = await r.add(artist: 'Earth, Wind & Fire', path: '/1');
+    final later = await r.add(artist: 'Earth, Wind & Fire', path: '/2');
+    final other = await r.add(artist: 'Earth', path: '/3');
+    await run([other, first, later]);
+    expect(web.queries, ['artist:"Earth"', 'artist:"Earth, Wind & Fire"']);
+    expect([await genreOf(other), await genreOf(first), await genreOf(later)], ['metal', null, null]);
+  });
+
   test('«Artist feat. Guest» falls back to the artist, also when the artist is already known', () async {
     web.artists = artistsTagged({'Lazza': 'italian rap'});
     final solo = await r.add(artist: 'Lazza', path: '/1');
