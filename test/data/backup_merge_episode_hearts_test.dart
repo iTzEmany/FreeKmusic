@@ -3,6 +3,7 @@ library;
 
 import 'dart:io';
 
+import 'package:codecore/data/backup/backup_db_reader.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/backup_merge.dart';
 import 'package:codecore/data/repositories/backup_merge_tables.dart';
@@ -50,7 +51,7 @@ void main() {
     if (dropDate) await b.customStatement('ALTER TABLE tracks DROP COLUMN favorited_at'); // an older schema
     await b.close();
     final resolver = await PlaylistSyncRepository(local).resolver();
-    final report = await mergeUserData(local, data, resolver);
+    final report = await mergeUserData(local, data, resolver, backup: readBackupDb(file));
     report.addTables(await mergeBackupTables(local, file, resolver));
     return report;
   }
@@ -90,7 +91,7 @@ void main() {
     await b.close();
     Future<List<Object>> merge() async {
       final resolver = await PlaylistSyncRepository(local).resolver();
-      final report = await mergeUserData(local, data, resolver);
+      final report = await mergeUserData(local, data, resolver, backup: readBackupDb(file));
       report.addTables(await mergeBackupTables(local, file, resolver));
       expect(report.notFound, isEmpty);
       return [...await tracks(), ...await local.select(local.podcastEpisodes).get(), ...await local.select(local.podcasts).get()];
@@ -126,5 +127,51 @@ void main() {
     await unisci((b) => addEpisode(b, '/other'));
     final t = (await tracks()).single;
     expect((t.isFavorite, t.favoritedAt), (true, 900));
+  });
+
+  /// A music file with the episode's title, its artist the podcast, the same length.
+  Future<int> addSong(AppDatabase db) => db.into(db.tracks).insert(TracksCompanion.insert(
+      path: '${dir.path}/music/e1.mp3', title: 'E1', artist: const Value('Pod'), albumKey: 'a', format: 'mp3',
+      sizeBytes: 1, mtimeMs: 1, addedAt: 1, durationMs: const Value(60000)));
+
+  Future<void> hearted(AppDatabase b, {bool inPlaylist = false}) async {
+    await addEpisode(b, '/other', heart: true);
+    await (b.update(b.tracks)).write(const TracksCompanion(artist: Value('Pod')));
+    if (!inPlaylist) return;
+    final t = await b.select(b.tracks).getSingle();
+    final p = await b.into(b.playlists).insert(PlaylistsCompanion.insert(name: 'P', createdAt: 1));
+    await b.into(b.playlistTracks).insert(PlaylistTracksCompanion.insert(playlistId: p, trackId: t.id, position: 0));
+  }
+
+  test('a song with the title of the episode is neither linked nor hearted', () async {
+    await addEpisode(local, dir.path, track: false);
+    final song = await addSong(local);
+    await unisci(hearted);
+    final here = {for (final t in await tracks()) t.id: t};
+    expect(here[song]!.isFavorite, isFalse);
+    final episode = await local.select(local.podcastEpisodes).getSingle();
+    expect(episode.trackId, isNot(song));
+    expect(here[episode.trackId]!.isFavorite, isTrue);
+  });
+
+  test('a podcast only in the backup does not take a song of the same title for its episode', () async {
+    final song = await addSong(local);
+    await unisci(hearted);
+    await unisci(hearted);
+    final here = {for (final t in await tracks()) t.id: t};
+    expect(here, hasLength(2));
+    expect(here[song]!.isFavorite, isFalse);
+    final episode = await local.select(local.podcastEpisodes).getSingle();
+    expect(here[episode.trackId]!.kind, kEpisodeKind);
+    expect(here[episode.trackId]!.isFavorite, isTrue);
+  });
+
+  test('an episode left out of a playlist stays under «not found», and no song takes its place', () async {
+    await addEpisode(local, dir.path);
+    await addSong(local);
+    final report = await unisci((b) => hearted(b, inPlaylist: true));
+    expect(await local.select(local.playlistTracks).get(), isEmpty);
+    expect(report.playlistItemsSkipped, 1);
+    expect(report.notFound.single.title, 'E1');
   });
 }

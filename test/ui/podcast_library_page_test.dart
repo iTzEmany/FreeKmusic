@@ -10,6 +10,9 @@ import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/podcast/podcast_service.dart';
 import 'package:codecore/ui/screens/podcast/liked_episodes_screen.dart';
 import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
+import 'package:codecore/providers/podcast_ops.dart';
+import 'package:codecore/ui/screens/podcast/podcast_refresh_banners.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,6 +59,13 @@ PodcastFeed _feed(String title, List<String> episodes) => PodcastFeed(
   ],
 );
 
+class _BrokenOps extends PodcastOps {
+  _BrokenOps(super.ref);
+
+  @override
+  Future<RefreshReport> refreshAll({void Function(int, int, String)? onProgress}) async => throw StateError('db');
+}
+
 void main() {
   late Harness h;
   late _NoWeb web;
@@ -67,6 +77,7 @@ void main() {
     Map<String, List<String>> shows = const {},
     List<Override> extra = const [],
     Finder? ready,
+    Future<void> Function(PodcastRepository repo)? seed,
   }) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1;
@@ -76,6 +87,7 @@ void main() {
     for (final e in shows.entries) {
       await repo.subscribe('https://x/${e.key}', _feed(e.key, e.value), now: 1);
     }
+    if (seed != null) await seed(repo);
     web = _NoWeb();
     fetched = [];
     // Every feed fails: it is not RSS.
@@ -185,6 +197,59 @@ void main() {
     expect(find.byType(LikedEpisodesScreen), findsOneWidget);
     expect(find.descendant(of: find.byType(LikedEpisodesScreen), matching: find.text('Nuovo')), findsOneWidget);
     expect(web.asked, 0);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a text typed, then the last show unfollowed: the liked episodes and the field stay', (tester) async {
+    await open(tester, shows: {'Alpha': ['Uno']}, seed: (repo) async {
+      final t = (await repo.playableTrack((await repo.episodeByGuid(1, 'Uno'))!.id))!;
+      await TrackWriteRepository(h.db).setFavorite(t.id, true);
+    });
+    final repo = PodcastRepository(h.db);
+    await tester.enterText(find.byType(TextField), 'alp');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.runAsync(() => repo.setFollowed(1, false));
+    await _see(tester, find.text('Non segui ancora nessun podcast.'));
+    expect(find.byKey(const ValueKey('liked-entry')), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('opening the page runs the local maintenance', (tester) async {
+    var runs = 0;
+    await open(tester, extra: [
+      podcastMaintenanceProvider.overrideWith((ref) async => ++runs),
+    ]);
+    expect(runs, 1);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a refresh that throws is logged and leaves no progress banner', (tester) async {
+    final logged = <String>[];
+    final print = debugPrint;
+    debugPrint = (m, {wrapWidth}) => logged.add(m ?? '');
+    addTearDown(() => debugPrint = print);
+    await open(tester, shows: {'Alpha': ['Uno']}, extra: [
+      podcastOpsProvider.overrideWith(_BrokenOps.new),
+    ]);
+    await tester.tap(find.byKey(const ValueKey('refresh-all')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    debugPrint = print;
+    expect(logged.where((m) => m.contains('podcast refresh all failed')), hasLength(1));
+    expect(find.byType(RefreshProgressBanner), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the menu of a new episode, dismissed, makes no library row', (tester) async {
+    await open(tester, shows: {'Alpha': ['Uno']});
+    await _see(tester, find.text('Nuovi episodi'));
+    final before = await tester.runAsync(() => h.db.select(h.db.tracks).get());
+    await tester.longPress(find.byKey(const ValueKey('new-episode-1')));
+    await _see(tester, find.text('Aggiungi ai preferiti'));
+    final after = await tester.runAsync(() => h.db.select(h.db.tracks).get());
+    expect(after, hasLength(before!.length));
     await h.dispose(tester);
   });
 }

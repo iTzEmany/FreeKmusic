@@ -3,8 +3,12 @@ import 'package:codecore/data/repositories/podcast_repository.dart';
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/ui/screens/podcast/liked_episodes_screen.dart';
 import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
+import 'package:codecore/providers/podcast_providers.dart';
+import 'package:codecore/providers/ui_providers.dart';
+import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/db/app_database.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -102,14 +106,76 @@ void main() {
   testWidgets('every order of the sheet', (tester) async {
     h = await Harness.create(tester, tracks: 1);
     final base = (await tester.runAsync(() => h.db.select(h.db.tracks).getSingle()))!;
-    LikedEpisode e(int id, String title, int heart) =>
-        LikedEpisode(base.copyWith(id: id, title: title, favoritedAt: Value(heart)), null, null);
-    final rows = [e(1, 'b', 2), e(2, 'a', 1)];
-    for (final key in ListScreen.likedEpisodes.keys) {
-      expect(sortLiked(rows, SortSpec(key, key.ascendingByDefault)), hasLength(2), reason: key.name);
-    }
-    expect(sortLiked(rows, SortSpec.title).first.track.id, 2);
-    expect(sortLiked(rows, const SortSpec(SortKey.favorited, false)).first.track.id, 1);
+    LikedEpisode e(int id, String title, int heart, String show, int published, int length) => LikedEpisode(
+      base.copyWith(id: id, title: title, favoritedAt: Value(heart), album: Value(show), durationMs: length),
+      PodcastEpisode(
+        id: id, podcastId: 1, guid: '$id', title: title, audioUrl: 'u', played: false,
+        publishedAt: published, durationMs: length,
+      ),
+      null,
+    );
+    final rows = [e(1, 'b', 3, 'x', 20, 5), e(2, 'c', 2, 'w', 30, 4), e(3, 'a', 1, 'y', 10, 6)];
+    List<int> ids(SortSpec sort) => [for (final r in sortLiked(rows, sort)) r.track.id];
+    expect(ids(const SortSpec(SortKey.title, true)), [3, 1, 2]);
+    expect(ids(const SortSpec(SortKey.album, true)), [2, 1, 3]);
+    expect(ids(const SortSpec(SortKey.published, false)), [2, 1, 3]);
+    expect(ids(const SortSpec(SortKey.duration, true)), [2, 1, 3]);
+    expect(ids(const SortSpec(SortKey.favorited, false)), [1, 2, 3]);
     await h.dispose(tester);
   });
+
+  testWidgets('«Apri» from a player opens the page, and never a second copy of it', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    h = await Harness.create(tester, tracks: 1);
+    await h.pump(tester, const AppShell());
+    final box = ProviderScope.containerOf(tester.element(find.byType(AppShell)));
+    Future<void> openLiked() async {
+      box.read(openLikedEpisodesProvider.notifier).request();
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+    }
+
+    await openLiked();
+    expect(find.byType(LikedEpisodesScreen), findsOneWidget);
+    await openLiked();
+    expect(find.byType(LikedEpisodesScreen, skipOffstage: false), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the episode of a removed podcast still has its menu', (tester) async {
+    await open(tester);
+    await tester.runAsync(() => PodcastRepository(h.db).unsubscribe(1));
+    await _see(tester, find.textContaining('Podcast che non segui più'));
+    await tester.longPress(_row('Ara'));
+    await _see(tester, find.text('Aggiungi in coda'));
+    await h.dispose(tester);
+  });
+
+  test('errors of the two streams of the page are logged', () async {
+    final logged = <String>[];
+    final print = debugPrint;
+    debugPrint = (m, {wrapWidth}) => logged.add(m ?? '');
+    addTearDown(() => debugPrint = print);
+    final box = ProviderContainer(
+      overrides: [podcastRepositoryProvider.overrideWithValue(_BrokenRepo())],
+      retry: (_, _) => null,
+    );
+    addTearDown(box.dispose);
+    box.listen(likedEpisodesProvider, (_, _) {}, onError: (_, _) {});
+    box.listen(newEpisodesProvider, (_, _) {}, onError: (_, _) {});
+    await pumpEventQueue();
+    expect(logged.where((m) => m.contains('liked episodes failed')), hasLength(1));
+    expect(logged.where((m) => m.contains('new episodes failed')), hasLength(1));
+  });
+}
+
+class _BrokenRepo extends Fake implements PodcastRepository {
+  @override
+  Stream<List<LikedEpisode>> watchLikedEpisodes() => Stream.error(StateError('db'));
+
+  @override
+  Stream<List<NewEpisode>> watchNewEpisodes({int limit = 10}) => Stream.error(StateError('db'));
 }

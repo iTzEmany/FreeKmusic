@@ -40,9 +40,9 @@ class PodcastWorldChart {
   /// The request under way for a country, shared by every listener.
   final _inFlight = <String, Future<_Page>>{};
 
-  /// The fresh copies first, then one emission after each country asked. A paused or cancelled listener stops
-  /// at the next emission, so no new request starts; the answered ones are already on disk. Throws a
-  /// [PodcastException] when no country has any data.
+  /// The copies on disk first (expired ones too), then one emission after each country asked. A paused or
+  /// cancelled listener stops at the next emission, so no new request starts; the answered ones are in the
+  /// cache, on disk within its write delay. Throws a [PodcastException] when no country has any data.
   Stream<WorldChart> load() async* {
     final pages = <String, _Page>{};
     final copies = <String, _Page>{};
@@ -61,7 +61,9 @@ class PodcastWorldChart {
       yield _merge(pages, done: true);
       return;
     }
-    if (pages.isNotEmpty) yield _merge(pages, done: false);
+    // An expired copy stands in until its country answers; it does not count as collected.
+    WorldChart partial({required bool done}) => _merge({...copies, ...pages}, collected: pages.length, done: done);
+    if (pages.isNotEmpty || copies.isNotEmpty) yield partial(done: false);
     var kind = PodcastErrorKind.network;
     for (var i = 0; i < ask.length; i++) {
       final country = ask[i], last = i == ask.length - 1;
@@ -75,14 +77,12 @@ class PodcastWorldChart {
         if (copies[country] case final old?) pages[country] = old;
       }
       if (last && pages.isEmpty) throw PodcastException(kind, 'world chart');
-      yield _merge(pages, done: last);
+      yield partial(done: last);
     }
   }
 
   Future<_Page> _fetch(String country) async {
     final entries = await apple.chart(country: country.toLowerCase(), limit: _perCountry);
-    // An empty page is a bad answer: not worth keeping for hours.
-    if (entries.isEmpty) throw const PodcastException(PodcastErrorKind.network, 'empty chart');
     await cache.put(CatalogKind.podcastChart, country, [
       for (final (i, e) in entries.indexed)
         {'position': i + 1, 'appleId': e.appleId, 'name': e.name, 'author': e.author, 'artworkUrl': e.artworkUrl},
@@ -113,7 +113,7 @@ class PodcastWorldChart {
   }
 
   /// One row per show: points are the sum of (26 − position) over the countries; then the best position, then the name.
-  WorldChart _merge(Map<String, _Page> pages, {required bool done}) {
+  WorldChart _merge(Map<String, _Page> pages, {required bool done, int? collected}) {
     final shows = <String, ({int points, int best, String country, PodcastChartEntry entry})>{};
     DateTime? oldest;
     // In the fixed order, not the order of arrival: the same pages give the same list.
@@ -143,6 +143,6 @@ class PodcastWorldChart {
     for (final s in sorted) {
       apple.rememberCountry(s.entry.appleId, s.country.toLowerCase());
     }
-    return WorldChart(entries: [for (final s in sorted) s.entry], countries: pages.length, done: done, oldest: oldest);
+    return WorldChart(entries: [for (final s in sorted) s.entry], countries: collected ?? pages.length, done: done, oldest: oldest);
   }
 }

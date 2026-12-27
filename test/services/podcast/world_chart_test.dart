@@ -15,6 +15,8 @@ import '../../support/temp_dir.dart';
 class _Web implements WebClient {
   final urls = <String>[];
   final down = <String>{};
+  bool empty = false;
+  bool hang = false;
 
   @override
   Future<Object?> getJson(String url, {Map<String, String>? query, CancelToken? cancel, bool strict = false}) async {
@@ -23,6 +25,8 @@ class _Web implements WebClient {
       urls.add('lookup:${query?['country']}');
       return {'results': []};
     }
+    if (hang) return Completer<Object?>().future;
+    if (empty) return {'feed': <String, Object?>{}};
     final c = url.split('/')[3];
     if (down.contains(c)) throw const WebUnavailableException('down', 503);
     final ids = [for (var i = 1; i <= 25; i++) '$c$i'];
@@ -162,5 +166,41 @@ void main() {
     web.urls.clear();
     await apple.lookup('br3');
     expect(web.urls.last, 'lookup:br');
+  });
+
+  test('an empty answer is asked again at the next load of the same service', () async {
+    final s = service();
+    web.empty = true;
+    await expectLater(s.load(), emitsThrough(emitsError(isA<PodcastException>())));
+    web
+      ..empty = false
+      ..urls.clear();
+    final out = await s.load().toList();
+    expect(web.urls, hasLength(10));
+    expect(out.last.countries, 10);
+  });
+
+  test('a country that failed is asked again by the same service', () async {
+    final s = service();
+    web.down.add('us');
+    await s.load().drain<void>();
+    web
+      ..down.clear()
+      ..urls.clear();
+    final out = await s.load().toList();
+    expect(web.urls, hasLength(1));
+    expect(out.last.countries, 10);
+  });
+
+  test('expired copies of the ten stores show while the network hangs', () async {
+    final c = cache();
+    await service(c).load().drain<void>();
+    clock = clock.add(const Duration(hours: 7));
+    web.hang = true;
+    final out = <WorldChart>[];
+    final sub = service(c).load().listen(out.add);
+    addTearDown(() => unawaited(sub.cancel()));
+    await pumpEventQueue(times: 200);
+    expect((out.single.countries, out.single.done, out.single.entries.length), (0, false, 249));
   });
 }

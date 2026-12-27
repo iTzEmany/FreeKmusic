@@ -82,7 +82,8 @@ class CatalogCache {
     e.usedAt = now.millisecondsSinceEpoch;
     _scheduleWrite();
     final stored = DateTime.fromMillisecondsSinceEpoch(e.storedAt);
-    return CatalogEntry(e.json, stored, now.difference(stored) > kind.ttl);
+    // Dated after now (the clock was set back): not fresh.
+    return CatalogEntry(e.json, stored, now.isBefore(stored) || now.difference(stored) > kind.ttl);
   }
 
   /// [json] must be plain JSON (what the models' `toJson` give). With
@@ -130,8 +131,9 @@ class CatalogCache {
     }
   }
 
+  /// The first change starts the delay; later ones do not restart it.
   void _scheduleWrite() {
-    _timer?.cancel();
+    if (_timer?.isActive ?? false) return;
     _timer = Timer(writeDelay, () => PendingWrites.track(flush()));
   }
 
@@ -166,6 +168,9 @@ class CatalogCache {
 class _Stored {
   _Stored(this.storedAt, this.usedAt, this.json);
 
+  /// The range of [DateTime].
+  static const _maxMs = 8640000000000000;
+
   final int storedAt;
   int usedAt;
   final Object? json;
@@ -176,6 +181,10 @@ class _Stored {
     if (j is! Map) return null;
     final s = j['s'], u = j['u'];
     if (s is! int || u is! int || j['d'] == null) return null;
+    if (s.abs() > _maxMs) {
+      AppLog.w('catalog cache: entry with a damaged date ignored');
+      return null;
+    }
     return _Stored(s, u, j['d']);
   }
 }

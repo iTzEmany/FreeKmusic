@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/services/online/catalog/catalog_cache.dart';
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../../support/temp_dir.dart';
 
@@ -93,5 +96,45 @@ void main() {
     await again.clear();
     expect(await make().count(), 0);
     expect(await again.sizeBytes(), lessThan(5));
+  });
+
+  test('a copy dated after now is expired (the clock was set back)', () async {
+    final file = tempFileFn('future.json');
+    var now = DateTime.utc(2027, 6, 1);
+    final c = CatalogCache(file: file, now: () => now);
+    addTearDown(c.dispose);
+    await c.put(CatalogKind.chart, 'k', [1]);
+    now = DateTime.utc(2026, 12, 1);
+    expect((await c.get(CatalogKind.chart, 'k'))!.expired, isTrue);
+  });
+
+  test('a damaged date reads as no copy, and the next write replaces it', () async {
+    final file = tempFileFn('damaged.json');
+    await (await file()).writeAsString('{"chart:k":{"s":9000000000000000,"u":1,"d":[1]}}');
+    final c = CatalogCache(file: file, now: () => DateTime.utc(2026, 12, 1));
+    addTearDown(c.dispose);
+    expect(await c.get(CatalogKind.chart, 'k'), isNull);
+    await c.put(CatalogKind.chart, 'k', [2]);
+    await c.flush();
+    expect(await (await file()).readAsString(), isNot(contains('9000000000000000')));
+  });
+
+  test('puts that keep coming do not put the write off for ever', () {
+    fakeAsync((time) {
+      var asked = 0;
+      final c = CatalogCache(
+        file: () {
+          asked++;
+          return Future<File>.error(StateError('no disk'));
+        },
+        now: () => DateTime.utc(2026, 12, 1),
+      );
+      for (var i = 0; i < 6; i++) {
+        unawaited(c.put(CatalogKind.chart, '$i', [i]));
+        time.elapse(const Duration(seconds: 1));
+      }
+      // One ask to read the file, then the writes while the puts go on.
+      expect(asked, greaterThan(2));
+    });
   });
 }

@@ -137,4 +137,12 @@ void main() {
     web.answers['/ws/genres'] = _fx('apple_genres.json');
     expect(await apple.genres(), isNotEmpty);
   });
+
+  test('an empty chart is not cached: it fails, and the next call asks again', () async {
+    final good = web.answers['/json'];
+    web.answers['/json'] = {'feed': <String, Object?>{}};
+    await expectLater(apple.chart(), throwsA(isA<PodcastException>()));
+    web.answers['/json'] = good;
+    expect(await apple.chart(), isNotEmpty);
+  });
 }

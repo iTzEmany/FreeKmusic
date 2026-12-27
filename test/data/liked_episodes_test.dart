@@ -48,6 +48,10 @@ void main() {
     for (final (i, id) in ids.indexed) {
       await (db.update(db.tracks)..where((t) => t.id.equals(id))).write(TracksCompanion(favoritedAt: Value(100 + i)));
     }
+    // A hearted song is not an episode.
+    final song = await db.into(db.tracks).insert(TracksCompanion.insert(
+        path: '/music/a.mp3', title: 'Song', albumKey: 'a', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
+    await writes.setFavorite(song, true);
     await repo.setFollowed(unfollowed, false);
     await repo.unsubscribe(removed);
     await repo.keepAsMissing(ids.last);

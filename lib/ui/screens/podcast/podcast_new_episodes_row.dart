@@ -22,9 +22,10 @@ class NewEpisodesRow extends ConsumerWidget {
   }
 
   Future<void> _menu(BuildContext context, WidgetRef ref, NewEpisode n, Offset? at) async {
-    final tracks = await ref.read(playableEpisodesProvider)([n.episode.id]);
+    // Only a row already there: opening the menu must not make one (the actions do).
+    final tracks = n.episode.trackId == null ? null : await ref.read(playableEpisodesProvider)([n.episode.id]);
     if (!context.mounted) return;
-    await showEpisodeActions(context, ref, EpisodeRow(n.episode, tracks.firstOrNull), n.podcast, at: at);
+    await showEpisodeActions(context, ref, EpisodeRow(n.episode, tracks?.firstOrNull), n.podcast, at: at);
   }
 
   @override

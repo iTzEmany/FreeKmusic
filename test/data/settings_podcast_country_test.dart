@@ -20,7 +20,11 @@ class _Web implements WebClient {
   @override
   Future<Object?> getJson(String url, {Map<String, String>? query, CancelToken? cancel, bool strict = false}) async {
     asked.add((url, query));
-    return url.contains('/search') ? {'results': []} : {'feed': {'entry': []}};
+    return url.contains('/search') ? {'results': []} : {
+      'feed': {
+        'entry': {'id': {'attributes': {'im:id': '1'}}, 'im:name': {'label': 'Show'}},
+      },
+    };
   }
 
   @override

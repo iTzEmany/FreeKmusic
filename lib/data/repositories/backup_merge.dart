@@ -7,6 +7,7 @@ import '../../core/app_log.dart';
 import '../../core/clock.dart';
 import '../../core/text_utils.dart';
 import '../../core/tags/tag_reader.dart' show splitGenres;
+import '../backup/backup_db_reader.dart';
 import '../backup/track_resolver.dart';
 import '../backup/user_data.dart';
 import 'stream_key.dart';
@@ -45,11 +46,18 @@ class MergeReport {
   TablesMergeReport tables = TablesMergeReport();
   bool get backupDbUnreadable => tables.backupDbUnreadable;
 
-  /// Takes the report of the database merge: a heart it restored is not «not found».
+  /// Takes the report of the database merge: a heart it restored is not «not found», unless a playlist
+  /// still lacks that track.
   void addTables(TablesMergeReport t) {
     tables = t;
-    notFound.removeWhere((m) => t.restoredHearts.contains((m.title, m.artist)));
+    notFound.removeWhere((m) {
+      final key = (m.title, m.artist);
+      return t.restoredHearts.contains(key) && !_skippedFromPlaylists.contains(key);
+    });
   }
+
+  /// (title, artist) of the playlist items left out.
+  final _skippedFromPlaylists = <(String, String?)>{};
 
   /// Transliterations typed by hand in the backup, by id of the track here, for
   /// tracks whose lyrics are the backup's; the caller keeps the ones it has none for.
@@ -92,8 +100,10 @@ bool _blank(String? s) => s == null || s.trim().isEmpty;
 /// on the other device's downloads).
 /// A hand-set cover (`coverSource`/`coverKey`) is taken only if its file is in
 /// [coversDir] and the track has no hand-set cover of its own (source 1 or 2).
+/// [backup], the rows of the backup's database, tells which entries are episodes: they are never matched
+/// to a song (their hearts are [mergeBackupTables]').
 Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver resolver,
-    {Directory? coversDir}) {
+    {Directory? coversDir, BackupDbData? backup}) {
   final report = MergeReport();
   final streamRows = StreamRowRepository(db);
   final coverRows = CoverRowsRepository(db);
@@ -110,6 +120,9 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
     final key = rel.isNotEmpty ? rel : '${r.title}|${r.artist ?? ''}'.toLowerCase();
     if (missingSeen.add(key)) report.notFound.add(MissingTrack(title: title, artist: r.artist));
   }
+
+  final episodes = backup?.episodePlaces ?? const <(String?, String?)>{};
+  bool isEpisode(TrackRef r) => r.streamKey == null && episodes.contains((r.folder, r.relPath));
 
   return db.transaction(() async {
     final genreRepo = TrackGenreRepository(db);
@@ -136,7 +149,9 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
         if (done == null) continue;
       }
       // A streamed track that is only hearted: its shadow row is made here.
-      final id = key == null
+      final id = isEpisode(u.ref)
+          ? null
+          : key == null
           ? resolver.resolve(u.ref)
           : await _resolveItem(streamRows, resolver, u.ref);
       if (id == null) {
@@ -265,9 +280,10 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
       final ids = <int>[];
       final seen = <int>{};
       for (final ref in pl.items) {
-        final id = await _resolveItem(streamRows, resolver, ref);
+        final id = isEpisode(ref) ? null : await _resolveItem(streamRows, resolver, ref);
         if (id == null) {
           report.playlistItemsSkipped++;
+          report._skippedFromPlaylists.add((ref.title, ref.artist));
           missing(ref);
         } else if (seen.add(id)) {
           ids.add(id);

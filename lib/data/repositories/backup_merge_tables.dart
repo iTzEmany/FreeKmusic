@@ -39,9 +39,10 @@ Future<TablesMergeReport> mergeBackupTables(
   File backupDb,
   TrackResolver resolver, {
   Directory? coversDir,
+  BackupDbData? read,
 }) async {
   // Synchronous sqlite I/O: off the UI isolate. The data is plain maps and TrackRefs.
-  final data = await readBackupDbOffThread(backupDb);
+  final data = read ?? await readBackupDbOffThread(backupDb);
   if (data.error != null) AppLog.e('backup db unreadable: ${data.error}');
   // Which cover files exist, listed once off the UI isolate.
   final covers = coversDir == null ? const <String>{} : await _coverNames(coversDir);
@@ -61,8 +62,14 @@ Future<TablesMergeReport> mergeTablesData(
   return db.transaction(() async {
     // Backup track id -> local id; unresolved ones are left out. A streamed track
     // maps to its existing shadow row only: none is created here (D-546).
+    // An episode's row is never matched to a song: its link and heart go by feed and guid.
+    final episodes = {
+      for (final t in data.tracks)
+        if (t['kind'] == kEpisodeKind) t['id'],
+    };
     final tracks = <int, int>{};
     for (final e in data.refs.entries) {
+      if (episodes.contains(e.key)) continue;
       final key = e.value.streamKey;
       final local = key == null ? resolver.resolve(e.value) : (await repo.streamRow(key))?.id;
       if (local != null) tracks[e.key] = local;

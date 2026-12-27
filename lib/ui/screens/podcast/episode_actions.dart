@@ -14,6 +14,7 @@ import '../../../providers/podcast_ops.dart';
 import '../../../providers/podcast_providers.dart';
 import '../../../providers/track_ops.dart';
 import '../../../services/podcast/episode_share.dart';
+import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/action_catalog.dart';
 import '../../widgets/cc_sheet.dart';
@@ -128,7 +129,7 @@ Future<void> _favorite(
   showEpisodeLikedSnack(
     context,
     (added: r.added, undo: r.undo),
-    onOpen: () => navigator.push(MaterialPageRoute<void>(builder: (_) => const LikedEpisodesScreen(onMenu: showEpisodeActions))),
+    onOpen: () => ShellNav.pushOnce(navigator, const LikedEpisodesScreen(onMenu: showEpisodeActions), kLikedEpisodesRoute),
   );
 }
 

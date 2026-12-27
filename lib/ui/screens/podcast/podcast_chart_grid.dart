@@ -76,6 +76,13 @@ class _PodcastChartViewState extends ConsumerState<PodcastChartView> {
       });
     });
     final world = genreId == null && chosen.isEmpty;
+    // Failures are logged once, when they arrive, not at every rebuild.
+    if (world) {
+      ref.listen(podcastWorldChartProvider, (_, v) => _log('podcast chart failed', v));
+    } else {
+      ref.listen(podcastChartProvider(genreId), (_, v) => _log('podcast chart failed', v));
+    }
+    if (genreId == null) ref.listen(podcastGenresProvider, (_, v) => _log('podcast categories failed', v));
     return NotificationListener<UserScrollNotification>(
       onNotification: (n) {
         if (n.metrics.axis == Axis.vertical && n.direction != ScrollDirection.idle) _freeze();
@@ -113,10 +120,22 @@ class _PodcastChartViewState extends ConsumerState<PodcastChartView> {
     child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.cc.textMuted)),
   );
 
-  List<Widget> _error(Object e, VoidCallback retry) {
-    AppLog.w('podcast chart failed', e);
-    return [SliverToBoxAdapter(child: ErrorState(message: context.l10n.podcastChartError, onRetry: retry))];
+  void _log(String what, AsyncValue<Object?> v) {
+    if (v.hasError && !v.isLoading) AppLog.w(what, v.error, v.stackTrace);
   }
+
+  /// The chart's «Riprova» brings back the categories that failed with it.
+  List<Widget> _error(VoidCallback retry) => [
+    SliverToBoxAdapter(
+      child: ErrorState(
+        message: context.l10n.podcastChartError,
+        onRetry: () {
+          retry();
+          if (ref.read(podcastGenresProvider).hasError) ref.invalidate(podcastGenresProvider);
+        },
+      ),
+    ),
+  ];
 
   List<Widget> _loading() => const [SliverToBoxAdapter(child: Skeleton.gridCell())];
 
@@ -127,8 +146,10 @@ class _PodcastChartViewState extends ConsumerState<PodcastChartView> {
     if (!_collecting) _frozen = null;
     if (chart.hasError && !chart.isLoading) {
       _collecting = false;
-      return _error(chart.error!, () => ref.invalidate(podcastWorldChartProvider));
+      return _error(() => ref.invalidate(podcastWorldChartProvider));
     }
+    // No list on screen: nothing a scroll could freeze (the one of another country).
+    if (value == null) _onScreen = const [];
     return [
       SliverToBoxAdapter(child: _progress(context, value?.countries ?? 0, value?.done ?? false, value?.oldest)),
       if (value == null) ..._loading() else ..._grid(context, _ordered([for (final e in value.entries) PodcastListing.chart(e)])),
@@ -175,7 +196,7 @@ class _PodcastChartViewState extends ConsumerState<PodcastChartView> {
         .watch(podcastChartProvider(genreId))
         .when(
           loading: _loading,
-          error: (e, _) => _error(e, () => ref.invalidate(podcastChartProvider(genreId))),
+          error: (_, _) => _error(() => ref.invalidate(podcastChartProvider(genreId))),
           data: (items) => _grid(context, items),
         );
   }
@@ -213,7 +234,20 @@ class _PodcastChartViewState extends ConsumerState<PodcastChartView> {
   List<Widget> _categories(BuildContext context) {
     final l = context.l10n;
     final answer = ref.watch(podcastGenresProvider);
-    if (answer.hasError) AppLog.w('podcast categories failed', answer.error);
+    if (answer.hasError && !answer.isLoading) {
+      return [
+        SliverToBoxAdapter(child: SectionHeader(l.podcastCategories)),
+        SliverToBoxAdapter(
+          child: Center(
+            child: TextButton(
+              key: const ValueKey('podcast-genres-retry'),
+              onPressed: () => ref.invalidate(podcastGenresProvider),
+              child: Text(l.retry),
+            ),
+          ),
+        ),
+      ];
+    }
     final genres = [...?answer.value]
       ..sort((a, b) => podcastGenreName(l, a).toLowerCase().compareTo(podcastGenreName(l, b).toLowerCase()));
     if (genres.isEmpty) return const [];

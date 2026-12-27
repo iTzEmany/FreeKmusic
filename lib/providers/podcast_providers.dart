@@ -90,14 +90,20 @@ final podcastsProvider = StreamProvider<List<PodcastSummary>>(
   (ref) => ref.watch(podcastRepositoryProvider).watchPodcasts(),
 );
 
+/// [stream] with its errors written to the log; they still reach the listeners.
+Stream<T> _logged<T>(Stream<T> stream, String what) => stream.handleError((Object e, StackTrace st) {
+  AppLog.w(what, e, st);
+  Error.throwWithStackTrace(e, st);
+});
+
 /// «Episodi che mi piacciono», of followed, unfollowed and removed podcasts alike.
 final likedEpisodesProvider = StreamProvider.autoDispose<List<LikedEpisode>>(
-  (ref) => ref.watch(podcastRepositoryProvider).watchLikedEpisodes(),
+  (ref) => _logged(ref.watch(podcastRepositoryProvider).watchLikedEpisodes(), 'liked episodes failed'),
 );
 
 /// «Nuovi episodi»: at most ten, of the followed podcasts.
 final newEpisodesProvider = StreamProvider.autoDispose<List<NewEpisode>>(
-  (ref) => ref.watch(podcastRepositoryProvider).watchNewEpisodes(),
+  (ref) => _logged(ref.watch(podcastRepositoryProvider).watchNewEpisodes(), 'new episodes failed'),
 );
 
 final podcastProvider = StreamProvider.autoDispose.family<Podcast?, int>(

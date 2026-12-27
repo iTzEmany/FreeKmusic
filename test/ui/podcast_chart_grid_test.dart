@@ -127,4 +127,64 @@ void main() {
       await h.dispose(tester);
     });
   }
+
+  testWidgets('a scroll while «Nel mondo» loads does not keep the order of the country seen before', (tester) async {
+    tester.view.physicalSize = const Size(400, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    h = await Harness.create(tester, tracks: 1);
+    final worlds = <StreamController<WorldChart>>[];
+    await h.pump(tester, const Scaffold(body: PodcastChartView()), extraOverrides: [
+      podcastWorldChartProvider.overrideWith((ref) {
+        final c = StreamController<WorldChart>();
+        worlds.add(c);
+        ref.onDispose(() => unawaited(c.close()));
+        return c.stream;
+      }),
+      podcastChartProvider.overrideWith((ref, genre) async => [
+        for (final i in [1, 2, 3]) PodcastListing.chart(PodcastChartEntry(appleId: '$i', name: 'Show $i')),
+      ]),
+      podcastGenresProvider.overrideWith((ref) async => const []),
+    ]);
+    await tester.tap(find.byKey(const ValueKey('podcast-country-US')));
+    await pumpUntil(tester, () => find.byKey(const ValueKey('listing-apple-3')).evaluate().isNotEmpty,
+        step: const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const ValueKey('podcast-country-world')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Raccolta da 0 di 10 paesi'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -40));
+    await tester.pump(const Duration(seconds: 1));
+    worlds.last.add(_chart([3, 2, 1]));
+    await pumpUntil(tester, () => find.text('Raccolta da 1 di 10 paesi', skipOffstage: false).evaluate().isNotEmpty);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(order(tester, 3), ['3', '2', '1']);
+    await h.dispose(tester);
+  });
+
+  testWidgets('categories that failed have «Riprova», and it asks again', (tester) async {
+    tester.view.physicalSize = const Size(400, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    h = await Harness.create(tester, tracks: 1);
+    var asked = 0;
+    final logged = <String>[];
+    final print = debugPrint;
+    debugPrint = (m, {wrapWidth}) => logged.add(m ?? '');
+    addTearDown(() => debugPrint = print);
+    await h.pump(tester, const Scaffold(body: PodcastChartView()), extraOverrides: [
+      podcastWorldChartProvider.overrideWith((ref) => Stream.value(_chart([1], countries: 10, done: true))),
+      podcastGenresProvider.overrideWith((ref) async {
+        if (asked++ == 0) throw StateError('no genres');
+        return const [PodcastGenre('1303', 'Comedy')];
+      }),
+    ]);
+    final retry = find.byKey(const ValueKey('podcast-genres-retry'));
+    await pumpUntil(tester, () => retry.evaluate().isNotEmpty, step: const Duration(milliseconds: 100));
+    await tester.tap(retry);
+    await pumpUntil(tester, () => find.text('Comicità').evaluate().isNotEmpty, step: const Duration(milliseconds: 100));
+    debugPrint = print;
+    expect(logged.where((m) => m.contains('podcast categories failed')), hasLength(1));
+    await h.dispose(tester);
+  });
 }

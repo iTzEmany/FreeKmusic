@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../repositories/backup_queries.dart' show trackRefOf;
+import '../repositories/track_kinds.dart' show kEpisodeKind;
 import 'user_data.dart';
 
 typedef BackupRow = Map<String, Object?>;
@@ -31,6 +32,12 @@ class BackupDbData {
 
   /// Portable reference of every backup track, by the backup's track id.
   final Map<int, TrackRef> refs;
+
+  /// The place (folder, path inside it) of every episode's row: user_data.json carries no kind.
+  Set<(String?, String?)> get episodePlaces => {
+    for (final t in tracks)
+      if (t['kind'] == kEpisodeKind) (refs[t['id']]?.folder, refs[t['id']]?.relPath),
+  };
 
   /// Why the file could not be opened or read (the lists are then empty); logged by
   /// the caller, since this runs in another isolate.

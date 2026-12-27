@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/text_utils.dart';
+import '../../../core/app_log.dart';
 import '../../../data/repositories/podcast_repository.dart';
 import '../../../data/sort_spec.dart';
 import '../../../l10n/l10n_ext.dart';
@@ -10,6 +11,7 @@ import '../../../providers/list_sort_providers.dart';
 import '../../../providers/nav_providers.dart' show SearchSection;
 import '../../../providers/podcast_ops.dart';
 import '../../../providers/podcast_providers.dart';
+import '../../../services/podcast/podcast_service.dart' show RefreshReport;
 import '../../shell/shazam_share.dart' show openSearchWith;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
@@ -59,18 +61,23 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
   Future<void> _refreshAll() async {
     final l = context.l10n;
     setState(() => _failed = const {});
-    final report = await ref
-        .read(podcastOpsProvider)
-        .refreshAll(
-          onProgress: (done, total, title) {
-            if (mounted) setState(() => _progress = (done: done, total: total, title: title));
-          },
-        );
+    final RefreshReport report;
+    try {
+      report = await ref
+          .read(podcastOpsProvider)
+          .refreshAll(
+            onProgress: (done, total, title) {
+              if (mounted) setState(() => _progress = (done: done, total: total, title: title));
+            },
+          );
+    } on Object catch (e, st) {
+      AppLog.w('podcast refresh all failed', e, st);
+      return;
+    } finally {
+      if (mounted) setState(() => _progress = null);
+    }
     if (!mounted) return;
-    setState(() {
-      _progress = null;
-      _failed = report.failed.keys.toSet();
-    });
+    setState(() => _failed = report.failed.keys.toSet());
     final text = report.failed.isEmpty
         ? l.podcastRefreshed(report.totalAdded)
         : '${l.podcastRefreshed(report.totalAdded)}, '
@@ -89,7 +96,7 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
       ? ShellNav.showSearch(context, ref, section: SearchSection.podcast)
       : openSearchWith(context, ref, text, section: SearchSection.podcast);
 
-  void _openLiked() => ShellNav.open<void>(context, const LikedEpisodesScreen(onMenu: showEpisodeActions));
+  void _openLiked() => ShellNav.pushOnce(Navigator.of(context), const LikedEpisodesScreen(onMenu: showEpisodeActions), kLikedEpisodesRoute);
 
   Widget _fill(Widget child) => SliverFillRemaining(hasScrollBody: false, child: child);
 
@@ -116,7 +123,8 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
       sort,
     );
     return [
-      if (podcasts.isNotEmpty)
+      // With a text typed the field stays, or it could not be cleared.
+      if (podcasts.isNotEmpty || _query.isNotEmpty)
         PageSearchSliver(
           child: PageSearchBar(
             controller: _search,
@@ -124,7 +132,7 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
             onQuery: (q) => setState(() => _query = q),
           ),
         ),
-      if (_query.isEmpty) ...[
+      if (_query.isEmpty || podcasts.isEmpty) ...[
         const SliverToBoxAdapter(child: NewEpisodesRow()),
         SliverToBoxAdapter(child: LikedEpisodesEntry(count: liked, onTap: _openLiked)),
       ],

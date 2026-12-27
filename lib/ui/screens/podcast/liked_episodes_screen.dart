@@ -29,6 +29,9 @@ import '../../widgets/track_actions.dart';
 typedef EpisodeMenu =
     Future<void> Function(BuildContext context, WidgetRef ref, EpisodeRow row, Podcast podcast, {Offset? at});
 
+/// The name of the page's route: «Apri» does not stack a second one.
+const kLikedEpisodesRoute = 'liked-episodes';
+
 List<LikedEpisode> sortLiked(List<LikedEpisode> rows, SortSpec sort) {
   Comparable<dynamic> value(LikedEpisode e) => switch (sort.key) {
     SortKey.title => searchFold(e.title),
@@ -37,8 +40,10 @@ List<LikedEpisode> sortLiked(List<LikedEpisode> rows, SortSpec sort) {
     SortKey.duration => e.episode?.durationMs ?? e.track.durationMs,
     _ => e.track.favoritedAt ?? 0,
   } as Comparable<dynamic>;
+  // One key per row, not per comparison: folding titles is slow with thousands of hearts.
+  final keys = {for (final e in rows) e: value(e)};
   return [...rows]..sort((a, b) {
-    final c = value(a).compareTo(value(b));
+    final c = keys[a]!.compareTo(keys[b]);
     return c == 0 ? b.track.id.compareTo(a.track.id) : (sort.ascending ? c : -c);
   });
 }
@@ -56,6 +61,15 @@ class LikedEpisodesScreen extends ConsumerStatefulWidget {
 class _LikedEpisodesScreenState extends ConsumerState<LikedEpisodesScreen> {
   final _search = TextEditingController();
   String _text = '';
+  ({List<LikedEpisode> rows, SortSpec sort, List<LikedEpisode> sorted})? _memo;
+
+  List<LikedEpisode> _sorted(List<LikedEpisode> rows, SortSpec sort) {
+    final m = _memo;
+    if (m != null && identical(m.rows, rows) && m.sort == sort) return m.sorted;
+    final sorted = sortLiked(rows, sort);
+    _memo = (rows: rows, sort: sort, sorted: sorted);
+    return sorted;
+  }
 
   @override
   void dispose() {
@@ -87,7 +101,7 @@ class _LikedEpisodesScreenState extends ConsumerState<LikedEpisodesScreen> {
   List<Widget> _list(List<LikedEpisode> rows) {
     final l = context.l10n;
     final sort = ref.watch(listSortProvider(ListScreen.likedEpisodes));
-    final shown = sortLiked(filterByText(rows, _text, (LikedEpisode e) => [e.title, e.podcastTitle]), sort);
+    final shown = filterByText(_sorted(rows, sort), _text, (LikedEpisode e) => [e.title, e.podcastTitle]);
     return [
       SliverToBoxAdapter(
         child: SortBar(

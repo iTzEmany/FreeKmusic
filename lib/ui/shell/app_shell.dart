@@ -395,7 +395,7 @@ class AppShell extends ConsumerWidget {
     // D-685: karaoke on for 20 minutes without being used.
     // «Apri» after an episode's heart in a player (266.8).
     ref.listen(openLikedEpisodesProvider, (_, _) {
-      ShellNav.openInLibrary(context, ref, const LikedEpisodesScreen(onMenu: showEpisodeActions));
+      ShellNav.openInLibrary(context, ref, const LikedEpisodesScreen(onMenu: showEpisodeActions), name: kLikedEpisodesRoute);
     });
     ref.listen(karaokeReminderProvider, (prev, next) {
       if (next <= (prev ?? 0)) return;

@@ -12,6 +12,17 @@ abstract final class ShellNav {
   static Future<T?> open<T>(BuildContext context, Widget page) =>
       Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
 
+  /// Pushes [page] as the route [name], unless that one is already on top of [nav].
+  static void pushOnce(NavigatorState nav, Widget page, String name) {
+    Route<dynamic>? top;
+    nav.popUntil((r) {
+      top = r;
+      return true;
+    });
+    if (top?.settings.name == name) return;
+    nav.push(MaterialPageRoute<void>(settings: RouteSettings(name: name), builder: (_) => page));
+  }
+
   /// From the root overlay (a menu's host, no tab navigator above [context]):
   /// in the active tab so the shell stays on screen, or on the root navigator
   /// when a root route (Now Playing) already covers the shell.
@@ -46,15 +57,17 @@ abstract final class ShellNav {
   }
 
   /// From anywhere (Now Playing, lyrics, other tabs): closes the routes above
-  /// the shell, switches to Library and pushes [page] there.
-  static void openInLibrary(BuildContext context, WidgetRef ref, Widget page) {
+  /// the shell, switches to Library and pushes [page] there ([name]: only if not already on top).
+  static void openInLibrary(BuildContext context, WidgetRef ref, Widget page, {String? name}) {
     final root = Navigator.of(context, rootNavigator: true);
     root.popUntil((r) => r.isFirst);
     ref.read(navIndexProvider.notifier).set(NavTab.library.index);
     final nav = ref
         .read(tabNavigatorKeysProvider)[NavTab.library.index]
         .currentState;
-    nav?.push(MaterialPageRoute<void>(builder: (_) => page));
+    if (nav == null) return;
+    if (name != null) return pushOnce(nav, page, name);
+    nav.push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   /// The Library tab on its root, closing the routes above the shell.
