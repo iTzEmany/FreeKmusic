@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 268 | Cronologia con calendario |
 | 269 | Registro |
 | 270 | Coerenza e nomi |
 | 271 | Chiusura |
