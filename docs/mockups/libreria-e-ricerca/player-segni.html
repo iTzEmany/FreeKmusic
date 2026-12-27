@@ -150,6 +150,10 @@ const RINGS={
  now:{inset:21,head:11,rc:s=>s/2-11,draw(s,p,o){const c=s/2,r=s/2-11,e=START+SWEEP*(p??1);return arc(c,r,START,START+SWEEP,o.rest,12)+arc(c,r,START,e,o.ac,12)+(p==null?'':dot(c,r,e,11,o.ac))}},
  /* a: hairline + small bright head */
  a:{inset:16,head:6,rc:s=>s/2-8,draw(s,p,o){const c=s/2,r=s/2-8,e=START+SWEEP*(p??1);return arc(c,r,START,START+SWEEP,o.tx,1.5,.3)+arc(c,r,START,e,o.col,3)+(p==null?'':dot(c,r,e,5,o.paused?o.bg:o.tx,o.col,2))}},
+ /* d (chosen): a with a DETACHED pearl. Proportions of BrokenRingPainter (2 px stroke, r 2.5 dot, 2 px clear gap) scaled to a 3 px stroke */
+ d:{inset:16,head:4,rc:s=>s/2-8,draw(s,p,o){const c=s/2,r=s/2-8,end=START+SWEEP,a=START+SWEEP*(p??1),g=(1.5+3+3.75)/r*180/Math.PI;
+   if(p==null)return arc(c,r,START,end,o.col,3);
+   return arc(c,r,a+g,end,o.tx,1.5,.3)+((a-g-START)*r*Math.PI/180<3?'':arc(c,r,START,a-g,o.col,3))+dot(c,r,a,3.75,o.paused?o.bg:o.acs,o.paused?o.acs:'none',o.paused?1.5:0)}},
  /* b: dial of 65 ticks, the current one longer */
  b:{inset:22,head:3,rc:s=>s/2-10,draw(s,p,o){const c=s/2,N=64,cur=p==null?-1:Math.round(p*N);let h='';for(let i=0;i<=N;i++){const d=START+SWEEP*i/N,on=p==null||i<=cur,here=i==cur,r1=s/2-(here?18:on?16:13),r2=s/2-(here?1:on?5:7),a=pt(c,r1,d),b=pt(c,r2,d);h+=`<path d="M${a} L${b}" stroke="${here?o.tx:on?o.col:o.tx}" stroke-width="${here?3.5:on?2.6:1.6}" stroke-linecap="round" opacity="${on?1:.35}"/>`}return h}},
  /* c: comet: the played arc grows thicker towards the head, flat colour */
@@ -160,11 +164,15 @@ const RINGS={
 /* mark centre: in the gap, on the ring radius; pushed out on small covers so the head stays clear */
 const markAt=(s,R)=>{const r=Math.max(RINGS[R].rc(s),(22+RINGS[R].head)/(2*Math.sin(rad(10))));return pt(s/2,r,-45)};
 const bars=(s,col)=>{let h='';for(let k=0;k<60;k++){const a=(k+.5)/60*360-90;if(Math.abs(((a+45+540)%360)-180)<13)continue;const v=Math.abs(Math.sin(k*1.7))*.7+.2,p=pt(s/2,s/2+7,a),q=pt(s/2,s/2+10+v*30,a);h+=`<path d="M${p} L${q}" stroke="${col}" stroke-width="3.4" stroke-linecap="round" opacity="${.45+.55*v}"/>`}return h};
+/* «Barre»: SpectrumBarsPainter. 60 rays, 24 bands, low at the bottom, mirrored; accent, alpha .45 to 1 */
+const RAY={i:{halo:44,off:7,w:3.4,len:30},ii:{halo:30,off:3,w:2,len:22}};
+const level=(b,t)=>{const base=.82-b*.026+.2*Math.sin(b*2.3)+.1*Math.sin(b*5.1);const beat=t?(.72+.28*Math.abs(Math.sin(t*5.2)))*(1+.3*Math.sin(t*7.3+b*1.7)):1;return Math.max(.06,Math.min(1,base*beat))};
+function rays(s,col,o){const g=RAY[o.rays];let h='';for(let k=0;k<60;k++){const b=Math.min(23,Math.round(Math.abs((k+.5)/60-.5)*2*23)),v=o.paused?.04:level(b,o.t),a=(k+.5)/60*360-90,p=pt(s/2,s/2+g.off,a),q=pt(s/2,s/2+g.off+3+v*g.len,a);h+=`<path d="M${p} L${q}" stroke="${col}" stroke-width="${g.w}" stroke-linecap="round" opacity="${(.45+.55*v).toFixed(2)}"/>`}return h}
 /* cover + ring; o: {ring,p,k,light,mk,paused,bars} */
 function disc(s,o){const t=TH(o.light),bg=tint(o.k,o.light),R=RINGS[o.ring];
   const m=o.mk?markAt(s,o.ring):null;
   return `<div class="cvin" style="width:${s}px;height:${s}px"><div class="art" role="img" aria-label="Copertina" style="left:${R.inset}px;top:${R.inset}px;width:${s-2*R.inset}px;height:${s-2*R.inset}px;background-image:url(${C[o.k]})"></div>
-  <svg width="${s}" height="${s}" aria-hidden="true">${o.bars?bars(s,t.ac):''}${R.draw(s,o.p,{...t,bg,col:ringCol(bg,o.light),paused:o.paused})}</svg>${m?mark(o.mk,'on',`left:${m[0]-24}px;top:${m[1]-24}px`):''}</div>`}
+  <svg width="${s}" height="${s}" aria-hidden="true">${o.bars?bars(s,t.ac):''}${o.rays&&!o.nodata?rays(s,t.ac,o):''}${R.draw(s,o.p,{...t,bg,col:ringCol(bg,o.light),paused:o.paused})}</svg>${m?mark(o.mk,'on',`left:${m[0]-24}px;top:${m[1]-24}px`):''}</div>`}
 const vars=(k,light)=>{const bg=tint(k,light);return `--bg:${bg};--edge:${mix(bg,light?'#000000':'#ffffff',light?.05:.08)};--np:${light?mix('#5C5170','#1B1427',.4):mix('#B3AAC2','#F4F0FA',.4)}`};
 
 /* ---------- songs ---------- */
@@ -193,7 +201,7 @@ function phone(o){
  const ctl=`<div class="ctl">${s.radio?'':`<button class="mk m" aria-label="Casuale">${ic('shuf')}</button>`}<button class="mk sk2" aria-label="Precedente">${F('prev2')}</button><button class="pp" aria-label="${o.paused?'Riproduci':'Pausa'}">${F(o.paused?'play2':'pause2')}</button><button class="mk sk2" aria-label="Successivo">${F('next2')}</button>${s.radio?'':`<button class="mk m" aria-label="Ripeti: spento">${ic('rep')}</button>`}</div>`;
  const edge=!s.radio;
  return `<div class="scr phone ${light?'light':''} ${o.x2?'x2':''}" style="--h:780px;${vars(s.k,light)}${place=='now'?'':';--mu:var(--np)'}">${FK.sb()}
- <div class="pl ${edge?'':'noedge'}">${hdr}<div class="cv" data-o='${JSON.stringify({ring:o.ring||'now',p,k:s.k,light,mk:place=='cover'?mk:null,paused:!!o.paused,bars:!!o.bars,live:!!o.live})}'></div><div class="gap16"></div>${info}${seek}<div class="gap8"></div>${ctl}
+ <div class="pl ${edge?'':'noedge'}">${hdr}<div class="cv" data-o='${JSON.stringify({ring:o.ring||'now',p,k:s.k,light,mk:place=='cover'?mk:null,paused:!!o.paused,bars:!!o.bars,live:!!o.live,rays:o.rays,nodata:!!o.nodata})}'></div><div class="gap16"></div>${info}${seek}<div class="gap8"></div>${ctl}
  <div class="bot"><span class="s">${ic('devs','s')}<span class="el">Dispositivi</span></span><span>${ic('moon','s')}</span><span class="s e">${ic('queuePanel','s')}Coda</span></div><div style="height:${edge?22:8}px;flex:none"></div></div>${edge?'<div class="edge" role="button" aria-label="Testo del brano"></div>':''}</div>`}
 FK.P.queuePanel='<path d="M4 7h11M4 12h11M4 17h6M19 8v9"/><circle cx="17" cy="17" r="2"/>';
 /* cover + ring alone */
@@ -240,6 +248,27 @@ function contrasts(){const r=[0,1,2,3,4].flatMap(k=>[false,true].map(l=>{const b
  const min=(f,l)=>Math.min(...r.filter(x=>x.l==l).map(f)).toFixed(1);
  return `<h3 class="s">Contrasti sulle tinte delle 5 copertine (valore peggiore)</h3><table class="ct"><tr><th></th><th>Scuro</th><th>Chiaro</th><th>Minimo</th></tr>${[['Arco di oggi (accento del tema)','today',3],['Arco degli anelli nuovi','ring',3],['Segno e testo principale','text',4.5],['Testo secondario nelle proposte','mu',4.5]].map(([n,k,m])=>`<tr><td>${n}</td><td class="n">${min(x=>x[k],false)}</td><td class="n">${min(x=>x[k],true)}</td><td class="n">${m}</td></tr>`).join('')}</table>`}
 
+/* ---------- the chosen design ---------- */
+const CH=o=>phone({place:'title',ring:'d',...o});
+const full=()=>[
+ [CH({song:'online',mk:'add'}),'Online da salvare, «Barre» spento'],
+ [CH({song:'lib',mk:'dev',rays:'i'}),'(i) Raggi come oggi','Copertina e anello 272 px.'],
+ [CH({song:'lib',mk:'dev',rays:'ii'}),'(ii) Raggi su misura','Copertina e anello 300 px.'],
+ [CH({song:'lib',mk:'saved',rays:'i',light:!LIGHT}),(LIGHT?'Tema scuro':'Tema chiaro')+', (i)'],
+ [CH({song:'lib',mk:'saved',rays:'ii',light:!LIGHT}),(LIGHT?'Tema scuro':'Tema chiaro')+', (ii)'],
+ [CH({song:'lib',mk:'dev',rays:'ii',paused:1}),'In pausa, (ii)','I raggi diventano trattini corti, come oggi.'],
+ [CH({song:'online',mk:'add',rays:'ii',nodata:1}),'Online con «Barre» acceso','Niente raggi: senza il file sul telefono non c’è analisi.'],
+ [CH({song:'radio',rays:'ii',nodata:1}),'Radio con «Barre» acceso','Niente raggi, anche oggi. Anello pieno, senza perla.'],
+ [CH({song:'lib',mk:'dev',rays:'ii',x2:1}),'Testo al 200%, (ii)'],
+];
+const CL=[[0,'0%'],[.35,'35%'],[.8,'80%'],[.99,'99%']];
+const near=(o,size=272)=>crop({ring:'d',mk:null,...o},'lib',size);
+const zoom=(pp,label,paused)=>{const size=272,R=size/2-8,q=pt(size/2,R,START+SWEEP*pp);return `<figure><div style="width:360px;height:240px;overflow:hidden;border-radius:20px;position:relative;${vars(3,LIGHT)};background:var(--bg)"><div style="position:absolute;left:${180-q[0]*5}px;top:${120-q[1]*5}px;transform:scale(5);transform-origin:0 0">${disc(size,{ring:'d',p:pp,k:3,light:LIGHT,paused})}</div></div><figcaption><b>${label}</b></figcaption></figure>`};
+const closeups=()=>['i','ii'].map(r=>`<h3 class="s">(${r}) ${r=='i'?'Raggi come oggi':'Raggi su misura'}</h3><div class="flex" style="gap:4px">${CL.map(([p,l])=>fig(near({p,rays:r}),l)).join('')}</div>`).join('')
+ +`<h3 class="s">La perla staccata, ingrandita 5 volte</h3><div class="flex" style="gap:4px">${zoom(0,'0%: parte solo la perla')}${zoom(.015,'1,5%: l’arco non c’è ancora')}${zoom(.35,'35%')}${zoom(.99,'99%: il filo dopo sparisce')}</div><div class="flex" style="gap:4px;margin-top:12px">${zoom(.35,'In pausa: perla vuota',1)}${zoom(.03,'3%: l’arco compare')}</div>`;
+const chosenPro=`<p class="pc"><b>(i) Raggi come oggi.</b> Pro: nessuna modifica ai raggi. Contro: copertina più piccola (272 px), raggi grossi accanto a un filo sottile.<br><b>(ii) Raggi su misura.</b> Pro: stesso peso del filo, stacco regolare dalla perla, copertina più grande (300 px). Contro: da ritoccare quattro numeri; raggi un po’ più corti.<br><b>Consiglio: (ii).</b></p>`;
+function chosen(){return `<h2>Scelta: filo e perla staccata</h2><p class="pc">Segno accanto al cuore. Lo stacco è quello del pallino già usato nell’app (avvisi e ruota «Riprendi»): spazio pari allo spessore del filo, prima e dopo la perla.</p>${chosenPro}${row(...full().map(f=>fig(...f)))}${closeups()}`}
+
 /* ---------- composite sheets (?sheet=1|2|3|mp4) ---------- */
 const SH={
  1:()=>`<h2>1. Segno fuori dalla copertina</h2>`+row(fig(Z(phone({song:'online'})),'Oggi'),fig(Z(phone({song:'online',place:'title',mk:'add'})),'Scelta: accanto al cuore'),fig(Z(phone({song:'online',place:'header',mk:'add'})),'Alternativa: in alto'))
@@ -249,17 +278,20 @@ const SH={
  3:()=>`<h2>2.1 Tre anelli nuovi (0%, 35%, 80%, in pausa)</h2>`+['a','b','c'].map(r=>`<h3 class="s" style="font-size:26px;margin:14px 0 8px">2${r}. ${RN[r]}</h3><div class="flex" style="gap:8px;margin:0">${crop({ring:r,p:0,mk:'add'})}${crop({ring:r,p:.35,mk:'add'})}${crop({ring:r,p:.8,mk:'saved'})}${crop({ring:r,p:.35,mk:'dev',paused:1})}</div>`).join('')
    +`<h3 class="s" style="font-size:26px;margin:18px 0 8px">Tema chiaro (a, b, c) e radio</h3><div class="flex" style="gap:8px">${['a','b','c'].map(r=>crop({ring:r,p:.35,mk:'saved',light:true})).join('')}${crop({ring:'a',mk:null},'radio')}</div>`,
  c:()=>contrasts(),
+ 4:()=>{const f=full();return `<h2>Scelta: filo e perla staccata</h2>`+[0,3,6].map(i=>row(...f.slice(i,i+3).map(([h,...t])=>fig(Z(h),...t)))).join('')+chosenPro},
+ 5:()=>`<h2>Anello, perla e raggi da vicino</h2>`+closeups(),
+ mp4r:()=>{const t=+Q.get('t')||0,p=.1+t*.11;return `<h2>Perla staccata con le «Barre»</h2><div class="flex" style="gap:20px">${['i','ii'].map(r=>fig(near({p,rays:r,t:t+.01}),r=='i'?'(i) Raggi come oggi':'(ii) Raggi su misura')).join('')}</div>`},
  mp4:()=>{const p=+Q.get('p')||0;return `<h2>Filo e perla, Quadrante, Cometa</h2><div class="flex" style="gap:8px">${['a','b','c'].map(r=>fig(crop({ring:r,p,mk:'add'},'lib',340),'2'+r+'. '+RN[r])).join('')}</div>`},
 };
 function fit(){document.querySelectorAll('.cv[data-o]').forEach(e=>{const o=JSON.parse(e.dataset.o);
-  const room=o.bars?Math.min(e.clientWidth+32,e.clientHeight)-88:Math.min(e.clientWidth,e.clientHeight);
+  const room=o.rays?Math.min(e.clientWidth+32,e.clientHeight)-2*RAY[o.rays].halo:o.bars?Math.min(e.clientWidth+32,e.clientHeight)-88:Math.min(e.clientWidth,e.clientHeight);
   const s=Math.max(80,Math.min(room,327.6));e.innerHTML=disc(s,o)})}
 function render(){
  const a=document.getElementById('app');
  if(SHEET){document.body.classList.add('sheet');a.innerHTML=SH[SHEET]()}
  else{document.body.classList.toggle('light-page',LIGHT);
   document.querySelector('.dirs').innerHTML=[['1','1'],['a','2a'],['b','2b'],['c','2c']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${V==k}">${l}</button>`).join('');
-  a.innerHTML=`<div class="note"><b>Consiglio:</b> posizione 2 (segno nel varco dell’anello) con l’anello <b>2a «Filo e perla»</b>. Cuore sempre nella riga del titolo, anche per le radio.</div><h2>Oggi</h2>${oggi()}${V=='1'?view1():view2(V)}${contrasts()}`;
+  a.innerHTML=`${chosen()}<h2>Bozze precedenti</h2><h2>Oggi</h2>${oggi()}${V=='1'?view1():view2(V)}${contrasts()}`;
   document.getElementById('th').textContent=LIGHT?'Tema scuro':'Tema chiaro'}
  fit();
 }
