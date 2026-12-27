@@ -18,7 +18,7 @@ Decisioni del 2026-12-20, testo completo in `docs/decisioni.md` (righe «(librer
 ## Obiettivo
 Un compito per ogni parte: **Cerca** trova ciò che non si ha ancora (Musica, Podcast, Radio), **Libreria** contiene solo ciò che è salvato, **Impostazioni** tiene gli strumenti (Registro, Memoria, Cestino).
 
-| Oggi | Dopo | Mockup (`docs/mockups/libreria-e-ricerca/`) |
+| Oggi | Dopo | Mockup (`mockup/`) |
 |---|---|---|
 | Libreria: filtri, elenco e pulsanti | solo pulsanti, con Playlist, Album e Artisti grandi; lente su tutto il salvato | `libreria.html` (B) |
 | Cerca: solo musica | tre sezioni, anche senza YouTube | `cerca.html` (A) |

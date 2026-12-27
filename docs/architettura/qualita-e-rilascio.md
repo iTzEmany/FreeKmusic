@@ -271,6 +271,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../storico/refac
 - `gradlew --stop` ferma anche le build degli altri.
 - Mai `dart format` su una cartella intera: riformatta file non toccati. Formatta i file che hai cambiato.
 - Un `FutureProvider` che fallisce può non riprovare come ti aspetti: vedi `../storico/gotchas.md`.
+- `perf_device.py` e `perf_background.py` non danno il permesso audio (lo revocano): i brani di prova stanno nella cartella dell'app, e col permesso l'app aggiunge anche la cartella Music del telefono, che non va letta.
 - La classe dell'activity sta nel namespace `com.codecore.player`, mentre l'applicationId è `com.freekmusic.player*`: `perf_device.py` avvia `{PKG}/com.codecore.player.MainActivity`.
 - Scrivere uno scenario di `perf_device.py`: dipende dalla semantica del mini player (`mini()`, `setup_mini()`: se cambia il mini player vanno aggiornati); le liste non tornano in cima fra uno scenario e l'altro (`dev.top()` prima di un tap su una riga in alto); la lente di ricerca della Libreria resta aperta con la query, quindi ogni scenario parte da `to_library_top`.
 - Chiusura dei lavori in background: ferma le shell e i monitor che non servono più; per aspettare usa comandi che escono da soli.

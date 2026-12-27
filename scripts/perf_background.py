@@ -28,7 +28,7 @@ import time
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from perf_device import Device, build, PKG, ROOT, REMOTE, ACTIVITY, wait_for
+from perf_device import Device, build, deny_audio, PKG, ROOT, REMOTE, ACTIVITY, wait_for
 
 # name: (minutes, runs, playing, paused, screen_off, only cpu+pss)
 SCENARIOS = {
@@ -567,6 +567,7 @@ def main():
             subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/perf_library.py')], cwd=ROOT, check=True)
         print(dev.adb('install', '-r', apk).strip().splitlines()[-1])
         dev.sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS', check=False)
+        deny_audio(dev)
         with open(apk, 'rb') as f:
             sha = hashlib.file_digest(f, 'sha256').hexdigest()[:16]
         data['env'] = {'enrichment': 'off' if args.no_enrich else 'on', 'model': dev.sh('getprop ro.product.model').strip(), 'apk': sha,
@@ -579,7 +580,6 @@ def main():
         if not args.no_push:
             assert PKG.endswith('.perf'), 'only the perf app may be cleared'
             dev.sh(f'pm clear {PKG}')
-            dev.sh(f'pm grant {PKG} android.permission.READ_EXTERNAL_STORAGE', check=False)
             dev.sh(f'mkdir -p {REMOTE}/Music')
             dev.adb('push', lib + '/.', f'{REMOTE}/Music/')
             dev.sh(f'chmod -R o+rX {REMOTE}/Music')

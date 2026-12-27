@@ -58,7 +58,7 @@ Eseguiti il 2026-12-27 su `0125a712` (fasi 259-270; la 272 è ancora aperta, qui
 
 Nessun commento `// Flipped by` rimasto nei test. CI di `master` verde fino a `cb6d9ce6` (fase 270); quella di questo ramo arriva con la PR.
 
-**Restano per dopo la 272**: 271.1 (misure sul telefono: background, fotogrammi, Cronologia, classifiche con rete vera, prove a mano) e 271.1b; rifare questi controlli sul ramo finale; la colonna «Dopo» delle righe dei file e dei `build` nella tabella in alto.
+271.1 e 271.1b sono sotto. I controlli qui sopra non sono stati rifatti a mano dopo la 272: sul ramo finale vale la CI della PR.
 
 ## Misure finali sul Redmi (271.1 e diagnosi di 271.1b, 27/12)
 
@@ -125,7 +125,7 @@ Soglia ≤ 2,0 %: **non rispettata** con gli effetti accesi (4,5 %). CPU S3 risp
 | spente / acceso | 1,4 % e 0,8 % | 3,1/12,0 e 2,9/11,9 |
 | accese / spento | 0,2 % e 0,0 % | 2,8/9,3 e 3,4/9,1 |
 
-Soglia ≤ 2,0 %: **non rispettata di poco** con gli effetti accesi (era 4,5 %). A vista (registrazione, sfondi «3-4 colori» e «macchie», con brano successivo a lettore aperto): apertura e chiusura senza salti né lampi (le copertine di prova sono quasi uguali fra loro).
+Soglia ≤ 2,0 %: **non rispettata di poco** con gli effetti accesi (era 4,5 %). **Chiusa così** (D-1414): ciò che resta è il raster dello sfondo animato; con lo sfondo spento 0,2 % e 0,0 %, con le barre spente 1,4 % e 0,8 %; succede solo con entrambi gli effetti accesi, che sono facoltativi. A vista (registrazione, sfondi «3-4 colori» e «macchie», con brano successivo a lettore aperto): apertura e chiusura senza salti né lampi (le copertine di prova sono quasi uguali fra loro).
 
 Altri controlli: `perf_background.py` parte con la UI nuova (riscaldamento e giro 1 di S1 a scala 0,05 completi; il giro 2 interrotto da me). Radio senza Wi-Fi: dopo circa 30 s di buffer il mini player dice «Mi collego…» come quello intero. Episodio in streaming senza Wi-Fi: fermo dopo circa 2 minuti di buffer; «Riprendi l'ultima coda» riparte da circa 2:07 (entro 10 s). Cuore di un brano in streaming rimosso e «Annulla»: **non provato** (tempo).
 
@@ -142,4 +142,20 @@ Rimisurata due volte: sotto soglia (tabella sopra). Lettura del codice, nessuna 
 
 **Non fatto**: aggiornamento di una 1.9.2 con dati veri dell'utente (fatto con dati di prova); sincronizzazione col tablet dopo «Svuota cronologia»; «Riprova» di un download fallito; categorie e riordino delle radio con il dito; S1 e S3 della 1.9.2 con la libreria di oggi (S2 sì, un giro: CPU 0,43 %, PSS 231,0 MB, 0,048 mAh).
 
-**Script** (corretti dopo la misura, non riprovati sul telefono): `perf_background.py` cercava il pulsante «Tutto», tolto con la Libreria a pulsanti; `perf_device.py` cercava la scheda «Memoria» (ora è in Impostazioni), non aveva «Cerca» e «Registro», e lo scenario «Libreria, Playlist, Album e Artisti» (ora «Libreria») non si poteva passare a `--only` perché la virgola separa i nomi.
+**Script** (dopo la misura non danno più il permesso audio, lo revocano: non provato sul telefono). Altre correzioni, non riprovate: `perf_background.py` cercava il pulsante «Tutto», tolto con la Libreria a pulsanti; `perf_device.py` cercava la scheda «Memoria» (ora è in Impostazioni), non aveva «Cerca» e «Registro», e lo scenario «Libreria, Playlist, Album e Artisti» (ora «Libreria») non si poteva passare a `--only` perché la virgola separa i nomi.
+
+## Esito finale (271)
+
+| Misura | Base | Finale | Esito |
+|---|---|---|---|
+| «Tutti i brani», frame > 16,7 ms (soglia base + 2 punti) | 10,6 % e 10,9 % | 10,8 % e 12,3 % | rispettata |
+| Libreria, Cerca, Registro, frame > 16,7 ms | 14,9 %, 10,4 %, 0,6 % | 0,6 %, 1,3 %, 0,9 % | rispettata |
+| Cronologia, frame > 16,7 ms | 4,3 % e 3,3 % | 2,2 % e 3,2 % | rispettata |
+| Interrogazioni e righe per 10 blocchi di Cronologia | 10 e 11.000 | 10 e 2.000 | rispettata |
+| S1 CPU / PSS / mAh (soglie 26,9 / 289,4 / 11,5) | 23,84 / 246,5 / 10,95 | 21,25 / 261,2 / 10,85 | rispettata |
+| S2 CPU / PSS / mAh (soglie 0,55 / 220,6 / 0,08) | 0,44 / 229,9 e 226,0 / 0,07 e 0,05 | 0,41 / 232,4 / 0,04 | CPU e mAh rispettate (mAh non concludente); PSS fuori soglia per i dati di prova (1.9.2 oggi: 231,0) |
+| S3 CPU (≤ 62,6 %) | 63,2 % | 60,4 % | rispettata |
+| Apertura del lettore con barre e sfondo (≤ 2,0 %) | 4,4 % e 4,6 % | 1,3, 3,1, 2,6, 2,0 % (mediana 2,3) | fuori di poco, chiusa (D-1414) |
+| Classifica mondiale dei podcast, richieste | non esisteva | 10 senza copia, 0 con copia | rispettata |
+
+**Non provato**: salto a un mese lontano in Cronologia; aggiornamento di una 1.9.2 con dati veri; tablet con due dispositivi; «Riprova» di un download; riordino delle radio; S1 e S3 sulla 1.9.2; cuore dopo aver rimosso un brano in streaming, sul telefono.

@@ -147,6 +147,14 @@ def wait_for(dev, event, timeout_s):
     raise RuntimeError(f'no «{event}» from the app within {timeout_s} s')
 
 
+def deny_audio(dev):
+    """The test songs are in the app's own folder (no permission needed); with the audio permission
+    the app also adds the phone's own Music folder, which must never be read."""
+    assert PKG.endswith('.perf'), 'only the perf app'
+    for name in ('READ_EXTERNAL_STORAGE', 'READ_MEDIA_AUDIO'):
+        dev.sh(f'pm revoke {PKG} android.permission.{name}', check=False)
+
+
 # Every scenario name, in order; the second tuple needs playback. gestures() asserts against it.
 SCENARIOS = ('Pallino schede', 'Tutti i brani', 'Album', 'Libreria',
              'Ricerca «notte»', 'Cerca', 'Registro', 'Scroll Libreria', 'Lente Libreria', 'Scroll Tutti i brani', 'Cambio scheda',
@@ -218,13 +226,14 @@ def main():
     print(dev.adb('install', '-r', apk).strip().splitlines()[-1])
     # Android 13+: the notification prompt would cover the mini player once playback starts.
     dev.sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS', check=False)
+    if not args.real:
+        deny_audio(dev)
     model = dev.sh('getprop ro.product.model').strip()
     dev.sh('input keyevent KEYCODE_WAKEUP')
 
     if not args.no_push:
         assert PKG.endswith('.perf'), 'only the perf app may be cleared'
         dev.sh(f'pm clear {PKG}')
-        dev.sh(f'pm grant {PKG} android.permission.READ_EXTERNAL_STORAGE', check=False)  # Android 11: pm clear drops it, the scan needs it
         dev.sh(f'mkdir -p {REMOTE}/Music')
         dev.adb('push', lib + '/.', f'{REMOTE}/Music/')
         # Android 15: folders adb creates belong to the shell user and the app cannot list them.
