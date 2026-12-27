@@ -16,6 +16,11 @@ Il numero dei brani di Home e Libreria conta solo quelli visibili: se ne hai nas
 
 I file non vengono mai spostati né cancellati senza conferma. I brani spariti dal disco restano elencati come «mancanti».
 
+## Cronologia
+**Libreria → Cronologia** mostra ciò che hai ascoltato, dal più recente, con un calendario: più un giorno è colorato, più hai ascoltato. Tocca un giorno per andarci, usa le frecce o il nome del mese per spostarti; scorrendo, il calendario diventa la striscia della settimana. Il campo in alto cerca per titolo, artista o album.
+
+Dal menu ⋮ di un ascolto: **«Rimuovi dalla cronologia»** lo cancella, anche dalle statistiche, e «Annulla» lo rimette. Se lo stesso brano è stato ascoltato più volte di fila («× 3») puoi rimuoverne uno o tutti. Il cestino in alto svuota tutto, dopo una conferma e senza «Annulla». Vale **solo su questo dispositivo**: gli altri tengono la loro cronologia e la sincronizzazione non riporta ciò che hai rimosso. Preferiti, playlist e conteggi dei brani non cambiano. Se unisci un backup, i suoi ascolti rientrano.
+
 ## Modifica dati e Dettagli
 Dal menu di un brano: **«Modifica dati»** cambia titolo, artista, album e il resto dei tag; **«Dettagli»** mostra a sola lettura ciò che sappiamo del brano. Un brano su disco mostra percorso, formato, dimensione, qualità e contatori; uno in streaming salvato non ha percorso né dimensione; un risultato online non salvato solo artista, album e durata; un episodio podcast ha il percorso solo se scaricato.
 
