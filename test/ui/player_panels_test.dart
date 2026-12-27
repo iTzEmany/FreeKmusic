@@ -241,7 +241,7 @@ void main() {
     await _settle(t);
     await _tapEdge(t);
     await _settle(t);
-    for (final label in ['Appena passati', 'Le mie radio', 'Simili']) {
+    for (final label in ['Appena passati', 'Radio salvate', 'Simili']) {
       expect(_tab(label), findsOneWidget, reason: label);
     }
     for (final label in ['Testo', 'Curiosità', 'Crediti']) {

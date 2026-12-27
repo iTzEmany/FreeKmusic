@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/radio/radio_station.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/clock_provider.dart';
 import '../../../providers/nav_providers.dart' show searchHasMusicProvider;
 import '../../../providers/radio_providers.dart';
 import '../../../services/radio/icy_title.dart';
@@ -19,12 +20,12 @@ import '../radio/radio_actions.dart';
 import '../radio/radio_labels.dart';
 import '../radio/radio_station_sheet.dart' show openStationSite;
 
-typedef _Link = ({bool connecting, Duration? retryIn});
+typedef _Link = ({bool connecting, DateTime? retryAt});
 
-_Link _link(WidgetRef ref) => ref.watch(radioLinkProvider).value ?? (connecting: false, retryIn: null);
+_Link _link(WidgetRef ref) => ref.watch(radioLinkProvider).value ?? (connecting: false, retryAt: null);
 
 String _state(AppLocalizations l, _Link link) =>
-    link.retryIn != null ? l.radioLost : (link.connecting ? l.radioConnecting : l.radioLive);
+    link.retryAt != null ? l.radioLost : (link.connecting ? l.radioConnecting : l.radioLive);
 
 /// The station's disc in a full, still ring (dim while not live) with the state written under it:
 /// it must not look like something loading.
@@ -39,7 +40,7 @@ class RadioCover extends ConsumerWidget {
     final l = context.l10n;
     final cc = context.cc;
     final link = _link(ref);
-    final lost = link.retryIn != null;
+    final lost = link.retryAt != null;
     final live = !lost && !link.connecting;
     final page = Scaffold.maybeOf(context)?.widget.backgroundColor;
     final arc = ringArcColor(cc, page != null && page.a == 1 ? page : cc.bg);
@@ -151,11 +152,11 @@ class RadioHeading extends ConsumerWidget {
             ),
           ),
         ),
-        if (station.homepage.isNotEmpty)
+        if (station.site.isNotEmpty)
           IconButton(
             tooltip: l.radioSite,
             icon: const Icon(Icons.public_rounded),
-            onPressed: () => openStationSite(context, station.homepage),
+            onPressed: () => openStationSite(context, station.site),
           ),
         RadioHeartButton(station: station),
       ],
@@ -176,9 +177,9 @@ class RadioOnAirCard extends ConsumerWidget {
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
     final link = _link(ref);
-    final retryIn = link.retryIn;
-    final song = retryIn != null || link.connecting ? null : splitIcyTitle(onAir, station.name);
-    final (label, message) = retryIn != null
+    final retryAt = link.retryAt;
+    final song = retryAt != null || link.connecting ? null : splitIcyTitle(onAir, station.name);
+    final (label, message) = retryAt != null
         ? (l.radioLost, null)
         : link.connecting
         ? (l.radioWait, l.radioWaitHint)
@@ -202,8 +203,8 @@ class RadioOnAirCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label, style: theme.labelMedium?.copyWith(color: cc.accentText, fontWeight: FontWeight.w700)),
-            if (retryIn != null)
-              _Countdown(key: ValueKey(retryIn), from: retryIn)
+            if (retryAt != null)
+              _Countdown(key: ValueKey(retryAt), until: retryAt)
             else if (message != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: CcDims.gap12),
@@ -235,23 +236,25 @@ class RadioOnAirCard extends ConsumerWidget {
   }
 }
 
-/// The seconds left before the next attempt: the real ones.
-class _Countdown extends StatefulWidget {
-  const _Countdown({super.key, required this.from});
+/// The seconds left before the next attempt: the real ones, also when the player opens mid-wait.
+class _Countdown extends ConsumerStatefulWidget {
+  const _Countdown({super.key, required this.until});
 
-  final Duration from;
+  final DateTime until;
 
   @override
-  State<_Countdown> createState() => _CountdownState();
+  ConsumerState<_Countdown> createState() => _CountdownState();
 }
 
-class _CountdownState extends State<_Countdown> {
-  late int _left = widget.from.inSeconds;
+class _CountdownState extends ConsumerState<_Countdown> {
+  late int _left;
   late final Timer _tick;
 
   @override
   void initState() {
     super.initState();
+    final wait = widget.until.difference(ref.read(clockProvider)());
+    _left = math.max(1, (wait.inMilliseconds / 1000).ceil());
     _tick = Timer.periodic(CcTiming.tick, (_) {
       if (_left > 1) setState(() => _left--);
     });

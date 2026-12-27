@@ -146,7 +146,7 @@ class PlayControls {
       return;
     }
     final station = radioNow();
-    if (station != null && (radio.retryIn != null || radio.wentStale())) {
+    if (station != null && (radio.retryAt != null || radio.wentStale())) {
       await radio.resume(station, ++ls.token);
       return;
     }

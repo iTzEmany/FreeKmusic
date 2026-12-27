@@ -6879,7 +6879,7 @@
   "shortcutSkipAhead": "Avançar 30 segundos (episódios)",
   "radioOnAirNow": "No ar agora",
   "radioSongOnAir": "Música no ar",
-  "radioNoSong": "A estação não diz o que está tocando.",
+  "radioNoSong": "A rádio não diz o que está tocando.",
   "radioWait": "Um momento",
   "radioWaitHint": "Assim que o som chegar, a música aparece aqui.",
   "radioConnecting": "Conectando…",
@@ -6925,5 +6925,5 @@
   "radioPickTitle": "Qual música?",
   "radioSongAlready": "Já está na sua biblioteca",
   "radioSearchFailed": "A busca falhou: verifique a conexão.",
-  "radioInfo": "Informações da estação"
+  "radioInfo": "Informações da rádio"
 }

@@ -9,7 +9,7 @@ import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/episode_details_providers.dart';
 import '../../../providers/player_providers.dart';
-import '../../../providers/player_streams.dart' show audioHandlerProvider, positionProvider;
+import '../../../providers/player_streams.dart' show audioHandlerProvider, durationProvider, positionProvider;
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 
@@ -17,7 +17,12 @@ import '../../widgets/confirm.dart';
 /// only from the open episode player: the first watch may download them.
 List<EpisodeChapter> watchChapters(WidgetRef ref, int trackId) {
   final id = ref.watch(episodeOfTrackProvider(trackId).select((e) => e.value?.id));
-  return id == null ? const [] : ref.watch(episodeDetailsProvider(id)).value?.chapters ?? const [];
+  if (id == null) return const [];
+  final all = ref.watch(episodeDetailsProvider(id)).value?.chapters ?? const <EpisodeChapter>[];
+  // The feed may give no duration: the player's own drops those past the end.
+  final length = ref.watch(durationProvider.select((d) => d.value));
+  if (length == null || length <= Duration.zero || all.every((c) => c.start < length)) return all;
+  return [for (final c in all) if (c.start < length) c];
 }
 
 /// The publisher's title, or «Capitolo 3».
@@ -31,6 +36,9 @@ void episodeJump(BuildContext context, WidgetRef ref, Duration to, {bool undo = 
   final ctrl = ref.read(playerControllerProvider);
   final before = handler.place.at;
   final track = handler.currentTrack?.id;
+  // Past the end, the episode would end and count as heard.
+  final length = ref.read(durationProvider).value;
+  if (length != null && length > Duration.zero && to >= length) return;
   ctrl.seek(to);
   if (!undo) {
     // A chapter is picked to be heard.

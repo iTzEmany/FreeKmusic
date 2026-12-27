@@ -56,7 +56,7 @@ class Harness {
   /// Overridable before `pump`: where cover files are looked up.
   Directory coversDir = Directory.systemTemp;
 
-  static Future<Harness> create(WidgetTester tester, {int tracks = 0, bool radio = false, bool onlineOff = true, bool streamDefault = false}) async {
+  static Future<Harness> create(WidgetTester tester, {int tracks = 0, bool radio = false, bool onlineOff = true, bool streamDefault = false, DateTime Function()? clock}) async {
     // D-563 turned the online helpers on by default; widget tests start with them off (no network, no timers).
     // Most widget tests were written for files on the device; the app default is stream (D-665), asked with [streamDefault].
     SharedPreferences.setMockInitialValues({
@@ -67,7 +67,7 @@ class Harness {
     final db = AppDatabase(NativeDatabase.memory());
     final backend = FakeBackend();
     final handler = CodecoreAudioHandler(backend, PlayQueue(), TrackRepository(db), streamRows: StreamRowRepository(db), trackWrites: TrackWriteRepository(db),
-        onError: (_) {}, online: radio ? OnlineEntries() : null);
+        onError: (_) {}, online: radio ? OnlineEntries() : null, clock: clock);
     for (var i = 0; i < tracks; i++) {
       await db.into(db.tracks).insert(TracksCompanion.insert(
             path: '/m/t$i.mp3',

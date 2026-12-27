@@ -104,7 +104,7 @@ final onAirProvider = StreamProvider<String?>((ref) async* {
 });
 
 /// Whether the radio is connecting, or down and waiting to try again.
-final radioLinkProvider = StreamProvider.autoDispose<({bool connecting, Duration? retryIn})>((ref) {
+final radioLinkProvider = StreamProvider.autoDispose<({bool connecting, DateTime? retryAt})>((ref) {
   final h = ref.watch(audioHandlerProvider);
   return h.playbackState.map((_) => h.radioLink).distinct();
 });

@@ -90,8 +90,11 @@ Future<void> saveRadioSong(BuildContext context, IcySong song) async {
 /// The library mark's own save: same download or stream choice, same «Annulla».
 Future<void> _save(BuildContext context, ProviderContainer container, IcySong song, YtResult result) {
   final subject = MarkSubject.online(result);
-  container.read(radioSongSavesProvider.notifier).remember(radioSongKey(song), subject);
-  return saveToLibraryMark(context, [subject]);
+  final saves = container.read(radioSongSavesProvider.notifier);
+  final key = radioSongKey(song);
+  saves.remember(key, subject);
+  // Taken back: the match may be the wrong one, the next «+» looks again.
+  return saveToLibraryMark(context, [subject], onUndo: () => saves.forget(key));
 }
 
 /// The result chosen, or null. Its last row looks the song up in Search.

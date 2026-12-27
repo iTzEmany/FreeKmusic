@@ -32,10 +32,13 @@ String? _minutes(BuildContext context, int? ms) =>
 /// «Episodio»: the description with its links and times. [links]: false outside
 /// the open player, where the extras are not asked for.
 class EpisodeInfoPanel extends ConsumerWidget {
-  const EpisodeInfoPanel({super.key, required this.track, this.links = true});
+  const EpisodeInfoPanel({super.key, required this.track, this.links = true, this.header = true});
 
   final Track track;
   final bool links;
+
+  /// False inside a panel that already draws its own header (the computer's side panel).
+  final bool header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,7 +60,7 @@ class EpisodeInfoPanel extends ConsumerWidget {
             label: Text(l.episodeWebPage),
           );
     return PanelPage(
-      title: l.panelEpisode,
+      title: header ? l.panelEpisode : null,
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.margin),
         child: SizedBox(

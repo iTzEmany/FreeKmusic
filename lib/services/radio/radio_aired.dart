@@ -12,6 +12,9 @@ import 'icy_title.dart';
 const kAiredKeep = Duration(days: 7);
 const kAiredMax = 500;
 
+/// A station's song is not saved again within this time, whatever it announced in between.
+const _repeatWindow = Duration(minutes: 30);
+
 /// A song a station aired while the user was listening.
 class AiredSong {
   const AiredSong({
@@ -85,12 +88,11 @@ class RadioAiredStore {
     PendingWrites.track(
       _queued(() async {
         final list = await _load();
-        final last = list.where((s) => s.stationId == station.id).firstOrNull;
-        if (last != null &&
-            last.artist.toLowerCase() == song.artist.toLowerCase() &&
-            last.title.toLowerCase() == song.title.toLowerCase()) {
-          return;
-        }
+        final mine = list.where((s) => s.stationId == station.id);
+        bool same(AiredSong s) =>
+            s.artist.toLowerCase() == song.artist.toLowerCase() && s.title.toLowerCase() == song.title.toLowerCase();
+        // The latest row, or any recent one: stations alternate the song with a slogan.
+        if (mine.take(1).any(same) || mine.any((s) => same(s) && at.difference(s.at).abs() < _repeatWindow)) return;
         await _save([
           AiredSong(
             stationId: station.id,
@@ -132,8 +134,11 @@ class RadioAiredStore {
   Future<void> close() => _changes.close();
 
   List<AiredSong> _recent(List<AiredSong> list) {
-    final limit = _now().subtract(kAiredKeep);
-    return List.unmodifiable(list.where((s) => s.at.isAfter(limit)).take(kAiredMax));
+    final now = _now();
+    final limit = now.subtract(kAiredKeep);
+    // Rows dated ahead come from a clock set wrong: they would never expire.
+    final ahead = now.add(const Duration(days: 1));
+    return List.unmodifiable(list.where((s) => s.at.isAfter(limit) && !s.at.isAfter(ahead)).take(kAiredMax));
   }
 
   Future<List<AiredSong>> _load() async {

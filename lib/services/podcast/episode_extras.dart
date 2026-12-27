@@ -21,7 +21,8 @@ const _maxUrl = 2048;
 /// Only this much of a description is searched for links.
 const _maxHtml = 100000;
 
-final _tag = RegExp(r'<[^>]*>');
+// No «<» inside a tag: a run of them must not make the search quadratic.
+final _tag = RegExp(r'<[^<>]*>');
 final _breaks = RegExp(r'<\s*(?:br\s*/?|/p|/div|/li)\s*>', caseSensitive: false);
 
 /// Plain text: tags out (breaks become newlines), entities decoded, blank runs collapsed. Null for nothing.
@@ -42,7 +43,8 @@ String _cut(String s, int max) {
   return s.substring(0, end);
 }
 
-String _title(String? raw) => _cut((plainText(raw) ?? '').replaceAll('\n', ' '), kMaxChapterTitle);
+String _title(String? raw) =>
+    _cut((plainText(raw == null ? null : _cut(raw, 2000)) ?? '').replaceAll('\n', ' '), kMaxChapterTitle);
 
 /// The inline `psc:chapters` of [item], normalized (the duration is applied when read).
 List<EpisodeChapter> pscChapters(XmlElement item, Duration? Function(String?) parseTime) {
@@ -94,8 +96,7 @@ List<EpisodeLink> descriptionLinks(Iterable<String?> htmls) {
     if (html == null) continue;
     for (final m in _anchor.allMatches(_cut(html, _maxHtml))) {
       final url = htmlUnescape((m[1] ?? m[2])!).trim();
-      final mail = url.toLowerCase().startsWith('mailto:') && url.length > 7 && url.length <= _maxUrl && !url.contains(RegExp(r'\s'));
-      if (!mail && !isWebAddress(url)) continue;
+      if (!isWebAddress(url)) continue;
       final text = _cut(plainText(m[3]) ?? '', 200).trim();
       if (text.isEmpty) continue;
       out.add(EpisodeLink(text, url));

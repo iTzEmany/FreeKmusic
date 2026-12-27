@@ -27,6 +27,13 @@ class RadioStation {
   bool get isHttps => streamUrl.startsWith('https:');
 
   /// Null when the entry has no id or no playable address.
+  /// [homepage] when it is a web address, else empty: the directory is crowd-sourced, and only this is
+  /// ever opened, copied or shared.
+  String get site {
+    final u = Uri.tryParse(homepage.trim());
+    return u != null && (u.isScheme('http') || u.isScheme('https')) && u.host.isNotEmpty ? homepage.trim() : '';
+  }
+
   static RadioStation? fromApi(Map<dynamic, dynamic> j) {
     final id = _str(j['stationuuid']);
     final resolved = _str(j['url_resolved']);

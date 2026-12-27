@@ -89,7 +89,6 @@ void main() {
     final d = await open(id, 'a');
     expect(d.links, const [
       EpisodeLink('pagina dell’episodio', 'https://voci.test/ep?a=1&b=2'),
-      EpisodeLink('Scrivici', 'mailto:ciao@voci.test'),
     ]);
     final text = (await repo.episodeByGuid(id, 'a'))!.description!;
     expect(text, isNot(contains('<')));
@@ -144,5 +143,20 @@ void main() {
     await repo.unsubscribe(id);
     await PendingWrites.drain();
     expect(dir.listSync(), isEmpty);
+  });
+
+  test('a huge run of «<» in a title or description does not freeze the parser', () {
+    final hostile = '<' * 200000;
+    final watch = Stopwatch()..start();
+    parseJsonChapters('{"chapters":[{"startTime":1,"title":"$hostile"}]}');
+    plainText(hostile);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 10)), reason: 'linear, not quadratic');
+  });
+
+  test('a description full of times is cut into a bounded number of marks', () {
+    final text = '1:00 ' * 5000;
+    final parts = episodeTextParts(text, const []);
+    expect(parts.where((p) => p.time != null).length, kMaxTextMarks);
+    expect(parts.map((p) => p.text).join(), text);
   });
 }

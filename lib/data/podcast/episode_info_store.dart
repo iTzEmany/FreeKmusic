@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -104,13 +105,20 @@ class EpisodeInfoStore {
   static Future<Map<String, Object?>?> _json(File file) async {
     try {
       if (!await file.exists()) return null;
-      final doc = jsonDecode(await file.readAsString());
+      final doc = await _decode(await file.readAsString());
       return doc is Map<String, Object?> ? doc : null;
     } on Object catch (e, st) {
       AppLog.w('episode info unreadable: ${p.basename(file.path)}', e, st);
       return null;
     }
   }
+
+  /// A long feed makes a file of megabytes: not decoded on the UI isolate.
+  static Future<Object?> _decode(String text) async =>
+      text.length < 200000 ? jsonDecode(text) : await Isolate.run(() => jsonDecode(text));
+
+  static Future<List<int>> _bytes(Map<String, Object?> doc) async =>
+      doc.length < 500 ? utf8.encode(jsonEncode(doc)) : await Isolate.run(() => utf8.encode(jsonEncode(doc)));
 
   static Future<Map<String, Object?>> _index(String dir, int podcastId) async =>
       await _json(File(p.join(dir, '$podcastId.json'))) ?? <String, Object?>{};
@@ -133,7 +141,7 @@ class EpisodeInfoStore {
     };
     if (next.isNotEmpty) {
       await file.parent.create(recursive: true);
-      await writeAtomic(file, utf8.encode(jsonEncode(next)));
+      await writeAtomic(file, await _bytes(next));
     } else if (await file.exists()) {
       await file.delete();
     }

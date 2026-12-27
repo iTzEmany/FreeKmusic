@@ -12131,7 +12131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get radioSongOnAir => 'Track on air';
 
   @override
-  String get radioNoSong => 'The station does not say what it is playing.';
+  String get radioNoSong => 'The radio does not say what it is playing.';
 
   @override
   String get radioWait => 'One moment';
@@ -12212,5 +12212,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get radioSearchFailed => 'The search failed: check your connection.';
 
   @override
-  String get radioInfo => 'About the station';
+  String get radioInfo => 'About the radio';
 }

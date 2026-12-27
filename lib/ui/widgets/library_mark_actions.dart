@@ -22,7 +22,13 @@ import 'show_msg.dart';
 /// with one song missing) saves without files.
 /// Everything is read from the container: the row or the page may be gone when it ends.
 /// [missing] songs of the list had no match online: the message counts them.
-Future<void> saveToLibraryMark(BuildContext context, List<MarkSubject> subjects, {bool collection = false, int missing = 0}) async {
+Future<void> saveToLibraryMark(
+  BuildContext context,
+  List<MarkSubject> subjects, {
+  bool collection = false,
+  int missing = 0,
+  VoidCallback? onUndo,
+}) async {
   final c = ProviderScope.containerOf(context);
   final messenger = ScaffoldMessenger.of(context);
   final l = context.l10n;
@@ -81,7 +87,13 @@ Future<void> saveToLibraryMark(BuildContext context, List<MarkSubject> subjects,
     messenger,
     [text, if (missing > 0) l.markNotFound(missing)].join('\n'),
     action: undo
-        ? SnackBarAction(label: l.undo, onPressed: () => fireAndLog(_undoSave(c, done, retried, messenger, l), 'undo save'))
+        ? SnackBarAction(
+            label: l.undo,
+            onPressed: () {
+              onUndo?.call();
+              fireAndLog(_undoSave(c, done, retried, messenger, l), 'undo save');
+            },
+          )
         : null,
   );
 }

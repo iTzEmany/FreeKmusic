@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
+import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/data/repositories/radio_repository.dart';
 import 'package:codecore/services/audio/audio_backend.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
@@ -62,7 +63,7 @@ void main() {
     expect(find.text('Queen'), findsOneWidget);
     expect(find.byTooltip(_add), findsOneWidget);
     expect(find.byTooltip('Cerca questo brano'), findsOneWidget);
-    expect(find.byTooltip('Sito della stazione'), findsOneWidget);
+    expect(find.byTooltip('Sito della radio'), findsOneWidget);
     expect(find.byTooltip('Brano precedente'), findsOneWidget);
     expect(find.byIcon(Icons.repeat_rounded), findsNothing);
     expect(f.youtube.calls, isEmpty);
@@ -76,7 +77,7 @@ void main() {
       if (text != null) f.h.backend.titleC.add(text);
       await f.settle(t);
       expect(find.text('Brano in onda'), findsOneWidget, reason: '$text');
-      expect(find.text('La stazione non dice cosa sta suonando.'), findsOneWidget);
+      expect(find.text('La radio non dice cosa sta suonando.'), findsOneWidget);
       expect(find.byTooltip(_add), findsNothing);
     }
     await f.h.dispose(t);
@@ -104,6 +105,33 @@ void main() {
     await f.settle(t);
     expect(find.byTooltip(_add), findsNothing);
     expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
+    await f.h.dispose(t);
+  });
+
+  testWidgets('«Annulla» forgets the match: «+» searches again', (t) async {
+    final f = await _open(t);
+    await t.tap(find.byTooltip(_add));
+    await _searched(t, f);
+    await t.tap(find.text('Annulla'));
+    await _searched(t, f);
+    expect(find.byTooltip(_add), findsOneWidget);
+    await t.tap(find.byTooltip(_add));
+    await _searched(t, f);
+    expect(f.youtube.calls, hasLength(2));
+    await f.h.dispose(t);
+  });
+
+  testWidgets('a homepage that is not a web address is neither offered nor shared', (t) async {
+    final f = await RadioFixture.create(t, tempDir().path);
+    const bad = RadioStation(id: 'bad', name: 'Radio Bad', streamUrl: 'http://radio.test/bad', homepage: 'file:///etc/passwd');
+    await f.open(t, _screen, stations: const [bad]);
+    expect(find.byTooltip('Sito della radio'), findsNothing);
+    await t.tap(find.byIcon(Icons.more_vert_rounded));
+    await f.settle(t);
+    expect(find.text('Sito della radio'), findsNothing);
+    await t.tap(find.text('Condividi'));
+    await f.settle(t);
+    expect(f.share.texts, ['Radio Bad\nhttp://radio.test/bad']);
     await f.h.dispose(t);
   });
 
@@ -179,6 +207,12 @@ void main() {
     expect(find.text('La radio si è fermata. Riprovo fra 15 secondi.'), findsOneWidget);
     await t.pump(const Duration(seconds: 4));
     expect(find.text('La radio si è fermata. Riprovo fra 11 secondi.'), findsOneWidget);
+    // The player reopened 10 s into the wait: what is left, not the full delay.
+    f.advance(const Duration(seconds: 10));
+    await f.h.pump(t, const SizedBox(), extraOverrides: f.overrides);
+    await f.h.pump(t, _screen, extraOverrides: f.overrides);
+    await f.settle(t);
+    expect(find.text('La radio si è fermata. Riprovo fra 5 secondi.'), findsOneWidget);
     f.h.backend.failing.clear();
     final loads = f.h.backend.loadedUris.length;
     await t.tap(find.byTooltip('Riprova'));
@@ -197,7 +231,7 @@ void main() {
       await f.store.all();
     });
     await _panel(t, f, PlayerPanel.lyrics); // no such panel: the first one
-    for (final label in ['Appena passati', 'Le mie radio', 'Simili', 'Coda']) {
+    for (final label in ['Appena passati', 'Radio salvate', 'Simili', 'Coda']) {
       expect(_inShell(label), findsWidgets, reason: label);
     }
     expect(_inShell('Testo'), findsNothing);
@@ -237,7 +271,7 @@ void main() {
     await f.h.dispose(t);
   });
 
-  testWidgets('another station from «Le mie radio», under the open panel', (t) async {
+  testWidgets('another station from «Radio salvate», under the open panel', (t) async {
     final f = await RadioFixture.create(t, tempDir().path);
     await t.runAsync(() async {
       final repo = RadioRepository(f.h.db);
@@ -285,7 +319,7 @@ void main() {
     final f = await _open(t);
     await t.tap(find.byIcon(Icons.more_vert_rounded));
     await f.settle(t);
-    for (final label in ['Cerca questo brano', 'Sito della stazione', 'Informazioni sulla stazione', 'Rimuovi dalla coda']) {
+    for (final label in ['Cerca questo brano', 'Sito della radio', 'Informazioni sulla radio', 'Rimuovi dalla coda']) {
       expect(find.text(label), findsWidgets, reason: label);
     }
     await t.tap(find.text('Condividi'));
@@ -316,7 +350,7 @@ void main() {
       size: const Size(1200, 800),
     );
     expect(find.byTooltip(_add), findsOneWidget);
-    expect(find.byTooltip('Salva in Le mie radio'), findsOneWidget);
+    expect(find.byTooltip('Salva la radio'), findsOneWidget);
     await f.h.dispose(t);
   });
 

@@ -51,7 +51,7 @@ class RadioSongSaves extends Notifier<Map<String, MarkSubject?>> {
 
   void remember(String key, MarkSubject subject) => state = {...state, key: subject};
 
-  void _forget(String key) => state = {...state}..remove(key);
+  void forget(String key) => state = {...state}..remove(key);
 
   /// The only request a radio song costs, made by a tap. Null: that song is already being searched.
   Future<RadioFound?> search(IcySong song) async {
@@ -70,10 +70,10 @@ class RadioSongSaves extends Notifier<Map<String, MarkSubject?>> {
       );
       if (track != null) {
         final subject = MarkSubject.of(track);
-        subject == null ? _forget(key) : remember(key, subject);
+        subject == null ? forget(key) : remember(key, subject);
         return RadioAlready(subject);
       }
-      _forget(key);
+      forget(key);
       final top = decision!.top;
       if (song.doubtful || top.isEmpty || top.first.score < kRadioSureScore) {
         return RadioChoose([for (final c in top) c.result]);
@@ -89,7 +89,7 @@ class RadioSongSaves extends Notifier<Map<String, MarkSubject?>> {
       return RadioSure(r);
     } on Object catch (e, st) {
       AppLog.w('radio: song search failed', e, st);
-      _forget(key);
+      forget(key);
       return const RadioFailed();
     } finally {
       sub.close();

@@ -4,6 +4,7 @@ import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/data/library/track_matcher.dart' show LibraryIndex;
+import 'package:codecore/providers/clock_provider.dart';
 import 'package:codecore/providers/external_share_provider.dart';
 import 'package:codecore/providers/library_providers.dart' show libraryIndexProvider;
 import 'package:codecore/providers/nav_providers.dart' show searchHasMusicProvider;
@@ -70,13 +71,17 @@ class RadioFixture {
   final FakeShare share;
   final List<Override> overrides;
 
+  /// The clock of the handler and of the screens (the new-attempt countdown).
+  late DateTime Function(Duration) advance;
+
   int get similarRequests => adapter.sent.where((r) => r.uri.path.endsWith('stations/search')).length;
 
   /// [dir] holds the aired songs and the radio cache. The stations are not playing yet.
   static Future<RadioFixture> create(WidgetTester t, String dir, {bool music = true}) async {
     debugIsDesktopOverride = false;
     addTearDown(() => debugIsDesktopOverride = null);
-    final h = await Harness.create(t, radio: true, streamDefault: true);
+    var clock = kRadioNow;
+    final h = await Harness.create(t, radio: true, streamDefault: true, clock: () => clock);
     final youtube = RadioYoutube();
     final adapter = RadioAdapter({
       'all.api.radio-browser.info/json/servers': () => radioJson(const []),
@@ -88,7 +93,8 @@ class RadioFixture {
     final store = RadioAiredStore(() async => '$dir/aired.json', now: () => kRadioNow);
     final share = FakeShare();
     final catalog = RadioCatalog(clientOver(adapter), dir, now: () => kRadioNow);
-    return RadioFixture._(h, youtube, adapter, store, share, [
+    final f = RadioFixture._(h, youtube, adapter, store, share, [
+      clockProvider.overrideWithValue(() => clock),
       youtubeServiceProvider.overrideWithValue(youtube),
       libraryIndexProvider.overrideWith((ref) async => LibraryIndex(const [])),
       radioCatalogProvider.overrideWith((ref) async => catalog),
@@ -97,6 +103,8 @@ class RadioFixture {
       externalShareProvider.overrideWithValue(share),
       searchHasMusicProvider.overrideWithValue(music),
     ]);
+    f.advance = (d) => clock = clock.add(d);
+    return f;
   }
 
   Future<void> settle(WidgetTester t) async {

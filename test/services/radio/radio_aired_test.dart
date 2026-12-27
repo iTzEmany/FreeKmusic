@@ -60,4 +60,24 @@ void main() {
     expect(await store.all(), hasLength(1));
     await store.close();
   });
+
+  test('a slogan alternating with the song does not add it again; rows from the future expire', () async {
+    final path = '${tempDir().path}/aired.json';
+    var now = DateTime(2026, 12, 27, 12);
+    RadioAiredStore open() => RadioAiredStore(() async => path, now: () => now);
+    final store = open();
+    for (var i = 0; i < 3; i++) {
+      store.record(_station, 'ABBA - SOS');
+      store.record(_station, 'La tua musica preferita');
+      now = now.add(const Duration(seconds: 20));
+    }
+    expect(await store.all(), hasLength(2));
+    // The clock was a month ahead, then set back.
+    now = DateTime(2027, 1, 27);
+    store.record(_station, 'Toto - Africa');
+    await store.all();
+    now = DateTime(2026, 12, 27, 13);
+    expect([for (final s in await open().all()) s.title], isNot(contains('Africa')));
+    await store.close();
+  });
 }

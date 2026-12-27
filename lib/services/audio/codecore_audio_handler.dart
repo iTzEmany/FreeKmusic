@@ -373,7 +373,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, EpisodeSki
   }
 
   String? get onAir => _radio.onAir; // what the station says is on air
-  ({bool connecting, Duration? retryIn}) get radioLink => (connecting: _radio.busy || _ps.backend == BackendState.loading, retryIn: _radio.retryIn);
+  ({bool connecting, DateTime? retryAt}) get radioLink => (connecting: _radio.busy || _ps.backend == BackendState.loading, retryAt: _radio.retryAt);
   Stream<String?> get onAirStream => _radio.onAirStream;
 
   /// Sleep timer "end of track": the next track is loaded but not started.

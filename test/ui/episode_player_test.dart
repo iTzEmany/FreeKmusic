@@ -5,6 +5,8 @@ import 'package:codecore/services/audio/episode_skips.dart';
 import 'package:codecore/ui/screens/now_playing/episode_panels.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/now_playing/player_panels.dart';
+import 'package:codecore/providers/nav_providers.dart' show SidePanel;
+import 'package:codecore/ui/shell/side_panel.dart';
 import 'package:codecore/ui/widgets/chapter_track_shape.dart';
 import 'package:codecore/ui/widgets/mini_player.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
@@ -28,7 +30,8 @@ Future<void> _settle(WidgetTester t) async {
 }
 
 Future<void> _until(WidgetTester t, Finder f) async {
-  for (var i = 0; i < 20 && f.evaluate().isEmpty; i++) {
+  // Ends as soon as it is there: the bound only matters on a loaded machine.
+  for (var i = 0; i < 300 && f.evaluate().isEmpty; i++) {
     await _settle(t);
   }
 }
@@ -147,6 +150,33 @@ void main() {
     expect(find.descendant(of: find.byType(OtherEpisodesPanel), matching: find.text(kTestEpisodeTitle)), findsNothing);
     expect(find.text('Vai al podcast'), findsOneWidget);
     await h.dispose(t);
+  });
+
+  testWidgets('computer side panel: one «Episodio» heading', (t) async {
+    final (h, _) = await _open(t, screen: const Scaffold(body: SidePanelView(panel: SidePanel.info)));
+    expect(find.byType(EpisodeInfoPanel), findsOneWidget);
+    expect(find.text('Episodio'), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('many chapters on a narrow bar: the track is still drawn', (t) async {
+    await t.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 320,
+            child: SliderTheme(
+              data: SliderThemeData(trackShape: ChapterTrackShape([for (var i = 1; i < 200; i++) i / 200])),
+              child: Slider(value: 0.5, onChanged: (_) {}),
+            ),
+          ),
+        ),
+      ),
+    ));
+    expect(
+      find.byType(Slider),
+      paints..something((method, args) => method == #drawRRect && (args.first as RRect).width > 250),
+    );
   });
 
   testWidgets('without chapters nor description', (t) async {

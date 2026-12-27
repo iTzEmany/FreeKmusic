@@ -57,7 +57,7 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
       SidePanel.none => '',
     };
     final Widget body = switch (widget.panel) {
-      SidePanel.lyrics || SidePanel.info when episode => EpisodeInfoPanel(key: ValueKey(track!.id), track: track, links: false),
+      SidePanel.lyrics || SidePanel.info when episode => EpisodeInfoPanel(key: ValueKey(track!.id), track: track, links: false, header: false),
       SidePanel.queue => QueueSheet(
         scrollController: _scroll,
         showTitle: false,

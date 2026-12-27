@@ -18811,7 +18811,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioNoSong.
   ///
   /// In it, this message translates to:
-  /// **'La stazione non dice cosa sta suonando.'**
+  /// **'La radio non dice cosa sta suonando.'**
   String get radioNoSong;
 
   /// No description provided for @radioWait.
@@ -18943,7 +18943,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioInfo.
   ///
   /// In it, this message translates to:
-  /// **'Informazioni sulla stazione'**
+  /// **'Informazioni sulla radio'**
   String get radioInfo;
 }
 

@@ -15,6 +15,19 @@ class ChapterTrackShape extends SliderTrackShape with BaseSliderTrackShape {
     return [for (var i = 0; i < at.length - 1; i++) (at[i], at[i + 1])];
   }
 
+  /// The same stretches on a bar [width] wide, in pixels with the cut after each. Too many chapters
+  /// for the bar: no cuts at all; a stretch shorter than two cuts is not cut.
+  static List<(double, double)> stretches(List<double> marks, double width) {
+    final parts = segments(width < (marks.length + 1) * 2 * _cut ? const [] : marks);
+    return [
+      for (var i = 0; i < parts.length; i++)
+        (
+          width * parts[i].$1,
+          width * parts[i].$2 - (i < parts.length - 1 && width * (parts[i].$2 - parts[i].$1) > 2 * _cut ? _cut : 0),
+        ),
+    ];
+  }
+
   @override
   void paint(
     PaintingContext context,
@@ -38,11 +51,9 @@ class ChapterTrackShape extends SliderTrackShape with BaseSliderTrackShape {
     final radius = Radius.circular(rect.height / 2);
     final played = Paint()..color = sliderTheme.activeTrackColor!;
     final rest = Paint()..color = sliderTheme.inactiveTrackColor!;
-    final parts = segments(marks);
-    for (var i = 0; i < parts.length; i++) {
-      final left = rect.left + rect.width * parts[i].$1;
-      final right = rect.left + rect.width * parts[i].$2 - (i < parts.length - 1 ? _cut : 0);
-      if (right <= left) continue;
+    for (final (from, to) in stretches(marks, rect.width)) {
+      final left = rect.left + from;
+      final right = rect.left + to;
       final part = RRect.fromLTRBR(left, rect.top, right, rect.bottom, radius);
       context.canvas.drawRRect(part, rest);
       if (thumbCenter.dx <= left) continue;

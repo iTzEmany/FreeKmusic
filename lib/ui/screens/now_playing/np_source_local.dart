@@ -34,7 +34,7 @@ class LocalNpSource extends NpSource {
   }
 
   @override
-  bool lost(WidgetRef ref) => radio && ref.watch(radioLinkProvider).value?.retryIn != null;
+  bool lost(WidgetRef ref) => radio && ref.watch(radioLinkProvider).value?.retryAt != null;
 
   @override
   ValueListenable<Duration>? get position => null;
