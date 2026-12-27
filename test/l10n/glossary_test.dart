@@ -11,6 +11,9 @@ final _banned = <String, List<RegExp>>{
     RegExp(r'\btol[tg]', caseSensitive: false), // Rimuovi (tolto, togli...)
     RegExp(r'\bcancell', caseSensitive: false), // Elimina / Svuota (Cancella only for text fields)
     RegExp(r'Pulisci registro'),
+    RegExp(r'Svuota registro'), // «Svuota il Registro» or «Svuota suggeriti»
+    RegExp(r'Esporta log'), // Esporta diagnostica
+    RegExp(r'\blog\b', caseSensitive: false), // File di diagnostica
     RegExp(r'Riprendi qui'),
     RegExp(r'Centro Attività'),
     RegExp(r'Rendi visibile'),
@@ -26,6 +29,7 @@ final _banned = <String, List<RegExp>>{
     RegExp(r'\bsongs?\b', caseSensitive: false),
     RegExp(r'Resume here'), // Continue here
     RegExp(r'subscri', caseSensitive: false), // Follow
+    RegExp(r'Clear history', caseSensitive: false), // the suggestions are «Clear suggestions»
   ],
   // de/es/fr/pt: only «follow» is pinned; the other bans per language are a recorded follow-up.
   'de': [RegExp(r'In deiner Nähe', caseSensitive: false), RegExp(r'abonn', caseSensitive: false)],
@@ -39,7 +43,9 @@ const _exceptions = <String, Map<String, String>>{
   'it': {
     'clearSearch': 'clears a text field',
   },
-  'en': {},
+  'en': {
+    'historyClear': 'the listening history, not the suggestions',
+  },
   'de': {},
   'es': {},
   'fr': {},

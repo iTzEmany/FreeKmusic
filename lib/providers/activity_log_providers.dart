@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../core/clock.dart';
+import '../core/constants.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/activity_log_repository.dart';
 import '../data/repositories/import_repository.dart';
 import '../services/audio/codecore_audio_handler.dart' show PlaybackFailure;
 import '../services/import/import_chain.dart';
 import '../services/import/playlist_import_service.dart';
+import '../services/online/ytdlp/download_queue.dart' show DownloadStatus;
 import 'activity_log_areas.dart';
 import 'activity_providers.dart';
 import 'database_providers.dart';
@@ -29,11 +31,12 @@ export 'activity_log_areas.dart';
 
 part 'activity_log_model.dart';
 part 'activity_log_outcome.dart';
+part 'activity_log_retry.dart';
 
 /// What ended in the background, kept in the database for 30 days. Kept alive
 /// from the app's root, so the times are the real ones also while the Activity
 /// centre is closed. Other code adds a line with [add].
-class ActivityLogNotifier extends Notifier<ActivityLogState> {
+class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
   static const pageSize = 50;
 
   /// How far back «Da guardare» looks.
@@ -61,6 +64,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
 
   List<ActivityLogRow> _attention = const [];
 
+  @override
   ActivityLogRepository get _repo => ref.read(activityLogRepositoryProvider);
 
   static DateTime _now() => DateTime.fromMillisecondsSinceEpoch(nowMs());
@@ -112,22 +116,42 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
     final sub = _repo.changes().listen((_) => unawaited(_refresh()));
     ref.onDispose(sub.cancel);
     unawaited(prune());
-    return const ActivityLogState([], 0);
+    return const ActivityLogState.loading();
   }
 
   /// Drops what is older than 30 days (at start and when the Registro opens); the loaded pages are read again if rows went.
   Future<void> prune() => _run(() async {
-    final gone = await _repo.prune(nowMs());
-    if (gone > 0 || state.entries.isEmpty) await _reloadPages();
+    var gone = 0;
+    try {
+      gone = await _repo.prune(nowMs());
+    } on Object catch (e, st) {
+      AppLog.w('activity log prune failed', e, st); // the reading still has to happen
+    }
+    if (gone > 0 || state.entries.isEmpty || state.error != null) await _reloadPages();
   });
+
+  /// «Riprova» after a failed read.
+  Future<void> reload() {
+    state = state.copyWith(loaded: state.entries.isNotEmpty);
+    return _run(_reloadPages);
+  }
+
+  void _readFailed(Object e, StackTrace st) {
+    AppLog.e('activity log read failed', e, st);
+    if (ref.mounted) state = state.copyWith(loaded: true, error: e);
+  }
 
   /// Reads the pages loaded so far again (at least the first).
   Future<void> _reloadPages() async {
-    final rows = await _repo.page(limit: max(pageSize, state.entries.length));
-    final total = await _repo.count();
-    final counts = await _counts(total);
-    await _readAttention();
-    if (ref.mounted) state = ActivityLogState([for (final r in rows) LogEntry.fromRow(r)], total, counts, _attentionLines);
+    try {
+      final rows = await _repo.page(limit: max(pageSize, state.entries.length));
+      final total = await _repo.count();
+      final counts = await _counts(total);
+      await _readAttention();
+      if (ref.mounted) state = ActivityLogState([for (final r in rows) LogEntry.fromRow(r)], total, counts, _attentionLines);
+    } on Object catch (e, st) {
+      _readFailed(e, st);
+    }
   }
 
   List<LogEntry> get _attentionLines => [for (final r in _attention) LogEntry.fromRow(r)];
@@ -149,21 +173,29 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
       _refreshQueued = false;
       final known = state.entries;
       if (known.isEmpty) return _reloadPages(); // not the whole table: only a page
-      final fresh = await _repo.newerThan(known.map((e) => e.id!).fold(0, max));
-      final changed = await _readAttention(); // a row rewritten in place moves it too
-      if (fresh.isEmpty) {
-        if (changed && ref.mounted) {
-          state = ActivityLogState(state.entries, state.total, state.dbCounts, _attentionLines);
-        }
-        return;
+      try {
+        await _appendNew(known);
+      } on Object catch (e, st) {
+        _readFailed(e, st);
       }
-      final total = await _repo.count();
-      final counts = await _counts(total);
-      if (!ref.mounted) return;
-      final all = [...known, for (final r in fresh) LogEntry.fromRow(r)]
-        ..sort((a, b) => b.at != a.at ? b.at.compareTo(a.at) : b.id!.compareTo(a.id!));
-      state = ActivityLogState(all, total, counts, _attentionLines);
     });
+  }
+
+  Future<void> _appendNew(List<LogEntry> known) async {
+    final fresh = await _repo.newerThan(known.map((e) => e.id!).fold(0, max));
+    final changed = await _readAttention(); // a row rewritten in place moves it too
+    if (fresh.isEmpty) {
+      if (changed && ref.mounted) {
+        state = ActivityLogState(state.entries, state.total, state.dbCounts, _attentionLines);
+      }
+      return;
+    }
+    final total = await _repo.count();
+    final counts = await _counts(total);
+    if (!ref.mounted) return;
+    final all = [...known, for (final r in fresh) LogEntry.fromRow(r)]
+      ..sort((a, b) => b.at != a.at ? b.at.compareTo(a.at) : b.id!.compareTo(a.id!));
+    state = ActivityLogState(all, total, counts, _attentionLines);
   }
 
   /// What each area shows, over every row (not only the loaded pages).
@@ -176,6 +208,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
   }
 
   /// Database jobs one after the other, so the lines keep their order.
+  @override
   Future<T?> _run<T>(Future<T> Function() job) {
     final done = _tail.then((_) async {
       try {
@@ -299,12 +332,18 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
     await _run(() => _repo.dropImportProgress(key));
   }
 
-  /// Puts the stored row [id] back in the loaded list (it changed in place).
+  /// Puts the stored row [id] back in the loaded lists (it changed in place).
+  @override
   Future<void> _replace(int id) async {
     final fresh = (await _repo.byIds([id])).firstOrNull;
-    if (fresh == null || !ref.mounted || !state.entries.any((e) => e.id == id)) return;
-    state = ActivityLogState(
-        [for (final e in state.entries) e.id == id ? LogEntry.fromRow(fresh) : e], state.total, state.dbCounts, state.attention);
+    if (fresh == null || !ref.mounted) return;
+    final entry = LogEntry.fromRow(fresh);
+    final retried = entry.detail?['retried'] == true; // leaves «Da guardare» at once
+    if (!state.entries.any((e) => e.id == id) && !(retried && state.attention.any((e) => e.id == id))) return;
+    state = state.copyWith(
+      entries: [for (final e in state.entries) e.id == id ? entry : e],
+      attention: retried ? [for (final e in state.attention) if (e.id != id) e] : null,
+    );
   }
 
   /// The ending of an import takes the place of its progress line (or is a new line when it never had one).
@@ -343,16 +382,17 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
     if (_paging || !state.hasMore) return;
     _paging = true;
     await _run(() async {
-      final last = state.entries.last; // the rows after the last one seen: a row added meanwhile shifts nothing
-      final rows = await _repo.page(
-        limit: pageSize,
-        before: (at: last.at.millisecondsSinceEpoch, id: last.id!),
-      );
-      if (ref.mounted) {
-        state = ActivityLogState([
-          ...state.entries,
-          for (final r in rows) LogEntry.fromRow(r),
-        ], state.total, state.dbCounts, state.attention);
+      try {
+        final last = state.entries.last; // the rows after the last one seen: a row added meanwhile shifts nothing
+        final rows = await _repo.page(
+          limit: pageSize,
+          before: (at: last.at.millisecondsSinceEpoch, id: last.id!),
+        );
+        if (ref.mounted) {
+          state = state.copyWith(entries: [...state.entries, for (final r in rows) LogEntry.fromRow(r)]);
+        }
+      } on Object catch (e, st) {
+        _readFailed(e, st);
       }
     });
     _paging = false;
@@ -365,6 +405,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
     return _run(() async {
       await _repo.clear();
       _attention = const [];
+      _retried.clear();
       if (ref.mounted) state = const ActivityLogState([], 0);
     });
   }

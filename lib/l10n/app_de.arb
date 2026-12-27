@@ -583,8 +583,8 @@
   "importFilterDone": "Fertig",
   "importRowsNone": "Hier keine Titel",
   "activityLog": "Protokoll",
-  "activityLogCount": "{count, plural, =0{Leer} =1{1 Ereignis} other{{count} Ereignisse}}",
-  "activityLogEmpty": "Noch nichts: beendete Downloads, Importe und Übertragungen erscheinen hier.",
+  "activityLogCount": "{count, plural, =0{Leer} one{1 Eintrag} other{{count} Einträge}}",
+  "activityLogEmpty": "Noch nichts zu zeigen",
   "logImport": "Import «{name}»",
   "importNotificationText": "{done} von {total}",
   "importWaitRateLimited": "YouTube bittet um eine Pause: weiter um {time}",
@@ -756,12 +756,12 @@
   },
   "csvImportDownload": "Herunterladen",
   "csvImportCancelGo": "Import abbrechen",
-  "exportLog": "Fehlerprotokoll speichern",
+  "exportLog": "Diagnose exportieren",
   "exportLogHint": "Textdatei ohne persönliche Pfade, Netzwerkadressen oder PINs",
-  "exportLogDebugOnly": "Nur in der installierten Version (im Debug-Modus wird das Protokoll nicht in eine Datei geschrieben)",
-  "exportLogNone": "Es gibt noch kein Protokoll zum Exportieren",
-  "exportLogSaved": "Protokoll gespeichert",
-  "exportLogFailed": "Protokoll konnte nicht gespeichert werden",
+  "exportLogDebugOnly": "Nur in der installierten Version (im Debug-Modus wird die Diagnosedatei nicht geschrieben)",
+  "exportLogNone": "Es gibt noch keine Diagnose zum Exportieren",
+  "exportLogSaved": "Diagnose gespeichert",
+  "exportLogFailed": "Die Diagnose konnte nicht gespeichert werden",
   "exportPlaylist": "Exportieren…",
   "exportPlaylistTitle": "Playlist exportieren",
   "exportFormatM3u8": "M3U8, für andere Player",
@@ -790,7 +790,7 @@
   "ytDlpTooOld": "Zu alt: Aktualisieren tippen",
   "ytDlpUpdateErrNetwork": "Aktualisierung fehlgeschlagen: Netzwerk nicht erreichbar",
   "ytDlpUpdateErrHash": "Aktualisierung abgebrochen: Die heruntergeladene Datei hat die Integritätsprüfung nicht bestanden",
-  "ytDlpUpdateErrOther": "Aktualisierung fehlgeschlagen (siehe Protokoll)",
+  "ytDlpUpdateErrOther": "Aktualisierung fehlgeschlagen (siehe Diagnosedatei)",
   "@ytDlpVersion": {
     "placeholders": {
       "version": {
@@ -2205,7 +2205,7 @@
   "memoryCatalogCache": "Online-Katalog",
   "memoryBlurCopies": "Unscharfe Hintergründe",
   "memoryTagBackups": "Dateikopien vor der Änderung",
-  "memoryLog": "Protokoll",
+  "memoryLog": "Diagnosedatei",
   "memoryPodcasts": "Podcast-Folgen",
   "memoryCleared": "{size} freigegeben",
   "@memoryCleared": {
@@ -2321,7 +2321,7 @@
   "shufflePlusNoticeTooManyErrors": "Zu viele Wiedergabefehler: Vorschläge sind bis zum Neustart aus",
   "suggestionsRecentTitle": "Zuletzt vorgeschlagen",
   "suggestionsRecentEmpty": "Noch nichts vorgeschlagen. Titel erscheinen hier, sobald du Casuale+ nutzt.",
-  "suggestionsClear": "Verlauf leeren",
+  "suggestionsClear": "Vorschläge leeren",
   "suggestionsClearBody": "Vergisst die Vorschläge und die „Gefällt mir nicht“-Markierungen: Titel können wiederkommen.",
   "suggestionsRowNote": "ähnlich wie „{seed}“, {outcome}",
   "@suggestionsRowNote": {
@@ -2606,7 +2606,7 @@
   "reportSent": "Meldung gesendet, danke. Du findest sie hier:",
   "reportOpenSent": "Meldung öffnen",
   "reportSendFailed": "Senden fehlgeschlagen. Kopiere den Text oder öffne ihn auf GitHub.",
-  "reportLogShortened": "Das Protokoll wurde gekürzt, damit es in die Sendegrenzen passt.",
+  "reportLogShortened": "Die Diagnose wurde gekürzt, damit sie in die Sendegrenzen passt.",
   "reportSendRateLimited": "Zu viele Meldungen in letzter Zeit: Versuche es in einer Stunde erneut oder kopiere den Text.",
   "reportSendUnsure": "Keine Antwort: Die Meldung könnte schon angekommen sein. Prüfe auf GitHub, bevor du es erneut versuchst, oder kopiere den Text.",
   "reportAnonNote": "Anonymer Versand: Er erstellt sofort ein öffentliches Issue auf GitHub; der Vermittlungsdienst sieht deine IP-Adresse (GitHub nicht), ein Konto ist nicht nötig.",
@@ -2626,7 +2626,7 @@
       }
     }
   },
-  "reportNoLog": "Keine aktuellen Warnungen oder Fehler im Protokoll",
+  "reportNoLog": "Keine aktuellen Warnungen oder Fehler in der Diagnosedatei",
   "iconAskTitle": "Auch das App-Symbol ändern?",
   "iconProblems": "Das Symbol wechselt, wenn du die App verlässt. Mögliche Probleme:\n• der Launcher braucht ein paar Sekunden zum Aktualisieren oder zeigt kurz zwei Symbole oder keines;\n• bei manchen Launchern wird das Symbol auf dem Startbildschirm entfernt oder verschoben und muss von Hand wieder platziert werden (Widgets bleiben);\n• Verknüpfungen auf dem Startbildschirm, die mit dem alten Symbol erstellt wurden, funktionieren eventuell nicht mehr;\n• die App kann kurz aus den zuletzt verwendeten Apps verschwinden;\n• selten beendet Android die App und die Musik stoppt.\nAm Computer ändert sich das Symbol nicht.",
   "iconChange": "Symbol ändern",
@@ -3014,22 +3014,17 @@
   "logYesterday": "Gestern",
   "logDayCount": "{count, plural, one{1 Eintrag} other{{count} Einträge}}",
   "logRetention": "Das Protokoll behält die letzten 30 Tage. Gehörtes steht nicht hier, sondern im Verlauf.",
-  "logNoMatch": "Keine Einträge mit diesem Filter.",
   "logPickEntry": "Wähle einen Eintrag, um Details zu sehen.",
-  "logFailedLabel": "Fehlgeschlagen",
-  "logStoppedLabel": "Angehalten",
   "logClearMenu": "Protokoll leeren",
   "logPauseAll": "Alle anhalten",
   "logCancelAll": "Alle abbrechen",
-  "logImportsActionFailed": "Der Vorgang ist bei einigen Importen fehlgeschlagen (Details im Protokoll)",
+  "logImportsActionFailed": "Der Vorgang ist bei einigen Importen fehlgeschlagen (Details in der Diagnosedatei)",
   "logCancelAllTitle": "Alle Importe abbrechen?",
   "logCancelAllBody": "Laufende Importe werden endgültig beendet. Bereits geladene Titel bleiben erhalten.",
   "logCancelAllConfirm": "Alle abbrechen",
   "logClearTitle": "Protokoll leeren?",
   "logClearConfirm": "Leeren",
-  "logPendingSub": "Korrekturvorschläge für deine Titel",
-  "logPendingReview": "Prüfen",
-  "logPendingMore": "und {count} weitere",
+  "logPendingSub": "Vorschläge der App: zu prüfen, sie stehen nicht im Protokoll",
   "logHowTitle": "So behebst du es",
   "logTechTitle": "Technische Details",
   "logOpenSongs": "Titel ansehen",
@@ -3082,7 +3077,7 @@
   "logWhyToolOld": "Die Komponente zum Laden von YouTube ist zu alt.",
   "logWhyNetwork": "Netzwerk nicht verfügbar.",
   "logWhyRate": "YouTube hat darum gebeten, langsamer zu machen.",
-  "logWhyFailing": "Zu viele Fehler hintereinander: Ich habe sie pausiert.",
+  "logWhyFailing": "Zu viele Fehler hintereinander: Sie wurde angehalten.",
   "logCorrectionTitle": "Titel und Künstler korrigiert",
   "logChipSongs": "{count, plural, one{1 Titel} other{{count} Titel}}",
   "logChipArtists": "{count, plural, one{1 Künstler} other{{count} Künstler}}",
@@ -6035,22 +6030,6 @@
     }
   },
   "summaryMemoryIdle": "Von der Musik belegter Speicher",
-  "summaryLog": "Letzter Eintrag: {when}",
-  "@summaryLog": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "summaryLogToday": "heute, {time}",
-  "@summaryLogToday": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "summaryLogIdle": "Was die App getan hat",
   "freeSpaceHint": "Sieh, was Platz belegt",
   "lcheckHint": "Duplikate, Fehler, Titel ohne Cover",
@@ -6548,5 +6527,65 @@
   "logUnknownTitle": "Unbekannte Aktivität",
   "logUnknownSub": "von einer neueren Version der App geschrieben",
   "logNoCause": "Die Ursache wurde nicht erfasst: Der Eintrag stammt von einer alten Version der App.",
-  "logNoCauseShort": "Ursache nicht erfasst"
+  "logNoCauseShort": "Ursache nicht erfasst",
+  "logStateDone": "Erledigt",
+  "logStateFailed": "Fehlgeschlagen",
+  "logStateStopped": "Angehalten",
+  "logStateWarning": "Mit Hinweis",
+  "logStateRunning": "Läuft",
+  "logEmptyHelp": "Hier erscheinen Scans, Downloads, Aktualisierungen, Backups und Korrekturen, 30 Tage lang.",
+  "logLoadingMore": "Weitere Einträge werden geladen…",
+  "logReadFailed": "Das Protokoll kann nicht gelesen werden",
+  "logReadFailedHelp": "Die Datenbank antwortet nicht. Das Problem wurde in der Diagnosedatei festgehalten.",
+  "logAreaEmpty": "Nichts unter „{area}“",
+  "@logAreaEmpty": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "logAreaEmptyHelp": "In den letzten 30 Tagen gibt es keinen Eintrag dieser Art.",
+  "logShowAll": "Alles anzeigen",
+  "logImportsRunning": "{count, plural, one{1 Import läuft, Aktivität öffnen} other{{count} Importe laufen, Aktivität öffnen}}",
+  "@logImportsRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logCauseTitle": "Was passiert ist",
+  "logRetrying": "Neuer Versuch…",
+  "logRetryFailed": "Der Download konnte nicht erneut eingereiht werden. Versuche es gleich noch einmal.",
+  "logRetryOld": "Der Eintrag stammt aus einer alten Version: Suche den Titel erneut.",
+  "logRetryNoYoutube": "Diese Version lädt nicht von YouTube herunter.",
+  "logRetryDone": "Bereits erneut versucht: Sieh dir den neueren Eintrag an.",
+  "logRetryBusy": "Läuft bereits",
+  "logRetryAlready": "Der Titel ist bereits auf dem Gerät.",
+  "logSearchSong": "Titel suchen",
+  "logResultTitle": "Ergebnis",
+  "logSoResult": "{confirmed} bestätigt, {review} zu prüfen",
+  "@logSoResult": {
+    "placeholders": {
+      "confirmed": {
+        "type": "int"
+      },
+      "review": {
+        "type": "int"
+      }
+    }
+  },
+  "logSoToReview": "Zu prüfen",
+  "logSoGone": "Die Liste ist nicht mehr da: Das Protokoll behält nur die Zusammenfassung.",
+  "logGiroAdded": "Was hinzugefügt wurde",
+  "logSummaryAttention": "{count} zu prüfen",
+  "@logSummaryAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logSummaryOk": "Alles in Ordnung"
 }

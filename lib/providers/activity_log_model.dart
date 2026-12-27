@@ -202,7 +202,23 @@ LogSections groupLogSections(List<LogEntry> entries, LogArea area, [List<LogEntr
 
 /// The loaded pages of the Registro (newest first) and how many rows exist.
 class ActivityLogState {
-  const ActivityLogState(this.entries, this.total, [this.dbCounts, this.attention = const []]);
+  const ActivityLogState(this.entries, this.total, [this.dbCounts, this.attention = const []])
+      : loaded = true,
+        error = null;
+
+  const ActivityLogState._(this.entries, this.total, this.dbCounts, this.attention, this.loaded, this.error);
+
+  /// Before the first read ends: the screen shows a skeleton, not «empty».
+  const ActivityLogState.loading() : this._(const [], 0, null, const [], false, null);
+
+  /// False until the first read ends (well or badly).
+  final bool loaded;
+
+  /// The last read failed; any later state change clears it.
+  final Object? error;
+
+  ActivityLogState copyWith({List<LogEntry>? entries, List<LogEntry>? attention, bool? loaded, Object? error}) =>
+      ActivityLogState._(entries ?? this.entries, total, dbCounts, attention ?? this.attention, loaded ?? this.loaded, error);
 
   final List<LogEntry> entries;
   final int total;

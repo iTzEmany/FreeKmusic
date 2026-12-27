@@ -1,15 +1,14 @@
 import 'package:codecore/data/settings/app_settings.dart' show AppSettings;
 import 'package:codecore/providers/settings_providers.dart' show SettingsNotifier, settingsProvider;
 import 'package:codecore/data/repositories/import_repository.dart' show ImportStatus;
-import 'package:codecore/core/text/song_key.dart' show mixDiffers;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/activity_log_providers.dart';
 import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/providers/import_providers.dart';
+import 'package:codecore/services/import/playlist_import_service.dart' show ImportEventKind;
 import 'package:codecore/providers/recognition_providers.dart';
 import 'package:codecore/data/repositories/track_identity.dart';
-import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:codecore/l10n/app_localizations_it.dart';
 import 'package:codecore/ui/screens/activity/activity_log_entry.dart' show logDayLabel;
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
@@ -17,18 +16,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
-
-class _Svc extends Fake implements PlaylistImportService {
-  int paused = 0, cancelled = 0;
-  bool failing = false;
-  @override
-  Future<void> pauseAll() async {
-    paused++;
-    if (failing) throw StateError('db busy');
-  }
-  @override
-  Future<void> cancelAll() async => cancelled++;
-}
 
 class _Blur extends SettingsNotifier {
   _Blur(this.blurred);
@@ -128,7 +115,7 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> pump(WidgetTester tester, {double scale = 1, bool backdrop = false, bool blurred = false, List<LogEntry>? only, Size size = const Size(400, 900), bool proposals = false, bool mix = false, int? firstPage, bool importing = false, bool paused = false, _Svc? svc, List<LogEntry> attention = const []}) async {
+  Future<void> pump(WidgetTester tester, {double scale = 1, bool backdrop = false, bool blurred = false, List<LogEntry>? only, Size size = const Size(400, 900), bool proposals = false, int? firstPage, bool importing = false, bool paused = false, List<LogEntry> attention = const []}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -139,8 +126,7 @@ void main() {
           settingsProvider.overrideWith(() => _Blur(blurred)),
           activityLogProvider.overrideWith(() => firstPage == null ? _Log(only ?? entries, attention) : _Paged(only ?? entries, firstPage)),
           unfinishedImportsProvider.overrideWith((ref) => Stream.value([if (importing) paused ? _imp.copyWith(status: ImportStatus.paused.index) : _imp])),
-          if (svc != null) playlistImportServiceProvider.overrideWithValue(svc),
-          proposalsProvider.overrideWith((ref) => Stream.value(proposals ? [mix ? (track: _proposal.track, rec: const Recognition(at: 1, src: RecogSource.tags, sure: true, identity: TrackIdentity(title: 'Uno (Remix)', artist: 'A'), prop: 'open')) : _proposal] : const [])),
+          proposalsProvider.overrideWith((ref) => Stream.value(proposals ? [_proposal] : const [])),
         ],
         child: MaterialApp(
           theme: ThemeData(scaffoldBackgroundColor: backdrop ? Colors.transparent : null),
@@ -171,38 +157,14 @@ void main() {
     expect(find.textContaining('FileSystemException'), findsNothing);
   });
 
-  testWidgets('Ferma tutto and Annulla tutto are hidden without imports', (tester) async {
+  testWidgets('the Registro has no bulk commands: it sends to Attività while imports are unfinished', (tester) async {
     await pump(tester);
+    expect(find.byKey(const ValueKey('log-imports')), findsNothing);
+    await tester.pumpWidget(const SizedBox()); // a new scope: the override changes
+    await pump(tester, importing: true);
+    expect(find.text('1 importazione in corso, apri Attività'), findsOneWidget);
     expect(find.text('Ferma tutto'), findsNothing);
     expect(find.text('Annulla tutto'), findsNothing);
-  });
-
-  testWidgets('Ferma tutto is hidden when nothing runs', (tester) async {
-    await pump(tester, importing: true, paused: true, svc: _Svc());
-    expect(find.text('Ferma tutto'), findsNothing);
-    expect(find.text('Annulla tutto'), findsOneWidget);
-  });
-
-  testWidgets('a failing bulk action is shown, not thrown', (tester) async {
-    final svc = _Svc()..failing = true;
-    await pump(tester, importing: true, svc: svc);
-    await tester.tap(find.text('Ferma tutto'));
-    await tester.pump();
-    expect(svc.paused, 1);
-    expect(find.textContaining('non riuscita su alcune importazioni'), findsOneWidget);
-  });
-
-  testWidgets('Ferma tutto and Annulla tutto act on all imports, the second after asking', (tester) async {
-    final svc = _Svc();
-    await pump(tester, importing: true, svc: svc);
-    await tester.tap(find.text('Ferma tutto'));
-    expect(svc.paused, 1);
-    await tester.tap(find.text('Annulla tutto'));
-    await tester.pumpAndSettle();
-    expect(svc.cancelled, 0, reason: 'asks first');
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Annulla tutto')));
-    await tester.pumpAndSettle();
-    expect(svc.cancelled, 1);
   });
 
   testWidgets('lines are grouped under Oggi, Ieri and the date', (tester) async {
@@ -230,7 +192,7 @@ void main() {
     expect(find.text('Libreria aggiornata'), findsNothing);
     expect(find.text('Oggi'), findsNothing);
     await tapFilter(tester, 'Sistema');
-    expect(find.text('Nessuna voce con questo filtro.'), findsOneWidget);
+    expect(find.text('Niente in «Sistema»'), findsOneWidget);
   });
 
   testWidgets('«Da guardare» comes first and its line is not repeated in its day', (tester) async {
@@ -245,34 +207,29 @@ void main() {
     expect(find.text('Non riuscito'), findsOneWidget);
     expect(find.text('Manca il componente per scaricare da YouTube.'), findsOneWidget);
     await tester.tap(find.text('Come risolvere'));
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
     expect(find.textContaining('1. '), findsOneWidget);
     expect(find.textContaining('Riprendi'), findsOneWidget);
   });
 
-  testWidgets('desktop: «Come risolvere» opens the guide even on the row already picked', (tester) async {
+  testWidgets('desktop: «Come risolvere» picks the row and the panel gives the steps', (tester) async {
     await pump(tester, size: const Size(1200, 800));
-    // From 155 on, wide desktop opens sheets as a centred dialog.
-    expect(find.byType(Dialog), findsNothing);
-    await tester.tap(find.widgetWithText(TextButton, 'Come risolvere'));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.textContaining('1. '), findsNothing);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Come risolvere'));
+    await tester.pump();
+    expect(find.textContaining('1. '), findsOneWidget);
   });
 
-  testWidgets('«Svuota registro» asks first; Annulla keeps the lines', (tester) async {
+  testWidgets('«Svuota il Registro» asks first; Annulla keeps the lines', (tester) async {
     await pump(tester);
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.tap(find.byTooltip('Svuota il Registro'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Svuota registro'));
-    await tester.pumpAndSettle();
-    expect(find.text('Svuotare il registro?'), findsOneWidget);
+    expect(find.text('Svuotare il Registro?'), findsOneWidget);
     await tester.tap(find.text('Annulla'));
     await tester.pumpAndSettle();
     expect(_Log.cleared, 0);
     expect(find.text('Oggi'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Svuota registro'));
+    await tester.tap(find.byTooltip('Svuota il Registro'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Svuota'));
     await tester.pumpAndSettle();
@@ -314,7 +271,7 @@ void main() {
     await pump(tester, only: [fileFail('readOnly')]);
     expect(find.text('Correzione salvata, file non aggiornato'), findsOneWidget);
     expect(find.text('Volare'), findsOneWidget);
-    expect(find.text('Non riuscito'), findsOneWidget);
+    expect(find.text('Con avviso'), findsOneWidget);
     expect(find.text('Ripristina'), findsNothing);
     await tester.tap(find.text('Come risolvere'));
     await tester.pumpAndSettle();
@@ -363,29 +320,13 @@ void main() {
     expect(find.text('Nascondi i brani'), findsOneWidget);
   });
 
-  testWidgets('«Da confermare» card spells «→ new» and warns when the mix differs', (tester) async {
+  testWidgets('«Da confermare» is there with every area', (tester) async {
     await pump(tester, proposals: true);
-    expect(find.text('→ Uno – A'), findsOneWidget);
-    expect(find.textContaining('Mix o versione diversa'), findsNothing);
-  });
-
-  testWidgets('«Da confermare» card warns when the proposed mix differs', (tester) async {
-    await pump(tester, proposals: true, mix: true);
-    expect(find.text('→ Uno (Remix) – A'), findsOneWidget);
-    expect(find.textContaining('Mix o versione diversa'), findsOneWidget);
-    expect(mixDiffers('Imagine - Remastered 2010', 'Imagine (Ultimate Mix)'), isTrue);
-    expect(mixDiffers('Imagine - Remastered 2010', 'Imagine'), isFalse);
-    expect(mixDiffers('Song (Live)', 'Song (Live at X)'), isFalse);
-    expect(mixDiffers('Song', 'Song (Remix)'), isTrue);
-  });
-
-  testWidgets('«Da confermare» shows with Tutto and Brani only', (tester) async {
-    await pump(tester, proposals: true);
-    expect(find.byKey(const ValueKey('to-confirm')), findsOneWidget);
-    await tapFilter(tester, 'Online');
-    expect(find.byKey(const ValueKey('to-confirm')), findsNothing);
-    await tapFilter(tester, 'Brani');
-    expect(find.byKey(const ValueKey('to-confirm')), findsOneWidget);
+    for (final area in ['Online', 'Sistema', 'Brani', 'Tutto']) {
+      await tapFilter(tester, area);
+      // The chips scroll to the top when tapped: the box is above, not gone.
+      expect(find.byKey(const ValueKey('to-confirm'), skipOffstage: false), findsOneWidget);
+    }
   });
 
   testWidgets('a filter with nothing on the first page reads on until it finds lines', (tester) async {

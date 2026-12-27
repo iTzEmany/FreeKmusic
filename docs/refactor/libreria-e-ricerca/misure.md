@@ -23,3 +23,4 @@ Misura del 26/12, APK `.perf` della fase 257, 50.000 ascolti su 2.000 brani, due
 - Il backup si mette con `run-as` nella cartella del ripristino in attesa dell'app (`files/restore`: `codecore.sqlite`, `settings.json`, `ready`), senza il selettore dei file del telefono.
 - Prima del ripristino tutti i brani vanno segnati come già arricchiti (`track_enrich`, colonne `*_none_at` = adesso), altrimenti parte la ricerca dei dati in rete su 2.000 brani.
 - Il 27/12 (268.6): stessi gesti (25 lanci su e 25 giù, il calendario si riduce da sé); lo script è una copia che dopo `am start` aspetta 8 s, tocca Libreria e aspetta 3 s.
+## Registro: 15 stati (fase 269)

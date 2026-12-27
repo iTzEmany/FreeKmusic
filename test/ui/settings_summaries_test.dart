@@ -18,12 +18,13 @@ import 'package:material_ui/material_ui.dart';
 import '../support/app_harness.dart';
 
 class _Log extends ActivityLogNotifier {
-  _Log(this.at);
+  _Log(this.toLookAt);
 
-  final DateTime at;
+  final int toLookAt;
 
   @override
-  ActivityLogState build() => ActivityLogState([LogEntry(at: at)], 1);
+  ActivityLogState build() => ActivityLogState(
+      const [], 0, null, [for (var i = 0; i < toLookAt; i++) LogEntry(id: i, at: DateTime(2026, 6, 15))]);
 }
 
 class _LastBackup extends AutoBackupLast {
@@ -79,15 +80,12 @@ void main() {
     await h.dispose(t);
   });
 
-  for (final (at, expected) in [
-    (DateTime(2026, 6, 15, 9, 5), 'Ultima voce: oggi, 09:05'),
-    (DateTime(2026, 6, 14, 23, 59), 'Ultima voce: 14 giu 2026'),
-  ]) {
+  for (final (n, expected) in [(0, 'Tutto a posto'), (3, '3 da guardare')]) {
     testWidgets('log: $expected', (t) async {
       final h = await _show(
         t,
         logSummary,
-        overrides: [activityLogProvider.overrideWith(() => _Log(at))],
+        overrides: [activityLogProvider.overrideWith(() => _Log(n))],
         watch: (ref) => ref.watch(activityLogProvider),
       );
       expect(_text(t), expected);

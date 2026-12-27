@@ -14,6 +14,7 @@ const _labels = {
   'logBackupFailed': 'line of the activity log (past event, not a message)',
   'logBgFailed': 'line of the activity log (past event, not a message)',
   'logDlFailed': 'line of the activity log (past event, not a message)',
+  'logStateFailed': 'outcome word of a Registro line',
   'logImportFailed': 'line of the activity log (past event, not a message)',
   'logPlayFailed': 'line of the activity log (past event, not a message)',
   'logScanFailed': 'line of the activity log (past event, not a message)',

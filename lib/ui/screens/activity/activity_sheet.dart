@@ -23,6 +23,7 @@ import '../../widgets/yt_dlp_outdated_banner.dart';
 import '../import/import_detail_screen.dart';
 import '../library/second_opinion_log_screen.dart';
 import 'activity_log_screen.dart';
+import 'imports_bulk_row.dart';
 import 'offline_section.dart';
 
 /// Everything that runs in the background, with Cancel where it exists.
@@ -73,6 +74,7 @@ class ActivitySheet extends ConsumerWidget {
                   style: theme.bodyMedium?.copyWith(color: cc.textMuted),
                 ),
               ),
+            const ImportsBulkRow(),
             for (final a in state.running) _ActivityRow(item: a),
             // What ended goes to the Registro, not under the running ones.
             ListTile(

@@ -11,7 +11,6 @@ import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
-import '../../theme/app_theme.dart' show rowExtentOf;
 
 /// The tracks YouTube Music's second opinion looked at in this session, newest
 /// first, each with how it went.
@@ -30,7 +29,7 @@ class SecondOpinionLogScreen extends ConsumerWidget {
     EnrichField.curiosity => l.curiositySong,
   };
 
-  static String _outcome(AppLocalizations l, SecondOpinionLine e) =>
+  static String outcome(AppLocalizations l, SecondOpinionLine e) =>
       switch (e.kind) {
         SecondOpinionKind.confirmed =>
           e.written.isEmpty
@@ -63,7 +62,6 @@ class SecondOpinionLogScreen extends ConsumerWidget {
               )
             : ListView.builder(
                 padding: EdgeInsets.zero.withDock(context),
-                itemExtent: rowExtentOf(context, 84),
                 itemCount: log.length,
                 itemBuilder: (_, i) {
                   final e = log[i];
@@ -74,29 +72,23 @@ class SecondOpinionLogScreen extends ConsumerWidget {
                   return Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: CcDims.margin,
+                      vertical: CcDims.gap8,
                     ),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           e.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: theme.bodyLarge,
                         ),
                         Text(
                           '${artist.isEmpty ? '' : '$artist, '}${time.format(e.at)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: theme.bodyMedium?.copyWith(
                             color: cc.textMuted,
                           ),
                         ),
                         Text(
-                          _outcome(l, e),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          outcome(l, e),
                           style: theme.bodyMedium?.copyWith(
                             color: bad
                                 ? cc.error

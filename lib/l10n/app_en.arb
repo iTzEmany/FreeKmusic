@@ -583,8 +583,8 @@
   "importFilterDone": "Done",
   "importRowsNone": "No tracks here",
   "activityLog": "Log",
-  "activityLogCount": "{count, plural, =0{Empty} =1{1 event} other{{count} events}}",
-  "activityLogEmpty": "Nothing logged yet: finished downloads, imports and transfers show up here.",
+  "activityLogCount": "{count, plural, =0{Empty} one{1 entry} other{{count} entries}}",
+  "activityLogEmpty": "Nothing to show yet",
   "logImport": "Import «{name}»",
   "importNotificationText": "{done} of {total}",
   "importWaitRateLimited": "YouTube asked for a break: resuming at {time}",
@@ -756,12 +756,12 @@
   },
   "csvImportDownload": "Download",
   "csvImportCancelGo": "Cancel import",
-  "exportLog": "Save the error log",
+  "exportLog": "Export diagnostics",
   "exportLogHint": "Text file without personal paths, network addresses or PINs",
-  "exportLogDebugOnly": "Only in the installed version (debug builds don’t write the log to a file)",
-  "exportLogNone": "There is no log to export yet",
-  "exportLogSaved": "Log saved",
-  "exportLogFailed": "Couldn’t save the log",
+  "exportLogDebugOnly": "Only in the installed version (debug builds don’t write the Diagnostics file)",
+  "exportLogNone": "There are no diagnostics to export yet",
+  "exportLogSaved": "Diagnostics saved",
+  "exportLogFailed": "Couldn’t save the diagnostics",
   "exportPlaylist": "Export…",
   "exportPlaylistTitle": "Export playlist",
   "exportFormatM3u8": "M3U8, for other players",
@@ -790,7 +790,7 @@
   "ytDlpTooOld": "Too old: tap Update",
   "ytDlpUpdateErrNetwork": "Update failed: network unreachable",
   "ytDlpUpdateErrHash": "Update cancelled: the downloaded file failed the integrity check",
-  "ytDlpUpdateErrOther": "Update failed (see the log)",
+  "ytDlpUpdateErrOther": "Update failed (see the Diagnostics file)",
   "@ytDlpVersion": {
     "placeholders": {
       "version": {
@@ -2205,7 +2205,7 @@
   "memoryCatalogCache": "Online catalog",
   "memoryBlurCopies": "Blurred backgrounds",
   "memoryTagBackups": "File copies made before editing",
-  "memoryLog": "Log",
+  "memoryLog": "Diagnostics file",
   "memoryPodcasts": "Podcast episodes",
   "memoryCleared": "{size} freed",
   "@memoryCleared": {
@@ -2321,7 +2321,7 @@
   "shufflePlusNoticeTooManyErrors": "Too many playback errors: suggestions are off until restart",
   "suggestionsRecentTitle": "Recently suggested",
   "suggestionsRecentEmpty": "Nothing suggested yet. Tracks show up here when you use Casuale+.",
-  "suggestionsClear": "Clear history",
+  "suggestionsClear": "Clear suggestions",
   "suggestionsClearBody": "Forgets the suggestions and the «Dislike» marks: tracks may come back.",
   "suggestionsRowNote": "similar to «{seed}», {outcome}",
   "@suggestionsRowNote": {
@@ -2606,7 +2606,7 @@
   "reportSent": "Report sent, thank you. You can find it here:",
   "reportOpenSent": "Open the report",
   "reportSendFailed": "Sending failed. Copy the text, or open it on GitHub.",
-  "reportLogShortened": "The log was shortened to fit the sending limits.",
+  "reportLogShortened": "The diagnostics were shortened to fit the sending limits.",
   "reportSendRateLimited": "Too many reports lately: try again in an hour, or copy the text.",
   "reportSendUnsure": "No answer: the report may already have arrived. Check on GitHub before trying again, or copy the text.",
   "reportAnonNote": "Anonymous sending: it immediately creates a public issue on GitHub; the intermediary service sees your IP address (GitHub does not), no account needed.",
@@ -2626,7 +2626,7 @@
       }
     }
   },
-  "reportNoLog": "No recent warnings or errors in the log",
+  "reportNoLog": "No recent warnings or errors in the Diagnostics file",
   "iconAskTitle": "Change the app icon too?",
   "iconProblems": "The icon changes when you leave the app. Possible problems:\n• the launcher may take a few seconds to update it, or briefly show two icons or none;\n• on some launchers the icon on the Home screen is removed or moved and has to be put back by hand (widgets stay);\n• Home shortcuts made with the old icon may stop working;\n• the app may briefly disappear from recent apps;\n• rarely, Android closes the app and the music stops.\nOn the computer the icon does not change.",
   "iconChange": "Change the icon",
@@ -3014,22 +3014,17 @@
   "logYesterday": "Yesterday",
   "logDayCount": "{count, plural, one{1 entry} other{{count} entries}}",
   "logRetention": "The log keeps the last 30 days. Listens are not here: they are in History.",
-  "logNoMatch": "No entries with this filter.",
   "logPickEntry": "Pick an entry to see its details.",
-  "logFailedLabel": "Failed",
-  "logStoppedLabel": "Stopped",
-  "logClearMenu": "Clear log",
+  "logClearMenu": "Clear the Log",
   "logPauseAll": "Pause all",
   "logCancelAll": "Cancel all",
-  "logImportsActionFailed": "The operation failed on some imports (details in the log)",
+  "logImportsActionFailed": "The operation failed on some imports (details in the Diagnostics file)",
   "logCancelAllTitle": "Cancel all imports?",
   "logCancelAllBody": "Imports in progress stop for good. Tracks already downloaded stay.",
   "logCancelAllConfirm": "Cancel all",
-  "logClearTitle": "Clear the log?",
+  "logClearTitle": "Clear the Log?",
   "logClearConfirm": "Clear",
-  "logPendingSub": "Corrections suggested for your tracks",
-  "logPendingReview": "Review",
-  "logPendingMore": "and {count} more",
+  "logPendingSub": "Suggestions from the app: to review, they are not in the Log",
   "logHowTitle": "How to fix it",
   "logTechTitle": "Technical detail",
   "logOpenSongs": "See the tracks",
@@ -3082,7 +3077,7 @@
   "logWhyToolOld": "The component that downloads from YouTube is too old.",
   "logWhyNetwork": "Network not available.",
   "logWhyRate": "YouTube asked to slow down.",
-  "logWhyFailing": "Too many errors in a row: I paused it.",
+  "logWhyFailing": "Too many errors in a row: it was paused.",
   "logCorrectionTitle": "Title and artist corrected",
   "logChipSongs": "{count, plural, one{1 track} other{{count} tracks}}",
   "logChipArtists": "{count, plural, one{1 artist} other{{count} artists}}",
@@ -6038,22 +6033,6 @@
     }
   },
   "summaryMemoryIdle": "Space taken by your music",
-  "summaryLog": "Last entry: {when}",
-  "@summaryLog": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "summaryLogToday": "today, {time}",
-  "@summaryLogToday": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "summaryLogIdle": "What the app has done",
   "freeSpaceHint": "See what takes up space",
   "lcheckHint": "Duplicates, errors, tracks without a cover",
@@ -6551,5 +6530,65 @@
   "logUnknownTitle": "Unknown activity",
   "logUnknownSub": "written by a newer version of the app",
   "logNoCause": "The cause was not recorded: the entry comes from an old version of the app.",
-  "logNoCauseShort": "cause not recorded"
+  "logNoCauseShort": "cause not recorded",
+  "logStateDone": "Done",
+  "logStateFailed": "Failed",
+  "logStateStopped": "Stopped",
+  "logStateWarning": "With a warning",
+  "logStateRunning": "In progress",
+  "logEmptyHelp": "Scans, downloads, updates, backups and corrections show up here, for 30 days.",
+  "logLoadingMore": "Loading more entries…",
+  "logReadFailed": "Can’t read the Log",
+  "logReadFailedHelp": "The database is not answering. The problem has been noted in the Diagnostics file.",
+  "logAreaEmpty": "Nothing in “{area}”",
+  "@logAreaEmpty": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "logAreaEmptyHelp": "There are no entries of this kind in the last 30 days.",
+  "logShowAll": "Show all",
+  "logImportsRunning": "{count, plural, one{1 import in progress, open Activity} other{{count} imports in progress, open Activity}}",
+  "@logImportsRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logCauseTitle": "What happened",
+  "logRetrying": "Retrying…",
+  "logRetryFailed": "Couldn’t put the download back in the queue. Try again shortly.",
+  "logRetryOld": "This entry comes from an old version: search for the track again.",
+  "logRetryNoYoutube": "This version does not download from YouTube.",
+  "logRetryDone": "Already retried: see the newer entry.",
+  "logRetryBusy": "Already in progress",
+  "logRetryAlready": "The track is already on the device.",
+  "logSearchSong": "Search for the track",
+  "logResultTitle": "Outcome",
+  "logSoResult": "{confirmed} confirmed, {review} to review",
+  "@logSoResult": {
+    "placeholders": {
+      "confirmed": {
+        "type": "int"
+      },
+      "review": {
+        "type": "int"
+      }
+    }
+  },
+  "logSoToReview": "To review",
+  "logSoGone": "The list is gone: the Log keeps only the summary.",
+  "logGiroAdded": "What it added",
+  "logSummaryAttention": "{count} to check",
+  "@logSummaryAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logSummaryOk": "All good"
 }

@@ -287,6 +287,6 @@ final _android = <String>[
   'I11 about › version › Controlla all’avvio',
   'I7 about › version › Licenze',
   'I8 about › version › CC-CEDICT',
-  'I12 about › help › Salva il registro degli errori',
+  'I12 about › help › Esporta diagnostica',
   'I13 about › help › Segnala un problema',
 ];

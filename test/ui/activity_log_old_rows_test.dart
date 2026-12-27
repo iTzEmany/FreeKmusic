@@ -73,7 +73,8 @@ void main() {
       ('network', 'Importazione non riuscita', 'Rete non disponibile.'),
       ('toolMissing', 'Importazione non riuscita', 'Manca il componente per scaricare da YouTube.'),
       ('toolOutdated', 'Importazione non riuscita', 'Il componente per scaricare da YouTube è troppo vecchio.'),
-      ('failing', 'Importazione in pausa', 'Troppi errori di fila: l’ho messa in pausa.'),
+      // Changed by 269.9: the sentence is impersonal.
+      ('failing', 'Importazione in pausa', 'Troppi errori di fila: è stata messa in pausa.'),
     ]) {
       await row('import', title, sub, detail: '{"event":"$event"}', failed: event == 'completed' || event == 'planned' ? 0 : 1);
     }
