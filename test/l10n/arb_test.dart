@@ -158,6 +158,18 @@ const _sameAsItalian = {
   // Only signs and placeholders: «× 3», «14 dic – 20 dic».
   'historyRepeat',
   'historyWeekRange',
+  // Genre names (phase 273): international words.
+  'genreBigBlues',
+  'genreBigFolk',
+  'genreBigHipHop',
+  'genreBigJazz',
+  'genreBigLatin',
+  'genreBigMetal',
+  'genreBigPop',
+  'genreBigReggae',
+  'genreBigRnb',
+  'genreBigRock',
+  'genreStyleItalianRap',
 };
 
 Map<String, dynamic> _arb(String lang) =>

@@ -5,13 +5,14 @@ import 'package:path/path.dart' as p;
 import '../../core/clock.dart';
 import '../../core/paths.dart';
 import '../../core/uuid.dart';
+import 'genre_triggers.dart';
 import 'tables.dart';
 import 'package:codecore/data/db/chunked.dart';
 
 part 'app_database.g.dart';
 
 /// Bump with every migration step below.
-const kSchemaVersion = 32;
+const kSchemaVersion = 33;
 
 /// A tombstone older than this is dropped: longer than the time between two manual syncs of own devices.
 const kTombstoneKeep = Duration(days: 180);
@@ -58,6 +59,9 @@ class NewerSchemaException implements Exception {
     DeviceTracks,
     TrackUserMarks,
     NotDuplicatePairs,
+    GenrePicks,
+    GenreLabels,
+    GenreRules,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -91,6 +95,10 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await _createGenreTriggers();
+    },
     onUpgrade: (m, from, to) async {
       // D-892: no step runs and nothing is written (user_version included); drift keeps the error.
       if (from > to) throw newerSchema = NewerSchemaException(from, to);
@@ -345,6 +353,15 @@ class AppDatabase extends _$AppDatabase {
         await customStatement('DROP TABLE IF EXISTS track_tags');
         await customStatement('DROP TABLE IF EXISTS user_tags');
       }
+      // Additive and empty (phase 273): the genres are computed after the start. Repeatable.
+      if (from < 33) {
+        await m.createTable(genrePicks);
+        await m.createTable(genreLabels);
+        await m.createTable(genreRules);
+        await customStatement('CREATE INDEX IF NOT EXISTS genre_picks_shown ON genre_picks (shown_genre, shown_style)');
+        await customStatement('CREATE INDEX IF NOT EXISTS genre_picks_artist ON genre_picks (artist_key)');
+        await _createGenreTriggers();
+      }
       // In the same transaction, so a migrated schema is never left with the old version (drift sets it again later).
       await customStatement('PRAGMA user_version = $to');
       });
@@ -358,6 +375,16 @@ class AppDatabase extends _$AppDatabase {
       }
     },
   );
+
+  /// Skipped on the partial schemas of old test fixtures.
+  Future<void> _createGenreTriggers() async {
+    final cols = await _columns('tracks');
+    if (!cols.containsAll(['genre', 'artist', 'album', 'album_key', 'user_edited'])) return;
+    if ((await _columns('track_genres')).isEmpty) return;
+    for (final sql in kGenreTriggers) {
+      await customStatement(sql);
+    }
+  }
 
   Future<bool> _hasV29Schema() async {
     final r = await customSelect(

@@ -15292,6 +15292,1096 @@ class NotDuplicatePairsCompanion extends UpdateCompanion<NotDuplicatePair> {
   }
 }
 
+class $GenrePicksTable extends GenrePicks
+    with TableInfo<$GenrePicksTable, GenrePickRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GenrePicksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracks (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _genreMeta = const VerificationMeta('genre');
+  @override
+  late final GeneratedColumn<String> genre = GeneratedColumn<String>(
+    'genre',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _styleMeta = const VerificationMeta('style');
+  @override
+  late final GeneratedColumn<String> style = GeneratedColumn<String>(
+    'style',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shownGenreMeta = const VerificationMeta(
+    'shownGenre',
+  );
+  @override
+  late final GeneratedColumn<String> shownGenre = GeneratedColumn<String>(
+    'shown_genre',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shownStyleMeta = const VerificationMeta(
+    'shownStyle',
+  );
+  @override
+  late final GeneratedColumn<String> shownStyle = GeneratedColumn<String>(
+    'shown_style',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<int> source = GeneratedColumn<int>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tableVersionMeta = const VerificationMeta(
+    'tableVersion',
+  );
+  @override
+  late final GeneratedColumn<int> tableVersion = GeneratedColumn<int>(
+    'table_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _artistKeyMeta = const VerificationMeta(
+    'artistKey',
+  );
+  @override
+  late final GeneratedColumn<String> artistKey = GeneratedColumn<String>(
+    'artist_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    trackId,
+    genre,
+    style,
+    shownGenre,
+    shownStyle,
+    source,
+    tableVersion,
+    artistKey,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'genre_picks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GenrePickRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    }
+    if (data.containsKey('genre')) {
+      context.handle(
+        _genreMeta,
+        genre.isAcceptableOrUnknown(data['genre']!, _genreMeta),
+      );
+    }
+    if (data.containsKey('style')) {
+      context.handle(
+        _styleMeta,
+        style.isAcceptableOrUnknown(data['style']!, _styleMeta),
+      );
+    }
+    if (data.containsKey('shown_genre')) {
+      context.handle(
+        _shownGenreMeta,
+        shownGenre.isAcceptableOrUnknown(data['shown_genre']!, _shownGenreMeta),
+      );
+    }
+    if (data.containsKey('shown_style')) {
+      context.handle(
+        _shownStyleMeta,
+        shownStyle.isAcceptableOrUnknown(data['shown_style']!, _shownStyleMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('table_version')) {
+      context.handle(
+        _tableVersionMeta,
+        tableVersion.isAcceptableOrUnknown(
+          data['table_version']!,
+          _tableVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_tableVersionMeta);
+    }
+    if (data.containsKey('artist_key')) {
+      context.handle(
+        _artistKeyMeta,
+        artistKey.isAcceptableOrUnknown(data['artist_key']!, _artistKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_artistKeyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {trackId};
+  @override
+  GenrePickRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GenrePickRow(
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}track_id'],
+      )!,
+      genre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}genre'],
+      ),
+      style: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}style'],
+      ),
+      shownGenre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shown_genre'],
+      ),
+      shownStyle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shown_style'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source'],
+      )!,
+      tableVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}table_version'],
+      )!,
+      artistKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artist_key'],
+      )!,
+    );
+  }
+
+  @override
+  $GenrePicksTable createAlias(String alias) {
+    return $GenrePicksTable(attachedDatabase, alias);
+  }
+}
+
+class GenrePickRow extends DataClass implements Insertable<GenrePickRow> {
+  final int trackId;
+
+  /// Before the user's merges; ids of `genre_table.dart`. Null = no genre.
+  final String? genre;
+  final String? style;
+
+  /// After the merges: what the app shows and counts.
+  final String? shownGenre;
+  final String? shownStyle;
+
+  /// 0 the file · 1 an online source · 2 chosen by hand (never recomputed).
+  final int source;
+  final int tableVersion;
+  final String artistKey;
+  const GenrePickRow({
+    required this.trackId,
+    this.genre,
+    this.style,
+    this.shownGenre,
+    this.shownStyle,
+    required this.source,
+    required this.tableVersion,
+    required this.artistKey,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['track_id'] = Variable<int>(trackId);
+    if (!nullToAbsent || genre != null) {
+      map['genre'] = Variable<String>(genre);
+    }
+    if (!nullToAbsent || style != null) {
+      map['style'] = Variable<String>(style);
+    }
+    if (!nullToAbsent || shownGenre != null) {
+      map['shown_genre'] = Variable<String>(shownGenre);
+    }
+    if (!nullToAbsent || shownStyle != null) {
+      map['shown_style'] = Variable<String>(shownStyle);
+    }
+    map['source'] = Variable<int>(source);
+    map['table_version'] = Variable<int>(tableVersion);
+    map['artist_key'] = Variable<String>(artistKey);
+    return map;
+  }
+
+  GenrePicksCompanion toCompanion(bool nullToAbsent) {
+    return GenrePicksCompanion(
+      trackId: Value(trackId),
+      genre: genre == null && nullToAbsent
+          ? const Value.absent()
+          : Value(genre),
+      style: style == null && nullToAbsent
+          ? const Value.absent()
+          : Value(style),
+      shownGenre: shownGenre == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shownGenre),
+      shownStyle: shownStyle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shownStyle),
+      source: Value(source),
+      tableVersion: Value(tableVersion),
+      artistKey: Value(artistKey),
+    );
+  }
+
+  factory GenrePickRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GenrePickRow(
+      trackId: serializer.fromJson<int>(json['trackId']),
+      genre: serializer.fromJson<String?>(json['genre']),
+      style: serializer.fromJson<String?>(json['style']),
+      shownGenre: serializer.fromJson<String?>(json['shownGenre']),
+      shownStyle: serializer.fromJson<String?>(json['shownStyle']),
+      source: serializer.fromJson<int>(json['source']),
+      tableVersion: serializer.fromJson<int>(json['tableVersion']),
+      artistKey: serializer.fromJson<String>(json['artistKey']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'trackId': serializer.toJson<int>(trackId),
+      'genre': serializer.toJson<String?>(genre),
+      'style': serializer.toJson<String?>(style),
+      'shownGenre': serializer.toJson<String?>(shownGenre),
+      'shownStyle': serializer.toJson<String?>(shownStyle),
+      'source': serializer.toJson<int>(source),
+      'tableVersion': serializer.toJson<int>(tableVersion),
+      'artistKey': serializer.toJson<String>(artistKey),
+    };
+  }
+
+  GenrePickRow copyWith({
+    int? trackId,
+    Value<String?> genre = const Value.absent(),
+    Value<String?> style = const Value.absent(),
+    Value<String?> shownGenre = const Value.absent(),
+    Value<String?> shownStyle = const Value.absent(),
+    int? source,
+    int? tableVersion,
+    String? artistKey,
+  }) => GenrePickRow(
+    trackId: trackId ?? this.trackId,
+    genre: genre.present ? genre.value : this.genre,
+    style: style.present ? style.value : this.style,
+    shownGenre: shownGenre.present ? shownGenre.value : this.shownGenre,
+    shownStyle: shownStyle.present ? shownStyle.value : this.shownStyle,
+    source: source ?? this.source,
+    tableVersion: tableVersion ?? this.tableVersion,
+    artistKey: artistKey ?? this.artistKey,
+  );
+  GenrePickRow copyWithCompanion(GenrePicksCompanion data) {
+    return GenrePickRow(
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+      genre: data.genre.present ? data.genre.value : this.genre,
+      style: data.style.present ? data.style.value : this.style,
+      shownGenre: data.shownGenre.present
+          ? data.shownGenre.value
+          : this.shownGenre,
+      shownStyle: data.shownStyle.present
+          ? data.shownStyle.value
+          : this.shownStyle,
+      source: data.source.present ? data.source.value : this.source,
+      tableVersion: data.tableVersion.present
+          ? data.tableVersion.value
+          : this.tableVersion,
+      artistKey: data.artistKey.present ? data.artistKey.value : this.artistKey,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenrePickRow(')
+          ..write('trackId: $trackId, ')
+          ..write('genre: $genre, ')
+          ..write('style: $style, ')
+          ..write('shownGenre: $shownGenre, ')
+          ..write('shownStyle: $shownStyle, ')
+          ..write('source: $source, ')
+          ..write('tableVersion: $tableVersion, ')
+          ..write('artistKey: $artistKey')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    trackId,
+    genre,
+    style,
+    shownGenre,
+    shownStyle,
+    source,
+    tableVersion,
+    artistKey,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GenrePickRow &&
+          other.trackId == this.trackId &&
+          other.genre == this.genre &&
+          other.style == this.style &&
+          other.shownGenre == this.shownGenre &&
+          other.shownStyle == this.shownStyle &&
+          other.source == this.source &&
+          other.tableVersion == this.tableVersion &&
+          other.artistKey == this.artistKey);
+}
+
+class GenrePicksCompanion extends UpdateCompanion<GenrePickRow> {
+  final Value<int> trackId;
+  final Value<String?> genre;
+  final Value<String?> style;
+  final Value<String?> shownGenre;
+  final Value<String?> shownStyle;
+  final Value<int> source;
+  final Value<int> tableVersion;
+  final Value<String> artistKey;
+  const GenrePicksCompanion({
+    this.trackId = const Value.absent(),
+    this.genre = const Value.absent(),
+    this.style = const Value.absent(),
+    this.shownGenre = const Value.absent(),
+    this.shownStyle = const Value.absent(),
+    this.source = const Value.absent(),
+    this.tableVersion = const Value.absent(),
+    this.artistKey = const Value.absent(),
+  });
+  GenrePicksCompanion.insert({
+    this.trackId = const Value.absent(),
+    this.genre = const Value.absent(),
+    this.style = const Value.absent(),
+    this.shownGenre = const Value.absent(),
+    this.shownStyle = const Value.absent(),
+    required int source,
+    required int tableVersion,
+    required String artistKey,
+  }) : source = Value(source),
+       tableVersion = Value(tableVersion),
+       artistKey = Value(artistKey);
+  static Insertable<GenrePickRow> custom({
+    Expression<int>? trackId,
+    Expression<String>? genre,
+    Expression<String>? style,
+    Expression<String>? shownGenre,
+    Expression<String>? shownStyle,
+    Expression<int>? source,
+    Expression<int>? tableVersion,
+    Expression<String>? artistKey,
+  }) {
+    return RawValuesInsertable({
+      if (trackId != null) 'track_id': trackId,
+      if (genre != null) 'genre': genre,
+      if (style != null) 'style': style,
+      if (shownGenre != null) 'shown_genre': shownGenre,
+      if (shownStyle != null) 'shown_style': shownStyle,
+      if (source != null) 'source': source,
+      if (tableVersion != null) 'table_version': tableVersion,
+      if (artistKey != null) 'artist_key': artistKey,
+    });
+  }
+
+  GenrePicksCompanion copyWith({
+    Value<int>? trackId,
+    Value<String?>? genre,
+    Value<String?>? style,
+    Value<String?>? shownGenre,
+    Value<String?>? shownStyle,
+    Value<int>? source,
+    Value<int>? tableVersion,
+    Value<String>? artistKey,
+  }) {
+    return GenrePicksCompanion(
+      trackId: trackId ?? this.trackId,
+      genre: genre ?? this.genre,
+      style: style ?? this.style,
+      shownGenre: shownGenre ?? this.shownGenre,
+      shownStyle: shownStyle ?? this.shownStyle,
+      source: source ?? this.source,
+      tableVersion: tableVersion ?? this.tableVersion,
+      artistKey: artistKey ?? this.artistKey,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (trackId.present) {
+      map['track_id'] = Variable<int>(trackId.value);
+    }
+    if (genre.present) {
+      map['genre'] = Variable<String>(genre.value);
+    }
+    if (style.present) {
+      map['style'] = Variable<String>(style.value);
+    }
+    if (shownGenre.present) {
+      map['shown_genre'] = Variable<String>(shownGenre.value);
+    }
+    if (shownStyle.present) {
+      map['shown_style'] = Variable<String>(shownStyle.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<int>(source.value);
+    }
+    if (tableVersion.present) {
+      map['table_version'] = Variable<int>(tableVersion.value);
+    }
+    if (artistKey.present) {
+      map['artist_key'] = Variable<String>(artistKey.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenrePicksCompanion(')
+          ..write('trackId: $trackId, ')
+          ..write('genre: $genre, ')
+          ..write('style: $style, ')
+          ..write('shownGenre: $shownGenre, ')
+          ..write('shownStyle: $shownStyle, ')
+          ..write('source: $source, ')
+          ..write('tableVersion: $tableVersion, ')
+          ..write('artistKey: $artistKey')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GenreLabelsTable extends GenreLabels
+    with TableInfo<$GenreLabelsTable, GenreLabelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GenreLabelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scopeKeyMeta = const VerificationMeta(
+    'scopeKey',
+  );
+  @override
+  late final GeneratedColumn<String> scopeKey = GeneratedColumn<String>(
+    'scope_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<int> source = GeneratedColumn<int>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _weightMeta = const VerificationMeta('weight');
+  @override
+  late final GeneratedColumn<int> weight = GeneratedColumn<int>(
+    'weight',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [scopeKey, source, label, weight];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'genre_labels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GenreLabelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('scope_key')) {
+      context.handle(
+        _scopeKeyMeta,
+        scopeKey.isAcceptableOrUnknown(data['scope_key']!, _scopeKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeKeyMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('weight')) {
+      context.handle(
+        _weightMeta,
+        weight.isAcceptableOrUnknown(data['weight']!, _weightMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weightMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scopeKey, source, label};
+  @override
+  GenreLabelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GenreLabelRow(
+      scopeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope_key'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      weight: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weight'],
+      )!,
+    );
+  }
+
+  @override
+  $GenreLabelsTable createAlias(String alias) {
+    return $GenreLabelsTable(attachedDatabase, alias);
+  }
+}
+
+class GenreLabelRow extends DataClass implements Insertable<GenreLabelRow> {
+  final String scopeKey;
+
+  /// `GenreSource.index`.
+  final int source;
+  final String label;
+  final int weight;
+  const GenreLabelRow({
+    required this.scopeKey,
+    required this.source,
+    required this.label,
+    required this.weight,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['scope_key'] = Variable<String>(scopeKey);
+    map['source'] = Variable<int>(source);
+    map['label'] = Variable<String>(label);
+    map['weight'] = Variable<int>(weight);
+    return map;
+  }
+
+  GenreLabelsCompanion toCompanion(bool nullToAbsent) {
+    return GenreLabelsCompanion(
+      scopeKey: Value(scopeKey),
+      source: Value(source),
+      label: Value(label),
+      weight: Value(weight),
+    );
+  }
+
+  factory GenreLabelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GenreLabelRow(
+      scopeKey: serializer.fromJson<String>(json['scopeKey']),
+      source: serializer.fromJson<int>(json['source']),
+      label: serializer.fromJson<String>(json['label']),
+      weight: serializer.fromJson<int>(json['weight']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'scopeKey': serializer.toJson<String>(scopeKey),
+      'source': serializer.toJson<int>(source),
+      'label': serializer.toJson<String>(label),
+      'weight': serializer.toJson<int>(weight),
+    };
+  }
+
+  GenreLabelRow copyWith({
+    String? scopeKey,
+    int? source,
+    String? label,
+    int? weight,
+  }) => GenreLabelRow(
+    scopeKey: scopeKey ?? this.scopeKey,
+    source: source ?? this.source,
+    label: label ?? this.label,
+    weight: weight ?? this.weight,
+  );
+  GenreLabelRow copyWithCompanion(GenreLabelsCompanion data) {
+    return GenreLabelRow(
+      scopeKey: data.scopeKey.present ? data.scopeKey.value : this.scopeKey,
+      source: data.source.present ? data.source.value : this.source,
+      label: data.label.present ? data.label.value : this.label,
+      weight: data.weight.present ? data.weight.value : this.weight,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenreLabelRow(')
+          ..write('scopeKey: $scopeKey, ')
+          ..write('source: $source, ')
+          ..write('label: $label, ')
+          ..write('weight: $weight')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(scopeKey, source, label, weight);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GenreLabelRow &&
+          other.scopeKey == this.scopeKey &&
+          other.source == this.source &&
+          other.label == this.label &&
+          other.weight == this.weight);
+}
+
+class GenreLabelsCompanion extends UpdateCompanion<GenreLabelRow> {
+  final Value<String> scopeKey;
+  final Value<int> source;
+  final Value<String> label;
+  final Value<int> weight;
+  final Value<int> rowid;
+  const GenreLabelsCompanion({
+    this.scopeKey = const Value.absent(),
+    this.source = const Value.absent(),
+    this.label = const Value.absent(),
+    this.weight = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GenreLabelsCompanion.insert({
+    required String scopeKey,
+    required int source,
+    required String label,
+    required int weight,
+    this.rowid = const Value.absent(),
+  }) : scopeKey = Value(scopeKey),
+       source = Value(source),
+       label = Value(label),
+       weight = Value(weight);
+  static Insertable<GenreLabelRow> custom({
+    Expression<String>? scopeKey,
+    Expression<int>? source,
+    Expression<String>? label,
+    Expression<int>? weight,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scopeKey != null) 'scope_key': scopeKey,
+      if (source != null) 'source': source,
+      if (label != null) 'label': label,
+      if (weight != null) 'weight': weight,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GenreLabelsCompanion copyWith({
+    Value<String>? scopeKey,
+    Value<int>? source,
+    Value<String>? label,
+    Value<int>? weight,
+    Value<int>? rowid,
+  }) {
+    return GenreLabelsCompanion(
+      scopeKey: scopeKey ?? this.scopeKey,
+      source: source ?? this.source,
+      label: label ?? this.label,
+      weight: weight ?? this.weight,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scopeKey.present) {
+      map['scope_key'] = Variable<String>(scopeKey.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<int>(source.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (weight.present) {
+      map['weight'] = Variable<int>(weight.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenreLabelsCompanion(')
+          ..write('scopeKey: $scopeKey, ')
+          ..write('source: $source, ')
+          ..write('label: $label, ')
+          ..write('weight: $weight, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GenreRulesTable extends GenreRules
+    with TableInfo<$GenreRulesTable, GenreRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GenreRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mergedIntoMeta = const VerificationMeta(
+    'mergedInto',
+  );
+  @override
+  late final GeneratedColumn<String> mergedInto = GeneratedColumn<String>(
+    'merged_into',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, mergedInto];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'genre_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GenreRule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('merged_into')) {
+      context.handle(
+        _mergedIntoMeta,
+        mergedInto.isAcceptableOrUnknown(data['merged_into']!, _mergedIntoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GenreRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GenreRule(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+      mergedInto: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}merged_into'],
+      ),
+    );
+  }
+
+  @override
+  $GenreRulesTable createAlias(String alias) {
+    return $GenreRulesTable(attachedDatabase, alias);
+  }
+}
+
+class GenreRule extends DataClass implements Insertable<GenreRule> {
+  final String id;
+  final String? name;
+  final String? mergedInto;
+  const GenreRule({required this.id, this.name, this.mergedInto});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    if (!nullToAbsent || mergedInto != null) {
+      map['merged_into'] = Variable<String>(mergedInto);
+    }
+    return map;
+  }
+
+  GenreRulesCompanion toCompanion(bool nullToAbsent) {
+    return GenreRulesCompanion(
+      id: Value(id),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      mergedInto: mergedInto == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mergedInto),
+    );
+  }
+
+  factory GenreRule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GenreRule(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String?>(json['name']),
+      mergedInto: serializer.fromJson<String?>(json['mergedInto']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String?>(name),
+      'mergedInto': serializer.toJson<String?>(mergedInto),
+    };
+  }
+
+  GenreRule copyWith({
+    String? id,
+    Value<String?> name = const Value.absent(),
+    Value<String?> mergedInto = const Value.absent(),
+  }) => GenreRule(
+    id: id ?? this.id,
+    name: name.present ? name.value : this.name,
+    mergedInto: mergedInto.present ? mergedInto.value : this.mergedInto,
+  );
+  GenreRule copyWithCompanion(GenreRulesCompanion data) {
+    return GenreRule(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      mergedInto: data.mergedInto.present
+          ? data.mergedInto.value
+          : this.mergedInto,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenreRule(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('mergedInto: $mergedInto')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, mergedInto);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GenreRule &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.mergedInto == this.mergedInto);
+}
+
+class GenreRulesCompanion extends UpdateCompanion<GenreRule> {
+  final Value<String> id;
+  final Value<String?> name;
+  final Value<String?> mergedInto;
+  final Value<int> rowid;
+  const GenreRulesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.mergedInto = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GenreRulesCompanion.insert({
+    required String id,
+    this.name = const Value.absent(),
+    this.mergedInto = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id);
+  static Insertable<GenreRule> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? mergedInto,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (mergedInto != null) 'merged_into': mergedInto,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GenreRulesCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? name,
+    Value<String?>? mergedInto,
+    Value<int>? rowid,
+  }) {
+    return GenreRulesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      mergedInto: mergedInto ?? this.mergedInto,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (mergedInto.present) {
+      map['merged_into'] = Variable<String>(mergedInto.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GenreRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('mergedInto: $mergedInto, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -15338,6 +16428,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TrackUserMarksTable trackUserMarks = $TrackUserMarksTable(this);
   late final $NotDuplicatePairsTable notDuplicatePairs =
       $NotDuplicatePairsTable(this);
+  late final $GenrePicksTable genrePicks = $GenrePicksTable(this);
+  late final $GenreLabelsTable genreLabels = $GenreLabelsTable(this);
+  late final $GenreRulesTable genreRules = $GenreRulesTable(this);
   late final Index tracksAlbumKey = Index(
     'tracks_album_key',
     'CREATE INDEX tracks_album_key ON tracks (album_key)',
@@ -15414,6 +16507,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'not_duplicate_pairs_b',
     'CREATE INDEX not_duplicate_pairs_b ON not_duplicate_pairs (track_b)',
   );
+  late final Index genrePicksShown = Index(
+    'genre_picks_shown',
+    'CREATE INDEX genre_picks_shown ON genre_picks (shown_genre, shown_style)',
+  );
+  late final Index genrePicksArtist = Index(
+    'genre_picks_artist',
+    'CREATE INDEX genre_picks_artist ON genre_picks (artist_key)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -15448,6 +16549,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     deviceTracks,
     trackUserMarks,
     notDuplicatePairs,
+    genrePicks,
+    genreLabels,
+    genreRules,
     tracksAlbumKey,
     tracksArtist,
     tracksFavorite,
@@ -15467,6 +16571,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     trackGenresGenre,
     deviceTracksTrack,
     notDuplicatePairsB,
+    genrePicksShown,
+    genrePicksArtist,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -15581,6 +16687,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('not_duplicate_pairs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('genre_picks', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -15858,6 +16971,24 @@ final class $$TracksTableReferences
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_trackUserMarksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GenrePicksTable, List<GenrePickRow>>
+  _genrePicksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.genrePicks,
+    aliasName: 'tracks__id__genre_picks__track_id',
+  );
+
+  $$GenrePicksTableProcessedTableManager get genrePicksRefs {
+    final manager = $$GenrePicksTableTableManager(
+      $_db,
+      $_db.genrePicks,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_genrePicksRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -16334,6 +17465,31 @@ class $$TracksTableFilterComposer
           }) => $$TrackUserMarksTableFilterComposer(
             $db: $db,
             $table: $db.trackUserMarks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> genrePicksRefs(
+    Expression<bool> Function($$GenrePicksTableFilterComposer f) f,
+  ) {
+    final $$GenrePicksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.genrePicks,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenrePicksTableFilterComposer(
+            $db: $db,
+            $table: $db.genrePicks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -17026,6 +18182,31 @@ class $$TracksTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> genrePicksRefs<T extends Object>(
+    Expression<T> Function($$GenrePicksTableAnnotationComposer a) f,
+  ) {
+    final $$GenrePicksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.genrePicks,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GenrePicksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.genrePicks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TracksTableTableManager
@@ -17051,6 +18232,7 @@ class $$TracksTableTableManager
             bool trackGenresRefs,
             bool deviceTracksRefs,
             bool trackUserMarksRefs,
+            bool genrePicksRefs,
           })
         > {
   $$TracksTableTableManager(_$AppDatabase db, $TracksTable table)
@@ -17287,6 +18469,7 @@ class $$TracksTableTableManager
                 trackGenresRefs = false,
                 deviceTracksRefs = false,
                 trackUserMarksRefs = false,
+                genrePicksRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -17300,6 +18483,7 @@ class $$TracksTableTableManager
                     if (trackGenresRefs) db.trackGenres,
                     if (deviceTracksRefs) db.deviceTracks,
                     if (trackUserMarksRefs) db.trackUserMarks,
+                    if (genrePicksRefs) db.genrePicks,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -17480,6 +18664,26 @@ class $$TracksTableTableManager
                           referencedColumn: 'track_id',
                           typedResults: items,
                         ),
+                      if (genrePicksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Track,
+                          $TracksTable,
+                          GenrePickRow,
+                          $GenrePicksTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TracksTableReferences
+                              ._genrePicksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).genrePicksRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -17510,6 +18714,7 @@ typedef $$TracksTableProcessedTableManager =
         bool trackGenresRefs,
         bool deviceTracksRefs,
         bool trackUserMarksRefs,
+        bool genrePicksRefs,
       })
     >;
 typedef $$FoldersTableCreateCompanionBuilder = FoldersCompanion Function({
@@ -26502,6 +27707,734 @@ typedef $$NotDuplicatePairsTableProcessedTableManager =
       NotDuplicatePair,
       PrefetchHooks Function({bool trackA, bool trackB})
     >;
+typedef $$GenrePicksTableCreateCompanionBuilder = GenrePicksCompanion Function({
+  Value<int> trackId,
+  Value<String?> genre,
+  Value<String?> style,
+  Value<String?> shownGenre,
+  Value<String?> shownStyle,
+  required int source,
+  required int tableVersion,
+  required String artistKey,
+});
+typedef $$GenrePicksTableUpdateCompanionBuilder = GenrePicksCompanion Function({
+  Value<int> trackId,
+  Value<String?> genre,
+  Value<String?> style,
+  Value<String?> shownGenre,
+  Value<String?> shownStyle,
+  Value<int> source,
+  Value<int> tableVersion,
+  Value<String> artistKey,
+});
+
+final class $$GenrePicksTableReferences
+    extends BaseReferences<_$AppDatabase, $GenrePicksTable, GenrePickRow> {
+  $$GenrePicksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TracksTable _trackIdTable(_$AppDatabase db) =>
+      db.tracks.createAlias('genre_picks__track_id__tracks__id');
+
+  $$TracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<int>('track_id')!;
+
+    final manager = $$TracksTableTableManager(
+      $_db,
+      $_db.tracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GenrePicksTableFilterComposer
+    extends Composer<_$AppDatabase, $GenrePicksTable> {
+  $$GenrePicksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get genre => $composableBuilder(
+    column: $table.genre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get style => $composableBuilder(
+    column: $table.style,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shownGenre => $composableBuilder(
+    column: $table.shownGenre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shownStyle => $composableBuilder(
+    column: $table.shownStyle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tableVersion => $composableBuilder(
+    column: $table.tableVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get artistKey => $composableBuilder(
+    column: $table.artistKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TracksTableFilterComposer get trackId {
+    final $$TracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableFilterComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenrePicksTableOrderingComposer
+    extends Composer<_$AppDatabase, $GenrePicksTable> {
+  $$GenrePicksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get genre => $composableBuilder(
+    column: $table.genre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get style => $composableBuilder(
+    column: $table.style,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shownGenre => $composableBuilder(
+    column: $table.shownGenre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shownStyle => $composableBuilder(
+    column: $table.shownStyle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tableVersion => $composableBuilder(
+    column: $table.tableVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get artistKey => $composableBuilder(
+    column: $table.artistKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TracksTableOrderingComposer get trackId {
+    final $$TracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenrePicksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GenrePicksTable> {
+  $$GenrePicksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get genre =>
+      $composableBuilder(column: $table.genre, builder: (column) => column);
+
+  GeneratedColumn<String> get style =>
+      $composableBuilder(column: $table.style, builder: (column) => column);
+
+  GeneratedColumn<String> get shownGenre => $composableBuilder(
+    column: $table.shownGenre,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get shownStyle => $composableBuilder(
+    column: $table.shownStyle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get tableVersion => $composableBuilder(
+    column: $table.tableVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get artistKey =>
+      $composableBuilder(column: $table.artistKey, builder: (column) => column);
+
+  $$TracksTableAnnotationComposer get trackId {
+    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GenrePicksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GenrePicksTable,
+          GenrePickRow,
+          $$GenrePicksTableFilterComposer,
+          $$GenrePicksTableOrderingComposer,
+          $$GenrePicksTableAnnotationComposer,
+          $$GenrePicksTableCreateCompanionBuilder,
+          $$GenrePicksTableUpdateCompanionBuilder,
+          (GenrePickRow, $$GenrePicksTableReferences),
+          GenrePickRow,
+          PrefetchHooks Function({bool trackId})
+        > {
+  $$GenrePicksTableTableManager(_$AppDatabase db, $GenrePicksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GenrePicksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GenrePicksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GenrePicksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> trackId = const Value.absent(),
+                Value<String?> genre = const Value.absent(),
+                Value<String?> style = const Value.absent(),
+                Value<String?> shownGenre = const Value.absent(),
+                Value<String?> shownStyle = const Value.absent(),
+                Value<int> source = const Value.absent(),
+                Value<int> tableVersion = const Value.absent(),
+                Value<String> artistKey = const Value.absent(),
+              }) => GenrePicksCompanion(
+                trackId: trackId,
+                genre: genre,
+                style: style,
+                shownGenre: shownGenre,
+                shownStyle: shownStyle,
+                source: source,
+                tableVersion: tableVersion,
+                artistKey: artistKey,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> trackId = const Value.absent(),
+                Value<String?> genre = const Value.absent(),
+                Value<String?> style = const Value.absent(),
+                Value<String?> shownGenre = const Value.absent(),
+                Value<String?> shownStyle = const Value.absent(),
+                required int source,
+                required int tableVersion,
+                required String artistKey,
+              }) => GenrePicksCompanion.insert(
+                trackId: trackId,
+                genre: genre,
+                style: style,
+                shownGenre: shownGenre,
+                shownStyle: shownStyle,
+                source: source,
+                tableVersion: tableVersion,
+                artistKey: artistKey,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GenrePicksTable, GenrePickRow>(table),
+                  $$GenrePicksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.trackId,
+                        referencedTable: $$GenrePicksTableReferences
+                            ._trackIdTable(db),
+                        referencedColumn: $$GenrePicksTableReferences
+                            ._trackIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GenrePicksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GenrePicksTable,
+      GenrePickRow,
+      $$GenrePicksTableFilterComposer,
+      $$GenrePicksTableOrderingComposer,
+      $$GenrePicksTableAnnotationComposer,
+      $$GenrePicksTableCreateCompanionBuilder,
+      $$GenrePicksTableUpdateCompanionBuilder,
+      (GenrePickRow, $$GenrePicksTableReferences),
+      GenrePickRow,
+      PrefetchHooks Function({bool trackId})
+    >;
+typedef $$GenreLabelsTableCreateCompanionBuilder =
+    GenreLabelsCompanion Function({
+      required String scopeKey,
+      required int source,
+      required String label,
+      required int weight,
+      Value<int> rowid,
+    });
+typedef $$GenreLabelsTableUpdateCompanionBuilder =
+    GenreLabelsCompanion Function({
+      Value<String> scopeKey,
+      Value<int> source,
+      Value<String> label,
+      Value<int> weight,
+      Value<int> rowid,
+    });
+
+class $$GenreLabelsTableFilterComposer
+    extends Composer<_$AppDatabase, $GenreLabelsTable> {
+  $$GenreLabelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get scopeKey => $composableBuilder(
+    column: $table.scopeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get weight => $composableBuilder(
+    column: $table.weight,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GenreLabelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GenreLabelsTable> {
+  $$GenreLabelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get scopeKey => $composableBuilder(
+    column: $table.scopeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get weight => $composableBuilder(
+    column: $table.weight,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GenreLabelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GenreLabelsTable> {
+  $$GenreLabelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get scopeKey =>
+      $composableBuilder(column: $table.scopeKey, builder: (column) => column);
+
+  GeneratedColumn<int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<int> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => column);
+}
+
+class $$GenreLabelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GenreLabelsTable,
+          GenreLabelRow,
+          $$GenreLabelsTableFilterComposer,
+          $$GenreLabelsTableOrderingComposer,
+          $$GenreLabelsTableAnnotationComposer,
+          $$GenreLabelsTableCreateCompanionBuilder,
+          $$GenreLabelsTableUpdateCompanionBuilder,
+          (
+            GenreLabelRow,
+            BaseReferences<_$AppDatabase, $GenreLabelsTable, GenreLabelRow>,
+          ),
+          GenreLabelRow,
+          PrefetchHooks Function()
+        > {
+  $$GenreLabelsTableTableManager(_$AppDatabase db, $GenreLabelsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GenreLabelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GenreLabelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GenreLabelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> scopeKey = const Value.absent(),
+                Value<int> source = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int> weight = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GenreLabelsCompanion(
+                scopeKey: scopeKey,
+                source: source,
+                label: label,
+                weight: weight,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String scopeKey,
+                required int source,
+                required String label,
+                required int weight,
+                Value<int> rowid = const Value.absent(),
+              }) => GenreLabelsCompanion.insert(
+                scopeKey: scopeKey,
+                source: source,
+                label: label,
+                weight: weight,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GenreLabelsTable, GenreLabelRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $GenreLabelsTable,
+                    GenreLabelRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GenreLabelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GenreLabelsTable,
+      GenreLabelRow,
+      $$GenreLabelsTableFilterComposer,
+      $$GenreLabelsTableOrderingComposer,
+      $$GenreLabelsTableAnnotationComposer,
+      $$GenreLabelsTableCreateCompanionBuilder,
+      $$GenreLabelsTableUpdateCompanionBuilder,
+      (
+        GenreLabelRow,
+        BaseReferences<_$AppDatabase, $GenreLabelsTable, GenreLabelRow>,
+      ),
+      GenreLabelRow,
+      PrefetchHooks Function()
+    >;
+typedef $$GenreRulesTableCreateCompanionBuilder = GenreRulesCompanion Function({
+  required String id,
+  Value<String?> name,
+  Value<String?> mergedInto,
+  Value<int> rowid,
+});
+typedef $$GenreRulesTableUpdateCompanionBuilder = GenreRulesCompanion Function({
+  Value<String> id,
+  Value<String?> name,
+  Value<String?> mergedInto,
+  Value<int> rowid,
+});
+
+class $$GenreRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $GenreRulesTable> {
+  $$GenreRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mergedInto => $composableBuilder(
+    column: $table.mergedInto,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GenreRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $GenreRulesTable> {
+  $$GenreRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mergedInto => $composableBuilder(
+    column: $table.mergedInto,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GenreRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GenreRulesTable> {
+  $$GenreRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get mergedInto => $composableBuilder(
+    column: $table.mergedInto,
+    builder: (column) => column,
+  );
+}
+
+class $$GenreRulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GenreRulesTable,
+          GenreRule,
+          $$GenreRulesTableFilterComposer,
+          $$GenreRulesTableOrderingComposer,
+          $$GenreRulesTableAnnotationComposer,
+          $$GenreRulesTableCreateCompanionBuilder,
+          $$GenreRulesTableUpdateCompanionBuilder,
+          (
+            GenreRule,
+            BaseReferences<_$AppDatabase, $GenreRulesTable, GenreRule>,
+          ),
+          GenreRule,
+          PrefetchHooks Function()
+        > {
+  $$GenreRulesTableTableManager(_$AppDatabase db, $GenreRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GenreRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GenreRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GenreRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<String?> mergedInto = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GenreRulesCompanion(
+                id: id,
+                name: name,
+                mergedInto: mergedInto,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> name = const Value.absent(),
+                Value<String?> mergedInto = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GenreRulesCompanion.insert(
+                id: id,
+                name: name,
+                mergedInto: mergedInto,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GenreRulesTable, GenreRule>(table),
+                  BaseReferences<_$AppDatabase, $GenreRulesTable, GenreRule>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GenreRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GenreRulesTable,
+      GenreRule,
+      $$GenreRulesTableFilterComposer,
+      $$GenreRulesTableOrderingComposer,
+      $$GenreRulesTableAnnotationComposer,
+      $$GenreRulesTableCreateCompanionBuilder,
+      $$GenreRulesTableUpdateCompanionBuilder,
+      (GenreRule, BaseReferences<_$AppDatabase, $GenreRulesTable, GenreRule>),
+      GenreRule,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -26564,4 +28497,10 @@ class $AppDatabaseManager {
       $$TrackUserMarksTableTableManager(_db, _db.trackUserMarks);
   $$NotDuplicatePairsTableTableManager get notDuplicatePairs =>
       $$NotDuplicatePairsTableTableManager(_db, _db.notDuplicatePairs);
+  $$GenrePicksTableTableManager get genrePicks =>
+      $$GenrePicksTableTableManager(_db, _db.genrePicks);
+  $$GenreLabelsTableTableManager get genreLabels =>
+      $$GenreLabelsTableTableManager(_db, _db.genreLabels);
+  $$GenreRulesTableTableManager get genreRules =>
+      $$GenreRulesTableTableManager(_db, _db.genreRules);
 }

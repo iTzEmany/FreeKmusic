@@ -12315,4 +12315,64 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get radioInfo => 'Infos zum Sender';
+
+  @override
+  String get genreBigPop => 'Pop';
+
+  @override
+  String get genreBigHipHop => 'Hip-Hop';
+
+  @override
+  String get genreBigRock => 'Rock';
+
+  @override
+  String get genreBigMetal => 'Metal';
+
+  @override
+  String get genreBigElectronic => 'Elektronisch';
+
+  @override
+  String get genreBigRnb => 'R&B und Soul';
+
+  @override
+  String get genreBigSongwriters => 'Liedermacher';
+
+  @override
+  String get genreBigItalian => 'Italienische Musik';
+
+  @override
+  String get genreBigLatin => 'Latin';
+
+  @override
+  String get genreBigReggae => 'Reggae';
+
+  @override
+  String get genreBigJazz => 'Jazz';
+
+  @override
+  String get genreBigBlues => 'Blues';
+
+  @override
+  String get genreBigClassical => 'Klassik';
+
+  @override
+  String get genreBigSoundtrack => 'Filmmusik';
+
+  @override
+  String get genreBigFolk => 'Folk und Country';
+
+  @override
+  String get genreBigReligious => 'Religiöse Musik';
+
+  @override
+  String get genreBigKids => 'Kinder';
+
+  @override
+  String get genreBigOther => 'Sonstige';
+
+  @override
+  String get genreStyleItalianRap => 'Italienischer Rap';
+
+  @override
+  String get genreStyleChristmas => 'Weihnachten';
 }

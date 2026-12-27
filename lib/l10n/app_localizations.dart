@@ -18945,6 +18945,126 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Informazioni sulla radio'**
   String get radioInfo;
+
+  /// No description provided for @genreBigPop.
+  ///
+  /// In it, this message translates to:
+  /// **'Pop'**
+  String get genreBigPop;
+
+  /// No description provided for @genreBigHipHop.
+  ///
+  /// In it, this message translates to:
+  /// **'Hip hop'**
+  String get genreBigHipHop;
+
+  /// No description provided for @genreBigRock.
+  ///
+  /// In it, this message translates to:
+  /// **'Rock'**
+  String get genreBigRock;
+
+  /// No description provided for @genreBigMetal.
+  ///
+  /// In it, this message translates to:
+  /// **'Metal'**
+  String get genreBigMetal;
+
+  /// No description provided for @genreBigElectronic.
+  ///
+  /// In it, this message translates to:
+  /// **'Elettronica'**
+  String get genreBigElectronic;
+
+  /// No description provided for @genreBigRnb.
+  ///
+  /// In it, this message translates to:
+  /// **'R&B e soul'**
+  String get genreBigRnb;
+
+  /// No description provided for @genreBigSongwriters.
+  ///
+  /// In it, this message translates to:
+  /// **'Cantautori'**
+  String get genreBigSongwriters;
+
+  /// No description provided for @genreBigItalian.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica italiana'**
+  String get genreBigItalian;
+
+  /// No description provided for @genreBigLatin.
+  ///
+  /// In it, this message translates to:
+  /// **'Latina'**
+  String get genreBigLatin;
+
+  /// No description provided for @genreBigReggae.
+  ///
+  /// In it, this message translates to:
+  /// **'Reggae'**
+  String get genreBigReggae;
+
+  /// No description provided for @genreBigJazz.
+  ///
+  /// In it, this message translates to:
+  /// **'Jazz'**
+  String get genreBigJazz;
+
+  /// No description provided for @genreBigBlues.
+  ///
+  /// In it, this message translates to:
+  /// **'Blues'**
+  String get genreBigBlues;
+
+  /// No description provided for @genreBigClassical.
+  ///
+  /// In it, this message translates to:
+  /// **'Classica'**
+  String get genreBigClassical;
+
+  /// No description provided for @genreBigSoundtrack.
+  ///
+  /// In it, this message translates to:
+  /// **'Colonne sonore'**
+  String get genreBigSoundtrack;
+
+  /// No description provided for @genreBigFolk.
+  ///
+  /// In it, this message translates to:
+  /// **'Folk e country'**
+  String get genreBigFolk;
+
+  /// No description provided for @genreBigReligious.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica religiosa'**
+  String get genreBigReligious;
+
+  /// No description provided for @genreBigKids.
+  ///
+  /// In it, this message translates to:
+  /// **'Bambini'**
+  String get genreBigKids;
+
+  /// No description provided for @genreBigOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri'**
+  String get genreBigOther;
+
+  /// No description provided for @genreStyleItalianRap.
+  ///
+  /// In it, this message translates to:
+  /// **'Rap italiano'**
+  String get genreStyleItalianRap;
+
+  /// No description provided for @genreStyleChristmas.
+  ///
+  /// In it, this message translates to:
+  /// **'Natale'**
+  String get genreStyleChristmas;
 }
 
 class _AppLocalizationsDelegate
