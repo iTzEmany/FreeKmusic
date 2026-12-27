@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 266 | Podcast |
 | 267 | Radio |
 | 268 | Cronologia con calendario |
 | 269 | Registro |
