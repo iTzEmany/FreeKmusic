@@ -234,6 +234,17 @@ void externalTests() {
     await h.dispose(tester);
   });
 
+  testWidgets('in streaming mode «Scarica tutto» is not offered: the header «+» does that', (tester) async {
+    h = await Harness.create(tester, streamDefault: true);
+    await showExt(tester, _ext(), reopen: true);
+    await emit(tester, 0, TrackReady.online(ytmSong('y0', 'One found')));
+    await tester.tap(find.byKey(const ValueKey('playlist-more')));
+    await settle(tester);
+    expect(find.text('Scarica tutto'), findsNothing);
+    expect(find.text('Aggiorna'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   testWidgets('the menu of an external page has «Aggiungi alla libreria» and «Aggiorna»; saving makes a playlist',
       (tester) async {
     await showExt(tester, _ext());

@@ -1405,9 +1405,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String importPhaseRetry(int seconds) {
-    return 'Nouvel essai dans $seconds s';
-  }
+  String get importPhaseRetry => 'Nouvel essai sous peu';
 
   @override
   String get importPhaseEnriching => 'Enrichissement…';

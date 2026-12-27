@@ -89,6 +89,7 @@ void main() {
     String lang = 'it',
     Size size = const Size(400, 900),
     List<SecondOpinionLine> opinion = const [],
+    bool export = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -103,6 +104,7 @@ void main() {
         secondOpinionJobProvider.overrideWith(() => _Job(opinion)),
         unfinishedImportsProvider.overrideWith((ref) => Stream.value(const [])),
         proposalsProvider.overrideWith((ref) => Stream.value(const [])),
+        logExportProvider.overrideWithValue(export),
       ],
       child: MaterialApp(
         locale: Locale(lang),
@@ -130,6 +132,12 @@ void main() {
     expect(find.text('Ancora niente da mostrare'), findsOneWidget);
     expect(find.textContaining('per 30 giorni'), findsOneWidget);
     expect(trashOff(tester), isTrue);
+  });
+
+  testWidgets('a failed read offers «Esporta diagnostica» outside debug builds', (tester) async {
+    final failed = const ActivityLogState.loading().copyWith(loaded: true, error: StateError('x'));
+    await pump(tester, failed, export: true);
+    expect(find.text('Esporta diagnostica'), findsOneWidget);
   });
 
   testWidgets('a failed read offers «Riprova»', (tester) async {

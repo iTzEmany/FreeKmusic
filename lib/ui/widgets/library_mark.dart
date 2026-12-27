@@ -8,7 +8,6 @@ import '../../data/repositories/track_kinds.dart' show TrackQueueId;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/library_mark_providers.dart';
 import '../../providers/player_streams.dart' show onlineEntriesProvider;
-import '../../providers/youtube_providers.dart' show downloadsProvider;
 import '../../services/online/ytdlp/download_queue.dart';
 import '../theme/tokens.dart';
 import 'library_mark_actions.dart';
@@ -50,61 +49,52 @@ class LibraryMark extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The same song twice in a playlist is one song.
+    final subjects = {for (final s in this.subjects) s.id: s}.values.toList();
     if (subjects.isEmpty) return child ?? const SizedBox.shrink();
     final l = context.l10n;
-    final states = [for (final s in subjects) watchMarkState(ref, s)];
-    final have = states.where((s) => s == MarkState.saved || s == MarkState.downloaded || s == MarkState.userFile).length;
-    final state = states.contains(MarkState.saving)
-        ? MarkState.saving
-        : have < states.length
-        ? (states.contains(MarkState.error) ? MarkState.error : MarkState.add)
-        : states.every((s) => s == MarkState.userFile)
-        ? MarkState.userFile
-        : states.contains(MarkState.saved)
-        ? MarkState.saved
-        : MarkState.downloaded;
+    final (:state, :have, :progress) = ref.watch(markSourcesProvider.select((m) => _collectionState(m, subjects)));
     final partial = state == MarkState.add && have > 0;
     // A download says how far it is.
-    final percent = state != MarkState.saving
-        ? null
-        : ref.watch(downloadsProvider.select((d) => _progress(d, [for (final s in subjects) ...s.keys])));
+    final percent = state == MarkState.saving ? progress : null;
     final label = switch (state) {
-      MarkState.add => partial ? l.markAddRest(states.length - have) : l.addToLibrary,
+      MarkState.add => partial ? l.markAddRest(subjects.length - have) : l.addToLibrary,
       MarkState.saving => percent == null ? l.markSaving : l.downloadBarProgress((percent * 100).round()),
       MarkState.saved => l.markSaved,
       MarkState.downloaded => l.markOnDevice,
       MarkState.userFile => l.markUserFile,
       MarkState.error => l.markError,
     };
-    final VoidCallback? onTap = readOnly || state == MarkState.saving || state == MarkState.userFile
-        ? null
-        : () {
-            if (state == MarkState.add || state == MarkState.error) {
-              fireAndLog(
-                saveToLibraryMark(context, [
-                  for (var i = 0; i < states.length; i++)
-                    if (states[i] == MarkState.add || states[i] == MarkState.error) subjects[i],
-                ]),
-                'library mark save',
-              );
-            } else {
-              fireAndLog(
-                removeFromLibraryMark(context, [
-                  for (var i = 0; i < states.length; i++)
-                    if (states[i] != MarkState.userFile) subjects[i],
-                ]),
-                'library mark remove',
-              );
-            }
-          };
+    void tap() {
+      final m = ref.read(markSourcesProvider);
+      final states = [for (final s in subjects) (s, markStateOf(m, s))];
+      if (state == MarkState.add || state == MarkState.error) {
+        fireAndLog(
+          saveToLibraryMark(
+            context,
+            [for (final (s, st) in states) if (st == MarkState.add || st == MarkState.error) s],
+            collection: look == MarkLook.header || subjects.length > 1,
+          ),
+          'library mark save',
+        );
+      } else {
+        fireAndLog(
+          removeFromLibraryMark(context, [for (final (s, st) in states) if (st != MarkState.userFile) s]),
+          'library mark remove',
+        );
+      }
+    }
+
+    final VoidCallback? onTap = readOnly || state == MarkState.saving || state == MarkState.userFile ? null : tap;
+    // While it works a tap does nothing: it must not reach the cover or the row under the mark.
+    final VoidCallback? absorbed = !readOnly && state == MarkState.saving ? () {} : onTap;
     final muted = quiet && (state == MarkState.saved || state == MarkState.downloaded || state == MarkState.userFile);
     final size = switch (look) {
       MarkLook.cover => muted ? CcDims.gap18 : CcDims.gap20,
       MarkLook.header => CcDims.gap32,
       MarkLook.button => CcDims.gap24,
     };
-    final glyph = _Glyph(state: state, size: size, muted: muted, progress: partial ? have / states.length : percent);
-
+    final glyph = _Glyph(state: state, size: size, muted: muted, progress: partial ? have / subjects.length : percent);
 
     Widget node({Widget? child}) => Semantics(
       container: true,
@@ -115,9 +105,13 @@ class LibraryMark extends ConsumerWidget {
       child: child,
     );
     // Tap only: a long press stays with the cover (preview) and the row (selection).
-    Widget tappable(Widget child) => onTap == null
-        ? child
-        : GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: onTap, child: child);
+    // Always there: a changing tree would remount the cover under it.
+    Widget tappable(Widget child) => GestureDetector(
+      behavior: absorbed == null ? HitTestBehavior.deferToChild : HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: absorbed,
+      child: child,
+    );
     Widget hint(Widget child) => Tooltip(message: label, child: tappable(child));
 
     Widget badge(double box) => Container(
@@ -158,9 +152,33 @@ class LibraryMark extends ConsumerWidget {
   }
 }
 
-double? _progress(List<DownloadItem> all, List<String> keys) {
-  final item = all.where((d) => keys.contains(d.result.indexKey)).lastOrNull;
-  return item?.status == DownloadStatus.downloading ? item!.progress : null;
+/// The one state a whole collection shows, how many of its songs are in, and how far a download is.
+({MarkState state, int have, double? progress}) _collectionState(MarkSources m, List<MarkSubject> subjects) {
+  var have = 0, saving = false, error = false, saved = false, allUserFiles = true;
+  double? progress;
+  for (final s in subjects) {
+    final st = markStateOf(m, s);
+    if (st == MarkState.saved || st == MarkState.downloaded || st == MarkState.userFile) have++;
+    if (st != MarkState.userFile) allUserFiles = false;
+    saved = saved || st == MarkState.saved;
+    error = error || st == MarkState.error;
+    if (st != MarkState.saving) continue;
+    saving = true;
+    for (final k in s.keys) {
+      final d = m.downloads[k];
+      if (d?.status == DownloadStatus.downloading) progress ??= d!.progress;
+    }
+  }
+  final state = saving
+      ? MarkState.saving
+      : have < subjects.length
+      ? (error ? MarkState.error : MarkState.add)
+      : allUserFiles
+      ? MarkState.userFile
+      : saved
+      ? MarkState.saved
+      : MarkState.downloaded;
+  return (state: state, have: have, progress: progress);
 }
 
 /// The mark of a library or queue row: [child] alone for what has none (episodes, radios).

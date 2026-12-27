@@ -820,14 +820,7 @@
       }
     }
   },
-  "importPhaseRetry": "Nuovo tentativo tra {seconds} s",
-  "@importPhaseRetry": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
+  "importPhaseRetry": "Nuovo tentativo a breve",
   "importPhaseEnriching": "Arricchimento…",
   "importPhaseDownloadStart": "Download…",
   "importFilterAll": "Tutti",
@@ -5375,8 +5368,8 @@
   },
   "podcastDeleteFilesBody": "Potrai riscaricarle.",
   "podcastDeleteFiles": "Elimina i file",
-  "podcastMarkHeardMany": "Segna come ascoltate",
-  "podcastMarkNotHeardMany": "Segna come da ascoltare",
+  "podcastMarkHeardMany": "Segna come ascoltati",
+  "podcastMarkNotHeardMany": "Segna come non ascoltati",
   "podcastStateStarted": "Iniziato",
   "podcastStateNotDownloaded": "Non scaricato",
   "podcastNoDescription": "Nessuna descrizione.",
@@ -5384,8 +5377,8 @@
   "podcastFilterDownloaded": "Scaricati",
   "podcastFilterStarted": "Iniziati",
   "podcastEpisodeSearchHint": "Cerca negli episodi",
-  "podcastOrderNewest": "Mostra prima le più recenti",
-  "podcastOrderOldest": "Mostra prima le più vecchie",
+  "podcastOrderNewest": "Mostra prima i più recenti",
+  "podcastOrderOldest": "Mostra prima i più vecchi",
   "podcastFilesNotDeleted": "{count, plural, one{1 file non eliminato} other{{count} file non eliminati}}",
   "@podcastFilesNotDeleted": {
     "placeholders": {

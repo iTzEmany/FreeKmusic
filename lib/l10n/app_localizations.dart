@@ -2374,8 +2374,8 @@ abstract class AppLocalizations {
   /// No description provided for @importPhaseRetry.
   ///
   /// In it, this message translates to:
-  /// **'Nuovo tentativo tra {seconds} s'**
-  String importPhaseRetry(int seconds);
+  /// **'Nuovo tentativo a breve'**
+  String get importPhaseRetry;
 
   /// No description provided for @importPhaseEnriching.
   ///
@@ -12847,13 +12847,13 @@ abstract class AppLocalizations {
   /// No description provided for @podcastMarkHeardMany.
   ///
   /// In it, this message translates to:
-  /// **'Segna come ascoltate'**
+  /// **'Segna come ascoltati'**
   String get podcastMarkHeardMany;
 
   /// No description provided for @podcastMarkNotHeardMany.
   ///
   /// In it, this message translates to:
-  /// **'Segna come da ascoltare'**
+  /// **'Segna come non ascoltati'**
   String get podcastMarkNotHeardMany;
 
   /// No description provided for @podcastStateStarted.
@@ -12901,13 +12901,13 @@ abstract class AppLocalizations {
   /// No description provided for @podcastOrderNewest.
   ///
   /// In it, this message translates to:
-  /// **'Mostra prima le più recenti'**
+  /// **'Mostra prima i più recenti'**
   String get podcastOrderNewest;
 
   /// No description provided for @podcastOrderOldest.
   ///
   /// In it, this message translates to:
-  /// **'Mostra prima le più vecchie'**
+  /// **'Mostra prima i più vecchi'**
   String get podcastOrderOldest;
 
   /// No description provided for @podcastFilesNotDeleted.

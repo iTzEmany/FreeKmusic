@@ -1405,9 +1405,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String importPhaseRetry(int seconds) {
-    return 'Nova tentativa dentro de $seconds s';
-  }
+  String get importPhaseRetry => 'Nova tentativa em breve';
 
   @override
   String get importPhaseEnriching => 'A enriquecer…';
@@ -11643,9 +11641,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count salvas',
-      one: '1 salva',
-      zero: '0 salvas',
+      other: '$count guardadas',
+      one: '1 guardada',
+      zero: '0 guardadas',
     );
     return '$_temp0';
   }

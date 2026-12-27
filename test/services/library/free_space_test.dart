@@ -139,6 +139,14 @@ void main() {
     expect(index.entries, isEmpty);
   });
 
+  test('a downloaded file deleted outside the app goes back to a stream instead of staying', () async {
+    final id = await add('a.mp3', vid: 'a');
+    File((await repo.getById(id))!.path).deleteSync();
+    expect((await svc().freeSpace([id])).freedIds, [id]);
+    expect((await repo.getById(id))!.kind, 2);
+    expect(index.entries, isEmpty);
+  });
+
   test('the playing track is excluded', () async {
     final id = await add('a.mp3', vid: 'a');
     final s = svc(playing: () => {id});

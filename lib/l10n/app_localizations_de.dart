@@ -1390,9 +1390,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String importPhaseRetry(int seconds) {
-    return 'Neuer Versuch in $seconds s';
-  }
+  String get importPhaseRetry => 'Neuer Versuch in Kürze';
 
   @override
   String get importPhaseEnriching => 'Wird angereichert…';

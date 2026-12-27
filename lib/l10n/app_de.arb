@@ -574,7 +574,7 @@
   "activityNone": "Keine Aktivität",
   "importPhaseSearching": "Wird gesucht…",
   "importPhaseDownloading": "Download {percent} %",
-  "importPhaseRetry": "Neuer Versuch in {seconds} s",
+  "importPhaseRetry": "Neuer Versuch in Kürze",
   "importPhaseEnriching": "Wird angereichert…",
   "importPhaseDownloadStart": "Download…",
   "importFilterAll": "Alle",

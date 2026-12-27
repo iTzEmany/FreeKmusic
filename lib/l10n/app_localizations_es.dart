@@ -1391,9 +1391,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String importPhaseRetry(int seconds) {
-    return 'Nuevo intento en $seconds s';
-  }
+  String get importPhaseRetry => 'Nuevo intento en breve';
 
   @override
   String get importPhaseEnriching => 'Enriqueciendo…';
@@ -5214,7 +5212,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityPodcastRefresh => 'Actualizando los podcasts';
 
   @override
-  String get activityRadio => 'Comprobando las radios guardadas';
+  String get activityRadio => 'Comprobando las emisoras guardadas';
 
   @override
   String activityEnrichBackground(int done, int total) {
@@ -5975,7 +5973,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logPodcasts => 'Pódcast actualizados';
 
   @override
-  String get logRadio => 'Radios revisadas';
+  String get logRadio => 'Emisoras revisadas';
 
   @override
   String get logTaskFailed => 'Tarea fallida';
@@ -11756,28 +11754,28 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count radios',
-      one: '1 radio',
+      other: '$count emisoras',
+      one: '1 emisora',
     );
     return '$_temp0';
   }
 
   @override
-  String get radioSavedSearch => 'Buscar radios';
+  String get radioSavedSearch => 'Buscar emisoras';
 
   @override
-  String get radioSavedEmpty => 'No hay radios guardadas';
+  String get radioSavedEmpty => 'No hay emisoras guardadas';
 
   @override
   String get radioSavedEmptyHelp =>
-      'Busca una radio por nombre, por género o en tu zona y guárdala con el corazón: aparecerá aquí.';
+      'Busca una emisora por nombre, por género o en tu zona y guárdala con el corazón: aparecerá aquí.';
 
   @override
-  String get radioSavedLoadFailed => 'No se pueden leer las radios';
+  String get radioSavedLoadFailed => 'No se pueden leer las emisoras';
 
   @override
   String radioSavedNoneMatch(String query) {
-    return 'Ninguna radio guardada con «$query»';
+    return 'Ninguna emisora guardada con «$query»';
   }
 
   @override

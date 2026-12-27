@@ -57,11 +57,6 @@ enum MarkState {
   error,
 }
 
-/// The files the app downloaded, by path (one set for every row).
-final downloadedPathsProvider = Provider<Set<String>>(
-  (ref) => ref.watch(downloadIndexProvider).value?.paths.toSet() ?? const {},
-);
-
 typedef MarkFlags = ({Set<String> busy, Set<String> failed});
 
 /// Saves and removals in progress or failed, by [MarkSubject.id]: shared by every mark of the same song.
@@ -78,29 +73,45 @@ class MarkFlagsNotifier extends Notifier<MarkFlags> {
 
 final markFlagsProvider = NotifierProvider<MarkFlagsNotifier, MarkFlags>(MarkFlagsNotifier.new);
 
-DownloadStatus? _status(List<DownloadItem> all, List<String> keys) =>
-    all.where((d) => keys.contains(d.result.indexKey)).lastOrNull?.status;
+/// Everything a mark reads, as sets and maps built once per change: one mark costs its own keys only,
+/// however long the download list or the library is.
+typedef MarkSources = ({
+  MarkFlags flags,
+  Set<String> paths,
+  Set<String> downloaded,
+  Set<String> saved,
+  Map<String, DownloadItem> downloads,
+});
 
-/// The live state of one song; each mark rebuilds only when its own answer changes.
-MarkState watchMarkState(WidgetRef ref, MarkSubject s) {
-  if (ref.watch(markFlagsProvider.select((f) => f.busy.contains(s.id)))) return MarkState.saving;
+final markSourcesProvider = Provider<MarkSources>((ref) {
+  final index = ref.watch(downloadIndexProvider).value;
+  return (
+    flags: ref.watch(markFlagsProvider),
+    paths: {...?index?.paths},
+    downloaded: {for (final e in index?.entries ?? const <MapEntry<String, String>>[]) e.key},
+    saved: ref.watch(savedStreamKeysProvider).value ?? const {},
+    // The latest item of a key wins.
+    downloads: {for (final d in ref.watch(downloadsProvider)) d.result.indexKey: d},
+  );
+});
+
+/// The state of one song.
+MarkState markStateOf(MarkSources m, MarkSubject s) {
+  if (m.flags.busy.contains(s.id)) return MarkState.saving;
   final path = s.path;
-  if (path != null) {
-    return ref.watch(downloadedPathsProvider.select((p) => p.contains(path))) ? MarkState.downloaded : MarkState.userFile;
+  if (path != null) return m.paths.contains(path) ? MarkState.downloaded : MarkState.userFile;
+  var failed = m.flags.failed.contains(s.id);
+  for (final k in s.keys) {
+    switch (m.downloads[k]?.status) {
+      case DownloadStatus.queued || DownloadStatus.downloading || DownloadStatus.waitingRetry:
+        return MarkState.saving;
+      case DownloadStatus.failed:
+        failed = true;
+      case _:
+    }
   }
-  final download = ref.watch(downloadsProvider.select((d) => _status(d, s.keys)));
-  if (download == DownloadStatus.queued ||
-      download == DownloadStatus.downloading ||
-      download == DownloadStatus.waitingRetry) {
-    return MarkState.saving;
-  }
-  if (ref.watch(downloadIndexProvider.select((i) => s.keys.any((k) => i.value?.pathForKey(k) != null)))) {
-    return MarkState.downloaded;
-  }
-  if (ref.watch(savedStreamKeysProvider.select((v) => s.keys.any((k) => v.value?.contains(k) ?? false)))) {
-    return MarkState.saved;
-  }
+  if (s.keys.any(m.downloaded.contains)) return MarkState.downloaded;
+  if (s.keys.any(m.saved.contains)) return MarkState.saved;
   if (s.owned) return MarkState.userFile;
-  final failed = ref.watch(markFlagsProvider.select((f) => f.failed.contains(s.id)));
-  return failed || download == DownloadStatus.failed ? MarkState.error : MarkState.add;
+  return failed ? MarkState.error : MarkState.add;
 }

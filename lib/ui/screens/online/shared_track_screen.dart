@@ -141,7 +141,7 @@ class _SharedTrackScreenState extends ConsumerState<SharedTrackScreen> {
     final m = lookup.matches.first;
     // «Salvato»: the track is in the library (read from the row while the lookup runs).
     final subject = _subject(m);
-    final state = subject == null ? null : watchMarkState(ref, subject);
+    final state = subject == null ? null : ref.watch(markSourcesProvider.select((m) => markStateOf(m, subject)));
     final saved = state == null
         ? _row.id != null && (ref.watch(sharedTrackSavedProvider(_row.id!)).value ?? false)
         : state == MarkState.saved || state == MarkState.downloaded || state == MarkState.userFile;

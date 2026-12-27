@@ -708,7 +708,7 @@
   "activityNone": "Nenhuma atividade",
   "importPhaseSearching": "A procurar…",
   "importPhaseDownloading": "A transferir {percent} %",
-  "importPhaseRetry": "Nova tentativa dentro de {seconds} s",
+  "importPhaseRetry": "Nova tentativa em breve",
   "importPhaseEnriching": "A enriquecer…",
   "importPhaseDownloadStart": "A transferir…",
   "importFilterAll": "Todos",
@@ -6412,7 +6412,7 @@
       }
     }
   },
-  "libraryRadiosCount": "{count, plural, =0{0 salvas} one{1 salva} other{{count} salvas}}",
+  "libraryRadiosCount": "{count, plural, =0{0 guardadas} one{1 guardada} other{{count} guardadas}}",
   "@libraryRadiosCount": {
     "placeholders": {
       "count": {

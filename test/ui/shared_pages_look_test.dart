@@ -190,6 +190,8 @@ void main() {
     await open(t, const SharedTrackScreen(_track));
     await pumpUntil(t, () => pill('Salva').evaluate().isNotEmpty);
     await t.tap(pill('Salva'));
+    // Two frames: the saved key, then the state the mark derives from it.
+    await t.pump();
     await t.pump();
     expect(pill('Salvato'), findsOneWidget);
     await h.dispose(t);

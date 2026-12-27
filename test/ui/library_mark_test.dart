@@ -1,16 +1,19 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/settings/app_settings.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/providers/free_space_providers.dart';
 import 'package:codecore/providers/library_add_providers.dart';
 import 'package:codecore/providers/library_mark_providers.dart';
-import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider;
+import 'package:codecore/providers/youtube_providers.dart' show downloadIndexProvider, downloadsProvider, DownloadsNotifier;
 import 'package:codecore/services/library/free_space.dart';
 import 'package:codecore/services/online/ytdlp/download_index.dart';
+import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/widgets/library_mark.dart';
 import 'package:drift/drift.dart' show Value;
@@ -43,6 +46,47 @@ class _Free implements FreeSpaceService {
 
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+/// Records how a song was saved; `add` can be held open.
+class _Adder implements LibraryAdder {
+  _Adder([this.hold]);
+  final Completer<bool?>? hold;
+  final added = <String>[], streamed = <String>[];
+  @override
+  bool get streaming => false;
+  @override
+  Future<bool?> add(YtResult r, {String? tag}) {
+    added.add(r.id);
+    return hold?.future ?? Future.value(false);
+  }
+
+  @override
+  Future<int?> saveStreamNow(YtResult r) async {
+    streamed.add(r.id);
+    return 1;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+/// Counts how often a mark asks a download for its key.
+class _Counted extends YtResult {
+  _Counted(String id, this.reads) : super(id: id, title: id, channel: 'ch', duration: null);
+  final List<int> reads;
+  @override
+  String get indexKey {
+    reads[0]++;
+    return super.indexKey;
+  }
+}
+
+class _Downloads extends DownloadsNotifier {
+  _Downloads(this.items);
+  final List<DownloadItem> items;
+  @override
+  List<DownloadItem> build() => items;
 }
 
 class _FailingAdder implements LibraryAdder {
@@ -151,7 +195,8 @@ void main() {
     await t.pump();
     final node = t.getSemantics(find.bySemanticsLabel('In Libreria e sul dispositivo'));
     expect(node.flagsCollection.isButton, isFalse);
-    expect(find.descendant(of: find.byType(LibraryMark), matching: find.byType(GestureDetector)), findsNothing);
+    final tap = find.descendant(of: find.byType(LibraryMark), matching: find.byType(GestureDetector));
+    expect(t.widget<GestureDetector>(tap).onTap, isNull);
     sem.dispose();
     await h.dispose(t);
   });
@@ -259,6 +304,147 @@ void main() {
     expect(mark, findsOneWidget);
     expect(t.getCenter(mark).dx, lessThan(t.getCenter(heart).dx));
     expect(t.getCenter(mark).dy, t.getCenter(heart).dy);
+    await h.dispose(t);
+  });
+
+  MarkSubject subject(YtResult r, {List<String>? keys}) => MarkSubject.online(r, keys: keys);
+  Widget header(List<MarkSubject> subjects) =>
+      LibraryMark(look: MarkLook.header, subjects: subjects, child: const SizedBox.square(dimension: 128));
+  Finder badge() => find.descendant(of: find.byType(LibraryMark), matching: find.byType(Icon));
+
+  testWidgets('removing more than one song asks first', (t) async {
+    final h = await create(t);
+    final repo = StreamRowRepository(h.db);
+    await repo.saveStream(_a);
+    await repo.saveStream(_b);
+    await show(t, h, header([subject(_a), subject(_b)]));
+    await t.tap(badge());
+    await settle(t);
+    expect(find.text('Rimuovere 2 brani dalla libreria?'), findsOneWidget);
+    await t.tap(find.text('Annulla'));
+    await settle(t);
+    expect((await row(h, _a.id)).saved, isTrue);
+    await t.tap(badge());
+    await settle(t);
+    await t.tap(find.text('Rimuovi'));
+    await settle(t);
+    expect((await row(h, _a.id)).saved, isFalse);
+    expect((await row(h, _b.id)).saved, isFalse);
+    await h.dispose(t);
+  });
+
+  testWidgets('without «Annulla» snackbars even one song asks first', (t) async {
+    final h = await create(t);
+    await t.runAsync(() => h.store.writeSettings(const AppSettings(showUndoSnackbar: false, storageMode: StorageMode.stream)));
+    await StreamRowRepository(h.db).saveStream(_a);
+    await show(t, h, online(_a));
+    await t.tap(find.byType(LibraryMark));
+    await settle(t);
+    expect(find.text('Rimuovere 1 brano dalla libreria?'), findsOneWidget);
+    expect((await row(h, _a.id)).saved, isTrue);
+    await h.dispose(t);
+  });
+
+  testWidgets('a file that stays does not take «Annulla» away from the songs removed', (t) async {
+    final d = await downloaded(t);
+    final repo = StreamRowRepository(d.h.db);
+    await repo.saveStream(_b);
+    await repo.saveStream(_c);
+    final free = _Free(d.h.db, keep: true);
+    await show(t, d.h, header([MarkSubject(path: d.track.path), subject(_b), subject(_c)]), extra: [
+      downloadIndexProvider.overrideWith((ref) async => d.index),
+      freeSpaceServiceProvider.overrideWith((ref) async => free),
+    ]);
+    await t.tap(badge());
+    await settle(t);
+    await t.tap(find.text('Rimuovi'));
+    await settle(t);
+    expect((await row(d.h, _b.id)).saved, isFalse);
+    expect(find.textContaining('2 brani rimossi dalla libreria'), findsOneWidget);
+    expect(find.textContaining('Il file non è stato rimosso'), findsOneWidget);
+    await t.tap(find.widgetWithText(SnackBarAction, 'Annulla'));
+    await settle(t);
+    expect((await row(d.h, _b.id)).saved, isTrue);
+    expect((await row(d.h, _c.id)).saved, isTrue);
+    await d.h.dispose(t);
+  });
+
+  testWidgets('a row grouping two videos removes the one that is saved', (t) async {
+    final h = await create(t);
+    await StreamRowRepository(h.db).saveStream(_b);
+    await show(t, h, LibraryMark(subjects: [subject(_a, keys: [_a.indexKey, _b.indexKey])]));
+    await t.tap(find.byType(LibraryMark));
+    await settle(t);
+    expect((await row(h, _b.id)).saved, isFalse);
+    expect(find.text('1 brano rimosso dalla libreria'), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('the header «+» never downloads, even with one song missing', (t) async {
+    final h = await create(t);
+    await StreamRowRepository(h.db).saveStream(_a);
+    final adder = _Adder();
+    await show(t, h, header([subject(_a), subject(_b)]), extra: [libraryAdderProvider.overrideWithValue(adder)]);
+    await t.tap(badge());
+    await settle(t);
+    expect(adder.streamed, [_b.id]);
+    expect(adder.added, isEmpty);
+    await h.dispose(t);
+  });
+
+  testWidgets('a tap while the save runs does not reach the row underneath', (t) async {
+    final h = await create(t);
+    final hold = Completer<bool?>();
+    var played = 0;
+    await show(
+      t,
+      h,
+      InkWell(
+        onTap: () => played++,
+        child: LibraryMark(subjects: [subject(_a)], child: const SizedBox.square(dimension: 48)),
+      ),
+      extra: [libraryAdderProvider.overrideWithValue(_Adder(hold))],
+    );
+    await t.tap(find.byType(LibraryMark));
+    await t.pump();
+    await t.tap(find.byType(LibraryMark));
+    await t.pump();
+    expect(played, 0);
+    hold.complete(true);
+    await settle(t);
+    await h.dispose(t);
+  });
+
+  testWidgets('the same song twice counts once', (t) async {
+    final h = await create(t);
+    await show(t, h, header([subject(_a), subject(_a), subject(_b)]));
+    await t.tap(badge());
+    await settle(t);
+    expect(find.text('2 brani aggiunti alla libreria'), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('a download shows how far it is', (t) async {
+    final h = await create(t);
+    await show(t, h, online(_a), extra: [
+      downloadsProvider.overrideWith(
+        () => _Downloads(const [DownloadItem(id: 1, result: _a, status: DownloadStatus.downloading, progress: 0.4)]),
+      ),
+    ]);
+    expect(find.byTooltip('Download al 40%'), findsNothing); // the cover look has no tooltip
+    expect(t.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).value, 0.4);
+    await h.dispose(t);
+  });
+
+  testWidgets('a header mark costs one pass over the downloads, not one per song', (t) async {
+    final h = await create(t);
+    final reads = [0];
+    final items = [
+      for (var i = 0; i < 200; i++) DownloadItem(id: i, result: _Counted('d$i', reads), status: DownloadStatus.done),
+    ];
+    await show(t, h, header([for (var i = 0; i < 100; i++) MarkSubject(keys: ['youtube:s$i'])]),
+        extra: [downloadsProvider.overrideWith(() => _Downloads(items))]);
+    expect(reads[0], lessThan(100 * 200 ~/ 10));
     await h.dispose(t);
   });
 

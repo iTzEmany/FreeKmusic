@@ -318,6 +318,10 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     ref.listen(pendingPlaylistDeletesProvider, (_, now) {
       if (now.contains(PlaylistRef(PlaylistKind.normal, id))) leaveDeletedPlaylist(context);
     });
+    // A failed refresh keeps the list on screen: it is logged all the same.
+    ref.listen(playlistTracksProvider(id), (prev, next) {
+      if (next.hasValue && next.hasError && next.error != prev?.error) AppLog.w('playlist: refresh failed', next.error, next.stackTrace);
+    });
     final found = ref.watch(playlistTracksProvider(id));
     final stored = found.value ?? const <Track>[];
     final sortRaw = ref.watch(

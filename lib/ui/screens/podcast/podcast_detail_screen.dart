@@ -88,6 +88,17 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
     }
   }
 
+  Future<void> _follow(int podcastId) async {
+    final l = context.l10n;
+    try {
+      await ref.read(podcastOpsProvider).setFollowed(podcastId, true);
+      if (mounted) showMsg(context, l.podcastFollowedMsg);
+    } on Object catch (e, st) {
+      AppLog.w('podcast follow failed', e, st);
+      if (mounted) showMsg(context, l.loadFailed);
+    }
+  }
+
   /// The episodes as shown (search, filters, order), from the tapped one on (D-788). Not downloaded ones stream,
   /// and the place is kept like for a file.
   Future<void> _play(
@@ -249,6 +260,9 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
             ? EpisodeSelectionBar(podcastId: widget.podcastId, rows: visible)
             : null,
         slivers: [
+          // A hearted show opens from the Library without being followed (270.13).
+          if (!podcast.followed)
+            SliverToBoxAdapter(child: _FollowBar(title: podcast.title, onFollow: () => _follow(podcast.id))),
           SliverToBoxAdapter(child: AutoDelete(podcast: podcast)),
           if (rows.isNotEmpty)
             SliverToBoxAdapter(
@@ -292,6 +306,37 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _FollowBar extends StatelessWidget {
+  const _FollowBar({required this.title, required this.onFollow});
+
+  final String title;
+  final VoidCallback onFollow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap8),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          button: true,
+          label: l.podcastFollowLabel(title),
+          excludeSemantics: true,
+          onTap: onFollow,
+          child: FilledButton.icon(
+            key: const ValueKey('follow'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+            onPressed: onFollow,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(l.podcastFollow),
+          ),
+        ),
       ),
     );
   }

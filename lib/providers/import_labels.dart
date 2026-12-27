@@ -38,7 +38,8 @@ String rowPhaseLabel(AppLocalizations l, RowPhase p, DownloadItem? download) => 
       RowPhase.downloading => (download?.progress ?? 0) > 0
           ? l.importPhaseDownloading((download!.progress * 100).round())
           : l.importPhaseDownloadStart,
-      RowPhase.retrying => l.importPhaseRetry(download?.retryDelay?.inSeconds ?? 0),
+      // No seconds: the row is not rebuilt while the wait runs, a number would stand still.
+      RowPhase.retrying => l.importPhaseRetry,
       RowPhase.enriching => l.importPhaseEnriching,
       RowPhase.downloaded => l.importStatusDownloaded,
       RowPhase.linked => l.importStatusLinked,

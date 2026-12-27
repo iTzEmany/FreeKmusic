@@ -111,6 +111,10 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
       if (now.contains(PlaylistRef(PlaylistKind.smart, id))) leaveDeletedPlaylist(context);
     });
     final p = ref.watch(smartPlaylistProvider(id)).value;
+    // A failed refresh keeps the list on screen: it is logged all the same.
+    ref.listen(smartTracksProvider(id), (prev, next) {
+      if (next.hasValue && next.hasError && next.error != prev?.error) AppLog.w('smart playlist: refresh failed', next.error, next.stackTrace);
+    });
     final found = ref.watch(smartTracksProvider(id));
     final tracks = found.value ?? const <Track>[];
     final shown = filterByText(tracks, _query, trackSearchFields);

@@ -90,7 +90,13 @@ extension _TrackRowLeading on _TrackRowState {
     // Hold the cover for a 20 s preview (not in selection lists).
     if (widget.variant == TrackRowVariant.pick) return _playing(context, plain, dot);
     final image = PreviewCover(track: t, size: cover, child: plain);
-    return TrackMark(track: t, quiet: true, child: _playing(context, image, dot));
+    final shown = _playing(context, image, dot);
+    // The compact cover is 40 dp; the mark on it keeps its 48 dp target.
+    return TrackMark(
+      track: t,
+      quiet: true,
+      child: cover < CcDims.gap48 ? SizedBox.square(dimension: CcDims.gap48, child: Center(child: shown)) : shown,
+    );
   }
 
   Widget _playing(BuildContext context, Widget image, bool dot) {

@@ -822,7 +822,7 @@ void main() {
 
         await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
         await _settle(tester);
-        await tester.tap(find.text('Segna come ascoltate'));
+        await tester.tap(find.text('Segna come ascoltati'));
         await _settle(tester);
         final played = await tester.runAsync(
           () async => [

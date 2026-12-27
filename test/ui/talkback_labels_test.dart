@@ -371,7 +371,7 @@ void main() {
           Tristate.isFalse,
         );
       }
-      expect(find.byTooltip('Mostra prima le più vecchie'), findsOneWidget);
+      expect(find.byTooltip('Mostra prima i più vecchi'), findsOneWidget);
       expect(find.byTooltip('Altre azioni'), findsWidgets);
       // A filter narrows the list and the count is announced as a live region.
       await tester.tap(find.byKey(const ValueKey('filter-started')));

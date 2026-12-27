@@ -1386,9 +1386,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String importPhaseRetry(int seconds) {
-    return 'Nuovo tentativo tra $seconds s';
-  }
+  String get importPhaseRetry => 'Nuovo tentativo a breve';
 
   @override
   String get importPhaseEnriching => 'Arricchimento…';
@@ -8293,10 +8291,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastDeleteFiles => 'Elimina i file';
 
   @override
-  String get podcastMarkHeardMany => 'Segna come ascoltate';
+  String get podcastMarkHeardMany => 'Segna come ascoltati';
 
   @override
-  String get podcastMarkNotHeardMany => 'Segna come da ascoltare';
+  String get podcastMarkNotHeardMany => 'Segna come non ascoltati';
 
   @override
   String get podcastStateStarted => 'Iniziato';
@@ -8320,10 +8318,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastEpisodeSearchHint => 'Cerca negli episodi';
 
   @override
-  String get podcastOrderNewest => 'Mostra prima le più recenti';
+  String get podcastOrderNewest => 'Mostra prima i più recenti';
 
   @override
-  String get podcastOrderOldest => 'Mostra prima le più vecchie';
+  String get podcastOrderOldest => 'Mostra prima i più vecchi';
 
   @override
   String podcastFilesNotDeleted(int count) {

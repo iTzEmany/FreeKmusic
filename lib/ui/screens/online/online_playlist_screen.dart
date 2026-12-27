@@ -36,6 +36,7 @@ import 'shared_playlist_view.dart';
 import 'online_song_row.dart';
 import '../../widgets/action_catalog.dart';
 import '../../shell/shazam_share.dart' show openSearchWith;
+import '../../../providers/library_add_providers.dart';
 import '../../../providers/library_mark_providers.dart';
 import '../../widgets/library_mark.dart';
 
@@ -157,6 +158,8 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
       title: c.title,
       groups: [
         [
+          // In streaming mode «Scarica tutto» only adds to the library: that is the header «+».
+          if (!_external || !ref.read(libraryAdderProvider).streaming)
           CcAction<String>(
             icon: CatalogAction.download.icon,
             label: _external ? l.extDownloadAll : l.ytDownload,

@@ -574,7 +574,7 @@
   "activityNone": "Sin actividad",
   "importPhaseSearching": "Buscando…",
   "importPhaseDownloading": "Descargando {percent} %",
-  "importPhaseRetry": "Nuevo intento en {seconds} s",
+  "importPhaseRetry": "Nuevo intento en breve",
   "importPhaseEnriching": "Enriqueciendo…",
   "importPhaseDownloadStart": "Descargando…",
   "importFilterAll": "Todos",
@@ -2737,7 +2737,7 @@
     }
   },
   "activityPodcastRefresh": "Actualizando los podcasts",
-  "activityRadio": "Comprobando las radios guardadas",
+  "activityRadio": "Comprobando las emisoras guardadas",
   "activityEnrichBackground": "Completando el enriquecimiento: {done} de {total}",
   "@activityEnrichBackground": {
     "placeholders": {
@@ -3046,7 +3046,7 @@
   "logReleases": "Novedades revisadas",
   "logReleasesSub": "Se buscaron nuevos lanzamientos de los artistas que sigues.",
   "logPodcasts": "Pódcast actualizados",
-  "logRadio": "Radios revisadas",
+  "logRadio": "Emisoras revisadas",
   "logTaskFailed": "Tarea fallida",
   "logImportDone": "Lista «{name}» importada",
   "logImportReady": "Lista «{name}» lista",
@@ -6363,7 +6363,7 @@
   "radioRegionWhy": "Para ver las radios de tu zona. No se lee tu ubicación.",
   "radioLoadMore": "Cargar más",
   "radioLoadMoreFailed": "No puedo cargar más",
-  "radiosCount": "{count, plural, one{1 radio} other{{count} radios}}",
+  "radiosCount": "{count, plural, one{1 emisora} other{{count} emisoras}}",
   "@radiosCount": {
     "placeholders": {
       "count": {
@@ -6371,11 +6371,11 @@
       }
     }
   },
-  "radioSavedSearch": "Buscar radios",
-  "radioSavedEmpty": "No hay radios guardadas",
-  "radioSavedEmptyHelp": "Busca una radio por nombre, por género o en tu zona y guárdala con el corazón: aparecerá aquí.",
-  "radioSavedLoadFailed": "No se pueden leer las radios",
-  "radioSavedNoneMatch": "Ninguna radio guardada con «{query}»",
+  "radioSavedSearch": "Buscar emisoras",
+  "radioSavedEmpty": "No hay emisoras guardadas",
+  "radioSavedEmptyHelp": "Busca una emisora por nombre, por género o en tu zona y guárdala con el corazón: aparecerá aquí.",
+  "radioSavedLoadFailed": "No se pueden leer las emisoras",
+  "radioSavedNoneMatch": "Ninguna emisora guardada con «{query}»",
   "@radioSavedNoneMatch": {
     "placeholders": {
       "query": {

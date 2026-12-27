@@ -69,10 +69,20 @@ Future<void> unfollowPodcast(
 /// A show that is not followed (D-431): its feed is read in memory, episodes play in
 /// streaming (nothing is downloaded here), and «Segui» / «Segui già» is the only write
 /// until the first play, which saves the show as not followed so the bookmark works.
-class PodcastPreviewScreen extends ConsumerWidget {
+class PodcastPreviewScreen extends ConsumerStatefulWidget {
   const PodcastPreviewScreen({super.key, required this.listing});
 
   final PodcastListing listing;
+
+  @override
+  ConsumerState<PodcastPreviewScreen> createState() => _PodcastPreviewScreenState();
+}
+
+class _PodcastPreviewScreenState extends ConsumerState<PodcastPreviewScreen> {
+  /// A second tap on the heart while the first one saves does nothing.
+  bool _favoriting = false;
+
+  PodcastListing get listing => widget.listing;
 
   PodcastPreviewKey get _key => (
     feedUrl: listing.feedUrl,
@@ -81,8 +91,6 @@ class PodcastPreviewScreen extends ConsumerWidget {
   );
 
   Future<void> _toggleFollow(
-    BuildContext context,
-    WidgetRef ref,
     PodcastPreview data,
     int? followedId,
   ) async {
@@ -90,33 +98,42 @@ class PodcastPreviewScreen extends ConsumerWidget {
     final ops = ref.read(podcastOpsProvider);
     if (followedId == null) {
       await ops.save(data, followed: true);
-      if (context.mounted) showMsg(context, l.podcastFollowedMsg);
+      if (mounted) showMsg(context, l.podcastFollowedMsg);
       return;
     }
     await unfollowPodcast(context, ref, followedId);
   }
 
   /// The heart is a fact of its own: a show not saved yet is saved without following it, so the Library has it.
-  Future<void> _toggleFavorite(WidgetRef ref, PodcastPreview data) async {
+  Future<void> _toggleFavorite(PodcastPreview data) async {
+    if (_favoriting) return;
+    _favoriting = true;
     final ops = ref.read(podcastOpsProvider), toggle = ref.read(toggleFavoriteCollectionProvider);
-    if (await ref.read(savedPodcastProvider(data.feedUrl).future) == null) await ops.save(data, followed: false);
-    await toggle(favoritePodcastKind, data.feedUrl);
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    try {
+      if (await ref.read(savedPodcastProvider(data.feedUrl).future) == null) await ops.save(data, followed: false);
+      await toggle(favoritePodcastKind, data.feedUrl);
+    } on Object catch (e, st) {
+      AppLog.w('podcast preview: heart failed', e, st);
+      if (messenger.mounted) showMsgOn(messenger, l.loadFailed);
+    } finally {
+      _favoriting = false;
+    }
   }
 
   Future<void> _play(
-    BuildContext context,
-    WidgetRef ref,
     PodcastPreview data,
     PodcastEpisodeInfo e,
   ) async {
     final ok = await ref.read(podcastOpsProvider).playEpisode(data, e.guid);
-    if (!ok && context.mounted) {
+    if (!ok && mounted) {
       showMsg(context, context.l10n.podcastStreamUnavailable);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final preview = ref.watch(podcastPreviewProvider(_key));
     final podcasts = ref.watch(podcastsProvider).value ?? const [];
@@ -154,14 +171,14 @@ class PodcastPreviewScreen extends ConsumerWidget {
                     data: data,
                     following: followedId != null,
                     onToggle: () =>
-                        _toggleFollow(context, ref, data, followedId),
+                        _toggleFollow(data, followedId),
                     favorite: ref.watch(isFavoriteCollectionProvider((kind: favoritePodcastKind, key: data.feedUrl))).value ?? false,
-                    onFavorite: () => _toggleFavorite(ref, data),
+                    onFavorite: () => _toggleFavorite(data),
                   )
                 : _EpisodeTile(
                     episode: eps[i - 1],
                     saved: byGuid[eps[i - 1].guid],
-                    onPlay: () => _play(context, ref, data, eps[i - 1]),
+                    onPlay: () => _play(data, eps[i - 1]),
                   ),
           );
         },

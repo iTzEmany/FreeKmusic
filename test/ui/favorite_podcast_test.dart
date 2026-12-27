@@ -66,6 +66,18 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('a hearted show that is not followed can be followed from its page', (tester) async {
+    final h = await Harness.create(tester);
+    final id = (await tester.runAsync(() => _save(h, followed: false)))!;
+    await h.pump(tester, PodcastDetailScreen(podcastId: id));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('follow')));
+    await _settle(tester);
+    expect((await tester.runAsync(() => PodcastRepository(h.db).byId(id)))!.followed, isTrue);
+    expect(find.byKey(const ValueKey('follow')), findsNothing);
+    await h.dispose(tester);
+  });
+
   testWidgets('the backup keeps it; a sync between devices neither sends nor takes it', (tester) async {
     final h = await Harness.create(tester);
     final repo = FavoriteCollectionsRepository(h.db);
