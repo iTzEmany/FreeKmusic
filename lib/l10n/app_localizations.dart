@@ -18663,6 +18663,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Download, {title}, nuovo tentativo a breve ({attempt}/{max})'**
   String activityDownloadRetrySoon(String title, int attempt, int max);
+
+  /// No description provided for @spectrumAnalyzing.
+  ///
+  /// In it, this message translates to:
+  /// **'Analisi in corso'**
+  String get spectrumAnalyzing;
 }
 
 class _AppLocalizationsDelegate

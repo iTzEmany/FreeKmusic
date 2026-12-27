@@ -84,6 +84,9 @@ class SpectrumService {
     return job.done.future;
   }
 
+  /// The analysis of track [id] failed: it is not tried again in this session.
+  bool hasFailed(int id) => _failed.contains(id);
+
   /// Drops the track that waits (switch off, or another one asked).
   void stopWaiting() {
     _waiting?.done.complete(null);

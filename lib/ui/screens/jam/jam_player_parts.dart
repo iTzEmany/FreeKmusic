@@ -70,11 +70,12 @@ class _JamPlayerCoverState extends ConsumerState<JamPlayerCover> {
             final cap = widget.linearBar ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.42);
             Widget art(double s) {
               if (widget.linearBar) return JamCover(item: cur, size: s, radius: CcDims.rSheet);
-              const stroke = 12.0;
+              const stroke = CcDims.playerRingStroke;
               final inner = RingProgress.innerSize(s, stroke: stroke);
               return RingProgress(
                 size: s,
                 stroke: stroke,
+                paused: !widget.jam.playing,
                 position: widget.source.position,
                 duration: widget.source.duration(ref),
                 child: SpinWhilePlaying(

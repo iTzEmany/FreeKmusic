@@ -6795,5 +6795,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "spectrumAnalyzing": "A analisar"
 }

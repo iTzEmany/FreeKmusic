@@ -120,9 +120,9 @@ Mockup scelti: `../mockups/libreria-e-ricerca/segni.html` (variante **B**: il se
   - Fatto quando: nessuna radio salvata si perde nell'aggiornamento; backup vecchio e nuovo si leggono nei due versi.
 - [ ] 270.14 Il player: segno accanto al cuore, riquadri nel menu
   - «+»/spunta a sinistra del cuore per i brani; niente per radio ed episodi. «Playlist» e «Non mi piace» vanno nei tre puntini, la copertina dei brani online torna grande; lo scorrimento di lato sulla copertina resta.
-- [ ] 270.15 L'anello «Filo e perla» con la perla staccata
+- [x] 270.15 L'anello «Filo e perla» con la perla staccata
   - Come nel mockup: linea fine, apertura prima e dopo la perla uguale a `BrokenRingPainter`, perla vuota in pausa, 0 %, 1-2 % e 99 % gestiti, contrasto dell'arco ≥ 3:1 su ogni tinta. Stessa frequenza di ridisegno di oggi (nessun consumo in più). Il mini player resta coerente.
-- [ ] 270.16 Le tacche sempre presenti, spente mentre si caricano
+- [x] 270.16 Le tacche sempre presenti, spente mentre si caricano
   - Oggi (`spectrum_bars.dart`) finché l'analisi non arriva non si disegna nulla. Con «Barre» acceso le tacche ci sono da subito, spente, con l'**onda dal basso** (variante B del mockup). Il passaggio da caricamento a caricato è **più morbido** del mockup (richiesta dell'utente, che ha visto i 400 ms del video): nessuno scatto, l'onda in corso sfuma mentre le tacche crescono dal loro punto attuale, dai bassi agli acuti, in circa 900 ms con partenza e arrivo dolci; nessun salto di altezza, colore o opacità fra due fotogrammi (test sui valori). Lo stato dell'analisi (in corso, pronta, non riuscita, non prevista) esce da `SpectrumService`; il segnale si muove solo se il player si vede e l'analisi è davvero in corso, mai all'infinito dopo un errore. Brani in streaming, radio e analisi non riuscita: tacche spente e ferme, copertina della stessa misura. «Riduci animazioni»: tacche ferme e «Analisi in corso» nella riga del formato.
 - [ ] 270.17 Maniglie di trascinamento fuori dall'area toccabile della riga
   - Difetto trovato in 267 sulle radio: tenere fermo il dito prima di trascinare apre il menu. Controllare e correggere coda, playlist e Jam (`track_row/tail.dart`, `playlist_detail`, `jam_parts`, `online_queue_row`), con un test ciascuna.
@@ -135,3 +135,5 @@ Guardare sul Redmi, a testo grande, «Nuove uscite», il dettaglio di un podcast
 
 ## Note di deviazione
 - (da 270.1) tabella «reperto → fase che l'ha chiuso».
+- (270.15) `seekable` resta: nessuno schermo lo usa, ma lo usano i test. Cambiano anche mini player, barra desktop e Jam; il cerchio delle persone in Jam perde lo spessore 4.
+- (270.16) Nella Jam con «Riduci animazioni» non c'è «Analisi in corso»: manca la riga del formato.

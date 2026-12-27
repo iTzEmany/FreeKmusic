@@ -12247,4 +12247,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String activityDownloadRetrySoon(String title, int attempt, int max) {
     return 'Download, $title, nova tentativa em breve ($attempt/$max)';
   }
+
+  @override
+  String get spectrumAnalyzing => 'A analisar';
 }

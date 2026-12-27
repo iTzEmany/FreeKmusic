@@ -7,6 +7,7 @@ import 'package:codecore/providers/player_streams.dart' show durationProvider, p
 import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_panel.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/context_menu.dart' show MenuAction;
@@ -374,7 +375,7 @@ void main() {
       return (
         h,
         tester.getCenter(ring),
-        RingProgress.innerSize(size, stroke: 12) / 2,
+        RingProgress.innerSize(size, stroke: CcDims.playerRingStroke) / 2,
       );
     }
 

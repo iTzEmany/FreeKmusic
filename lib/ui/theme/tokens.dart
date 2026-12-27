@@ -27,6 +27,11 @@ abstract final class CcDims {
   static const rPanel = 24.0; // the player panels, sheet or docked
   static const margin = 16.0;
 
+  /// «Filo e perla»: the played arc of the small rings and of the player's.
+  static const ringStroke = 2.0;
+  static const playerRingStroke = 3.0;
+  static const playerRingInset = 8.0; // ring radius from the player ring edge
+
   /// Measures shared by every screen (D-1141).
   static const pageTitle = 24.0; // tab and page titles, see [ccPageTitle]
   static const rowCover = 48.0; // cover in a list row
@@ -146,6 +151,8 @@ abstract final class CcMotion {
 /// motion scale says.
 abstract final class CcTiming {
   static const debounce = kInputDebounce;
+  /// The rays' loading wave: a cached analysis arrives well before it.
+  static const spectrumWaveAfter = Duration(milliseconds: 300);
   static const radioDebounce = Duration(milliseconds: 400);
   static const afterRefresh = Duration(milliseconds: 400);
   static const poll = Duration(milliseconds: 500);

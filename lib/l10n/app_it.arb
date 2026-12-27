@@ -7628,5 +7628,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "spectrumAnalyzing": "Analisi in corso"
 }

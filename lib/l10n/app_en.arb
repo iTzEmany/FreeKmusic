@@ -6588,5 +6588,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "spectrumAnalyzing": "Analysing"
 }

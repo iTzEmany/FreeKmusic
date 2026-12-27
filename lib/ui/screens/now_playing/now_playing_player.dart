@@ -227,7 +227,7 @@ class _PlayerCover extends ConsumerWidget {
               );
             }
             Widget art(double s) {
-              const stroke = 12.0;
+              const stroke = CcDims.playerRingStroke;
               final inner = RingProgress.innerSize(s, stroke: stroke);
               if (linearBar) {
                 return TrackArt(

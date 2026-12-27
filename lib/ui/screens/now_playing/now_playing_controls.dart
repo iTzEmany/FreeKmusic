@@ -9,6 +9,7 @@ import '../../../core/platform.dart';
 import '../../../data/db/app_database.dart';
 import '../../../l10n/app_localizations.dart' show AppLocalizations;
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/spectrum_providers.dart';
 import '../../../providers/jam_providers.dart';
 import '../../../providers/karaoke_providers.dart' show karaokeButtonVisibleProvider;
 import '../../../providers/player_providers.dart';
@@ -150,19 +151,32 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
           ),
         ),
         if (widget.track != null)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: CcDims.gap8,
             children: [
               QualityTag(widget.track!),
-              if (widget.source.caps.contains(NpCap.speed)) ...[
-                const SizedBox(width: CcDims.gap8),
-                const SpeedButton(),
-              ],
+              if (widget.source.caps.contains(NpCap.speed)) const SpeedButton(),
+              // The rays stand still with «Riduci animazioni»: say why they are off.
+              if (widget.source.caps.contains(NpCap.bars) && MediaQuery.disableAnimationsOf(context))
+                _Analyzing(widget.track!.id),
             ],
           ),
       ],
     );
   }
+}
+
+class _Analyzing extends ConsumerWidget {
+  const _Analyzing(this.trackId);
+
+  final int trackId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ref.watch(spectrumStatusProvider(trackId)) == SpectrumStatus.running
+      ? Text(context.l10n.spectrumAnalyzing, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: context.cc.npSecondary))
+      : const SizedBox.shrink();
 }
 
 /// Shuffle · previous · play · next · repeat.
