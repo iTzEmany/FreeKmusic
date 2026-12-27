@@ -7,8 +7,11 @@ import 'package:codecore/services/radio/radio_catalog.dart';
 import 'package:codecore/ui/screens/radio/radio_genre_screen.dart';
 import 'package:codecore/ui/screens/radio/radio_station_row.dart';
 import 'package:codecore/ui/screens/radio/radio_station_sheet.dart';
+import 'package:codecore/ui/widgets/cc_app_bar.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,12 +29,20 @@ class _Client implements RadioBrowserClient {
   final asked = <int>[];
   final failAt = <int>{};
 
+  /// Held answers while set.
+  Completer<void>? gate;
+
+  /// Stations per page when set: a full page of rows where few are playable.
+  int? playable;
+
   @override
   Future<({List<RadioStation> stations, int raw})> searchPage(
       {String? name, String? tag, String? countryCode, int limit = 100, int offset = 0}) async {
     asked.add(offset);
+    await gate?.future;
     if (failAt.contains(offset)) throw const RadioOffline();
     final list = [for (var i = offset; i < total && i < offset + limit; i++) _st(i)];
+    if (playable case final n?) return (stations: [for (var i = 0; i < n; i++) _st(offset + i)], raw: limit);
     return (stations: list, raw: list.length);
   }
 
@@ -53,13 +64,15 @@ void main() {
   late Harness h;
   late _Client client;
 
-  Future<void> open(WidgetTester t, {int total = 120, Set<int> failAt = const {}, double scale = 1}) async {
+  Future<void> open(WidgetTester t, {int total = 120, Set<int> failAt = const {}, double scale = 1, int? playable}) async {
     t.view.physicalSize = const Size(360, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     h = await Harness.create(t, radio: true);
     await h.store.writeSettings(h.store.readSettings().copyWith(radioCountry: 'IT'));
-    client = _Client(total)..failAt.addAll(failAt);
+    client = _Client(total)
+      ..failAt.addAll(failAt)
+      ..playable = playable;
     final dir = tempDir('radio_genre');
     await h.pump(t, const RadioGenreScreen(tag: 'jazz'), textScale: scale, extraOverrides: [
       radioClientProvider.overrideWithValue(client),
@@ -111,6 +124,52 @@ void main() {
     await t.tap(find.text('Riprova'));
     await _settle(t);
     expect(row(0), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('the title is the page title', (t) async {
+    await open(t);
+    expect(find.byType(CcAppBar), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('«Riprova» of the first page shows loading and asks once', (t) async {
+    await open(t, failAt: {0});
+    client.failAt.clear();
+    client.gate = Completer<void>();
+    await t.tap(find.text('Riprova'));
+    await _settle(t);
+    expect(find.text('Riprova'), findsNothing);
+    expect(find.byType(Skeleton), findsOneWidget);
+    expect(client.asked, [0, 0]);
+    client.gate!.complete();
+    await _settle(t);
+    expect(row(0), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('a short first page asks the next ones by itself, at most four', (t) async {
+    await open(t, playable: 1);
+    await _settle(t);
+    await _settle(t);
+    expect(client.asked, [0, 50, 100, 150, 200]);
+    expect(find.byKey(const ValueKey('radio-more')), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('a row past the queue cap plays that station, in a queue of 200', (t) async {
+    await open(t, total: 250);
+    for (var i = 0; i < 6; i++) {
+      await scrollToEnd(t);
+    }
+    await t.scrollUntilVisible(row(230), -200, scrollable: find.byType(Scrollable).first);
+    await _settle(t);
+    await t.tap(row(230));
+    await pumpUntil(t, () => h.backend.loadedUris.isNotEmpty, reason: 'the radio starts');
+    expect(h.backend.loadedUris.single.uri.toString(), 'http://radio.test/230');
+    expect(h.handler.queueIds, hasLength(200));
+    await t.runAsync(h.handler.skipToNext);
+    expect(h.backend.loadedUris.last.uri.toString(), 'http://radio.test/231');
     await h.dispose(t);
   });
 

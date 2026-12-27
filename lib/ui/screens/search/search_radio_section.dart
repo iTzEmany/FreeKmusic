@@ -96,6 +96,7 @@ class _SearchRadioSectionState extends ConsumerState<SearchRadioSection> {
             child: Align(alignment: AlignmentDirectional.centerStart, child: RadioOnlyCountryChip()),
           ),
         ),
+      if (_query.length == 1) RadioMessage(context.l10n.radioSearchTooShort),
       ...radioDiscoverSlivers(
         query: _query,
         onGenre: (t) => ShellNav.open<void>(context, RadioGenreScreen(tag: t)),

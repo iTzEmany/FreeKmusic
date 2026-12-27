@@ -195,6 +195,7 @@ class _PodcastChartViewState extends ConsumerState<PodcastChartView> {
     return ref
         .watch(podcastChartProvider(genreId))
         .when(
+          skipLoadingOnRefresh: false,
           loading: _loading,
           error: (_, _) => _error(() => ref.invalidate(podcastChartProvider(genreId))),
           data: (items) => _grid(context, items),

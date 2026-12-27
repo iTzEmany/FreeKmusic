@@ -7,6 +7,7 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../providers/radio_genre_provider.dart';
 import '../../../providers/radio_providers.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/offline_row.dart';
@@ -18,6 +19,9 @@ import 'radio_station_row.dart';
 
 /// Rows left under the screen when the next page is asked.
 const _ahead = 6;
+
+/// Pages asked by themselves while the list is too short to scroll.
+const _shortPages = 4;
 
 /// The stations of one genre, a page at a time.
 class RadioGenreScreen extends ConsumerStatefulWidget {
@@ -33,11 +37,15 @@ class _RadioGenreScreenState extends ConsumerState<RadioGenreScreen> {
   final _controller = TextEditingController();
   final _focus = FocusNode();
   String _filter = '';
+  final _scroll = ScrollController();
+  RadioGenreKey? _filled;
+  int _auto = 0;
 
   @override
   void dispose() {
     _controller.dispose();
     _focus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -46,7 +54,8 @@ class _RadioGenreScreenState extends ConsumerState<RadioGenreScreen> {
   /// Near the end of the list: the next page. Not while filtering (a short
   /// match would pull every page), nor by itself after a failure.
   bool _near(ScrollMetrics m, int depth) {
-    if (depth != 0 || m.axis != Axis.vertical || _filter.isNotEmpty) return false;
+    // A list that cannot scroll is [_fillShort]'s, which counts the pages.
+    if (depth != 0 || m.axis != Axis.vertical || m.maxScrollExtent <= 0 || _filter.isNotEmpty) return false;
     final genre = radioGenreProvider(_key);
     if (m.extentAfter < _ahead * kRadioRowHeight && ref.read(genre).value?.moreError == null) {
       ref.read(genre.notifier).loadMore();
@@ -54,18 +63,34 @@ class _RadioGenreScreenState extends ConsumerState<RadioGenreScreen> {
     return false;
   }
 
+  /// A list too short to scroll sends no notification: after the frame, the next page is asked here.
+  void _fillShort() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted || !_scroll.hasClients || _filter.isNotEmpty || _scroll.position.maxScrollExtent > 0) return;
+    final genre = radioGenreProvider(_key);
+    final g = ref.read(genre).value;
+    if (g == null || g.loadingMore || g.finished || g.moreError != null || _auto >= _shortPages) return;
+    _auto++;
+    ref.read(genre.notifier).loadMore();
+  });
+
   @override
   Widget build(BuildContext context) {
     final name = radioGenreLabel(context.l10n, widget.tag);
-    final genre = radioGenreProvider((tag: widget.tag, countryCode: ref.watch(radioOnlyCountryProvider)));
+    final key = (tag: widget.tag, countryCode: ref.watch(radioOnlyCountryProvider));
+    if (key != _filled) {
+      _filled = key;
+      _auto = 0;
+    }
+    final genre = radioGenreProvider(key);
     return Scaffold(
-      appBar: AppBar(title: Text(name)),
+      appBar: CcAppBar(title: name),
       body: PageFrame(
         child: NotificationListener<ScrollMetricsNotification>(
           onNotification: (n) => _near(n.metrics, n.depth),
           child: NotificationListener<ScrollUpdateNotification>(
             onNotification: (n) => _near(n.metrics, n.depth),
             child: CustomScrollView(
+              controller: _scroll,
               slivers: [
                 PageSearchSliver(
                   child: PageSearchBar(
@@ -100,6 +125,8 @@ class _RadioGenreScreenState extends ConsumerState<RadioGenreScreen> {
   ) {
     final l = context.l10n;
     return value.when(
+      // «Riprova» shows the skeleton at once: no second tap, no second request.
+      skipLoadingOnRefresh: false,
       loading: () => const [SliverToBoxAdapter(child: Skeleton.list(rows: 8))],
       error: (_, _) => [
         SliverToBoxAdapter(
@@ -107,6 +134,7 @@ class _RadioGenreScreenState extends ConsumerState<RadioGenreScreen> {
         ),
       ],
       data: (g) {
+        _fillShort();
         final shown = filterByText(g.stations, _filter, (RadioStation s) => [s.name]);
         return [
           if (shown.isEmpty && (g.finished || _filter.isNotEmpty))

@@ -26,6 +26,13 @@ RadioStation _st(String id, String name, {String state = 'Lombardia'}) => RadioS
 
 class _Client implements RadioBrowserClient {
   var countryRequests = 0;
+  final names = <String>[];
+
+  @override
+  Future<List<RadioStation>> search({String? name, String? countryCode, String? tag, int limit = 50, int offset = 0}) async {
+    names.add(name!);
+    return [_st('r', 'Trovata')];
+  }
 
   @override
   Future<List<RadioStation>> byCountry(String countryCode, {int limit = 3000}) async {
@@ -130,6 +137,52 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('one character asks nothing and says why', (t) async {
+    await open(t);
+    await t.enterText(find.byType(TextField), 'z');
+    await t.pump(const Duration(seconds: 1));
+    await _settle(t);
+    expect(find.text('Scrivi almeno 2 caratteri per cercare.'), findsOneWidget);
+    expect(client.names, isEmpty);
+    await h.dispose(t);
+  });
+
+  testWidgets('the same country chosen again keeps the region', (t) async {
+    await open(t);
+    await t.tap(find.bySemanticsLabel('Cambia paese'));
+    await _settle(t);
+    await t.tap(find.text('Italy').last);
+    await _settle(t);
+    final settings = ProviderScope.containerOf(t.element(find.byType(SearchRadioSection))).read(settingsProvider);
+    expect((settings.radioCountry, settings.radioRegion), ('IT', 'lombardia'));
+    await h.dispose(t);
+  });
+
+  testWidgets('«Riprova» of a shelf shows loading at once, on both', (t) async {
+    final gate = Completer<void>();
+    final calls = [0, 0];
+    Future<RadioList> load(int i) async {
+      if (calls[i]++ > 0) await gate.future;
+      throw const RadioOffline();
+    }
+
+    await open(t, extra: [
+      nearYouProvider.overrideWith((ref) => load(0)),
+      radioCountryStationsProvider.overrideWith((ref) => load(1)),
+    ]);
+    expect(find.text('Riprova'), findsNWidgets(2));
+    await t.tap(find.text('Riprova').first);
+    await _settle(t);
+    expect((find.text('Riprova').evaluate().length, find.byType(Skeleton).evaluate().length), (1, 1));
+    await t.tap(find.text('Riprova'));
+    await _settle(t);
+    expect((find.text('Riprova').evaluate().length, find.byType(Skeleton).evaluate().length), (0, 2));
+    expect(calls, [2, 2]);
+    gate.complete();
+    await _settle(t);
+    await h.dispose(t);
+  });
+
   testWidgets('each shelf loads and fails on its own', (t) async {
     final never = Completer<RadioList>();
     var fail = true;
@@ -179,6 +232,8 @@ void main() {
     await _settle(t);
     expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'jazz');
     expect(find.text('Risultati'), findsOneWidget);
+    await pumpUntil(t, () => find.text('Trovata').evaluate().isNotEmpty, reason: 'the result row');
+    expect(client.names, ['jazz']);
     expect(container.read(radioPrefillProvider), isNull);
     await h.dispose(t);
   });

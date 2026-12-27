@@ -7501,5 +7501,6 @@
       }
     }
   },
-  "sortMyOrder": "Il mio ordine"
+  "sortMyOrder": "Il mio ordine",
+  "radioSearchTooShort": "Scrivi almeno 2 caratteri per cercare."
 }

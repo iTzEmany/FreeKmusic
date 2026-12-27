@@ -11788,4 +11788,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortMyOrder => 'My order';
+
+  @override
+  String get radioSearchTooShort => 'Type at least 2 characters to search.';
 }

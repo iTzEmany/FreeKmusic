@@ -1,6 +1,8 @@
 // Fase 267 (267.5): Library › Radio, only the saved stations.
 import 'package:codecore/core/radio/radio_station.dart';
+import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/radio_repository.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/providers/connectivity_providers.dart';
 import 'package:codecore/providers/nav_providers.dart';
@@ -59,6 +61,7 @@ void main() {
     Size size = const Size(400, 900),
     double scale = 1,
     bool failReorder = false,
+    Map<String, int> addedAt = const {},
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
@@ -68,6 +71,11 @@ void main() {
     await t.runAsync(() async {
       for (final n in saved) {
         await repo.save(_st(n.toLowerCase(), n));
+      }
+      // Before the page listens: no stream to wake while writing.
+      for (final MapEntry(:key, :value) in addedAt.entries) {
+        await (h.db.update(h.db.radioStations)..where((r) => r.stationId.equals(key)))
+            .write(RadioStationsCompanion(addedAt: Value(value)));
       }
     });
     client = _NoClient();
@@ -105,6 +113,12 @@ void main() {
     await t.tap(find.byKey(const ValueKey('sort-button')));
     await settle(t);
     await t.tap(find.text(criterion).last);
+    await settle(t);
+  }
+
+  Future<void> play(WidgetTester t, String name) async {
+    await t.tap(find.text(name));
+    await pumpUntil(t, () => h.handler.isRadio && h.backend.loadedUris.isNotEmpty, reason: 'the radio starts');
     await settle(t);
   }
 
@@ -147,6 +161,31 @@ void main() {
     expect(await order(t), ['charlie', 'alfa', 'bravo']); // sorting never moves positions
     await sortBy(t, 'Il mio ordine');
     expect(find.byIcon(Icons.drag_handle_rounded), findsNWidgets(3));
+    await h.dispose(t);
+  });
+
+  testWidgets('«Data di aggiunta» shows the newest first, then the oldest first', (t) async {
+    // Added: Alfa, then Charlie, then Bravo (neither by name nor in the user's order).
+    await open(t, addedAt: const {'alfa': 1000, 'charlie': 1001, 'bravo': 1002});
+    await sortBy(t, 'Data di aggiunta');
+    expect(y(t, 'Bravo'), lessThan(y(t, 'Charlie')));
+    expect(y(t, 'Charlie'), lessThan(y(t, 'Alfa')));
+    await sortBy(t, 'Data di aggiunta'); // the same criterion again turns it round
+    expect(y(t, 'Alfa'), lessThan(y(t, 'Charlie')));
+    expect(y(t, 'Charlie'), lessThan(y(t, 'Bravo')));
+    await h.dispose(t);
+  });
+
+  testWidgets('the accent covers «In onda:» also when the title is inside it', (t) async {
+    await open(t, extra: [onAirProvider.overrideWith((ref) => Stream.value('In'))]);
+    await play(t, 'Alfa');
+    final line = t.widget<RichText>(find.textContaining('In onda: In', findRichText: true).last);
+    final spans = <String>[];
+    line.text.visitChildren((s) {
+      if (s is TextSpan && s.text != null) spans.add(s.text!);
+      return true;
+    });
+    expect(spans.any((s) => s.endsWith('In onda: ')), isTrue, reason: '$spans');
     await h.dispose(t);
   });
 
@@ -210,12 +249,6 @@ void main() {
     expect(find.textContaining('non risponde'), findsOneWidget);
     await h.dispose(t);
   });
-
-  Future<void> play(WidgetTester t, String name) async {
-    await t.tap(find.text(name));
-    await pumpUntil(t, () => h.handler.isRadio && h.backend.loadedUris.isNotEmpty, reason: 'the radio starts');
-    await settle(t);
-  }
 
   testWidgets('the title on air is only on the station that plays', (t) async {
     await open(t, extra: [onAirProvider.overrideWith((ref) => Stream.value('Elisa, Luce'))]);

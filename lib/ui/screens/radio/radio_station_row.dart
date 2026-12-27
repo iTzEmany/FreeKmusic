@@ -114,7 +114,7 @@ class RadioStationRow extends ConsumerWidget {
 
   /// [air] with what comes before the title («In onda:») in the accent.
   TextSpan _onAirSpan(BuildContext context, String air) {
-    final at = air.indexOf(onAir!);
+    final at = air.lastIndexOf(onAir!);
     if (at <= 0) return TextSpan(text: air);
     final label = TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700);
     return TextSpan(children: [TextSpan(text: air.substring(0, at), style: label), TextSpan(text: air.substring(at))]);

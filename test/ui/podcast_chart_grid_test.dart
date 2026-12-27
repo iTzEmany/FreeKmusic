@@ -5,7 +5,10 @@ import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/providers/podcast_discover_providers.dart';
 import 'package:codecore/services/podcast/apple_podcasts.dart';
 import 'package:codecore/services/podcast/podcast_world_chart.dart';
+import 'package:codecore/ui/screens/podcast/podcast_category_screen.dart';
 import 'package:codecore/ui/screens/podcast/podcast_chart_grid.dart';
+import 'package:codecore/ui/widgets/cc_app_bar.dart';
+import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -159,6 +162,29 @@ void main() {
     await pumpUntil(tester, () => find.text('Raccolta da 1 di 10 paesi', skipOffstage: false).evaluate().isNotEmpty);
     await tester.pump(const Duration(milliseconds: 300));
     expect(order(tester, 3), ['3', '2', '1']);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a category page: page title, and «Riprova» shows loading and asks once', (tester) async {
+    h = await Harness.create(tester, tracks: 1);
+    final gate = Completer<List<PodcastListing>>();
+    var asked = 0;
+    await h.pump(tester, const PodcastCategoryScreen(genre: PodcastGenre('1303', 'Comedy')), extraOverrides: [
+      podcastChartProvider.overrideWith((ref, genre) async {
+        if (asked++ == 0) throw const PodcastException(PodcastErrorKind.offline, 'chart');
+        return gate.future;
+      }),
+    ]);
+    expect(find.byType(CcAppBar), findsOneWidget);
+    await pumpUntil(tester, () => find.text('Riprova').evaluate().isNotEmpty, step: const Duration(milliseconds: 100));
+    await tester.tap(find.text('Riprova'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Riprova'), findsNothing);
+    expect(find.byType(Skeleton), findsOneWidget);
+    expect(asked, 2);
+    gate.complete(const []);
+    await tester.pump(const Duration(milliseconds: 100));
     await h.dispose(tester);
   });
 

@@ -1,5 +1,3 @@
-import 'dart:ui' show Tristate;
-
 import 'package:codecore/providers/settings_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/ui/screens/radio/radio_labels.dart';
@@ -46,7 +44,7 @@ void main() {
       Scaffold(
         body: CustomScrollView(
           slivers: [
-            GenresSection(selected: 'jazz', onSelect: (t) => picked = t),
+            GenresSection(onSelect: (t) => picked = t),
           ],
         ),
       ),
@@ -54,14 +52,6 @@ void main() {
     for (final tag in kRadioGenreTags) {
       expect(find.byKey(ValueKey('genre-$tag')), findsOneWidget, reason: tag);
     }
-    expect(
-      tester.getSemantics(find.byKey(const ValueKey('genre-jazz'))).flagsCollection.isSelected,
-      Tristate.isTrue,
-    );
-    expect(
-      tester.getSemantics(find.byKey(const ValueKey('genre-pop'))).flagsCollection.isSelected,
-      Tristate.isFalse,
-    );
     await tester.tap(find.byKey(ValueKey('genre-${kRadioGenreTags.first}')));
     expect(picked, kRadioGenreTags.first);
     await h.dispose(tester);

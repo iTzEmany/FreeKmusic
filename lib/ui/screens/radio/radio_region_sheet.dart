@@ -12,7 +12,7 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/async_body.dart';
 
 /// Country and region for «Vicino a me». Nothing about the user's position is
-/// asked: they are picked by hand. The sheet opens by itself the first time.
+/// asked: they are picked by hand.
 class RadioRegionSheet extends ConsumerStatefulWidget {
   const RadioRegionSheet({super.key, this.country = false});
 

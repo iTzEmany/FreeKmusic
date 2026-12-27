@@ -102,6 +102,7 @@ Widget _stationsOf(
 ) {
   final l = context.l10n;
   return value.when(
+    skipLoadingOnRefresh: false,
     loading: () => const SliverToBoxAdapter(child: Skeleton.list(rows: 3)),
     error: (_, _) => SliverToBoxAdapter(
       child: ErrorState(message: l.radioLoadFailed, onRetry: retry),
@@ -146,6 +147,7 @@ class _StationShelf extends ConsumerWidget {
     );
     return SliverToBoxAdapter(
       child: value.when(
+        skipLoadingOnRefresh: false,
         loading: () => under(const Skeleton.shelf()),
         error: (_, _) => under(ErrorState(message: l.radioLoadFailed, onRetry: onRetry)),
         data: (data) {
@@ -227,15 +229,13 @@ class NearYouSection extends ConsumerWidget {
   }
 }
 
-/// The 24 genres as tiles; [selected] is highlighted.
+/// The 24 genres as tiles.
 class GenresSection extends StatelessWidget {
   const GenresSection({
     super.key,
-    this.selected,
     required this.onSelect,
   });
 
-  final String? selected;
   final ValueChanged<String> onSelect;
 
   @override
@@ -248,7 +248,6 @@ class GenresSection extends StatelessWidget {
           columns: 2,
           wideColumns: 6,
           minColumns: 1,
-          selected: selected,
           onSelect: onSelect,
           items: [
             for (final tag in kRadioGenreTags)

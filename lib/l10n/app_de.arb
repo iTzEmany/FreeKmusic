@@ -6451,5 +6451,6 @@
       }
     }
   },
-  "sortMyOrder": "Meine Reihenfolge"
+  "sortMyOrder": "Meine Reihenfolge",
+  "radioSearchTooShort": "Gib zum Suchen mindestens 2 Zeichen ein."
 }

@@ -4,6 +4,7 @@ import 'package:codecore/services/radio/radio_browser_client.dart';
 import 'package:codecore/services/radio/radio_catalog.dart';
 import 'package:codecore/services/radio/regions.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'radio_browser_client_test.dart' show RadioAdapter, down, fixture, radioJson;
@@ -69,9 +70,30 @@ void main() {
     expect(fresh.stale, isFalse);
   });
 
-  test('no copy and no network is an error', () async {
+  test('a copy dated in the future is read again', () async {
+    await catalog.country('IT');
+    final calls = apiCalls();
+    clock = clock.subtract(const Duration(days: 400));
+    await catalog.country('IT');
+    expect(apiCalls(), calls + 1);
+  });
+
+  test('a search kept from the future is asked again', () async {
+    await catalog.search('rtl');
+    final calls = apiCalls();
+    clock = clock.subtract(const Duration(days: 400));
+    await catalog.search('rtl');
+    expect(apiCalls(), calls + 1);
+  });
+
+  test('no copy and no network is an error, written in the log', () async {
     offline = true;
+    final logged = <String>[];
+    final print = debugPrint;
+    debugPrint = (m, {wrapWidth}) => logged.add(m ?? '');
+    addTearDown(() => debugPrint = print);
     await expectLater(catalog.country('IT'), throwsA(isA<RadioOffline>()));
+    expect(logged.where((m) => m.contains('cannot read the list of IT')), hasLength(1));
   });
 
   test('the same search within 10 minutes makes no request, after that it does', () async {

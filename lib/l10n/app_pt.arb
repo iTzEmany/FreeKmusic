@@ -6661,5 +6661,6 @@
       }
     }
   },
-  "sortMyOrder": "Minha ordem"
+  "sortMyOrder": "Minha ordem",
+  "radioSearchTooShort": "Escreva pelo menos 2 caracteres para pesquisar."
 }

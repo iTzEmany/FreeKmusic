@@ -18297,6 +18297,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il mio ordine'**
   String get sortMyOrder;
+
+  /// No description provided for @radioSearchTooShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi almeno 2 caratteri per cercare.'**
+  String get radioSearchTooShort;
 }
 
 class _AppLocalizationsDelegate

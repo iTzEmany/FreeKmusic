@@ -82,15 +82,18 @@ class RadioCatalog {
     final path = _file(cc);
     final saved = await _readOffThread(path);
     final now = _now();
-    if (saved != null && now.difference(saved.fetchedAt) < countryTtl) {
+    if (saved != null && _fresh(saved.fetchedAt, now, countryTtl)) {
       return (stations: saved.stations, stale: false, fetchedAt: saved.fetchedAt);
     }
     final List<RadioStation> fresh;
     try {
       fresh = await _client.byCountry(cc);
-    } on Object catch (e) {
-      if (e is! RadioOffline && e is! RadioUnavailable && e is! RadioChanged) rethrow;
-      if (saved == null) rethrow;
+    } on Object catch (e, st) {
+      final unreachable = e is RadioOffline || e is RadioUnavailable || e is RadioChanged;
+      if (!unreachable || saved == null) {
+        AppLog.w('radio: cannot read the list of $cc', e, st);
+        rethrow;
+      }
       AppLog.w('radio: using the old copy of $cc', e);
       return (stations: saved.stations, stale: true, fetchedAt: saved.fetchedAt);
     }
@@ -101,6 +104,10 @@ class RadioCatalog {
     }
     return (stations: fresh, stale: false, fetchedAt: now);
   }
+
+  /// Dated after now (the clock was set back): not fresh.
+  static bool _fresh(DateTime stored, DateTime now, Duration ttl) =>
+      !now.isBefore(stored) && now.difference(stored) < ttl;
 
   /// Search by name (at least 2 characters); the same one within [searchTtl]
   /// is answered from memory.
@@ -123,7 +130,7 @@ class RadioCatalog {
 
   Future<RadioPage> _cached(String key, Future<RadioPage> Function() load) async {
     final hit = _searches.remove(key);
-    if (hit != null && _now().difference(hit.$1) < searchTtl) {
+    if (hit != null && _fresh(hit.$1, _now(), searchTtl)) {
       _searches[key] = hit;
       return hit.$2;
     }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/clock.dart';
@@ -586,6 +587,27 @@ void main() {
       final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
       expect(find.byType(RadioScreen), saved == 0 ? findsNothing : findsOneWidget);
       if (saved == 0) expect(container.read(searchSectionProvider), SearchSection.radio);
+      await h.dispose(tester);
+    });
+  }
+
+  for (final (what, stations) in <(String, Stream<List<SavedRadio>> Function())>[
+    ('not read yet', () => Stream.fromFuture(Completer<List<SavedRadio>>().future)),
+    ('unreadable', () => Stream.error(StateError('db'))),
+  ]) {
+    testWidgets('the «Radio» shortcut with the saved list $what opens its page', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = await Harness.create(tester, tracks: 4, radio: true);
+      await h.pump(tester, const HomeScreen(), extraOverrides: [
+        savedRadiosProvider.overrideWith((ref) => stations()),
+        radioRefreshProvider.overrideWithValue(() async => false),
+      ]);
+      await _settle(tester);
+      await tester.tap(_inShortcuts('Radio'));
+      await _settle(tester);
+      expect(find.byType(RadioScreen), findsOneWidget);
       await h.dispose(tester);
     });
   }
