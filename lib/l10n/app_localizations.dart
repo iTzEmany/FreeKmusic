@@ -4261,12 +4261,6 @@ abstract class AppLocalizations {
   /// **'Ieri'**
   String get historyYesterday;
 
-  /// No description provided for @historyEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Qui comparirà quello che ascolti.'**
-  String get historyEmpty;
-
   /// No description provided for @historyOff.
   ///
   /// In it, this message translates to:
@@ -18303,6 +18297,204 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scrivi almeno 2 caratteri per cercare.'**
   String get radioSearchTooShort;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La cronologia è vuota'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'I brani che ascolti compaiono qui, divisi per giorno. Podcast e radio non ci sono.'**
+  String get historyEmptyHelp;
+
+  /// No description provided for @historyReadError.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere la cronologia'**
+  String get historyReadError;
+
+  /// No description provided for @historyReadErrorHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database non risponde. Il problema è nel Registro.'**
+  String get historyReadErrorHelp;
+
+  /// No description provided for @historySearchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nella cronologia'**
+  String get historySearchHint;
+
+  /// No description provided for @historyNoResults.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun ascolto con «{query}»'**
+  String historyNoResults(String query);
+
+  /// No description provided for @historyNoResultsHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco nel titolo, nell’artista e nell’album dei brani ascoltati.'**
+  String get historyNoResultsHelp;
+
+  /// No description provided for @historyFound.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 trovato} other{{count} trovati}}'**
+  String historyFound(int count);
+
+  /// No description provided for @historyStatsOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi statistiche di {month}'**
+  String historyStatsOf(String month);
+
+  /// No description provided for @historyLoadingMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Carico altri ascolti…'**
+  String get historyLoadingMore;
+
+  /// No description provided for @historyMoreFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere altri ascolti.'**
+  String get historyMoreFailed;
+
+  /// No description provided for @historyEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Questi sono tutti gli ascolti'**
+  String get historyEnd;
+
+  /// No description provided for @historyNoListens.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun ascolto'**
+  String get historyNoListens;
+
+  /// No description provided for @historyNoListensDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Quel giorno non hai ascoltato niente.'**
+  String get historyNoListensDay;
+
+  /// No description provided for @historyRepeat.
+  ///
+  /// In it, this message translates to:
+  /// **'× {count}'**
+  String historyRepeat(int count);
+
+  /// No description provided for @historyRepeatLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} volte di fila'**
+  String historyRepeatLabel(int count);
+
+  /// No description provided for @historyPrevMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Mese prima'**
+  String get historyPrevMonth;
+
+  /// No description provided for @historyNextMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Mese dopo'**
+  String get historyNextMonth;
+
+  /// No description provided for @historyPrevYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno prima'**
+  String get historyPrevYear;
+
+  /// No description provided for @historyNextYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno dopo'**
+  String get historyNextYear;
+
+  /// No description provided for @historyGoToMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai a un mese'**
+  String get historyGoToMonth;
+
+  /// No description provided for @historyOpenCalendar.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il calendario'**
+  String get historyOpenCalendar;
+
+  /// No description provided for @historyWeekRange.
+  ///
+  /// In it, this message translates to:
+  /// **'{from} – {to}'**
+  String historyWeekRange(String from, String to);
+
+  /// No description provided for @historyLegendLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Meno'**
+  String get historyLegendLess;
+
+  /// No description provided for @historyLegendMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Più ascolti (anche i puntini sotto il numero)'**
+  String get historyLegendMore;
+
+  /// No description provided for @historyDaySelected.
+  ///
+  /// In it, this message translates to:
+  /// **'scelto'**
+  String get historyDaySelected;
+
+  /// No description provided for @historyRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi dalla cronologia'**
+  String get historyRemove;
+
+  /// No description provided for @historyRemoveOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi un ascolto'**
+  String get historyRemoveOne;
+
+  /// No description provided for @historyRemoveAll.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Rimuovi l’ascolto} other{Rimuovi tutti e {count} gli ascolti}}'**
+  String historyRemoveAll(int count);
+
+  /// No description provided for @historyRemoveNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Esce anche dalle statistiche'**
+  String get historyRemoveNote;
+
+  /// No description provided for @historyRemoveAllNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Escono anche dalle statistiche'**
+  String get historyRemoveAllNote;
+
+  /// No description provided for @historyRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Ascolto rimosso dalla cronologia} other{{count} ascolti rimossi dalla cronologia}}'**
+  String historyRemoved(int count);
+
+  /// No description provided for @historyActionFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Operazione non riuscita. Riprova.'**
+  String get historyActionFailed;
 }
 
 class _AppLocalizationsDelegate

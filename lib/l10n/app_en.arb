@@ -1281,7 +1281,6 @@
   "historyTitle": "History",
   "historyToday": "Today",
   "historyYesterday": "Yesterday",
-  "historyEmpty": "What you listen to will show up here.",
   "historyOff": "History is off: turn it on in Settings, Playback, More options.",
   "historyClear": "Clear history",
   "historyClearTitle": "Clear the history of this device?",
@@ -6455,5 +6454,97 @@
     }
   },
   "sortMyOrder": "My order",
-  "radioSearchTooShort": "Type at least 2 characters to search."
+  "radioSearchTooShort": "Type at least 2 characters to search.",
+  "historyEmptyTitle": "Your history is empty",
+  "historyEmptyHelp": "The tracks you play show up here, day by day. Podcasts and radio are not included.",
+  "historyReadError": "Couldn’t read the history",
+  "historyReadErrorHelp": "The database is not responding. The problem is in the activity log.",
+  "historySearchHint": "Search your history",
+  "historyNoResults": "Nothing played matches “{query}”",
+  "@historyNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNoResultsHelp": "Titles, artists and albums of the tracks you played are searched.",
+  "historyFound": "{count, plural, one{1 found} other{{count} found}}",
+  "@historyFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStatsOf": "See statistics for {month}",
+  "@historyStatsOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLoadingMore": "Loading more…",
+  "historyMoreFailed": "Couldn’t read more of the history.",
+  "historyEnd": "That’s everything you’ve played",
+  "historyNoListens": "Nothing played",
+  "historyNoListensDay": "You didn’t play anything that day.",
+  "historyRepeat": "× {count}",
+  "@historyRepeat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRepeatLabel": "{count} times in a row",
+  "@historyRepeatLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPrevMonth": "Previous month",
+  "historyNextMonth": "Next month",
+  "historyPrevYear": "Previous year",
+  "historyNextYear": "Next year",
+  "historyGoToMonth": "Go to a month",
+  "historyOpenCalendar": "Open the calendar",
+  "historyWeekRange": "{from} – {to}",
+  "@historyWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLegendLess": "Less",
+  "historyLegendMore": "More plays (also the dots under the number)",
+  "historyDaySelected": "chosen",
+  "historyRemove": "Remove from history",
+  "historyRemoveOne": "Remove one play",
+  "historyRemoveAll": "{count, plural, one{Remove the play} other{Remove all {count} plays}}",
+  "@historyRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRemoveNote": "Also leaves the statistics",
+  "historyRemoveAllNote": "They also leave the statistics",
+  "historyRemoved": "{count, plural, one{Play removed from history} other{{count} plays removed from history}}",
+  "@historyRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyActionFailed": "That didn’t work. Try again."
 }

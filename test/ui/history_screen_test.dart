@@ -1,69 +1,291 @@
-import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
+import 'package:codecore/core/clock.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/history_queries.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart';
+import 'package:codecore/providers/history_providers.dart';
+import 'package:codecore/ui/screens/history/history_calendar.dart';
 import 'package:codecore/ui/screens/history/history_screen.dart';
+import 'package:codecore/ui/screens/history/history_week_strip.dart';
+import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
+import 'package:codecore/ui/screens/stats/stats_screen.dart';
 import 'package:codecore/ui/widgets/alpha_scroller.dart' show alphaScrollerMinItems;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
 
+/// The pieces that read the database each run on real time.
 Future<void> _settle(WidgetTester tester) async {
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
-  await tester.pump(const Duration(milliseconds: 300));
-  await tester.pump(const Duration(milliseconds: 300));
+  for (var i = 0; i < 12; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
-int _ms(DateTime d) => d.millisecondsSinceEpoch;
+final _now = DateTime(2026, 12, 20, 23);
+
+int _ms(int day, int hour, [int minute = 0, int month = 12]) =>
+    DateTime(2026, month, day, hour, minute).millisecondsSinceEpoch;
+
+/// Fails the first block, or every block after it.
+class _Broken extends HistoryQueries {
+  _Broken(super.db, {required this.failFirst});
+
+  bool failFirst;
+  bool failMore = true;
+
+  @override
+  Future<List<HistoryEntry>> page({HistoryCursor? before, List<int>? trackIds, int limit = kHistoryBlock}) async {
+    if (failFirst || (before != null && failMore)) throw StateError('no database');
+    return super.page(before: before, trackIds: trackIds, limit: limit);
+  }
+}
 
 void main() {
   late Harness h;
   late List<Track> tracks;
 
-  Future<void> open(WidgetTester tester, {bool withData = true, bool recordHistory = true, int extra = 0}) async {
-    tester.view.physicalSize = const Size(400, 900);
+  /// Today: Song 0 three times in a row, then Song 1. Yesterday: Song 2. The 14th: Song 0.
+  Future<void> open(
+    WidgetTester tester, {
+    bool withData = true,
+    bool recordHistory = true,
+    int extra = 0,
+    Size size = const Size(400, 900),
+    double textScale = 1,
+    Widget home = const HistoryScreen(),
+    HistoryQueries Function(AppDatabase db)? queries,
+  }) async {
+    nowMsOverride = () => _now.millisecondsSinceEpoch;
+    addTearDown(() => nowMsOverride = null);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     h = await Harness.create(tester, tracks: 3);
     tracks = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     if (withData) {
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day);
       final repo = PlayHistoryRepository(h.db);
       await tester.runAsync(() async {
-        await repo.start(tracks[0].id, _ms(today.add(const Duration(hours: 0, minutes: 5))));
-        await repo.start(tracks[1].id, _ms(today.subtract(const Duration(hours: 2))));
-        await repo.start(tracks[2].id, _ms(today.subtract(const Duration(days: 3, hours: -10))));
-        await repo.start(tracks[0].id, _ms(today.subtract(const Duration(days: 3, hours: -9))));
+        Future<void> add(int track, int at) => repo.start(tracks[track].id, at, msPlayed: 60000);
+        await add(0, _ms(20, 21, 48));
+        await add(0, _ms(20, 21, 44));
+        await add(0, _ms(20, 21, 40));
+        await add(1, _ms(20, 21, 20));
+        await add(2, _ms(19, 23, 12));
+        await add(0, _ms(14, 9));
         for (var i = 0; i < extra; i++) {
-          await repo.start(tracks[0].id, _ms(today.add(Duration(minutes: 10 + i))));
+          // Alternating tracks, so that no two make one row.
+          await add(i.isEven ? 1 : 2, _ms(10, 0) - i * 60000);
         }
       });
     }
     await h.store.writeSettings(AppSettings(recordHistory: recordHistory));
-    await h.pump(tester, const HistoryScreen());
+    await h.pump(tester, home, textScale: textScale, extraOverrides: [
+      historyDebounceProvider.overrideWithValue(Duration.zero),
+      if (queries != null) historyQueriesProvider.overrideWithValue(queries(h.db)),
+    ]);
     await _settle(tester);
   }
 
-  testWidgets('three days of listens: day headers, each listen with its time, newest first', (tester) async {
+  Finder day(String label) => find.bySemanticsLabel(RegExp(label));
+
+  Future<void> menuOf(WidgetTester tester, String song) async {
+    await tester.longPress(find.text(song).first);
+    await _settle(tester);
+  }
+
+  testWidgets('days with their totals, newest first; listens in a row make one row «× 3»', (tester) async {
     await open(tester);
     expect(find.text('Cronologia'), findsOneWidget);
     expect(find.text('Oggi'), findsOneWidget);
+    expect(find.text('4 ascolti, 4 min'), findsOneWidget);
     expect(find.text('Ieri'), findsOneWidget);
-    // The third day gets its date; Song 0 was played on two different days.
-    expect(find.text('Song 0'), findsNWidgets(2));
-    expect(find.text('Song 1'), findsOneWidget);
-    expect(find.text('Song 2'), findsOneWidget);
+    expect(find.text('1 ascolto, 1 min'), findsWidgets);
+    expect(find.text('× 3'), findsOneWidget);
+    expect(find.textContaining('21:48'), findsOneWidget);
+    expect(find.textContaining('21:44'), findsNothing);
+    expect(tester.getTopLeft(find.text('Oggi')).dy, lessThan(tester.getTopLeft(find.text('Ieri')).dy));
+    expect(find.text('Vedi statistiche di dicembre'), findsOneWidget);
     expect(find.byKey(const ValueKey('scroller-handle')), findsNothing, reason: 'few entries');
-    expect(find.textContaining('00:05'), findsOneWidget);
+    await h.dispose(tester);
+  });
 
-    // Today above yesterday above the older day.
-    final today = tester.getTopLeft(find.text('Oggi')).dy;
-    final yesterday = tester.getTopLeft(find.text('Ieri')).dy;
-    expect(today, lessThan(yesterday));
-    expect(tester.getTopLeft(find.text('Song 1')).dy, greaterThan(yesterday));
+  testWidgets('tapping a listen plays from there, one queue entry per row', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Song 1'));
+    await _settle(tester);
+    expect(h.handler.currentTrack?.title, 'Song 1');
+    await h.dispose(tester);
+  });
+
+  testWidgets('a row «× 3»: remove one, undo, remove all; the day header goes with its last listen', (tester) async {
+    await open(tester);
+    await menuOf(tester, 'Song 0');
+    expect(find.text('Rimuovi un ascolto'), findsOneWidget);
+    expect(find.text('Rimuovi tutti e 3 gli ascolti'), findsOneWidget);
+    expect(find.text('Escono anche dalle statistiche'), findsOneWidget);
+    await tester.ensureVisible(find.text('Rimuovi un ascolto'));
+    await tester.tap(find.text('Rimuovi un ascolto'));
+    await _settle(tester);
+    expect(find.text('Ascolto rimosso dalla cronologia'), findsOneWidget);
+    expect(find.text('× 2'), findsOneWidget);
+    expect(find.text('3 ascolti, 3 min'), findsOneWidget);
+    await tester.tap(find.text('Annulla'));
+    await _settle(tester);
+    expect(find.text('× 3'), findsOneWidget);
+    expect(find.text('4 ascolti, 4 min'), findsOneWidget);
+
+    await menuOf(tester, 'Song 2');
+    expect(find.text('Esce anche dalle statistiche'), findsOneWidget);
+    await tester.ensureVisible(find.text('Rimuovi dalla cronologia'));
+    await tester.tap(find.text('Rimuovi dalla cronologia'));
+    await _settle(tester);
+    expect(find.text('Ieri'), findsNothing);
+    expect(find.text('Oggi'), findsOneWidget);
+    expect(day('19 dicembre, nessun ascolto'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Annulla» works after the screen is gone', (tester) async {
+    await open(tester,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const HistoryScreen())),
+              child: const Text('apri'),
+            ),
+          ),
+        ));
+    await tester.tap(find.text('apri'));
+    await _settle(tester);
+    await menuOf(tester, 'Song 2');
+    await tester.ensureVisible(find.text('Rimuovi dalla cronologia'));
+    await tester.tap(find.text('Rimuovi dalla cronologia'));
+    await _settle(tester);
+    await tester.tap(find.byType(BackButton));
+    await _settle(tester);
+    expect(find.byType(HistoryScreen), findsNothing);
+    await tester.tap(find.text('Annulla'));
+    await _settle(tester);
+    final plays = await tester.runAsync(() => h.db.select(h.db.plays).get());
+    expect(plays, hasLength(6));
+    await h.dispose(tester);
+  });
+
+  testWidgets('at 200% on 360 dp nothing overflows: calendar, strip, menu', (tester) async {
+    await open(tester, size: const Size(360, 800), textScale: 2, extra: 30);
+    expect(tester.takeException(), isNull);
+    tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!.jumpTo(1500);
+    await _settle(tester);
+    expect(find.byType(HistoryWeekStrip), findsOneWidget);
+    // Below the strip and the pinned day title.
+    await tester.longPressAt(const Offset(180, 660));
+    await _settle(tester);
+    await _settle(tester);
+    expect(find.text('Rimuovi dalla cronologia'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a day of the calendar restarts the list from it, and an empty one says so', (tester) async {
+    await open(tester, size: const Size(400, 1400));
+    await tester.tap(day('17 dicembre'));
+    await _settle(tester);
+    expect(find.text('Quel giorno non hai ascoltato niente.'), findsOneWidget);
+    expect(find.text('Oggi'), findsNothing);
+    expect(find.textContaining('09:00'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Vai a un mese» and the arrows change the month; no month before the first listen', (tester) async {
+    await open(tester);
+    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_left_rounded)).onPressed, isNull);
+    await tester.tap(find.bySemanticsLabel('Dicembre 2026, Vai a un mese'));
+    await _settle(tester);
+    expect(find.bySemanticsLabel('dicembre 2026, 6 ascolti'), findsOneWidget);
+    expect(tester.getSemantics(find.bySemanticsLabel('novembre 2026, nessun ascolto')).flagsCollection.isEnabled.toBoolOrNull(), isFalse);
+    await tester.tap(find.bySemanticsLabel('dicembre 2026, 6 ascolti'));
+    await _settle(tester);
+    expect(find.text('Dicembre 2026'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Vedi statistiche» opens the statistics on the shown month', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Vedi statistiche di dicembre'));
+    await _settle(tester);
+    expect(tester.widget<StatsScreen>(find.byType(StatsScreen)).month, DateTime(2026, 12));
+    await h.dispose(tester);
+  });
+
+  testWidgets('search hides the calendar, counts the matches of each day and can come up empty', (tester) async {
+    await open(tester);
+    await tester.enterText(find.byType(TextField), 'song 0');
+    await _settle(tester);
+    expect(find.byType(HistoryCalendar), findsNothing);
+    expect(find.text('3 trovati'), findsOneWidget);
+    expect(find.text('1 trovato'), findsOneWidget);
+    expect(find.text('Song 1'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'xyzq');
+    await _settle(tester);
+    expect(find.text('Nessun ascolto con «xyzq»'), findsOneWidget);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancella ricerca'));
+    await _settle(tester);
+    expect(find.byType(HistoryCalendar), findsOneWidget);
+    expect(find.text('Song 1'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('scrolling shrinks the calendar into the week; loading a block keeps the position', (tester) async {
+    await open(tester, extra: 450);
+    expect(find.byType(HistoryWeekStrip), findsNothing);
+    final controller = tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!;
+    controller.jumpTo(2000);
+    await _settle(tester);
+    expect(find.byType(HistoryWeekStrip), findsOneWidget);
+    expect(find.text('7 dic – 13 dic'), findsOneWidget, reason: 'the week of the day on top, the 10th');
+    final before = controller.position.maxScrollExtent;
+    controller.jumpTo(before - 300);
+    await _settle(tester);
+    expect(controller.offset, before - 300);
+    expect(controller.position.maxScrollExtent, greaterThan(before), reason: 'the next block is in');
+    await tester.tap(find.byTooltip('Apri il calendario'));
+    await _settle(tester);
+    expect(controller.offset, 0);
+    expect(find.byType(HistoryCalendar), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a failed block keeps the list, with «Riprova» at the bottom', (tester) async {
+    late _Broken broken;
+    await open(tester, extra: 450, queries: (db) => broken = _Broken(db, failFirst: false));
+    final controller = tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!;
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await _settle(tester);
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await _settle(tester);
+    expect(find.text('Non riesco a leggere altri ascolti.'), findsOneWidget);
+    final extent = controller.position.maxScrollExtent;
+    broken.failMore = false;
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Riprova'));
+    await _settle(tester);
+    expect(controller.position.maxScrollExtent, greaterThan(extent));
+    await h.dispose(tester);
+  });
+
+  testWidgets('a failed first read offers «Riprova» and the Registro', (tester) async {
+    late _Broken broken;
+    await open(tester, queries: (db) => broken = _Broken(db, failFirst: true));
+    expect(find.text('Non riesco a leggere la cronologia'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Apri il Registro'), findsOneWidget);
+    broken.failFirst = false;
+    await tester.tap(find.widgetWithText(FilledButton, 'Riprova'));
+    await _settle(tester);
+    expect(find.text('Oggi'), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -73,11 +295,14 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('tapping a listen plays that track', (tester) async {
-    await open(tester);
-    await tester.tap(find.text('Song 1'));
+  testWidgets('on a computer the calendar stays on the left and the right click removes', (tester) async {
+    await open(tester, size: const Size(1280, 800));
+    final calendar = tester.getRect(find.byType(HistoryCalendar));
+    expect(calendar.width, lessThanOrEqualTo(340));
+    expect(tester.getTopLeft(find.text('Oggi')).dx, greaterThan(calendar.right));
+    await tester.tap(find.text('Song 2'), buttons: kSecondaryMouseButton);
     await _settle(tester);
-    expect(h.handler.currentTrack?.title, 'Song 1');
+    expect(find.text('Rimuovi dalla cronologia'), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -95,13 +320,12 @@ void main() {
     await _settle(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Svuota cronologia'));
     await _settle(tester);
-    expect(find.text('Qui comparirà quello che ascolti.'), findsOneWidget);
+    expect(find.text('La cronologia è vuota'), findsOneWidget);
     expect(find.byIcon(Icons.history_rounded), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Apri tutti i brani'), findsOneWidget);
+    expect(find.text('Cronologia svuotata'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Apri tutti i brani'));
     await _settle(tester);
     expect(find.byType(AllTracksScreen), findsOneWidget);
-    expect(find.text('Cronologia svuotata'), findsOneWidget);
     final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
     expect(rows.map((t) => t.playCount), [4, 4, 4]);
     await h.dispose(tester);
@@ -109,7 +333,7 @@ void main() {
 
   testWidgets('an empty history says so, and says why when it is switched off', (tester) async {
     await open(tester, withData: false);
-    expect(find.text('Qui comparirà quello che ascolti.'), findsOneWidget);
+    expect(find.text('La cronologia è vuota'), findsOneWidget);
     await h.dispose(tester);
 
     await open(tester, withData: false, recordHistory: false);

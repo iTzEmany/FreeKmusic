@@ -152,6 +152,9 @@ const _sameAsItalian = {
   'creditRoleMastering',
   'creditsBpm',
   'creditsKindEp',
+  // Only signs and placeholders: «× 3», «14 dic – 20 dic».
+  'historyRepeat',
+  'historyWeekRange',
 };
 
 Map<String, dynamic> _arb(String lang) =>

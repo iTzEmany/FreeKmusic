@@ -16,7 +16,10 @@ import '../../widgets/async_body.dart';
 
 /// What was listened to in a month or a year (the body is [StatsPodium]).
 class StatsScreen extends ConsumerStatefulWidget {
-  const StatsScreen({super.key, this.now});
+  const StatsScreen({super.key, this.now, this.month});
+
+  /// The month shown first (the History opens its own); the current one when null.
+  final DateTime? month;
 
   /// For tests: the date that counts as today.
   final DateTime? now;
@@ -40,8 +43,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   void initState() {
     super.initState();
     _now = widget.now ?? _noon(ref.read(todayProvider));
-    _period = StatsPeriod.containing(_now, year: false);
-    _lastMonth = _now.month;
+    final month = widget.month;
+    _period = month == null ? StatsPeriod.containing(_now, year: false) : StatsPeriod.month(month.year, month.month);
+    _lastMonth = _period.start.month;
   }
 
   @override

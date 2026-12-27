@@ -2625,9 +2625,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historyYesterday => 'Hier';
 
   @override
-  String get historyEmpty => 'Ce que vous écoutez apparaîtra ici.';
-
-  @override
   String get historyOff =>
       'L’historique est désactivé : activez-le dans Paramètres, Lecture, Plus d’options.';
 
@@ -12049,4 +12046,144 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get radioSearchTooShort =>
       'Saisissez au moins 2 caractères pour chercher.';
+
+  @override
+  String get historyEmptyTitle => 'L’historique est vide';
+
+  @override
+  String get historyEmptyHelp =>
+      'Les titres que vous écoutez apparaissent ici, jour par jour. Les podcasts et la radio n’y sont pas.';
+
+  @override
+  String get historyReadError => 'Impossible de lire l’historique';
+
+  @override
+  String get historyReadErrorHelp =>
+      'La base de données ne répond pas. Le problème est dans le journal.';
+
+  @override
+  String get historySearchHint => 'Rechercher dans l’historique';
+
+  @override
+  String historyNoResults(String query) {
+    return 'Aucune écoute avec « $query »';
+  }
+
+  @override
+  String get historyNoResultsHelp =>
+      'La recherche porte sur le titre, l’artiste et l’album des titres écoutés.';
+
+  @override
+  String historyFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trouvés',
+      one: '1 trouvé',
+      zero: '0 trouvé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyStatsOf(String month) {
+    return 'Voir les statistiques : $month';
+  }
+
+  @override
+  String get historyLoadingMore => 'Chargement…';
+
+  @override
+  String get historyMoreFailed => 'Impossible de lire la suite.';
+
+  @override
+  String get historyEnd => 'Ce sont toutes les écoutes';
+
+  @override
+  String get historyNoListens => 'Aucune écoute';
+
+  @override
+  String get historyNoListensDay => 'Vous n’avez rien écouté ce jour-là.';
+
+  @override
+  String historyRepeat(int count) {
+    return '× $count';
+  }
+
+  @override
+  String historyRepeatLabel(int count) {
+    return '$count fois de suite';
+  }
+
+  @override
+  String get historyPrevMonth => 'Mois précédent';
+
+  @override
+  String get historyNextMonth => 'Mois suivant';
+
+  @override
+  String get historyPrevYear => 'Année précédente';
+
+  @override
+  String get historyNextYear => 'Année suivante';
+
+  @override
+  String get historyGoToMonth => 'Aller à un mois';
+
+  @override
+  String get historyOpenCalendar => 'Ouvrir le calendrier';
+
+  @override
+  String historyWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get historyLegendLess => 'Moins';
+
+  @override
+  String get historyLegendMore =>
+      'Plus d’écoutes (aussi les points sous le nombre)';
+
+  @override
+  String get historyDaySelected => 'choisi';
+
+  @override
+  String get historyRemove => 'Retirer de l’historique';
+
+  @override
+  String get historyRemoveOne => 'Retirer une écoute';
+
+  @override
+  String historyRemoveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirer les $count écoutes',
+      one: 'Retirer l’écoute',
+      zero: 'Retirer les écoutes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyRemoveNote => 'Sort aussi des statistiques';
+
+  @override
+  String get historyRemoveAllNote => 'Elles sortent aussi des statistiques';
+
+  @override
+  String historyRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count écoutes retirées de l’historique',
+      one: 'Écoute retirée de l’historique',
+      zero: '0 écoute retirée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyActionFailed => 'L’opération a échoué. Réessayez.';
 }

@@ -2618,9 +2618,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get historyYesterday => 'Ontem';
 
   @override
-  String get historyEmpty => 'O que ouvir aparecerá aqui.';
-
-  @override
   String get historyOff =>
       'O histórico está desligado: ative-o em Definições, Reprodução, Mais opções.';
 
@@ -12003,4 +12000,144 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get radioSearchTooShort =>
       'Escreva pelo menos 2 caracteres para pesquisar.';
+
+  @override
+  String get historyEmptyTitle => 'O histórico está vazio';
+
+  @override
+  String get historyEmptyHelp =>
+      'As músicas que ouve aparecem aqui, por dia. Podcasts e rádio não entram.';
+
+  @override
+  String get historyReadError => 'Não é possível ler o histórico';
+
+  @override
+  String get historyReadErrorHelp =>
+      'A base de dados não responde. O problema está no registo.';
+
+  @override
+  String get historySearchHint => 'Pesquisar no histórico';
+
+  @override
+  String historyNoResults(String query) {
+    return 'Nenhuma reprodução com «$query»';
+  }
+
+  @override
+  String get historyNoResultsHelp =>
+      'A pesquisa abrange o título, o artista e o álbum das músicas ouvidas.';
+
+  @override
+  String historyFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count encontrados',
+      one: '1 encontrado',
+      zero: '0 encontrados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyStatsOf(String month) {
+    return 'Ver estatísticas de $month';
+  }
+
+  @override
+  String get historyLoadingMore => 'A carregar mais…';
+
+  @override
+  String get historyMoreFailed => 'Não é possível ler mais reproduções.';
+
+  @override
+  String get historyEnd => 'Estas são todas as reproduções';
+
+  @override
+  String get historyNoListens => 'Sem reproduções';
+
+  @override
+  String get historyNoListensDay => 'Nesse dia não ouviu nada.';
+
+  @override
+  String historyRepeat(int count) {
+    return '× $count';
+  }
+
+  @override
+  String historyRepeatLabel(int count) {
+    return '$count vezes seguidas';
+  }
+
+  @override
+  String get historyPrevMonth => 'Mês anterior';
+
+  @override
+  String get historyNextMonth => 'Mês seguinte';
+
+  @override
+  String get historyPrevYear => 'Ano anterior';
+
+  @override
+  String get historyNextYear => 'Ano seguinte';
+
+  @override
+  String get historyGoToMonth => 'Ir para um mês';
+
+  @override
+  String get historyOpenCalendar => 'Abrir o calendário';
+
+  @override
+  String historyWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get historyLegendLess => 'Menos';
+
+  @override
+  String get historyLegendMore =>
+      'Mais reproduções (também os pontos sob o número)';
+
+  @override
+  String get historyDaySelected => 'escolhido';
+
+  @override
+  String get historyRemove => 'Remover do histórico';
+
+  @override
+  String get historyRemoveOne => 'Remover uma reprodução';
+
+  @override
+  String historyRemoveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remover as $count reproduções',
+      one: 'Remover a reprodução',
+      zero: 'Remover as reproduções',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyRemoveNote => 'Sai também das estatísticas';
+
+  @override
+  String get historyRemoveAllNote => 'Saem também das estatísticas';
+
+  @override
+  String historyRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reproduções removidas do histórico',
+      one: 'Reprodução removida do histórico',
+      zero: '0 reproduções removidas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyActionFailed => 'Não foi possível. Tente novamente.';
 }

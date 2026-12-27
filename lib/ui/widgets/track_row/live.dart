@@ -12,6 +12,8 @@ class LiveTrackRow extends ConsumerWidget {
     this.albumArtist,
     this.onMore,
     this.lead,
+    this.extra = const [],
+    this.times = 1,
     this.reorderIndex,
     this.selection,
     this.subtitleSuffix,
@@ -55,6 +57,12 @@ class LiveTrackRow extends ConsumerWidget {
 
   /// First entry of the track sheet (e.g. «Rimuovi dalla playlist»).
   final TrackAction? lead;
+
+  /// More entries of the track sheet (see [showTrackActions]).
+  final List<TrackAction> extra;
+
+  /// See [TrackRow.times].
+  final int times;
   final int? reorderIndex;
 
   @override
@@ -88,7 +96,7 @@ class LiveTrackRow extends ConsumerWidget {
     final isCurrent = current ?? byId;
     final playing = isCurrent && (ref.watch(isPlayingProvider).value ?? false);
     void actions([Offset? at]) =>
-        showTrackActions(context, track, lead: lead, at: at);
+        showTrackActions(context, track, lead: lead, extra: extra, at: at);
     final sel = selection;
     final (active, position) = sel == null
         ? (false, -1)
@@ -136,6 +144,7 @@ class LiveTrackRow extends ConsumerWidget {
       selected: picked,
       selectedPosition: picked ? position + 1 : null,
       subtitleSuffix: subtitleSuffix,
+      times: times,
       albumAsSubtitle: albumAsSubtitle,
       inLibrary: inLibrary,
       artistColumn: artistColumn,

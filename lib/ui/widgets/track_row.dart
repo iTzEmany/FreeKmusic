@@ -81,6 +81,7 @@ class TrackRow extends StatefulWidget {
     this.selected = false,
     this.selectedPosition,
     this.subtitleSuffix,
+    this.times = 1,
     this.albumAsSubtitle = false,
     this.inLibrary = false,
     this.artistColumn = false,
@@ -114,6 +115,9 @@ class TrackRow extends StatefulWidget {
 
   /// Appended to the subtitle (the time of a listen in the history).
   final String? subtitleSuffix;
+
+  /// Times in a row this one row stands for (the history): «× 3» from two on.
+  final int times;
 
   /// The subtitle shows the album instead of the artist (artist page).
   final bool albumAsSubtitle;
@@ -236,7 +240,13 @@ class _TrackRowState extends State<TrackRow> {
           _leading(context, cover, dot: widget.equalizer),
           const SizedBox(width: CcDims.gap12),
         ],
-        Expanded(flex: 5, child: titleBlock),
+        // The chip sits inside the title column, so the columns of the other rows stay aligned.
+        Expanded(
+          flex: 5,
+          child: widget.times > 1
+              ? Row(children: [Expanded(child: titleBlock), _timesChip(context)])
+              : titleBlock,
+        ),
         if (asColumn) ...[
           const SizedBox(width: CcDims.gap12),
           Expanded(
@@ -279,6 +289,7 @@ class _TrackRowState extends State<TrackRow> {
         const SizedBox(width: CcDims.gap12),
         if (widget.variant == TrackRowVariant.queue && widget.index != null) QueueNumber(widget.index!),
         Expanded(child: titleBlock),
+        if (widget.times > 1) _timesChip(context),
         _trimMark(context),
         if (widget.variant == TrackRowVariant.album)
           Padding(
@@ -332,6 +343,7 @@ class _TrackRowState extends State<TrackRow> {
             t.title,
             if (subtitle.isNotEmpty) subtitle,
             if (saved) context.l10n.storageModeStream,
+            if (widget.times > 1) context.l10n.historyRepeatLabel(widget.times),
           ].join(', '),
           hint:
               widget.variant == TrackRowVariant.queue &&

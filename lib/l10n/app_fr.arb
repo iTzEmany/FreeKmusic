@@ -1415,7 +1415,6 @@
   "historyTitle": "Historique",
   "historyToday": "Aujourd’hui",
   "historyYesterday": "Hier",
-  "historyEmpty": "Ce que vous écoutez apparaîtra ici.",
   "historyOff": "L’historique est désactivé : activez-le dans Paramètres, Lecture, Plus d’options.",
   "historyClear": "Vider l’historique",
   "historyClearTitle": "Vider l’historique de cet appareil ?",
@@ -6662,5 +6661,97 @@
     }
   },
   "sortMyOrder": "Mon ordre",
-  "radioSearchTooShort": "Saisissez au moins 2 caractères pour chercher."
+  "radioSearchTooShort": "Saisissez au moins 2 caractères pour chercher.",
+  "historyEmptyTitle": "L’historique est vide",
+  "historyEmptyHelp": "Les titres que vous écoutez apparaissent ici, jour par jour. Les podcasts et la radio n’y sont pas.",
+  "historyReadError": "Impossible de lire l’historique",
+  "historyReadErrorHelp": "La base de données ne répond pas. Le problème est dans le journal.",
+  "historySearchHint": "Rechercher dans l’historique",
+  "historyNoResults": "Aucune écoute avec « {query} »",
+  "@historyNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNoResultsHelp": "La recherche porte sur le titre, l’artiste et l’album des titres écoutés.",
+  "historyFound": "{count, plural, =0{0 trouvé} one{1 trouvé} other{{count} trouvés}}",
+  "@historyFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStatsOf": "Voir les statistiques : {month}",
+  "@historyStatsOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLoadingMore": "Chargement…",
+  "historyMoreFailed": "Impossible de lire la suite.",
+  "historyEnd": "Ce sont toutes les écoutes",
+  "historyNoListens": "Aucune écoute",
+  "historyNoListensDay": "Vous n’avez rien écouté ce jour-là.",
+  "historyRepeat": "× {count}",
+  "@historyRepeat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRepeatLabel": "{count} fois de suite",
+  "@historyRepeatLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPrevMonth": "Mois précédent",
+  "historyNextMonth": "Mois suivant",
+  "historyPrevYear": "Année précédente",
+  "historyNextYear": "Année suivante",
+  "historyGoToMonth": "Aller à un mois",
+  "historyOpenCalendar": "Ouvrir le calendrier",
+  "historyWeekRange": "{from} – {to}",
+  "@historyWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLegendLess": "Moins",
+  "historyLegendMore": "Plus d’écoutes (aussi les points sous le nombre)",
+  "historyDaySelected": "choisi",
+  "historyRemove": "Retirer de l’historique",
+  "historyRemoveOne": "Retirer une écoute",
+  "historyRemoveAll": "{count, plural, =0{Retirer les écoutes} one{Retirer l’écoute} other{Retirer les {count} écoutes}}",
+  "@historyRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRemoveNote": "Sort aussi des statistiques",
+  "historyRemoveAllNote": "Elles sortent aussi des statistiques",
+  "historyRemoved": "{count, plural, =0{0 écoute retirée} one{Écoute retirée de l’historique} other{{count} écoutes retirées de l’historique}}",
+  "@historyRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyActionFailed": "L’opération a échoué. Réessayez."
 }
