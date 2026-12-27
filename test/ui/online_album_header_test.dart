@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart' show StorageMode;
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/player_streams.dart' show PlayContext;
@@ -74,7 +75,7 @@ void main() {
   late _Ctrl ctrl;
   late _Downloads downloads;
 
-  Future<Harness> show(WidgetTester tester, {bool jam = false, StorageMode? mode}) async {
+  Future<Harness> show(WidgetTester tester, {bool jam = false, StorageMode? mode, bool savedElsewhere = false}) async {
     tester.view.physicalSize = const Size(500, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -84,6 +85,14 @@ void main() {
     if (mode != null) await tester.runAsync(() => h.store.writeSettings(h.store.readSettings().copyWith(storageMode: mode)));
     await tester.runAsync(() => h.db.customStatement(
         "INSERT INTO playlists (name, created_at, uuid, updated_at) VALUES ('P1', 1, 'u1', 1)"));
+    // The same two songs, saved for streaming from other videos.
+    if (savedElsewhere) {
+      final repo = StreamRowRepository(h.db);
+      await tester.runAsync(() async {
+        await repo.saveStream(ytmSong('za', 'In the Flesh?', artist: 'Pink Floyd', seconds: 199));
+        await repo.saveStream(ytmSong('zb', 'The Thin Ice', artist: 'Pink Floyd', seconds: 147));
+      });
+    }
     await h.pump(tester, const OnlineAlbumScreen(browseId: 'MPREb_wall'), extraOverrides: [
       onlineAlbumProvider.overrideWith((ref, id) async => CatalogResult(_album, DateTime(2026, 10, 22))),
       playerControllerProvider.overrideWithValue(ctrl),
@@ -100,6 +109,23 @@ void main() {
     await tester.tap(find.byKey(ValueKey<Object>(key)));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('an album saved for streaming from other videos reads «saved», and the header mark removes it',
+      (tester) async {
+    final h = await show(tester, savedElsewhere: true);
+    await pumpUntil(tester, () => markIcon(Icons.check_circle_outline_rounded).evaluate().length == 3,
+        reason: 'header and both rows read «saved»');
+    expect(markIcon(Icons.check_circle_rounded), findsNothing);
+    await tester.tap(markIcon(Icons.check_circle_outline_rounded).first);
+    await pumpUntil(tester, () => find.text('Rimuovi').evaluate().isNotEmpty, reason: 'two songs: it asks first');
+    await tester.pump(const Duration(milliseconds: 400)); // the marks spin while the dialog is open
+    await tester.tap(find.text('Rimuovi'));
+    await pumpUntil(tester, () => markIcon(Icons.add_circle_outline_rounded).evaluate().length == 3,
+        reason: 'all removed');
+    final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    expect(rows.where((t) => t.saved), isEmpty);
+    await h.dispose(tester);
+  });
 
   testWidgets('Play and Shuffle send the album in order and open the player', (tester) async {
     final h = await show(tester);

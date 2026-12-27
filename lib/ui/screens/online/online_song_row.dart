@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../core/online/yt_types.dart';
+import '../../../providers/library_overlap_providers.dart';
+import '../../../services/online/catalog/library_overlap.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../theme/tokens.dart';
@@ -82,7 +84,7 @@ class OnlineSongTile extends ConsumerWidget {
     required this.result,
     required this.index,
     required this.selectionKey,
-    this.ownedLocally = false,
+    this.overlap,
     this.number,
     this.list,
     this.onTap,
@@ -92,8 +94,8 @@ class OnlineSongTile extends ConsumerWidget {
   final int index;
   final String selectionKey;
 
-  /// Found among the library's songs of the artist (a file, another video).
-  final bool ownedLocally;
+  /// The library's songs of the artist: a match (a file, another video) is marked.
+  final LibraryOverlap? overlap;
 
   /// Place on the record, shown instead of the picture.
   final int? number;
@@ -113,7 +115,7 @@ class OnlineSongTile extends ConsumerWidget {
     );
     return OnlineSongRow(
       result: result,
-      mark: MarkSubject.online(result, owned: ownedLocally),
+      mark: overlap?.mark(result) ?? MarkSubject.online(result),
       selecting: pick.selecting,
       selected: pick.selected,
       position: pick.position,

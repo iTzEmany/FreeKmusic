@@ -36,7 +36,6 @@ import 'online_page_frame.dart';
 import 'online_song_row.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/action_catalog.dart';
-import '../../../providers/library_mark_providers.dart';
 import '../../widgets/library_mark.dart';
 
 /// An album, single or EP of YouTube Music: cover, numbered songs with
@@ -196,7 +195,7 @@ class OnlineAlbumScreen extends ConsumerWidget {
       // The «+» on the cover saves every song of the album.
       cover: (s) => LibraryMark(
         look: MarkLook.header,
-        subjects: [for (final r in songs) MarkSubject.online(r, owned: artist != null && overlap.owns(r))],
+        subjects: [for (final r in songs) overlap.mark(r)],
         child: NetThumbnail(
           url: thumbAt(context, a?.coverUrl ?? release?.thumbnailUrl, s),
           width: s,
@@ -280,7 +279,7 @@ class OnlineAlbumScreen extends ConsumerWidget {
               number: album.tracks[i].number ?? i + 1,
               selectionKey: _listKey,
               list: listOf,
-              ownedLocally: album.artist != null && overlap.owns(album.tracks[i].result),
+              overlap: overlap,
             ),
           )
         else if (page.hasError)
