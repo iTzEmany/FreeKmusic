@@ -22,7 +22,7 @@ final sharedYoutubeProvider = Provider<bool>((ref) => kEnableYoutube);
 /// Whether the video [id] is already a favourite streamed row of the library (a shared track page opens as «Salvato»).
 final sharedTrackSavedProvider = FutureProvider.autoDispose.family<bool, String>((ref, id) async {
   final row = await ref.read(streamRowRepositoryProvider).streamRow('youtube:$id');
-  return row?.isFavorite ?? false;
+  return row?.saved ?? false;
 });
 
 /// What a shared page knows of its rows: one [TrackMatch] each (pending until looked up), whether the network was

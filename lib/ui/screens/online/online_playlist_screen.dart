@@ -36,6 +36,8 @@ import 'shared_playlist_view.dart';
 import 'online_song_row.dart';
 import '../../widgets/action_catalog.dart';
 import '../../shell/shazam_share.dart' show openSearchWith;
+import '../../../providers/library_mark_providers.dart';
+import '../../widgets/library_mark.dart';
 
 /// A playlist, album or channel read from a link: cover, songs streamed on tap,
 /// Play, Shuffle and a ⋮ menu with «Scarica» and «Copia link». A Deezer or
@@ -200,12 +202,17 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
     final canPlay = _external ? anyReady : songs.isNotEmpty;
     _loading ??= _loadSaved(c.sourceUrl);
     return CollectionHeader(
-      cover: (s) => NetThumbnail(
-        url: thumbAt(context, c.coverUrl, s),
-        width: s,
-        height: s,
-        radius: CcDims.rGrid,
-        icon: Icons.queue_music_rounded,
+      // The «+» on the cover saves every song of the playlist (the menu entry makes a playlist of them).
+      cover: (s) => LibraryMark(
+        look: MarkLook.header,
+        subjects: [for (final r in songs) MarkSubject.online(r)],
+        child: NetThumbnail(
+          url: thumbAt(context, c.coverUrl, s),
+          width: s,
+          height: s,
+          radius: CcDims.rGrid,
+          icon: Icons.queue_music_rounded,
+        ),
       ),
       name: c.title,
       subtitle: owner == null || owner.isEmpty ? null : Text(owner, maxLines: 1, overflow: TextOverflow.ellipsis),

@@ -197,10 +197,12 @@ List<TrackActionGroup> trackActions(
     TrackActionGroup(l.groupOther, [
       // A saved stream leaves the library only: it stays in its playlists and the history (D-524).
       if (track.kind == kStreamKind && track.saved && keyOfStreamPath(track.path) != null)
-        TrackAction(Icons.delete_outline_rounded, l.removeFromLibrary, () async {
-          final n = await ref.read(trackOpsProvider).removeSavedStreams([track]);
-          if (outer.mounted) showMsg(outer, l.removedManyFromLibrary(n));
-        }, onStreamRow: true),
+        TrackAction(
+          Icons.check_circle_rounded,
+          l.removeFromLibrary,
+          () => removeFromLibraryMark(outer, [MarkSubject.of(track)!]),
+          onStreamRow: true,
+        ),
       // From Now Playing's ⋯ (the playing track's menu), where the equalizer is.
       if (ref.read(equalizerProvider) != null &&
           ref.read(currentTrackProvider).value?.id == track.id)

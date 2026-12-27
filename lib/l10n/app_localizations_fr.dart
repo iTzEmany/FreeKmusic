@@ -4301,9 +4301,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dislikesTileHint => 'Ceux que tu as marqués « Je n’aime pas »';
 
   @override
-  String get dislikePlayerLabel => 'Je n’aime pas : titre ou artiste';
-
-  @override
   String get suggestionDislike => 'Je n’aime pas';
 
   @override
@@ -10220,7 +10217,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sharedSavedBtn => 'Enregistré';
 
   @override
-  String get sharedSavedNoteTitle => 'Dans les Favoris.';
+  String get sharedSavedNoteTitle => 'Dans la bibliothèque.';
 
   @override
   String get sharedSavedNoteBody =>
@@ -12295,4 +12292,53 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get spectrumAnalyzing => 'Analyse en cours';
+
+  @override
+  String get markSaving => 'Enregistrement en cours';
+
+  @override
+  String get markSaved => 'Dans la bibliothèque, toucher pour retirer';
+
+  @override
+  String get markOnDevice =>
+      'Dans la bibliothèque et sur l’appareil, toucher pour retirer';
+
+  @override
+  String get markUserFile => 'Dans la bibliothèque et sur l’appareil';
+
+  @override
+  String get markError => 'Échec de l’enregistrement, toucher pour réessayer';
+
+  @override
+  String markAddRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ajouter les $count titres manquants à la bibliothèque',
+      one: 'Ajouter le $count titre manquant à la bibliothèque',
+      zero: 'Ajouter les titres manquants à la bibliothèque',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markRemoveFileTitle => 'Supprimer aussi le fichier ?';
+
+  @override
+  String markRemoveFileBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count titres sont sur l’appareil. Si vous les retirez de la bibliothèque, les fichiers téléchargés sont supprimés.',
+      one:
+          '$count titre est sur l’appareil. Si vous le retirez de la bibliothèque, le fichier téléchargé est supprimé.',
+      zero: 'Aucun titre sur l’appareil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markFileKept =>
+      'Le fichier n’a pas été supprimé : il est en cours de lecture ou a changé';
 }

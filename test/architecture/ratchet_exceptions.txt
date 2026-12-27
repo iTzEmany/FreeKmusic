@@ -15,7 +15,7 @@
 #   test-raw-temp   value = Directory.systemTemp.createTemp(Sync) in test/ outside test/support/ (use tempDir()/tempDirAll())
 #   cycles-files    value = import edges inside file-level cycles (whole lib/)
 #   cycles-folders  value = import edges between lib/services/<dir> folders inside folder cycles
-cycles-files lib 296
+cycles-files lib 295
 test-fixed-wait test/architecture/ratchet_test.dart 2
 test-fixed-wait test/core/files/atomic_file_test.dart 1
 test-fixed-wait test/core/test_helpers_test.dart 1
@@ -137,7 +137,7 @@ test-fixed-wait test/ui/online_queue_row_test.dart 2
 test-fixed-wait test/ui/online_results_library_test.dart 1
 test-fixed-wait test/ui/online_results_rows_test.dart 2
 test-fixed-wait test/ui/online_results_test.dart 1
-test-fixed-wait test/ui/online_song_row_test.dart 3
+test-fixed-wait test/ui/online_song_row_test.dart 2
 test-fixed-wait test/ui/page_frame_test.dart 1
 test-fixed-wait test/ui/playlist_delete_undo_test.dart 2
 test-fixed-wait test/ui/playlist_detail_send_test.dart 1
@@ -173,7 +173,6 @@ test-fixed-wait test/ui/shuffle_button_test.dart 4
 test-fixed-wait test/ui/shuffle_plus_tiles_test.dart 1
 test-fixed-wait test/ui/smart_playlist_screen_mix_test.dart 3
 test-fixed-wait test/ui/stats_screen_test.dart 1
-test-fixed-wait test/ui/suggested_info_test.dart 1
 test-fixed-wait test/ui/suggestions_screen_test.dart 4
 test-fixed-wait test/ui/tag_write_options_test.dart 1
 test-fixed-wait test/ui/talkback_labels_test.dart 3

@@ -289,7 +289,7 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
           : widget.shuffle(_listKey);
       final save = SharedPill(
         label: _saved ? (file ? l.sharedImportedBtn : l.sharedSavedBtn) : (file ? l.sharedImport : l.save),
-        icon: _saved ? Icons.check_rounded : (file ? Icons.download_rounded : Icons.bookmark_border_rounded),
+        icon: _saved ? Icons.check_circle_outline_rounded : (file ? Icons.download_rounded : Icons.add_circle_outline_rounded),
         filled: file && !_saved,
         pressed: _saved,
         whyOff: why,

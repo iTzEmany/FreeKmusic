@@ -4236,9 +4236,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alles, was du mit „Gefällt mir nicht“ markiert hast';
 
   @override
-  String get dislikePlayerLabel => 'Gefällt mir nicht: Titel oder Künstler';
-
-  @override
   String get suggestionDislike => 'Gefällt mir nicht';
 
   @override
@@ -10069,7 +10066,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sharedSavedBtn => 'Gespeichert';
 
   @override
-  String get sharedSavedNoteTitle => 'In den Favoriten.';
+  String get sharedSavedNoteTitle => 'In der Mediathek.';
 
   @override
   String get sharedSavedNoteBody =>
@@ -12132,4 +12129,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get spectrumAnalyzing => 'Analyse läuft';
+
+  @override
+  String get markSaving => 'Wird gespeichert';
+
+  @override
+  String get markSaved => 'In der Mediathek, zum Entfernen tippen';
+
+  @override
+  String get markOnDevice =>
+      'In der Mediathek und auf dem Gerät, zum Entfernen tippen';
+
+  @override
+  String get markUserFile => 'In der Mediathek und auf dem Gerät';
+
+  @override
+  String get markError => 'Speichern fehlgeschlagen, zum Wiederholen tippen';
+
+  @override
+  String markAddRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die $count fehlenden Titel zur Mediathek hinzufügen',
+      one: 'Den 1 fehlenden Titel zur Mediathek hinzufügen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markRemoveFileTitle => 'Auch die Datei entfernen?';
+
+  @override
+  String markRemoveFileBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Titel sind auf dem Gerät. Wenn du sie aus der Mediathek entfernst, werden die heruntergeladenen Dateien gelöscht.',
+      one: 'Der Titel ist auf dem Gerät. Wenn du ihn aus der Mediathek entfernst, wird die heruntergeladene Datei gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markFileKept =>
+      'Die Datei wurde nicht entfernt: Sie wird abgespielt oder wurde geändert';
 }

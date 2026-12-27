@@ -2702,7 +2702,6 @@
     }
   },
   "dislikesTileHint": "Quelli che hai segnato «Non mi piace»",
-  "dislikePlayerLabel": "Non mi piace: brano o artista",
   "suggestionDislike": "Non mi piace",
   "suggestionDisliked": "Non te lo suggerirò più",
   "removeFromQueueAction": "Rimuovi dalla coda",
@@ -6384,7 +6383,7 @@
   },
   "sharedUntitledRow": "Brano di YouTube Music",
   "sharedSavedBtn": "Salvato",
-  "sharedSavedNoteTitle": "Nei Preferiti.",
+  "sharedSavedNoteTitle": "Nella libreria.",
   "sharedSavedNoteBody": "Lo trovi anche offline: restano titolo, artista e copertina.",
   "sharedTrackGoneTitle": "Questo brano non è più disponibile su YouTube Music.",
   "sharedTrackGoneBody": "Puoi cercare «{query}» nel catalogo.",
@@ -7629,5 +7628,28 @@
       }
     }
   },
-  "spectrumAnalyzing": "Analisi in corso"
+  "spectrumAnalyzing": "Analisi in corso",
+  "markSaving": "Salvataggio in corso",
+  "markSaved": "In Libreria, tocca per rimuovere",
+  "markOnDevice": "In Libreria e sul dispositivo, tocca per rimuovere",
+  "markUserFile": "In Libreria e sul dispositivo",
+  "markError": "Salvataggio non riuscito, tocca per riprovare",
+  "markAddRest": "{count, plural, one{Aggiungi 1 brano mancante alla libreria} other{Aggiungi i {count} brani mancanti alla libreria}}",
+  "@markAddRest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markRemoveFileTitle": "Rimuovere anche il file?",
+  "markRemoveFileBody": "{count, plural, one{Il brano è sul dispositivo. Se lo rimuovi dalla libreria, il file scaricato viene eliminato.} other{{count} brani sono sul dispositivo. Se li rimuovi dalla libreria, i file scaricati vengono eliminati.}}",
+  "@markRemoveFileBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markFileKept": "Il file non è stato rimosso: è in riproduzione o è cambiato"
 }

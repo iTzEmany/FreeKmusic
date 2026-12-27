@@ -6540,12 +6540,6 @@ abstract class AppLocalizations {
   /// **'Quelli che hai segnato «Non mi piace»'**
   String get dislikesTileHint;
 
-  /// No description provided for @dislikePlayerLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Non mi piace: brano o artista'**
-  String get dislikePlayerLabel;
-
   /// No description provided for @suggestionDislike.
   ///
   /// In it, this message translates to:
@@ -15403,7 +15397,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedSavedNoteTitle.
   ///
   /// In it, this message translates to:
-  /// **'Nei Preferiti.'**
+  /// **'Nella libreria.'**
   String get sharedSavedNoteTitle;
 
   /// No description provided for @sharedSavedNoteBody.
@@ -18669,6 +18663,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Analisi in corso'**
   String get spectrumAnalyzing;
+
+  /// No description provided for @markSaving.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvataggio in corso'**
+  String get markSaving;
+
+  /// No description provided for @markSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'In Libreria, tocca per rimuovere'**
+  String get markSaved;
+
+  /// No description provided for @markOnDevice.
+  ///
+  /// In it, this message translates to:
+  /// **'In Libreria e sul dispositivo, tocca per rimuovere'**
+  String get markOnDevice;
+
+  /// No description provided for @markUserFile.
+  ///
+  /// In it, this message translates to:
+  /// **'In Libreria e sul dispositivo'**
+  String get markUserFile;
+
+  /// No description provided for @markError.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvataggio non riuscito, tocca per riprovare'**
+  String get markError;
+
+  /// No description provided for @markAddRest.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Aggiungi 1 brano mancante alla libreria} other{Aggiungi i {count} brani mancanti alla libreria}}'**
+  String markAddRest(int count);
+
+  /// No description provided for @markRemoveFileTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere anche il file?'**
+  String get markRemoveFileTitle;
+
+  /// No description provided for @markRemoveFileBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Il brano è sul dispositivo. Se lo rimuovi dalla libreria, il file scaricato viene eliminato.} other{{count} brani sono sul dispositivo. Se li rimuovi dalla libreria, i file scaricati vengono eliminati.}}'**
+  String markRemoveFileBody(int count);
+
+  /// No description provided for @markFileKept.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file non è stato rimosso: è in riproduzione o è cambiato'**
+  String get markFileKept;
 }
 
 class _AppLocalizationsDelegate

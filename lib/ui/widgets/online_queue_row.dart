@@ -12,6 +12,7 @@ import 'track_actions.dart';
 import 'radio_now.dart';
 import 'track_art.dart';
 import 'action_catalog.dart';
+import 'library_mark.dart';
 import '../../core/audio/queue_id.dart';
 
 /// «Suggerito»: the small cloud and the word, shown wherever a streamed
@@ -84,7 +85,10 @@ class OnlineQueueRow extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
         child: Row(
           children: [
-            Stack(
+            TrackMark(
+              track: track,
+              quiet: true,
+              child: Stack(
               alignment: Alignment.center,
               children: [
                 TrackArt(track: track, size: 48),
@@ -107,6 +111,7 @@ class OnlineQueueRow extends ConsumerWidget {
                     child: const NowPlayingDot(),
                   ),
               ],
+              ),
             ),
             const SizedBox(width: CcDims.gap12),
             if (number != null) QueueNumber(number!),

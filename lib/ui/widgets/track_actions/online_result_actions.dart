@@ -34,13 +34,21 @@ List<TrackAction> onlineResultActions(
         showMsg(outer, now == null ? l.libraryAddFailed : pickedAddedText(l, picked, now: now));
       }
     }),
-    TrackAction(
-      CatalogAction.library.icon,
-      CatalogAction.library.label(l),
-      () => downloadOnline(outer, inLibrary: inLibrary(), start: () => ref.read(libraryAdderProvider).add(r)),
-    ),
-    // In device mode the first item already downloads.
-    if (ref.read(libraryAdderProvider).streaming)
+    // The same as the mark on the cover.
+    if (ref.read(inLibraryOfProvider)(r.id, r.source))
+      TrackAction(
+        Icons.check_circle_rounded,
+        l.removeFromLibrary,
+        () => removeFromLibraryMark(outer, [MarkSubject.online(r)]),
+      )
+    else
+      TrackAction(
+        CatalogAction.library.icon,
+        CatalogAction.library.label(l),
+        () => downloadOnline(outer, inLibrary: inLibrary(), start: () => ref.read(libraryAdderProvider).add(r)),
+      ),
+    // In device mode «Aggiungi» already downloads; a saved stream still has no file.
+    if (ref.read(libraryAdderProvider).streaming || ref.read(trackStateProvider(r.indexKey)) == TrackState.savedStream)
       TrackAction(
         CatalogAction.download.icon,
         l.ytDownloadOnDevice,

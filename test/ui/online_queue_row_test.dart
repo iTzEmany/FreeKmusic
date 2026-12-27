@@ -203,36 +203,21 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('the «in libreria» check shows on a queue row only when asked', (
+  // Changed by 270.12: the queue's check is the mark on the cover.
+  testWidgets('a queue row of a file carries its check on the cover, not tappable for a file of the user', (
     tester,
   ) async {
     final h = await Harness.create(tester, tracks: 1);
     final track = (await h.db.select(h.db.tracks).get()).single;
-    for (final on in [false, true]) {
-      await h.pump(
-        tester,
-        Scaffold(
-          body: LiveTrackRow(
-            track: track,
-            variant: TrackRowVariant.queue,
-            inLibrary: on,
-            onTap: () {},
-          ),
-        ),
-      );
-      expect(
-        find.byIcon(Icons.check_circle_rounded),
-        on ? findsOneWidget : findsNothing,
-      );
-      if (on) {
-        expect(
-          tester
-              .widget<Icon>(find.byIcon(Icons.check_circle_rounded))
-              .semanticLabel,
-          'Già in libreria',
-        );
-      }
-    }
+    await h.pump(
+      tester,
+      Scaffold(body: LiveTrackRow(track: track, variant: TrackRowVariant.queue, onTap: () {})),
+    );
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    final sem = tester.ensureSemantics();
+    await tester.pump();
+    expect(find.bySemanticsLabel(RegExp('In Libreria e sul dispositivo')), findsOneWidget);
+    sem.dispose();
     await h.dispose(tester);
   });
 

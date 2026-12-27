@@ -6,7 +6,7 @@ import '../../l10n/app_localizations.dart';
 /// The queue and the library never share an icon; Export (save a file) is not Share; ⋮ is [more].
 enum CatalogAction {
   queue(Icons.add_to_queue_rounded),
-  library(Icons.bookmark_add_rounded),
+  library(Icons.add_circle_outline_rounded),
   playlist(Icons.playlist_add_rounded),
   download(Icons.download_rounded),
   share(Icons.share_rounded),

@@ -4228,9 +4228,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dislikesTileHint => 'Los que marcaste con «No me gusta»';
 
   @override
-  String get dislikePlayerLabel => 'No me gusta: canción o artista';
-
-  @override
   String get suggestionDislike => 'No me gusta';
 
   @override
@@ -10054,7 +10051,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sharedSavedBtn => 'Guardada';
 
   @override
-  String get sharedSavedNoteTitle => 'En Favoritos.';
+  String get sharedSavedNoteTitle => 'En la biblioteca.';
 
   @override
   String get sharedSavedNoteBody =>
@@ -12112,4 +12109,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get spectrumAnalyzing => 'Analizando';
+
+  @override
+  String get markSaving => 'Guardando';
+
+  @override
+  String get markSaved => 'En la biblioteca, toca para quitar';
+
+  @override
+  String get markOnDevice =>
+      'En la biblioteca y en el dispositivo, toca para quitar';
+
+  @override
+  String get markUserFile => 'En la biblioteca y en el dispositivo';
+
+  @override
+  String get markError => 'No se pudo guardar, toca para reintentar';
+
+  @override
+  String markAddRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir las $count canciones que faltan a la biblioteca',
+      one: 'Añadir la 1 canción que falta a la biblioteca',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markRemoveFileTitle => '¿Quitar también el archivo?';
+
+  @override
+  String markRemoveFileBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count canciones están en el dispositivo. Si las quitas de la biblioteca, los archivos descargados se borran.',
+      one: 'La canción está en el dispositivo. Si la quitas de la biblioteca, el archivo descargado se borra.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markFileKept =>
+      'El archivo no se ha quitado: está sonando o ha cambiado';
 }

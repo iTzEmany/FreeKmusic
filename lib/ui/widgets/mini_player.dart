@@ -28,6 +28,7 @@ import 'radio_now.dart';
 import 'ring_progress.dart';
 import '../../providers/radio_providers.dart' show onAirProvider;
 import 'track_art.dart';
+import 'library_mark.dart';
 import 'marquee_text.dart';
 
 /// Shared-element tags of the cover between the player (mini player or desktop
@@ -267,14 +268,19 @@ class _MiniCard extends ConsumerWidget {
             else if (empty)
               const EmptyPlayerDisc(size: 52)
             else
-              RingProgress(
-                size: 52,
-                live: radio != null,
-                child: TrackArt(
-                  track: track!,
-                  size: RingProgress.innerSize(52),
-                  radius: RingProgress.innerSize(52) / 2,
-                  heroTag: kMiniCoverHero,
+              TrackMark(
+                track: track!,
+                quiet: true,
+                readOnly: true,
+                child: RingProgress(
+                  size: 52,
+                  live: radio != null,
+                  child: TrackArt(
+                    track: track,
+                    size: RingProgress.innerSize(52),
+                    radius: RingProgress.innerSize(52) / 2,
+                    heroTag: kMiniCoverHero,
+                  ),
                 ),
               ),
             const SizedBox(width: CcDims.gap10),

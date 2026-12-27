@@ -2483,7 +2483,6 @@
     }
   },
   "dislikesTileHint": "Os que marcaste com «Não gosto»",
-  "dislikePlayerLabel": "Não gosto: música ou artista",
   "dislikeSheetTitle": "Não gostas da música ou do artista?",
   "dislikeSheetTrack": "Só esta música",
   "dislikeSheetTrackHint": "«{title}» não volta, a menos que seja muito parecida com o que ouves.",
@@ -5551,7 +5550,7 @@
   },
   "sharedUntitledRow": "Faixa do YouTube Music",
   "sharedSavedBtn": "Salva",
-  "sharedSavedNoteTitle": "Nos Favoritos.",
+  "sharedSavedNoteTitle": "Na biblioteca.",
   "sharedSavedNoteBody": "Você encontra também offline: ficam título, artista e capa.",
   "sharedTrackGoneTitle": "Esta faixa não está mais disponível no YouTube Music.",
   "sharedTrackGoneBody": "Você pode buscar «{query}» no catálogo.",
@@ -6796,5 +6795,28 @@
       }
     }
   },
-  "spectrumAnalyzing": "A analisar"
+  "spectrumAnalyzing": "A analisar",
+  "markSaving": "A guardar",
+  "markSaved": "Na biblioteca, toque para remover",
+  "markOnDevice": "Na biblioteca e no dispositivo, toque para remover",
+  "markUserFile": "Na biblioteca e no dispositivo",
+  "markError": "Não foi possível guardar, toque para tentar de novo",
+  "markAddRest": "{count, plural, =0{Adicionar as músicas em falta à biblioteca} one{Adicionar {count} música em falta à biblioteca} other{Adicionar as {count} músicas em falta à biblioteca}}",
+  "@markAddRest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markRemoveFileTitle": "Remover também o ficheiro?",
+  "markRemoveFileBody": "{count, plural, =0{Nenhuma música no dispositivo.} one{{count} música está no dispositivo. Se a remover da biblioteca, o ficheiro transferido é apagado.} other{{count} músicas estão no dispositivo. Se as remover da biblioteca, os ficheiros transferidos são apagados.}}",
+  "@markRemoveFileBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markFileKept": "O ficheiro não foi removido: está a tocar ou foi alterado"
 }

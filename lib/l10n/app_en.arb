@@ -2280,7 +2280,6 @@
     }
   },
   "dislikesTileHint": "The ones you marked “Dislike”",
-  "dislikePlayerLabel": "Dislike: track or artist",
   "suggestionDislike": "Don’t like it",
   "suggestionDisliked": "It won’t be suggested again",
   "removeFromQueueAction": "Remove from queue",
@@ -5344,7 +5343,7 @@
   },
   "sharedUntitledRow": "YouTube Music track",
   "sharedSavedBtn": "Saved",
-  "sharedSavedNoteTitle": "In Favourites.",
+  "sharedSavedNoteTitle": "In your library.",
   "sharedSavedNoteBody": "You find it offline too: title, artist and cover stay.",
   "sharedTrackGoneTitle": "This track is no longer available on YouTube Music.",
   "sharedTrackGoneBody": "You can search for “{query}” in the catalogue.",
@@ -6589,5 +6588,28 @@
       }
     }
   },
-  "spectrumAnalyzing": "Analysing"
+  "spectrumAnalyzing": "Analysing",
+  "markSaving": "Saving",
+  "markSaved": "In your library, tap to remove",
+  "markOnDevice": "In your library and on this device, tap to remove",
+  "markUserFile": "In your library and on this device",
+  "markError": "Could not save, tap to retry",
+  "markAddRest": "{count, plural, one{Add the 1 missing track to your library} other{Add the {count} missing tracks to your library}}",
+  "@markAddRest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markRemoveFileTitle": "Remove the file too?",
+  "markRemoveFileBody": "{count, plural, one{The track is on this device. If you remove it from your library, the downloaded file is deleted.} other{{count} tracks are on this device. If you remove them from your library, the downloaded files are deleted.}}",
+  "@markRemoveFileBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markFileKept": "The file was not removed: it is playing or has changed"
 }

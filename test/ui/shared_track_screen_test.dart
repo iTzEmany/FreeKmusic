@@ -141,20 +141,22 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('Salva puts the track in the favourites once, the page says so; a second tap changes nothing', (t) async {
+  // Changed by 270.12: «Salva» is the «+» of the app (the library, not the favourites); the check takes it out.
+  testWidgets('Salva keeps the track in the library once, the page says so; «Salvato» takes it out', (t) async {
     await open(t);
     await pumpUntil(t, () => yt.asked.isNotEmpty);
     expect(await t.runAsync(() => h.db.select(h.db.tracks).get()), isEmpty, reason: 'nothing saved before the tap');
     await t.tap(pill('Salva'));
-    await pumpUntil(t, () => find.textContaining('Nei Preferiti.', findRichText: true).evaluate().isNotEmpty);
-    final rows = (await t.runAsync(() => h.db.select(h.db.tracks).get()))!;
-    expect(rows.length, 1);
-    expect(rows.single.isFavorite, isTrue);
-    await t.tap(pill('Salvato'));
-    await t.pump();
-    expect((await t.runAsync(() => h.db.select(h.db.tracks).get()))!.single.isFavorite, isTrue);
+    await pumpUntil(t, () => pill('Salvato').evaluate().isNotEmpty);
+    var rows = (await t.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    expect(rows.single.saved, isTrue);
+    expect(rows.single.isFavorite, isFalse);
     expect(find.text('In libreria'), findsOneWidget);
     await noOverflow(t);
+    await t.tap(pill('Salvato'));
+    await pumpUntil(t, () => pill('Salva').evaluate().isNotEmpty);
+    rows = (await t.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    expect(rows.single.saved, isFalse);
     await h.dispose(t);
   });
 

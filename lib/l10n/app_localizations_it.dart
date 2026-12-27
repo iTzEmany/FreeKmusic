@@ -4220,9 +4220,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dislikesTileHint => 'Quelli che hai segnato «Non mi piace»';
 
   @override
-  String get dislikePlayerLabel => 'Non mi piace: brano o artista';
-
-  @override
   String get suggestionDislike => 'Non mi piace';
 
   @override
@@ -10031,7 +10028,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sharedSavedBtn => 'Salvato';
 
   @override
-  String get sharedSavedNoteTitle => 'Nei Preferiti.';
+  String get sharedSavedNoteTitle => 'Nella libreria.';
 
   @override
   String get sharedSavedNoteBody =>
@@ -12082,4 +12079,50 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get spectrumAnalyzing => 'Analisi in corso';
+
+  @override
+  String get markSaving => 'Salvataggio in corso';
+
+  @override
+  String get markSaved => 'In Libreria, tocca per rimuovere';
+
+  @override
+  String get markOnDevice =>
+      'In Libreria e sul dispositivo, tocca per rimuovere';
+
+  @override
+  String get markUserFile => 'In Libreria e sul dispositivo';
+
+  @override
+  String get markError => 'Salvataggio non riuscito, tocca per riprovare';
+
+  @override
+  String markAddRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aggiungi i $count brani mancanti alla libreria',
+      one: 'Aggiungi 1 brano mancante alla libreria',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markRemoveFileTitle => 'Rimuovere anche il file?';
+
+  @override
+  String markRemoveFileBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count brani sono sul dispositivo. Se li rimuovi dalla libreria, i file scaricati vengono eliminati.',
+      one: 'Il brano è sul dispositivo. Se lo rimuovi dalla libreria, il file scaricato viene eliminato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markFileKept =>
+      'Il file non è stato rimosso: è in riproduzione o è cambiato';
 }

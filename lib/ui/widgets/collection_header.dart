@@ -18,6 +18,7 @@ import 'offline_choice.dart';
 import 'play_buttons.dart';
 import 'shuffle_button.dart';
 import 'action_catalog.dart';
+import 'cc_sheet.dart';
 
 /// Page of one collection (album, artist, playlist, favourites): a pinned bar
 /// whose title appears while scrolling, the cover at the left of name and meta
@@ -193,7 +194,7 @@ class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
   }
 }
 
-/// The action row of a collection header: Play, Casuale, Scarica, the heart, Condividi, ⋮ (each only when given).
+/// The action row of a collection header: Play, Casuale, Offline, the heart, Condividi, ⋮ (each only when given).
 /// Shared by [CollectionScaffold] and the online album and playlist pages.
 List<Widget> collectionActions(
   BuildContext context,
@@ -224,15 +225,6 @@ List<Widget> collectionActions(
           tooltip: l.offlineSection,
           icon: Icon(marked ? Icons.offline_pin_rounded : Icons.offline_pin_outlined, semanticLabel: marked ? l.offlineMenuOn : l.offlineMenuOff),
         ),
-      )
-    else if (offlineMark == null && (downloadTracks?.any((t) => t.kind == kStreamKind) ?? false))
-      SizedBox.square(
-        dimension: 48,
-        child: IconButton(
-          onPressed: () => keepOfflineFlow(context, ref, downloadTracks!),
-          tooltip: CatalogAction.download.label(l),
-          icon: Icon(CatalogAction.download.icon),
-        ),
       ),
     if (onFavorite != null)
       _FavoriteButton(favorite: favorite, enabled: favoriteEnabled, onFavorite: onFavorite),
@@ -250,7 +242,32 @@ List<Widget> collectionActions(
           ),
         ),
       ),
-    if (menu != null) ConstrainedBox(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), child: menu),
+    if (menu != null)
+      ConstrainedBox(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), child: menu)
+    // «Scarica» of a page without «Offline» and without a menu of its own lives in a ⋮ (270.12).
+    else if (offlineMark == null && (downloadTracks?.any((t) => t.kind == kStreamKind) ?? false))
+      SizedBox.square(
+        dimension: 48,
+        child: IconButton(
+          key: const ValueKey('collection-more'),
+          tooltip: CatalogAction.more.label(l),
+          icon: Icon(CatalogAction.more.icon),
+          onPressed: () => showCcActionSheet<String>(
+            context: context,
+            title: l.moreActions,
+            groups: [
+              [
+                CcAction<String>(
+                  icon: CatalogAction.download.icon,
+                  label: CatalogAction.download.label(l),
+                  value: 'download',
+                  onTap: () => keepOfflineFlow(context, ref, downloadTracks!),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
   ];
 }
 

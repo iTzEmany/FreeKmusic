@@ -86,13 +86,13 @@ void main() {
         extraOverrides: [suggestionLogProvider.overrideWithValue(log)]);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byTooltip('Aggiungi alla libreria').first);
+    await tester.tap(find.byIcon(Icons.add_circle_outline_rounded).first);
     await tester.pump();
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pump(const Duration(milliseconds: 100));
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
     expect(rows!.where((t) => t.kind == 2 && t.saved), hasLength(1));
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
     await tester.runAsync(() => log.flush());
     await h.dispose(tester);
     await tester.runAsync(() => log.dispose());

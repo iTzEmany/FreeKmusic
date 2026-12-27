@@ -32,6 +32,7 @@ import 'track_row_selection.dart';
 import 'motion.dart';
 import 'show_msg.dart';
 import 'action_catalog.dart';
+import 'library_mark.dart';
 import 'context_menu.dart';
 part 'track_row/leading.dart';
 part 'track_row/tail.dart';
@@ -83,7 +84,6 @@ class TrackRow extends StatefulWidget {
     this.subtitleSuffix,
     this.times = 1,
     this.albumAsSubtitle = false,
-    this.inLibrary = false,
     this.artistColumn = false,
     this.equalizer = false,
     this.highlight,
@@ -102,9 +102,6 @@ class TrackRow extends StatefulWidget {
 
   /// Wide row only: the artist gets a column of its own (a `TrackTable`) instead of sitting under the title.
   final bool artistColumn;
-
-  /// Queue variant: the song is in the library (check circle before the handle).
-  final bool inLibrary;
 
   /// The list is in selection mode: a tick box replaces the cover or number,
   /// and a picked row ([selected]) is tinted. Same height either way.
@@ -239,7 +236,8 @@ class _TrackRowState extends State<TrackRow> {
           // Without the bars the dot already sits in the number column.
           _leading(context, cover, dot: widget.equalizer),
           const SizedBox(width: CcDims.gap12),
-        ],
+        ] else if (!widget.selectionMode)
+          TrackMark(track: t, quiet: true, child: const SizedBox.square(dimension: CcDims.gap48)),
         // The chip sits inside the title column, so the columns of the other rows stay aligned.
         Expanded(
           flex: 5,

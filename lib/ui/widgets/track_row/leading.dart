@@ -57,8 +57,12 @@ extension _TrackRowLeading on _TrackRowState {
     }
     if (widget.variant == TrackRowVariant.album) {
       final n = t.trackNumber;
-      return SizedBox(
-        width: 32,
+      // The mark takes the number's corner; its 48 dp box is the target.
+      return TrackMark(
+        track: t,
+        quiet: true,
+        child: SizedBox.square(
+        dimension: CcDims.gap48,
         child: Center(
           // 2 dp ring around the number of the playing track.
           child: DecoratedBox(
@@ -79,13 +83,17 @@ extension _TrackRowLeading on _TrackRowState {
             ),
           ),
         ),
+        ),
       );
     }
     final plain = CoverImage(coverKey: t.coverKey, size: cover);
     // Hold the cover for a 20 s preview (not in selection lists).
-    final image = widget.variant == TrackRowVariant.pick
-        ? plain
-        : PreviewCover(track: t, size: cover, child: plain);
+    if (widget.variant == TrackRowVariant.pick) return _playing(context, plain, dot);
+    final image = PreviewCover(track: t, size: cover, child: plain);
+    return TrackMark(track: t, quiet: true, child: _playing(context, image, dot));
+  }
+
+  Widget _playing(BuildContext context, Widget image, bool dot) {
     if (!widget.isCurrent || !dot) return image;
     if (widget.equalizer) {
       return Stack(

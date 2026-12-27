@@ -6,7 +6,6 @@ import 'package:codecore/providers/external_share_provider.dart';
 import 'package:codecore/data/repositories/track_kinds.dart' show kStreamKind;
 import 'package:codecore/providers/favorite_collections_providers.dart' show resolveFavoriteAlbums;
 import 'package:codecore/data/repositories/playlist_repository.dart';
-import 'package:codecore/providers/keep_offline_providers.dart' show keepOfflineProvider;
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/screens/library/favorites_screen.dart';
@@ -15,7 +14,6 @@ import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/cover_backdrop.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -573,35 +571,6 @@ void main() {
     await tester.runAsync(() => repo.remove('playlist', uuid!));
     await _settle(tester);
     expect(find.text('Notte'), findsNothing);
-    await h.dispose(tester);
-  });
-
-  testWidgets('playlist page: Scarica icon hands the playlist tracks to keepOffline', (tester) async {
-    _phone(tester);
-    final h = await Harness.create(tester, tracks: 3);
-    final got = <int>[];
-    final id = await tester.runAsync(() async {
-      final pr = PlaylistRepository(h.db);
-      final id = await pr.create('Notte');
-      await pr.addTracks(id, [1, 2]);
-      await h.db.update(h.db.tracks).write(const TracksCompanion(kind: Value(2), saved: Value(true)));
-      return id;
-    });
-    await h.pump(
-      tester,
-      PlaylistDetailScreen(playlist: Playlist(id: id!, name: 'Notte', createdAt: 0, updatedAt: 0)),
-      extraOverrides: [
-        keepOfflineProvider.overrideWithValue((tracks) async {
-          got.addAll([for (final t in tracks) t.id]);
-          return 2;
-        }),
-      ],
-    );
-    await _settle(tester);
-    await tester.tap(find.byTooltip('Scarica'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(got, unorderedEquals([1, 2]));
     await h.dispose(tester);
   });
 }

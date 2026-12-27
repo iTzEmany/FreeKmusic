@@ -206,6 +206,12 @@ class TrackOps {
     return _streams.unsaveMany(keys);
   }
 
+  /// The «saved» flag of the streamed track [key] (270.11: remove and «Annulla»); returns the rows changed.
+  Future<int> setStreamSaved(String key, bool saved) => _streams.setSaved(key, saved);
+
+  /// The library row of the file at [path], or null.
+  Future<int?> idAtPath(String path) async => (await _repo.byPath(path))?.id;
+
   Future<void> deleteTrack(int id) => _writes.deleteTrack(id);
 
   /// Drops library rows whose file is gone; returns how many went.

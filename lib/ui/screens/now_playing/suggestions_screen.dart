@@ -6,14 +6,12 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/shuffle_plus_providers.dart';
 import '../../../providers/library_add_providers.dart';
-import '../../../providers/track_state_providers.dart';
-import '../../../providers/youtube_providers.dart';
 import '../../../core/online/yt_types.dart';
 import '../../../services/shuffle_plus/suggestion_log.dart';
 import '../../widgets/confirm.dart';
-import '../../widgets/show_msg.dart';
 import '../../widgets/async_body.dart' show RowsLoading;
 import '../../widgets/empty_state.dart';
+import '../../../providers/library_mark_providers.dart';
 import '../online/online_song_row.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../theme/tokens.dart';
@@ -109,22 +107,20 @@ class _SuggestionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final result = suggestionResult(record);
-    final inLibrary = ref.watch(trackStateProvider(result.indexKey)) != TrackState.online;
-    final item = ref.watch(downloadsProvider.select((d) => d.where((x) => x.result.id == result.id).lastOrNull));
+    final container = ProviderScope.containerOf(context);
     return OnlineSongRow(
       result: result,
-      inLibrary: inLibrary,
-      item: item,
+      // «+» also writes the record's outcome, even when the row is gone by then.
+      mark: MarkSubject.online(result, add: () async {
+        final now = await container.read(libraryAdderProvider).add(result);
+        if (now != null) {
+          container.read(suggestionLogProvider).setOutcome(result.id, SuggestionOutcome.downloaded);
+          container.invalidate(suggestionRecordsProvider);
+        }
+        return now;
+      }),
       onQueue: () => queueOnline(context, ref, result),
       note: l.suggestionsRowNote(record.seedTitle, suggestionOutcomeText(l, record.outcome)),
-      onDownload: () async {
-        final now = await ref.read(libraryAdderProvider).add(result);
-        if (!context.mounted) return;
-        showMsg(context, now == null ? l.libraryAddFailed : now ? l.addedToLibrary : l.suggestionDownloadStarted);
-        if (now == null) return; // failed: the snackbar said so, the record stays as it was
-        ref.read(suggestionLogProvider).setOutcome(result.id, SuggestionOutcome.downloaded);
-        ref.invalidate(suggestionRecordsProvider);
-      },
       listen: IconButton(
         key: ValueKey('listen-${result.indexKey}'),
         tooltip: l.listenAction,

@@ -2280,7 +2280,6 @@
     }
   },
   "dislikesTileHint": "Los que marcaste con «No me gusta»",
-  "dislikePlayerLabel": "No me gusta: canción o artista",
   "suggestionDislike": "No me gusta",
   "suggestionDisliked": "No te lo sugeriré más",
   "removeFromQueueAction": "Quitar de la cola",
@@ -5341,7 +5340,7 @@
   },
   "sharedUntitledRow": "Canción de YouTube Music",
   "sharedSavedBtn": "Guardada",
-  "sharedSavedNoteTitle": "En Favoritos.",
+  "sharedSavedNoteTitle": "En la biblioteca.",
   "sharedSavedNoteBody": "La encuentras también sin conexión: quedan título, artista y carátula.",
   "sharedTrackGoneTitle": "Esta canción ya no está disponible en YouTube Music.",
   "sharedTrackGoneBody": "Puedes buscar «{query}» en el catálogo.",
@@ -6586,5 +6585,28 @@
       }
     }
   },
-  "spectrumAnalyzing": "Analizando"
+  "spectrumAnalyzing": "Analizando",
+  "markSaving": "Guardando",
+  "markSaved": "En la biblioteca, toca para quitar",
+  "markOnDevice": "En la biblioteca y en el dispositivo, toca para quitar",
+  "markUserFile": "En la biblioteca y en el dispositivo",
+  "markError": "No se pudo guardar, toca para reintentar",
+  "markAddRest": "{count, plural, one{Añadir la 1 canción que falta a la biblioteca} other{Añadir las {count} canciones que faltan a la biblioteca}}",
+  "@markAddRest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markRemoveFileTitle": "¿Quitar también el archivo?",
+  "markRemoveFileBody": "{count, plural, one{La canción está en el dispositivo. Si la quitas de la biblioteca, el archivo descargado se borra.} other{{count} canciones están en el dispositivo. Si las quitas de la biblioteca, los archivos descargados se borran.}}",
+  "@markRemoveFileBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markFileKept": "El archivo no se ha quitado: está sonando o ha cambiado"
 }

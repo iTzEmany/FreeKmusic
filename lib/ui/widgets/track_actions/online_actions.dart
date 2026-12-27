@@ -19,8 +19,14 @@ List<TrackActionGroup> onlineTrackActions(
 
   final groups = [
     TrackActionGroup(l.groupCollection, [
-      // Gone as soon as the entry is in the library, also with the sheet open (R-93).
-      if (!entryInLibrary(ref, track.id))
+      // Turns into «Rimuovi» as soon as the entry is in the library, also with the sheet open (R-93).
+      if (entry != null && entryInLibrary(ref, track.id))
+        TrackAction(
+          Icons.check_circle_rounded,
+          l.removeFromLibrary,
+          () => removeFromLibraryMark(outer, [MarkSubject.online(entry.result)]),
+        )
+      else
         TrackAction(
           CatalogAction.library.icon,
           CatalogAction.library.label(l),

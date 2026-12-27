@@ -4285,9 +4285,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dislikesTileHint => 'Os que marcaste com «Não gosto»';
 
   @override
-  String get dislikePlayerLabel => 'Não gosto: música ou artista';
-
-  @override
   String get suggestionDislike => 'Não gosto';
 
   @override
@@ -10182,7 +10179,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sharedSavedBtn => 'Salva';
 
   @override
-  String get sharedSavedNoteTitle => 'Nos Favoritos.';
+  String get sharedSavedNoteTitle => 'Na biblioteca.';
 
   @override
   String get sharedSavedNoteBody =>
@@ -12250,4 +12247,53 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get spectrumAnalyzing => 'A analisar';
+
+  @override
+  String get markSaving => 'A guardar';
+
+  @override
+  String get markSaved => 'Na biblioteca, toque para remover';
+
+  @override
+  String get markOnDevice =>
+      'Na biblioteca e no dispositivo, toque para remover';
+
+  @override
+  String get markUserFile => 'Na biblioteca e no dispositivo';
+
+  @override
+  String get markError => 'Não foi possível guardar, toque para tentar de novo';
+
+  @override
+  String markAddRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adicionar as $count músicas em falta à biblioteca',
+      one: 'Adicionar $count música em falta à biblioteca',
+      zero: 'Adicionar as músicas em falta à biblioteca',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markRemoveFileTitle => 'Remover também o ficheiro?';
+
+  @override
+  String markRemoveFileBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count músicas estão no dispositivo. Se as remover da biblioteca, os ficheiros transferidos são apagados.',
+      one:
+          '$count música está no dispositivo. Se a remover da biblioteca, o ficheiro transferido é apagado.',
+      zero: 'Nenhuma música no dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markFileKept =>
+      'O ficheiro não foi removido: está a tocar ou foi alterado';
 }

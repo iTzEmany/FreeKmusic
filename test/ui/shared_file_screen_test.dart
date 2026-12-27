@@ -40,6 +40,10 @@ class _LibTrack implements Track {
   @override
   int get durationMs => 221000;
   @override
+  int get kind => 0;
+  @override
+  String get path => '/m/sera.mp3';
+  @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 

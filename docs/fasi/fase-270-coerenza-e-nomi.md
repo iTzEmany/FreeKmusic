@@ -108,17 +108,17 @@ Le righe con traduzione «idem» si scrivono con la stessa forma nelle altre lin
 
 ### Richiesta dell'utente del 27/12: gli stessi segni ovunque, anello e tacche del player
 Mockup scelti: `../mockups/libreria-e-ricerca/segni.html` (variante **B**: il segno sta sulla copertina delle righe) e `../mockups/libreria-e-ricerca/player-segni.html` (prima sezione: segno accanto al cuore, perla staccata, tacche come oggi (i); «Tacche in caricamento»). Regole: **cuore** = preferito (brani, episodi, radio, podcast); **pallino «+»** = brano online da salvare, **spunta** = brano in Libreria (tutti i brani, ovunque); playlist, scarica e il resto nei tre puntini; «Segui» resta per podcast e artisti. Questi task cambiano anche schermate già rifatte e le pagine Online, che l'obiettivo sopra lascia fuori per tutto il resto.
-- [ ] 270.11 Il segno «+»/spunta, un solo widget
+- [x] 270.11 Il segno «+»/spunta, un solo widget
   - Stati: da salvare, in salvataggio, in Libreria (solo streaming), in Libreria e sul telefono, errore; 48 dp al tocco, etichetta per lo screen reader, forma diversa e non solo colore, nessuna animazione con «Riduci animazioni». Lo stato si legge in blocco per la lista (nessuna richiesta al database per riga).
   - Tocco sul «+»: salva, con «Annulla». Tocco sulla spunta: rimuove dalla Libreria con «Annulla»; se il file scaricato è sul telefono chiede «Rimuovere anche il file?». Un file dell'utente (non scaricato dall'app) non si cancella mai da qui: la spunta è solo un segno.
   - Fatto quando: test per ogni stato, per il doppio tocco e per «Annulla» dopo aver lasciato la pagina (preferiti, playlist e ascolti del brano tornano com'erano).
-- [ ] 270.12 Le righe e le pagine online
+- [x] 270.12 Le righe e le pagine online
   - Tutti gli elenchi di brani (ricerca, album e playlist online, pagine condivise, Libreria, playlist, coda, Cronologia, Jam) usano 270.11 sulla copertina; spariscono «Salva in libreria», «Metti in playlist» e «Scarica» come pulsanti; ogni voce tolta è nei tre puntini. In cima ad album e playlist online il «+» salva tutti i brani, con «Annulla».
   - Fatto quando: `grep` non trova più i vecchi pulsanti, ogni azione rimossa si raggiunge dal menu (test per pagina), il confronto con il mockup è senza differenze.
 - [ ] 270.13 Il cuore per radio e podcast
   - La stella delle radio diventa cuore (riga, foglio, player, mini player, menu, testi nelle 6 lingue «con il cuore»), stessi dati di oggi. I podcast hanno un cuore accanto a «Segui»: preferito e seguito sono due cose separate; i preferiti si trovano in Libreria › Podcast; entra nel backup e nell'unione. Un episodio ha il solo cuore, come la radio.
   - Fatto quando: nessuna radio salvata si perde nell'aggiornamento; backup vecchio e nuovo si leggono nei due versi.
-- [ ] 270.14 Il player: segno accanto al cuore, riquadri nel menu
+- [x] 270.14 Il player: segno accanto al cuore, riquadri nel menu
   - «+»/spunta a sinistra del cuore per i brani; niente per radio ed episodi. «Playlist» e «Non mi piace» vanno nei tre puntini, la copertina dei brani online torna grande; lo scorrimento di lato sulla copertina resta.
 - [x] 270.15 L'anello «Filo e perla» con la perla staccata
   - Come nel mockup: linea fine, apertura prima e dopo la perla uguale a `BrokenRingPainter`, perla vuota in pausa, 0 %, 1-2 % e 99 % gestiti, contrasto dell'arco ≥ 3:1 su ogni tinta. Stessa frequenza di ridisegno di oggi (nessun consumo in più). Il mini player resta coerente.
@@ -128,6 +128,9 @@ Mockup scelti: `../mockups/libreria-e-ricerca/segni.html` (variante **B**: il se
   - Difetto trovato in 267 sulle radio: tenere fermo il dito prima di trascinare apre il menu. Controllare e correggere coda, playlist e Jam (`track_row/tail.dart`, `playlist_detail`, `jam_parts`, `online_queue_row`), con un test ciascuna.
 - [ ] 270.18 Riga della Cronologia con testo grande
   - Trovato sul Redmi in 268: al 200 % con «× N» l'ora è tagliata («Artista 020, 0…»). L'ora si legge sempre (per esempio prima dell'artista o su una riga sua quando non ci sta), con un test a 200 %.
+- [ ] 270.19 Le tessere dei generi: un disegno per genere, nei colori dell'app
+  - Richiesta dell'utente del 27/12 (niente colori a caso). Mockup scelto: `../mockups/libreria-e-ricerca/generi.html`, **variante A**. Top 20 per genere, categorie dei Podcast e generi della Radio: tessera su `surface1` con il segno a linea nel colore dell'accento chiaro e il nome; i decenni sono il numero. Segni disegnati da noi (nessun pacchetto, nessuna immagine scaricata) o icone già nel font dell'app; stesso spessore ovunque. **Pop, Italiana e Classica si ridisegnano** perché si riconoscano a 28 px (non una stella, non solo lo stivale). `chartGenreColors` e `categoryColor` spariscono; se servono altrove (statistiche, copertine di riserva) si controlla prima.
+  - Fatto quando: ogni genere e categoria che l'app può mostrare ha il suo segno (test sull'elenco intero), un genere sconosciuto ne ha uno neutro, contrasto ≥ 3:1 con tutti gli accenti e i temi, testo al 200 % su due colonne.
 
 ## Criteri di fine fase
 `flutter analyze` pulito; `flutter test test/architecture/ratchet_test.dart test/architecture/row_cover_test.dart test/architecture/page_width_test.dart`; `flutter gen-l10n && flutter test test/l10n test/ui/no_hardcoded_strings_test.dart && python3 scripts/arb_unused.py` (0 chiavi inutilizzate); `flutter test test/ui/a11y_guidelines_test.dart test/ui/accessibility_characterization_test.dart test/ui/theme_contrast_test.dart test/ui/text_scale_2x_test.dart test/ui/anello_text_scale_test.dart test/ui/tap_targets_test.dart test/ui/talkback_labels_test.dart`; `flutter test test/goldens/ui_fluida_golden_test.dart` (solo i golden voluti cambiati); `flutter test test/ui/flows` (i tocchi dei flussi di 243 invariati); `python3 scripts/check_docs_links.py`; CI verde.
@@ -139,3 +142,6 @@ Guardare sul Redmi, a testo grande, «Nuove uscite», il dettaglio di un podcast
 - (da 270.1) tabella «reperto → fase che l'ha chiuso».
 - (270.15) `seekable` resta: nessuno schermo lo usa, ma lo usano i test. Cambiano anche mini player, barra desktop e Jam; il cerchio delle persone in Jam perde lo spessore 4.
 - (270.16) Nella Jam con «Riduci animazioni» non c'è «Analisi in corso»: manca la riga del formato.
+- (270.11) La copertina intera è il bersaglio del segno (la pressione lunga passa alla riga). Negli album con i numeri il segno sta sul numero. Un file è «scaricato» se è nell'indice dei download; la firma si controlla alla rimozione (`FreeSpaceService`): il brano in riproduzione o il file cambiato restano, con un messaggio. «Annulla» rimette il brano in Libreria, non il file cancellato. Il «+» in cima salva senza scaricare; sul singolo brano in modalità dispositivo scarica, come prima. Durante lo scaricamento il segno mostra la percentuale al posto di `DownloadBar`.
+- (270.12) «Salva» di un brano condiviso mette in Libreria, non più nei Preferiti. «Salva» di una playlist condivisa resta (crea la playlist), cambiano le icone. «Scarica» in cima alle raccolte è nei tre puntini (per l'artista nel suo menu). In Jam il segno c'è solo sui brani che il telefono può scaricare da sé; i file dell'host restano con la voce nel menu. Sparisce la riga «Già in libreria». Resta il pulsante della selezione multipla.
+- (270.14) Il mini player mostra il segno solo da leggere. «Suggerito: simile a …» resta sotto il titolo, senza riquadri.

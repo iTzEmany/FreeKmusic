@@ -146,21 +146,7 @@ extension _TrackRowTail on _TrackRowState {
         final grip = ExcludeSemantics(
           child: i == null ? handle : ReorderableDragStartListener(index: i, child: handle),
         );
-        if (!widget.inLibrary) return grip;
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: CcDims.gap8),
-              child: Icon(
-                Icons.check_circle_rounded,
-                color: cc.accentSoft,
-                semanticLabel: l.ytAlreadyInLibrary,
-              ),
-            ),
-            grip,
-          ],
-        );
+        return grip;
       case _:
     }
     final showActions = !wide || _revealMore(context) || fav;

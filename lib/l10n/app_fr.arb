@@ -2483,7 +2483,6 @@
     }
   },
   "dislikesTileHint": "Ceux que tu as marqués « Je n’aime pas »",
-  "dislikePlayerLabel": "Je n’aime pas : titre ou artiste",
   "dislikeSheetTitle": "Vous n’aimez pas le titre ou l’artiste ?",
   "dislikeSheetTrack": "Seulement ce titre",
   "dislikeSheetTrackHint": "« {title} » ne reviendra pas, sauf s’il est très proche de ce que vous écoutez.",
@@ -5551,7 +5550,7 @@
   },
   "sharedUntitledRow": "Titre de YouTube Music",
   "sharedSavedBtn": "Enregistré",
-  "sharedSavedNoteTitle": "Dans les Favoris.",
+  "sharedSavedNoteTitle": "Dans la bibliothèque.",
   "sharedSavedNoteBody": "Tu le retrouves aussi hors ligne : titre, artiste et pochette restent.",
   "sharedTrackGoneTitle": "Ce titre n’est plus disponible sur YouTube Music.",
   "sharedTrackGoneBody": "Tu peux chercher « {query} » dans le catalogue.",
@@ -6796,5 +6795,28 @@
       }
     }
   },
-  "spectrumAnalyzing": "Analyse en cours"
+  "spectrumAnalyzing": "Analyse en cours",
+  "markSaving": "Enregistrement en cours",
+  "markSaved": "Dans la bibliothèque, toucher pour retirer",
+  "markOnDevice": "Dans la bibliothèque et sur l’appareil, toucher pour retirer",
+  "markUserFile": "Dans la bibliothèque et sur l’appareil",
+  "markError": "Échec de l’enregistrement, toucher pour réessayer",
+  "markAddRest": "{count, plural, =0{Ajouter les titres manquants à la bibliothèque} one{Ajouter le {count} titre manquant à la bibliothèque} other{Ajouter les {count} titres manquants à la bibliothèque}}",
+  "@markAddRest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markRemoveFileTitle": "Supprimer aussi le fichier ?",
+  "markRemoveFileBody": "{count, plural, =0{Aucun titre sur l’appareil.} one{{count} titre est sur l’appareil. Si vous le retirez de la bibliothèque, le fichier téléchargé est supprimé.} other{{count} titres sont sur l’appareil. Si vous les retirez de la bibliothèque, les fichiers téléchargés sont supprimés.}}",
+  "@markRemoveFileBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markFileKept": "Le fichier n’a pas été supprimé : il est en cours de lecture ou a changé"
 }

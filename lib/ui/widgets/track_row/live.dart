@@ -18,7 +18,6 @@ class LiveTrackRow extends ConsumerWidget {
     this.selection,
     this.subtitleSuffix,
     this.albumAsSubtitle = false,
-    this.inLibrary = false,
     this.current,
     this.artistColumn = false,
     this.equalizer = false,
@@ -41,7 +40,7 @@ class LiveTrackRow extends ConsumerWidget {
   final Track track;
   final VoidCallback onTap;
   final TrackRowVariant variant;
-  final bool compact, inLibrary;
+  final bool compact;
   final bool albumAsSubtitle;
 
   final int? index;
@@ -146,7 +145,6 @@ class LiveTrackRow extends ConsumerWidget {
       subtitleSuffix: subtitleSuffix,
       times: times,
       albumAsSubtitle: albumAsSubtitle,
-      inLibrary: inLibrary,
       artistColumn: artistColumn,
       equalizer: equalizer,
       highlight: highlight,

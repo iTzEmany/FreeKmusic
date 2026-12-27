@@ -4212,9 +4212,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dislikesTileHint => 'The ones you marked “Dislike”';
 
   @override
-  String get dislikePlayerLabel => 'Dislike: track or artist';
-
-  @override
   String get suggestionDislike => 'Don’t like it';
 
   @override
@@ -9990,7 +9987,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedSavedBtn => 'Saved';
 
   @override
-  String get sharedSavedNoteTitle => 'In Favourites.';
+  String get sharedSavedNoteTitle => 'In your library.';
 
   @override
   String get sharedSavedNoteBody =>
@@ -12031,4 +12028,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spectrumAnalyzing => 'Analysing';
+
+  @override
+  String get markSaving => 'Saving';
+
+  @override
+  String get markSaved => 'In your library, tap to remove';
+
+  @override
+  String get markOnDevice =>
+      'In your library and on this device, tap to remove';
+
+  @override
+  String get markUserFile => 'In your library and on this device';
+
+  @override
+  String get markError => 'Could not save, tap to retry';
+
+  @override
+  String markAddRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add the $count missing tracks to your library',
+      one: 'Add the 1 missing track to your library',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markRemoveFileTitle => 'Remove the file too?';
+
+  @override
+  String markRemoveFileBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count tracks are on this device. If you remove them from your library, the downloaded files are deleted.',
+      one: 'The track is on this device. If you remove it from your library, the downloaded file is deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markFileKept =>
+      'The file was not removed: it is playing or has changed';
 }

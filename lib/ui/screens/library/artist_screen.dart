@@ -35,6 +35,8 @@ import '../online/artist_picker_sheet.dart';
 import '../releases/follow_button.dart';
 import 'album_detail_screen.dart';
 import '../../widgets/action_catalog.dart';
+import '../../../data/repositories/track_kinds.dart' show kStreamKind;
+import '../../widgets/keep_offline_action.dart';
 
 /// An artist: Play / Shuffle over all their tracks, the five most played and
 /// the albums (rows if few, grid if many).
@@ -92,7 +94,7 @@ class ArtistDetailScreen extends ConsumerWidget {
           coverKey: coverKey,
         ),
         meta: meta,
-        menu: _ArtistMenu(artist: artist, picked: picked != null),
+        menu: _ArtistMenu(artist: artist, picked: picked != null, tracks: list),
         downloadTracks: list,
         scrollerCount: top.length + list.length,
         onPlay: list.isEmpty
@@ -212,15 +214,18 @@ class _CreditedSection extends ConsumerWidget {
   }
 }
 
-enum _ArtistAction { cover, restoreCover }
+enum _ArtistAction { cover, restoreCover, download }
 
 /// The image of the artist, picked as for albums and playlists (D-566), and the
 /// YouTube Music buttons.
 class _ArtistMenu extends ConsumerWidget {
-  const _ArtistMenu({required this.artist, required this.picked});
+  const _ArtistMenu({required this.artist, required this.picked, required this.tracks});
 
   final ArtistSummary artist;
   final bool picked;
+
+  /// The songs «Scarica» keeps offline.
+  final List<Track> tracks;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -238,10 +243,14 @@ class _ArtistMenu extends ConsumerWidget {
                   showCoverPicker(context, save: (ops, bytes, mime) => ops.setArtistCover(artist.key, bytes, mime));
                 case _ArtistAction.restoreCover:
                   ref.read(coverOpsProvider).restoreArtistCover(artist.key);
+                case _ArtistAction.download:
+                  keepOfflineFlow(context, ref, tracks);
               }
             }
 
             final items = [
+              if (tracks.any((t) => t.kind == kStreamKind))
+                (CatalogAction.download.icon, CatalogAction.download.label(l), _ArtistAction.download),
               (Icons.image_outlined, l.coverChange, _ArtistAction.cover),
               if (picked) (Icons.restore_rounded, l.artistImageRestore, _ArtistAction.restoreCover),
             ];
