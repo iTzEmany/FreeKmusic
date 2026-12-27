@@ -583,8 +583,8 @@
   "importFilterDone": "Hechos",
   "importRowsNone": "Ninguna canción aquí",
   "activityLog": "Registro",
-  "activityLogCount": "{count, plural, =0{Vacío} =1{1 evento} other{{count} eventos}}",
-  "activityLogEmpty": "Nada todavía: aquí aparecen descargas, importaciones y envíos terminados.",
+  "activityLogCount": "{count, plural, =0{Vacío} one{1 entrada} other{{count} entradas}}",
+  "activityLogEmpty": "Todavía no hay nada que mostrar",
   "logImport": "Importación «{name}»",
   "importNotificationText": "{done} de {total}",
   "importWaitRateLimited": "YouTube pide una pausa: sigo a las {time}",
@@ -756,12 +756,12 @@
   },
   "csvImportDownload": "Descargar",
   "csvImportCancelGo": "Cancelar importación",
-  "exportLog": "Guardar el registro de errores",
+  "exportLog": "Exportar diagnóstico",
   "exportLogHint": "Archivo de texto sin rutas personales, direcciones de red ni PIN",
-  "exportLogDebugOnly": "Solo en la versión instalada (en depuración el registro no se escribe en un archivo)",
-  "exportLogNone": "Todavía no hay ningún registro para exportar",
-  "exportLogSaved": "Registro guardado",
-  "exportLogFailed": "No se pudo guardar el registro",
+  "exportLogDebugOnly": "Solo en la versión instalada (en depuración el Archivo de diagnóstico no se escribe)",
+  "exportLogNone": "Todavía no hay diagnóstico para exportar",
+  "exportLogSaved": "Diagnóstico guardado",
+  "exportLogFailed": "No se pudo guardar el diagnóstico",
   "exportPlaylist": "Exportar…",
   "exportPlaylistTitle": "Exportar lista",
   "exportFormatM3u8": "M3U8, para otros reproductores",
@@ -790,7 +790,7 @@
   "ytDlpTooOld": "Demasiado antiguo: toca Actualizar",
   "ytDlpUpdateErrNetwork": "Error al actualizar: red inaccesible",
   "ytDlpUpdateErrHash": "Actualización cancelada: el archivo descargado no pasó la comprobación de integridad",
-  "ytDlpUpdateErrOther": "Error al actualizar (consulta el registro)",
+  "ytDlpUpdateErrOther": "Error al actualizar (consulta el Archivo de diagnóstico)",
   "@ytDlpVersion": {
     "placeholders": {
       "version": {
@@ -828,23 +828,6 @@
   "@downloadRateMb": {
     "placeholders": {
       "mb": {
-        "type": "int"
-      }
-    }
-  },
-  "activityDownloadRetry": "Descarga, {title}, nuevo intento en {seconds} s ({attempt}/{max})",
-  "@activityDownloadRetry": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "seconds": {
-        "type": "int"
-      },
-      "attempt": {
-        "type": "int"
-      },
-      "max": {
         "type": "int"
       }
     }
@@ -2205,7 +2188,7 @@
   "memoryCatalogCache": "Catálogo en línea",
   "memoryBlurCopies": "Fondos desenfocados",
   "memoryTagBackups": "Copias de los archivos antes del cambio",
-  "memoryLog": "Archivo de registro",
+  "memoryLog": "Archivo de diagnóstico",
   "memoryPodcasts": "Episodios de podcast",
   "memoryCleared": "{size} liberados",
   "@memoryCleared": {
@@ -2321,7 +2304,7 @@
   "shufflePlusNoticeTooManyErrors": "Demasiados errores de reproducción: sugerencias apagadas hasta reiniciar",
   "suggestionsRecentTitle": "Sugeridos recientes",
   "suggestionsRecentEmpty": "Aún no hay sugerencias. Aparecen aquí cuando usas Casuale+.",
-  "suggestionsClear": "Vaciar historial",
+  "suggestionsClear": "Vaciar sugerencias",
   "suggestionsClearBody": "Olvida las sugerencias y los «No me gusta»: podrán volver.",
   "suggestionsRowNote": "parecido a «{seed}», {outcome}",
   "@suggestionsRowNote": {
@@ -2606,7 +2589,7 @@
   "reportSent": "Informe enviado, gracias. Lo encuentras aquí:",
   "reportOpenSent": "Abrir el informe",
   "reportSendFailed": "No se pudo enviar. Copia el texto o ábrelo en GitHub.",
-  "reportLogShortened": "El registro se acortó para ajustarse a los límites de envío.",
+  "reportLogShortened": "El diagnóstico se acortó para ajustarse a los límites de envío.",
   "reportSendRateLimited": "Demasiados envíos recientes: vuelve a intentarlo en una hora o copia el texto.",
   "reportSendUnsure": "Sin respuesta: puede que el informe ya haya llegado. Compruébalo en GitHub antes de volver a intentarlo, o copia el texto.",
   "reportAnonNote": "Envío anónimo: crea al instante una incidencia pública en GitHub; el servicio intermediario ve tu dirección IP (GitHub no), sin necesidad de cuenta.",
@@ -2626,7 +2609,7 @@
       }
     }
   },
-  "reportNoLog": "Sin avisos ni errores recientes en el registro",
+  "reportNoLog": "Sin avisos ni errores recientes en el Archivo de diagnóstico",
   "iconAskTitle": "¿Cambiar también el icono de la app?",
   "iconProblems": "El icono cambia cuando sales de la app. Posibles problemas:\n• el launcher puede tardar unos segundos en actualizarlo, o mostrar un momento dos iconos o ninguno;\n• en algunos launchers el icono de la pantalla de inicio se quita o se mueve y hay que volver a ponerlo a mano (los widgets se quedan);\n• los accesos directos de inicio creados con el icono anterior pueden dejar de funcionar;\n• la app puede desaparecer un momento de las apps recientes;\n• rara vez Android cierra la app y la música se para.\nEn el ordenador el icono no cambia.",
   "iconChange": "Cambiar el icono",
@@ -3013,29 +2996,18 @@
   "logToday": "Hoy",
   "logYesterday": "Ayer",
   "logDayCount": "{count, plural, one{1 entrada} other{{count} entradas}}",
-  "logRetention": "El registro guarda los últimos 30 días.",
-  "logNoMatch": "No hay entradas con este filtro.",
+  "logRetention": "El registro guarda los últimos 30 días. Las escuchas no están aquí: están en Historial.",
   "logPickEntry": "Elige una entrada para ver los detalles.",
-  "logFilterAll": "Todo",
-  "logFilterDownload": "Descargas",
-  "logFilterLibrary": "Biblioteca",
-  "logFilterEnrich": "Enriquecimiento",
-  "logFilterCorrections": "Correcciones",
-  "logFilterErrors": "Errores",
-  "logFailedLabel": "No se pudo",
-  "logStoppedLabel": "Detenido",
-  "logClearMenu": "Vaciar registro",
+  "logClearMenu": "Vaciar el Registro",
   "logPauseAll": "Pausar todo",
   "logCancelAll": "Cancelar todo",
-  "logImportsActionFailed": "La operación falló en algunas importaciones (detalles en el registro)",
+  "logImportsActionFailed": "La operación falló en algunas importaciones (detalles en el Archivo de diagnóstico)",
   "logCancelAllTitle": "¿Cancelar todas las importaciones?",
   "logCancelAllBody": "Las importaciones en curso se detienen para siempre. Las canciones ya descargadas se quedan.",
   "logCancelAllConfirm": "Cancelar todo",
-  "logClearTitle": "¿Vaciar el registro?",
+  "logClearTitle": "¿Vaciar el Registro?",
   "logClearConfirm": "Vaciar",
-  "logPendingSub": "Correcciones sugeridas para tus canciones",
-  "logPendingReview": "Revisar",
-  "logPendingMore": "y {count} más",
+  "logPendingSub": "Propuestas de la app: por revisar, no están en el Registro",
   "logHowTitle": "Cómo resolverlo",
   "logTechTitle": "Detalle técnico",
   "logOpenSongs": "Ver las canciones",
@@ -3088,7 +3060,7 @@
   "logWhyToolOld": "El componente para descargar de YouTube es demasiado antiguo.",
   "logWhyNetwork": "Red no disponible.",
   "logWhyRate": "YouTube pidió ir más despacio.",
-  "logWhyFailing": "Demasiados errores seguidos: la puse en pausa.",
+  "logWhyFailing": "Demasiados errores seguidos: se ha puesto en pausa.",
   "logCorrectionTitle": "Título y artista corregidos",
   "logChipSongs": "{count, plural, one{1 canción} other{{count} canciones}}",
   "logChipArtists": "{count, plural, one{1 artista} other{{count} artistas}}",
@@ -6041,22 +6013,6 @@
     }
   },
   "summaryMemoryIdle": "Espacio que ocupa la música",
-  "summaryLog": "Última entrada: {when}",
-  "@summaryLog": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "summaryLogToday": "hoy, {time}",
-  "@summaryLogToday": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "summaryLogIdle": "Lo que ha hecho la app",
   "freeSpaceHint": "Mira qué ocupa espacio",
   "lcheckHint": "Duplicados, errores, canciones sin carátula",
@@ -6544,5 +6500,90 @@
     }
   },
   "historyActionFailed": "No ha funcionado. Inténtalo de nuevo.",
-  "historyUndoGone": "La canción ya no está: la escucha no ha vuelto al historial."
+  "historyUndoGone": "La canción ya no está: la escucha no ha vuelto al historial.",
+  "logAreaAll": "Todo",
+  "logAreaSongs": "Canciones",
+  "logAreaOnline": "En línea",
+  "logAreaSystem": "Sistema",
+  "logAttention": "Por revisar",
+  "logLead": "Lo que ha hecho la app en los últimos 30 días.",
+  "logUnknownTitle": "Actividad desconocida",
+  "logUnknownSub": "escrita por una versión más reciente de la app",
+  "logNoCause": "No se registró la causa: la entrada es de una versión antigua de la app.",
+  "logNoCauseShort": "causa no registrada",
+  "logStateDone": "Hecho",
+  "logStateFailed": "Error",
+  "logStateStopped": "Detenido",
+  "logStateWarning": "Con aviso",
+  "logStateRunning": "En curso",
+  "logEmptyHelp": "Aquí aparecen los análisis, las descargas, las actualizaciones, las copias de seguridad y las correcciones, durante 30 días.",
+  "logLoadingMore": "Cargando más entradas…",
+  "logReadFailed": "No se puede leer el Registro",
+  "logReadFailedHelp": "La base de datos no responde. El problema se ha anotado en el Archivo de diagnóstico.",
+  "logAreaEmpty": "Nada en «{area}»",
+  "@logAreaEmpty": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "logAreaEmptyHelp": "No hay ninguna entrada de este tipo en los últimos 30 días.",
+  "logShowAll": "Mostrar todo",
+  "logImportsRunning": "{count, plural, one{1 importación sin terminar, abrir Actividad} other{{count} importaciones sin terminar, abrir Actividad}}",
+  "@logImportsRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logCauseTitle": "Qué ha pasado",
+  "logRetrying": "Reintentando…",
+  "logRetryFailed": "No se pudo volver a poner la descarga en cola. Inténtalo de nuevo en un momento.",
+  "logRetryOld": "La entrada es de una versión antigua: busca la canción de nuevo.",
+  "logRetryNoYoutube": "Esta versión no descarga de YouTube.",
+  "logRetryDone": "Ya se ha reintentado: mira la entrada más reciente.",
+  "logRetryBusy": "Ya en curso",
+  "logRetryAlready": "La canción ya está en el dispositivo.",
+  "logSearchSong": "Buscar la canción",
+  "logResultTitle": "Resultado",
+  "logSoResult": "{confirmed, plural, one{1 confirmada} other{{confirmed} confirmadas}}, {review} por revisar",
+  "@logSoResult": {
+    "placeholders": {
+      "confirmed": {
+        "type": "int"
+      },
+      "review": {
+        "type": "int"
+      }
+    }
+  },
+  "logSoToReview": "Por revisar",
+  "logSoGone": "La lista ya no está: el Registro solo conserva el resumen.",
+  "logGiroAdded": "Qué ha añadido",
+  "logSummaryAttention": "{count} por revisar",
+  "@logSummaryAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logSummaryOk": "Todo en orden",
+  "logRetryGone": "El episodio ya no está: vuelve a seguir el pódcast e inténtalo de nuevo.",
+  "activityDownloadRetrySoon": "Descarga, {title}, nuevo intento en breve ({attempt}/{max})",
+  "@activityDownloadRetrySoon": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "attempt": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

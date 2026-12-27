@@ -9,7 +9,7 @@ void main() {
       (tester) async {
     final h = await Harness.create(tester);
     await h.pump(tester, const Scaffold(body: LogExportTile()));
-    expect(find.text('Salva il registro degli errori'), findsOneWidget);
+    expect(find.text('Esporta diagnostica'), findsOneWidget);
     expect(find.textContaining('versione installata'), findsOneWidget);
     final tile = tester.widget<ListTile>(find.byType(ListTile));
     expect(tile.enabled, isFalse);

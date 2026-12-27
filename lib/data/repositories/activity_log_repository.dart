@@ -43,6 +43,51 @@ class ActivityLogRepository {
         detail: Value(detail),
       ));
 
+  /// Rewrites only the `detail` of row [id].
+  Future<void> setDetail(int id, String detail) =>
+      (_db.update(_db.activityLogRows)..where((r) => r.id.equals(id))).write(ActivityLogRowsCompanion(detail: Value(detail)));
+
+  /// The retry of row [id] has its own line: the mark stays for good.
+  Future<void> settleRetry(int id) => _db.customUpdate(
+        'UPDATE ${_db.activityLogRows.actualTableName} '
+        r"SET detail = json_remove(detail, '$.pending') WHERE id = ? AND json_valid(detail)",
+        variables: [Variable.withInt(id)],
+        updates: {_db.activityLogRows},
+        updateKind: UpdateKind.update,
+      );
+
+  /// A retry still `pending` never ran to its end: row [id] (cancelled), or every one at start
+  /// (the queues live in memory).
+  Future<void> releaseRetries({int? id}) => _db.customUpdate(
+        'UPDATE ${_db.activityLogRows.actualTableName} '
+        r"SET detail = json_remove(detail, '$.retried', '$.retriedAt', '$.pending') "
+        r"WHERE CASE WHEN json_valid(detail) THEN json_extract(detail, '$.pending') END = 1"
+        '${id == null ? '' : ' AND id = ?'}',
+        variables: [if (id != null) Variable.withInt(id)],
+        updates: {_db.activityLogRows},
+        updateKind: UpdateKind.update,
+      );
+
+  /// The lines to look at since [sinceMs], newest first: failed, stopped, unanswered or with songs
+  /// not found; never a retried one or a running count. Keep in step with `outcomeOf`.
+  Future<List<ActivityLogRow>> attention({required int sinceMs}) => (_db.select(_db.activityLogRows)
+        ..where((r) => r.at.isBiggerOrEqualValue(sinceMs) & const CustomExpression<bool>(
+              "CASE WHEN json_valid(detail) THEN json_extract(detail, '\$.retried') IS NOT 1 "
+              "AND json_extract(detail, '\$.progress') IS NOT 1 "
+              "AND (failed <> 0 OR json_extract(detail, '\$.stopped') IS 1 OR json_extract(detail, '\$.noAnswer') IS 1 "
+              "OR (kind = 'enrich' AND COALESCE(json_extract(detail, '\$.notFound'), 0) > 0)) "
+              'ELSE failed <> 0 END',
+            ))
+        ..orderBy([(r) => OrderingTerm.desc(r.at), (r) => OrderingTerm.desc(r.id)]))
+      .get();
+
+  /// The newest line of [kind].
+  Future<ActivityLogRow?> lastOfKind(String kind) => (_db.select(_db.activityLogRows)
+        ..where((r) => r.kind.equals(kind))
+        ..orderBy([(r) => OrderingTerm.desc(r.at), (r) => OrderingTerm.desc(r.id)])
+        ..limit(1))
+      .getSingleOrNull();
+
   /// The import line whose detail carries [key] (null = none yet).
   Future<int?> idOfImport(String key) async {
     final r = await (_db.select(_db.activityLogRows)

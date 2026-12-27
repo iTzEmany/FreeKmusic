@@ -5,19 +5,11 @@ import '../../../core/online/yt_types.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../theme/tokens.dart';
+import 'yt_error_label.dart';
 
-String ytErrorText(BuildContext context, YtErrorKind k) {
-  final l = context.l10n;
-  return switch (k) {
-    YtErrorKind.unavailable => l.ytErrUnavailable,
-    YtErrorKind.network => l.ytErrNetwork,
-    YtErrorKind.changed => l.ytErrChanged,
-    YtErrorKind.toolMissing => l.ytErrToolMissing,
-    YtErrorKind.rateLimited => l.ytErrRateLimited,
-    YtErrorKind.internal => l.ytErrInternal,
-    YtErrorKind.toolOutdated => l.ytErrToolOutdated,
-  };
-}
+export 'yt_error_label.dart';
+
+String ytErrorText(BuildContext context, YtErrorKind k) => ytErrorLabel(context.l10n, k);
 
 class OnlineErrorView extends StatelessWidget {
   const OnlineErrorView({super.key, required this.error, required this.retry});

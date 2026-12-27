@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/activity_log_providers.dart';
 import '../../../providers/activity_providers.dart';
+import 'download_fail_text.dart';
 import '../../../providers/online_providers.dart' show trackCorrectionsProvider;
 import '../../../providers/share_providers.dart' show deviceNameProvider;
 import '../../../services/audio/codecore_audio_handler.dart' show PlaybackFailureReason;
@@ -16,15 +17,13 @@ import '../../../services/import/playlist_import_service.dart';
 import '../../../services/tags/tag_writer.dart' show TagWriteReason;
 import '../../theme/tokens.dart';
 import '../../widgets/tag_write_ui.dart' show tagReasonText;
-import '../../widgets/cc_tile.dart';
 import '../../widgets/playback_reason_text.dart';
 import '../../../providers/import_labels.dart' show importStopText;
-import '../../shell/shell_nav.dart';
 import '../settings/registry/settings_entry.dart' show SettingsAdvanced;
 import '../settings/registry/settings_titles.dart' show settingsAdvancedTitle;
-import '../settings/report_issue_screen.dart';
 import '../../widgets/action_button.dart';
-import '../now_playing/proposal_card.dart' show identLabel;
+import '../now_playing/proposal_card.dart' show identLabel, recogSourceLabel;
+import '../../../data/repositories/track_identity.dart' show RecogSource;
 
 /// What a line of the Registro says, in words for a person: a short title, one
 /// line of detail, numbers as chips and, for a failure, the steps to take.
@@ -35,6 +34,9 @@ class LogText {
     this.chips = const [],
     this.how = const [],
     this.tech,
+    this.cause,
+    this.why,
+    this.outcome = LogOutcome.done,
   });
 
   final String title, detail;
@@ -43,9 +45,38 @@ class LogText {
 
   /// The exact message (it may name a command), only in the detail.
   final String? tech;
+
+  /// A failed download: the short cause of the row and the sentence of the detail.
+  final String? cause, why;
+
+  /// How the line ended ([outcomeOf]).
+  final LogOutcome outcome;
+
+  LogText _ended(LogOutcome o) =>
+      LogText(title, detail, chips: chips, how: how, tech: tech, cause: cause, why: why, outcome: o);
 }
 
-LogText logText(AppLocalizations l, LogEntry e) {
+LogText logText(AppLocalizations l, LogEntry e) => _logText(l, e)._ended(outcomeOf(e));
+
+/// The steps that bring yt-dlp up to date; the button exists on desktop only (Android does it itself).
+List<String> _ytDlpSteps(AppLocalizations l) => [
+  if (isDesktop) ...[l.logHowSettings(l.navSettings, '${l.settingsPageOnline}, ${settingsAdvancedTitle(l, SettingsAdvanced.av8)}'), l.logHowUpdate(l.ytDlpUpdate)],
+];
+
+LogText _downloadFailed(AppLocalizations l, LogEntry e, String name) {
+  final fail = downloadFailText(l, e.detail, update: _ytDlpSteps(l));
+  return LogText(
+    l.logDlFailed,
+    name,
+    how: fail?.how ?? const [],
+    tech: fail == null ? null : ['${e.detail!['reason']}', if (e.detail!['error'] is String) e.detail!['error'] as String].join('\n'),
+    cause: fail?.cause ?? l.logNoCauseShort,
+    why: fail?.cause ?? l.logNoCause,
+  );
+}
+
+LogText _logText(AppLocalizations l, LogEntry e) {
+  if (e.unknownKind) return LogText(l.logUnknownTitle, l.logUnknownSub);
   final i = e.item;
   if (e.revertible) return LogText(l.logCorrectionTitle, '');
   if (e.correction != null) {
@@ -64,7 +95,7 @@ LogText logText(AppLocalizations l, LogEntry e) {
   }
   if (i == null) return _importText(l, e);
   final d = e.detail;
-  int n(String k) => d?[k] as int? ?? 0;
+  int n(String k) => switch (d?[k]) { final int v => v, _ => 0 };
   final name = i.name ?? '';
   final songs = [if (i.total > 0) l.logChipSongs(i.total)];
   // A job with nothing special to say: its title and detail, or a plain failure.
@@ -74,7 +105,7 @@ LogText logText(AppLocalizations l, LogEntry e) {
       : LogText(title, sub, chips: chips);
   if (e.progress) return LogText(l.activityImport(name, i.done, i.total), '');
   return switch (i.kind) {
-    ActivityKind.download => LogText(e.failed ? l.logDlFailed : l.logDlDone, name),
+    ActivityKind.download => e.failed ? _downloadFailed(l, e, name) : LogText(l.logDlDone, name),
     ActivityKind.transfer =>
       e.failed
           ? LogText(l.logTransferFailed, name)
@@ -150,10 +181,7 @@ LogText _importText(AppLocalizations l, LogEntry e) {
   final name = e.importName ?? '';
   final kind = e.event!;
   final resume = l.logHowResume(l.csvImportResume);
-  // The update button exists on desktop only (Android updates yt-dlp by itself).
-  final update = [
-    if (isDesktop) ...[l.logHowSettings(l.navSettings, '${l.settingsPageOnline}, ${settingsAdvancedTitle(l, SettingsAdvanced.av8)}'), l.logHowUpdate(l.ytDlpUpdate)],
-  ];
+  final update = _ytDlpSteps(l);
   LogText fail(String title, String why, List<String> how) =>
       LogText(title, why, how: how, tech: importStopText(l, kind));
   return switch (kind) {
@@ -167,12 +195,17 @@ LogText _importText(AppLocalizations l, LogEntry e) {
   };
 }
 
-IconData logIcon(LogFilter category) => switch (category) {
-  LogFilter.download => Icons.download_done_rounded,
-  LogFilter.enrich => Icons.auto_fix_high_rounded,
-  LogFilter.correction => Icons.edit_note_rounded,
-  _ => Icons.library_music_outlined,
-};
+/// «Recognized: AcoustID 3, text 5» from the `sources` of a round's `detail`.
+String? recogSourcesLine(AppLocalizations l, Map<String, Object?>? detail) {
+  final raw = detail?['sources'];
+  if (raw is! Map) return null;
+  final shown = [
+    for (final s in RecogSource.values)
+      if (raw[s.name] case final int n when n > 0)
+        '${recogSourceLabel(l, s)} $n',
+  ];
+  return shown.isEmpty ? null : l.logRecogSources(shown.join(', '));
+}
 
 String logDayLabel(AppLocalizations l, String locale, DateTime day, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
@@ -208,25 +241,6 @@ class LogChip extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// «Non riuscito» / «Fermato» (icon and text, not only colour), then the numbers.
-class LogChips extends StatelessWidget {
-  const LogChips(this.entry, this.text, {super.key});
-
-  final LogEntry entry;
-  final LogText text;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final chips = [
-      if (entry.failed) LogChip(l.logFailedLabel, icon: Icons.error_outline_rounded, color: context.cc.error),
-      if (entry.stopped && !entry.failed) LogChip(l.logStoppedLabel, icon: Icons.pause_rounded),
-      for (final c in text.chips) LogChip(c),
-    ];
-    return chips.isEmpty ? const SizedBox.shrink() : Wrap(spacing: CcDims.gap6, runSpacing: CcDims.gap6, children: chips);
   }
 }
 
@@ -285,244 +299,10 @@ class RevertButton extends ConsumerWidget {
       semantics: '${l.logRevert}: $from',
       failed: l.logRevertFailed,
       action: () => ref.read(trackCorrectionsProvider).revert(entry.correction!),
-      build: ({required onPressed, required child}) => TextButton(
+      build: ({required onPressed, required child}) => OutlinedButton(
         onPressed: onPressed,
-        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+        style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
         child: child,
-      ),
-    );
-  }
-}
-
-/// One row of a day: icon of the category, title, a line of detail, the
-/// numbers as chips and the time. The height follows the text.
-class LogEntryCard extends StatelessWidget {
-  const LogEntryCard({
-    super.key,
-    required this.row,
-    required this.onTap,
-    required this.onHow,
-    this.expanded = false,
-    this.selected,
-  });
-
-  final LogRow row;
-  final VoidCallback onTap;
-
-  /// «Come risolvere»: its own action, apart from the tap on the row (F-31).
-  final VoidCallback onHow;
-
-  /// For a group of downloads: the song names are shown.
-  final bool expanded;
-
-  /// Null on a phone (no side panel); else whether the panel shows this line.
-  final bool? selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    final e = row.entry;
-    final grouped = row.group.isNotEmpty;
-    final text = logText(l, e);
-    final hasActions = grouped || e.revertible || text.how.isNotEmpty;
-    final fmt = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
-    final title = grouped ? l.logDlGroup(row.group.length) : text.title;
-    final label = [
-      fmt.format(e.at),
-      title,
-      text.detail,
-      if (e.revertible)
-        l.logCorrectionSem(
-          CorrectionLines.ident(l, e.oldIdent),
-          CorrectionLines.ident(l, e.newIdent),
-        ),
-      if (e.failed) l.logFailedLabel else if (e.stopped) l.logStoppedLabel,
-      ...text.chips,
-    ].where((s) => s.isNotEmpty).join(', ');
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: selected == true ? cc.surface2 : cc.surface1,
-        borderRadius: BorderRadius.circular(CcDims.rCard),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CcTile(
-            color: Colors.transparent,
-            onTap: onTap,
-            semanticsLabel: label,
-            selected: selected,
-            minHeight: hasActions ? 0 : 56,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(CcDims.gap12, CcDims.gap12, CcDims.gap12, hasActions ? 0 : CcDims.gap12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: CcDims.gap12, top: CcDims.gap2),
-                    child: Icon(
-                      logIcon(e.category),
-                      color: e.failed ? cc.error : cc.accentSoft,
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: theme.titleSmall),
-                        if (e.revertible)
-                          Padding(padding: const EdgeInsets.only(top: CcDims.gap4), child: CorrectionLines(e))
-                        else if (text.detail.isNotEmpty && !grouped)
-                          Text(text.detail, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
-                        if (e.failed || e.stopped || text.chips.isNotEmpty)
-                          Padding(padding: const EdgeInsets.only(top: CcDims.gap6), child: LogChips(e, text)),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: CcDims.gap8, top: CcDims.gap2),
-                    child: Text(fmt.format(e.at), style: theme.bodySmall?.copyWith(color: cc.textMuted)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (grouped && expanded)
-            for (final g in row.group)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(CcDims.gap48, 0, CcDims.gap12, CcDims.gap6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: Text(g.item?.name ?? '', style: theme.bodyMedium)),
-                    Text(fmt.format(g.at), style: theme.bodySmall?.copyWith(color: cc.textMuted)),
-                  ],
-                ),
-              ),
-          if (hasActions)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(40, 0, CcDims.gap12, CcDims.gap4),
-              child: Wrap(
-                children: [
-                  if (e.revertible) RevertButton(e),
-                  if (grouped)
-                    TextButton(
-                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                      onPressed: onTap,
-                      child: Text(expanded ? l.logDlGroupHide : l.logDlGroupShow),
-                    ),
-                  if (text.how.isNotEmpty)
-                    TextButton.icon(
-                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                      onPressed: onHow,
-                      icon: const Icon(Icons.info_outline_rounded),
-                      label: Text(l.logHowTitle),
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The whole line: in the side panel on desktop, in a sheet on a phone.
-/// [onOpen] adds «Vedi i brani» (the second opinion and the completion).
-class LogDetail extends ConsumerWidget {
-  const LogDetail(this.entry, {super.key, this.sources, this.onOpen, this.group = const []});
-
-  final LogEntry entry;
-
-  /// The finished downloads of a day shown as one row: all of them are listed.
-  final List<LogEntry> group;
-  final String? sources;
-  final VoidCallback? onOpen;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    final text = logText(l, entry);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(CcDims.margin),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(group.isEmpty ? text.title : l.logDlGroup(group.length), style: theme.titleLarge),
-          const SizedBox(height: CcDims.gap4),
-          Text(
-            DateFormat.yMMMEd(locale).add_Hm().format(entry.at),
-            style: theme.bodySmall?.copyWith(color: cc.textMuted),
-          ),
-          if (group.isNotEmpty) ...[
-            const SizedBox(height: CcDims.gap12),
-            for (final g in group)
-              Padding(
-                padding: const EdgeInsets.only(top: CcDims.gap6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: Text(g.item?.name ?? '', style: theme.bodyLarge)),
-                    Text(DateFormat.Hm(locale).format(g.at), style: theme.bodySmall?.copyWith(color: cc.textMuted)),
-                  ],
-                ),
-              ),
-          ] else if (entry.revertible) ...[
-            const SizedBox(height: CcDims.gap12),
-            CorrectionLines(entry),
-            RevertButton(entry),
-          ] else if (text.detail.isNotEmpty) ...[
-            const SizedBox(height: CcDims.gap12),
-            Text(text.detail, style: theme.bodyLarge),
-          ],
-          if (entry.failed || entry.stopped || text.chips.isNotEmpty) ...[
-            const SizedBox(height: CcDims.gap12),
-            LogChips(entry, text),
-          ],
-          if (sources != null) ...[
-            const SizedBox(height: CcDims.gap12),
-            Text(sources!, style: theme.bodyMedium),
-          ],
-          if (text.how.isNotEmpty) ...[
-            const SizedBox(height: CcDims.gap20),
-            Text(l.logHowTitle, style: theme.titleSmall),
-            for (final (i, s) in text.how.indexed)
-              Padding(
-                padding: const EdgeInsets.only(top: CcDims.gap6),
-                child: Text('${i + 1}. $s', style: theme.bodyMedium),
-              ),
-          ],
-          if (text.tech != null) ...[
-            const SizedBox(height: CcDims.gap20),
-            Text(l.logTechTitle, style: theme.titleSmall),
-            const SizedBox(height: CcDims.gap6),
-            SelectableText(text.tech!, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
-          ],
-          if (onOpen != null) ...[
-            const SizedBox(height: CcDims.gap16),
-            FilledButton.tonal(onPressed: onOpen, child: Text(l.logOpenSongs)),
-          ],
-          if (entry.failed || entry.stopped) ...[
-            const SizedBox(height: CcDims.gap16),
-            OutlinedButton.icon(
-              key: const ValueKey('log-report'),
-              onPressed: () => ShellNav.open<void>(
-                context,
-                ReportIssueScreen(
-                  title: redactForReport(ref, group.isEmpty ? text.title : l.logDlGroup(group.length)),
-                  details: redactForReport(ref, [text.detail, ?sources, ?text.tech].where((s) => s.isNotEmpty).join('\n')),
-                ),
-              ),
-              icon: const Icon(Icons.bug_report_outlined),
-              label: Text(l.reportIssue),
-            ),
-          ],
-        ],
       ),
     );
   }

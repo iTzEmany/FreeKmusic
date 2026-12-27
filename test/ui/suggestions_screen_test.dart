@@ -42,7 +42,7 @@ void main() {
     return log;
   }
 
-  testWidgets('lists the newest first with «simile a» and the outcome; «Svuota registro» asks and empties',
+  testWidgets('lists the newest first with «simile a» and the outcome; «Svuota suggeriti» asks and empties',
       (tester) async {
     final h = await Harness.create(tester);
     final log = await logWith(tester);
@@ -56,9 +56,9 @@ void main() {
     expect(tester.getTopLeft(find.text('New one')).dy,
         lessThan(tester.getTopLeft(find.text('Old one')).dy));
 
-    await tester.tap(find.byTooltip('Svuota registro'));
+    await tester.tap(find.byTooltip('Svuota suggeriti'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Svuota registro'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Svuota suggeriti'));
     // Writes started in the fake zone finish only while pumping: flush from here and pump until it is done.
     var flushed = false;
     Object? flushError; // a failed flush ends the wait at once instead of hanging until the timeout
@@ -106,7 +106,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('Nessun suggerito'), findsOneWidget);
-    expect(find.byTooltip('Svuota registro'), findsNothing);
+    expect(find.byTooltip('Svuota suggeriti'), findsNothing);
     await h.dispose(tester);
     await tester.runAsync(() => log.dispose());
   });

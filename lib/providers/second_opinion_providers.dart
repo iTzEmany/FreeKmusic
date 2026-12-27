@@ -7,6 +7,7 @@ import '../data/repositories/track_marks_repository.dart' show TrackMark;
 import '../services/online/enrich/enrichment_service.dart' show EnrichField;
 import '../services/online/search/query_match.dart';
 import '../services/online/enrich/second_opinion.dart';
+import 'cache_for.dart';
 import 'database_providers.dart';
 import 'online_providers.dart';
 import 'settings_providers.dart';
@@ -24,6 +25,12 @@ final secondOpinionProvider = Provider<SecondOpinion>(
     hl: () => ref.read(ytmLanguageProvider),
   ),
 );
+
+/// The cover of a line's track (the detail of the second opinion in the Registro).
+final trackCoverKeyProvider = FutureProvider.autoDispose.family<String?, int>((ref, id) async {
+  ref.cacheFor(kFamilyCache);
+  return (await ref.watch(trackRepositoryProvider).getById(id))?.coverKey;
+});
 
 /// The tracks YouTube Music already gave its second opinion on (kept in the
 /// settings): opening «Da revisionare» does not ask for them again.

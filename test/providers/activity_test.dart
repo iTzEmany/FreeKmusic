@@ -44,6 +44,16 @@ void main() {
     expect(s.completed.map((c) => (c.ref as DownloadRef).id), [3], reason: 'only the download that is not an import row');
   });
 
+  test('a cancelled download is neither running nor done', () {
+    final s = buildActivity(
+      scan: const ScanState(),
+      enrich: const EnrichJobState(),
+      downloads: [DownloadItem(id: 1, result: yt('a'), status: DownloadStatus.cancelled)],
+      outgoing: const [],
+    );
+    expect(s.isEmpty, isTrue);
+  });
+
   test('nothing running → empty', () {
     final s = buildActivity(
       scan: const ScanState(),

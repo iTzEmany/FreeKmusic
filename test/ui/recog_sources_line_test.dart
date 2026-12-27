@@ -1,6 +1,6 @@
 import 'package:codecore/l10n/app_localizations_it.dart';
 import 'package:codecore/providers/online_providers.dart';
-import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
+import 'package:codecore/ui/screens/activity/activity_log_entry.dart' show recogSourcesLine;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

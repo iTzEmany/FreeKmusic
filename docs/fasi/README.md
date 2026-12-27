@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 269 | Registro |
 | 270 | Coerenza e nomi |
 | 271 | Chiusura |
 

@@ -5,7 +5,6 @@ import 'package:codecore/providers/activity_log_providers.dart';
 import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/data/repositories/enrich_parts.dart';
-import 'package:codecore/ui/screens/activity/enrich_round_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/providers/enrich_completer_providers.dart';
 import 'package:flutter/widgets.dart' show ValueKey;
@@ -111,12 +110,16 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Testi e copertine aggiunti'), findsOneWidget);
-    expect(find.text('1 senza risultato'), findsOneWidget);
+    expect(find.textContaining('1 senza risultato'), findsOneWidget);
     await tester.tap(find.text('Testi e copertine aggiunti'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Aggiornati'), findsOneWidget);
+    expect(find.text('Cosa ha aggiunto'), findsOneWidget);
     expect(find.text('Song 2'), findsOneWidget);
+    await tester.tap(find.text('Vedi i brani'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Aggiornati'), findsOneWidget);
     await h.dispose(tester);
   });
 }

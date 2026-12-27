@@ -2428,13 +2428,13 @@ abstract class AppLocalizations {
   /// No description provided for @activityLogCount.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =0{Vuoto} =1{1 evento} other{{count} eventi}}'**
+  /// **'{count, plural, =0{Vuoto} one{1 voce} other{{count} voci}}'**
   String activityLogCount(int count);
 
   /// No description provided for @activityLogEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Niente da registrare per ora: qui compaiono download, importazioni e invii finiti.'**
+  /// **'Ancora niente da mostrare'**
   String get activityLogEmpty;
 
   /// No description provided for @logImport.
@@ -2758,7 +2758,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportLog.
   ///
   /// In it, this message translates to:
-  /// **'Salva il registro degli errori'**
+  /// **'Esporta diagnostica'**
   String get exportLog;
 
   /// No description provided for @exportLogHint.
@@ -2770,25 +2770,25 @@ abstract class AppLocalizations {
   /// No description provided for @exportLogDebugOnly.
   ///
   /// In it, this message translates to:
-  /// **'Disponibile solo nella versione installata (in debug il log non viene scritto su file)'**
+  /// **'Disponibile solo nella versione installata (in debug il File di diagnostica non viene scritto)'**
   String get exportLogDebugOnly;
 
   /// No description provided for @exportLogNone.
   ///
   /// In it, this message translates to:
-  /// **'Non c’è ancora nessun log da esportare'**
+  /// **'Non c’è ancora nessuna diagnostica da esportare'**
   String get exportLogNone;
 
   /// No description provided for @exportLogSaved.
   ///
   /// In it, this message translates to:
-  /// **'Log salvato'**
+  /// **'Diagnostica salvata'**
   String get exportLogSaved;
 
   /// No description provided for @exportLogFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile salvare il log'**
+  /// **'Impossibile salvare la diagnostica'**
   String get exportLogFailed;
 
   /// No description provided for @exportPlaylist.
@@ -2920,7 +2920,7 @@ abstract class AppLocalizations {
   /// No description provided for @ytDlpUpdateErrOther.
   ///
   /// In it, this message translates to:
-  /// **'Aggiornamento non riuscito (dettagli nel log)'**
+  /// **'Aggiornamento non riuscito (dettagli nel File di diagnostica)'**
   String get ytDlpUpdateErrOther;
 
   /// No description provided for @downloadParallel.
@@ -2958,12 +2958,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{mb} MB/s'**
   String downloadRateMb(int mb);
-
-  /// No description provided for @activityDownloadRetry.
-  ///
-  /// In it, this message translates to:
-  /// **'Download, {title}, nuovo tentativo tra {seconds} s ({attempt}/{max})'**
-  String activityDownloadRetry(String title, int seconds, int attempt, int max);
 
   /// No description provided for @searchCacheClear.
   ///
@@ -6249,7 +6243,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryLog.
   ///
   /// In it, this message translates to:
-  /// **'Registro'**
+  /// **'File di diagnostica'**
   String get memoryLog;
 
   /// No description provided for @memoryPodcasts.
@@ -6693,7 +6687,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestionsClear.
   ///
   /// In it, this message translates to:
-  /// **'Svuota registro'**
+  /// **'Svuota suggeriti'**
   String get suggestionsClear;
 
   /// No description provided for @suggestionsClearBody.
@@ -7629,7 +7623,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportLogShortened.
   ///
   /// In it, this message translates to:
-  /// **'Il log è stato accorciato per stare nei limiti dell’invio.'**
+  /// **'La diagnostica è stata accorciata per stare nei limiti dell’invio.'**
   String get reportLogShortened;
 
   /// No description provided for @reportSendRateLimited.
@@ -7665,7 +7659,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportNoLog.
   ///
   /// In it, this message translates to:
-  /// **'Nessun avviso o errore recente nel log'**
+  /// **'Nessun avviso o errore recente nel File di diagnostica'**
   String get reportNoLog;
 
   /// No description provided for @iconAskTitle.
@@ -9193,14 +9187,8 @@ abstract class AppLocalizations {
   /// No description provided for @logRetention.
   ///
   /// In it, this message translates to:
-  /// **'Il registro tiene gli ultimi 30 giorni.'**
+  /// **'Il Registro tiene gli ultimi 30 giorni. Gli ascolti non ci sono: stanno in Cronologia.'**
   String get logRetention;
-
-  /// No description provided for @logNoMatch.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna voce con questo filtro.'**
-  String get logNoMatch;
 
   /// No description provided for @logPickEntry.
   ///
@@ -9208,58 +9196,10 @@ abstract class AppLocalizations {
   /// **'Scegli una voce per vedere i dettagli.'**
   String get logPickEntry;
 
-  /// No description provided for @logFilterAll.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutto'**
-  String get logFilterAll;
-
-  /// No description provided for @logFilterDownload.
-  ///
-  /// In it, this message translates to:
-  /// **'Download'**
-  String get logFilterDownload;
-
-  /// No description provided for @logFilterLibrary.
-  ///
-  /// In it, this message translates to:
-  /// **'Libreria'**
-  String get logFilterLibrary;
-
-  /// No description provided for @logFilterEnrich.
-  ///
-  /// In it, this message translates to:
-  /// **'Arricchimento'**
-  String get logFilterEnrich;
-
-  /// No description provided for @logFilterCorrections.
-  ///
-  /// In it, this message translates to:
-  /// **'Correzioni'**
-  String get logFilterCorrections;
-
-  /// No description provided for @logFilterErrors.
-  ///
-  /// In it, this message translates to:
-  /// **'Errori'**
-  String get logFilterErrors;
-
-  /// No description provided for @logFailedLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Non riuscito'**
-  String get logFailedLabel;
-
-  /// No description provided for @logStoppedLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Fermato'**
-  String get logStoppedLabel;
-
   /// No description provided for @logClearMenu.
   ///
   /// In it, this message translates to:
-  /// **'Svuota registro'**
+  /// **'Svuota il Registro'**
   String get logClearMenu;
 
   /// No description provided for @logPauseAll.
@@ -9277,7 +9217,7 @@ abstract class AppLocalizations {
   /// No description provided for @logImportsActionFailed.
   ///
   /// In it, this message translates to:
-  /// **'Operazione non riuscita su alcune importazioni (dettagli nel log)'**
+  /// **'Operazione non riuscita su alcune importazioni (dettagli nel File di diagnostica)'**
   String get logImportsActionFailed;
 
   /// No description provided for @logCancelAllTitle.
@@ -9301,7 +9241,7 @@ abstract class AppLocalizations {
   /// No description provided for @logClearTitle.
   ///
   /// In it, this message translates to:
-  /// **'Svuotare il registro?'**
+  /// **'Svuotare il Registro?'**
   String get logClearTitle;
 
   /// No description provided for @logClearConfirm.
@@ -9313,20 +9253,8 @@ abstract class AppLocalizations {
   /// No description provided for @logPendingSub.
   ///
   /// In it, this message translates to:
-  /// **'Correzioni suggerite ai tuoi brani'**
+  /// **'Proposte dell’app: da rivedere, non sono nel Registro'**
   String get logPendingSub;
-
-  /// No description provided for @logPendingReview.
-  ///
-  /// In it, this message translates to:
-  /// **'Rivedi'**
-  String get logPendingReview;
-
-  /// No description provided for @logPendingMore.
-  ///
-  /// In it, this message translates to:
-  /// **'e altre {count}'**
-  String logPendingMore(int count);
 
   /// No description provided for @logHowTitle.
   ///
@@ -9643,7 +9571,7 @@ abstract class AppLocalizations {
   /// No description provided for @logWhyFailing.
   ///
   /// In it, this message translates to:
-  /// **'Troppi errori di fila: l’ho messa in pausa.'**
+  /// **'Troppi errori di fila: è stata messa in pausa.'**
   String get logWhyFailing;
 
   /// No description provided for @logCorrectionTitle.
@@ -16990,18 +16918,6 @@ abstract class AppLocalizations {
   /// **'Spazio occupato dalla musica'**
   String get summaryMemoryIdle;
 
-  /// No description provided for @summaryLog.
-  ///
-  /// In it, this message translates to:
-  /// **'Ultima voce: {when}'**
-  String summaryLog(String when);
-
-  /// No description provided for @summaryLogToday.
-  ///
-  /// In it, this message translates to:
-  /// **'oggi, {time}'**
-  String summaryLogToday(String time);
-
   /// No description provided for @summaryLogIdle.
   ///
   /// In it, this message translates to:
@@ -18501,6 +18417,252 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il brano non c’è più: l’ascolto non è tornato nella cronologia.'**
   String get historyUndoGone;
+
+  /// No description provided for @logAreaAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto'**
+  String get logAreaAll;
+
+  /// No description provided for @logAreaSongs.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani'**
+  String get logAreaSongs;
+
+  /// No description provided for @logAreaOnline.
+  ///
+  /// In it, this message translates to:
+  /// **'Online'**
+  String get logAreaOnline;
+
+  /// No description provided for @logAreaSystem.
+  ///
+  /// In it, this message translates to:
+  /// **'Sistema'**
+  String get logAreaSystem;
+
+  /// No description provided for @logAttention.
+  ///
+  /// In it, this message translates to:
+  /// **'Da guardare'**
+  String get logAttention;
+
+  /// No description provided for @logLead.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa ha fatto l’app, negli ultimi 30 giorni.'**
+  String get logLead;
+
+  /// No description provided for @logUnknownTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Attività sconosciuta'**
+  String get logUnknownTitle;
+
+  /// No description provided for @logUnknownSub.
+  ///
+  /// In it, this message translates to:
+  /// **'scritta da una versione più nuova dell’app'**
+  String get logUnknownSub;
+
+  /// No description provided for @logNoCause.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è stata registrata la causa: la voce è di una versione vecchia dell’app.'**
+  String get logNoCause;
+
+  /// No description provided for @logNoCauseShort.
+  ///
+  /// In it, this message translates to:
+  /// **'causa non registrata'**
+  String get logNoCauseShort;
+
+  /// No description provided for @logStateDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get logStateDone;
+
+  /// No description provided for @logStateFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riuscito'**
+  String get logStateFailed;
+
+  /// No description provided for @logStateStopped.
+  ///
+  /// In it, this message translates to:
+  /// **'Fermato'**
+  String get logStateStopped;
+
+  /// No description provided for @logStateWarning.
+  ///
+  /// In it, this message translates to:
+  /// **'Con avviso'**
+  String get logStateWarning;
+
+  /// No description provided for @logStateRunning.
+  ///
+  /// In it, this message translates to:
+  /// **'In corso'**
+  String get logStateRunning;
+
+  /// No description provided for @logEmptyHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui compaiono scansioni, download, aggiornamenti, backup e correzioni, per 30 giorni.'**
+  String get logEmptyHelp;
+
+  /// No description provided for @logLoadingMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Carico altre voci…'**
+  String get logLoadingMore;
+
+  /// No description provided for @logReadFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a leggere il Registro'**
+  String get logReadFailed;
+
+  /// No description provided for @logReadFailedHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Il database non risponde. Il problema è stato annotato nel File di diagnostica.'**
+  String get logReadFailedHelp;
+
+  /// No description provided for @logAreaEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente in «{area}»'**
+  String logAreaEmpty(String area);
+
+  /// No description provided for @logAreaEmptyHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Negli ultimi 30 giorni non c’è nessuna voce di questo tipo.'**
+  String get logAreaEmptyHelp;
+
+  /// No description provided for @logShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutto'**
+  String get logShowAll;
+
+  /// No description provided for @logImportsRunning.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 importazione da finire, apri Attività} other{{count} importazioni da finire, apri Attività}}'**
+  String logImportsRunning(int count);
+
+  /// No description provided for @logCauseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa è successo'**
+  String get logCauseTitle;
+
+  /// No description provided for @logRetrying.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprovo…'**
+  String get logRetrying;
+
+  /// No description provided for @logRetryFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a rimettere il download in coda. Riprova tra poco.'**
+  String get logRetryFailed;
+
+  /// No description provided for @logRetryOld.
+  ///
+  /// In it, this message translates to:
+  /// **'La voce è di una versione vecchia: cerca di nuovo il brano.'**
+  String get logRetryOld;
+
+  /// No description provided for @logRetryNoYoutube.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa versione non scarica da YouTube.'**
+  String get logRetryNoYoutube;
+
+  /// No description provided for @logRetryDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai già riprovato: guarda la voce più recente.'**
+  String get logRetryDone;
+
+  /// No description provided for @logRetryBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Già in corso'**
+  String get logRetryBusy;
+
+  /// No description provided for @logRetryAlready.
+  ///
+  /// In it, this message translates to:
+  /// **'Il brano è già sul dispositivo.'**
+  String get logRetryAlready;
+
+  /// No description provided for @logSearchSong.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca il brano'**
+  String get logSearchSong;
+
+  /// No description provided for @logResultTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Esito'**
+  String get logResultTitle;
+
+  /// No description provided for @logSoResult.
+  ///
+  /// In it, this message translates to:
+  /// **'{confirmed, plural, one{1 confermato} other{{confirmed} confermati}}, {review} da rivedere'**
+  String logSoResult(int confirmed, int review);
+
+  /// No description provided for @logSoToReview.
+  ///
+  /// In it, this message translates to:
+  /// **'Da rivedere'**
+  String get logSoToReview;
+
+  /// No description provided for @logSoGone.
+  ///
+  /// In it, this message translates to:
+  /// **'L’elenco non c’è più: il Registro tiene solo il riepilogo.'**
+  String get logSoGone;
+
+  /// No description provided for @logGiroAdded.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa ha aggiunto'**
+  String get logGiroAdded;
+
+  /// No description provided for @logSummaryAttention.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} da guardare'**
+  String logSummaryAttention(int count);
+
+  /// No description provided for @logSummaryOk.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto a posto'**
+  String get logSummaryOk;
+
+  /// No description provided for @logRetryGone.
+  ///
+  /// In it, this message translates to:
+  /// **'La puntata non c’è più: segui di nuovo il podcast e riprova.'**
+  String get logRetryGone;
+
+  /// No description provided for @activityDownloadRetrySoon.
+  ///
+  /// In it, this message translates to:
+  /// **'Download, {title}, nuovo tentativo a breve ({attempt}/{max})'**
+  String activityDownloadRetrySoon(String title, int attempt, int max);
 }
 
 class _AppLocalizationsDelegate

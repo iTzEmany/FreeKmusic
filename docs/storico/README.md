@@ -298,3 +298,4 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 266 | [Podcast: scoperta in Cerca, salvati in Libreria](fasi/fase-266-podcast.md) | Podcast: classifica del mondo e categorie in Cerca, seguiti ed episodi con il cuore in Libreria |
 | 267 | [Radio: scoperta in Cerca, salvate in Libreria](fasi/fase-267-radio.md) | Radio: vicino a me, più ascoltate e generi in Cerca, solo le salvate in Libreria |
 | 268 | [Cronologia: calendario, ricerca, togliere un ascolto](fasi/fase-268-cronologia.md) | Cronologia: calendario, ricerca e rimozione di un ascolto, solo su questo dispositivo |
+| 269 | [Registro](fasi/fase-269-registro.md) | Il Registro si apre su ciò che va guardato, con la causa dei download falliti e «Riprova» |

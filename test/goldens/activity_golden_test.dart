@@ -133,6 +133,16 @@ Future<void> _seedLog(Shot s) async {
       total: 340,
     );
     await repo.add(
+      at: at(0, 8, 5),
+      kind: 'download',
+      name: 'Luce (Tramonti a nord est)',
+      failed: true,
+      detail: jsonEncode({
+        'reason': 'network',
+        'yt': {'id': 'e4Qz7w', 'title': 'Luce (Tramonti a nord est)', 'channel': 'Elisa', 'source': 'youtube'},
+      }),
+    );
+    await repo.add(
       at: at(1, 18, 30),
       kind: 'download',
       name: 'Get Lucky',

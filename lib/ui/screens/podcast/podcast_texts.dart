@@ -5,17 +5,9 @@ import '../../../core/online/yt_types.dart' show YtErrorKind;
 import '../youtube/online_results.dart' show ytErrorText;
 import '../../../services/podcast/apple_podcasts.dart' show PodcastGenre;
 import '../../../core/podcast/podcast_models.dart';
+import 'podcast_error_text.dart';
 
-/// Why a podcast operation failed, in words.
-String podcastErrorText(AppLocalizations l, PodcastErrorKind kind) => switch (kind) {
-  PodcastErrorKind.invalidUrl => l.podcastErrInvalidUrl,
-  PodcastErrorKind.tooLarge => l.podcastErrTooLarge,
-  PodcastErrorKind.network => l.podcastErrNetwork,
-  PodcastErrorKind.offline => l.podcastErrOffline,
-  PodcastErrorKind.notFeed => l.podcastErrNotFeed,
-  PodcastErrorKind.unsupportedFormat => l.podcastErrUnsupportedFormat,
-  PodcastErrorKind.episodeTooLarge => l.podcastErrEpisodeTooLarge,
-};
+export 'podcast_error_text.dart';
 
 /// A top-level Apple genre in the app language; an id not listed keeps Apple's name.
 String podcastGenreName(AppLocalizations l, PodcastGenre g) => switch (g.id) {

@@ -1437,16 +1437,15 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count eventos',
-      one: '1 evento',
+      other: '$count entradas',
+      one: '1 entrada',
       zero: 'Vazio',
     );
     return '$_temp0';
   }
 
   @override
-  String get activityLogEmpty =>
-      'Nada ainda: aqui aparecem transferências, importações e envios terminados.';
+  String get activityLogEmpty => 'Ainda não há nada para mostrar';
 
   @override
   String logImport(String name) {
@@ -1656,7 +1655,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get csvImportCancelGo => 'Cancelar importação';
 
   @override
-  String get exportLog => 'Guardar o registo de erros';
+  String get exportLog => 'Exportar diagnóstico';
 
   @override
   String get exportLogHint =>
@@ -1664,16 +1663,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get exportLogDebugOnly =>
-      'Disponível apenas na versão instalada (em debug o registo não é gravado em ficheiro)';
+      'Disponível apenas na versão instalada (em debug o Ficheiro de diagnóstico não é gravado)';
 
   @override
-  String get exportLogNone => 'Ainda não há nenhum registo para exportar';
+  String get exportLogNone => 'Ainda não há diagnóstico para exportar';
 
   @override
-  String get exportLogSaved => 'Registo guardado';
+  String get exportLogSaved => 'Diagnóstico guardado';
 
   @override
-  String get exportLogFailed => 'Não foi possível guardar o registo';
+  String get exportLogFailed => 'Não foi possível guardar o diagnóstico';
 
   @override
   String get exportPlaylist => 'Exportar…';
@@ -1751,7 +1750,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ytDlpUpdateErrOther =>
-      'Falha na atualização (detalhes no registo)';
+      'Falha na atualização (detalhes no Ficheiro de diagnóstico)';
 
   @override
   String get downloadParallel => 'Transferências em simultâneo';
@@ -1774,16 +1773,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String downloadRateMb(int mb) {
     return '$mb MB/s';
-  }
-
-  @override
-  String activityDownloadRetry(
-    String title,
-    int seconds,
-    int attempt,
-    int max,
-  ) {
-    return 'Transferência, $title, nova tentativa em $seconds s ($attempt/$max)';
   }
 
   @override
@@ -4097,7 +4086,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get memoryTagBackups => 'Cópias dos ficheiros antes da alteração';
 
   @override
-  String get memoryLog => 'Registro de log';
+  String get memoryLog => 'Ficheiro de diagnóstico';
 
   @override
   String get memoryPodcasts => 'Episódios de podcast';
@@ -4379,7 +4368,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ainda não há sugestões. Aparecem aqui quando usas o Casuale+.';
 
   @override
-  String get suggestionsClear => 'Esvaziar histórico';
+  String get suggestionsClear => 'Esvaziar sugestões';
 
   @override
   String get suggestionsClearBody =>
@@ -4949,7 +4938,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get reportLogShortened =>
-      'O registo foi encurtado para caber nos limites de envio.';
+      'O diagnóstico foi encurtado para caber nos limites de envio.';
 
   @override
   String get reportSendRateLimited =>
@@ -4974,7 +4963,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get reportNoLog => 'Sem avisos nem erros recentes no registo';
+  String get reportNoLog =>
+      'Sem avisos nem erros recentes no Ficheiro de diagnóstico';
 
   @override
   String get iconAskTitle => 'Mudar também o ícone do app?';
@@ -5870,40 +5860,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get logRetention => 'O registo guarda os últimos 30 dias.';
-
-  @override
-  String get logNoMatch => 'Nenhuma entrada com este filtro.';
+  String get logRetention =>
+      'O registo guarda os últimos 30 dias. As audições não estão aqui: estão no Histórico.';
 
   @override
   String get logPickEntry => 'Escolha uma entrada para ver os detalhes.';
 
   @override
-  String get logFilterAll => 'Tudo';
-
-  @override
-  String get logFilterDownload => 'Transferências';
-
-  @override
-  String get logFilterLibrary => 'Biblioteca';
-
-  @override
-  String get logFilterEnrich => 'Enriquecimento';
-
-  @override
-  String get logFilterCorrections => 'Correções';
-
-  @override
-  String get logFilterErrors => 'Erros';
-
-  @override
-  String get logFailedLabel => 'Falhou';
-
-  @override
-  String get logStoppedLabel => 'Parado';
-
-  @override
-  String get logClearMenu => 'Esvaziar registo';
+  String get logClearMenu => 'Esvaziar o Registo';
 
   @override
   String get logPauseAll => 'Pausar tudo';
@@ -5913,7 +5877,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get logImportsActionFailed =>
-      'A operação falhou em algumas importações (detalhes no registo)';
+      'A operação falhou em algumas importações (detalhes no Ficheiro de diagnóstico)';
 
   @override
   String get logCancelAllTitle => 'Cancelar todas as importações?';
@@ -5926,21 +5890,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get logCancelAllConfirm => 'Cancelar tudo';
 
   @override
-  String get logClearTitle => 'Esvaziar o registo?';
+  String get logClearTitle => 'Esvaziar o Registo?';
 
   @override
   String get logClearConfirm => 'Esvaziar';
 
   @override
-  String get logPendingSub => 'Correções sugeridas para as suas músicas';
-
-  @override
-  String get logPendingReview => 'Rever';
-
-  @override
-  String logPendingMore(int count) {
-    return 'e mais $count';
-  }
+  String get logPendingSub =>
+      'Propostas da aplicação: a rever, não estão no Registo';
 
   @override
   String get logHowTitle => 'Como resolver';
@@ -6122,7 +6079,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get logWhyRate => 'O YouTube pediu para abrandar.';
 
   @override
-  String get logWhyFailing => 'Demasiados erros seguidos: coloquei-a em pausa.';
+  String get logWhyFailing =>
+      'Demasiados erros seguidos: foi colocada em pausa.';
 
   @override
   String get logCorrectionTitle => 'Título e artista corrigidos';
@@ -11221,16 +11179,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get summaryMemoryIdle => 'Espaço ocupado pela música';
 
   @override
-  String summaryLog(String when) {
-    return 'Última entrada: $when';
-  }
-
-  @override
-  String summaryLogToday(String time) {
-    return 'hoje, $time';
-  }
-
-  @override
   String get summaryLogIdle => 'O que a app fez';
 
   @override
@@ -12144,4 +12092,159 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get historyUndoGone =>
       'A música já não existe: a reprodução não voltou ao histórico.';
+
+  @override
+  String get logAreaAll => 'Tudo';
+
+  @override
+  String get logAreaSongs => 'Músicas';
+
+  @override
+  String get logAreaOnline => 'Online';
+
+  @override
+  String get logAreaSystem => 'Sistema';
+
+  @override
+  String get logAttention => 'A verificar';
+
+  @override
+  String get logLead => 'O que a app fez nos últimos 30 dias.';
+
+  @override
+  String get logUnknownTitle => 'Atividade desconhecida';
+
+  @override
+  String get logUnknownSub => 'escrita por uma versão mais recente da app';
+
+  @override
+  String get logNoCause =>
+      'A causa não foi registada: a entrada é de uma versão antiga da app.';
+
+  @override
+  String get logNoCauseShort => 'causa não registada';
+
+  @override
+  String get logStateDone => 'Concluído';
+
+  @override
+  String get logStateFailed => 'Falhou';
+
+  @override
+  String get logStateStopped => 'Parado';
+
+  @override
+  String get logStateWarning => 'Com aviso';
+
+  @override
+  String get logStateRunning => 'Em curso';
+
+  @override
+  String get logEmptyHelp =>
+      'Aqui aparecem as análises, transferências, atualizações, cópias de segurança e correções, durante 30 dias.';
+
+  @override
+  String get logLoadingMore => 'A carregar mais entradas…';
+
+  @override
+  String get logReadFailed => 'Não é possível ler o Registo';
+
+  @override
+  String get logReadFailedHelp =>
+      'A base de dados não responde. O problema foi anotado no Ficheiro de diagnóstico.';
+
+  @override
+  String logAreaEmpty(String area) {
+    return 'Nada em «$area»';
+  }
+
+  @override
+  String get logAreaEmptyHelp =>
+      'Não há nenhuma entrada deste tipo nos últimos 30 dias.';
+
+  @override
+  String get logShowAll => 'Mostrar tudo';
+
+  @override
+  String logImportsRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count importações por terminar, abrir Atividade',
+      one: '1 importação por terminar, abrir Atividade',
+      zero: '0 importações por terminar, abrir Atividade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logCauseTitle => 'O que aconteceu';
+
+  @override
+  String get logRetrying => 'A tentar de novo…';
+
+  @override
+  String get logRetryFailed =>
+      'Não foi possível voltar a pôr a transferência na fila. Tente novamente daqui a pouco.';
+
+  @override
+  String get logRetryOld =>
+      'A entrada é de uma versão antiga: pesquise a faixa novamente.';
+
+  @override
+  String get logRetryNoYoutube => 'Esta versão não transfere do YouTube.';
+
+  @override
+  String get logRetryDone => 'Já tentou de novo: veja a entrada mais recente.';
+
+  @override
+  String get logRetryBusy => 'Já em curso';
+
+  @override
+  String get logRetryAlready => 'A faixa já está no dispositivo.';
+
+  @override
+  String get logSearchSong => 'Pesquisar a faixa';
+
+  @override
+  String get logResultTitle => 'Resultado';
+
+  @override
+  String logSoResult(int confirmed, int review) {
+    String _temp0 = intl.Intl.pluralLogic(
+      confirmed,
+      locale: localeName,
+      other: '$confirmed confirmadas',
+      one: '1 confirmada',
+      zero: '0 confirmadas',
+    );
+    return '$_temp0, $review a rever';
+  }
+
+  @override
+  String get logSoToReview => 'A rever';
+
+  @override
+  String get logSoGone =>
+      'A lista já não existe: o Registo só guarda o resumo.';
+
+  @override
+  String get logGiroAdded => 'O que foi acrescentado';
+
+  @override
+  String logSummaryAttention(int count) {
+    return '$count a verificar';
+  }
+
+  @override
+  String get logSummaryOk => 'Está tudo bem';
+
+  @override
+  String get logRetryGone =>
+      'O episódio já não está disponível: volte a seguir o podcast e tente novamente.';
+
+  @override
+  String activityDownloadRetrySoon(String title, int attempt, int max) {
+    return 'Download, $title, nova tentativa em breve ($attempt/$max)';
+  }
 }

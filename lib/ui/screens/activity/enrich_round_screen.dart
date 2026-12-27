@@ -1,26 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../data/db/app_database.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../l10n/l10n_ext.dart';
-import '../../../providers/activity_log_providers.dart';
-import '../../../providers/enrich_completer_providers.dart';
-import '../../../providers/player_providers.dart';
-import '../../../providers/player_streams.dart' show PlayContext;
-import '../../../providers/settings_providers.dart';
-import '../../../data/repositories/enrich_parts.dart';
-import '../../theme/app_theme.dart';
-import '../../shell/shell_nav.dart';
-import '../../widgets/async_body.dart';
-import '../../widgets/cc_app_bar.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/section_header.dart';
-import '../../widgets/track_row.dart';
-import '../../widgets/page_frame.dart';
-import '../../theme/tokens.dart';
-import '../settings/report_issue_screen.dart';
-import 'activity_log_entry.dart' show logText, redactForReport;
+part of 'activity_log_screen.dart';
 
 String enrichPartLabel(AppLocalizations l, EnrichPart p) => switch (p) {
   EnrichPart.meta => l.enrichPartMeta,

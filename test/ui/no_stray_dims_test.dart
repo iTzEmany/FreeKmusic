@@ -30,9 +30,7 @@ String _stripComment(String l) {
 void main() {
   // `path|code` -> (allowed count, reason). The code is the matched text, whitespace collapsed.
   const allowed = <String, (int, String)>{
-    'lib/ui/screens/activity/activity_log_entry.dart|EdgeInsets.fromLTRB(40, 0, CcDims.gap12, CcDims.gap4)': (1, 'one-off'),
     'lib/ui/screens/activity/activity_log_entry.dart|EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 3)': (1, 'one-off'),
-    'lib/ui/screens/activity/activity_log_screen.dart|EdgeInsets.only(top: CcDims.gap8, left: 36)': (2, 'one-off'),
     'lib/ui/screens/activity/proposals_screen.dart|EdgeInsets.symmetric(horizontal: CcDims.gap10, vertical: 3)': (1, 'one-off'),
     'lib/ui/screens/activity/proposals_screen.dart|EdgeInsets.symmetric(horizontal: CcDims.gap6, vertical: 1)': (1, 'one-off'),
     'lib/ui/screens/library/library_check/check_header.dart|SizedBox(height: 96)': (1, 'one-off'),

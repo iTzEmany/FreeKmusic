@@ -9,7 +9,6 @@ import '../../../core/platform.dart';
 import '../../../core/text/format_utils.dart';
 import '../../../providers/activity_log_providers.dart';
 import '../../../providers/backup_providers.dart';
-import '../../../providers/clock_provider.dart';
 import '../../../providers/memory_providers.dart';
 import '../../../services/radio/country_names.dart' show countryNameIn;
 import '../../../l10n/l10n_ext.dart';
@@ -97,15 +96,12 @@ String memorySummary(BuildContext context, WidgetRef ref) {
   return bytes == null ? l.summaryMemoryIdle : l.summaryMemory(formatBytes(bytes, l.localeName));
 }
 
-/// The date of the newest line of the log, when it is loaded.
+/// How many lines of the Registro are to look at, when it is loaded: the index reads nothing for it.
 String logSummary(BuildContext context, WidgetRef ref) {
   final l = context.l10n;
-  final at = ref.read(activityLogProvider.exists)
-      ? ref.watch(activityLogProvider.select((s) => s.entries.firstOrNull?.at))
+  final n = ref.read(activityLogProvider.exists)
+      ? ref.watch(activityLogProvider.select((s) => s.loaded && s.error == null ? s.attentionCount : null))
       : null;
-  if (at == null) return l.summaryLogIdle;
-  final today = DateUtils.isSameDay(at, ref.read(clockProvider)());
-  return l.summaryLog(
-    today ? l.summaryLogToday(DateFormat.Hm(l.localeName).format(at)) : DateFormat.yMMMd(l.localeName).format(at),
-  );
+  if (n == null) return l.summaryLogIdle;
+  return n == 0 ? l.logSummaryOk : l.logSummaryAttention(n);
 }

@@ -4,6 +4,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/activity_log_repository.dart';
 import 'package:codecore/data/repositories/import_repository.dart';
 import 'package:codecore/providers/activity_log_providers.dart';
+import 'package:codecore/providers/backup_providers.dart';
 import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/import_providers.dart';
@@ -542,14 +543,7 @@ void main() {
     await pumpEventQueue();
     final s = c.read(activityLogProvider);
     expect(s.entries, hasLength(ActivityLogNotifier.pageSize));
-    expect(s.counts, {
-      LogFilter.all: 74,
-      LogFilter.download: 71,
-      LogFilter.library: 1,
-      LogFilter.enrich: 1,
-      LogFilter.correction: 1,
-      LogFilter.errors: 2,
-    }, reason: 'a completion that nobody answered is stopped, not an error');
+    expect(s.counts, {LogArea.all: 74, LogArea.songs: 74, LogArea.online: 0, LogArea.system: 0});
   });
 
   ActivityLogRow importRow({required int failed, String? detail}) =>
@@ -560,7 +554,7 @@ void main() {
     expect(LogEntry.fromRow(importRow(failed: 0, detail: '{broken')).failed, isFalse);
   });
 
-  test('a planned import is not an error, in the line or in the counts', () async {
+  test('a planned import is not an error, in the line or in «Da guardare»', () async {
     await db.into(db.activityLogRows).insert(ActivityLogRowsCompanion.insert(
       at: 1, kind: 'import', name: 'Spotify', detail: const Value('{"event":"planned"}')));
     expect(LogEntry.fromRow(importRow(failed: 0, detail: '{"event":"planned"}')).failed, isFalse);
@@ -571,7 +565,7 @@ void main() {
     addTearDown(c.dispose);
     c.listen(activityLogProvider, (_, _) {});
     await pumpEventQueue();
-    expect(c.read(activityLogProvider).counts[LogFilter.errors], 0);
+    expect(c.read(activityLogProvider).attention, isEmpty);
   });
 
   test('a row written straight to the database shows up by itself, with its id', () async {
@@ -586,7 +580,7 @@ void main() {
     final id = await ActivityLogRepository(db).add(at: 1000, kind: 'correction', name: 'x', detail: '{"old":{"title":"a"},"new":{"title":"b"}}');
     await pumpEventQueue();
     final s = c.read(activityLogProvider);
-    expect([s.entries.single.id, s.total, s.counts[LogFilter.correction]], [id, 1, 1]);
+    expect([s.entries.single.id, s.total, s.counts[LogArea.songs]], [id, 1, 1]);
     expect(s.entries.single.oldIdent?.title, 'a');
   });
 
@@ -615,7 +609,7 @@ void main() {
     await pumpEventQueue();
     final s = c.read(activityLogProvider);
     expect(reads.rows, 1);
-    expect([s.entries.first.id, s.entries.length, s.total, s.counts[LogFilter.all]], [id, 121, 121, 121]);
+    expect([s.entries.first.id, s.entries.length, s.total, s.counts[LogArea.all]], [id, 121, 121, 121]);
   });
 
   test('prune drops the old rows at start and again when asked, and the lines follow', () async {
@@ -678,10 +672,6 @@ void main() {
     expect(c.read(activityLogProvider).entries.map((e) => e.id), [third, second, first]);
   });
 
-  test('a second opinion line belongs to Arricchimento', () {
-    expect(LogEntry.categoryOfKind('secondOpinion'), LogFilter.enrich);
-  });
-
   test('the counts stay those of the whole Registro after add and after loadMore', () async {
     for (var i = 1; i <= 120; i++) {
       await db.into(db.activityLogRows).insert(ActivityLogRowsCompanion.insert(
@@ -700,16 +690,13 @@ void main() {
       item: const ActivityItem(kind: ActivityKind.download, key: 'd', name: 'x', running: false, failed: true),
     ));
     var counts = c.read(activityLogProvider).counts;
-    expect(counts[LogFilter.all], 121);
-    expect(counts[LogFilter.download], 1);
-    expect(counts[LogFilter.library], 120);
-    expect(counts[LogFilter.errors], 2);
+    expect(counts[LogArea.all], 121);
+    expect(counts[LogArea.songs], 121);
     await log.loadMore();
     expect(c.read(activityLogProvider).entries.length, greaterThan(ActivityLogNotifier.pageSize));
     counts = c.read(activityLogProvider).counts;
-    expect(counts[LogFilter.all], 121);
-    expect(counts[LogFilter.library], 120);
-    expect(counts[LogFilter.errors], 2);
+    expect(counts[LogArea.all], 121);
+    expect(counts[LogArea.songs], 121);
   });
 
   group('no doubles', () {
@@ -768,7 +755,7 @@ void main() {
     expect(c.read(activityLogProvider).entries, hasLength(3));
   });
 
-  group('groupLog', () {
+  group('groupLogSections', () {
     LogEntry dl(DateTime at, {bool failed = false}) => LogEntry(
       at: at,
       item: ActivityItem(kind: ActivityKind.download, key: 'k$at', name: 'S', running: false, failed: failed),
@@ -776,18 +763,18 @@ void main() {
     final today = DateTime(2026, 11, 5, 12);
 
     test('by local day, newest first; two finished downloads of a day make one row', () {
-      final days = groupLog([
+      final days = groupLogSections([
         dl(today),
         dl(today.subtract(const Duration(hours: 1)), failed: true),
         dl(today.subtract(const Duration(hours: 2))),
         dl(today.subtract(const Duration(days: 1))),
-      ], LogFilter.all);
+      ], LogArea.all).days;
       expect(days.map((d) => d.day), [DateTime(2026, 11, 5), DateTime(2026, 11, 4)]);
       expect(days[0].rows.map((r) => r.group.length), [2, 0], reason: 'the failed one stays alone');
       expect(days[1].rows.single.group, isEmpty, reason: 'one download is no group');
     });
 
-    test('counts and filters: Errori is every failed line, a correction is its own category', () {
+    test('counts and areas; a completion nobody answered is stopped, not an error', () {
       final fix = LogEntry(
         at: today,
         correction: ActivityLogRow(id: 1, at: 0, kind: 'correction', name: 'n', done: 0, total: 0, failed: 0),
@@ -799,14 +786,7 @@ void main() {
         detail: const {'trackId': 1, 'file': 'x'},
       );
       final all = [dl(today), dl(today, failed: true), fix, fileFail];
-      expect(logCounts(all), {
-        LogFilter.all: 4,
-        LogFilter.download: 2,
-        LogFilter.library: 0,
-        LogFilter.enrich: 0,
-        LogFilter.correction: 2,
-        LogFilter.errors: 2,
-      });
+      expect(logCounts(all), {LogArea.all: 4, LogArea.songs: 4, LogArea.online: 0, LogArea.system: 0});
       final noAnswer = LogEntry(
         at: today,
         detail: const {'noAnswer': true},
@@ -815,7 +795,148 @@ void main() {
       expect(noAnswer.failed, isFalse);
       expect(noAnswer.stopped, isTrue);
       expect(fileFail.revertible, isFalse, reason: 'no old/new to put back');
-      expect(groupLog(all, LogFilter.errors).single.rows, hasLength(2));
+      expect(groupLogSections(all, LogArea.online).days, isEmpty);
     });
   });
+
+  group('rows that move or go', () {
+    ActivityItem run(int done) =>
+        ActivityItem(kind: ActivityKind.import, key: 'imp-1', name: 'L', done: done, total: 100);
+    late ActivityLogRepository repo;
+    late StreamController<ImportEvent> events;
+
+    Future<int> scan(int at) => repo.add(at: at, kind: 'scan', name: 'x');
+    Future<void> progressRow(int at) =>
+        repo.add(at: at, kind: 'import', name: 'L', total: 100, detail: '{"progress":true,"key":"imp-1"}');
+    final now = DateTime.now().millisecondsSinceEpoch;
+
+    Future<ProviderContainer> open() async {
+      final c = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        downloadsProvider.overrideWith(_Downloads.new),
+        activityProvider.overrideWith((ref) => ref.watch(_activity)),
+        importEventsProvider.overrideWith((ref) => events.stream),
+      ]);
+      addTearDown(c.dispose);
+      c.listen(activityLogProvider, (_, _) {});
+      await pumpEventQueue(times: 100);
+      return c;
+    }
+
+    setUp(() {
+      repo = ActivityLogRepository(db);
+      events = StreamController<ImportEvent>.broadcast();
+    });
+    tearDown(() => events.close());
+
+    test('a row rewritten outside the loaded pages is read, paging ends', () async {
+      await progressRow(now - 1000000);
+      for (var i = 0; i < 60; i++) {
+        await scan(now - 100000 + i);
+      }
+      final c = await open();
+      c.read(_activity.notifier).set(ActivityState([run(5)], const []));
+      await pumpEventQueue(times: 200);
+      await c.read(activityLogProvider.notifier).loadMore();
+      final s = c.read(activityLogProvider);
+      expect((s.entries.length, s.total, s.hasMore), (61, 61, false));
+    });
+
+    test('paging after an in-place rewrite holds each row once', () async {
+      for (var i = 0; i < 10; i++) {
+        await scan(now - 2000000 + i);
+      }
+      await progressRow(now - 1000000);
+      for (var i = 0; i < 49; i++) {
+        await scan(now - 100000 + i);
+      }
+      final c = await open();
+      c.read(_activity.notifier).set(ActivityState([run(5)], const []));
+      await pumpEventQueue(times: 200);
+      await c.read(activityLogProvider.notifier).loadMore();
+      final ids = c.read(activityLogProvider).entries.map((e) => e.id).toList();
+      expect((ids.length, ids.toSet().length), (60, 60));
+    });
+
+    test('a deleted row (a cancelled import) leaves the list and the counts', () async {
+      await progressRow(now);
+      await scan(now - 5);
+      final c = await open();
+      await repo.dropImportProgress('imp-1');
+      await pumpEventQueue(times: 100);
+      final s = c.read(activityLogProvider);
+      expect((s.entries.length, s.total), (1, 1));
+    });
+
+    test('after «Svuota», a running import writes a new line and its ending', () async {
+      final c = await open();
+      c.read(_activity.notifier).set(ActivityState([run(1)], const []));
+      await pumpEventQueue(times: 100);
+      await c.read(activityLogProvider.notifier).clear();
+      c.read(_activity.notifier).set(ActivityState([run(2)], const []));
+      await pumpEventQueue(times: 100);
+      expect(await repo.count(), 1);
+      await c.read(activityLogProvider.notifier).clear();
+      events.add(const ImportEvent(ImportEventKind.network, 1));
+      await pumpEventQueue(times: 200);
+      final rows = await repo.page(limit: 10);
+      expect(rows.map((r) => (r.kind, r.failed)), [('import', 1)]);
+    });
+
+    test('«Svuota» before the next page is read leaves an empty Registro, not an error', () async {
+      for (var i = 0; i < 60; i++) {
+        await scan(now - i);
+      }
+      final c = await open();
+      final log = c.read(activityLogProvider.notifier);
+      final a = log.clear();
+      final b = log.loadMore();
+      await Future.wait([a, b]);
+      final s = c.read(activityLogProvider);
+      expect((s.entries.length, s.total, s.error), (0, 0, null));
+    });
+
+    test('a detail of the wrong types reads as a line, never a crash', () async {
+      await repo.add(at: now, kind: 'correction', name: 'n', detail: '{"new":{"artist":false}}');
+      final e = LogEntry.fromRow((await repo.page(limit: 1)).single);
+      expect(e.newIdent, (title: '', artist: null));
+    });
+  });
+
+  test('a backup failing again for the same reason keeps one line; a success ends the series', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      activityProvider.overrideWithValue(const ActivityState([], [])),
+      backupLastAtProvider.overrideWith(_LastBackup.new),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(activityLogProvider, (_, _) {});
+    final log = c.read(activityLogProvider.notifier);
+    final start = DateTime.now().subtract(const Duration(hours: 5));
+    Future<void> fail(int hour, String error) => log.add(LogEntry(
+          at: start.add(Duration(hours: hour)),
+          item: ActivityItem(kind: ActivityKind.backup, key: 'backup-$hour', name: null, running: false, failed: true),
+          detail: {'error': error},
+        ));
+    await fail(0, 'no space, freekmusic-auto-2026-01-01.zip');
+    await fail(1, 'no space, freekmusic-auto-2026-01-02.zip');
+    var s = c.read(activityLogProvider);
+    expect(s.entries.single.at.millisecondsSinceEpoch, start.add(const Duration(hours: 1)).millisecondsSinceEpoch);
+    expect(s.attention, hasLength(1));
+
+    await fail(2, 'no writable backup folder');
+    expect(c.read(activityLogProvider).entries, hasLength(2), reason: 'another reason');
+
+    (c.read(backupLastAtProvider.notifier) as _LastBackup).ok(start.add(const Duration(hours: 3)));
+    await fail(4, 'no writable backup folder');
+    expect(c.read(activityLogProvider).entries, hasLength(3), reason: 'a success in between');
+  });
+}
+
+class _LastBackup extends AutoBackupLast {
+  @override
+  DateTime? build() => null;
+  void ok(DateTime at) => state = at;
 }
