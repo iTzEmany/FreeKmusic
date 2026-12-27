@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic: Cerca, le tessere dei generi</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page chrome as cerca.html */
+.seg3{display:flex;margin:4px 16px 8px;background:var(--s2);border-radius:14px;padding:4px;gap:4px;flex:none}
+.seg3 span{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-weight:700;font-size:calc(15*var(--u));color:var(--mu)}
+.seg3 span.on{background:var(--tx);color:var(--bg)}
+.x2 .seg3{flex-direction:column}
+.card.ar{width:96px;text-align:center}.card.ar .cover{width:96px;height:96px}
+.t100{margin:0 16px 8px;display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 14px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.t100 svg{color:var(--acs)}.t100 b{display:block;font-weight:700;font-size:calc(15*var(--u))}.t100 small{color:var(--mu);font-size:calc(13*var(--u))}
+.shelf,.chips{flex:none}
+
+/* ===== genre tiles (radius 12 = CcDims.rCard, gap 8, as GenreGrid) ===== */
+.g{display:grid;grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:8px;padding:4px 16px 8px}
+.gt{border-radius:12px;background:var(--s1);border:1px solid var(--line);min-width:0;font-weight:600;font-size:calc(12*var(--u));line-height:1.25;overflow-wrap:break-word;hyphens:auto;color:var(--tx)}
+.sg{color:var(--acs);flex:none}
+.sg svg{display:block;width:100%;height:100%}
+.sg .o{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{display:grid;place-items:center;font-weight:800;letter-spacing:-.04em;font-size:22px;line-height:1}
+/* oggi */
+.T .gt{background:var(--c);border:0;color:#fff;min-height:calc(64px*var(--ts));display:grid;place-items:center;text-align:center;padding:4px}
+.T.two .gt{min-height:calc(56px*var(--ts))}
+.T.pl .gt{background:var(--s1);color:var(--tx)}
+/* A: sign over name (music, 3 col), sign beside name (long lists, 2 col) */
+.A .gt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:88px;padding:10px 4px 8px}
+.A .gt .sg{width:34px;height:34px}
+.A.two .gt{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;min-height:56px;padding:6px 10px}
+.A.two .gt .sg{width:28px;height:28px}
+.x2 .A .gt .sg{width:48px;height:48px}
+/* B: cover on top, name on a solid strip (never text on the picture) */
+.B .gt{overflow:hidden;display:flex;flex-direction:column;background:var(--s2);border:0}
+.B .art{position:relative;height:64px;display:grid;place-items:center;background:var(--s3);isolation:isolate}
+.B .art i{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(1) contrast(1.05)}
+.B .art u{position:absolute;inset:0;background:var(--ac);mix-blend-mode:color;opacity:.85}
+.B .art .sg{width:32px;height:32px}
+.B .nm{flex:1;display:grid;place-items:center;text-align:center;padding:6px 4px;min-height:calc(40px*var(--ts))}
+.B.two .gt{flex-direction:row;min-height:56px}
+.B.two .art{width:56px;height:auto;flex:none}
+.B.two .nm{place-items:center start;text-align:left;padding:6px 10px}
+/* C: rhythm in Corona bars, name below */
+.C .gt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:88px;padding:10px 4px 8px}
+.C .wv{width:80px;height:34px}
+.C.two .gt{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;min-height:56px;padding:6px 10px}
+.C.two .gt .wv{width:44px;height:28px;margin:0 4px}.C.two .gt .sg:not(.wv){width:28px;height:28px;margin:0 12px}
+.x2 .C .wv{width:110px;height:44px}
+
+/* sheet layout */
+.wrap{max-width:1500px;padding:8px 6px 40px}
+.sh h3{flex:none}.sh .all{margin-left:auto}
+.row4{display:flex;gap:16px;align-items:flex-start;margin:14px 0}
+.row4>figure{width:360px;flex:none}
+h2{margin:12px 6px 4px}.lead{margin:0 6px}
+.close{zoom:1.9;width:360px;border-radius:14px;flex:none}
+.close .g{padding:12px}
+.notes{width:736px;color:#B3AAC2;font-size:15px;display:flex;flex-direction:column;gap:10px}.notes b{color:#F4F0FA}
+figure .phone{height:var(--h)}
+</style>
+</head>
+<body>
+<header class="top"><h1>Cerca: le tessere dei generi</h1><nav class="dirs" aria-label="Varianti"><a href="?v=A">A, il segno</a><a href="?v=B">B, la copertina</a><a href="?v=C">C, il ritmo</a><a href="?">Tutte</a></nav></header>
+<main class="wrap" id="app"></main>
+<script src="base.js"></script>
+<script>
+const UPM=512,MI={"palette": "M256 43C138 43 43 138 43 256C43 374 138 469 256 469C374 469 469 383 469 277C469 207 412 149 341 149H304C298 149 293 145 293 139C293 136 294 134 296 132C304 122 309 109 309 96C309 67 285 43 256 43ZM256 427C162 427 85 350 85 256C85 162 162 85 256 85C262 85 267 90 267 96C267 99 265 102 264 103C255 113 250 126 250 139C250 168 274 192 304 192H341C388 192 427 230 427 277C427 360 350 427 256 427ZM107 267C107 284 121 299 139 299C156 299 171 284 171 267C171 249 156 235 139 235C121 235 107 249 107 267ZM171 352C171 370 185 384 203 384C220 384 235 370 235 352C235 334 220 320 203 320C185 320 171 334 171 352ZM277 352C277 370 292 384 309 384C327 384 341 370 341 352C341 334 327 320 309 320C292 320 277 334 277 352ZM341 267C341 284 356 299 373 299C391 299 405 284 405 267C405 249 391 235 373 235C356 235 341 249 341 267Z", "trending_up": "M341 384 390 335 286 231 201 316 43 158 73 128 201 256 286 171 420 305 469 256V384H341Z", "theater_comedy": "M384 373C384 385 394 395 405 395C417 395 427 385 427 373C427 362 417 352 405 352C394 352 384 362 384 373ZM299 373C299 385 308 395 320 395C332 395 341 385 341 373C341 362 332 352 320 352C308 352 299 362 299 373ZM362 320C333 320 309 302 309 280H416C416 302 392 320 362 320ZM21 171C21 100 79 43 149 43C220 43 277 100 277 171V320H21V171ZM64 277H235V171C235 124 196 85 149 85C102 85 64 124 64 171V277ZM235 469V352H277V427H448V320C448 273 410 235 363 235C342 235 324 242 309 254V204C326 196 344 192 363 192C433 192 491 249 491 320V469H235ZM85 224C85 236 95 245 107 245C118 245 128 236 128 224C128 212 118 203 107 203C95 203 85 212 85 224ZM171 224C171 236 180 245 192 245C204 245 213 236 213 224C213 212 204 203 192 203C180 203 171 212 171 224ZM149 131C179 131 203 148 203 171H96C96 148 120 131 149 131Z", "school": "M256 448 21 320 107 273V145L256 64L405 145V273L448 297V149H491V320L256 448ZM401 320 256 241 111 320 256 399 401 320ZM363 171 256 113 149 171V250L256 192L363 250V171Z", "child_care": "M283 288C283 303 295 315 309 315C324 315 336 303 336 288C336 273 324 261 309 261C295 261 283 273 283 288ZM176 288C176 303 188 315 203 315C217 315 229 303 229 288C229 273 217 261 203 261C188 261 176 273 176 288ZM489 270C484 302 460 329 429 338C418 362 402 383 383 400C349 430 305 448 256 448C207 448 163 430 129 400C110 383 94 361 83 338C52 329 28 303 23 270C22 266 21 261 21 256C21 251 22 246 23 242C28 210 52 183 83 174C94 151 110 130 129 113C163 82 207 64 256 64C305 64 349 82 383 113C403 130 419 151 430 174C460 183 484 209 489 242C490 246 491 251 491 256C491 261 490 266 489 270ZM405 213C403 213 401 214 399 214C395 200 389 186 381 174C354 134 308 107 256 107C204 107 158 134 131 174C123 186 117 200 113 214C111 214 109 213 107 213C83 213 64 233 64 256C64 279 83 299 107 299C109 299 111 298 113 298C117 312 123 326 131 338C158 378 204 405 256 405C308 405 354 378 381 338C389 326 395 312 399 298C401 298 403 299 405 299C429 299 448 279 448 256C448 233 429 213 405 213ZM256 149C299 149 336 176 352 213H160C176 176 213 149 256 149Z", "favorite_border": "M352 448C315 448 279 431 256 403C233 431 197 448 160 448C94 448 43 396 43 331C43 250 115 184 225 84L256 57L287 85C397 184 469 250 469 331C469 396 418 448 352 448ZM258 116 256 114 254 116C152 208 85 269 85 331C85 373 117 405 160 405C193 405 225 384 236 355H276C287 384 319 405 352 405C395 405 427 373 427 331C427 269 360 208 258 116Z", "movie": "M85 374 123 299H427V128H85V374ZM469 427H384L427 341H363L320 427H277L320 341H256L213 427H171L213 341H149L107 427H85C62 427 43 407 43 384V128C43 105 62 85 85 85H427C450 85 469 105 469 128V427Z", "music_note": "M256 448V223C244 230 229 235 214 235C166 235 128 196 128 149C128 102 166 64 214 64C261 64 299 102 299 149V363H384V448H256ZM214 107C190 107 171 126 171 149C171 173 190 192 214 192C237 192 256 173 256 149C256 126 237 107 214 107Z", "newspaper": "M469 448 434 412 398 448 363 412 327 448 292 412 256 448 220 412 185 448 149 412 114 448 78 412 43 448V107C43 83 62 64 85 64H427C450 64 469 83 469 107V448ZM235 107H85V235H235V107ZM427 107H277V149H427V107ZM427 192H277V235H427V192ZM427 277H85V341H427V277Z", "self_improvement": "M213 384C213 408 232 427 256 427C280 427 299 408 299 384C299 360 280 341 256 341C232 341 213 360 213 384ZM448 171V213C400 213 359 234 329 271L300 305C292 314 280 320 267 320H245C232 320 220 314 212 305L184 271C153 234 112 213 64 213V171C123 171 175 196 213 240V192L131 159C116 153 107 139 107 124C107 102 124 85 145 85H192V96C192 125 216 149 245 149H309C315 149 320 145 320 139C320 133 315 128 309 128H245C228 128 213 114 213 96V85H367C388 85 405 102 405 124C405 139 396 153 381 159L299 192V240C337 196 389 171 448 171Z", "science": "M277 270 384 128H128L235 270V384H277ZM340 427H172C163 427 158 416 163 409L192 373V284L68 119C58 105 68 85 85 85H427C444 85 454 105 444 119L320 284V373L349 409C354 416 349 427 340 427Z", "sports_soccer": "M256 469C138 469 43 374 43 256C43 138 138 43 256 43C374 43 469 138 469 256C469 374 374 469 256 469ZM277 399 306 419C345 407 378 382 400 348L391 319L362 310L277 369V399ZM206 419 235 399V369L150 310L121 319L112 348C134 381 167 407 206 419ZM151 147 127 145C101 175 85 214 85 256C85 259 86 261 86 263L107 279L137 269L168 176L151 147ZM309 94C292 89 275 85 256 85C237 85 220 89 203 94L188 126L202 149H311L324 126L309 94ZM304 192H208L179 278L256 332L333 278L304 192ZM385 145 361 147 344 176 375 269 405 279 426 263C426 261 427 259 427 256C427 214 411 175 385 145Z", "memory": "M320 320H192V192H320V320ZM277 235H235V277H277V235ZM448 277V320H405V363C405 386 386 405 363 405H320V448H277V405H235V448H192V405H149C126 405 107 386 107 363V320H64V277H107V235H64V192H107V149C107 126 126 107 149 107H192V64H235V107H277V64H320V107H363C386 107 405 126 405 149V192H448V235H405V277H448ZM363 149H149V363H363V149Z", "groups": "M85 235C109 235 128 254 128 277C128 301 109 320 85 320C62 320 43 301 43 277C43 254 62 235 85 235ZM109 211C102 212 94 213 85 213C64 213 44 209 26 201C10 194 0 179 0 161V128H96V162C96 180 101 197 109 211ZM427 235C450 235 469 254 469 277C469 301 450 320 427 320C403 320 384 301 384 277C384 254 403 235 427 235ZM512 161C512 179 502 194 486 201C468 209 448 213 427 213C418 213 410 212 403 211C411 197 416 180 416 162V128H512V161ZM346 221C321 232 291 240 256 240C221 240 191 232 166 221C143 211 128 188 128 162V128H384V162C384 188 369 211 346 221ZM172 171C174 176 175 179 192 185C212 193 234 197 256 197C278 197 300 193 320 185C337 179 338 176 340 171H172ZM256 341C268 341 277 332 277 320C277 308 268 299 256 299C244 299 235 308 235 320C235 332 244 341 256 341ZM256 384C221 384 192 355 192 320C192 285 221 256 256 256C291 256 320 285 320 320C320 355 291 384 256 384Z", "account_balance": "M139 299H96V149H139V299ZM267 299H224V149H267V299ZM448 107H43V64H448V107ZM395 299H352V149H395V299ZM245 442 356 384H134L245 442ZM245 491 43 384V341H448V384L245 491Z", "history_edu": "M192 427V397C174 404 155 408 136 408C98 408 60 393 31 364L102 293H125V269C144 251 168 241 192 240V192H128V128C128 105 147 85 171 85H384C419 85 448 114 448 149V427H192ZM168 290V336H120L97 358C110 363 123 365 136 365C165 365 192 354 212 334L242 304L238 300C227 289 212 283 197 283C187 283 177 285 168 290ZM405 149C405 138 396 128 384 128C372 128 363 138 363 149V192H235V247C247 252 258 259 268 269L272 273L333 213H363V243L235 371V384H405V149Z", "fingerprint": "M380 417C378 417 377 417 375 418C334 439 299 448 256 448C214 448 174 438 137 418C132 415 126 417 123 422C120 427 122 434 127 437C167 458 210 469 256 469C302 469 341 459 385 437C390 434 392 428 389 423C387 419 384 417 380 417ZM75 305C73 305 70 305 68 307C64 310 63 317 66 321C87 351 114 375 146 391C213 426 299 426 366 391C398 375 425 352 446 322C449 317 448 311 443 307C438 304 432 305 428 310C409 337 385 358 356 372C295 404 217 404 156 372C127 357 102 336 83 309C81 306 78 305 75 305ZM208 47C205 47 202 48 201 50C182 69 172 81 158 107C143 133 135 165 135 199C135 263 189 314 256 314C323 314 377 263 377 199C377 193 372 189 366 189C360 189 355 193 355 199C355 251 311 293 256 293C201 293 157 251 157 199C157 169 163 140 176 117C190 93 199 82 216 65C220 61 220 55 216 50C214 48 211 47 208 47ZM361 87C336 87 313 93 295 106C263 127 244 162 244 199C244 205 249 210 255 210C261 210 265 205 265 199C265 169 281 141 307 123C322 113 340 108 361 108C366 108 375 109 383 110C389 111 394 108 396 102C397 96 393 90 387 89C375 87 364 87 361 87ZM318 43C317 43 316 43 315 43C281 52 259 65 236 88C206 118 190 157 190 199C190 234 219 262 255 262C292 262 321 234 321 199C321 176 341 158 365 158C390 158 410 176 410 199C410 280 340 345 255 345C195 345 139 311 114 259C106 242 102 221 102 199C102 183 103 156 116 122C118 117 115 111 110 109C104 106 98 109 96 115C86 143 80 170 80 199C80 225 85 248 95 268C123 328 186 367 255 367C352 367 431 292 431 199C431 165 402 137 365 137C329 137 300 165 300 199C300 222 280 241 255 241C231 241 211 222 211 199C211 163 225 129 251 103C271 83 291 72 321 64C326 62 330 56 328 51C327 46 323 43 318 43Z", "auto_stories": "M479 401C469 406 459 410 448 414V157C424 166 399 171 373 171C333 171 293 159 256 137V395C221 415 182 427 139 427C100 427 64 417 33 401C26 398 21 390 21 382V125C21 112 31 103 43 103C46 103 49 104 53 106C79 119 108 128 139 128C183 128 224 111 256 85C288 111 329 128 373 128C404 128 433 119 459 106C463 104 466 103 469 103C480 103 491 112 491 124V382C491 390 486 398 479 401ZM213 157C189 166 164 171 139 171C113 171 88 166 64 157V369C88 379 113 384 139 384C164 384 190 379 213 369V157ZM405 501 299 395V192L405 288V501Z", "extension": "M224 416C230 416 235 411 235 405V363H363V235H405C411 235 416 230 416 224C416 218 411 213 405 213H363V85H317C303 123 266 149 224 149C182 149 145 123 131 85H85V131C123 145 149 182 149 224C149 266 123 303 86 317L85 363H213V405C213 411 218 416 224 416ZM224 459C195 459 171 435 171 405H85C62 405 43 386 43 363V282H49C81 282 107 256 107 224C107 192 81 166 49 166H43V85C43 62 62 43 85 43H166V49C166 81 192 107 224 107C256 107 282 81 282 49V43H363C386 43 405 62 405 85V171C435 171 459 195 459 224C459 253 435 277 405 277V363C405 386 386 405 363 405H277C277 435 253 459 224 459Z", "forum": "M320 427V277H110L85 252V427H320ZM341 469H64C52 469 43 460 43 448V149L128 235H341C353 235 363 244 363 256V448C363 460 353 469 341 469ZM448 384H405V192H128V149C128 138 138 128 149 128H384L469 43V363C469 374 460 384 448 384Z", "headphones": "M256 448C150 448 64 362 64 256V107C64 83 83 64 107 64H192V235H107V256C107 339 173 405 256 405C339 405 405 339 405 256V235H320V64H405C429 64 448 83 448 107V256C448 362 362 448 256 448ZM149 192V107H107V192H149ZM405 107H363V192H405V107Z", "graphic_eq": "M149 128H192V384H149V128ZM235 43H277V469H235V43ZM64 213H107V299H64V213ZM320 128H363V384H320V128ZM405 299V213H448V299H405Z", "speaker": "M363 469H149C126 469 107 450 107 427V85C107 62 126 43 149 43H363C386 43 405 62 405 85V427C405 450 386 469 363 469ZM149 85V427H363V85H149ZM256 320C279 320 299 339 299 363C299 386 279 405 256 405C232 405 213 386 213 363C213 339 232 320 256 320ZM256 277C209 277 171 239 171 192C171 145 209 107 256 107C303 107 341 145 341 192C341 239 303 277 256 277ZM256 149C233 149 213 169 213 192C213 215 233 235 256 235C279 235 299 215 299 192C299 169 279 149 256 149Z", "bedtime": "M198 416C163 255 278 151 361 122C332 99 295 85 256 85C162 85 85 162 85 256C85 330 132 393 198 416ZM256 469C137 469 43 372 43 256C43 138 138 43 256 43C335 43 404 86 441 150C281 155 183 330 263 469C261 469 258 469 256 469Z", "radio": "M427 384H177L353 455L339 491L69 381C54 375 43 359 43 341V85C43 62 62 43 85 43H427C450 43 469 62 469 85V341C469 365 450 384 427 384ZM427 341V277H384V320H341V277H85V341H427ZM85 85V235H427V85H85ZM117 160C117 190 141 214 171 214C200 214 224 190 224 160C224 131 200 107 171 107C141 107 117 131 117 160Z", "monitor_heart": "M427 427H85C62 427 43 407 43 384V320H85V384H427V320H469V384C469 407 450 427 427 427ZM427 128H85V192H43V128C43 105 62 85 85 85H427C450 85 469 105 469 128V192H427V128ZM318 351C310 365 287 365 279 351L213 218L190 266C186 273 179 277 171 277H43V235H157L194 161C198 154 205 149 213 149C221 149 229 154 232 161L299 294L322 246C326 239 333 235 341 235H469V277H355L318 351Z"};
+const {ic,cov,th,pbar,bnav,sb,sf,covers:CV}=FK;
+FK.P.info='<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/>';
+/* ---- own line signs, 24 grid, same 1.8 stroke ---- */
+const O={
+ star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+ mic:'<circle cx="15.5" cy="8.5" r="5.5"/><path d="M11 11.7L4.2 18.3l1.5 1.5 6.8-6.6M12 6.5l5.5 5.5M4.8 19.2c-.8.9-1.2 2-2.800 2"/>',
+ guitar:'<path d="M11.2 9.6c-1.3-.9-2.3.3-3.2 1-1.4 1-4.6.3-5.3 3.3-.7 3.2 3.1 7.800 6.6 7.4 3.200-.400 2.5-3.600 3.700-4.900.9-1 2.800-.500 2.7-2.100-.100-.9-.9-1.200-1.600-1.600M11.800 12.200L19.200 4.800M18 3.900l2-1.800 1.900 1.900-1.800 2M7.300 14.3l2.4 2.4"/>',
+ deck:'<rect x="2.500" y="4" width="19" height="16" rx="2.500"/><circle cx="9.800" cy="12" r="5"/><circle cx="9.800" cy="12" r=".8"/><path d="M18 7.500v6l-2.300 2.800"/>',
+ soul:'<path d="M12 21s-9.500-5.500-9.500-12.200a4.900 4.900 0 0 1 9.500-2 4.900 4.900 0 0 1 9.500 2C21.500 15.500 12 21 12 21z"/><circle cx="10.500" cy="13.500" r="1.900"/><path d="M12.400 13.500V7.800l3 1.600"/>',
+ maracas:'<ellipse cx="6.500" cy="7.500" rx="4.200" ry="5.200" transform="rotate(-22 6.500 7.500)"/><ellipse cx="17.500" cy="7.500" rx="4.200" ry="5.200" transform="rotate(22 17.500 7.500)"/><path d="M8.400 12.500l2.300 9M15.600 12.500l-2.300 9M2.600 9l7.800-3M13.600 6l7.800 3"/>',
+ italy:'<path d="M3 7.5L5 4.5l3-.5 2.500-1.500 4 .2 2.500 1-1 2 .6 2.300 2.400 2.500 1 1.500 2 .7 1.500 2.300-1.300 1.400-1.700-1.700-1.600.2.6 2-1.700 2.300-1.700-.6 1.2-2.200-1.600-1.600-2.700-1.500-2.500-3-.5-2.300-2.400-1-2 1z"/><path d="M8.500 18.500l6 .2-2.700 3.800z"/>',
+ tape:'<rect x="2.500" y="5" width="19" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/><path d="M10 11h4M6.500 19l1.700-3.500h7.600L17.500 19"/>',
+ sax:'<path d="M3.500 4.500L7 3c2.300-1 4.500.3 4.500 3v9c0 1.8 3 1.8 3 0v-2L13 10h8.500L20 13v2.500c0 8.3-13 8.300-13 0V7L4.500 7.500zM9.300 9v.1M9.300 12v.1M9.300 15v.1"/>',
+ violin:'<path d="M10 8C7.500 8 6 9.200 6 11c0 1.200 1.800 1.500 1.800 2.500S5.500 15.500 5.500 18c0 2.500 2 4 4.500 4s4.500-1.500 4.500-4c0-2.500-2.300-3.500-2.300-4.500S14 12.200 14 11c0-1.800-1.500-3-4-3zM10 16V4M10 4c0-2 2.800-2.200 2.800-.4M8 18.500h4M22 3L17 21"/>',
+ horns:'<path d="M6.500 14V4.300a1.600 1.600 0 0 1 3.200 0V11.500M9.7 11.500a1.650 1.65 0 0 1 3.3 0v1M13 11.800a1.650 1.65 0 0 1 3.3 0M16.3 12.500V4.300a1.600 1.600 0 0 1 3.200 0V15c0 4-2.700 6.800-6.500 6.800-3 0-4.700-1.4-6-3.600L4.500 14.3c-.6-1.2.9-2.400 2-1.400l2 2.100H13.500"/>',
+ hat:'<path d="M6.300 14.800C6.800 10 7.300 5 9.500 5c1.1 0 1.4 1 2.500 1s1.4-1 2.500-1c2.200 0 2.700 5 3.2 9.800M6.600 12c3.400 1.200 7.400 1.200 10.8 0M6.300 14.8C4.800 14.5 3.400 13.600 2 13.500c.8 3.600 4.6 5.500 10 5.500s9.2-1.9 10-5.500c-1.4.1-2.8 1-4.3 1.3-3.5.9-7.900.9-11.4 0z"/>',
+ amp:'<rect x="3" y="3.500" width="18" height="17" rx="2.500"/><path d="M3 8.500h18M7 6v.1M10.500 6v.1M14 6v.1"/><circle cx="12" cy="14.500" r="3.500"/><circle cx="12" cy="14.500" r=".6"/>',
+ harm:'<rect x="2" y="7.500" width="20" height="9" rx="1.800"/><path d="M2 11h20M6 13.800v2.700M9 13.800v2.700M12 13.800v2.700M15 13.800v2.700M18 13.800v2.700"/>',
+ boom:'<rect x="2" y="8" width="20" height="12.500" rx="2.500"/><circle cx="7" cy="14.500" r="3"/><circle cx="17" cy="14.500" r="3"/><path d="M6.500 8V4.500h11V8M11 11.500h2"/>',
+ drum:'<ellipse cx="12" cy="5" rx="7" ry="2.500"/><path d="M5 5c0 5 3.500 6.500 4 9.500L7.500 21.500h9L15 14.500c.5-3 4-4.500 4-9.500M9 14.500h6M6.500 8.500L9 14.500l3-7 3 7 2.500-6"/>',
+};
+const own=n=>`<span class="sg" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="o">${O[n]}</g></svg></span>`;
+/* Material outlined glyphs, taken from the app's own MaterialIcons font */
+const mi=n=>`<span class="sg" aria-hidden="true"><svg viewBox="0 0 ${UPM} ${UPM}"><path fill="currentColor" transform="translate(0 ${UPM}) scale(1 -1)" d="${MI[n]}"/></svg></span>`;
+const num=n=>`<span class="sg num" aria-hidden="true">${n}</span>`;
+/* ---- rhythms (C) ---- */
+const rep=(a,n=18)=>Array.from({length:n},(_,i)=>a[i%a.length]);
+const R={
+ pop:rep([.3,.6,.9,.6,.3,.15]),rap:rep([1,.1,.1,.1,.7,.1,.45,.1,.1]),rock:rep([.55,.55,1,.55]),
+ dance:rep([1,.2,.2]),rnb:rep([.25,.3,.45,.65,.8,.65,.45,.3,.25]),latin:rep([1,.15,.15,.7,.15,.7]),
+ italian:[.2,.3,.45,.6,.75,.9,1,.9,.7,.5,.4,.55,.75,.85,.7,.5,.35,.2],indie:[.5,.25,.75,.4,.3,.9,.55,.2,.65,.35,.8,.45,.25,.6,.3,.7,.4,.2],
+ jazz:rep([.95,.5,.15,.6,.35,.15]),classical:Array.from({length:18},(_,i)=>.15+.85*Math.sin(Math.PI*(i+.5)/18)**2),
+ metal:rep([1,.75,.9,1,.85,.7]),country:rep([1,.15,.5,.15,.65,.15,.5,.15,.15]),
+ classicrock:rep([.3,.9,.5,.3,.9,.3]),blues:rep([.8,.3,.6,.8,.3,.6,.3,.3,.15]),house:rep([1,.45,.2,.45]),electronic:rep([.2,.4,.6,.8,1,.2]),
+ lofi:rep([.5,.3,.4,.3,.55,.25]),chill:Array.from({length:18},(_,i)=>.3+.25*Math.sin(i*.7)),reggae:rep([.1,.1,.9,.1,.1,.9]),soul:rep([.35,.6,.85,.6,.35,.2,.5,.2,.2]),
+};
+const wv=(k,n=18)=>`<svg class="wv sg" viewBox="0 0 ${n*4.45} 34" preserveAspectRatio="none" aria-hidden="true">${R[k].slice(0,n).map((h,i)=>`<path d="M${2.2+i*4.45} ${17-h*15}V${17+h*15}" stroke="currentColor" stroke-width="${n<18?3:2.6}" stroke-linecap="round"/>`).join('')}</svg>`;
+
+/* ---- data: label, sign A, rhythm C, cover B (null = not in cache), today's colour ---- */
+const col=['#C2185B','#6A1B9A','#B71C1C','#00695C','#4527A0','#D84315','#1B5E20','#0D47A1','#6D4C41','#455A64','#37474F','#8D6E00'];
+const MUS=[['Pop','star','pop',0],['Rap e Hip-hop','mic','rap',1],['Rock','guitar','rock',2],['Dance ed Elettronica','deck','dance',3],['R&amp;B e Soul','soul','rnb',4],['Latina e Reggaeton','maracas','latin',5],['Italiana','italy','italian',6],['Indie e Alternative','tape','indie',7],['Jazz','sax','jazz',null],['Classica','violin','classical',8],['Metal','horns','metal',9],['Country','hat','country',null]];
+const POD=[['Arti','palette'],['Bambini e famiglia','child_care'],['Comicità','theater_comedy'],['Economia','trending_up'],['Educazione','school'],['Governo','account_balance'],['Musica','music_note'],['Narrativa','auto_stories'],['Notizie','newspaper'],['Religione e spiritualità','self_improvement'],['Salute e benessere','monitor_heart'],['Scienza','science'],['Società e cultura','groups'],['Sport','sports_soccer'],['Storia','history_edu'],['Tecnologia','memory'],['Tempo libero','extension'],['True crime','fingerprint'],['TV e cinema','movie']];
+/* radio: label, A kind, A sign, rhythm */
+const RAD=[['Pop','o','star','pop'],['Rock','o','guitar','rock'],['Rock classico','o','amp','classicrock'],['Jazz','o','sax','jazz'],['Blues','o','harm','blues'],['Classica','o','violin','classical'],['Dance','o','deck','dance'],['Elettronica','m','graphic_eq','electronic'],['House','m','speaker','house'],['Hip hop','o','boom','rap'],['Lo-fi','m','headphones','lofi'],['Chillout','m','bedtime','chill'],['Anni 60','n','60'],['Anni 70','n','70'],['Anni 80','n','80'],['Anni 90','n','90'],['Oldies','m','radio'],['Metal','o','horns','metal'],['Reggae','o','drum','reggae'],['Latina','o','maracas','latin'],['Soul','o','soul','soul'],['Notizie','m','newspaper'],['Parlato','m','forum'],['Sport','m','sports_soccer']];
+const radA=r=>r[1]=='o'?own(r[2]):r[1]=='m'?mi(r[2]):num(r[2]);
+const art=(c,sign)=>`<span class="art">${c==null?sign:`<i style="background-image:url(${CV[c]})"></i><u></u>`}</span>`;
+
+/* ---- grids ---- */
+function grid(v,kind,{gc,d}={}){
+ const two=kind!='mus',cols=gc||(two?2:3);
+ let t;
+ if(kind=='mus')t=MUS.map((m,i)=>v=='T'?[m[0],'',`--c:${col[i]}`]:v=='A'?[m[0],own(m[1])]:v=='B'?[m[0],art(m[3],own(m[1]))]:[m[0],wv(m[2])]);
+ if(kind=='pod')t=POD.map((p,i)=>v=='T'?[p[0],'',`--c:${col[i%col.length]}`]:v=='B'?[p[0],art(null,mi(p[1]))]:[p[0],mi(p[1])]);
+ if(kind=='rad')t=RAD.map(r=>v=='T'?[r[0],'']:v=='A'?[r[0],radA(r)]:v=='B'?[r[0],art(null,radA(r))]:[r[0],r[3]?wv(r[3],9):radA(r)]);
+ return `<div class="g ${v} ${two?'two':''} ${v=='T'&&kind=='rad'?'pl':''}" style="--gc:${cols}">${t.map(x=>`<button class="gt" lang="it" style="${x[2]||''}">${x[1]}<span class="${v=='B'?'nm':''}">${x[0]}</span></button>`).join('')}</div>`;
+}
+const head=s=>th('Cerca',`<span class="ibt">${ic('info')}</span>`)+`<div class="seg3">${[['note','Musica'],['mic','Podcast'],['radio','Radio']].map((x,i)=>`<span class="${i==s?'on':''}">${ic(x[0],'s')}${x[1]}</span>`).join('')}</div>`+sf(['Cerca o incolla un link','Cerca un podcast per nome','Cerca una radio'][s]);
+const sh=(t,s='',a='')=>`<div class="sh"><h3>${t}</h3>${s?`<small>${s}</small>`:''}${a?`<span class="all">${a}</span>`:''}</div>`;
+const music=(v,o={})=>head(0)+sh('Ricerche recenti')+`<div class="chips">${['Franco Battiato','Daft Punk','Radiohead'].map(x=>`<span class="chip">${x}</span>`).join('')}</div>`+sh('I tuoi artisti più ascoltati')+`<div class="shelf">${[['Elisa',0],['Subsonica',1],['Mina',2],['Nada',3]].map(a=>`<span class="card ar">${cov(FK.arts[a[1]],'round')}<b>${a[0]}</b></span>`).join('')}</div>`+sh('Top 100, Italia','','Cambia paese')+`<div class="t100">${ic('genre')}<div><b>Apri la Top 100</b><small>100 brani</small></div></div>`+sh('Top 20 per genere')+grid(v,'mus',o);
+function phone(body,{h,theme='',x2=0,st=''}={}){return `<div class="scr phone ${theme} ${x2?'x2':''}" style="--h:${h}px;${st}">${sb()}<div class="sc">${body}</div>${pbar()}${bnav(1)}</div>`}
+const fig=(h,t,w='')=>`<figure>${h}<figcaption><b>${t}</b>${w?`<span>${w}</span>`:''}</figcaption></figure>`;
+const amber='--ac:#FFC247;--acs:#FFE4AC;--onac:#12081F';
+const INFO={
+ A:['A, il segno','Un disegno per genere, a linea, nel colore chiaro dell’accento. Tessera quieta come le altre card.',
+  '<b>Musica</b>: segni disegnati apposta (chitarra, violino, sax, microfono). <b>Podcast</b>: icone Material già nel font dell’app. <b>Radio</b>: i due insieme, i decenni sono il numero.','<b>Costo</b>: 16 tracciati da portare in un painter, nessun pacchetto, nessuna rete.'],
+ B:['B, la copertina','La copertina del primo brano della Top 20, virata sull’accento. Senza copertina resta il segno di A.',
+  '<b>Quando serve la rete</b>: la classifica in cache ha solo l’indirizzo della copertina. L’immagine va scaricata la prima volta, e finché quel genere non è mai stato aperto non c’è nulla. Qui Jazz e Country sono così.','<b>Podcast e radio</b>: non ha da dove prenderle, restano tutte col segno. È il limite di questa strada.'],
+ C:['C, il ritmo','Il ritmo del genere con le stesse barre della Corona: cassa dritta per Dance, fitto per Metal, onda lunga per Classica.',
+  '<b>Limite onesto</b>: senza il nome molti ritmi si confondono. <b>Podcast</b>: non ha senso, usano le icone. <b>Radio</b>: decenni, notizie, parlato e sport usano numeri e icone.','<b>Costo</b>: un painter e una lista di altezze per genere, nessuna immagine, nessuna rete.']};
+function sheet(v){const [t,l,a,b]=INFO[v];
+ return `<h2>${t}</h2><p class="lead">${l}</p>
+ <div class="row4">${fig(phone(music('T'),{h:1250}),'Oggi','Dodici colori fuori dalla palette.')}${fig(phone(music(v),{h:1250}),'Musica, scuro')}${fig(phone(music(v),{h:1250,theme:'light'}),'Musica, chiaro')}${fig(phone(music(v),{h:1250,st:amber}),'Accento ambra','I segni seguono l’accento scelto.')}</div>
+ <div class="row4"><div class="scr close">${grid(v,'mus')}</div><div class="notes"><p>${a}</p><p>${b}</p><p><b>Contrasto</b> sulla tessera: nome ${FK.contrast('#F4F0FA','#120E1C').toFixed(1)}:1 scuro e ${FK.contrast('#1B1427','#F2EEF9').toFixed(1)}:1 chiaro, segno ${FK.contrast('#D9C8FF','#120E1C').toFixed(1)}:1 e ${FK.contrast('#5B2BBE','#F2EEF9').toFixed(1)}:1. Il genere è sempre scritto.</p></div></div>
+ <div class="row4">${fig(phone(head(1)+sh('Categorie','Italia')+grid(v,'pod'),{h:1100}),'Podcast, categorie')}${fig(phone(head(2)+sh('Generi')+grid(v,'rad'),{h:1250}),'Radio, generi')}${fig(phone(music(v,{gc:2}).replace(/^[\s\S]*(?=<div class="sh"><h3>Top 20)/,th('Cerca')),{h:1250,x2:1}),'Testo al 200%','La pagina scorsa fino ai generi: due colonne.')}${fig(phone(head(1)+sh('Categorie','Italia')+grid(v,'pod'),{h:1100,theme:'light'}),'Podcast, chiaro')}</div>
+ <div style="margin:14px 0"><div class="scr desk" style="--h:640px;width:1488px">${FK.side(1)}<div class="main"><div class="sc"><div class="page">${th('Cerca')}${sh('Top 20 per genere')}${grid(v,'mus',{gc:6})}${sh('Generi radio')}${grid(v,'rad',{gc:6})}</div></div></div>${pbar()}</div></div>`;
+}
+const q=new URLSearchParams(location.search).get('v');
+document.getElementById('app').innerHTML=(q?[q]:['A','B','C']).map(sheet).join('');
+if(q)document.querySelector('.top').remove();
+</script>
+</body>
+</html>
