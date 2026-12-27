@@ -3258,15 +3258,9 @@
   "logToday": "Hoje",
   "logYesterday": "Ontem",
   "logDayCount": "{count, plural, =0{0 entradas} one{1 entrada} other{{count} entradas}}",
-  "logRetention": "O registo guarda os últimos 30 dias.",
+  "logRetention": "O registo guarda os últimos 30 dias. As audições não estão aqui: estão no Histórico.",
   "logNoMatch": "Nenhuma entrada com este filtro.",
   "logPickEntry": "Escolha uma entrada para ver os detalhes.",
-  "logFilterAll": "Tudo",
-  "logFilterDownload": "Transferências",
-  "logFilterLibrary": "Biblioteca",
-  "logFilterEnrich": "Enriquecimento",
-  "logFilterCorrections": "Correções",
-  "logFilterErrors": "Erros",
   "logFailedLabel": "Falhou",
   "logStoppedLabel": "Parado",
   "logClearMenu": "Esvaziar registo",
@@ -6754,5 +6748,15 @@
     }
   },
   "historyActionFailed": "Não foi possível. Tente novamente.",
-  "historyUndoGone": "A música já não existe: a reprodução não voltou ao histórico."
+  "historyUndoGone": "A música já não existe: a reprodução não voltou ao histórico.",
+  "logAreaAll": "Tudo",
+  "logAreaSongs": "Músicas",
+  "logAreaOnline": "Online",
+  "logAreaSystem": "Sistema",
+  "logAttention": "A verificar",
+  "logLead": "O que a app fez nos últimos 30 dias.",
+  "logUnknownTitle": "Atividade desconhecida",
+  "logUnknownSub": "escrita por uma versão mais recente da app",
+  "logNoCause": "A causa não foi registada: a entrada é de uma versão antiga da app.",
+  "logNoCauseShort": "causa não registada"
 }

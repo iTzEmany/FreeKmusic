@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' show max;
 
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
@@ -12,8 +13,10 @@ import '../data/repositories/import_repository.dart';
 import '../services/audio/codecore_audio_handler.dart' show PlaybackFailure;
 import '../services/import/import_chain.dart';
 import '../services/import/playlist_import_service.dart';
+import 'activity_log_areas.dart';
 import 'activity_providers.dart';
 import 'database_providers.dart';
+import 'download_log_detail.dart';
 import 'import_providers.dart';
 import 'library_providers.dart';
 import 'online_providers.dart';
@@ -22,220 +25,19 @@ import 'podcast_providers.dart';
 import 'second_opinion_providers.dart';
 import 'youtube_providers.dart';
 
-/// One line of the Registro: something that ended, and when.
-class LogEntry {
-  const LogEntry({
-    required this.at,
-    this.id,
-    this.item,
-    this.importName,
-    this.event,
-    this.detail,
-    this.correction,
-  });
+export 'activity_log_areas.dart';
 
-  final DateTime at;
-
-  /// The id of the stored row; null for a line not stored yet.
-  final int? id;
-
-  /// A download, an episode, a transfer or a background job that ended.
-  final ActivityItem? item;
-
-  /// An import that ended or stopped, with why.
-  final String? importName;
-  final ImportEventKind? event;
-
-  /// Optional JSON-encodable extras kept with the row (e.g. the song ids of an
-  /// enrichment round).
-  final Map<String, Object?>? detail;
-
-  /// The stored row of a title/artist correction (D-308), for «Ripristina».
-  final ActivityLogRow? correction;
-
-  /// A job that left `running` before its work was done (see [ActivityLogNotifier]).
-  bool get stopped => detail?['stopped'] == true || noAnswer;
-
-  /// A completion that stopped for lack of answers.
-  bool get noAnswer => detail?['noAnswer'] == true;
-
-  /// An import line still counting (it turns into its ending when it ends).
-  bool get progress => detail?['progress'] == true;
-
-  /// Why the file of a correction was not written (a [TagWriteReason] name).
-  String? get file => detail?['file'] is String ? detail!['file'] as String : null;
-
-  /// The title and artist a correction replaced, and the ones it put.
-  ({String title, String? artist})? get oldIdent => _ident(detail?['old']);
-  ({String title, String? artist})? get newIdent => _ident(detail?['new']);
-
-  static ({String title, String? artist})? _ident(Object? m) =>
-      m is Map ? (title: '${m['title'] ?? ''}', artist: m['artist'] as String?) : null;
-
-  /// The filter (D-365) this line belongs to, apart from «Errori».
-  LogFilter get category => categoryOfKind(correction != null ? _correctionKind : item?.kind.name ?? _importKind);
-
-  /// The filter of a stored `kind` (an unknown one is shown as a scan line, so Libreria).
-  static LogFilter categoryOfKind(String kind) => switch (kind) {
-    _correctionKind => LogFilter.correction,
-    'download' => LogFilter.download,
-    'enrich' || 'enrichBackground' || 'secondOpinion' => LogFilter.enrich,
-    _ => LogFilter.library,
-  };
-
-  /// A correction that can be put back (the failed file write of «Accetta
-  /// tutte» is a correction row without old/new).
-  bool get revertible => correction != null && oldIdent != null;
-
-  bool get failed => isLogError(stored: _storedFailed, noAnswer: noAnswer);
-
-  /// What the `failed` column holds: the counts in the DB tell «stopped» apart by the detail.
-  bool get _storedFailed =>
-      (item?.failed ?? false) ||
-      (correction != null && correction!.failed != 0) ||
-      (event != null &&
-          event != ImportEventKind.completed &&
-          event != ImportEventKind.planned);
-
-  static const _importKind = 'import';
-  static const _correctionKind = 'correction';
-
-  LogEntry.fromRow(ActivityLogRow r)
-    : id = r.id,
-      at = DateTime.fromMillisecondsSinceEpoch(r.at),
-      detail = _decode(r.detail),
-      correction = r.kind == _correctionKind ? r : null,
-      importName = r.kind == _importKind && _decode(r.detail)?['progress'] != true ? r.name : null,
-      event = r.kind == _importKind && _decode(r.detail)?['progress'] != true
-          ? ImportEventKind.values.asNameMap()[_decode(r.detail)?['event']] ??
-                (r.failed != 0 ? ImportEventKind.failing : ImportEventKind.completed)
-          : null,
-      item = (r.kind == _importKind && _decode(r.detail)?['progress'] != true) || r.kind == _correctionKind
-          ? null
-          : ActivityItem(
-              kind: _kindOf(r.kind),
-              key: 'log-${r.id}',
-              name: r.name.isEmpty ? null : r.name,
-              done: r.done,
-              total: r.total,
-              running: false,
-              failed: r.failed != 0,
-            );
-
-  /// An unknown kind (a newer app wrote it) is shown as a plain scan line.
-  static ActivityKind _kindOf(String name) {
-    final k = ActivityKind.values.asNameMap()[name];
-    if (k == null) AppLog.w('unknown activity_log kind $name');
-    return k ?? ActivityKind.scan;
-  }
-
-  static Map<String, Object?>? _decode(String? s) {
-    if (s == null) return null;
-    try {
-      final j = jsonDecode(s);
-      if (j is Map<String, Object?>) return j;
-    } on FormatException catch (e, st) {
-      AppLog.w('bad activity_log detail', e, st);
-    }
-    return null;
-  }
-
-  Future<int> _save(ActivityLogRepository repo) {
-    final i = item;
-    final d = {if (event != null) 'event': event!.name, ...?detail};
-    return repo.add(
-      at: at.millisecondsSinceEpoch,
-      kind: i?.kind.name ?? _importKind,
-      name: i?.name ?? importName ?? '',
-      done: i?.done ?? 0,
-      total: i?.total ?? 0,
-      failed: _storedFailed,
-      detail: d.isEmpty ? null : jsonEncode(d),
-    );
-  }
-}
-
-/// The «Errori» rule, for a line and for the counts over the database: a line
-/// that failed, unless it is a completion saved as failed but shown as stopped.
-bool isLogError({required bool stored, required bool noAnswer}) => stored && !noAnswer;
-
-/// The chips above the Registro. «Errori» is any line that failed.
-enum LogFilter { all, download, library, enrich, correction, errors }
-
-/// One row of a day: a line, or the finished downloads of that day in
-/// [group] (newest first, [entry] is the first of them).
-class LogRow {
-  const LogRow(this.entry, [this.group = const []]);
-
-  final LogEntry entry;
-  final List<LogEntry> group;
-}
-
-class LogDay {
-  const LogDay(this.day, this.rows);
-
-  final DateTime day;
-  final List<LogRow> rows;
-}
-
-bool _doneDownload(LogEntry e) =>
-    e.item?.kind == ActivityKind.download && !e.failed;
-
-bool _inFilter(LogEntry e, LogFilter f) => switch (f) {
-  LogFilter.all => true,
-  LogFilter.errors => e.failed,
-  _ => e.category == f,
-};
-
-/// How many lines each filter would show.
-Map<LogFilter, int> logCounts(List<LogEntry> entries) => {
-  for (final f in LogFilter.values)
-    f: entries.where((e) => _inFilter(e, f)).length,
-};
-
-/// [entries] (newest first) under [filter], grouped by local day. Two or more
-/// finished downloads of one day become one row, where the first sits.
-List<LogDay> groupLog(List<LogEntry> entries, LogFilter filter) {
-  final byDay = <DateTime, List<LogEntry>>{};
-  for (final e in entries.where((e) => _inFilter(e, filter))) {
-    byDay.putIfAbsent(DateTime(e.at.year, e.at.month, e.at.day), () => []).add(e);
-  }
-  return [
-    for (final d in byDay.entries)
-      LogDay(d.key, () {
-        final downloads = d.value.where(_doneDownload).toList();
-        var placed = false;
-        return [
-          for (final e in d.value)
-            if (downloads.length < 2 || !_doneDownload(e))
-              LogRow(e)
-            else if (!placed && (placed = true))
-              LogRow(e, downloads),
-        ];
-      }()),
-  ];
-}
-
-/// The loaded pages of the Registro (newest first) and how many rows exist.
-class ActivityLogState {
-  const ActivityLogState(this.entries, this.total, [this.dbCounts]);
-
-  final List<LogEntry> entries;
-  final int total;
-
-  /// Per filter over the whole Registro; without it, over the loaded [entries].
-  final Map<LogFilter, int>? dbCounts;
-
-  Map<LogFilter, int> get counts => dbCounts ?? logCounts(entries);
-
-  bool get hasMore => entries.length < total;
-}
+part 'activity_log_model.dart';
+part 'activity_log_outcome.dart';
 
 /// What ended in the background, kept in the database for 30 days. Kept alive
 /// from the app's root, so the times are the real ones also while the Activity
 /// centre is closed. Other code adds a line with [add].
 class ActivityLogNotifier extends Notifier<ActivityLogState> {
   static const pageSize = 50;
+
+  /// How far back «Da guardare» looks.
+  static const attentionSpan = Duration(days: 7);
 
   /// Jobs that leave one line when they leave `running` (the others write
   /// their own: downloads, episodes, transfers, imports, second opinion, the
@@ -256,6 +58,8 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
   bool _paging = false;
 
   bool _refreshQueued = false;
+
+  List<ActivityLogRow> _attention = const [];
 
   ActivityLogRepository get _repo => ref.read(activityLogRepositoryProvider);
 
@@ -322,7 +126,18 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
     final rows = await _repo.page(limit: max(pageSize, state.entries.length));
     final total = await _repo.count();
     final counts = await _counts(total);
-    if (ref.mounted) state = ActivityLogState([for (final r in rows) LogEntry.fromRow(r)], total, counts);
+    await _readAttention();
+    if (ref.mounted) state = ActivityLogState([for (final r in rows) LogEntry.fromRow(r)], total, counts, _attentionLines);
+  }
+
+  List<LogEntry> get _attentionLines => [for (final r in _attention) LogEntry.fromRow(r)];
+
+  /// Reads «Da guardare» again; true when it changed.
+  Future<bool> _readAttention() async {
+    final rows = await _repo.attention(sinceMs: nowMs() - attentionSpan.inMilliseconds);
+    final same = const ListEquality<ActivityLogRow>().equals(rows, _attention);
+    _attention = rows;
+    return !same;
   }
 
   /// Reads only the rows written since the newest one loaded and puts them in place; the
@@ -335,22 +150,27 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
       final known = state.entries;
       if (known.isEmpty) return _reloadPages(); // not the whole table: only a page
       final fresh = await _repo.newerThan(known.map((e) => e.id!).fold(0, max));
-      if (fresh.isEmpty) return;
+      final changed = await _readAttention(); // a row rewritten in place moves it too
+      if (fresh.isEmpty) {
+        if (changed && ref.mounted) {
+          state = ActivityLogState(state.entries, state.total, state.dbCounts, _attentionLines);
+        }
+        return;
+      }
       final total = await _repo.count();
       final counts = await _counts(total);
       if (!ref.mounted) return;
       final all = [...known, for (final r in fresh) LogEntry.fromRow(r)]
         ..sort((a, b) => b.at != a.at ? b.at.compareTo(a.at) : b.id!.compareTo(a.id!));
-      state = ActivityLogState(all, total, counts);
+      state = ActivityLogState(all, total, counts, _attentionLines);
     });
   }
 
-  /// What each filter shows, over every row (not only the loaded pages).
-  Future<Map<LogFilter, int>> _counts(int total) async {
-    final c = {for (final f in LogFilter.values) f: 0, LogFilter.all: total};
+  /// What each area shows, over every row (not only the loaded pages).
+  Future<Map<LogArea, int>> _counts(int total) async {
+    final c = {for (final a in LogArea.values) a: 0, LogArea.all: total};
     for (final r in await _repo.countsByKind()) {
-      c.update(LogEntry.categoryOfKind(r.kind), (v) => v + r.n);
-      if (isLogError(stored: r.failed, noAnswer: r.noAnswer)) c.update(LogFilter.errors, (v) => v + r.n);
+      c.update(areaOfKind(r.kind), (v) => v + r.n);
     }
     return c;
   }
@@ -372,7 +192,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
   void _record(ActivityState? prev, ActivityState s) {
     final now = _now();
     for (final c in s.completed) {
-      if (_logged.add(c.key)) add(LogEntry(at: now, item: c));
+      if (_logged.add(c.key)) add(LogEntry(at: now, item: c, detail: c.failed ? _failureDetail(c) : null));
     }
     for (final r in s.running.where((r) => r.kind == ActivityKind.import)) {
       unawaited(_importProgress(r));
@@ -414,6 +234,20 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
           ),
         );
       }
+    }
+  }
+
+  /// The cause (and what «Riprova» needs) of a failed download; null when its item is gone.
+  Map<String, Object?>? _failureDetail(ActivityItem c) {
+    switch (c.ref) {
+      case DownloadRef(:final id):
+        final d = ref.read(downloadsProvider).firstWhereOrNull((d) => d.id == id);
+        return d == null ? null : downloadDetail(d);
+      case PodcastDownloadRef(:final episodeId):
+        final d = ref.read(podcastDownloadsProvider).firstWhereOrNull((d) => d.episodeId == episodeId);
+        return d == null ? null : episodeDetail(d);
+      case ImportRef() || TransferRef() || null:
+        return null;
     }
   }
 
@@ -470,7 +304,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
     final fresh = (await _repo.byIds([id])).firstOrNull;
     if (fresh == null || !ref.mounted || !state.entries.any((e) => e.id == id)) return;
     state = ActivityLogState(
-        [for (final e in state.entries) e.id == id ? LogEntry.fromRow(fresh) : e], state.total, state.dbCounts);
+        [for (final e in state.entries) e.id == id ? LogEntry.fromRow(fresh) : e], state.total, state.dbCounts, state.attention);
   }
 
   /// The ending of an import takes the place of its progress line (or is a new line when it never had one).
@@ -491,7 +325,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
     if (row == null) return add(entry);
     await _run(() async {
       final d = jsonEncode({'event': e.kind.name, 'key': key});
-      await _repo.update(row, at: entry.at.millisecondsSinceEpoch, done: 0, total: 0, failed: entry._storedFailed, detail: d);
+      await _repo.update(row, at: entry.at.millisecondsSinceEpoch, done: 0, total: 0, failed: entry.storedFailed, detail: d);
       await _reloadPages();
     });
   }
@@ -499,7 +333,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
   /// Writes [e] to the database (off the UI thread); it then shows where its time puts it.
   Future<void> add(LogEntry e) async {
     await _run(() async {
-      await e._save(_repo);
+      await e.save(_repo);
     });
     await _refresh();
   }
@@ -518,7 +352,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
         state = ActivityLogState([
           ...state.entries,
           for (final r in rows) LogEntry.fromRow(r),
-        ], state.total, state.dbCounts);
+        ], state.total, state.dbCounts, state.attention);
       }
     });
     _paging = false;
@@ -530,6 +364,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> {
     ref.read(podcastDownloadsProvider.notifier).clearFinished();
     return _run(() async {
       await _repo.clear();
+      _attention = const [];
       if (ref.mounted) state = const ActivityLogState([], 0);
     });
   }

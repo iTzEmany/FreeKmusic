@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/online/ytdlp/download_queue.dart';
 import '../services/online/net/retry_policy.dart';
 import '../services/share/offers.dart';
+import 'activity_kind.dart';
 import 'duplicate_providers.dart';
 import 'enrich_completer_providers.dart';
 import 'import_providers.dart';
@@ -18,26 +19,7 @@ import 'youtube_providers.dart';
 import 'yt_dlp_update_providers.dart';
 import '../services/import/playlist_import_service.dart';
 
-enum ActivityKind {
-  scan,
-  enrich,
-  download,
-  transfer,
-  import,
-  cleanup,
-  releases,
-  secondOpinion,
-  podcastRefresh,
-  radio,
-  enrichBackground,
-  genreReread,
-  artistCountries,
-  ytDlp,
-  playbackFailed,
-  backup,
-  vanished,
-  offline,
-}
+export 'activity_kind.dart';
 
 /// What the Activity centre needs to cancel or open a line.
 sealed class ActivityRef {

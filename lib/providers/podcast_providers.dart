@@ -11,7 +11,6 @@ import '../data/db/app_database.dart';
 import '../data/repositories/podcast_repository.dart';
 import '../services/covers/cover_store.dart';
 import '../services/online/net/http_client.dart';
-import '../core/online/yt_types.dart' show YtErrorKind;
 import '../services/podcast/episode_downloader.dart';
 import '../services/podcast/apple_podcasts.dart';
 import '../services/podcast/feed_fetcher.dart';
@@ -29,6 +28,9 @@ import 'smart_search_providers.dart' show sourceCooldownProvider;
 import 'startup_providers.dart' show startupSettledProvider;
 import 'youtube_providers.dart';
 import 'cache_for.dart';
+import 'episode_download.dart';
+
+export 'episode_download.dart';
 
 final podcastRepositoryProvider = Provider<PodcastRepository>(
   (ref) => PodcastRepository(ref.watch(databaseProvider)),
@@ -198,55 +200,6 @@ final ytmPodcastSyncProvider = Provider<YtmPodcastSync>(
     saveCover: ref.watch(podcastCoverSaverProvider),
   ),
 );
-
-enum EpisodeDownloadStatus { queued, downloading, done, failed }
-
-/// One episode on its way (or just arrived) shown in the Activity centre.
-class EpisodeDownload {
-  const EpisodeDownload({
-    required this.episodeId,
-    required this.title,
-    this.serial = 0,
-    this.status = EpisodeDownloadStatus.queued,
-    this.progress,
-    this.error,
-    this.ytError,
-  });
-
-  final int episodeId;
-  final String title;
-
-  /// Tells two downloads of the same episode apart (for «Pulisci»).
-  final int serial;
-  final EpisodeDownloadStatus status;
-
-  /// 0..1, null while nobody knows the size.
-  final double? progress;
-  final PodcastErrorKind? error;
-
-  /// Set when YouTube Music / yt-dlp failed: show `ytErrorText` of it, and offer
-  /// «Riprova» only for `network` (or none).
-  final YtErrorKind? ytError;
-
-  bool get active =>
-      status == EpisodeDownloadStatus.queued ||
-      status == EpisodeDownloadStatus.downloading;
-
-  EpisodeDownload copyWith({
-    EpisodeDownloadStatus? status,
-    double? progress,
-    PodcastErrorKind? error,
-    YtErrorKind? ytError,
-  }) => EpisodeDownload(
-    episodeId: episodeId,
-    title: title,
-    serial: serial,
-    status: status ?? this.status,
-    progress: progress ?? this.progress,
-    error: error ?? this.error,
-    ytError: ytError ?? this.ytError,
-  );
-}
 
 /// Downloads episodes a few at a time, only when the user asks for one.
 class PodcastDownloadsNotifier extends Notifier<List<EpisodeDownload>> {

@@ -38,12 +38,13 @@ class _Blur extends SettingsNotifier {
 }
 
 class _Log extends ActivityLogNotifier {
-  _Log(this.entries);
+  _Log(this.entries, [this.attention = const []]);
   final List<LogEntry> entries;
+  final List<LogEntry> attention;
   static int cleared = 0;
 
   @override
-  ActivityLogState build() => ActivityLogState(entries, entries.length);
+  ActivityLogState build() => ActivityLogState(entries, entries.length, null, attention);
   void push(LogEntry e) => state = ActivityLogState([e, ...state.entries], state.total + 1);
 
   @override
@@ -115,13 +116,19 @@ void main() {
     ),
   ];
 
+  final radio = LogEntry(
+    id: 6,
+    at: noon.subtract(const Duration(days: 2)),
+    item: const ActivityItem(kind: ActivityKind.radio, key: 'r', name: null, running: false),
+  );
+
   Future<void> tapFilter(WidgetTester tester, String label) async {
     await tester.ensureVisible(find.text(label));
     await tester.tap(find.text(label));
     await tester.pump();
   }
 
-  Future<void> pump(WidgetTester tester, {double scale = 1, bool backdrop = false, bool blurred = false, List<LogEntry>? only, Size size = const Size(400, 900), bool proposals = false, bool mix = false, int? firstPage, bool importing = false, bool paused = false, _Svc? svc}) async {
+  Future<void> pump(WidgetTester tester, {double scale = 1, bool backdrop = false, bool blurred = false, List<LogEntry>? only, Size size = const Size(400, 900), bool proposals = false, bool mix = false, int? firstPage, bool importing = false, bool paused = false, _Svc? svc, List<LogEntry> attention = const []}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -130,7 +137,7 @@ void main() {
       ProviderScope(
         overrides: [
           settingsProvider.overrideWith(() => _Blur(blurred)),
-          activityLogProvider.overrideWith(() => firstPage == null ? _Log(only ?? entries) : _Paged(only ?? entries, firstPage)),
+          activityLogProvider.overrideWith(() => firstPage == null ? _Log(only ?? entries, attention) : _Paged(only ?? entries, firstPage)),
           unfinishedImportsProvider.overrideWith((ref) => Stream.value([if (importing) paused ? _imp.copyWith(status: ImportStatus.paused.index) : _imp])),
           if (svc != null) playlistImportServiceProvider.overrideWithValue(svc),
           proposalsProvider.overrideWith((ref) => Stream.value(proposals ? [mix ? (track: _proposal.track, rec: const Recognition(at: 1, src: RecogSource.tags, sure: true, identity: TrackIdentity(title: 'Uno (Remix)', artist: 'A'), prop: 'open')) : _proposal] : const [])),
@@ -216,20 +223,25 @@ void main() {
     });
   }
 
-  testWidgets('filters show their counts and keep only their category', (tester) async {
-    await pump(tester);
-    expect(find.text('Tutto 5'), findsOneWidget);
-    expect(find.text('Download 2'), findsOneWidget);
-    expect(find.text('Errori 1'), findsOneWidget);
-    await tapFilter(tester, 'Correzioni 1');
-    expect(find.text('Titolo e artista corretti'), findsOneWidget);
+  testWidgets('the area filters keep only their lines', (tester) async {
+    await pump(tester, only: [...entries, radio]);
+    await tapFilter(tester, 'Online');
+    expect(find.text('Radio controllate'), findsOneWidget);
     expect(find.text('Libreria aggiornata'), findsNothing);
     expect(find.text('Oggi'), findsNothing);
+    await tapFilter(tester, 'Sistema');
+    expect(find.text('Nessuna voce con questo filtro.'), findsOneWidget);
+  });
+
+  testWidgets('«Da guardare» comes first and its line is not repeated in its day', (tester) async {
+    await pump(tester, only: entries, attention: [entries[1]]);
+    expect(find.text('Da guardare'), findsOneWidget);
+    expect(find.text('Manca il componente per scaricare da YouTube.'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Da guardare')).dy, lessThan(tester.getTopLeft(find.text('Oggi')).dy));
   });
 
   testWidgets('a failure says «Non riuscito» and «Come risolvere» gives the steps', (tester) async {
     await pump(tester);
-    await tapFilter(tester, 'Errori 1');
     expect(find.text('Non riuscito'), findsOneWidget);
     expect(find.text('Manca il componente per scaricare da YouTube.'), findsOneWidget);
     await tester.tap(find.text('Come risolvere'));
@@ -240,7 +252,6 @@ void main() {
 
   testWidgets('desktop: «Come risolvere» opens the guide even on the row already picked', (tester) async {
     await pump(tester, size: const Size(1200, 800));
-    await tapFilter(tester, 'Errori 1');
     // From 155 on, wide desktop opens sheets as a centred dialog.
     expect(find.byType(Dialog), findsNothing);
     await tester.tap(find.widgetWithText(TextButton, 'Come risolvere'));
@@ -324,14 +335,14 @@ void main() {
   });
 
   testWidgets('desktop: the list and the line picked side by side; the first one is shown at the start', (tester) async {
-    await pump(tester, size: const Size(1200, 800));
+    await pump(tester, size: const Size(1200, 800), only: [...entries, radio]);
     expect(find.text('2 brani scaricati'), findsNWidgets(2), reason: 'first row, in the list and in the panel');
     await tester.tap(find.text('Libreria aggiornata'));
     await tester.pump();
     expect(find.text('Libreria aggiornata'), findsNWidgets(2), reason: 'in the list and in the panel');
     expect(find.text('2 brani scaricati'), findsOneWidget);
-    await tapFilter(tester, 'Correzioni 1');
-    expect(find.text('Titolo e artista corretti'), findsNWidgets(2), reason: 'the pick is gone: the first line is shown');
+    await tapFilter(tester, 'Online');
+    expect(find.text('Radio controllate'), findsNWidgets(2), reason: 'the pick is gone: the first line is shown');
   });
 
   testWidgets('desktop: the panel of a group of downloads lists every song of the group', (tester) async {
@@ -368,25 +379,25 @@ void main() {
     expect(mixDiffers('Song', 'Song (Remix)'), isTrue);
   });
 
-  testWidgets('«Da confermare» shows with Tutto and Correzioni only', (tester) async {
+  testWidgets('«Da confermare» shows with Tutto and Brani only', (tester) async {
     await pump(tester, proposals: true);
     expect(find.byKey(const ValueKey('to-confirm')), findsOneWidget);
-    await tapFilter(tester, 'Download 2');
+    await tapFilter(tester, 'Online');
     expect(find.byKey(const ValueKey('to-confirm')), findsNothing);
-    await tapFilter(tester, 'Correzioni 1');
+    await tapFilter(tester, 'Brani');
     expect(find.byKey(const ValueKey('to-confirm')), findsOneWidget);
   });
 
   testWidgets('a filter with nothing on the first page reads on until it finds lines', (tester) async {
-    // 50 downloads fill the first page; the only correction is further down.
-    final many = [for (var i = 0; i < 50; i++) _dl(noon.subtract(Duration(minutes: i)), 'D$i'), entries.last];
+    // 50 downloads fill the first page; the only online line is further down.
+    final many = [for (var i = 0; i < 50; i++) _dl(noon.subtract(Duration(minutes: i)), 'D$i'), radio];
     await pump(tester, only: many, firstPage: 50);
-    await tapFilter(tester, 'Correzioni 1');
+    await tapFilter(tester, 'Online');
     await tester.pump();
     await tester.pump();
     final log = ProviderScope.containerOf(tester.element(find.byType(ActivityLogScreen))).read(activityLogProvider.notifier) as _Paged;
     expect(log.loads, greaterThan(0));
-    expect(find.text('Titolo e artista corretti'), findsOneWidget);
+    expect(find.text('Radio controllate'), findsOneWidget);
   });
 
   testWidgets('a filter that has no line at all does not read the pages', (tester) async {
@@ -394,7 +405,7 @@ void main() {
     await pump(tester, only: many, firstPage: 50);
     final log = ProviderScope.containerOf(tester.element(find.byType(ActivityLogScreen))).read(activityLogProvider.notifier) as _Paged;
     final before = log.loads; // the end of the list asks for more while the filter is Tutto
-    await tapFilter(tester, 'Errori 0');
+    await tapFilter(tester, 'Sistema');
     await tester.pump();
     await tester.pump();
     expect(log.loads, before);

@@ -3732,15 +3732,9 @@
       }
     }
   },
-  "logRetention": "Il registro tiene gli ultimi 30 giorni.",
+  "logRetention": "Il Registro tiene gli ultimi 30 giorni. Gli ascolti non ci sono: stanno in Cronologia.",
   "logNoMatch": "Nessuna voce con questo filtro.",
   "logPickEntry": "Scegli una voce per vedere i dettagli.",
-  "logFilterAll": "Tutto",
-  "logFilterDownload": "Download",
-  "logFilterLibrary": "Libreria",
-  "logFilterEnrich": "Arricchimento",
-  "logFilterCorrections": "Correzioni",
-  "logFilterErrors": "Errori",
   "logFailedLabel": "Non riuscito",
   "logStoppedLabel": "Fermato",
   "logClearMenu": "Svuota registro",
@@ -7594,5 +7588,15 @@
     }
   },
   "historyActionFailed": "Operazione non riuscita. Riprova.",
-  "historyUndoGone": "Il brano non c’è più: l’ascolto non è tornato nella cronologia."
+  "historyUndoGone": "Il brano non c’è più: l’ascolto non è tornato nella cronologia.",
+  "logAreaAll": "Tutto",
+  "logAreaSongs": "Brani",
+  "logAreaOnline": "Online",
+  "logAreaSystem": "Sistema",
+  "logAttention": "Da guardare",
+  "logLead": "Cosa ha fatto l’app, negli ultimi 30 giorni.",
+  "logUnknownTitle": "Attività sconosciuta",
+  "logUnknownSub": "scritta da una versione più nuova dell’app",
+  "logNoCause": "Non è stata registrata la causa: la voce è di una versione vecchia dell’app.",
+  "logNoCauseShort": "causa non registrata"
 }

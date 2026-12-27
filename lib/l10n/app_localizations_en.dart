@@ -5781,31 +5781,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get logRetention => 'The log keeps the last 30 days.';
+  String get logRetention =>
+      'The log keeps the last 30 days. Listens are not here: they are in History.';
 
   @override
   String get logNoMatch => 'No entries with this filter.';
 
   @override
   String get logPickEntry => 'Pick an entry to see its details.';
-
-  @override
-  String get logFilterAll => 'All';
-
-  @override
-  String get logFilterDownload => 'Downloads';
-
-  @override
-  String get logFilterLibrary => 'Library';
-
-  @override
-  String get logFilterEnrich => 'Enrichment';
-
-  @override
-  String get logFilterCorrections => 'Corrections';
-
-  @override
-  String get logFilterErrors => 'Errors';
 
   @override
   String get logFailedLabel => 'Failed';
@@ -11928,4 +11911,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get historyUndoGone =>
       'The track is gone: the play could not go back into the history.';
+
+  @override
+  String get logAreaAll => 'All';
+
+  @override
+  String get logAreaSongs => 'Tracks';
+
+  @override
+  String get logAreaOnline => 'Online';
+
+  @override
+  String get logAreaSystem => 'System';
+
+  @override
+  String get logAttention => 'Needs a look';
+
+  @override
+  String get logLead => 'What the app did in the last 30 days.';
+
+  @override
+  String get logUnknownTitle => 'Unknown activity';
+
+  @override
+  String get logUnknownSub => 'written by a newer version of the app';
+
+  @override
+  String get logNoCause =>
+      'The cause was not recorded: the entry comes from an old version of the app.';
+
+  @override
+  String get logNoCauseShort => 'cause not recorded';
 }

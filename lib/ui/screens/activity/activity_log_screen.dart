@@ -60,15 +60,15 @@ class ActivityLogScreen extends ConsumerStatefulWidget {
 }
 
 class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
-  LogFilter _filter = LogFilter.all;
+  LogArea _area = LogArea.all;
 
   /// Days whose downloads are shown one by one (the day is a key that outlives a new download).
   final _open = <DateTime>{};
   int? _selectedId;
 
   /// Wide: the row picked if it is still shown, else the first one shown.
-  LogRow? _selected(List<LogDay> days) {
-    final shown = [for (final d in days) ...d.rows];
+  LogRow? _selected(LogSections sections) {
+    final shown = [...sections.attention, for (final d in sections.days) ...d.rows];
     return shown.firstWhereOrNull((r) => r.entry.id == _selectedId) ??
         shown.firstOrNull;
   }
@@ -92,10 +92,11 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
     _ => null,
   };
 
-  void _tap(LogRow row, DateTime day, bool wide) {
+  /// [day] is null for a «Da guardare» row, which is never grouped.
+  void _tap(LogRow row, DateTime? day, bool wide) {
     final e = row.entry;
     if (wide) setState(() => _selectedId = e.id);
-    if (row.group.isNotEmpty) {
+    if (row.group.isNotEmpty && day != null) {
       setState(() => _open.contains(day) ? _open.remove(day) : _open.add(day));
     } else if (!wide) {
       final open = _opener(e);
@@ -163,16 +164,16 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
     final l = context.l10n;
     final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     final log = ref.watch(activityLogProvider);
-    final days = groupLog(log.entries, _filter);
+    final sections = groupLogSections(log.entries, _area, log.attention);
     // A filter may show nothing of the first page: read on until it does (not when it has no line at all).
-    if (days.isEmpty &&
+    if (sections.days.isEmpty &&
         log.entries.isNotEmpty &&
         log.hasMore &&
-        (log.counts[_filter] ?? 0) > 0) {
+        (log.counts[_area] ?? 0) > 0) {
       Future.microtask(ref.read(activityLogProvider.notifier).loadMore);
     }
-    final sel = wide ? _selected(days) : null;
-    final list = _list(context, log, days, wide, sel);
+    final sel = wide ? _selected(sections) : null;
+    final list = _list(context, log, sections, wide, sel);
     return Scaffold(
       appBar: CcAppBar(
         title: l.activityLog,
@@ -227,7 +228,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
   Widget _list(
     BuildContext context,
     ActivityLogState log,
-    List<LogDay> days,
+    LogSections sections,
     bool wide,
     LogRow? sel,
   ) {
@@ -238,12 +239,45 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
     final proposals = ref.watch(proposalsProvider).value ?? const [];
     final showPending =
         proposals.isNotEmpty &&
-        (_filter == LogFilter.all || _filter == LogFilter.correction);
+        (_area == LogArea.all || _area == LogArea.songs);
     final unfinished = ref.watch(unfinishedImportsProvider).value ?? const [];
     final importing = unfinished.isNotEmpty;
     final running = unfinished.any((i) => i.state == ImportStatus.running);
+    final days = sections.days;
+    LogEntryCard card(LogRow row, DateTime? day) => LogEntryCard(
+      row: row,
+      expanded: _open.contains(day),
+      selected: wide ? sel != null && identical(sel.entry, row.entry) : null,
+      onTap: () => _tap(row, day, wide),
+      onHow: () => _how(row, wide),
+    );
+    Widget section(String label, int count, List<LogRow> rows, DateTime? day, {bool last = false}) =>
+        SliverMainAxisGroup(
+          slivers: [
+            PinnedHeaderSliver(child: _SectionHeader(label, count)),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+              sliver: SliverList.separated(
+                itemCount: rows.length,
+                separatorBuilder: (_, _) => const SizedBox(height: CcDims.gap8),
+                itemBuilder: (_, i) {
+                  if (last && i == rows.length - 1 && log.hasMore) {
+                    Future.microtask(ref.read(activityLogProvider.notifier).loadMore);
+                  }
+                  return card(rows[i], day);
+                },
+              ),
+            ),
+          ],
+        );
     return CustomScrollView(
       slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap4),
+            child: Text(l.logLead, style: theme.bodyMedium?.copyWith(color: context.cc.textMuted)),
+          ),
+        ),
         if (importing)
           SliverToBoxAdapter(
             child: Padding(
@@ -278,14 +312,10 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
           ),
         if (log.entries.isNotEmpty)
           SliverToBoxAdapter(
-            child: _Filters(
-              counts: log.counts,
-              selected: _filter,
-              onSelected: (f) => setState(() => _filter = f),
-            ),
+            child: _Filters(selected: _area, onSelected: (a) => setState(() => _area = a)),
           ),
         if (showPending) SliverToBoxAdapter(child: _Pending(proposals)),
-        if (days.isEmpty)
+        if (days.isEmpty && sections.attention.isEmpty)
           SliverToBoxAdapter(
             child: log.entries.isEmpty
                 ? EmptyState(
@@ -297,37 +327,15 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                     child: Text(l.logNoMatch, style: theme.bodyMedium),
                   ),
           ),
+        if (sections.attention.isNotEmpty)
+          section(l.logAttention, sections.attention.length, sections.attention, null),
         for (final (di, day) in days.indexed)
-          SliverMainAxisGroup(
-            slivers: [
-              PinnedHeaderSliver(
-                child: _DayHeader(logDayLabel(l, locale, day.day, now), day),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-                sliver: SliverList.separated(
-                  itemCount: day.rows.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: CcDims.gap8),
-                  itemBuilder: (_, i) {
-                    if (di == days.length - 1 &&
-                        i == day.rows.length - 1 &&
-                        log.hasMore) {
-                      Future.microtask(
-                        ref.read(activityLogProvider.notifier).loadMore,
-                      );
-                    }
-                    final row = day.rows[i];
-                    return LogEntryCard(
-                      row: row,
-                      expanded: _open.contains(day.day),
-                      selected: wide ? identical(sel, row) : null,
-                      onTap: () => _tap(row, day.day, wide),
-                      onHow: () => _how(row, wide),
-                    );
-                  },
-                ),
-              ),
-            ],
+          section(
+            logDayLabel(l, locale, day.day, now),
+            day.rows.fold(0, (a, r) => a + (r.group.isEmpty ? 1 : r.group.length)),
+            day.rows,
+            day.day,
+            last: di == days.length - 1,
           ),
         if (log.entries.isNotEmpty)
           SliverToBoxAdapter(
@@ -344,19 +352,15 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
   }
 }
 
-class _DayHeader extends ConsumerWidget {
-  const _DayHeader(this.label, this.day);
+class _SectionHeader extends ConsumerWidget {
+  const _SectionHeader(this.label, this.count);
 
   final String label;
-  final LogDay day;
+  final int count;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context).textTheme;
-    final n = day.rows.fold(
-      0,
-      (a, r) => a + (r.group.isEmpty ? 1 : r.group.length),
-    );
     // With a page backdrop the header is see-through (blurring what scrolls under it), not a solid box.
     // The blur follows the setting `blurredChrome` like BlurredChrome (off: solid).
     final backdrop = Theme.of(context).scaffoldBackgroundColor.a == 0 &&
@@ -372,7 +376,7 @@ class _DayHeader extends ConsumerWidget {
             ),
           ),
           Text(
-            context.l10n.logDayCount(n),
+            context.l10n.logDayCount(count),
             style: theme.bodySmall?.copyWith(color: context.cc.textMuted),
           ),
         ],
@@ -389,26 +393,19 @@ class _DayHeader extends ConsumerWidget {
 }
 
 class _Filters extends StatelessWidget {
-  const _Filters({
-    required this.counts,
-    required this.selected,
-    required this.onSelected,
-  });
+  const _Filters({required this.selected, required this.onSelected});
 
-  final Map<LogFilter, int> counts;
-  final LogFilter selected;
-  final ValueChanged<LogFilter> onSelected;
+  final LogArea selected;
+  final ValueChanged<LogArea> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    String name(LogFilter f) => switch (f) {
-      LogFilter.all => l.logFilterAll,
-      LogFilter.download => l.logFilterDownload,
-      LogFilter.library => l.logFilterLibrary,
-      LogFilter.enrich => l.logFilterEnrich,
-      LogFilter.correction => l.logFilterCorrections,
-      LogFilter.errors => l.logFilterErrors,
+    String name(LogArea a) => switch (a) {
+      LogArea.all => l.logAreaAll,
+      LogArea.songs => l.logAreaSongs,
+      LogArea.online => l.logAreaOnline,
+      LogArea.system => l.logAreaSystem,
     };
     return ShelfScroller(
       builder: (_, controller) => SingleChildScrollView(
@@ -420,17 +417,10 @@ class _Filters extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final f in LogFilter.values)
+          for (final a in LogArea.values)
             Padding(
               padding: const EdgeInsets.only(right: CcDims.gap8),
-              child: ChoiceChip(
-                avatar: f == LogFilter.errors
-                    ? const Icon(Icons.error_outline_rounded, size: 18)
-                    : null,
-                label: Text('${name(f)} ${counts[f]}'),
-                selected: selected == f,
-                onSelected: (_) => onSelected(f),
-              ),
+              child: ChoiceChip(label: Text(name(a)), selected: selected == a, onSelected: (_) => onSelected(a)),
             ),
         ],
       ),

@@ -3013,15 +3013,9 @@
   "logToday": "Today",
   "logYesterday": "Yesterday",
   "logDayCount": "{count, plural, one{1 entry} other{{count} entries}}",
-  "logRetention": "The log keeps the last 30 days.",
+  "logRetention": "The log keeps the last 30 days. Listens are not here: they are in History.",
   "logNoMatch": "No entries with this filter.",
   "logPickEntry": "Pick an entry to see its details.",
-  "logFilterAll": "All",
-  "logFilterDownload": "Downloads",
-  "logFilterLibrary": "Library",
-  "logFilterEnrich": "Enrichment",
-  "logFilterCorrections": "Corrections",
-  "logFilterErrors": "Errors",
   "logFailedLabel": "Failed",
   "logStoppedLabel": "Stopped",
   "logClearMenu": "Clear log",
@@ -6547,5 +6541,15 @@
     }
   },
   "historyActionFailed": "That didn’t work. Try again.",
-  "historyUndoGone": "The track is gone: the play could not go back into the history."
+  "historyUndoGone": "The track is gone: the play could not go back into the history.",
+  "logAreaAll": "All",
+  "logAreaSongs": "Tracks",
+  "logAreaOnline": "Online",
+  "logAreaSystem": "System",
+  "logAttention": "Needs a look",
+  "logLead": "What the app did in the last 30 days.",
+  "logUnknownTitle": "Unknown activity",
+  "logUnknownSub": "written by a newer version of the app",
+  "logNoCause": "The cause was not recorded: the entry comes from an old version of the app.",
+  "logNoCauseShort": "cause not recorded"
 }

@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/activity_log_providers.dart';
 import '../../../providers/activity_providers.dart';
+import 'download_fail_text.dart';
 import '../../../providers/online_providers.dart' show trackCorrectionsProvider;
 import '../../../providers/share_providers.dart' show deviceNameProvider;
 import '../../../services/audio/codecore_audio_handler.dart' show PlaybackFailureReason;
@@ -35,6 +36,9 @@ class LogText {
     this.chips = const [],
     this.how = const [],
     this.tech,
+    this.cause,
+    this.why,
+    this.outcome = LogOutcome.done,
   });
 
   final String title, detail;
@@ -43,9 +47,38 @@ class LogText {
 
   /// The exact message (it may name a command), only in the detail.
   final String? tech;
+
+  /// A failed download: the short cause of the row and the sentence of the detail.
+  final String? cause, why;
+
+  /// How the line ended ([outcomeOf]).
+  final LogOutcome outcome;
+
+  LogText _ended(LogOutcome o) =>
+      LogText(title, detail, chips: chips, how: how, tech: tech, cause: cause, why: why, outcome: o);
 }
 
-LogText logText(AppLocalizations l, LogEntry e) {
+LogText logText(AppLocalizations l, LogEntry e) => _logText(l, e)._ended(outcomeOf(e));
+
+/// The steps that bring yt-dlp up to date; the button exists on desktop only (Android does it itself).
+List<String> _ytDlpSteps(AppLocalizations l) => [
+  if (isDesktop) ...[l.logHowSettings(l.navSettings, '${l.settingsPageOnline}, ${settingsAdvancedTitle(l, SettingsAdvanced.av8)}'), l.logHowUpdate(l.ytDlpUpdate)],
+];
+
+LogText _downloadFailed(AppLocalizations l, LogEntry e, String name) {
+  final fail = downloadFailText(l, e.detail, update: _ytDlpSteps(l));
+  return LogText(
+    l.logDlFailed,
+    name,
+    how: fail?.how ?? const [],
+    tech: fail == null ? null : '${e.detail!['reason']}',
+    cause: fail?.cause ?? l.logNoCauseShort,
+    why: fail?.cause ?? l.logNoCause,
+  );
+}
+
+LogText _logText(AppLocalizations l, LogEntry e) {
+  if (e.unknownKind) return LogText(l.logUnknownTitle, l.logUnknownSub);
   final i = e.item;
   if (e.revertible) return LogText(l.logCorrectionTitle, '');
   if (e.correction != null) {
@@ -74,7 +107,7 @@ LogText logText(AppLocalizations l, LogEntry e) {
       : LogText(title, sub, chips: chips);
   if (e.progress) return LogText(l.activityImport(name, i.done, i.total), '');
   return switch (i.kind) {
-    ActivityKind.download => LogText(e.failed ? l.logDlFailed : l.logDlDone, name),
+    ActivityKind.download => e.failed ? _downloadFailed(l, e, name) : LogText(l.logDlDone, name),
     ActivityKind.transfer =>
       e.failed
           ? LogText(l.logTransferFailed, name)
@@ -150,10 +183,7 @@ LogText _importText(AppLocalizations l, LogEntry e) {
   final name = e.importName ?? '';
   final kind = e.event!;
   final resume = l.logHowResume(l.csvImportResume);
-  // The update button exists on desktop only (Android updates yt-dlp by itself).
-  final update = [
-    if (isDesktop) ...[l.logHowSettings(l.navSettings, '${l.settingsPageOnline}, ${settingsAdvancedTitle(l, SettingsAdvanced.av8)}'), l.logHowUpdate(l.ytDlpUpdate)],
-  ];
+  final update = _ytDlpSteps(l);
   LogText fail(String title, String why, List<String> how) =>
       LogText(title, why, how: how, tech: importStopText(l, kind));
   return switch (kind) {
@@ -166,13 +196,6 @@ LogText _importText(AppLocalizations l, LogEntry e) {
     ImportEventKind.failing => fail(l.logImportPaused, l.logWhyFailing, [l.logHowOnline, ...update, resume]),
   };
 }
-
-IconData logIcon(LogFilter category) => switch (category) {
-  LogFilter.download => Icons.download_done_rounded,
-  LogFilter.enrich => Icons.auto_fix_high_rounded,
-  LogFilter.correction => Icons.edit_note_rounded,
-  _ => Icons.library_music_outlined,
-};
 
 String logDayLabel(AppLocalizations l, String locale, DateTime day, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
@@ -333,6 +356,7 @@ class LogEntryCard extends StatelessWidget {
       fmt.format(e.at),
       title,
       text.detail,
+      if (!grouped) text.cause ?? '',
       if (e.revertible)
         l.logCorrectionSem(
           CorrectionLines.ident(l, e.oldIdent),
@@ -363,7 +387,7 @@ class LogEntryCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(right: CcDims.gap12, top: CcDims.gap2),
                     child: Icon(
-                      logIcon(e.category),
+                      logKindIcon(e.kind),
                       color: e.failed ? cc.error : cc.accentSoft,
                     ),
                   ),
@@ -376,6 +400,8 @@ class LogEntryCard extends StatelessWidget {
                           Padding(padding: const EdgeInsets.only(top: CcDims.gap4), child: CorrectionLines(e))
                         else if (text.detail.isNotEmpty && !grouped)
                           Text(text.detail, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
+                        if (text.cause != null && !grouped)
+                          Text(text.cause!, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
                         if (e.failed || e.stopped || text.chips.isNotEmpty)
                           Padding(padding: const EdgeInsets.only(top: CcDims.gap6), child: LogChips(e, text)),
                       ],
@@ -480,6 +506,10 @@ class LogDetail extends ConsumerWidget {
             const SizedBox(height: CcDims.gap12),
             Text(text.detail, style: theme.bodyLarge),
           ],
+          if (text.why != null) ...[
+            const SizedBox(height: CcDims.gap6),
+            Text(text.why!, style: theme.bodyMedium),
+          ],
           if (entry.failed || entry.stopped || text.chips.isNotEmpty) ...[
             const SizedBox(height: CcDims.gap12),
             LogChips(entry, text),
@@ -515,7 +545,7 @@ class LogDetail extends ConsumerWidget {
                 context,
                 ReportIssueScreen(
                   title: redactForReport(ref, group.isEmpty ? text.title : l.logDlGroup(group.length)),
-                  details: redactForReport(ref, [text.detail, ?sources, ?text.tech].where((s) => s.isNotEmpty).join('\n')),
+                  details: redactForReport(ref, [text.detail, ?text.why, ?sources, ?text.tech].where((s) => s.isNotEmpty).join('\n')),
                 ),
               ),
               icon: const Icon(Icons.bug_report_outlined),

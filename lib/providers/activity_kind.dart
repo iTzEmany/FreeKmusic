@@ -1,0 +1,21 @@
+/// The kinds of line of the Activity centre; the names are stored in the Registro.
+enum ActivityKind {
+  scan,
+  enrich,
+  download,
+  transfer,
+  import,
+  cleanup,
+  releases,
+  secondOpinion,
+  podcastRefresh,
+  radio,
+  enrichBackground,
+  genreReread,
+  artistCountries,
+  ytDlp,
+  playbackFailed,
+  backup,
+  vanished,
+  offline,
+}

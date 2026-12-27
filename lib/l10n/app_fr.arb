@@ -3258,15 +3258,9 @@
   "logToday": "Aujourd’hui",
   "logYesterday": "Hier",
   "logDayCount": "{count, plural, =0{0 entrées} one{1 entrée} other{{count} entrées}}",
-  "logRetention": "Le journal garde les 30 derniers jours.",
+  "logRetention": "Le journal garde les 30 derniers jours. Les écoutes n’y sont pas : elles sont dans l’historique.",
   "logNoMatch": "Aucune entrée avec ce filtre.",
   "logPickEntry": "Choisissez une entrée pour voir les détails.",
-  "logFilterAll": "Tout",
-  "logFilterDownload": "Téléchargements",
-  "logFilterLibrary": "Bibliothèque",
-  "logFilterEnrich": "Enrichissement",
-  "logFilterCorrections": "Corrections",
-  "logFilterErrors": "Erreurs",
   "logFailedLabel": "Échec",
   "logStoppedLabel": "Arrêté",
   "logClearMenu": "Vider le journal",
@@ -6754,5 +6748,15 @@
     }
   },
   "historyActionFailed": "L’opération a échoué. Réessayez.",
-  "historyUndoGone": "Le titre n’est plus là : l’écoute n’a pas pu revenir dans l’historique."
+  "historyUndoGone": "Le titre n’est plus là : l’écoute n’a pas pu revenir dans l’historique.",
+  "logAreaAll": "Tout",
+  "logAreaSongs": "Titres",
+  "logAreaOnline": "En ligne",
+  "logAreaSystem": "Système",
+  "logAttention": "À vérifier",
+  "logLead": "Ce que l’appli a fait ces 30 derniers jours.",
+  "logUnknownTitle": "Activité inconnue",
+  "logUnknownSub": "écrite par une version plus récente de l’appli",
+  "logNoCause": "La cause n’a pas été enregistrée : l’entrée vient d’une ancienne version de l’appli.",
+  "logNoCauseShort": "cause non enregistrée"
 }

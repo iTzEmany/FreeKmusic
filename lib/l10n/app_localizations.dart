@@ -9193,7 +9193,7 @@ abstract class AppLocalizations {
   /// No description provided for @logRetention.
   ///
   /// In it, this message translates to:
-  /// **'Il registro tiene gli ultimi 30 giorni.'**
+  /// **'Il Registro tiene gli ultimi 30 giorni. Gli ascolti non ci sono: stanno in Cronologia.'**
   String get logRetention;
 
   /// No description provided for @logNoMatch.
@@ -9207,42 +9207,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scegli una voce per vedere i dettagli.'**
   String get logPickEntry;
-
-  /// No description provided for @logFilterAll.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutto'**
-  String get logFilterAll;
-
-  /// No description provided for @logFilterDownload.
-  ///
-  /// In it, this message translates to:
-  /// **'Download'**
-  String get logFilterDownload;
-
-  /// No description provided for @logFilterLibrary.
-  ///
-  /// In it, this message translates to:
-  /// **'Libreria'**
-  String get logFilterLibrary;
-
-  /// No description provided for @logFilterEnrich.
-  ///
-  /// In it, this message translates to:
-  /// **'Arricchimento'**
-  String get logFilterEnrich;
-
-  /// No description provided for @logFilterCorrections.
-  ///
-  /// In it, this message translates to:
-  /// **'Correzioni'**
-  String get logFilterCorrections;
-
-  /// No description provided for @logFilterErrors.
-  ///
-  /// In it, this message translates to:
-  /// **'Errori'**
-  String get logFilterErrors;
 
   /// No description provided for @logFailedLabel.
   ///
@@ -18501,6 +18465,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il brano non c’è più: l’ascolto non è tornato nella cronologia.'**
   String get historyUndoGone;
+
+  /// No description provided for @logAreaAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto'**
+  String get logAreaAll;
+
+  /// No description provided for @logAreaSongs.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani'**
+  String get logAreaSongs;
+
+  /// No description provided for @logAreaOnline.
+  ///
+  /// In it, this message translates to:
+  /// **'Online'**
+  String get logAreaOnline;
+
+  /// No description provided for @logAreaSystem.
+  ///
+  /// In it, this message translates to:
+  /// **'Sistema'**
+  String get logAreaSystem;
+
+  /// No description provided for @logAttention.
+  ///
+  /// In it, this message translates to:
+  /// **'Da guardare'**
+  String get logAttention;
+
+  /// No description provided for @logLead.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa ha fatto l’app, negli ultimi 30 giorni.'**
+  String get logLead;
+
+  /// No description provided for @logUnknownTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Attività sconosciuta'**
+  String get logUnknownTitle;
+
+  /// No description provided for @logUnknownSub.
+  ///
+  /// In it, this message translates to:
+  /// **'scritta da una versione più nuova dell’app'**
+  String get logUnknownSub;
+
+  /// No description provided for @logNoCause.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è stata registrata la causa: la voce è di una versione vecchia dell’app.'**
+  String get logNoCause;
+
+  /// No description provided for @logNoCauseShort.
+  ///
+  /// In it, this message translates to:
+  /// **'causa non registrata'**
+  String get logNoCauseShort;
 }
 
 class _AppLocalizationsDelegate

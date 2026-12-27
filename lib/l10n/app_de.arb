@@ -3013,15 +3013,9 @@
   "logToday": "Heute",
   "logYesterday": "Gestern",
   "logDayCount": "{count, plural, one{1 Eintrag} other{{count} Einträge}}",
-  "logRetention": "Das Protokoll behält die letzten 30 Tage.",
+  "logRetention": "Das Protokoll behält die letzten 30 Tage. Gehörtes steht nicht hier, sondern im Verlauf.",
   "logNoMatch": "Keine Einträge mit diesem Filter.",
   "logPickEntry": "Wähle einen Eintrag, um Details zu sehen.",
-  "logFilterAll": "Alle",
-  "logFilterDownload": "Downloads",
-  "logFilterLibrary": "Mediathek",
-  "logFilterEnrich": "Anreicherung",
-  "logFilterCorrections": "Korrekturen",
-  "logFilterErrors": "Fehler",
   "logFailedLabel": "Fehlgeschlagen",
   "logStoppedLabel": "Angehalten",
   "logClearMenu": "Protokoll leeren",
@@ -6544,5 +6538,15 @@
     }
   },
   "historyActionFailed": "Das hat nicht geklappt. Versuche es erneut.",
-  "historyUndoGone": "Der Titel ist nicht mehr da: Die Wiedergabe konnte nicht in den Verlauf zurück."
+  "historyUndoGone": "Der Titel ist nicht mehr da: Die Wiedergabe konnte nicht in den Verlauf zurück.",
+  "logAreaAll": "Alles",
+  "logAreaSongs": "Titel",
+  "logAreaOnline": "Online",
+  "logAreaSystem": "System",
+  "logAttention": "Ansehen",
+  "logLead": "Was die App in den letzten 30 Tagen getan hat.",
+  "logUnknownTitle": "Unbekannte Aktivität",
+  "logUnknownSub": "von einer neueren Version der App geschrieben",
+  "logNoCause": "Die Ursache wurde nicht erfasst: Der Eintrag stammt von einer alten Version der App.",
+  "logNoCauseShort": "Ursache nicht erfasst"
 }

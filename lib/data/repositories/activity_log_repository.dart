@@ -43,6 +43,23 @@ class ActivityLogRepository {
         detail: Value(detail),
       ));
 
+  /// Rewrites only the `detail` of row [id].
+  Future<void> setDetail(int id, String detail) =>
+      (_db.update(_db.activityLogRows)..where((r) => r.id.equals(id))).write(ActivityLogRowsCompanion(detail: Value(detail)));
+
+  /// The lines to look at since [sinceMs], newest first: failed, stopped, unanswered or with songs
+  /// not found; never a retried one or a running count. Keep in step with `outcomeOf`.
+  Future<List<ActivityLogRow>> attention({required int sinceMs}) => (_db.select(_db.activityLogRows)
+        ..where((r) => r.at.isBiggerOrEqualValue(sinceMs) & const CustomExpression<bool>(
+              "CASE WHEN json_valid(detail) THEN json_extract(detail, '\$.retried') IS NOT 1 "
+              "AND json_extract(detail, '\$.progress') IS NOT 1 "
+              "AND (failed <> 0 OR json_extract(detail, '\$.stopped') IS 1 OR json_extract(detail, '\$.noAnswer') IS 1 "
+              "OR (kind = 'enrich' AND COALESCE(json_extract(detail, '\$.notFound'), 0) > 0)) "
+              'ELSE failed <> 0 END',
+            ))
+        ..orderBy([(r) => OrderingTerm.desc(r.at), (r) => OrderingTerm.desc(r.id)]))
+      .get();
+
   /// The import line whose detail carries [key] (null = none yet).
   Future<int?> idOfImport(String key) async {
     final r = await (_db.select(_db.activityLogRows)
