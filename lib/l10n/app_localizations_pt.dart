@@ -2628,11 +2628,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get historyClear => 'Esvaziar histórico';
 
   @override
-  String get historyClearTitle => 'Esvaziar o histórico?';
+  String get historyClearTitle => 'Esvaziar o histórico deste dispositivo?';
 
   @override
   String get historyClearBody =>
-      'Apenas a lista de reproduções é esvaziada: os contadores, os favoritos e as playlists ficam como estão.';
+      'Todas as reproduções são removidas, também das estatísticas. Os favoritos, as playlists e os contadores das faixas ficam. Os seus outros dispositivos mantêm o histórico deles.';
 
   @override
   String get historyCleared => 'Histórico limpo';

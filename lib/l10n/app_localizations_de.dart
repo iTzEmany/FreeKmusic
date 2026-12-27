@@ -2603,11 +2603,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historyClear => 'Verlauf leeren';
 
   @override
-  String get historyClearTitle => 'Verlauf leeren?';
+  String get historyClearTitle => 'Verlauf dieses Geräts leeren?';
 
   @override
   String get historyClearBody =>
-      'Geleert wird nur die Liste der Wiedergaben: Zähler, Favoriten und Playlists bleiben unverändert.';
+      'Alle Wiedergaben werden entfernt, auch aus den Statistiken. Favoriten, Playlists und die Zähler der Titel bleiben. Deine anderen Geräte behalten ihren Verlauf.';
 
   @override
   String get historyCleared => 'Verlauf geleert';

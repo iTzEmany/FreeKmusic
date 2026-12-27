@@ -1202,6 +1202,15 @@ void main() {
     await db.close();
   });
 
+  test('pruneSyncTombstones keeps the marks of the history, however old', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    for (final kind in kLocalTombstoneKinds) {
+      await db.into(db.syncTombstones).insert(SyncTombstonesCompanion.insert(kind: kind, key: '1', deletedAt: const Value(1)));
+    }
+    expect(await db.pruneSyncTombstones(), 0);
+    await db.close();
+  });
+
   test('a v27 database gets empty device_inventories and device_tracks, existing rows unchanged', () async {
     final db = AppDatabase(
       NativeDatabase.memory(

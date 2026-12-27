@@ -1,6 +1,10 @@
 import 'package:drift/drift.dart';
 
+import '../../core/clock.dart';
 import '../db/app_database.dart';
+import '../db/chunked.dart';
+import '../db/tables.dart' show TombstoneKind, kPlaysClearedKey;
+import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
 
 /// The listening history (`plays`): one row per listen that counted as played.
@@ -39,29 +43,6 @@ class PlayHistoryRepository {
     final c = _db.plays.id.count();
     final row = await (_db.selectOnly(_db.plays)..addColumns([c])).getSingle();
     return row.read(c) ?? 0;
-  }
-
-  /// The newest [limit] listens (older than [beforePlayedAt] when given), with
-  /// their track, most recent first. Missing and hidden tracks are left out.
-  Stream<List<HistoryEntry>> watchHistory({int limit = 200, int? beforePlayedAt}) {
-    final q = _db.select(_db.plays).join([
-      innerJoin(_db.tracks, _db.tracks.id.equalsExp(_db.plays.trackId)),
-    ])
-      ..where(_db.tracks.missing.equals(false) &
-          _db.tracks.ignored.equals(false) &
-          _db.tracks.kind.isIn(listenKinds) &
-          (beforePlayedAt == null
-              ? const Constant(true)
-              : _db.plays.playedAt.isSmallerThanValue(beforePlayedAt)))
-      ..orderBy([
-        OrderingTerm.desc(_db.plays.playedAt),
-        OrderingTerm.desc(_db.plays.id),
-      ])
-      ..limit(limit);
-    return q.watch().map((rows) => [
-          for (final r in rows)
-            HistoryEntry(r.readTable(_db.plays), r.readTable(_db.tracks)),
-        ]);
   }
 
   /// «Un anno fa oggi» (R-363): for each past year since the first listen, the
@@ -122,9 +103,55 @@ class PlayHistoryRepository {
     ];
   }
 
-  /// Forgets the history. Only `plays`: play counts, favourites and
-  /// playlists are not touched.
-  Future<int> clear() => _db.delete(_db.plays).go();
+  /// «Togli»: deletes the listens and marks their instants in one transaction, so a sync does not bring them back
+  /// here (the mark never leaves the device). Play counts stay. Returns the removed rows, for [restore].
+  Future<List<Play>> remove(List<int> playIds) => _db.transaction(() async {
+        final rows = await inChunks(playIds, (c) => (_db.select(_db.plays)..where((p) => p.id.isIn(c))).get());
+        final marks = SyncTombstoneRepository(_db);
+        for (final r in rows) {
+          await marks.record(TombstoneKind.play, '${r.playedAt}');
+        }
+        for (final chunk in chunked(playIds)) {
+          await (_db.delete(_db.plays)..where((p) => p.id.isIn(chunk))).go();
+        }
+        return rows;
+      });
+
+  /// «Annulla»: puts [rows] back with their ids and drops their marks. A row whose mark is gone (cleared since, or
+  /// already brought back by a backup) or whose track is gone is left out.
+  Future<void> restore(List<Play> rows) => _db.transaction(() async {
+        final marks = SyncTombstoneRepository(_db);
+        final back = [
+          for (final r in rows)
+            if (await marks.deletedAt(TombstoneKind.play, '${r.playedAt}') != null &&
+                await (_db.select(_db.tracks)..where((t) => t.id.equals(r.trackId))).getSingleOrNull() != null)
+              r,
+        ];
+        for (final r in back) {
+          await _db.into(_db.plays).insert(r, mode: InsertMode.insertOrIgnore);
+          await marks.clear(TombstoneKind.play, '${r.playedAt}');
+        }
+      });
+
+  /// «Svuota»: forgets every listen here and marks the moment, so a sync brings none of them back. Play counts,
+  /// favourites and playlists are not touched. Returns how many listens went.
+  Future<int> clear() => _db.transaction(() async {
+        final now = nowMs();
+        // Dated ahead of now (a wrong clock): the date of the clear does not cover them, a mark each does.
+        final ahead = await (_db.select(_db.plays)..where((p) => p.playedAt.isBiggerThanValue(now))).get();
+        final gone = await _db.delete(_db.plays).go();
+        final marks = SyncTombstoneRepository(_db);
+        await _db.customUpdate(
+          'DELETE FROM sync_tombstones WHERE kind = ? AND CAST(key AS INTEGER) <= ?',
+          variables: [Variable.withString(TombstoneKind.play), Variable.withInt(now)],
+          updates: {_db.syncTombstones},
+        );
+        await marks.record(TombstoneKind.playsCleared, kPlaysClearedKey, at: now);
+        for (final r in ahead) {
+          await marks.record(TombstoneKind.play, '${r.playedAt}', at: now);
+        }
+        return gone;
+      });
 }
 
 /// Fewest tracks a «Un anno fa oggi» group needs.

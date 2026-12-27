@@ -10,6 +10,7 @@ import '../backup/track_resolver.dart';
 import '../db/app_database.dart';
 import 'backup_merge_helpers.dart';
 import '../db/chunked.dart';
+import '../db/tables.dart' show TombstoneKind;
 import 'podcast_repository.dart';
 import './stream_row_repository.dart';
 import 'track_kinds.dart';
@@ -17,6 +18,9 @@ import 'track_write_repository.dart';
 
 class TablesMergeReport {
   int playsAdded = 0;
+
+  /// Instants of the backup's listens that are here after the merge.
+  final playsHere = <int>{};
 
   /// Plays whose track is not on this device: skipped (D-546).
   int playsUnlinked = 0;
@@ -46,7 +50,15 @@ Future<TablesMergeReport> mergeBackupTables(
   if (data.error != null) AppLog.e('backup db unreadable: ${data.error}');
   // Which cover files exist, listed once off the UI isolate.
   final covers = coversDir == null ? const <String>{} : await _coverNames(coversDir);
-  return mergeTablesData(db, data, resolver, covers: covers);
+  // «Unisci» asks for the data back: listens removed here come back and lose their mark. Only here: a sync, which
+  // goes through [mergeTablesData] too, never drops one.
+  return db.transaction(() async {
+    final report = await mergeTablesData(db, data, resolver, covers: covers);
+    for (final chunk in chunked([for (final at in report.playsHere) '$at'])) {
+      await (db.delete(db.syncTombstones)..where((t) => t.kind.equals(TombstoneKind.play) & t.key.isIn(chunk))).go();
+    }
+    return report;
+  });
 }
 
 /// The merge of [mergeBackupTables] over rows already read: the backup's file, or what a device of the user
@@ -95,7 +107,9 @@ Future<void> _plays(AppDatabase db, BackupDbData data, Map<int, int> tracks, Tab
       report.playsUnlinked++;
       continue;
     }
-    if (at == null || !seen.add((local, at))) continue;
+    if (at == null) continue;
+    report.playsHere.add(at);
+    if (!seen.add((local, at))) continue;
     rows.add(PlaysCompanion.insert(
       trackId: local,
       playedAt: at,

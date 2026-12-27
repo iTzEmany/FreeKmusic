@@ -2601,11 +2601,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyClear => 'Vaciar historial';
 
   @override
-  String get historyClearTitle => '¿Vaciar el historial?';
+  String get historyClearTitle => '¿Vaciar el historial de este dispositivo?';
 
   @override
   String get historyClearBody =>
-      'Solo se vacía la lista de reproducciones: los contadores, los favoritos y las listas se quedan como están.';
+      'Se quitan todas las reproducciones, también de las estadísticas. Los favoritos, las listas y los contadores de las canciones se quedan. Tus otros dispositivos conservan su historial.';
 
   @override
   String get historyCleared => 'Historial vaciado';

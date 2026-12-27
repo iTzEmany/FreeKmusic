@@ -77,10 +77,13 @@ class AppDatabase extends _$AppDatabase {
     ));
 
   /// Drops the tombstones older than [kTombstoneKeep] (at start-up); returns how many.
-  /// A tombstone with `deleted_at <= 0` is left alone (not a real date).
+  /// A tombstone with `deleted_at <= 0` is left alone (not a real date), and so are the marks of the history
+  /// ([kLocalTombstoneKinds]): without them the listens would come back.
   Future<int> pruneSyncTombstones() => (delete(syncTombstones)
         ..where((t) =>
-            t.deletedAt.isSmallerThanValue(nowMs() - kTombstoneKeep.inMilliseconds) & t.deletedAt.isBiggerThanValue(0)))
+            t.kind.isNotIn(kLocalTombstoneKinds) &
+            t.deletedAt.isSmallerThanValue(nowMs() - kTombstoneKeep.inMilliseconds) &
+            t.deletedAt.isBiggerThanValue(0)))
       .go();
 
   @override

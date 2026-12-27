@@ -24,7 +24,6 @@ import '../../widgets/alpha_scroller.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../theme/tokens.dart';
 
-const _block = 200;
 const _headerExtent = 56.0;
 
 /// What was listened to, newest first, grouped by day. Listens come in blocks
@@ -38,7 +37,6 @@ class HistoryScreen extends ConsumerStatefulWidget {
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   final _scroll = ScrollController();
-  int _limit = _block;
 
   @override
   void initState() {
@@ -54,11 +52,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     super.dispose();
   }
 
-  /// Asks for the next block, but only when the last one came back full.
-  void _more() {
-    final shown = ref.read(historyProvider(_limit)).value?.length ?? 0;
-    if (shown >= _limit) setState(() => _limit += _block);
-  }
+  /// Asks for the next block; a failed one is asked again.
+  void _more() => ref.read(historyBlocksProvider.notifier).loadMore(retry: true);
 
   String _dayLabel(BuildContext context, DateTime day) {
     final l = context.l10n;
@@ -90,7 +85,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final history = ref.watch(historyProvider(_limit));
+    final history = ref.watch(historyBlocksProvider);
     final on = ref.watch(settingsProvider.select((s) => s.recordHistory));
     final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final ctrl = ref.read(playerControllerProvider);
@@ -104,15 +99,16 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           IconButton(
             tooltip: l.historyClear,
             icon: const Icon(Icons.delete_sweep_outlined),
-            onPressed: (history.value ?? const []).isEmpty ? null : _clear,
+            onPressed: (history.value?.entries ?? const []).isEmpty ? null : _clear,
           ),
         ],
       ),
       body: PageFrame(
           child: AsyncBody(
             value: history,
-            onRetry: () => ref.invalidate(historyProvider(_limit)),
-            data: (entries) {
+            onRetry: () => ref.invalidate(historyBlocksProvider),
+            data: (blocks) {
+              final entries = blocks.entries;
               if (entries.isEmpty) {
                 return EmptyState(
                   icon: Icons.history_rounded,

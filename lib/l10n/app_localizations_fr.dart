@@ -2635,11 +2635,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historyClear => 'Vider l’historique';
 
   @override
-  String get historyClearTitle => 'Vider l’historique ?';
+  String get historyClearTitle => 'Vider l’historique de cet appareil ?';
 
   @override
   String get historyClearBody =>
-      'Seule la liste des écoutes est vidée : les compteurs, les favoris et les playlists restent tels quels.';
+      'Toutes les écoutes sont retirées, des statistiques aussi. Les favoris, les playlists et les compteurs des titres restent. Vos autres appareils gardent leur historique.';
 
   @override
   String get historyCleared => 'Historique vidé';

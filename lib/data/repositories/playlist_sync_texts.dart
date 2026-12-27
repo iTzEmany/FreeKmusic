@@ -101,7 +101,8 @@ mixin _PlaylistSyncTexts {
       remote.isEmpty ? Future.value(remote) : _newTexts(remote, _lookup(resolver));
 
   /// [remote] cut to what this device lacks, by the rules of the merge that writes it ([apply]): a listen not here
-  /// (same track and moment), a text for a field that is empty here. A
+  /// (same track and moment) and neither removed nor cleared here (the one place of that filter, so the preview
+  /// does not count it), a text for a field that is empty here. A
   /// track this library does not have is left out. [plays] false (the history is off here): no listen is kept. Only
   /// so the plan shows what would change; the merge decides.
   Future<TablesBundle> newTables(TablesBundle remote, TrackResolver resolver,
@@ -110,8 +111,15 @@ mixin _PlaylistSyncTexts {
     final idOf = _lookup(resolver);
     final texts = await _newTexts(remote.texts, idOf, incoming);
     final seen = {for (final r in await _db.select(_db.plays).get()) (r.trackId, r.playedAt)};
+    final marks = await (_db.select(_db.syncTombstones)..where((t) => t.kind.isIn(kLocalTombstoneKinds))).get();
+    final removed = {
+      for (final m in marks)
+        if (m.kind == TombstoneKind.play) int.tryParse(m.key),
+    };
+    final clearedAt = marks.where((m) => m.kind == TombstoneKind.playsCleared).firstOrNull?.deletedAt;
     final newPlays = <PlayEntry>[];
     for (final p in plays ? remote.plays : const <PlayEntry>[]) {
+      if (removed.contains(p.playedAt) || (clearedAt != null && p.playedAt <= clearedAt)) continue;
       final id = await idOf(p.ref);
       if (id != null && seen.add((id, p.playedAt))) newPlays.add(p);
     }

@@ -2596,11 +2596,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get historyClear => 'Svuota cronologia';
 
   @override
-  String get historyClearTitle => 'Svuotare la cronologia?';
+  String get historyClearTitle =>
+      'Svuotare la cronologia di questo dispositivo?';
 
   @override
   String get historyClearBody =>
-      'Si svuota solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.';
+      'Si rimuovono tutti gli ascolti, anche dalle statistiche. Preferiti, playlist e conteggi dei brani restano. Gli altri tuoi dispositivi tengono la loro cronologia.';
 
   @override
   String get historyCleared => 'Cronologia svuotata';

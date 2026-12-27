@@ -86,7 +86,7 @@ void main() {
     await tester.runAsync(() => h.db.customUpdate('UPDATE tracks SET play_count = 4'));
     await tester.tap(find.byTooltip('Svuota cronologia'));
     await _settle(tester);
-    expect(find.text('Svuotare la cronologia?'), findsOneWidget);
+    expect(find.text('Svuotare la cronologia di questo dispositivo?'), findsOneWidget);
     await tester.tap(find.text('Annulla'));
     await _settle(tester);
     expect(find.text('Song 1'), findsOneWidget, reason: 'cancelled');

@@ -4282,13 +4282,13 @@ abstract class AppLocalizations {
   /// No description provided for @historyClearTitle.
   ///
   /// In it, this message translates to:
-  /// **'Svuotare la cronologia?'**
+  /// **'Svuotare la cronologia di questo dispositivo?'**
   String get historyClearTitle;
 
   /// No description provided for @historyClearBody.
   ///
   /// In it, this message translates to:
-  /// **'Si svuota solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.'**
+  /// **'Si rimuovono tutti gli ascolti, anche dalle statistiche. Preferiti, playlist e conteggi dei brani restano. Gli altri tuoi dispositivi tengono la loro cronologia.'**
   String get historyClearBody;
 
   /// No description provided for @historyCleared.

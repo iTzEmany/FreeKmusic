@@ -15,7 +15,7 @@ import '../../core/online/credits.dart' show TrackCredit, TrackDetails;
 import '../../core/online/yt_types.dart' show YtResult;
 import 'stream_key.dart';
 import '../db/app_database.dart';
-import '../db/tables.dart' show TombstoneKind, kTombstoneKinds;
+import '../db/tables.dart' show TombstoneKind, kLocalTombstoneKinds, kTombstoneKinds;
 import 'backup_merge.dart' show mergeUserData;
 import 'backup_merge_tables.dart' show mergeTablesData;
 import 'credits_repository.dart';

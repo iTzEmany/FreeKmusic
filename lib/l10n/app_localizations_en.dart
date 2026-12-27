@@ -2592,11 +2592,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyClear => 'Clear history';
 
   @override
-  String get historyClearTitle => 'Clear the history?';
+  String get historyClearTitle => 'Clear the history of this device?';
 
   @override
   String get historyClearBody =>
-      'Only the list of listens is deleted: play counts, favorites and playlists stay as they are.';
+      'All listens are removed, from the statistics too. Favorites, playlists and track play counts stay. Your other devices keep their own history.';
 
   @override
   String get historyCleared => 'History cleared';
