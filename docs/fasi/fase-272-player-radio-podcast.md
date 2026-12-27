@@ -24,7 +24,7 @@ Regole: file ≤ 600 righe, `build` ≤ 150; testi nelle 6 lingue; errori con `A
   - Fatto quando: ogni stato del mockup ha un test; il tempo di nuova prova scritto è quello vero.
 - [x] 272.5 Mini player, computer e accessibilità
   - Mini player e finestra del computer coerenti con i due nuovi player (tavole «extra»); schermo 360×640, testo al 200 %, tema chiaro, tastiera e lettore dello schermo.
-- [ ] 272.6 Verifica sul telefono e documenti
+- [x] 272.6 Verifica sul telefono e documenti
   - Prova sul Redmi di radio con e senza titoli, episodio con e senza capitoli, rete spenta; foto accanto al mockup. Aggiornare `features.md`, guida e documenti d'area.
 
 ## Criteri di fine fase
