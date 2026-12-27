@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/file_db.dart';
 import '../../support/temp_dir.dart';
 
 // Task 259.2: a 1.9.2 backup with labels (tool/fixture_generators/gen_192_labels_test.dart, run on the tag) restored
@@ -43,7 +44,7 @@ void main() {
       await applyPendingRestore(dbFile: dbFile, staging: staging, prefs: prefs, coversDir: Directory(p.join(dir.path, 'covers')), schemaVersion: kSchemaVersion),
       isTrue,
     );
-    final db = AppDatabase(NativeDatabase(dbFile));
+    final db = fileDb(dbFile);
     addTearDown(db.close);
     return db;
   }

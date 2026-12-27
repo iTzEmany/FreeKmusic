@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../support/file_db.dart';
 import '../../support/temp_dir.dart';
 
 void main() {
@@ -40,7 +41,7 @@ void main() {
     });
     await seed.customStatement('VACUUM INTO ?', [live.path]);
     await seed.close();
-    final db = AppDatabase(NativeDatabase(live));
+    final db = fileDb(live);
     addTearDown(db.close);
     final covers = Directory(p.join(dir.path, 'covers'))..createSync();
     final jpeg = List<int>.generate(30 * 1024, (i) => (i * 31) % 256);

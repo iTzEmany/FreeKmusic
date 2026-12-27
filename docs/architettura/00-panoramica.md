@@ -242,7 +242,7 @@ Il glossario dei testi dell'interfaccia sta in `ui-e-design.md` § Testi.
 | Shuffle+ | Shuffle che inserisce brani simili/consigliati (`services/shuffle_plus/`) |
 | Smart playlist | Playlist a regole, calcolata al volo (`watchByRules`) |
 | «Da Shazam» | Playlist (`kShazamPlaylistName`) che raccoglie i brani condivisi da Shazam |
-| Registro | Log delle modifiche automatiche ai brani (`activity_log`) |
+| Registro | Ciò che ha fatto l’app negli ultimi 30 giorni (`activity_log`), comprese le modifiche automatiche ai brani |
 | `albumKey` / `coverKey` | Identità di un album / chiave della copertina (SHA-1 di `albumKey`) |
 | `artistKey` | Chiave normalizzata dell'artista, formato salvato (`lib/core/artist_key.dart`) |
 | Flavor `full` / `lite` | Android con o senza yt-dlp (`CODECORE_LITE=1`, `CODECORE_YOUTUBE=false`) |

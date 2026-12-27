@@ -3,7 +3,7 @@
 Con la casuale accesa, ogni tanto entra in coda un brano che **non hai**, simile alla lista che stai ascoltando: in «Canzoni rock» un rock, in «Blues» un blues. Suona in streaming, è segnato «Suggerito» e puoi scaricarlo.
 
 ## Come si fa
-1. Avvia una lista in casuale (playlist, album, artista, genere, Preferiti, Tutti i brani: almeno 5 brani).
+1. Avvia una lista in casuale (playlist, album, artista, genere, Preferiti, Tutti i brani: almeno 5 brani). La pagina di un genere in Libreria mostra i tuoi brani e, con Casuale+ acceso, i suggeriti online.
 2. Premi il pulsante della casuale in «In riproduzione»: **spenta → casuale → casuale+** (icona con «+»).
 3. Tieni premuto il pulsante per le impostazioni: quanto spesso (un suggerito ogni 3–10 brani, di serie **4**) e lo stato attuale (per esempio «In pausa: rete a consumo»).
 4. Sul brano suggerito (menu della riga o «In riproduzione»): **Scarica**, **Aggiungi a playlist** (lo scarica e lo aggiunge quando il file arriva), **Non mi piace** (salta e non te lo propone più), **Rimuovi dalla coda**.

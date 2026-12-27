@@ -32,7 +32,7 @@ Come è fatta la UI (`lib/ui/`): la shell con le schede e il dock, i token di de
 | `showMsg`, `showMsgOn`, `showQueued`, `CcSnackContent` | `show_msg.dart` | Ogni avviso. |
 | `showCcSheet`, `showCcActionSheet`, `CcAction` | `cc_sheet.dart` | Ogni foglio e ogni menu. |
 | `showConfirm`, `promptName` | `confirm.dart`, `prompt_name.dart` | Dialoghi di conferma e «scegli un nome». |
-| `DownloadBar` | `download_bar.dart` | L'unica barra di avanzamento di un download (`entryKey` = `<source>:<id>`): avanzamento, poi «Scaricato» per qualche secondo (D-697), poi il pulsante `idle`. |
+| `DownloadBar` | `download_bar.dart` | L'unica barra di avanzamento di un download (`entryKey` = `<source>:<id>`): avanzamento, poi «Scaricato» per qualche secondo (D-697), poi il pulsante `idle`. Nelle righe la percentuale sta nel segno. |
 | `CcAppBar` | `cc_app_bar.dart` | Barra della pagina (l'unico `AppBar(`). |
 | `AsyncBody<T>`, `RowsLoading`, `LoadError` | `async_body.dart`, `error_state.dart` | Caricamento, vuoto, errore, dati. |
 | `Skeleton`, `EmptyState`, `ErrorState` | `skeleton.dart`, `empty_state.dart`, `error_state.dart` | Segnaposto e stati. `EmptyState` ha sempre icona (`icon`, 32 dp, `textMuted`), testo (`message`, `help`) e, se serve, un'azione (`actionLabel`/`onAction`, anche una seconda), tutto in alto a sinistra. |
@@ -46,10 +46,13 @@ Come è fatta la UI (`lib/ui/`): la shell con le schede e il dock, i token di de
 | `growRoute` | `grow_route.dart` | Il player che cresce dal mini player. |
 | `ShrinkingHeader`, `CollectionHeader`, `AlphaScroller`, `SelectionBar` | file omonimi | Intestazioni che scorrono, indice alfabetico, barra di selezione. |
 | `ReleaseNotesView`, `ShareCard`, `shareCardMaker` | `release_notes_view.dart`, `share_card.dart`, `share_card_maker.dart` | Le novità di una versione (evidenza, novità, «Correzioni» chiuso, link a GitHub), condivise da `UpdatePage` («Aggiornamento disponibile», foglio a tutto schermo o dialogo a due colonne da `wideBreakpoint`) e `WhatsNewPage` («Aggiornata alla X», una volta dopo l'aggiornamento); la scheda di condivisione (D-712), sempre scura. |
-| `createPlaylistFlow`, `createTagFlow` | `create_flows.dart` | L'unico «crea playlist/tag». |
+| `createPlaylistFlow` | `create_flows.dart` | L'unico «crea playlist» (nuova, intelligente, CSV). |
+| `TabHeader`, `PageSearchBar` | `tab_header.dart`, `cc_search_field.dart` |
+| `LibraryMark`, `TrackMark` | `library_mark.dart`, `library_mark_actions.dart` | Il segno «+»/spunta di un brano (270.11): un solo widget, stato letto in blocco per la lista; durante lo scaricamento mostra la percentuale. Cuore = preferito. Niente pulsanti «Salva»/«Scarica» sulle righe: stanno nei tre puntini. | Testata di scheda con titolo e azioni; campo di ricerca sotto il titolo. |
+| `PageFrame`, `PageFrame.list` | `page_frame.dart` | Larghezza massima: griglie 1136, elenchi 960. |
 | `KaraokeVideoView`, `karaokeVideoBuilderProvider`, `KaraokeVideoFullscreen` | `widgets/karaoke_video_view.dart`, `widgets/karaoke_video_surface.dart`, `screens/now_playing/karaoke_video_fullscreen.dart` | Riquadro 16:9 del brano karaoke al posto di copertina e anello (`_PlayerCover`) e schermo intero. |
 
-La scrittura passa dagli Ops (`lib/providers/*_ops.dart`: `TrackOps`, `PlaylistOps`, `TagOps`, `FolderOps`, `FollowOps`, `RadioOps`, `PodcastOps`, `RomanizationOps`, `BackupOps`, `CoverOps`); la selezione da `selectionProvider` e `SelectionKey` (`lib/providers/selection_providers.dart`).
+La scrittura passa dagli Ops (`lib/providers/*_ops.dart`: `TrackOps`, `PlaylistOps`, `FolderOps`, `FollowOps`, `RadioOps`, `PodcastOps`, `RomanizationOps`, `BackupOps`, `CoverOps`); la selezione da `selectionProvider` e `SelectionKey` (`lib/providers/selection_providers.dart`).
 
 ### Localizzazione
 | Percorso | Ruolo |
@@ -86,7 +89,7 @@ La scrittura passa dagli Ops (`lib/providers/*_ops.dart`: `TrackOps`, `PlaylistO
 ## Come funziona
 
 ### Schede e dock
-Cerca ha tre sezioni (`SearchSection`: Musica, Podcast, Radio) in un `IndexedStack`: ogni sezione ha il suo campo, il suo scorrimento e il suo fuoco; la scelta sta in `searchSectionProvider` (solo in memoria, uscendo dalla scheda torna Musica) e la rete di Podcast e Radio parte solo con la sezione a schermo. Senza YouTube (`searchHasMusicProvider` falso) restano Podcast e Radio. «I tuoi artisti più ascoltati» si rilegge a ogni visita della scheda, non a ogni ascolto.
+Cerca ha tre sezioni (`SearchSection`: Musica, Podcast, Radio) in un `IndexedStack`: ogni sezione ha il suo campo, il suo scorrimento e il suo fuoco; all'avvio è Musica, e nella lite (`kEnableYoutube` falso) Musica non c'è e si parte da Podcast; la scelta sta in `searchSectionProvider` (solo in memoria, uscendo dalla scheda torna Musica) e la rete di Podcast e Radio parte solo con la sezione a schermo. Senza YouTube (`searchHasMusicProvider` falso) restano Podcast e Radio. «I tuoi artisti più ascoltati» si rilegge a ogni visita della scheda, non a ogni ascolto.
 
 Le schede sono quattro: Home, Cerca, Libreria, Impostazioni (`NavTab`). Memoria e Registro non hanno una scheda: si aprono dalle due schede dell’indice delle Impostazioni (il Registro anche dal foglio Attività). Ognuna ha il suo `Navigator`, quindi una pagina aperta dentro una scheda lascia visibili dock e mini player. Si aprono pagine con `ShellNav.open`, non con un `Navigator.push` sul navigator di radice; dal contesto del `TrackMenuHost` (un solo `ConsumerStatefulWidget` in `home`, vivo quanto l'app, da cui il menu ⋮ prende `context` e `ref`: niente `OverlayEntry` per menu; il `Rect` della riga, catturato all'apertura, arriva a `trackActions(anchor:)` per l'ancora del foglio di condivisione su iPad/desktop) `ShellNav.openOnTop` apre nella scheda attiva, o sulla radice solo se sopra la shell c'è già una route di radice (Now Playing). Toccare di nuovo la scheda attiva torna alla sua radice, ma una pagina che protegge l'uscita (modifiche non salvate, job in corso) chiede prima (`popToRoot`).
 - **Icona «Condividi» (145.4)**: `CollectionScaffold(onShare: (Rect?) => …)` mostra l'icona (48 dp, tooltip «Condividi») tra «Scarica» e il menu ⋮; nascosta se `onShare` è null (collezione vuota). Oggi la usano album, playlist e preferiti. Nel menu ⋮ del brano «Condividi» sta nel gruppo «Altro» con `anchor` della riga.
@@ -137,6 +140,8 @@ Sul desktop e sulle finestre larghe (`CcDims.wideBreakpoint`, 840) la shell dive
 - **Sfocatura**: `BlurredChrome` (`lib/ui/widgets/blurred_chrome.dart`) è l'unico effetto vetro, usato dal dock. Segue «Barre sfocate» (Aspetto, Altre opzioni): sfocatura 20, con `surface2` all'alfa del tema × 0,78.
 - **Superfici trasparenti**: nell'editor del tema solo Superficie 1, 2 e 3 hanno l'alfa, con minimo 20 % (`hasAlphaToken`, `_fit` in `custom_theme.dart`). Il contrasto si calcola sul colore composto sopra lo sfondo (`Color.alphaBlend`).
 - **Registro**: con un tema con immagine o gradiente l'intestazione fissa dei giorni non dipinge `cc.bg` ma sfoca la pagina sotto. Gli errori di riproduzione sono una voce `playbackFailed`, una sola se lo stesso brano fallisce di fila. Il testo del motivo viene da `playbackReasonText`.
+- **Registro (fase 269)**: il `detail` di una voce ha campi in più (`reason`, `yt`, `retried`) dentro il JSON, senza passo di schema; una voce senza campi si legge lo stesso («causa non registrata»).
+- **Cronologia (fase 268)**: il calendario è costruito in casa (`history/history_calendar.dart`, nessun pacchetto). «Svuota cronologia» e «Rimuovi» valgono solo su questo dispositivo ([libreria e dati](libreria-e-dati.md)).
 - **Registro, importazioni**: in cima alla lista «Ferma tutto» e «Annulla tutto» (D-698) compaiono solo se c'è almeno un'importazione in corso («Ferma tutto» solo se una è `running`; `unfinishedImportsProvider`); agiscono su ogni catena con `pauseAll`/`cancelAll` del servizio, «Annulla tutto» chiede conferma.
 
 ### Tabella dei brani, scaffali e schede della Libreria (fase 156)
@@ -151,7 +156,7 @@ Sul desktop e sulle finestre larghe (`CcDims.wideBreakpoint`, 840) la shell dive
 - **Lente (fase 263)**: `library_results.dart` e `search_section_screen.dart`: Brani, Album, Artisti, Playlist (anche intelligenti), Generi (chip), Podcast, Radio (righe), ognuno con conteggio e «Tutti»; scheletro finché l'indice si costruisce. Il calcolo è `libraryResultsProvider` (`whole` per «Tutti»).
 - **Controllo libreria (fase 183, F-1006)**: una sola schermata `LibraryCheckScreen` (`library_check_screen.dart`), aperta da Memoria e Impostazioni > Libreria su `initialSection` (il pulsante «Secondo parere» in alto apre `SecondOpinionLogScreen`). Sezioni con conteggio; sul desktop da 840 px la lista a sinistra e la sezione scelta a destra (`controllo-libreria.html` nei mockup). Stato vuoto: una frase con l'azione. Etichette TalkBack e bersagli da 48 dp come nelle altre schede.
 - **Testata orizzontale** (`CollectionHeader`): sul desktop largo la copertina sta a sinistra, a destra nome, sottotitolo, meta, riga `extra` (generi dell'album) e le azioni sotto il testo, accanto alla copertina; sotto 840 px e sul telefono resta com'era (azioni sotto). Locale e online usano la stessa testata. L'etichetta discografica non c'è nel DB: non si mostra.
-- **Testo e attività** (F-117, F-118): sul desktop sottotitoli e chip a 13 px minimi; il testo sui riquadri colorati dei generi è bianco o nero per luminanza (≥ 4,5:1, anche il sottotitolo). `ActivityButton` tiene il suo posto (64 px) nella barra in alto anche a riposo sulla finestra larga, con tooltip.
+- **Testo e attività** (F-117, F-118): sul desktop sottotitoli e chip a 13 px minimi; le tessere dei generi sono su `surface1` con il segno nel colore d'accento (≥ 3:1), senza colori propri (270.19). `ActivityButton` tiene il suo posto (64 px) nella barra in alto anche a riposo sulla finestra larga, con tooltip.
 
 ### Fogli, dialoghi, menu
 - **Desktop (fase 155, D-717)**: il clic destro e il ⋮ aprono `showContextMenu` (`widgets/context_menu.dart`, unico file ammesso per `showMenu`) ancorato al punto del clic, con le stesse voci del foglio; tastiera: frecce, Invio, Esc, tasto Menu e Maiusc+F10. `showCcSheet` da 840 px sul desktop è un dialogo centrato alto quanto il contenuto, stesso valore restituito; sul telefono resta il foglio (D-721).
@@ -252,6 +257,15 @@ Larghezza massima 600 dp, scelta Bug/Idea senza icone, descrizione da 4 a 6 righ
 | Francese | Spazio unificato (NBSP) prima di `;` `:` `!` `?` e dentro `« »` |
 | Inglese | «track», mai «song» (D-880) |
 | Errori | Ogni `*Failed`/`*Error` dà una causa o un'azione («Riprova», «Controlla la connessione»), solo se la schermata la offre; le etichette di stato sono in lista di eccezioni con motivo |
+| Segui, Già seguito | Per podcast e artisti; mai «Iscriviti» |
+| radio | «Radio salvate», mai «Le mie radio»; una radio non è una «stazione» (station, estação) |
+| Vicino a me | Le radio della propria zona, mai «Vicino a te» |
+| Registro, Cronologia, Attività | Registro = ciò che ha fatto l'app; Cronologia = ciò che hai ascoltato; Attività = i lavori in corso. «File di diagnostica» per ciò che si esporta |
+| voci, episodi | Le righe del Registro sono «voci»; un podcast ha «episodi», mai «puntate» |
+| Tutti | Per gli elenchi |
+| Nuove uscite, Novità | «Nuove uscite» per i dischi, «Novità» per la versione dell'app |
+| Offline, Scaricati | Offline = copia tenuta dall'app; Scaricati = file tuoi. Due cose diverse |
+| Svuota suggeriti | Il comando dei suggeriti di Casuale+ |
 
 ### Localizzazione
 **Tutto ciò che l'utente legge è nelle sei lingue, anche il nativo**: notifica multimediale, canali di notifica, widget e tile Android stanno in `strings.xml` (`values`, `values-en/de/es/fr/pt`) o arrivano da Dart già tradotti. Le stringhe native (canali, widget, tile) seguono la lingua del telefono, i pulsanti della notifica multimediale quella scelta nell'app (le risorse Android non seguono l'impostazione interna). I test qui sopra (chiavi morte, testo fisso, parità dei `strings.xml`) ne impediscono il ritorno. Parole inglesi nel testo italiano solo se sono termini dell'app (file, playlist, podcast, Jam, download, online, backup, log): per il resto si usa la parola italiana già usata altrove (es. «Casuale», non «shuffle»).

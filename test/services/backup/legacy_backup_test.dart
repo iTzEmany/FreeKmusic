@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import '../../support/file_db.dart';
 import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
@@ -8,7 +9,6 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,7 +46,7 @@ void main() {
     sqlite.sqlite3.open(dbFile.path)
       ..execute("INSERT INTO folders (path, added_at) VALUES ('/music', 1)")
       ..close();
-    final db = AppDatabase(NativeDatabase(dbFile)); // opening it runs the 14 -> current migration
+    final db = fileDb(dbFile); // opening it runs the 14 -> current migration
     addTearDown(db.close);
     expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.first, kSchemaVersion);
     expect((await db.customSelect('SELECT COUNT(*) c FROM tracks WHERE folder_id IS NULL OR missing = 1').getSingle()).read<int>('c'), 0);

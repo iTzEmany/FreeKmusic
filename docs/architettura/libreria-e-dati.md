@@ -55,7 +55,7 @@ Nessuna colonna si toglie (sarebbe una ricostruzione di tabella): si smette di s
 | 3 | `replayGainDb` |
 | 4-5 | tabelle import, `sourceKind`, `folderPath` |
 | 6 | `resumePositionMs` |
-| 7 | `plays`, `smartPlaylists`, `userTags`, `trackTags` |
+| 7 | `plays`, `smartPlaylists` (le tabelle delle Etichette non si creano più: le classi non ci sono) |
 | 8 | `ignored` |
 | 9 | `kind` + podcast |
 | 10 | playlist `uuid`, `updatedAt` |
@@ -234,6 +234,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - **Nuovo tipo di dato ripulibile**: valore in `AppDataKind`, poi decidere se entra in `clearableKinds`.
 
 ## Trappole
+- **Etichette tolte (fase 260)**: nella migrazione 32 si scrive SQL (`DROP TABLE IF EXISTS`, prima `track_tags` poi `user_tags`, perché la prima punta alla seconda). Le regole `tag:` di playlist intelligenti dei backup vecchi restano testo libero. Sul filo di sincronizzazione `tags` e `tagged` partono vuoti e in arrivo si ignorano.
 - **Esclusi dalle statistiche (fase 232, D-1047)**: un solo frammento SQL, `statsIncludedSql([alias])` in `track_kinds.dart`, per Statistiche, Highlights, «Un anno fa oggi», «più ascoltati» di Android Auto e seguire automatico degli artisti; non per `listensSinceSql` (Daylist) né per `memory_queries.dart` (pulizia). I totali di ascolti per album e artista in Libreria usano `CASE` per non nascondere i brani. Una query nuova sulle statistiche deve usarlo.
 - **`watchPeriod` ascolta `plays` e `tracks`** (`readsFrom`): cambiare il flag su `tracks` ricalcola le statistiche; togliere `tracks` dal set le lascerebbe vecchie.
 - **Brani per formato (fase 235)**: `MemoryQueries` filtra per `lower(format)` con lo stesso filtro della riga di Memoria (`_music`), non col motore delle regole (che esclude gli ignorati e darebbe conteggi diversi).

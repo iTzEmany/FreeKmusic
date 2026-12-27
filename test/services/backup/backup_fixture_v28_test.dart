@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../support/file_db.dart';
 import '../../support/temp_dir.dart';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -34,7 +35,7 @@ void main() {
       await applyPendingRestore(dbFile: dbFile, staging: staging, prefs: prefs, coversDir: Directory(p.join(dir.path, 'covers')), schemaVersion: kSchemaVersion),
       isTrue,
     );
-    final db = AppDatabase(NativeDatabase(dbFile));
+    final db = fileDb(dbFile);
     addTearDown(db.close);
     return (db, prefs);
   }

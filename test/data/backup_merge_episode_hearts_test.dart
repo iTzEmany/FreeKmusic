@@ -14,6 +14,7 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/file_db.dart';
 import '../support/temp_dir.dart';
 
 /// One podcast with episode «g1»; [track] makes its library row (kind 1) in [dir], [heart] marks it.
@@ -45,7 +46,7 @@ void main() {
   Future<MergeReport> unisci(Future<void> Function(AppDatabase b) fill, {bool dropDate = false}) async {
     final other = tempDir();
     final file = File('${other.path}/codecore.sqlite');
-    final b = AppDatabase(NativeDatabase(file));
+    final b = fileDb(file);
     await fill(b);
     final data = await collectUserData(b);
     if (dropDate) await b.customStatement('ALTER TABLE tracks DROP COLUMN favorited_at'); // an older schema
@@ -85,7 +86,7 @@ void main() {
   test('a fresh device takes feed, episode and heart from the same backup; a second merge changes nothing', () async {
     final other = tempDir();
     final file = File('${other.path}/codecore.sqlite');
-    final b = AppDatabase(NativeDatabase(file));
+    final b = fileDb(file);
     await addEpisode(b, '/other', heart: true);
     final data = await collectUserData(b);
     await b.close();
