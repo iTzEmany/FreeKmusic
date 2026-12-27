@@ -538,7 +538,6 @@ def main():
         if args.no_enrich:
             enrich_off()
         dev.tap(r'^Libreria$', cls='Button', last=True)
-        dev.tap(r'^Tutto$')
         dev.top()
         dev.tap(r'^Tutti i brani')
         dev.tap(r'^[A-Z].* \d+')

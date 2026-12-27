@@ -15,7 +15,7 @@ Tutta la musica delle cartelle che scegli, più ciò che hai salvato: playlist, 
 ## I segni sui brani
 Gli stessi in tutti gli elenchi e nel player:
 - **«+» sulla copertina**: il brano è online e non è in Libreria. Toccalo per salvarlo (compare «Annulla»).
-- **Spunta**: il brano è in Libreria. Toccala per toglierlo; se l'app l'aveva scaricato chiede se rimuovere anche il file. Un file tuo non viene mai cancellato da qui.
+- **Spunta**: il brano è in Libreria. Toccala per toglierlo; se l'app l'aveva scaricato chiede se rimuovere anche il file. Per un brano online va via anche il cuore; «Annulla» rimette entrambi. Un file tuo non viene mai cancellato da qui.
 - **Cuore**: preferito. Vale per brani, episodi, radio e podcast.
 
 Scarica, playlist e le altre azioni stanno nei tre puntini. «Segui» è un'altra cosa e vale per podcast e artisti.

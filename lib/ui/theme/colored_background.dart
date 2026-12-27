@@ -75,12 +75,64 @@ class _CoversBackgroundState extends State<CoversBackground> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// What the [ColoredBackground] at [key] shows, once more: the same pictures
-/// moved by the same controller. Null when none is mounted there.
+/// What the [ColoredBackground] at [key] shows, once more, as one still picture in the same phase; the drift
+/// waits while it is mounted, so nothing jumps at the hand-over. Null when none is mounted there.
 Widget? coloredMirrorOf(GlobalKey key) => switch (key.currentState) {
-  final _ColoredBackgroundState s => ClipRect(child: s._picturesNow()),
+  final _ColoredBackgroundState s => ClipRect(child: _Still(key: ValueKey(s._generation), source: s)),
   _ => null,
 };
+
+/// Flattened once: two full-screen pictures blended at every frame of a transition cost too much (271.1b).
+class _Still extends StatefulWidget {
+  const _Still({super.key, required this.source});
+
+  final _ColoredBackgroundState source;
+
+  @override
+  State<_Still> createState() => _StillState();
+}
+
+class _StillState extends State<_Still> {
+  ui.Image? _flat;
+  late final Widget _picture;
+
+  @override
+  void initState() {
+    super.initState();
+    final s = widget.source.._held += 1;
+    final at = s._motion?.value;
+    if (s._images.length > 1 && at != null) _flat = _blend(s._images, Curves.easeInOut.transform(at));
+    _picture = _Pictures(
+      images: _flat == null ? s._images : [_flat!],
+      margin: s._margin,
+      motion: at == null ? null : AlwaysStoppedAnimation(at),
+      fill: s.widget.background.kind != ThemeBackgroundKind.image,
+    );
+  }
+
+  static ui.Image _blend(List<ui.Image> images, double opacity) {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawImage(images[0], Offset.zero, Paint())
+      ..drawImage(images[1], Offset.zero, Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
+    final picture = recorder.endRecording();
+    try {
+      return picture.toImageSync(images[0].width, images[0].height);
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.source._held -= 1;
+    _flat?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _picture;
+}
 
 /// The pictures of a coloured background (or of a picture held within the
 /// legibility limit): made once per look, moved and faded by one controller.
@@ -116,6 +168,9 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
   Timer? _drift;
   int _at = 0;
   bool _foreground = true;
+
+  /// Still copies on screen: the drift waits for them.
+  int _held = 0;
 
   /// The limited colours: worked out on a change, not at every build.
   List<Color> _safe = const [];
@@ -190,6 +245,7 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
       if (_drift != null) return;
       driftingBackgrounds++;
       _drift = Timer.periodic(_step, (_) {
+        if (_held > 0) return;
         _at = (_at + 1) % (2 * _steps);
         motion.value = (_at <= _steps ? _at : 2 * _steps - _at) / _steps;
       });
@@ -375,8 +431,9 @@ class _PicturesState extends State<_Pictures> {
     super.dispose();
   }
 
-  Widget _image(ui.Image image) => RawImage(
+  Widget _image(ui.Image image, [Animation<double>? opacity]) => RawImage(
     image: image,
+    opacity: opacity,
     fit: widget.fill ? BoxFit.fill : BoxFit.cover,
     filterQuality: FilterQuality.medium,
   );
@@ -390,10 +447,8 @@ class _PicturesState extends State<_Pictures> {
       children: [
         _image(_images.first),
         if (_images.length > 1 && motion != null)
-          FadeTransition(
-            opacity: motion.drive(CurveTween(curve: Curves.easeInOut)),
-            child: _image(_images[1]),
-          ),
+          // Opacity on the picture's paint: a FadeTransition costs a layer of the whole screen.
+          _image(_images[1], motion.drive(CurveTween(curve: Curves.easeInOut))),
       ],
     );
     if (motion != null) {

@@ -80,7 +80,7 @@ Rispettata (+0,8 punti in media su > 16,7 ms, meno fotogrammi oltre 25 ms). La c
 | Scenario | Prima | Dopo | Esito |
 |---|---|---|---|
 | Libreria: Playlist, Album, Artisti (prima: cambio di lente; dopo: apri e torna) | 4,1/18,2 ms; 14,9 % | 1,8/11,1 ms; 0,6 % | Rispettata (gesti non identici) |
-| Lente della Libreria con «notte» | 4,8/8,1 ms; 0,4 % (454 frame) | 14,3/9,2 ms; 5,3 % (151 frame; un giro prima: 3,6 %) | **Fuori soglia** sul jank (> base +2 punti), p95 dentro. Campione piccolo (8 frame lenti), un giro, causa non cercata con la traccia: oggi la lente apre una pagina, prima si apriva sul posto |
+| Lente della Libreria con «notte» | 4,8/8,1 ms; 0,4 % (454 frame) | 14,3/9,2 ms; 5,3 % (151 frame; un giro prima: 3,6 %) | **Non concludente**: jank sopra la soglia (base +2 punti), p95 dentro; 151 frame, 8 lenti, un giro. Nel codice non c’è una causa chiara (sotto) |
 | Cerca: ricerca «notte» e scorrimento | 5,8/18,2 ms; 10,4 % | 5,7/10,1 ms; 1,3 % | Rispettata |
 | Cerca: Musica, Podcast, Radio con rete vera | non esisteva | 4,1/9,6 ms; 2,3 % | Rispettata sul p95 (nessuna base) |
 | Cronologia, 25 lanci su e 25 giù, due giri | 2,8 % e 3,7 % (268.6) | 7,0/11,0 ms; 2,2 % e 7,3/14,1 ms; 3,2 % | Rispettata |
@@ -115,6 +115,12 @@ Soglia ≤ 2,0 %: **non rispettata** con gli effetti accesi (4,5 %). CPU S3 risp
 
 **Causa** (A/B sopra, traccia e lettura del codice; non provata con una modifica): il peso è nel raster e viene dallo sfondo animato; le barre aggiungono il resto. In apertura `now_playing_screen.dart` (`!_settled`, circa riga 346) mette un secondo `ThemeBackdrop` sopra quello della pagina sotto: `colored_background.dart` ridisegna le due immagini (`_draw` → `renderBackground`) e le compone in dissolvenza, ruotate e scalate, dentro il ritaglio di `grow_route.dart`. Nella traccia i fotogrammi della transizione hanno 3 passaggi di disegno e 6 `saveLayer` invece di 2 e 3. **Correzione proposta**: durante la transizione il lettore usa una sola immagine ferma (niente seconda immagine né movimento finché `!_settled`), o riusa le immagini già disegnate dalla pagina sotto. Nessun codice cambiato.
 
+**Correzione** (27/12, da rimisurare sul telefono): la «dissolvenza, ruotate e scalate» era un `saveLayer` per copia (`FadeTransition`) e la copia non ridisegnava le immagini: le ricomponeva. Ora, durante apertura e chiusura, la copia è **una sola immagine ferma** (le due fuse una volta nella fase in cui si trovano) e il movimento aspetta, anche sotto: il primo fotogramma animato è uguale a quello fermo. L’opacità della seconda immagine sta sul pennello, senza livello. Prova: `now_playing_test` («a see-through player paints…»).
+
+### Lente della Libreria (lettura del codice, 27/12)
+
+**Non concludente**: nessuna causa chiara. La ricerca parte dopo la pausa di battitura; i risultati si calcolano in un provider, una volta a ogni cambio dei dati e non in `build`; i nomi di artisti, album e playlist sono normalizzati una volta per elenco; l’indice dei brani si costruisce fuori dal thread dell’interfaccia; l’elenco ha al massimo 5 brani, 20 brani dai crediti e 3 voci per gruppo; le copertine sono decodificate alla misura mostrata. I pochi fotogrammi lenti (build p99 29 ms, 5 su 151) sono compatibili con il primo disegno di righe e scaffali tutti insieme, ma senza traccia non è provato. Si rimisura con due giri.
+
 ### Cronologia, classifiche, prove a mano
 
 - Cronologia con 50.000 ascolti: dopo 12 lanci lo scorrimento resta dov'è (due foto a 4 s, F-1766). Interrogazioni per blocco: coperte da `history_period_queries_test` (verde in 271.2). Tempo del primo blocco non rimisurato (circa 0,1 s in 268.6); salto a un mese lontano **non misurato**.
@@ -124,4 +130,4 @@ Soglia ≤ 2,0 %: **non rispettata** con gli effetti accesi (4,5 %). CPU S3 risp
 
 **Non fatto**: aggiornamento di una 1.9.2 con dati veri dell'utente (fatto con dati di prova); sincronizzazione col tablet dopo «Svuota cronologia»; «Riprova» di un download fallito; categorie e riordino delle radio con il dito; S1 e S3 della 1.9.2 con la libreria di oggi (S2 sì, un giro: CPU 0,43 %, PSS 231,0 MB, 0,048 mAh).
 
-**Limiti degli script** (da correggere a parte): `perf_background.py` cerca il pulsante «Tutto», tolto con la Libreria a pulsanti; `perf_device.py --only` non ha gli scenari «Libreria», «Cerca», «Registro» citati nella 271.1, e «Libreria, Playlist, Album e Artisti» non si può passare perché la virgola separa i nomi.
+**Script** (corretti dopo la misura, non riprovati sul telefono): `perf_background.py` cercava il pulsante «Tutto», tolto con la Libreria a pulsanti; `perf_device.py` cercava la scheda «Memoria» (ora è in Impostazioni), non aveva «Cerca» e «Registro», e lo scenario «Libreria, Playlist, Album e Artisti» (ora «Libreria») non si poteva passare a `--only` perché la virgola separa i nomi.

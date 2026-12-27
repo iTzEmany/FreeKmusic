@@ -30,7 +30,6 @@ scenario misurato lo schermo viene riacceso e, se la keyguard e' su, il comando 
 """
 import argparse
 import json
-import math
 import os
 import re
 import subprocess
@@ -38,11 +37,12 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
+from perf_frames import FRAME_60HZ, summary
+
 PKG = 'com.freekmusic.player.perf'
 ACTIVITY = f'{PKG}/com.codecore.player.MainActivity'
 REMOTE = f'/sdcard/Android/data/{PKG}/files'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FRAME_60HZ = 1000 / 60
 
 REAL_PKG = 'com.freekmusic.player'
 REAL_DEFAULT = 'Pallino schede,Tutti i brani,Album,Ricerca «notte»'
@@ -137,32 +137,6 @@ def build(real=False):
     return os.path.join(ROOT, 'build/app/outputs/flutter-apk/app-profile.apk')
 
 
-def pct(values, p):
-    """Nearest-rank percentile, as summarizeFrames in lib/core/frame_stats.dart."""
-    if not values:
-        return 0.0
-    v = sorted(values)
-    rank = max(1, min(len(v), math.ceil(p / 100 * len(v))))
-    return v[rank - 1]
-
-
-def summary(bursts):
-    raw = [f for b in bursts for f in b.get('raw', [])]
-    if not raw:
-        return None
-    build_ms, raster_ms = [f[0] for f in raw], [f[1] for f in raw]
-    budget = min((b.get('budgetMs', FRAME_60HZ) for b in bursts), default=FRAME_60HZ)
-    late = lambda limit: sum(1 for b, r in raw if b > limit or r > limit) / len(raw) * 100
-    return {
-        'frames': len(raw),
-        'build': [pct(build_ms, p) for p in (50, 90, 99)],
-        'raster': [pct(raster_ms, p) for p in (50, 90, 99)],
-        'jank60': late(FRAME_60HZ),
-        'jankBudget': late(budget),
-        'budget': budget,
-    }
-
-
 def wait_for(dev, event, timeout_s):
     end = time.time() + timeout_s
     while time.time() < end:
@@ -174,8 +148,8 @@ def wait_for(dev, event, timeout_s):
 
 
 # Every scenario name, in order; the second tuple needs playback. gestures() asserts against it.
-SCENARIOS = ('Pallino schede', 'Tutti i brani', 'Album', 'Libreria, Playlist, Album e Artisti',
-             'Ricerca «notte»', 'Scroll Libreria', 'Lente Libreria', 'Scroll Tutti i brani', 'Cambio scheda',
+SCENARIOS = ('Pallino schede', 'Tutti i brani', 'Album', 'Libreria',
+             'Ricerca «notte»', 'Cerca', 'Registro', 'Scroll Libreria', 'Lente Libreria', 'Scroll Tutti i brani', 'Cambio scheda',
              'Apri album', 'Cronologia', 'In riproduzione',
              'Lettore dal dock', 'Swipe mini player', 'Fogli', 'Apertura player')
 PLAYBACK_SCENARIOS = set(SCENARIOS[SCENARIOS.index('In riproduzione'):])
@@ -362,8 +336,8 @@ def main():
                 y1, y2 = (int(h * 0.7), int(h * 0.3)) if direction == 'up' else (int(h * 0.3), int(h * 0.7))
                 timed(lambda: dev.sh(f'input swipe {w // 2} {y1} {w // 2} {y2} 120'), wait=0.4)
 
-    gestures('Pallino schede', lambda: find_docks('Libreria', 'Memoria', 'Home'),
-             tabs('Libreria', 'Memoria', 'Home', 'Libreria', 'Home'))
+    gestures('Pallino schede', lambda: find_docks('Libreria', 'Impostazioni', 'Home'),
+             tabs('Libreria', 'Impostazioni', 'Home', 'Libreria', 'Home'))
     # Each of the next two starts from any screen (no --only dependency): to_library_top first.
     gestures('Tutti i brani', lambda: (to_library_top(), dev.tap(r'^Tutti i brani')), flings)
     gestures('Album', lambda: (to_library_top(), dev.tap(r'^Album\b')), flings)
@@ -378,7 +352,7 @@ def main():
             for b in ('Playlist', 'Album', 'Artisti'):
                 timed(lambda: press(pos['lib'][b]), wait=0.8)
                 timed(lambda: dev.sh('input keyevent KEYCODE_BACK'), wait=0.8)
-    gestures('Libreria, Playlist, Album e Artisti', setup_library_pages, library_pages)
+    gestures('Libreria', setup_library_pages, library_pages)
 
     def setup_search():
         leave_search(), tab('Cerca')  # the search tab, not the Library lens: that one would keep the query
@@ -388,6 +362,31 @@ def main():
         timed(lambda: dev.sh('input text notte'), wait=2)
         flings(timed, 3)
     gestures('Ricerca «notte»', setup_search, search)
+
+    def setup_sections():
+        leave_search(), tab('Cerca')
+        # «Musica, Scheda 1 di 3»: the section buttons of Search.
+        pos['sections'] = [find(r'^Podcast\b', cls='Button'), find(r'^Radio\b', cls='Button'), find(r'^Musica\b', cls='Button')]
+
+    def sections(timed):
+        for _ in range(2):
+            for xy in pos['sections']:
+                timed(lambda: press(xy), wait=3)
+                flings(timed, 3)
+    gestures('Cerca', setup_sections, sections)
+
+    def setup_log():
+        leave_search(), tab('Impostazioni'), tab('Impostazioni')  # the second tap goes back to the index
+        for _ in range(2):  # «Registro» is the last card
+            dev.sh(f'input swipe {w // 2} {int(h * 0.7)} {w // 2} {int(h * 0.3)} 200')
+            time.sleep(0.8)
+        pos['log'] = find(r'^Registro\b')
+
+    def activity_log(timed):
+        timed(lambda: press(pos['log']), wait=2)
+        flings(timed)
+        back()
+    gestures('Registro', setup_log, activity_log)
 
     # The four below start from any screen (no --only dependency) and end on the Library.
     gestures('Scroll Libreria', to_library_top, flings)
@@ -417,8 +416,8 @@ def main():
                 timed(lambda: dev.sh(f'input swipe {w // 2} {int(h * a)} {w // 2} {int(h * b)} 700'), wait=0.4)
         dev.sh('input keyevent KEYCODE_BACK')
     gestures('Scroll Tutti i brani', lambda: (to_library_top(), dev.tap(r'^Tutti i brani')), slow_scroll)
-    gestures('Cambio scheda', lambda: (leave_search(), find_docks('Cerca', 'Memoria', 'Home', 'Libreria')),
-             tabs(*('Cerca', 'Memoria', 'Home', 'Libreria') * 3))
+    gestures('Cambio scheda', lambda: (leave_search(), find_docks('Cerca', 'Impostazioni', 'Home', 'Libreria')),
+             tabs(*('Cerca', 'Impostazioni', 'Home', 'Libreria') * 3))
 
     def setup_album():
         to_library_top(), dev.tap(r'^Album\b')
