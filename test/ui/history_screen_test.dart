@@ -47,6 +47,7 @@ class _Broken extends HistoryQueries {
   }
 }
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   late List<Track> tracks;
@@ -320,7 +321,8 @@ void main() {
     await open(tester, queries: (db) => broken = _Broken(db, failFirst: true));
     await _settle(tester); // the three quick new tries
     expect(find.text('Non riesco a leggere la cronologia'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Apri il Registro'), findsOneWidget);
+    expect(find.text('Il database non risponde. Il problema è stato annotato nel File di diagnostica.'), findsOneWidget);
+    expect(find.text('Apri il Registro'), findsNothing); // «Esporta diagnostica» is release only
     broken.failFirst = false;
     await tester.tap(find.widgetWithText(FilledButton, 'Riprova'));
     await _settle(tester);

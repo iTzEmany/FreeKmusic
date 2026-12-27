@@ -94,9 +94,9 @@ class _ProfileRow extends ConsumerWidget {
       key: ValueKey('profile-$id'),
       minTileHeight: 56,
       leading: NetThumbnail(
-        url: thumbAt(context, ref0?.thumbnailUrl, 40),
-        width: 40,
-        height: 40,
+        url: thumbAt(context, ref0?.thumbnailUrl, CcDims.rowCover),
+        width: CcDims.rowCover,
+        height: CcDims.rowCover,
         icon: Icons.person_rounded,
         circle: true,
       ),

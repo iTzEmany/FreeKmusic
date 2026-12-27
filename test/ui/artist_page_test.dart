@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:codecore/ui/screens/online/online_song_row.dart' show OnlineSongTile;
 import 'package:codecore/core/constants.dart';
 import 'package:codecore/data/repositories/artist_alias_repository.dart';
 import 'package:codecore/providers/artist_all_songs_provider.dart';
@@ -257,7 +258,14 @@ void main() {
       artist: const YtmArtistRef(id: 'UCpf', name: 'Artist'),
       libraryTracks: 2,
     );
-    expect(find.text('Già in libreria'), findsOneWidget);
+    // Changed by 270.12: the row «Già in libreria» is now the mark of a file of the user.
+    expect(
+      find.descendant(
+        of: find.widgetWithText(OnlineSongTile, 'Song 0'),
+        matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'In Libreria e sul dispositivo'),
+      ),
+      findsOneWidget,
+    );
     await h.dispose(tester);
   });
 

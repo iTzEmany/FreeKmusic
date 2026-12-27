@@ -13,6 +13,7 @@ import '../../widgets/empty_state.dart';
 import '../../../core/text/format_utils.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
+import '../../widgets/async_body.dart';
 
 /// «Rivedi prima di scaricare»: for each CSV row the video that would be
 /// downloaded, with the other candidates to switch to, and one button to go.
@@ -35,7 +36,8 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
-    final items = ref.watch(importItemsProvider(importId)).value ?? const [];
+    final found = ref.watch(importItemsProvider(importId));
+    final items = found.value ?? const [];
     final planned = [
       for (final i in items)
         if (i.state == ImportItemStatus.planned) i,
@@ -45,7 +47,10 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
 
     return Scaffold(
       appBar: CcAppBar(title: l.csvImportPlanTitle),
-      body: planned.isEmpty
+      body: AsyncBody(
+        value: found,
+        onRetry: () => ref.invalidate(importItemsProvider(importId)),
+        data: (_) => planned.isEmpty
           ? EmptyState(
               icon: Icons.check_circle_outline_rounded,
               message: l.csvImportPlanEmpty,
@@ -102,6 +107,7 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
               ],
             ),
           ),
+      ),
       bottomNavigationBar: planned.isEmpty
           ? null
           : SafeArea(

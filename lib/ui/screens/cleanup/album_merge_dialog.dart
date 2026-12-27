@@ -156,7 +156,7 @@ class _AlbumMergeDialogState extends ConsumerState<_AlbumMergeDialog> {
                               }),
                               secondary: CoverImage(
                                 coverKey: a.coverKey,
-                                size: 40,
+                                size: CcDims.rowCover,
                               ),
                               title: Text(
                                 a.title ?? l.unknownAlbum,

@@ -20,6 +20,7 @@ import '../../widgets/track_art.dart';
 import '../../widgets/action_button.dart';
 import '../../widgets/page_frame.dart';
 import '../now_playing/proposal_card.dart' show identLabel, recogSourceLabel;
+import '../../widgets/async_body.dart';
 
 typedef _Build = Widget Function({
   required VoidCallback? onPressed,
@@ -49,11 +50,15 @@ class ProposalsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final list = ref.watch(proposalsProvider).value ?? const [];
+    final found = ref.watch(proposalsProvider);
+    final list = found.value ?? const [];
     final fixes = ref.read(trackCorrectionsProvider);
     return Scaffold(
       appBar: CcAppBar(title: l.recogTitle),
-      body: list.isEmpty
+      body: AsyncBody(
+        value: found,
+        onRetry: () => ref.invalidate(proposalsProvider),
+        data: (_) => list.isEmpty
           ? EmptyState(
               icon: Icons.task_alt_rounded,
               message: l.recogNoProposals,
@@ -122,6 +127,7 @@ class ProposalsScreen extends ConsumerWidget {
               },
             ),
           ),
+      ),
     );
   }
 }
@@ -167,7 +173,7 @@ class _ProposalTile extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TrackArt(track: track, size: 56),
+                TrackArt(track: track, size: CcDims.rowCover),
                 const SizedBox(width: CcDims.gap12),
                 Expanded(
                   // One line for screen readers; the buttons below keep their own.

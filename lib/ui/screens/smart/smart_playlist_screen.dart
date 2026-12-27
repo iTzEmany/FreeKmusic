@@ -35,6 +35,7 @@ import '../../../providers/shuffle_plus_providers.dart' show smartMixProvider;
 import '../../widgets/action_catalog.dart';
 import '../../../services/shuffle_plus/genre_mix.dart';
 import '../search/genre_screen.dart' show mixItemsOf, mixSlivers;
+import '../../widgets/async_body.dart';
 
 /// A smart playlist: its tracks come from the rules and change by themselves,
 /// so the page is read-only (no reordering, no «add songs»).
@@ -110,7 +111,8 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
       if (now.contains(PlaylistRef(PlaylistKind.smart, id))) leaveDeletedPlaylist(context);
     });
     final p = ref.watch(smartPlaylistProvider(id)).value;
-    final tracks = ref.watch(smartTracksProvider(id)).value ?? const <Track>[];
+    final found = ref.watch(smartTracksProvider(id));
+    final tracks = found.value ?? const <Track>[];
     final shown = filterByText(tracks, _query, trackSearchFields);
     // Similar online songs (D-756): on unless this playlist is in `smartMixOff`; a search shows only what it finds.
     final mixOn = !ref.watch(settingsProvider.select((s) => s.smartMixOff.contains(id)));
@@ -130,7 +132,7 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
       _deviceRef,
       (m) => 'su:${trusted.byId(m.group(1)!)?.name ?? inventories[m.group(1)!]?.name ?? l.smartDeviceUnknown}',
     );
-    final neverSynced = tracks.isEmpty && deviceIds.any((d) => !inventories.containsKey(d));
+    final neverSynced = found.hasValue && tracks.isEmpty && deviceIds.any((d) => !inventories.containsKey(d));
     final ctrl = ref.read(playerControllerProvider);
     final playCtx = PlayContext(PlayContextKind.playlist, p.name);
     final key = SelectionKey.smartOf(id);
@@ -202,6 +204,14 @@ class _SmartPlaylistScreenState extends ConsumerState<SmartPlaylistScreen> {
                   },
                 ),
               ),
+            ),
+          // Loading or failed is not «no tracks».
+          if (!found.hasValue)
+            SliverAsyncBody(
+              value: found,
+              onRetry: () => ref.invalidate(smartTracksProvider(id)),
+              loading: const SliverToBoxAdapter(child: RowsLoading()),
+              data: (_) => const SliverToBoxAdapter(),
             ),
           if (neverSynced)
             SliverToBoxAdapter(

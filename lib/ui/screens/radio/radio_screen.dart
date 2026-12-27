@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -22,9 +23,9 @@ import '../../widgets/error_state.dart';
 import '../../widgets/offline_row.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/sort_bar.dart';
-import '../activity/activity_log_screen.dart';
 import 'add_station_dialog.dart';
 import 'radio_saved_list.dart';
+import '../settings/log_export_tile.dart' show exportDiagnostics;
 
 /// Library → Radio: only the saved stations (discovery lives in Search). Opening
 /// it reads the saved ones again, once a day; it asks nothing else to the network.
@@ -149,11 +150,11 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
                   saved.error!,
                   saved.stackTrace!,
                   message: l.radioSavedLoadFailed,
-                  help: l.podcastLoadFailedHelp,
+                  help: l.logReadFailedHelp,
                   icon: Icons.error_outline_rounded,
                   onRetry: () => ref.invalidate(savedRadiosProvider),
-                  secondaryLabel: l.openActivityLog,
-                  onSecondary: () => ShellNav.open<void>(context, const ActivityLogScreen()),
+                  secondaryLabel: kDebugMode ? null : l.exportLog,
+                  onSecondary: () => exportDiagnostics(context, ref),
                 ),
               )
             else

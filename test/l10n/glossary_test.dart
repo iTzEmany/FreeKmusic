@@ -22,6 +22,9 @@ final _banned = <String, List<RegExp>>{
     RegExp(r'\bLAN\b'),
     RegExp(r'rete a consumo'),
     RegExp(r'\bIscri(viti|tt)', caseSensitive: false), // Segui, Già seguito
+    RegExp(r'Le mie radio', caseSensitive: false), // Radio salvate (270.8)
+    RegExp(r'\bpuntat', caseSensitive: false), // episodio
+    RegExp(r'\bstazion[ei]\b', caseSensitive: false), // radio («impostazioni» is not a match)
   ],
   // D-880: «track» everywhere, Shazam included.
   'en': [
@@ -30,12 +33,30 @@ final _banned = <String, List<RegExp>>{
     RegExp(r'Resume here'), // Continue here
     RegExp(r'subscri', caseSensitive: false), // Follow
     RegExp(r'Clear history', caseSensitive: false), // the suggestions are «Clear suggestions»
+    RegExp(r'\bstations?\b', caseSensitive: false), // radio
   ],
-  // de/es/fr/pt: only «follow» is pinned; the other bans per language are a recorded follow-up.
-  'de': [RegExp(r'In deiner Nähe', caseSensitive: false), RegExp(r'abonn', caseSensitive: false)],
-  'es': [RegExp(r'Cerca de ti', caseSensitive: false), RegExp(r'suscri', caseSensitive: false)],
-  'fr': [RegExp(r'Près de (chez )?(vous|toi)\b', caseSensitive: false), RegExp(r'abonn', caseSensitive: false)],
-  'pt': [RegExp(r'Perto de (você|ti)\b', caseSensitive: false), RegExp(r'subscr', caseSensitive: false)],
+  'de': [
+    RegExp(r'In deiner Nähe', caseSensitive: false),
+    RegExp(r'abonn', caseSensitive: false),
+    RegExp(r'Meine Sender', caseSensitive: false), // Gespeicherte Sender
+  ],
+  'es': [
+    RegExp(r'Cerca de ti', caseSensitive: false),
+    RegExp(r'suscri', caseSensitive: false),
+    RegExp(r'Mis emisoras', caseSensitive: false), // Emisoras guardadas
+  ],
+  'fr': [
+    RegExp(r'Près de (chez )?(vous|toi)\b', caseSensitive: false),
+    RegExp(r'abonn', caseSensitive: false),
+    RegExp(r'Mes radios', caseSensitive: false), // Radios enregistrées
+    RegExp(r'\bstations?\b', caseSensitive: false), // radio
+  ],
+  'pt': [
+    RegExp(r'Perto de (você|ti|si)\b', caseSensitive: false),
+    RegExp(r'subscr', caseSensitive: false),
+    RegExp(r'As minhas rádios', caseSensitive: false), // Rádios guardadas
+    RegExp(r'\bestaç', caseSensitive: false), // rádio
+  ],
 };
 
 /// key -> reason, per language. May only shrink.
@@ -53,6 +74,11 @@ const _exceptions = <String, Map<String, String>>{
 };
 
 void main() {
+  test('one pair of «today/yesterday» keys', () {
+    final it = jsonDecode(File('lib/l10n/app_it.arb').readAsStringSync()) as Map<String, dynamic>;
+    expect(it.keys, isNot(anyOf(contains('logToday'), contains('logYesterday'))));
+  });
+
   for (final lang in _banned.keys) {
     test('no banned glossary variants in $lang', () {
       final arb = jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync())

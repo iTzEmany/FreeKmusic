@@ -16,6 +16,7 @@ import 'library_check/check_meta.dart';
 import 'library_check/check_section_body.dart';
 import 'library_check/check_tile.dart';
 import 'second_opinion_log_screen.dart';
+import '../../widgets/page_frame.dart';
 
 /// «Controllo libreria» (F-1006, D-861): every problem of the library as one section with one rule, its count
 /// and its action. A phone opens the sections in place; a wide window lists them on the left and shows the
@@ -120,7 +121,7 @@ class _LibraryCheckScreenState extends ConsumerState<LibraryCheckScreen> {
             return Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: wide ? 1136 : 960),
+                constraints: BoxConstraints(maxWidth: wide ? PageFrame.maxWidth : CcDims.listWidth),
                 child: wide
                     ? _wide(context, sections, counts)
                     : _narrow(context, sections, counts),

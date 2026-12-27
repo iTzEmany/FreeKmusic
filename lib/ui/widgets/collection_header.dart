@@ -412,7 +412,7 @@ class CollectionHeader extends StatelessWidget {
     return Align(
       alignment: Alignment.topLeft,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: wide ? 960 : double.infinity),
+        constraints: BoxConstraints(maxWidth: wide ? CcDims.listWidth : double.infinity),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             CcDims.margin,

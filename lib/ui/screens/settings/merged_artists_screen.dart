@@ -15,6 +15,7 @@ import '../../widgets/show_msg.dart';
 import '../online/artist_page_screen.dart';
 import '../online/merged_profiles.dart';
 import 'merged_artist_tile.dart';
+import '../../widgets/async_body.dart';
 
 /// Settings → «Artisti uniti»: the merged groups with «Separa», and the pairs
 /// marked «diversi» with «Rimuovi». Names come from what is stored locally (followed artists, lookups); no request.
@@ -35,8 +36,17 @@ class MergedArtistsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final groups = ref.watch(mergedGroupsProvider).value ?? const <List<String>>[];
-    final pairs = ref.watch(notSamePairsProvider).value ?? const <(String, String)>[];
+    final foundGroups = ref.watch(mergedGroupsProvider);
+    final foundPairs = ref.watch(notSamePairsProvider);
+    final groups = foundGroups.value ?? const <List<String>>[];
+    final pairs = foundPairs.value ?? const <(String, String)>[];
+    // Names and dates only decorate the rows: a failure is logged, the list stays.
+    ref.listen(artistProfilesProvider, (_, next) {
+      if (next.hasError && !next.isLoading) AppLog.w('merged names failed', next.error, next.stackTrace);
+    });
+    ref.listen(mergedAtProvider, (_, next) {
+      if (next.hasError && !next.isLoading) AppLog.w('merge dates failed', next.error, next.stackTrace);
+    });
     final profiles = ref.watch(artistProfilesProvider).value ?? const <String, ArtistProfile>{};
     final mergedAt = ref.watch(mergedAtProvider).value ?? const <String, int>{};
     final names = {for (final e in profiles.entries) e.key: e.value.name};
@@ -55,7 +65,13 @@ class MergedArtistsScreen extends ConsumerWidget {
     Widget header(String text) => SectionHeader(text);
     return Scaffold(
       appBar: CcAppBar(compactTitle: true, title: l.settingsMergedArtists),
-      body: groups.isEmpty && pairs.isEmpty
+      body: AsyncBody(
+        value: foundGroups,
+        onRetry: () => ref.invalidate(mergedGroupsProvider),
+        data: (_) => AsyncBody(
+          value: foundPairs,
+          onRetry: () => ref.invalidate(notSamePairsProvider),
+          data: (_) => groups.isEmpty && pairs.isEmpty
           ? EmptyState(
               key: const ValueKey('merged-empty'),
               icon: Icons.people_outline,
@@ -111,6 +127,8 @@ class MergedArtistsScreen extends ConsumerWidget {
                   ),
               ],
             ),
+        ),
+      ),
     );
   }
 }

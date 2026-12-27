@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,14 +8,13 @@ import '../../../providers/folder_actions.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/permission_providers.dart';
 import '../../../providers/playlist_delete_providers.dart';
-import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
-import '../activity/activity_log_screen.dart';
 import '../../widgets/async_body.dart' show RowsLoading;
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
 import 'library_shortcuts_section.dart';
 import 'scan_status.dart';
+import '../settings/log_export_tile.dart' show exportDiagnostics;
 
 /// The buttons; permission and first run put their message on top, a read error and loading take their place.
 class LibraryBody extends ConsumerWidget {
@@ -43,9 +43,9 @@ class LibraryBody extends ConsumerWidget {
         playlists.stackTrace ?? albums.stackTrace ?? artists.stackTrace ?? StackTrace.current,
         message: l.libraryReadFailed,
         icon: Icons.error_outline_rounded,
-        help: l.libraryReadFailedHelp,
-        secondaryLabel: l.openActivityLog,
-        onSecondary: () => ShellNav.open<void>(context, const ActivityLogScreen()),
+        help: l.logReadFailedHelp,
+        secondaryLabel: kDebugMode ? null : l.exportLog,
+        onSecondary: () => exportDiagnostics(context, ref),
         onRetry: () {
           ref.invalidate(playlistsProvider);
           ref.invalidate(albumsProvider);

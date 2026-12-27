@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,7 +26,6 @@ import '../../widgets/page_frame.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/sort_bar.dart';
-import '../activity/activity_log_screen.dart';
 import 'episode_actions.dart';
 import 'liked_episodes_screen.dart';
 import 'podcast_followed_grid.dart';
@@ -33,6 +33,7 @@ import 'podcast_new_episodes_row.dart';
 import 'podcast_refresh_banners.dart';
 import 'podcast_subscribe_sheet.dart';
 import 'podcast_texts.dart';
+import '../settings/log_export_tile.dart' show exportDiagnostics;
 
 /// Library → Podcast: only what is saved (discovery lives in Search). New
 /// episodes, the liked ones, then the followed shows. Opening it tidies up
@@ -215,11 +216,11 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
                   podcasts.error!,
                   podcasts.stackTrace!,
                   message: l.podcastLoadFailed,
-                  help: l.podcastLoadFailedHelp,
+                  help: l.logReadFailedHelp,
                   icon: Icons.error_outline_rounded,
                   onRetry: () => ref.invalidate(podcastsProvider),
-                  secondaryLabel: l.openActivityLog,
-                  onSecondary: () => ShellNav.open<void>(context, const ActivityLogScreen()),
+                  secondaryLabel: kDebugMode ? null : l.exportLog,
+                  onSecondary: () => exportDiagnostics(context, ref),
                 ),
               )
             else

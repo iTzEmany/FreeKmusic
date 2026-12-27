@@ -14,7 +14,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/show_msg.dart' show showMsg;
 import '../../widgets/track_actions.dart' show TrackAction;
 import '../../widgets/track_row.dart';
-import 'history_calendar.dart';
+import '../../widgets/day_label.dart';
 
 /// Listens of one track, one right after the other on the same day: one row, newest first.
 typedef HistoryRun = List<HistoryEntry>;
@@ -39,16 +39,6 @@ List<HistoryDay> historyDays(List<HistoryEntry> entries) {
     }
   }
   return days;
-}
-
-/// «Oggi», «Ieri» or the date (with the year when it is not this one).
-String historyDayLabel(BuildContext context, DateTime day, DateTime today) {
-  final l = context.l10n;
-  if (day == today) return l.historyToday;
-  if (day == DateTime(today.year, today.month, today.day - 1)) return l.historyYesterday;
-  final locale = Localizations.localeOf(context).toString();
-  final format = day.year == today.year ? DateFormat.MMMMEEEEd(locale) : DateFormat.yMMMMEEEEd(locale);
-  return capitalized(format.format(day));
 }
 
 /// The title of a day with its totals, pinned while its listens scroll under it.
@@ -101,7 +91,7 @@ class _DayTotals extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final total = ref.watch(historyMonthProvider((y: day.year, m: day.month)).select((v) => v.value?[day]));
     return HistoryDayHeader(
-      title: historyDayLabel(context, day, today),
+      title: dayLabel(context.l10n, Localizations.localeOf(context).toString(), day, today),
       subtitle: total == null ? '' : playsAndTime(context.l10n, total.plays, total.ms),
       selected: selected,
     );
@@ -140,7 +130,7 @@ List<Widget> historyDaySlivers(
             child: query.isEmpty
                 ? _DayTotals(day: day, today: today, selected: day == selected)
                 : HistoryDayHeader(
-                    title: historyDayLabel(context, day, today),
+                    title: dayLabel(context.l10n, Localizations.localeOf(context).toString(), day, today),
                     subtitle: l.historyFound(runs.fold(0, (n, run) => n + run.length)),
                   ),
           ),

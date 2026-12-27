@@ -1,5 +1,7 @@
 import 'package:codecore/core/online/credits.dart' show creditNameKey;
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/library_queries.dart' show ArtistSummary;
+import 'package:codecore/providers/library_providers.dart' show artistsProvider;
 import 'package:codecore/data/repositories/track_kinds.dart' show LibraryFilter;
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/rules/rule_ast.dart';
@@ -171,6 +173,21 @@ void main() {
     for (var i = 0; i < 5; i++) {
       expect(find.text('Disc $i'), findsOneWidget);
     }
+    await h.dispose(tester);
+  });
+
+  testWidgets('section screen with 1000 artists builds only the visible rows', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 1);
+    final many = [for (var i = 0; i < 1000; i++) ArtistSummary(key: 'k$i', name: 'Band $i', trackCount: 1, albumCount: 1)];
+    await h.pump(tester, const SearchSectionScreen(text: 'band', kind: SearchSectionKind.artists),
+        extraOverrides: [artistsProvider.overrideWith((ref) => Stream.value(many))]);
+    await _settle(tester);
+    final rows = find.byType(SearchResultRow, skipOffstage: false);
+    expect(rows, findsWidgets);
+    expect(rows.evaluate().length, lessThan(30));
     await h.dispose(tester);
   });
 

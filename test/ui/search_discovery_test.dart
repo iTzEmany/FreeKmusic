@@ -122,6 +122,7 @@ Future<void> _type(WidgetTester t, String hint, String text) async {
 
 const _podcast = 'Cerca un podcast per nome', _radio = 'Cerca una radio';
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   late _Web web;
@@ -225,7 +226,7 @@ void main() {
     await open(t);
     await tab(t, NavTab.search);
     await go(t, SearchSection.radio);
-    expect(find.text('Le mie radio'), findsNothing);
+    expect(find.text('Radio salvate'), findsNothing);
     expect(find.text('Generi'), findsOneWidget);
     expect(find.textContaining('Vicino a me'), findsOneWidget);
     expect(find.textContaining('Le più ascoltate'), findsOneWidget);

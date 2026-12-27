@@ -165,40 +165,47 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
     return Scaffold(
       appBar: CcAppBar(title: l.newReleasesTitle),
       body: PageFrame.list(
-        child: ListView(
-          padding: EdgeInsets.zero.withDock(context),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                CcDims.margin,
-                CcDims.gap8,
-                CcDims.margin,
-                0,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  CcDims.margin,
+                  CcDims.gap8,
+                  CcDims.margin,
+                  0,
+                ),
+                child: _checkHeader(controller),
               ),
-              child: _checkHeader(controller),
             ),
-            ListTile(
-              key: const ValueKey('followed-artists-link'),
-              leading: const Icon(Icons.people_outline_rounded),
-              title: Text(l.releasesFollowedTitle(followedCount)),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () =>
-                  ShellNav.open<void>(context, const FollowedArtistsScreen()),
+            SliverToBoxAdapter(
+              child: ListTile(
+                key: const ValueKey('followed-artists-link'),
+                leading: const Icon(Icons.people_outline_rounded),
+                title: Text(l.releasesFollowedTitle(followedCount)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () =>
+                    ShellNav.open<void>(context, const FollowedArtistsScreen()),
+              ),
             ),
-            AsyncBody(
+            ...sliverStates(
               value: releases,
               onRetry: () => ref.invalidate(recentReleasesProvider(90)),
+              isEmpty: (all) => all.isEmpty,
+              empty: _noReleases,
               data: _releases,
             ),
+            SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
           ],
         ),
       ),
     );
   }
 
-  /// The artist chips and the rows (or the empty state) of the loaded releases.
-  Widget _releases(List<RecentRelease> all) {
-    final l = context.l10n;
+  Widget _noReleases() => EmptyState(icon: Icons.album_outlined, message: context.l10n.releasesEmpty);
+
+  /// The artist chips and the rows (lazy) of the loaded releases.
+  List<Widget> _releases(List<RecentRelease> all) {
     final artists = <String, String>{
       for (final r in all) r.release.artistId: r.artistName,
     };
@@ -206,11 +213,10 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
       for (final r in all)
         if (_artistId == null || r.release.artistId == _artistId) r,
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (artists.length > 1)
-          Padding(
+    return [
+      if (artists.length > 1)
+        SliverToBoxAdapter(
+          child: Padding(
             padding: const EdgeInsets.fromLTRB(
               CcDims.margin,
               CcDims.gap4,
@@ -219,13 +225,14 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
             ),
             child: _artistChips(artists),
           ),
-        if (shown.isEmpty)
-          // No fixed height: icon + text grow with the text scale inside the ListView.
-          EmptyState(icon: Icons.album_outlined, message: l.releasesEmpty)
-        else
-          for (final r in shown) _ReleaseRow(release: r),
-      ],
-    );
+        ),
+      // The chosen artist's releases may have just expired.
+      if (shown.isEmpty) SliverToBoxAdapter(child: _noReleases()),
+      SliverList.builder(
+        itemCount: shown.length,
+        itemBuilder: (_, i) => _ReleaseRow(release: shown[i]),
+      ),
+    ];
   }
 
   Widget _chip(String label, bool selected, VoidCallback onTap) => ChoiceChip(

@@ -41,6 +41,7 @@ class _FailingReorder extends RadioRepository {
 RadioStation _st(String id, String name) => RadioStation(
     id: id, name: name, streamUrl: 'http://radio.test/$id', state: 'Lazio', codec: 'MP3', bitrate: 128);
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   late RadioRepository repo;
@@ -151,7 +152,7 @@ void main() {
   testWidgets('a reorder that fails shows the message and keeps the old order', (t) async {
     await open(t, failReorder: true);
     await drag(t);
-    expect(find.text('Non riesco a salvare il nuovo ordine'), findsOneWidget);
+    expect(find.text('Non riesco a salvare il nuovo ordine. Riprova.'), findsOneWidget);
     expect(await order(t), ['charlie', 'alfa', 'bravo']);
     expect(y(t, 'Charlie'), lessThan(y(t, 'Alfa')));
     await h.dispose(t);
@@ -235,7 +236,7 @@ void main() {
     await open(t, saved: const ['Alfa']);
     await t.enterText(find.byType(TextField), 'alf');
     await settle(t);
-    await t.tap(find.byTooltip('Rimuovi da Le mie radio'));
+    await t.tap(find.byTooltip('Rimuovi dalle radio salvate'));
     await settle(t);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Nessuna radio salvata'), findsOneWidget);
@@ -246,7 +247,8 @@ void main() {
     await open(t, extra: [savedRadiosProvider.overrideWith((ref) => Stream.error(StateError('db')))]);
     expect(find.text('Non riesco a leggere le radio'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Riprova'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Apri il Registro'), findsOneWidget);
+    expect(find.text('Il database non risponde. Il problema è stato annotato nel File di diagnostica.'), findsOneWidget);
+    expect(find.text('Apri il Registro'), findsNothing); // «Esporta diagnostica» is release only
     await h.dispose(t);
   });
 

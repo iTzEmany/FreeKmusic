@@ -21,6 +21,7 @@ Future<void> _settle(WidgetTester tester) async {
 const _queen = YtmArtistRef(id: 'UCq', name: 'Queen');
 const _muse = YtmArtistRef(id: 'UCm', name: 'Muse');
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   late FakeChecks checks;
@@ -90,7 +91,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('following-button')));
     await _settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Non seguire più'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Smetti di seguire'));
     await _settle(tester);
     expect(find.text('Segui'), findsOneWidget);
     expect(await rows(tester), isEmpty);
@@ -136,7 +137,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('unfollow-UCm')));
       await _settle(tester);
       expect(find.text('Smettere di seguire Muse?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Non seguire più'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Smetti di seguire'));
       await _settle(tester);
       expect(find.text('Muse'), findsNothing);
       final muse = (await rows(tester)).firstWhere((r) => r.ytmId == 'UCm');

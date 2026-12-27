@@ -3,6 +3,7 @@ import 'package:codecore/ui/screens/home/home_row.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/section_header.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,6 +42,16 @@ void main() {
     await t.pumpWidget(_app(SectionHeader('Brani', actionLabel: 'Tutti', onAction: () {})));
     expect(t.getSemantics(find.text('Brani')), matchesSemantics(label: 'Brani', isHeader: true));
     expect(t.getSemantics(find.text('Tutti')).flagsCollection.isHeader, isFalse);
+    semantics.dispose();
+  });
+
+  testWidgets('a page with three sections has three headings', (t) async {
+    final semantics = t.ensureSemantics();
+    await t.pumpWidget(MaterialApp(
+      theme: buildThemeFromColors(CcColors.notte, false),
+      home: const Scaffold(body: Column(children: [SectionHeader('Uno'), SectionHeader('Due'), SectionHeader('Tre')])),
+    ));
+    expect(find.semantics.byFlag(SemanticsFlag.isHeader), findsNWidgets(3));
     semantics.dispose();
   });
 

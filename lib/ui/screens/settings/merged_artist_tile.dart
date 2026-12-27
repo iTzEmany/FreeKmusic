@@ -45,9 +45,9 @@ class MergedArtistTile extends StatelessWidget {
     return ListTile(
           minTileHeight: 56,
           leading: ExcludeSemantics(child: NetThumbnail(
-            url: thumbAt(context, profile?.thumbUrl, 40),
-            width: 40,
-            height: 40,
+            url: thumbAt(context, profile?.thumbUrl, CcDims.rowCover),
+            width: CcDims.rowCover,
+            height: CcDims.rowCover,
             icon: Icons.person_rounded,
             circle: true,
             placeholderChild: Text(artistMonogram(name), style: Theme.of(context).textTheme.titleSmall),

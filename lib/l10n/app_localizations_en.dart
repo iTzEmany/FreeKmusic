@@ -1014,7 +1014,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ytSearchPrompt => 'Search for a track or paste a link';
 
   @override
-  String get loadFailed => 'Couldn’t load the data.';
+  String get loadFailed => 'Couldn’t load the data. Try again.';
 
   @override
   String get artistLoadingSongs => 'Loading tracks…';
@@ -1684,7 +1684,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportEmpty => 'The playlist is empty';
 
   @override
-  String get exportFailed => 'Couldn’t export the playlist';
+  String get exportFailed => 'Couldn’t export the playlist. Try again.';
 
   @override
   String get ytErrToolOutdated =>
@@ -3146,7 +3146,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get podcastErrTooLarge => 'The feed is too big.';
 
   @override
-  String get podcastErrNetwork => 'Could not reach the server.';
+  String get podcastErrNetwork =>
+      'Could not reach the server. Check your connection and try again.';
 
   @override
   String get podcastErrNotFeed => 'That address is not a podcast feed.';
@@ -4390,15 +4391,15 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count saved stations',
-      one: '1 saved station',
-      zero: 'Live stations',
+      other: '$count saved radios',
+      one: '1 saved radio',
+      zero: 'None saved',
     );
     return '$_temp0';
   }
 
   @override
-  String get radioSearchHint => 'Search for a station';
+  String get radioSearchHint => 'Search for a radio';
 
   @override
   String radioOnlyCountry(String country) {
@@ -4406,7 +4407,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get radioMine => 'My stations';
+  String get radioMine => 'Saved radios';
 
   @override
   String get radioNearYou => 'Near me';
@@ -4422,7 +4423,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get radioRegionHint =>
-      'Nearby stations come from the country and region you pick: the app does not use your location.';
+      'Nearby radios come from the country and region you pick: the app does not use your location.';
 
   @override
   String radioCountryChip(String country) {
@@ -4438,25 +4439,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get radioLoadFailed => 'Could not load the stations';
+  String get radioLoadFailed => 'Could not load the radios';
 
   @override
-  String get radioNoResults => 'No stations found';
+  String get radioNoResults => 'No radios found';
 
   @override
   String get radioResults => 'Results';
 
   @override
-  String get radioSave => 'Save to My stations';
+  String get radioSave => 'Save radio';
 
   @override
-  String get radioUnsave => 'Remove from My stations';
+  String get radioUnsave => 'Remove from saved radios';
 
   @override
-  String get radioSavedDone => 'Station saved';
+  String get radioSavedDone => 'Radio saved';
 
   @override
-  String get radioRemovedDone => 'Station removed';
+  String get radioRemovedDone => 'Radio removed';
 
   @override
   String get radioNotResponding => 'not responding';
@@ -4465,7 +4466,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get radioLive => 'Live';
 
   @override
-  String get reasonRadioUnavailable => 'the station is not responding';
+  String get reasonRadioUnavailable => 'the radio is not responding';
 
   @override
   String radioDataPerHour(String mb) {
@@ -4473,7 +4474,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get radioSite => 'Station website';
+  String get radioSite => 'Radio website';
 
   @override
   String get radioSiteCopied => 'Website address copied';
@@ -4482,7 +4483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get radioSearchSong => 'Search for this track';
 
   @override
-  String get radioRenameTitle => 'Station name';
+  String get radioRenameTitle => 'Radio name';
 
   @override
   String get radioMobileNotice => 'Radio uses about 1 MB of data per minute.';
@@ -4517,19 +4518,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get radioLinkNoEntries => 'The file contains no address to play';
 
   @override
-  String get radioLinkTooBig => 'The file is too big to be a station list';
+  String get radioLinkTooBig => 'The file is too big to be a list of radios';
 
   @override
-  String get radioLinkFetchFailed => 'Could not download the file';
+  String get radioLinkFetchFailed =>
+      'Could not download the file. Check your connection and try again.';
 
   @override
   String get radioReorder => 'Drag to reorder';
 
   @override
-  String get radioReorderFailed => 'Couldn’t save the new order';
+  String get radioReorderFailed => 'Couldn’t save the new order. Try again.';
 
   @override
-  String get memoryRadio => 'Radio (station lists)';
+  String get memoryRadio => 'Radio (radio lists)';
 
   @override
   String get radioGenrePop => 'Pop';
@@ -5494,7 +5496,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recogActionFailed => 'The action failed. Try again.';
 
   @override
-  String get logRevertFailed => 'This correction could not be restored';
+  String get logRevertFailed =>
+      'This correction could not be restored. Try again.';
 
   @override
   String get jamInviteNearby => 'Invite people nearby';
@@ -5751,12 +5754,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recogNoProposalsHint => 'There is nothing left to check.';
 
   @override
-  String get logToday => 'Today';
-
-  @override
-  String get logYesterday => 'Yesterday';
-
-  @override
   String logDayCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5939,13 +5936,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logReleases => 'New releases checked';
 
   @override
-  String get logReleasesSub => 'Looked for news from the artists you follow.';
+  String get logReleasesSub =>
+      'Looked for new releases from the artists you follow.';
 
   @override
   String get logPodcasts => 'Podcasts updated';
 
   @override
-  String get logRadio => 'Stations checked';
+  String get logRadio => 'Radios checked';
 
   @override
   String get logTaskFailed => 'Task failed';
@@ -11431,13 +11429,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get libraryReadFailedHelp =>
-      'The database is not answering. The problem has been written to the Log.';
-
-  @override
-  String get openActivityLog => 'Open the Log';
-
-  @override
   String libraryRadiosCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11570,10 +11561,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get podcastLoadFailed => 'I can’t read your podcasts';
 
   @override
-  String get podcastLoadFailedHelp =>
-      'The database does not answer. The problem is in the Log.';
-
-  @override
   String podcastFailingTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11676,7 +11663,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get radioRegionWhy =>
-      'To see the radio stations of your area. Your location is not read.';
+      'To see the radios of your area. Your location is not read.';
 
   @override
   String get radioLoadMore => 'Load more';
@@ -11689,8 +11676,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count radio stations',
-      one: '1 radio station',
+      other: '$count radios',
+      one: '1 radio',
     );
     return '$_temp0';
   }
@@ -11699,23 +11686,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get radioSavedSearch => 'Search radio';
 
   @override
-  String get radioSavedEmpty => 'No saved radio stations';
+  String get radioSavedEmpty => 'No saved radios';
 
   @override
   String get radioSavedEmptyHelp =>
-      'Find a station by name, by genre or in your area and save it with the heart: it will show up here.';
+      'Find a radio by name, by genre or in your area and save it with the heart: it will show up here.';
 
   @override
-  String get radioSavedLoadFailed => 'Can’t read your radio stations';
+  String get radioSavedLoadFailed => 'Can’t read your radios';
 
   @override
   String radioSavedNoneMatch(String query) {
-    return 'No saved station with “$query”';
+    return 'No saved radio with “$query”';
   }
 
   @override
   String get radioSavedNoneMatchHelp =>
-      'Only your saved stations are searched. Use Search to find new ones.';
+      'Only your saved radios are searched. Use Search to find new ones.';
 
   @override
   String radioSearchInSearch(String query) {
@@ -11742,10 +11729,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyReadError => 'Couldn’t read the history';
-
-  @override
-  String get historyReadErrorHelp =>
-      'The database is not responding. The problem is in the activity log.';
 
   @override
   String get historySearchHint => 'Search your history';

@@ -25,6 +25,7 @@ const _a = RadioStation(
     bitrate: 128);
 const _b = RadioStation(id: 'b', name: 'Radio Beta', streamUrl: 'http://radio.test/b');
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
 
@@ -48,8 +49,8 @@ void main() {
     expect(find.byType(NpLiveRow), findsOneWidget);
     expect(find.byIcon(Icons.repeat_rounded), findsNothing);
     expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget); // the station's heart (270.13)
-    expect(find.byTooltip('Salva in Le mie radio'), findsOneWidget);
-    expect(find.text('Sito della stazione'), findsOneWidget);
+    expect(find.byTooltip('Salva la radio'), findsOneWidget);
+    expect(find.text('Sito della radio'), findsOneWidget);
     expect(find.text('R'), findsWidgets); // the initial, there is no favicon
     await h.dispose(tester);
   });
@@ -83,7 +84,7 @@ void main() {
     await play(tester, const NowPlayingScreen());
     await tester.tap(find.byIcon(Icons.more_vert_rounded));
     await _settle(tester);
-    expect(find.text('Salva in Le mie radio'), findsWidgets);
+    expect(find.text('Salva la radio'), findsWidgets);
     expect(find.text('Rimuovi dalla coda'), findsOneWidget);
     expect(find.text('Aggiungi a playlist…'), findsNothing);
     expect(find.text('Scarica'), findsNothing);

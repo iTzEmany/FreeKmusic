@@ -1018,7 +1018,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ytSearchPrompt => 'Titel suchen oder Link einfügen';
 
   @override
-  String get loadFailed => 'Die Daten konnten nicht geladen werden.';
+  String get loadFailed =>
+      'Die Daten konnten nicht geladen werden. Versuche es erneut.';
 
   @override
   String get artistLoadingSongs => 'Titel werden geladen…';
@@ -1690,7 +1691,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportEmpty => 'Die Playlist ist leer';
 
   @override
-  String get exportFailed => 'Playlist konnte nicht exportiert werden';
+  String get exportFailed =>
+      'Playlist konnte nicht exportiert werden. Versuche es erneut.';
 
   @override
   String get ytErrToolOutdated =>
@@ -3159,7 +3161,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get podcastErrTooLarge => 'Der Feed ist zu groß.';
 
   @override
-  String get podcastErrNetwork => 'Der Server ist nicht erreichbar.';
+  String get podcastErrNetwork =>
+      'Der Server ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.';
 
   @override
   String get podcastErrNotFeed => 'Diese Adresse ist kein Podcast-Feed.';
@@ -4421,7 +4424,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$count gespeicherte Sender',
       one: '1 gespeicherter Sender',
-      zero: 'Live-Sender',
+      zero: 'Keine gespeicherten Sender',
     );
     return '$_temp0';
   }
@@ -4435,7 +4438,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get radioMine => 'Meine Sender';
+  String get radioMine => 'Gespeicherte Sender';
 
   @override
   String get radioNearYou => 'In meiner Nähe';
@@ -4476,10 +4479,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get radioResults => 'Ergebnisse';
 
   @override
-  String get radioSave => 'In Meine Sender speichern';
+  String get radioSave => 'Sender speichern';
 
   @override
-  String get radioUnsave => 'Aus Meine Sender entfernen';
+  String get radioUnsave => 'Aus gespeicherten Sendern entfernen';
 
   @override
   String get radioSavedDone => 'Sender gespeichert';
@@ -4552,14 +4555,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get radioLinkTooBig => 'Die Datei ist zu groß für eine Senderliste';
 
   @override
-  String get radioLinkFetchFailed => 'Die Datei konnte nicht geladen werden';
+  String get radioLinkFetchFailed =>
+      'Die Datei konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.';
 
   @override
   String get radioReorder => 'Zum Sortieren ziehen';
 
   @override
   String get radioReorderFailed =>
-      'Die neue Reihenfolge konnte nicht gespeichert werden';
+      'Die neue Reihenfolge konnte nicht gespeichert werden. Versuche es erneut.';
 
   @override
   String get memoryRadio => 'Radio (Senderlisten)';
@@ -5532,7 +5536,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logRevertFailed =>
-      'Diese Korrektur konnte nicht wiederhergestellt werden';
+      'Diese Korrektur konnte nicht wiederhergestellt werden. Versuche es erneut.';
 
   @override
   String get jamInviteNearby => 'Nahestehende einladen';
@@ -5789,12 +5793,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recogNoProposalsHint => 'Es gibt nichts mehr zu prüfen.';
 
   @override
-  String get logToday => 'Heute';
-
-  @override
-  String get logYesterday => 'Gestern';
-
-  @override
   String logDayCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5979,7 +5977,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logReleasesSub =>
-      'Neuigkeiten der Künstler, denen du folgst, gesucht.';
+      'Neuerscheinungen der Künstler, denen du folgst, gesucht.';
 
   @override
   String get logPodcasts => 'Podcasts aktualisiert';
@@ -11527,13 +11525,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get libraryReadFailedHelp =>
-      'Die Datenbank antwortet nicht. Das Problem wurde im Protokoll festgehalten.';
-
-  @override
-  String get openActivityLog => 'Protokoll öffnen';
-
-  @override
   String libraryRadiosCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11664,10 +11655,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get podcastLoadFailed => 'Deine Podcasts können nicht gelesen werden';
-
-  @override
-  String get podcastLoadFailedHelp =>
-      'Die Datenbank antwortet nicht. Das Problem steht im Protokoll.';
 
   @override
   String podcastFailingTitle(int count) {
@@ -11838,10 +11825,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get historyReadError => 'Der Verlauf kann nicht gelesen werden';
-
-  @override
-  String get historyReadErrorHelp =>
-      'Die Datenbank antwortet nicht. Das Problem steht im Protokoll.';
 
   @override
   String get historySearchHint => 'Im Verlauf suchen';

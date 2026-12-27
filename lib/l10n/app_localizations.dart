@@ -1804,7 +1804,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadFailed.
   ///
   /// In it, this message translates to:
-  /// **'Non riesco a caricare i dati.'**
+  /// **'Non riesco a caricare i dati. Riprova.'**
   String get loadFailed;
 
   /// Label of Play on an artist page while the song list loads or the queue starts
@@ -2854,7 +2854,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile esportare la playlist'**
+  /// **'Impossibile esportare la playlist. Riprova.'**
   String get exportFailed;
 
   /// No description provided for @ytErrToolOutdated.
@@ -4942,7 +4942,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastMarkNotHeard.
   ///
   /// In it, this message translates to:
-  /// **'Segna come da ascoltare'**
+  /// **'Segna come non ascoltato'**
   String get podcastMarkNotHeard;
 
   /// No description provided for @podcastDeleteFile.
@@ -5014,7 +5014,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastErrNetwork.
   ///
   /// In it, this message translates to:
-  /// **'Non riesco a raggiungere il server.'**
+  /// **'Non riesco a raggiungere il server. Controlla la connessione e riprova.'**
   String get podcastErrNetwork;
 
   /// No description provided for @podcastErrNotFeed.
@@ -6825,7 +6825,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioLibrarySubtitle.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =0{Stazioni in diretta} one{1 stazione salvata} other{{count} stazioni salvate}}'**
+  /// **'{count, plural, =0{Nessuna radio salvata} one{1 radio salvata} other{{count} radio salvate}}'**
   String radioLibrarySubtitle(int count);
 
   /// No description provided for @radioSearchHint.
@@ -6843,7 +6843,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioMine.
   ///
   /// In it, this message translates to:
-  /// **'Le mie radio'**
+  /// **'Radio salvate'**
   String get radioMine;
 
   /// No description provided for @radioNearYou.
@@ -6915,13 +6915,13 @@ abstract class AppLocalizations {
   /// No description provided for @radioSave.
   ///
   /// In it, this message translates to:
-  /// **'Salva in Le mie radio'**
+  /// **'Salva la radio'**
   String get radioSave;
 
   /// No description provided for @radioUnsave.
   ///
   /// In it, this message translates to:
-  /// **'Rimuovi da Le mie radio'**
+  /// **'Rimuovi dalle radio salvate'**
   String get radioUnsave;
 
   /// No description provided for @radioSavedDone.
@@ -6933,7 +6933,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioRemovedDone.
   ///
   /// In it, this message translates to:
-  /// **'Radio rimossa da Le mie radio'**
+  /// **'Radio rimossa'**
   String get radioRemovedDone;
 
   /// No description provided for @radioNotResponding.
@@ -6963,7 +6963,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioSite.
   ///
   /// In it, this message translates to:
-  /// **'Sito della stazione'**
+  /// **'Sito della radio'**
   String get radioSite;
 
   /// No description provided for @radioSiteCopied.
@@ -7053,7 +7053,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioLinkFetchFailed.
   ///
   /// In it, this message translates to:
-  /// **'Non riesco a scaricare il file'**
+  /// **'Non riesco a scaricare il file. Controlla la connessione e riprova.'**
   String get radioLinkFetchFailed;
 
   /// No description provided for @radioReorder.
@@ -7065,13 +7065,13 @@ abstract class AppLocalizations {
   /// No description provided for @radioReorderFailed.
   ///
   /// In it, this message translates to:
-  /// **'Non riesco a salvare il nuovo ordine'**
+  /// **'Non riesco a salvare il nuovo ordine. Riprova.'**
   String get radioReorderFailed;
 
   /// No description provided for @memoryRadio.
   ///
   /// In it, this message translates to:
-  /// **'Radio (elenco stazioni)'**
+  /// **'Radio (elenchi di radio)'**
   String get memoryRadio;
 
   /// No description provided for @radioGenrePop.
@@ -7383,7 +7383,7 @@ abstract class AppLocalizations {
   /// No description provided for @followStop.
   ///
   /// In it, this message translates to:
-  /// **'Non seguire più'**
+  /// **'Smetti di seguire'**
   String get followStop;
 
   /// No description provided for @followedNow.
@@ -8743,7 +8743,7 @@ abstract class AppLocalizations {
   /// No description provided for @logRevertFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile ripristinare questa correzione'**
+  /// **'Impossibile ripristinare questa correzione. Riprova.'**
   String get logRevertFailed;
 
   /// No description provided for @jamInviteNearby.
@@ -9160,18 +9160,6 @@ abstract class AppLocalizations {
   /// **'Non c’è più niente da controllare.'**
   String get recogNoProposalsHint;
 
-  /// No description provided for @logToday.
-  ///
-  /// In it, this message translates to:
-  /// **'Oggi'**
-  String get logToday;
-
-  /// No description provided for @logYesterday.
-  ///
-  /// In it, this message translates to:
-  /// **'Ieri'**
-  String get logYesterday;
-
   /// No description provided for @logDayCount.
   ///
   /// In it, this message translates to:
@@ -9487,7 +9475,7 @@ abstract class AppLocalizations {
   /// No description provided for @logReleasesSub.
   ///
   /// In it, this message translates to:
-  /// **'Cercate le novità degli artisti che segui.'**
+  /// **'Cercate le nuove uscite degli artisti che segui.'**
   String get logReleasesSub;
 
   /// No description provided for @logPodcasts.
@@ -12871,13 +12859,13 @@ abstract class AppLocalizations {
   /// No description provided for @podcastStateStarted.
   ///
   /// In it, this message translates to:
-  /// **'Iniziata'**
+  /// **'Iniziato'**
   String get podcastStateStarted;
 
   /// No description provided for @podcastStateNotDownloaded.
   ///
   /// In it, this message translates to:
-  /// **'Non scaricata'**
+  /// **'Non scaricato'**
   String get podcastStateNotDownloaded;
 
   /// No description provided for @podcastNoDescription.
@@ -12889,19 +12877,19 @@ abstract class AppLocalizations {
   /// No description provided for @podcastFilterUnplayed.
   ///
   /// In it, this message translates to:
-  /// **'Non ascoltate'**
+  /// **'Non ascoltati'**
   String get podcastFilterUnplayed;
 
   /// No description provided for @podcastFilterDownloaded.
   ///
   /// In it, this message translates to:
-  /// **'Scaricate'**
+  /// **'Scaricati'**
   String get podcastFilterDownloaded;
 
   /// No description provided for @podcastFilterStarted.
   ///
   /// In it, this message translates to:
-  /// **'Iniziate'**
+  /// **'Iniziati'**
   String get podcastFilterStarted;
 
   /// No description provided for @podcastEpisodeSearchHint.
@@ -12931,7 +12919,7 @@ abstract class AppLocalizations {
   /// No description provided for @podcastActionFailed.
   ///
   /// In it, this message translates to:
-  /// **'Operazione non riuscita su alcune puntate'**
+  /// **'Operazione non riuscita su alcuni episodi'**
   String get podcastActionFailed;
 
   /// No description provided for @offlineAutoTitle.
@@ -17776,18 +17764,6 @@ abstract class AppLocalizations {
   /// **'{done} di circa {total} brani, {folder}'**
   String libraryScanProgress(int done, int total, String folder);
 
-  /// No description provided for @libraryReadFailedHelp.
-  ///
-  /// In it, this message translates to:
-  /// **'Il database non risponde. Il problema è stato registrato nel Registro.'**
-  String get libraryReadFailedHelp;
-
-  /// No description provided for @openActivityLog.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri il Registro'**
-  String get openActivityLog;
-
   /// No description provided for @libraryRadiosCount.
   ///
   /// In it, this message translates to:
@@ -17997,12 +17973,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non riesco a leggere i tuoi podcast'**
   String get podcastLoadFailed;
-
-  /// No description provided for @podcastLoadFailedHelp.
-  ///
-  /// In it, this message translates to:
-  /// **'Il database non risponde. Il problema è nel Registro.'**
-  String get podcastLoadFailedHelp;
 
   /// No description provided for @podcastFailingTitle.
   ///
@@ -18225,12 +18195,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non riesco a leggere la cronologia'**
   String get historyReadError;
-
-  /// No description provided for @historyReadErrorHelp.
-  ///
-  /// In it, this message translates to:
-  /// **'Il database non risponde. Il problema è nel Registro.'**
-  String get historyReadErrorHelp;
 
   /// No description provided for @historySearchHint.
   ///
@@ -18649,7 +18613,7 @@ abstract class AppLocalizations {
   /// No description provided for @logRetryGone.
   ///
   /// In it, this message translates to:
-  /// **'La puntata non c’è più: segui di nuovo il podcast e riprova.'**
+  /// **'L’episodio non c’è più: segui di nuovo il podcast e riprova.'**
   String get logRetryGone;
 
   /// No description provided for @activityDownloadRetrySoon.

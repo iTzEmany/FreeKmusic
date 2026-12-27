@@ -73,4 +73,12 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Duplicati'), findsOneWidget);
     await h.dispose(tester);
   });
+
+  testWidgets('on a big screen the list stays 960 wide', (tester) async {
+    await open(tester, hidden: 1); // sets a phone size and resets it at the end
+    tester.view.physicalSize = const Size(1920, 1000);
+    await _settle(tester);
+    expect(tester.getSize(find.byType(ListView)).width, 960);
+    await h.dispose(tester);
+  });
 }

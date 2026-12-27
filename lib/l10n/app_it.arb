@@ -552,7 +552,7 @@
   "removedFromPlaylist": "Rimosso dalla playlist",
   "removedFromQueue": "Rimosso dalla coda",
   "ytSearchPrompt": "Cerca un brano o incolla un link",
-  "loadFailed": "Non riesco a caricare i dati.",
+  "loadFailed": "Non riesco a caricare i dati. Riprova.",
   "artistLoadingSongs": "Carico i brani…",
   "@artistLoadingSongs": {
     "description": "Label of Play on an artist page while the song list loads or the queue starts"
@@ -1077,7 +1077,7 @@
   "exportAction": "Esporta",
   "exportSaved": "Playlist esportata",
   "exportEmpty": "La playlist è vuota",
-  "exportFailed": "Impossibile esportare la playlist",
+  "exportFailed": "Impossibile esportare la playlist. Riprova.",
   "ytErrToolOutdated": "yt-dlp è troppo vecchio: aggiornalo (Impostazioni, Online e download, Download da YouTube, Aggiorna) e riprova",
   "ytDlpOutdatedBanner": "yt-dlp {version} è troppo vecchio: i download potrebbero non funzionare",
   "@ytDlpOutdatedBanner": {
@@ -1949,7 +1949,7 @@
     }
   },
   "podcastMarkHeard": "Segna come ascoltato",
-  "podcastMarkNotHeard": "Segna come da ascoltare",
+  "podcastMarkNotHeard": "Segna come non ascoltato",
   "podcastDeleteFile": "Elimina il file",
   "podcastAutoDelete": "Elimina gli episodi ascoltati",
   "podcastAutoDeleteNever": "Mai",
@@ -1982,7 +1982,7 @@
   "podcastNeverChecked": "Mai aggiornato",
   "podcastErrInvalidUrl": "Questo non sembra un indirizzo web valido.",
   "podcastErrTooLarge": "Il feed è troppo grande.",
-  "podcastErrNetwork": "Non riesco a raggiungere il server.",
+  "podcastErrNetwork": "Non riesco a raggiungere il server. Controlla la connessione e riprova.",
   "podcastErrNotFeed": "Questo indirizzo non è un feed di podcast.",
   "podcastErrUnsupportedFormat": "Formato audio non supportato.",
   "podcastErrEpisodeTooLarge": "Episodio troppo grande o spazio libero insufficiente.",
@@ -2828,7 +2828,7 @@
     }
   },
   "radioTitle": "Radio",
-  "radioLibrarySubtitle": "{count, plural, =0{Stazioni in diretta} one{1 stazione salvata} other{{count} stazioni salvate}}",
+  "radioLibrarySubtitle": "{count, plural, =0{Nessuna radio salvata} one{1 radio salvata} other{{count} radio salvate}}",
   "@radioLibrarySubtitle": {
     "placeholders": {
       "count": {
@@ -2845,7 +2845,7 @@
       }
     }
   },
-  "radioMine": "Le mie radio",
+  "radioMine": "Radio salvate",
   "radioNearYou": "Vicino a me",
   "radioGenres": "Generi",
   "radioTopListened": "Le più ascoltate",
@@ -2871,10 +2871,10 @@
   "radioLoadFailed": "Non riesco a caricare le radio",
   "radioNoResults": "Nessuna radio trovata",
   "radioResults": "Risultati",
-  "radioSave": "Salva in Le mie radio",
-  "radioUnsave": "Rimuovi da Le mie radio",
+  "radioSave": "Salva la radio",
+  "radioUnsave": "Rimuovi dalle radio salvate",
   "radioSavedDone": "Radio salvata",
-  "radioRemovedDone": "Radio rimossa da Le mie radio",
+  "radioRemovedDone": "Radio rimossa",
   "radioNotResponding": "non risponde",
   "radioLive": "In diretta",
   "reasonRadioUnavailable": "la radio non risponde",
@@ -2886,7 +2886,7 @@
       }
     }
   },
-  "radioSite": "Sito della stazione",
+  "radioSite": "Sito della radio",
   "radioSiteCopied": "Indirizzo del sito copiato",
   "radioSearchSong": "Cerca questo brano",
   "radioRenameTitle": "Nome della radio",
@@ -2901,10 +2901,10 @@
   "radioLinkBadScheme": "L’indirizzo deve iniziare con http:// o https://",
   "radioLinkNoEntries": "Nel file non c’è nessun indirizzo da ascoltare",
   "radioLinkTooBig": "Il file è troppo grande per essere una lista di radio",
-  "radioLinkFetchFailed": "Non riesco a scaricare il file",
+  "radioLinkFetchFailed": "Non riesco a scaricare il file. Controlla la connessione e riprova.",
   "radioReorder": "Trascina per riordinare",
-  "radioReorderFailed": "Non riesco a salvare il nuovo ordine",
-  "memoryRadio": "Radio (elenco stazioni)",
+  "radioReorderFailed": "Non riesco a salvare il nuovo ordine. Riprova.",
+  "memoryRadio": "Radio (elenchi di radio)",
   "radioGenrePop": "Pop",
   "radioGenreRock": "Rock",
   "radioGenreClassicRock": "Rock classico",
@@ -2991,7 +2991,7 @@
   },
   "followStopBody": "Non riceverai più le sue nuove uscite.",
   "followOnYtm": "Segui su YouTube Music",
-  "followStop": "Non seguire più",
+  "followStop": "Smetti di seguire",
   "followedNow": "Ora segui {name}",
   "@followedNow": {
     "placeholders": {
@@ -3527,7 +3527,7 @@
   },
   "logRevert": "Ripristina",
   "recogActionFailed": "Operazione non riuscita. Riprova.",
-  "logRevertFailed": "Impossibile ripristinare questa correzione",
+  "logRevertFailed": "Impossibile ripristinare questa correzione. Riprova.",
   "jamInviteNearby": "Invita chi è vicino",
   "jamInviteHint": "Chi inquadra il QR o scrive il codice entra nella Jam.",
   "jamBridgeConnecting": "Mi collego…",
@@ -3704,8 +3704,6 @@
     }
   },
   "recogNoProposalsHint": "Non c’è più niente da controllare.",
-  "logToday": "Oggi",
-  "logYesterday": "Ieri",
   "logDayCount": "{count, plural, one{1 voce} other{{count} voci}}",
   "@logDayCount": {
     "placeholders": {
@@ -3789,7 +3787,7 @@
   "logCountries": "Paesi degli artisti cercati",
   "logCountriesSub": "Cercato il paese d’origine degli artisti della libreria.",
   "logReleases": "Nuove uscite controllate",
-  "logReleasesSub": "Cercate le novità degli artisti che segui.",
+  "logReleasesSub": "Cercate le nuove uscite degli artisti che segui.",
   "logPodcasts": "Podcast aggiornati",
   "logRadio": "Radio controllate",
   "logTaskFailed": "Attività non riuscita",
@@ -5379,12 +5377,12 @@
   "podcastDeleteFiles": "Elimina i file",
   "podcastMarkHeardMany": "Segna come ascoltate",
   "podcastMarkNotHeardMany": "Segna come da ascoltare",
-  "podcastStateStarted": "Iniziata",
-  "podcastStateNotDownloaded": "Non scaricata",
+  "podcastStateStarted": "Iniziato",
+  "podcastStateNotDownloaded": "Non scaricato",
   "podcastNoDescription": "Nessuna descrizione.",
-  "podcastFilterUnplayed": "Non ascoltate",
-  "podcastFilterDownloaded": "Scaricate",
-  "podcastFilterStarted": "Iniziate",
+  "podcastFilterUnplayed": "Non ascoltati",
+  "podcastFilterDownloaded": "Scaricati",
+  "podcastFilterStarted": "Iniziati",
   "podcastEpisodeSearchHint": "Cerca negli episodi",
   "podcastOrderNewest": "Mostra prima le più recenti",
   "podcastOrderOldest": "Mostra prima le più vecchie",
@@ -5396,7 +5394,7 @@
       }
     }
   },
-  "podcastActionFailed": "Operazione non riuscita su alcune puntate",
+  "podcastActionFailed": "Operazione non riuscita su alcuni episodi",
   "offlineAutoTitle": "Scarica da solo i brani delle liste",
   "offlineAutoSub": "Scarica da solo i brani delle liste scelte, senza dati mobili",
   "offlineBatteryNotice": "Scaricare in automatico consuma batteria",
@@ -7247,8 +7245,6 @@
       }
     }
   },
-  "libraryReadFailedHelp": "Il database non risponde. Il problema è stato registrato nel Registro.",
-  "openActivityLog": "Apri il Registro",
   "libraryRadiosCount": "{count, plural, =0{0 salvate} one{1 salvata} other{{count} salvate}}",
   "@libraryRadiosCount": {
     "placeholders": {
@@ -7319,7 +7315,6 @@
   "podcastAddByAddress": "Aggiungi per indirizzo",
   "podcastAddHint": "Incolla l’indirizzo del feed (RSS) del podcast.",
   "podcastLoadFailed": "Non riesco a leggere i tuoi podcast",
-  "podcastLoadFailedHelp": "Il database non risponde. Il problema è nel Registro.",
   "podcastFailingTitle": "{count, plural, one{1 podcast non si aggiorna} other{{count} podcast non si aggiornano}}",
   "@podcastFailingTitle": {
     "placeholders": {
@@ -7453,7 +7448,6 @@
   "historyEmptyTitle": "La cronologia è vuota",
   "historyEmptyHelp": "I brani che ascolti compaiono qui, divisi per giorno. Podcast e radio non ci sono.",
   "historyReadError": "Non riesco a leggere la cronologia",
-  "historyReadErrorHelp": "Il database non risponde. Il problema è nel Registro.",
   "historySearchHint": "Cerca nella cronologia",
   "historyNoResults": "Nessun ascolto con «{query}»",
   "@historyNoResults": {
@@ -7613,6 +7607,7 @@
     }
   },
   "logSummaryOk": "Tutto a posto",
+<<<<<<< HEAD
   "logRetryGone": "La puntata non c’è più: segui di nuovo il podcast e riprova.",
   "activityDownloadRetrySoon": "Download, {title}, nuovo tentativo a breve ({attempt}/{max})",
   "@activityDownloadRetrySoon": {
@@ -7628,6 +7623,9 @@
       }
     }
   },
+=======
+  "logRetryGone": "L’episodio non c’è più: segui di nuovo il podcast e riprova.",
+>>>>>>> b213361f (feat(270.1-10): real loading and error states, one cover size and page width, glossary in 6 languages)
   "spectrumAnalyzing": "Analisi in corso",
   "markSaving": "Salvataggio in corso",
   "markSaved": "In Libreria, tocca per rimuovere",

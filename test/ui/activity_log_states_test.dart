@@ -80,6 +80,7 @@ final _network = downloadDetail(
 ActivityLogState _state(List<LogEntry> entries, {int? total, List<LogEntry> attention = const []}) =>
     ActivityLogState(entries, total ?? entries.length, null, attention);
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   Future<_Log> pump(
     WidgetTester tester,
@@ -249,7 +250,7 @@ void main() {
     for (final (result, message) in [
       (RetryResult.failed, 'Non sono riuscito a rimettere il download in coda'),
       (RetryResult.alreadyThere, 'Il brano è già sul dispositivo.'),
-      (RetryResult.gone, 'La puntata non c’è più'),
+      (RetryResult.gone, 'L’episodio non c’è più'),
     ]) {
       await tester.pumpWidget(const SizedBox());
       final log = await pump(tester, _state([e], attention: [e]));
