@@ -299,3 +299,4 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 267 | [Radio: scoperta in Cerca, salvate in Libreria](fasi/fase-267-radio.md) | Radio: vicino a me, più ascoltate e generi in Cerca, solo le salvate in Libreria |
 | 268 | [Cronologia: calendario, ricerca, togliere un ascolto](fasi/fase-268-cronologia.md) | Cronologia: calendario, ricerca e rimozione di un ascolto, solo su questo dispositivo |
 | 269 | [Registro](fasi/fase-269-registro.md) | Il Registro si apre su ciò che va guardato, con la causa dei download falliti e «Riprova» |
+| 270 | [Coerenza e nomi](fasi/fase-270-coerenza-e-nomi.md) | Gli stessi segni ovunque, anello e raggi nuovi, tessere dei generi con un disegno, nomi uguali in sei lingue |

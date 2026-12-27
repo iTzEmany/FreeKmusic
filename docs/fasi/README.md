@@ -4,7 +4,6 @@
 
 | Fase | Contenuto |
 |---|---|
-| 270 | Coerenza e nomi |
 | 272 | Player di radio ed episodi (chiesta il 27/12, si fa prima della 271) |
 | 271 | Chiusura |
 
