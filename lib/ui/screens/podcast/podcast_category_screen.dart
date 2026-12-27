@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../services/podcast/apple_podcasts.dart' show PodcastGenre;
+import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
 import 'podcast_chart_grid.dart';
 import 'podcast_texts.dart';
@@ -14,7 +15,7 @@ class PodcastCategoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(podcastGenreName(context.l10n, genre))),
+    appBar: CcAppBar(title: podcastGenreName(context.l10n, genre)),
     body: PageFrame(child: PodcastChartView(genreId: genre.id)),
   );
 }

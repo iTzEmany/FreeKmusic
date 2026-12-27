@@ -2360,7 +2360,7 @@
   "radioSearchHint": "Sender suchen",
   "radioOnlyCountry": "Nur {country}",
   "radioMine": "Meine Sender",
-  "radioNearYou": "In deiner Nähe",
+  "radioNearYou": "In meiner Nähe",
   "radioGenres": "Genres",
   "radioTopListened": "Am meisten gehört",
   "radioChooseRegion": "Region wählen",
@@ -2384,7 +2384,7 @@
   "radioSearchSong": "Diesen Titel suchen",
   "radioRenameTitle": "Name des Senders",
   "radioMobileNotice": "Radio verbraucht etwa 1 MB Daten pro Minute.",
-  "radioAddAddress": "Adresse hinzufügen",
+  "radioAddAddress": "Per Adresse hinzufügen",
   "radioAddName": "Name",
   "radioAddUrl": "Stream-Adresse",
   "radioAddTest": "10 Sekunden testen",
@@ -6408,5 +6408,49 @@
     }
   },
   "podcastGenreFiction": "Fiktion",
-  "podcastGenreLeisure": "Freizeit"
+  "podcastGenreLeisure": "Freizeit",
+  "radioChange": "Ändern",
+  "radioChangeRegion": "Region ändern",
+  "radioRegionWhy": "Um die Sender deiner Gegend zu sehen. Dein Standort wird nicht gelesen.",
+  "radioLoadMore": "Mehr laden",
+  "radioLoadMoreFailed": "Weitere lassen sich nicht laden",
+  "radiosCount": "{count, plural, one{1 Radiosender} other{{count} Radiosender}}",
+  "@radiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radioSavedSearch": "Radio suchen",
+  "radioSavedEmpty": "Keine gespeicherten Sender",
+  "radioSavedEmptyHelp": "Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Stern: Er erscheint hier.",
+  "radioSavedLoadFailed": "Die Sender können nicht gelesen werden",
+  "radioSavedNoneMatch": "Kein gespeicherter Sender mit „{query}“",
+  "@radioSavedNoneMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSavedNoneMatchHelp": "Gesucht wird nur in den gespeicherten Sendern. Neue findest du über Suchen.",
+  "radioSearchInSearch": "„{query}“ in Radio suchen",
+  "@radioSearchInSearch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "radioOnAirLine": "Auf Sendung: {title}",
+  "@radioOnAirLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sortMyOrder": "Meine Reihenfolge",
+  "radioSearchTooShort": "Gib zum Suchen mindestens 2 Zeichen ein."
 }

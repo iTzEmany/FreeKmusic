@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/repositories/release_repository.dart' show RecentRelease;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
+import '../../../providers/nav_providers.dart' show SearchSection;
 import '../../../providers/radio_providers.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../core/constants.dart';
@@ -108,7 +109,8 @@ class ShortcutsRow extends ConsumerWidget {
     final l = context.l10n;
     int count<T>(AsyncValue<List<T>> v) => v.value?.length ?? 0;
     void open(Widget page) => ShellNav.open<void>(context, page);
-    final radios = count(ref.watch(savedRadiosProvider));
+    final saved = ref.watch(savedRadiosProvider);
+    final radios = count(saved);
     return LibraryShortcuts(
       items: [
         LibraryShortcut(
@@ -124,7 +126,10 @@ class ShortcutsRow extends ConsumerWidget {
         LibraryShortcut(
           label: l.radioTitle,
           meta: radios == 0 ? l.homeRadioLive : l.radioLibrarySubtitle(radios),
-          onTap: () => open(const RadioScreen()),
+          // With nothing saved there is only something to find.
+          onTap: () => saved.value?.isEmpty ?? false
+              ? ShellNav.showSearch(context, ref, section: SearchSection.radio)
+              : open(const RadioScreen()),
         ),
       ],
     );

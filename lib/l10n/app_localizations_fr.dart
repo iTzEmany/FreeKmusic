@@ -4519,7 +4519,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get radioMine => 'Mes radios';
 
   @override
-  String get radioNearYou => 'Près de chez vous';
+  String get radioNearYou => 'Près de chez moi';
 
   @override
   String get radioGenres => 'Genres';
@@ -4599,7 +4599,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'La radio utilise environ 1 Mo de données par minute.';
 
   @override
-  String get radioAddAddress => 'Ajouter une adresse';
+  String get radioAddAddress => 'Ajouter par adresse';
 
   @override
   String get radioAddName => 'Nom';
@@ -11982,4 +11982,71 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get podcastGenreLeisure => 'Loisirs';
+
+  @override
+  String get radioChange => 'Modifier';
+
+  @override
+  String get radioChangeRegion => 'Changer de région';
+
+  @override
+  String get radioRegionWhy =>
+      'Pour voir les radios de votre région. Votre position n’est pas lue.';
+
+  @override
+  String get radioLoadMore => 'Charger plus';
+
+  @override
+  String get radioLoadMoreFailed => 'Impossible d’en charger d’autres';
+
+  @override
+  String radiosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count radios',
+      one: '1 radio',
+      zero: '0 radio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get radioSavedSearch => 'Rechercher des radios';
+
+  @override
+  String get radioSavedEmpty => 'Aucune radio enregistrée';
+
+  @override
+  String get radioSavedEmptyHelp =>
+      'Trouvez une radio par nom, par genre ou dans votre région et enregistrez-la avec l’étoile : elle apparaîtra ici.';
+
+  @override
+  String get radioSavedLoadFailed => 'Impossible de lire les radios';
+
+  @override
+  String radioSavedNoneMatch(String query) {
+    return 'Aucune radio enregistrée avec « $query »';
+  }
+
+  @override
+  String get radioSavedNoneMatchHelp =>
+      'Seules les radios enregistrées sont parcourues. Pour en trouver d’autres, utilisez Rechercher.';
+
+  @override
+  String radioSearchInSearch(String query) {
+    return 'Rechercher « $query » dans Radio';
+  }
+
+  @override
+  String radioOnAirLine(String title) {
+    return 'À l’antenne : $title';
+  }
+
+  @override
+  String get sortMyOrder => 'Mon ordre';
+
+  @override
+  String get radioSearchTooShort =>
+      'Saisissez au moins 2 caractères pour chercher.';
 }

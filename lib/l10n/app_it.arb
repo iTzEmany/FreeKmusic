@@ -2865,7 +2865,7 @@
     }
   },
   "radioMine": "Le mie radio",
-  "radioNearYou": "Vicino a te",
+  "radioNearYou": "Vicino a me",
   "radioGenres": "Generi",
   "radioTopListened": "Le più ascoltate",
   "radioChooseRegion": "Scegli la regione",
@@ -2910,7 +2910,7 @@
   "radioSearchSong": "Cerca questo brano",
   "radioRenameTitle": "Nome della radio",
   "radioMobileNotice": "La radio usa circa 1 MB al minuto di dati.",
-  "radioAddAddress": "Aggiungi indirizzo",
+  "radioAddAddress": "Aggiungi per indirizzo",
   "radioAddName": "Nome",
   "radioAddUrl": "Indirizzo dello stream",
   "radioAddTest": "Prova 10 secondi",
@@ -7458,5 +7458,49 @@
     }
   },
   "podcastGenreFiction": "Narrativa",
-  "podcastGenreLeisure": "Tempo libero"
+  "podcastGenreLeisure": "Tempo libero",
+  "radioChange": "Cambia",
+  "radioChangeRegion": "Cambia regione",
+  "radioRegionWhy": "Per vedere le radio della tua zona. La posizione non viene letta.",
+  "radioLoadMore": "Carica altre",
+  "radioLoadMoreFailed": "Non riesco a caricarne altre",
+  "radiosCount": "{count, plural, one{1 radio} other{{count} radio}}",
+  "@radiosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radioSavedSearch": "Cerca radio",
+  "radioSavedEmpty": "Nessuna radio salvata",
+  "radioSavedEmptyHelp": "Trova una radio per nome, per genere o nella tua zona e salvala con la stella: comparirà qui.",
+  "radioSavedLoadFailed": "Non riesco a leggere le radio",
+  "radioSavedNoneMatch": "Nessuna radio salvata con «{query}»",
+  "@radioSavedNoneMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSavedNoneMatchHelp": "Cerco solo tra le radio salvate. Per trovarne di nuove usa Cerca.",
+  "radioSearchInSearch": "Cerca «{query}» in Radio",
+  "@radioSearchInSearch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "radioOnAirLine": "In onda: {title}",
+  "@radioOnAirLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sortMyOrder": "Il mio ordine",
+  "radioSearchTooShort": "Scrivi almeno 2 caratteri per cercare."
 }

@@ -23,6 +23,13 @@ class RadioList {
   final DateTime? fetchedAt;
 }
 
+const kRadioPageSize = 50;
+
+/// One page of a genre; [last]: the server has no more.
+typedef RadioPage = ({List<RadioStation> stations, bool last});
+
+typedef _Loaded = ({List<RadioStation> stations, bool stale, DateTime fetchedAt});
+
 /// The default country: the system locale's, or Italy.
 String defaultRadioCountry(String? localeCountryCode) {
   final cc = (localeCountryCode ?? '').trim().toUpperCase();
@@ -50,59 +57,85 @@ class RadioCatalog {
   final int searchCapacity;
 
   // Insertion order = least recently used first.
-  final _searches = <String, (DateTime, List<RadioStation>)>{};
+  final _searches = <String, (DateTime, RadioPage)>{};
+
+  /// The country lists being read right now, shared by everyone who asks.
+  final _loads = <String, Future<_Loaded>>{};
 
   String _file(String cc) => p.join(dir, 'country_${cc.toUpperCase()}.json');
 
   /// The stations of [countryCode], without repeats and most listened first;
   /// only those of [region] when given. Reading and filtering run off the UI
-  /// thread. Offline with an old copy: the copy, marked stale.
+  /// thread. Offline with an old copy: the copy, marked stale. Calls for a
+  /// country already being read share that read (one download).
   Future<RadioList> country(String countryCode, {RadioRegion? region}) async {
-    final path = _file(countryCode);
-    final saved = await Isolate.run(() => _readCountry(path, region));
+    final loaded = await _shared(countryCode.toUpperCase());
+    return RadioList(await _selectOffThread(loaded.stations, region),
+        stale: loaded.stale, fetchedAt: loaded.fetchedAt);
+  }
+
+  Future<_Loaded> _shared(String cc) => _loads[cc] ??= _load(cc).whenComplete(() {
+        _loads.remove(cc); // a block: returning the removed future would await itself
+      });
+
+  Future<_Loaded> _load(String cc) async {
+    final path = _file(cc);
+    final saved = await _readOffThread(path);
     final now = _now();
-    if (saved != null && now.difference(saved.fetchedAt) < countryTtl) {
-      return RadioList(saved.stations, fetchedAt: saved.fetchedAt);
+    if (saved != null && _fresh(saved.fetchedAt, now, countryTtl)) {
+      return (stations: saved.stations, stale: false, fetchedAt: saved.fetchedAt);
     }
     final List<RadioStation> fresh;
     try {
-      fresh = await _client.byCountry(countryCode.toUpperCase());
-    } on Object catch (e) {
-      if (e is! RadioOffline && e is! RadioUnavailable && e is! RadioChanged) rethrow;
-      if (saved == null) rethrow;
-      AppLog.w('radio: using the old copy of $countryCode', e);
-      return RadioList(saved.stations, stale: true, fetchedAt: saved.fetchedAt);
-    }
-    final stamp = now.millisecondsSinceEpoch;
-    try {
-      await Isolate.run(() => _writeCountry(path, stamp, fresh));
+      fresh = await _client.byCountry(cc);
     } on Object catch (e, st) {
-      AppLog.w('radio: cannot save the list of $countryCode', e, st);
+      final unreachable = e is RadioOffline || e is RadioUnavailable || e is RadioChanged;
+      if (!unreachable || saved == null) {
+        AppLog.w('radio: cannot read the list of $cc', e, st);
+        rethrow;
+      }
+      AppLog.w('radio: using the old copy of $cc', e);
+      return (stations: saved.stations, stale: true, fetchedAt: saved.fetchedAt);
     }
-    return RadioList(await Isolate.run(() => _select(fresh, region)), fetchedAt: now);
+    try {
+      await _writeOffThread(path, now.millisecondsSinceEpoch, fresh);
+    } on Object catch (e, st) {
+      AppLog.w('radio: cannot save the list of $cc', e, st);
+    }
+    return (stations: fresh, stale: false, fetchedAt: now);
   }
+
+  /// Dated after now (the clock was set back): not fresh.
+  static bool _fresh(DateTime stored, DateTime now, Duration ttl) =>
+      !now.isBefore(stored) && now.difference(stored) < ttl;
 
   /// Search by name (at least 2 characters); the same one within [searchTtl]
   /// is answered from memory.
-  Future<List<RadioStation>> search(String query, {String? countryCode}) {
+  Future<List<RadioStation>> search(String query, {String? countryCode}) async {
     final q = query.trim();
-    if (q.length < 2) return Future.value(const []);
-    return _cached('n|${q.toLowerCase()}|${countryCode ?? ''}',
-        () => _client.search(name: q, countryCode: countryCode));
+    if (q.length < 2) return const [];
+    final page = await _cached('n|${q.toLowerCase()}|${countryCode ?? ''}',
+        () async => (stations: await _client.search(name: q, countryCode: countryCode), last: true));
+    return page.stations;
   }
 
-  Future<List<RadioStation>> byGenre(String tag, {String? countryCode}) => _cached(
-      't|${tag.toLowerCase()}|${countryCode ?? ''}',
-      () => _client.search(tag: tag, countryCode: countryCode));
+  /// [limit] stations of a genre from [offset] (in server rows), most listened first.
+  Future<RadioPage> byGenre(String tag,
+          {String? countryCode, int offset = 0, int limit = kRadioPageSize}) =>
+      _cached('t|${tag.toLowerCase()}|${countryCode ?? ''}|$offset|$limit', () async {
+        final page = await _client.searchPage(
+            tag: tag, countryCode: countryCode, offset: offset, limit: limit);
+        return (stations: page.stations, last: page.raw < limit);
+      });
 
-  Future<List<RadioStation>> _cached(
-      String key, Future<List<RadioStation>> Function() load) async {
+  Future<RadioPage> _cached(String key, Future<RadioPage> Function() load) async {
     final hit = _searches.remove(key);
-    if (hit != null && _now().difference(hit.$1) < searchTtl) {
+    if (hit != null && _fresh(hit.$1, _now(), searchTtl)) {
       _searches[key] = hit;
       return hit.$2;
     }
-    final result = dedupe(await load());
+    final loaded = await load();
+    final result = (stations: dedupe(loaded.stations), last: loaded.last);
     _searches[key] = (_now(), result);
     while (_searches.length > searchCapacity) {
       _searches.remove(_searches.keys.first);
@@ -124,7 +157,16 @@ class _Saved {
 List<RadioStation> _select(List<RadioStation> all, RadioRegion? region) =>
     region == null ? dedupe(all) : nearYou(all, region);
 
-_Saved? _readCountry(String path, RadioRegion? region) {
+// Top level, so that the isolate closures capture only their arguments.
+Future<List<RadioStation>> _selectOffThread(List<RadioStation> all, RadioRegion? region) =>
+    Isolate.run(() => _select(all, region));
+
+Future<_Saved?> _readOffThread(String path) => Isolate.run(() => _readCountry(path));
+
+Future<void> _writeOffThread(String path, int fetchedAt, List<RadioStation> stations) =>
+    Isolate.run(() => _writeCountry(path, fetchedAt, stations));
+
+_Saved? _readCountry(String path) {
   final file = File(path);
   try {
     if (!file.existsSync()) return null;
@@ -133,7 +175,7 @@ _Saved? _readCountry(String path, RadioRegion? region) {
       for (final e in (j['stations'] as List? ?? const []))
         ?RadioStation.fromJson(e as Map),
     ];
-    return _Saved(_select(all, region),
+    return _Saved(all,
         DateTime.fromMillisecondsSinceEpoch((j['fetchedAt'] as num).toInt()));
   } on Object catch (e, st) {
     AppLog.w('radio: unreadable copy $path', e, st);

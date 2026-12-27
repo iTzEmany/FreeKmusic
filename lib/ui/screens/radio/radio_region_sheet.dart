@@ -11,18 +11,21 @@ import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/async_body.dart';
 
-/// Country and region for «Vicino a te». Nothing about the user's position is
-/// asked: they are picked by hand. The sheet opens by itself the first time.
+/// Country and region for «Vicino a me». Nothing about the user's position is
+/// asked: they are picked by hand.
 class RadioRegionSheet extends ConsumerStatefulWidget {
-  const RadioRegionSheet({super.key});
+  const RadioRegionSheet({super.key, this.country = false});
 
-  static Future<void> show(BuildContext context) => showCcSheet<void>(
+  /// Opened to change the country only: it closes once one is chosen.
+  final bool country;
+
+  static Future<void> show(BuildContext context, {bool country = false}) => showCcSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => const FractionallySizedBox(
+    builder: (_) => FractionallySizedBox(
       heightFactor: 0.8,
-      child: RadioRegionSheet(),
+      child: RadioRegionSheet(country: country),
     ),
   );
 
@@ -31,7 +34,7 @@ class RadioRegionSheet extends ConsumerStatefulWidget {
 }
 
 class _RadioRegionSheetState extends ConsumerState<RadioRegionSheet> {
-  bool _pickingCountry = false;
+  late bool _pickingCountry = widget.country;
 
   void _chooseRegion(RadioRegion r) {
     ref
@@ -44,8 +47,13 @@ class _RadioRegionSheetState extends ConsumerState<RadioRegionSheet> {
     // The regions are the old country's: the choice starts again.
     ref
         .read(settingsProvider.notifier)
-        .update((s) => s.copyWith(radioCountry: c.code, radioRegion: ''));
-    setState(() => _pickingCountry = false);
+        // The same country again keeps the region.
+        .update((s) => c.code == ref.read(radioCountryProvider) ? s : s.copyWith(radioCountry: c.code, radioRegion: ''));
+    if (widget.country) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _pickingCountry = false);
+    }
   }
 
   @override
@@ -80,13 +88,14 @@ class _RadioRegionSheetState extends ConsumerState<RadioRegionSheet> {
             style: theme.titleMedium,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-          child: Text(
-            l.radioRegionHint,
-            style: theme.bodySmall?.copyWith(color: cc.textMuted),
+        if (!_pickingCountry)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+            child: Text(
+              l.radioRegionHint,
+              style: theme.bodySmall?.copyWith(color: cc.textMuted),
+            ),
           ),
-        ),
         const SizedBox(height: CcDims.gap8),
         if (!_pickingCountry)
           ListTile(
@@ -110,12 +119,13 @@ class _RadioRegionSheetState extends ConsumerState<RadioRegionSheet> {
         value: countries,
         errorMessage: context.l10n.radioLoadFailed,
         data: (list) {
+          final lang = Localizations.localeOf(context).languageCode;
           final sorted = [...list]
             ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
           return ListView.builder(
             itemCount: sorted.length,
             itemBuilder: (_, i) => ListTile(
-              title: Text(sorted[i].name),
+              title: Text(countryNameIn(sorted[i].code, lang, sorted[i].name)),
               trailing: Text('${sorted[i].stationCount}'),
               onTap: () => _chooseCountry(sorted[i]),
             ),

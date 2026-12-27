@@ -18,23 +18,21 @@ class _Client extends RadioBrowserClient {
 
   /// While set, a country download waits for it.
   Completer<void>? gate;
+  Completer<void> asked = Completer<void>();
 
-  /// Completes [gate] at the second request, so both are in flight together.
   @override
   Future<List<RadioStation>> byCountry(String countryCode, {int limit = 3000}) async {
     country++;
-    final g = gate;
-    if (g != null) {
-      if (country == 2) g.complete();
-      await g.future;
-    }
+    if (!asked.isCompleted) asked.complete();
+    await gate?.future;
     return const [];
   }
 
   @override
-  Future<List<RadioStation>> search({String? name, String? countryCode, String? tag, int limit = 50}) async {
+  Future<({List<RadioStation> stations, int raw})> searchPage(
+      {String? name, String? countryCode, String? tag, int limit = 50, int offset = 0}) async {
     genre++;
-    return const [];
+    return (stations: const <RadioStation>[], raw: 0);
   }
 }
 
@@ -60,16 +58,20 @@ void main() {
   });
 
   // F-1868: «Vicino a me» and «Le più ascoltate» both ask for the country.
-  test('the country twice at once: two requests with no copy, none with the copy', () async {
+  // Flipped by F-1868 (fase 267): the request is shared (it was two).
+  test('the country twice at once: one request with no copy, none with the copy', () async {
     Future<void> both() => Future.wait([
           catalog.country('IT'),
           catalog.country('IT', region: kItalianRegions.first),
         ]);
     client.gate = Completer<void>();
-    await both();
-    expect(client.country, 2);
+    final first = both();
+    await client.asked.future;
+    client.gate!.complete();
+    await first;
+    expect(client.country, 1);
     client.gate = null;
     await both();
-    expect(client.country, 2);
+    expect(client.country, 1);
   });
 }

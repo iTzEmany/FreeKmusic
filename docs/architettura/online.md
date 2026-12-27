@@ -142,7 +142,7 @@ La notifica c'è su Android (`NotifyBridge.kt`) e sul computer (Linux e Windows,
 
 ### Radio
 
-`RadioBrowserClient.standard()` + `RadioCatalog` per il catalogo, `RadioRepository` per le stazioni salvate, `near_you` per le vicine, `icy_title` per il titolo in onda, `saved_refresh` per aggiornare le salvate. La pulizia cache non tocca le stazioni salvate.
+`RadioBrowserClient.standard()` + `RadioCatalog` per il catalogo, `RadioRepository` per le stazioni salvate, `near_you` per le vicine, `icy_title` per il titolo in onda, `saved_refresh` per aggiornare le salvate. La pulizia cache non tocca le stazioni salvate. `RadioCatalog.country` condivide la lettura in corso di un paese (una richiesta); i generi vanno a pagine di 50 (`radioGenreProvider`), finite quando il server manda meno di 50 righe (contate prima di togliere quelle non riproducibili o ripetute).
 
 ### Classifiche (Top 20 per genere)
 

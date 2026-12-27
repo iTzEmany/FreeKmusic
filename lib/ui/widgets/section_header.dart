@@ -29,6 +29,8 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // At large text the title takes the lines it needs instead of being cut.
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
     // At least 48 dp, so the action button fits inside and «Tutti» never grows the header.
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: CcDims.sectionHeaderHeight),
@@ -55,8 +57,8 @@ class SectionHeader extends StatelessWidget {
                       ),
                   ],
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                maxLines: large ? null : 2,
+                overflow: large ? null : TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),

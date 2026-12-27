@@ -13,9 +13,13 @@ import 'shell_nav.dart';
 /// Search › Music (or Podcast) with [query] already typed and run; Music does
 /// nothing in the lite build. The one writer of the prefill providers.
 void openSearchWith(BuildContext context, WidgetRef ref, String query, {SearchSection section = SearchSection.music}) {
-  final podcast = section == SearchSection.podcast;
-  if (!podcast && !ref.read(searchHasMusicProvider)) return;
-  ref.read((podcast ? podcastPrefillProvider : searchPrefillProvider).notifier).set(query);
+  if (section == SearchSection.music && !ref.read(searchHasMusicProvider)) return;
+  final prefill = switch (section) {
+    SearchSection.music => searchPrefillProvider,
+    SearchSection.podcast => podcastPrefillProvider,
+    SearchSection.radio => radioPrefillProvider,
+  };
+  ref.read(prefill.notifier).set(query);
   ShellNav.showSearch(context, ref, section: section);
 }
 

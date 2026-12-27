@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Matched against ARB values (never keys), case-sensitive unless noted.
 final _banned = <String, List<RegExp>>{
   'it': [
+    RegExp(r'Vicino a te', caseSensitive: false), // the region is the user's choice: «near me»
     RegExp(r'\btol[tg]', caseSensitive: false), // Rimuovi (tolto, togli...)
     RegExp(r'\bcancell', caseSensitive: false), // Elimina / Svuota (Cancella only for text fields)
     RegExp(r'Pulisci registro'),
@@ -21,15 +22,16 @@ final _banned = <String, List<RegExp>>{
   ],
   // D-880: «track» everywhere, Shazam included.
   'en': [
+    RegExp(r'Near you', caseSensitive: false), // the region is the user's choice: «near me»
     RegExp(r'\bsongs?\b', caseSensitive: false),
     RegExp(r'Resume here'), // Continue here
     RegExp(r'subscri', caseSensitive: false), // Follow
   ],
   // de/es/fr/pt: only «follow» is pinned; the other bans per language are a recorded follow-up.
-  'de': [RegExp(r'abonn', caseSensitive: false)],
-  'es': [RegExp(r'suscri', caseSensitive: false)],
-  'fr': [RegExp(r'abonn', caseSensitive: false)],
-  'pt': [RegExp(r'subscr', caseSensitive: false)],
+  'de': [RegExp(r'In deiner Nähe', caseSensitive: false), RegExp(r'abonn', caseSensitive: false)],
+  'es': [RegExp(r'Cerca de ti', caseSensitive: false), RegExp(r'suscri', caseSensitive: false)],
+  'fr': [RegExp(r'Près de (chez )?(vous|toi)\b', caseSensitive: false), RegExp(r'abonn', caseSensitive: false)],
+  'pt': [RegExp(r'Perto de (você|ti)\b', caseSensitive: false), RegExp(r'subscr', caseSensitive: false)],
 };
 
 /// key -> reason, per language. May only shrink.

@@ -140,6 +140,18 @@ class RadioBrowserClient {
     String? countryCode,
     String? tag,
     int limit = 50,
+    int offset = 0,
+  }) async =>
+      (await searchPage(name: name, countryCode: countryCode, tag: tag, limit: limit, offset: offset)).stations;
+
+  /// [search], with the number of rows the server sent ([raw]), unplayable ones included:
+  /// that is what says whether another page follows.
+  Future<({List<RadioStation> stations, int raw})> searchPage({
+    String? name,
+    String? countryCode,
+    String? tag,
+    int limit = 50,
+    int offset = 0,
   }) async {
     final body = await _api('stations/search', {
       'name': ?name,
@@ -148,8 +160,9 @@ class RadioBrowserClient {
       'order': 'clickcount',
       'reverse': 'true',
       'limit': '$limit',
+      'offset': '$offset',
     });
-    return _stations(body);
+    return (stations: _stations(body), raw: _list(body).length);
   }
 
   Future<List<RadioStation>> byUuids(List<String> ids) async {

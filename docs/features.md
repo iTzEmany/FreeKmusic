@@ -200,13 +200,13 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 
 | ID | Funzione | Punto d'ingresso | Cosa fa | Origine | Impostazioni |
 |---|---|---|---|---|---|
-| FE-141 | Radio | `lib/ui/screens/radio/radio_screen.dart:21 (RadioScreen)` | Cerca, generi, vicino a te, preferite, ordina le tue; la scoperta è anche in Cerca › Radio | D-370 · 33 054af9dd 2026-10-22 | radioCountry, radioRegion, radioOnlyCountry |
-| FE-142 | Paese e regione della radio | `lib/ui/screens/radio/radio_region_sheet.dart` | Sceglie paese e regione per «Vicino a te» | 33 054af9dd 2026-10-22 | radioCountry, radioRegion |
+| FE-141 | Radio | `lib/ui/screens/radio/radio_screen.dart (RadioScreen)` | Libreria › Radio: solo le salvate, cerca tra loro, ordina (il mio ordine, nome, aggiunta), riordina, brano in onda, aggiungi per indirizzo. La scoperta (nome, «Vicino a me», le più ascoltate, generi) è in Cerca › Radio | D-370 · 33 054af9dd 2026-10-22, fase 267 | radioCountry, radioRegion, radioOnlyCountry |
+| FE-142 | Paese e regione della radio | `lib/ui/screens/radio/radio_region_sheet.dart` | Sceglie paese e regione per «Vicino a me» | 33 054af9dd 2026-10-22 | radioCountry, radioRegion |
 | FE-143 | Aggiungi stazione a mano | `lib/ui/screens/radio/add_station_dialog.dart` | Indirizzo, prova, nome; anche da un link playlist | 33 054af9dd 2026-10-22 |  |
 | FE-144 | Foglio e azioni della stazione | `lib/ui/screens/radio/radio_station_sheet.dart` | Salva, rinomina, rimuovi, vai al sito | 33 054af9dd 2026-10-22 |  |
 | FE-145 | Avviso dei dati della radio | `lib/services/radio/radio_prefs.dart` | Mostra una sola volta quanti dati consuma; ricorda l'ultimo aggiornamento | 33 054af9dd 2026-10-22 | radioDataNoticeSeen, radioRefreshedAt |
 | FE-146 | Aggiornamento delle stazioni salvate | `lib/services/radio/saved_refresh.dart` | Riallinea le stazioni salvate con il catalogo | 33 054af9dd 2026-10-22 | radioRefreshedAt |
-| FE-147 | Brano in onda e titolo ICY | `lib/ui/widgets/radio_now.dart` | Titolo corrente dalla stazione; cerca il brano | 33 efa24254 2026-10-22 |  |
+| FE-147 | Brano in onda e titolo ICY | `lib/ui/widgets/radio_now.dart`, `lib/ui/screens/radio/radio_saved_list.dart` | Titolo corrente dalla stazione, anche nella riga di quella che suona in Libreria › Radio; cerca il brano | 33 efa24254 2026-10-22, fase 267 |  |
 | FE-148 | Podcast | `lib/ui/screens/podcast/podcasts_screen.dart (PodcastsScreen)` | Libreria › Podcast: nuovi episodi, «Episodi che mi piacciono», podcast seguiti, aggiorna tutto, aggiungi per indirizzo. La scoperta (classifiche «Nel mondo» o di un paese, categorie) è in Cerca › Podcast | D-387, D-1122, D-1125 · fase 266 | podcastEpisodeOrder, podcastChartCountry |
 | FE-149 | Pagina del podcast | `lib/ui/screens/podcast/podcast_detail_screen.dart:44 (PodcastDetailScreen)` | Episodi con filtri, ordine, scarica, ascolta, segna ascoltato | D-403 · fase 23 85685080 2026-10-17 | podcastEpisodeOrder |
 | FE-150 | Anteprima senza iscrizione | `lib/ui/screens/podcast/podcast_preview_screen.dart:70 (PodcastPreviewScreen)` | Ascolta in streaming senza seguire | fase 102 09ae16e0 2026-11-09 |  |

@@ -1,6 +1,6 @@
 import 'radio_browser_client.dart' show RadioState;
 
-/// A region the user can pick for «Vicino a te». Stations type their `state`
+/// A region the user can pick for «Vicino a me». Stations type their `state`
 /// by hand («Lombardy», «Milano (MI)», «Emilia Romagna»), so a region matches
 /// by any of its [names] or [cities] (the provincial capitals).
 class RadioRegion {

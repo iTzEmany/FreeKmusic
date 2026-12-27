@@ -79,10 +79,15 @@ class _Radio implements RadioBrowserClient {
   }
 
   @override
-  Future<List<RadioStation>> search({String? name, String? tag, String? countryCode, int limit = 100}) async {
+  Future<List<RadioStation>> search({String? name, String? tag, String? countryCode, int limit = 100, int offset = 0}) async {
     asked.add('search ${name ?? tag}');
     return [_st('Radio ${name ?? tag}')];
   }
+
+  @override
+  Future<({List<RadioStation> stations, int raw})> searchPage(
+          {String? name, String? tag, String? countryCode, int limit = 100, int offset = 0}) async =>
+      (stations: await search(name: name, tag: tag), raw: 1);
 
   @override
   Future<List<RadioCountry>> countries() async {
@@ -222,8 +227,8 @@ void main() {
     await go(t, SearchSection.radio);
     expect(find.text('Le mie radio'), findsNothing);
     expect(find.text('Generi'), findsOneWidget);
-    expect(find.text('Vicino a te'), findsOneWidget);
-    expect(find.text('Le più ascoltate'), findsOneWidget);
+    expect(find.textContaining('Vicino a me'), findsOneWidget);
+    expect(find.textContaining('Le più ascoltate'), findsOneWidget);
 
     await t.enterText(find.widgetWithText(TextField, _radio), 'j');
     await t.pump(const Duration(seconds: 1));
