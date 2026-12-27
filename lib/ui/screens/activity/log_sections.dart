@@ -9,13 +9,10 @@ import '../../theme/tokens.dart';
 
 /// «Da guardare» with its count, or a day with «N voci». Pinned while its rows scroll.
 class LogSectionHeader extends ConsumerWidget {
-  const LogSectionHeader(this.label, this.count, {super.key, this.alert = false});
+  const LogSectionHeader(this.label, this.count, {super.key});
 
   final String label;
   final int count;
-
-  /// «Da guardare».
-  final bool alert;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +31,7 @@ class LogSectionHeader extends ConsumerWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(label, style: theme.titleSmall?.copyWith(color: alert ? cc.error : null)),
+                child: Text(label, style: theme.titleSmall),
               ),
             ),
             Text(context.l10n.logDayCount(count), style: theme.bodySmall?.copyWith(color: cc.textMuted)),

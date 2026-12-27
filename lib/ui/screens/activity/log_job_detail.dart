@@ -3,18 +3,31 @@ part of 'activity_log_screen.dart';
 /// Lines listed in a detail; «Vedi i brani» has them all.
 const _shown = 50;
 
-Widget _song(BuildContext context, String title, List<String> under) {
+Widget _song(BuildContext context, String title, List<String> under, {Widget? cover}) {
   final theme = Theme.of(context).textTheme;
+  final text = Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(title, style: theme.bodyLarge),
+      Text(under.where((s) => s.isNotEmpty).join(', '), style: theme.bodyMedium?.copyWith(color: context.cc.textMuted)),
+    ],
+  );
   return Padding(
     padding: const EdgeInsets.only(bottom: CcDims.gap8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: theme.bodyLarge),
-        Text(under.where((s) => s.isNotEmpty).join(', '), style: theme.bodyMedium?.copyWith(color: context.cc.textMuted)),
-      ],
-    ),
+    child: cover == null
+        ? text
+        : Row(children: [cover, const SizedBox(width: CcDims.gap12), Expanded(child: text)]),
   );
+}
+
+class _SongCover extends ConsumerWidget {
+  const _SongCover(this.trackId);
+
+  final int trackId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      CoverImage(coverKey: ref.watch(trackCoverKeyProvider(trackId)).value, size: CcDims.rowCover);
 }
 
 Widget _openSongs(BuildContext context, Widget page) => Padding(
@@ -53,7 +66,8 @@ class SecondOpinionDetail extends ConsumerWidget {
         ] else ...[
           Text(l.logSoResult(lines.length - review.length, review.length), style: theme.bodyMedium),
           if (review.isNotEmpty) LogDetailHeading(l.logSoToReview),
-          for (final x in review.take(_shown)) _song(context, x.title, [x.artist ?? '', SecondOpinionLogScreen.outcome(l, x)]),
+          for (final x in review.take(_shown))
+            _song(context, x.title, [x.artist ?? '', SecondOpinionLogScreen.outcome(l, x)], cover: _SongCover(x.trackId)),
         ],
         _openSongs(context, const SecondOpinionLogScreen()),
       ],

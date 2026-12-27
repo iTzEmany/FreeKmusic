@@ -162,7 +162,7 @@ void main() {
     expect(find.byKey(const ValueKey('log-imports')), findsNothing);
     await tester.pumpWidget(const SizedBox()); // a new scope: the override changes
     await pump(tester, importing: true);
-    expect(find.text('1 importazione in corso, apri Attività'), findsOneWidget);
+    expect(find.text('1 importazione da finire, apri Attività'), findsOneWidget);
     expect(find.text('Ferma tutto'), findsNothing);
     expect(find.text('Annulla tutto'), findsNothing);
   });
@@ -198,26 +198,19 @@ void main() {
   testWidgets('«Da guardare» comes first and its line is not repeated in its day', (tester) async {
     await pump(tester, only: entries, attention: [entries[1]]);
     expect(find.text('Da guardare'), findsOneWidget);
-    expect(find.text('Manca il componente per scaricare da YouTube.'), findsOneWidget);
+    expect(find.textContaining('Manca il componente per scaricare da YouTube'), findsOneWidget);
     expect(tester.getTopLeft(find.text('Da guardare')).dy, lessThan(tester.getTopLeft(find.text('Oggi')).dy));
   });
 
   testWidgets('a failure says «Non riuscito» and «Come risolvere» gives the steps', (tester) async {
     await pump(tester);
-    expect(find.text('Non riuscito'), findsOneWidget);
-    expect(find.text('Manca il componente per scaricare da YouTube.'), findsOneWidget);
-    await tester.tap(find.text('Come risolvere'));
+    expect(find.textContaining('Non riuscito'), findsOneWidget);
+    expect(find.textContaining('Manca il componente per scaricare da YouTube'), findsOneWidget);
+    expect(find.text('Come risolvere'), findsNothing, reason: 'the row opens the detail, which has it');
+    await tester.tap(find.textContaining('Manca il componente'));
     await tester.pumpAndSettle();
     expect(find.textContaining('1. '), findsOneWidget);
     expect(find.textContaining('Riprendi'), findsOneWidget);
-  });
-
-  testWidgets('desktop: «Come risolvere» picks the row and the panel gives the steps', (tester) async {
-    await pump(tester, size: const Size(1200, 800));
-    expect(find.textContaining('1. '), findsNothing);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Come risolvere'));
-    await tester.pump();
-    expect(find.textContaining('1. '), findsOneWidget);
   });
 
   testWidgets('«Svuota il Registro» asks first; Annulla keeps the lines', (tester) async {
@@ -270,10 +263,10 @@ void main() {
   testWidgets('a failed tag write names the song and the step for its reason; no Ripristina', (tester) async {
     await pump(tester, only: [fileFail('readOnly')]);
     expect(find.text('Correzione salvata, file non aggiornato'), findsOneWidget);
-    expect(find.text('Volare'), findsOneWidget);
-    expect(find.text('Con avviso'), findsOneWidget);
+    expect(find.textContaining('Volare'), findsOneWidget);
+    expect(find.textContaining('Con avviso'), findsOneWidget);
     expect(find.text('Ripristina'), findsNothing);
-    await tester.tap(find.text('Come risolvere'));
+    await tester.tap(find.textContaining('Volare'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Rimuovi la sola lettura'), findsOneWidget);
     expect(find.text('file in sola lettura'), findsOneWidget, reason: 'the technical line is the reason, not the enum name');

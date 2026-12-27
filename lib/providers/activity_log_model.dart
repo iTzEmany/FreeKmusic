@@ -49,7 +49,7 @@ class LogEntry {
   ({String title, String? artist})? get newIdent => _ident(detail?['new']);
 
   static ({String title, String? artist})? _ident(Object? m) =>
-      m is Map ? (title: '${m['title'] ?? ''}', artist: m['artist'] as String?) : null;
+      m is Map ? (title: '${m['title'] ?? ''}', artist: m['artist'] is String ? m['artist'] as String : null) : null;
 
   /// The `kind` as stored, kept to tell a line written by a newer app apart.
   final String? storedKind;
@@ -217,8 +217,10 @@ class ActivityLogState {
   /// The last read failed; any later state change clears it.
   final Object? error;
 
-  ActivityLogState copyWith({List<LogEntry>? entries, List<LogEntry>? attention, bool? loaded, Object? error}) =>
-      ActivityLogState._(entries ?? this.entries, total, dbCounts, attention ?? this.attention, loaded ?? this.loaded, error);
+  ActivityLogState copyWith(
+          {List<LogEntry>? entries, int? total, List<LogEntry>? attention, bool? loaded, Object? error}) =>
+      ActivityLogState._(entries ?? this.entries, total ?? this.total, dbCounts, attention ?? this.attention,
+          loaded ?? this.loaded, error);
 
   final List<LogEntry> entries;
   final int total;

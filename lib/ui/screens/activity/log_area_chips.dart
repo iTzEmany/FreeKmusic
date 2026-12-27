@@ -24,6 +24,7 @@ class LogAreaChips extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap4),
     child: SegmentedBlocks<LogArea>(
       compact: true,
+      wrap: true,
       items: [for (final a in LogArea.values) BlockItem(value: a, label: logAreaName(context.l10n, a))],
       selected: selected,
       onChanged: onSelected,

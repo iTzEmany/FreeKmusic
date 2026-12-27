@@ -11,6 +11,7 @@ import '../../../providers/activity_log_providers.dart';
 import '../../../providers/activity_providers.dart' show ActivityKind;
 import '../../../providers/enrich_completer_providers.dart';
 import '../../../providers/import_providers.dart';
+import '../../../services/import/import_chain.dart';
 import '../../../providers/nav_providers.dart' show searchHasMusicProvider;
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
@@ -28,6 +29,7 @@ import '../../widgets/async_body.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_tile.dart';
 import '../../widgets/confirm.dart';
+import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/section_header.dart';
@@ -104,14 +106,19 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
 
   void _loadMore() => Future.microtask(ref.read(activityLogProvider.notifier).loadMore);
 
+  /// Lines of this area still on disk: the only case where more is really coming.
+  bool _coming(ActivityLogState log) =>
+      log.hasMore &&
+      (log.counts[_area] ?? 0) > log.entries.where((e) => _area == LogArea.all || e.area == _area).length;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     final log = ref.watch(activityLogProvider);
     final sections = groupLogSections(log.entries, _area, log.attention);
-    // A filter may show nothing of the first page: read on until it does (not when it has no line at all).
-    if (sections.days.isEmpty && log.entries.isNotEmpty && log.hasMore && log.error == null && (log.counts[_area] ?? 0) > 0) {
+    // A filter may show nothing of the first page: read on until it does (only while it has lines left).
+    if (sections.days.isEmpty && log.entries.isNotEmpty && log.error == null && _coming(log)) {
       _loadMore();
     }
     final sel = wide ? _selected(sections) : null;
@@ -178,14 +185,12 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final now = DateTime.fromMillisecondsSinceEpoch(nowMs());
     final days = sections.days;
-    // Lines of this area still on disk: the only case where more is really coming.
-    final loaded = log.entries.where((e) => _area == LogArea.all || e.area == _area).length;
-    final coming = log.hasMore && (log.counts[_area] ?? 0) > loaded;
+    final coming = _coming(log);
     return [
       if (days.isEmpty && sections.attention.isEmpty && !coming)
         SliverToBoxAdapter(child: LogAreaEmpty(_area, onShowAll: () => setState(() => _area = LogArea.all))),
       if (sections.attention.isNotEmpty)
-        _section(l.logAttention, sections.attention.length, sections.attention, null, wide, sel, alert: true),
+        _section(l.logAttention, sections.attention.length, sections.attention, null, wide, sel),
       for (final (i, day) in days.indexed)
         _section(
           logDayLabel(l, locale, day.day, now),
@@ -207,11 +212,10 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
     DateTime? day,
     bool wide,
     LogRow? sel, {
-    bool alert = false,
     VoidCallback? onEnd,
   }) => SliverMainAxisGroup(
     slivers: [
-      PinnedHeaderSliver(child: LogSectionHeader(label, count, alert: alert)),
+      PinnedHeaderSliver(child: LogSectionHeader(label, count)),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
         sliver: SliverList.builder(
@@ -225,7 +229,6 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
               expanded: _open.contains(day),
               selected: wide ? sel != null && identical(sel.entry, row.entry) : null,
               onTap: () => _tap(row, day, wide),
-              onHow: () => wide ? setState(() => _selectedId = row.entry.id) : _showDetail(row.entry),
             );
           },
         ),

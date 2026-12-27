@@ -18,12 +18,13 @@ import 'package:material_ui/material_ui.dart';
 import '../support/app_harness.dart';
 
 class _Log extends ActivityLogNotifier {
-  _Log(this.toLookAt);
+  _Log(this.toLookAt, [this.initial]);
 
   final int toLookAt;
+  final ActivityLogState? initial;
 
   @override
-  ActivityLogState build() => ActivityLogState(
+  ActivityLogState build() => initial ?? ActivityLogState(
       const [], 0, null, [for (var i = 0; i < toLookAt; i++) LogEntry(id: i, at: DateTime(2026, 6, 15))]);
 }
 
@@ -89,6 +90,22 @@ void main() {
         watch: (ref) => ref.watch(activityLogProvider),
       );
       expect(_text(t), expected);
+      await h.dispose(t);
+    });
+  }
+
+  for (final (name, state) in [
+    ('loading', const ActivityLogState.loading()),
+    ('after a failed read', const ActivityLogState.loading().copyWith(loaded: true, error: StateError('x'))),
+  ]) {
+    testWidgets('log: no «Tutto a posto» while $name', (t) async {
+      final h = await _show(
+        t,
+        logSummary,
+        overrides: [activityLogProvider.overrideWith(() => _Log(0, state))],
+        watch: (ref) => ref.watch(activityLogProvider),
+      );
+      expect(_text(t), isNot('Tutto a posto'));
       await h.dispose(t);
     });
   }

@@ -43,6 +43,11 @@ void main() {
     expect(r('999.1.1.1 stays'), '999.1.1.1 stays');
   });
 
+  test('user and password of an address disappear', () {
+    expect(r('request failed: https://bob:hunter2@feeds.example/a.mp3'), 'request failed: https://***@feeds.example/a.mp3');
+    expect(r('https://feeds.example/a@b'), 'https://feeds.example/a@b');
+  });
+
   test('MAC addresses', () {
     expect(r('wlan aa:bb:cc:dd:ee:ff'), 'wlan <mac>');
   });

@@ -22,6 +22,7 @@ class SegmentedBlocks<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.compact = false,
+    this.wrap = false,
     this.radius = CcDims.chipRadius,
     this.idleWeight = FontWeight.w500,
     this.track = false,
@@ -33,6 +34,9 @@ class SegmentedBlocks<T> extends StatelessWidget {
 
   /// Text-only chips painted [_compactHeight] tall inside a 48 dp tap area.
   final bool compact;
+
+  /// [compact] chips go on a second row instead of scrolling.
+  final bool wrap;
 
   /// Statistiche and Temi e sfondi keep 12 (their approved mockups), and with
   /// it their own fill: none on one line, `surface1` when stacked.
@@ -157,6 +161,9 @@ class SegmentedBlocks<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = items.length;
+    if (compact && wrap) {
+      return Wrap(spacing: _gap, children: [for (final it in items) _block(context, it, paint: true)]);
+    }
     if (compact) {
       // One row of intrinsic-width chips, same font size; it scrolls when it overflows (F-713).
       return SingleChildScrollView(

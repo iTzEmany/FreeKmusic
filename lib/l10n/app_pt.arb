@@ -6757,7 +6757,7 @@
   },
   "logAreaEmptyHelp": "Não há nenhuma entrada deste tipo nos últimos 30 dias.",
   "logShowAll": "Mostrar tudo",
-  "logImportsRunning": "{count, plural, =0{0 importações em curso, abrir Atividade} one{1 importação em curso, abrir Atividade} other{{count} importações em curso, abrir Atividade}}",
+  "logImportsRunning": "{count, plural, =0{0 importações por terminar, abrir Atividade} one{1 importação por terminar, abrir Atividade} other{{count} importações por terminar, abrir Atividade}}",
   "@logImportsRunning": {
     "placeholders": {
       "count": {
@@ -6775,7 +6775,7 @@
   "logRetryAlready": "A faixa já está no dispositivo.",
   "logSearchSong": "Pesquisar a faixa",
   "logResultTitle": "Resultado",
-  "logSoResult": "{confirmed} confirmadas, {review} a rever",
+  "logSoResult": "{confirmed, plural, =0{0 confirmadas} one{1 confirmada} other{{confirmed} confirmadas}}, {review} a rever",
   "@logSoResult": {
     "placeholders": {
       "confirmed": {
@@ -6797,5 +6797,6 @@
       }
     }
   },
-  "logSummaryOk": "Está tudo bem"
+  "logSummaryOk": "Está tudo bem",
+  "logRetryGone": "O episódio já não está disponível: volte a seguir o podcast e tente novamente."
 }

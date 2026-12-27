@@ -6547,7 +6547,7 @@
   },
   "logAreaEmptyHelp": "No hay ninguna entrada de este tipo en los últimos 30 días.",
   "logShowAll": "Mostrar todo",
-  "logImportsRunning": "{count, plural, one{1 importación en curso, abrir Actividad} other{{count} importaciones en curso, abrir Actividad}}",
+  "logImportsRunning": "{count, plural, one{1 importación sin terminar, abrir Actividad} other{{count} importaciones sin terminar, abrir Actividad}}",
   "@logImportsRunning": {
     "placeholders": {
       "count": {
@@ -6565,7 +6565,7 @@
   "logRetryAlready": "La canción ya está en el dispositivo.",
   "logSearchSong": "Buscar la canción",
   "logResultTitle": "Resultado",
-  "logSoResult": "{confirmed} confirmadas, {review} por revisar",
+  "logSoResult": "{confirmed, plural, one{1 confirmada} other{{confirmed} confirmadas}}, {review} por revisar",
   "@logSoResult": {
     "placeholders": {
       "confirmed": {
@@ -6587,5 +6587,6 @@
       }
     }
   },
-  "logSummaryOk": "Todo en orden"
+  "logSummaryOk": "Todo en orden",
+  "logRetryGone": "El episodio ya no está: vuelve a seguir el pódcast e inténtalo de nuevo."
 }

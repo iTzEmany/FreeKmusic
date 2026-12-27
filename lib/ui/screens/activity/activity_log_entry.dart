@@ -95,7 +95,7 @@ LogText _logText(AppLocalizations l, LogEntry e) {
   }
   if (i == null) return _importText(l, e);
   final d = e.detail;
-  int n(String k) => d?[k] as int? ?? 0;
+  int n(String k) => switch (d?[k]) { final int v => v, _ => 0 };
   final name = i.name ?? '';
   final songs = [if (i.total > 0) l.logChipSongs(i.total)];
   // A job with nothing special to say: its title and detail, or a plain failure.

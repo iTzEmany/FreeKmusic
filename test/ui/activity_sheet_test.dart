@@ -67,6 +67,16 @@ void main() {
     expect(svc.cancelled, 1);
   });
 
+  testWidgets('a dismissed «Annulla tutto» cancels nothing', (tester) async {
+    final svc = await pump(tester, [_imp(ImportStatus.running)]);
+    await tester.tap(find.text('Annulla tutto'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(2, 2)); // outside the dialog
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(svc.cancelled, 0);
+  });
+
   testWidgets('a failing bulk action is shown, not thrown', (tester) async {
     final svc = await pump(tester, [_imp(ImportStatus.running)], failing: true);
     await tester.tap(find.text('Ferma tutto'));

@@ -1,12 +1,16 @@
-import '../core/log_export.dart' show redactLog;
 import '../core/online/yt_types.dart';
 import '../services/online/ytdlp/download_queue.dart';
 import 'add_to_playlist_tag.dart';
 import 'episode_download.dart';
 
-/// An address without its query when that carries something secret.
-String? _safeUrl(String? url) =>
-    url == null || redactLog(url, home: '') == url ? url : url.split('?').first;
+/// What a download needs of an address: no user and password, no fragment, of the query only `v`
+/// (YouTube). Anything else may be a secret, and the line goes into the backups.
+String? _safeUrl(String? url) {
+  final u = url == null ? null : Uri.tryParse(url);
+  if (u == null || !u.hasAuthority) return null;
+  final v = u.query.split('&').where((q) => q.startsWith('v=')).firstOrNull;
+  return Uri(scheme: u.scheme, host: u.host, port: u.hasPort ? u.port : null, path: u.path, query: v).toString();
+}
 
 /// What the line of a failed download keeps: the cause and enough of the request to do it again.
 /// Never the error message: it may hold addresses or paths.

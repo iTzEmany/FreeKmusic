@@ -1,5 +1,8 @@
 // The states of the Registro and the details of a line (269.8, 269.10).
 import 'package:codecore/core/online/yt_types.dart';
+import 'package:codecore/core/podcast/podcast_models.dart';
+import 'package:codecore/ui/screens/activity/download_fail_text.dart';
+import 'package:codecore/ui/screens/settings/report_issue_screen.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/activity_log_providers.dart';
 import 'package:codecore/providers/activity_providers.dart';
@@ -38,6 +41,10 @@ class _Log extends ActivityLogNotifier {
   _Log(this.initial);
   final ActivityLogState initial;
   int reloads = 0;
+  int more = 0;
+  RetryResult retryResult = RetryResult.queued;
+  @override
+  Future<RetryResult> retry(LogEntry e) async => retryResult;
   @override
   ActivityLogState build() => initial;
   @override
@@ -45,7 +52,7 @@ class _Log extends ActivityLogNotifier {
   @override
   Future<void> reload() async => reloads++;
   @override
-  Future<void> loadMore() async {}
+  Future<void> loadMore() async => more++;
 }
 
 class _Job extends SecondOpinionNotifier {
@@ -162,7 +169,7 @@ void main() {
   testWidgets('a failed download: cause, «Riprova» in the row and in its page', (tester) async {
     final e = _download(detail: _network);
     await pump(tester, _state([e], attention: [e]));
-    expect(find.text('Non riuscito'), findsOneWidget);
+    expect(find.textContaining('Non riuscito'), findsOneWidget);
     expect(find.text('Riprova'), findsOneWidget);
     await tester.tap(find.text('Uno'));
     await tester.pumpAndSettle();
@@ -170,13 +177,13 @@ void main() {
     expect(find.text('Cosa è successo'), findsOneWidget);
     expect(find.text('Come risolvere'), findsOneWidget);
     expect(find.text('network'), findsOneWidget);
-    expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('log-retry-1'))).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('log-retry-1'))).onPressed, isNotNull);
   });
 
   testWidgets('an old line has no «Riprova»: it says why and offers the search', (tester) async {
     await pump(tester, _state([_download()]));
     expect(find.text('Riprova'), findsNothing);
-    expect(find.text('causa non registrata'), findsOneWidget);
+    expect(find.textContaining('causa non registrata'), findsOneWidget);
     await tester.tap(find.text('Uno'));
     await tester.pumpAndSettle();
     expect(find.text('Cerca il brano'), findsOneWidget);
@@ -196,7 +203,7 @@ void main() {
     await pump(tester, _state([entry]), opinion: lines);
     await tester.tap(find.text('Secondo parere da YouTube Music'));
     await tester.pumpAndSettle();
-    expect(find.text('1 confermati, 1 da rivedere'), findsOneWidget);
+    expect(find.text('1 confermato, 1 da rivedere'), findsOneWidget);
     expect(find.text('No'), findsOneWidget);
     await tester.tap(find.text('Vedi i brani'));
     await tester.pumpAndSettle();
@@ -211,6 +218,90 @@ void main() {
     );
     await pump(tester, _state([entry]), size: const Size(1200, 800));
     expect(find.textContaining('L’elenco non c’è più'), findsOneWidget);
+  });
+
+  testWidgets('a failed read is not retried by itself, and an empty area shows no spinner', (tester) async {
+    final only = [_download(failed: false)];
+    var log = await pump(
+        tester, ActivityLogState(only, 90, const {LogArea.all: 90, LogArea.online: 1}).copyWith(error: StateError('x')));
+    await tester.tap(find.text('Online'));
+    await tester.pump();
+    expect(log.more, 0);
+    log = await pump(tester, ActivityLogState(only, 90, const {LogArea.all: 90, LogArea.online: 0}));
+    await tester.tap(find.text('Online'));
+    await tester.pump();
+    expect(find.text('Carico altre voci…'), findsNothing);
+  });
+
+  testWidgets('a line in «Da guardare» as the only one of its area does not read the pages', (tester) async {
+    final e = LogEntry(
+        id: 2, at: _noon, item: const ActivityItem(kind: ActivityKind.radio, key: 'r', name: null, running: false, failed: true));
+    final log = await pump(
+        tester, ActivityLogState([e, _download(failed: false)], 90, const {LogArea.all: 90, LogArea.online: 1}, [e]));
+    final before = log.more;
+    await tester.tap(find.text('Online'));
+    await tester.pump();
+    expect(log.more, before);
+  });
+
+  testWidgets('«Riprova» says when it could not, or the song is there, or the episode is gone', (tester) async {
+    final e = _download(detail: _network);
+    for (final (result, message) in [
+      (RetryResult.failed, 'Non sono riuscito a rimettere il download in coda'),
+      (RetryResult.alreadyThere, 'Il brano è già sul dispositivo.'),
+      (RetryResult.gone, 'La puntata non c’è più'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      final log = await pump(tester, _state([e], attention: [e]));
+      log.retryResult = result;
+      await tester.tap(find.text('Riprova'));
+      await tester.pump();
+      expect(find.textContaining(message), findsOneWidget);
+    }
+  });
+
+  testWidgets('the technical detail and the report are redacted', (tester) async {
+    final e = _download(detail: {..._network, 'error': 'open /home/mario/a.m4a from 192.168.1.5'});
+    await pump(tester, _state([e]));
+    await tester.tap(find.text('Uno'));
+    await tester.pumpAndSettle();
+    final shown = tester.widget<SelectableText>(find.byType(SelectableText)).data!;
+    expect(shown, isNot(anyOf(contains('mario'), contains('192.168'))));
+    await tester.tap(find.byKey(const ValueKey('log-report')));
+    await tester.pumpAndSettle();
+    final report = tester.widget<ReportIssueScreen>(find.byType(ReportIssueScreen));
+    expect('${report.title} ${report.details}', isNot(anyOf(contains('mario'), contains('192.168'))));
+  });
+
+  testWidgets('a stopped line can be reported too', (tester) async {
+    await pump(tester, _state([
+      LogEntry(id: 1, at: _noon, detail: const {'stopped': true}, item: const ActivityItem(
+          kind: ActivityKind.scan, key: 's', name: null, done: 1, total: 3, running: false)),
+    ]));
+    await tester.tap(find.textContaining('Fermato'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('log-report')), findsOneWidget);
+  });
+
+  test('every cause of a failed download has its words and its steps', () {
+    final l = lookupAppLocalizations(const Locale('it'));
+    List<String>? how(Map<String, Object?> d) => downloadFailText(l, d, update: const ['U'])?.how;
+    for (final (reason, steps) in [
+      ('network', [l.logHowOnline]),
+      ('rateLimited', [l.logHowWait]),
+      ('toolMissing', ['U']),
+      ('toolOutdated', ['U']),
+      ('changed', ['U']),
+      ('unavailable', <String>[]),
+      ('internal', <String>[]),
+    ]) {
+      expect(how({'reason': reason}), steps, reason: reason);
+      expect(how({'kindOf': 'podcast', 'fromYt': true, 'reason': reason}), steps, reason: 'yt-dlp episode $reason');
+    }
+    for (final k in PodcastErrorKind.values) {
+      final online = k == PodcastErrorKind.network || k == PodcastErrorKind.offline;
+      expect(how({'kindOf': 'podcast', 'reason': k.name}), [if (online) l.logHowOnline], reason: k.name);
+    }
   });
 
   for (final lang in ['de', 'pt', 'fr']) {

@@ -17,6 +17,8 @@ final _secretParam = RegExp(
 final _authHeader = RegExp(
     r'''(authorization["']?\s*[:=]\s*)(?:(?:bearer|basic)\s+)?[^\s,;"']+''',
     caseSensitive: false);
+// `user:password@` of an address.
+final _userInfo = RegExp(r'''([a-z][\w+.-]*://)[^/\s"'?#]*@''', caseSensitive: false);
 final _androidPath = RegExp(r'/(?:storage/(?:emulated/\d+|[\w-]+)|data/user/\d+|data/data|sdcard)');
 // Tokens outside any header or parameter (GitHub tokens, `Bearer x`).
 final _bareToken = RegExp(r'\b(?:gh[pousr]_\w{20,}|github_pat_\w{10,})|(?<=Bearer )[\w.~+/=-]+', caseSensitive: false);
@@ -43,6 +45,7 @@ String redactLog(String text, {required String home, String? deviceName}) {
   s = s.replaceAllMapped(_posixUser, (m) => '${m[1]}<utente>');
   s = s.replaceAllMapped(_winUser, (m) => '${m[1]}<utente>');
   s = s.replaceAll(_androidPath, '<archivio>');
+  s = s.replaceAllMapped(_userInfo, (m) => '${m[1]}***@');
   s = s.replaceAll(_bareToken, '***');
   s = s.replaceAllMapped(_authHeader, (m) => '${m[1]}***');
   s = s.replaceAllMapped(_secretParam, (m) => '${m[1]}=***');

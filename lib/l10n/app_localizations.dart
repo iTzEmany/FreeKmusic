@@ -18559,7 +18559,7 @@ abstract class AppLocalizations {
   /// No description provided for @logImportsRunning.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 importazione in corso, apri Attività} other{{count} importazioni in corso, apri Attività}}'**
+  /// **'{count, plural, one{1 importazione da finire, apri Attività} other{{count} importazioni da finire, apri Attività}}'**
   String logImportsRunning(int count);
 
   /// No description provided for @logCauseTitle.
@@ -18625,7 +18625,7 @@ abstract class AppLocalizations {
   /// No description provided for @logSoResult.
   ///
   /// In it, this message translates to:
-  /// **'{confirmed} confermati, {review} da rivedere'**
+  /// **'{confirmed, plural, one{1 confermato} other{{confirmed} confermati}}, {review} da rivedere'**
   String logSoResult(int confirmed, int review);
 
   /// No description provided for @logSoToReview.
@@ -18657,6 +18657,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tutto a posto'**
   String get logSummaryOk;
+
+  /// No description provided for @logRetryGone.
+  ///
+  /// In it, this message translates to:
+  /// **'La puntata non c’è più: segui di nuovo il podcast e riprova.'**
+  String get logRetryGone;
 }
 
 class _AppLocalizationsDelegate

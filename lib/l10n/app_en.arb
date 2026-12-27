@@ -6550,7 +6550,7 @@
   },
   "logAreaEmptyHelp": "There are no entries of this kind in the last 30 days.",
   "logShowAll": "Show all",
-  "logImportsRunning": "{count, plural, one{1 import in progress, open Activity} other{{count} imports in progress, open Activity}}",
+  "logImportsRunning": "{count, plural, one{1 unfinished import, open Activity} other{{count} unfinished imports, open Activity}}",
   "@logImportsRunning": {
     "placeholders": {
       "count": {
@@ -6568,7 +6568,7 @@
   "logRetryAlready": "The track is already on the device.",
   "logSearchSong": "Search for the track",
   "logResultTitle": "Outcome",
-  "logSoResult": "{confirmed} confirmed, {review} to review",
+  "logSoResult": "{confirmed, plural, one{1 confirmed} other{{confirmed} confirmed}}, {review} to review",
   "@logSoResult": {
     "placeholders": {
       "confirmed": {
@@ -6590,5 +6590,6 @@
       }
     }
   },
-  "logSummaryOk": "All good"
+  "logSummaryOk": "All good",
+  "logRetryGone": "The episode is no longer there: follow the podcast again and retry."
 }

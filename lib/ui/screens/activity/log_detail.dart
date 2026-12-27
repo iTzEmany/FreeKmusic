@@ -43,7 +43,8 @@ class LogDetail extends ConsumerWidget {
     final kind = entry.item?.kind;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(CcDims.margin).withDock(context),
-      child: Column(
+      // Full width: a narrow column would be centred, off the margin of the title bar.
+      child: SizedBox(width: double.infinity, child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(group.isEmpty ? logObject(l, entry, text) : l.logDlGroup(group.length), style: theme.titleLarge),
@@ -93,7 +94,17 @@ class LogDetail extends ConsumerWidget {
           if (text.tech != null) ...[
             LogDetailHeading(l.logTechTitle),
             // Redacted on screen too: a message may carry a path or an address.
-            SelectableText(redactForReport(ref, text.tech!), style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(CcDims.gap12),
+              decoration: BoxDecoration(
+                color: cc.surface1,
+                border: Border.all(color: Theme.of(context).dividerColor),
+                borderRadius: BorderRadius.circular(CcDims.rGrid),
+              ),
+              child: SelectableText(redactForReport(ref, text.tech!),
+                  style: theme.bodySmall?.copyWith(fontFamily: 'monospace', color: cc.textMuted)),
+            ),
           ],
           if (entry.failed || entry.stopped) ...[
             const SizedBox(height: CcDims.gap16),
@@ -112,7 +123,7 @@ class LogDetail extends ConsumerWidget {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 
@@ -142,8 +153,11 @@ class LogDetailHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: CcDims.gap20, bottom: CcDims.gap6),
-    child: Semantics(header: true, child: Text(text, style: Theme.of(context).textTheme.titleSmall)),
+    padding: const EdgeInsets.only(top: CcDims.gap20, bottom: CcDims.gap4),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: context.cc.textMuted)),
+    ),
   );
 }
 
@@ -175,7 +189,7 @@ class _RetryBlockView extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!old)
-            LogRetryButton(entry)
+            LogRetryButton(entry, primary: true)
           else if (name.isNotEmpty && ref.watch(searchHasMusicProvider))
             OutlinedButton.icon(
               key: const ValueKey('log-search'),

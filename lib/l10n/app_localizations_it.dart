@@ -12014,8 +12014,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count importazioni in corso, apri Attività',
-      one: '1 importazione in corso, apri Attività',
+      other: '$count importazioni da finire, apri Attività',
+      one: '1 importazione da finire, apri Attività',
     );
     return '$_temp0';
   }
@@ -12054,7 +12054,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String logSoResult(int confirmed, int review) {
-    return '$confirmed confermati, $review da rivedere';
+    String _temp0 = intl.Intl.pluralLogic(
+      confirmed,
+      locale: localeName,
+      other: '$confirmed confermati',
+      one: '1 confermato',
+    );
+    return '$_temp0, $review da rivedere';
   }
 
   @override
@@ -12074,4 +12080,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get logSummaryOk => 'Tutto a posto';
+
+  @override
+  String get logRetryGone =>
+      'La puntata non c’è più: segui di nuovo il podcast e riprova.';
 }

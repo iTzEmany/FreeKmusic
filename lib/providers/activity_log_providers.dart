@@ -61,6 +61,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
   bool _paging = false;
 
   bool _refreshQueued = false;
+  bool _released = false;
 
   List<ActivityLogRow> _attention = const [];
 
@@ -121,13 +122,23 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
 
   /// Drops what is older than 30 days (at start and when the Registro opens); the loaded pages are read again if rows went.
   Future<void> prune() => _run(() async {
+    if (!_released) {
+      _released = true;
+      try {
+        await _repo.releaseStaleRetries();
+      } on Object catch (e, st) {
+        AppLog.w('stale retry marks not released', e, st);
+      }
+    }
     var gone = 0;
     try {
       gone = await _repo.prune(nowMs());
     } on Object catch (e, st) {
       AppLog.w('activity log prune failed', e, st); // the reading still has to happen
     }
-    if (gone > 0 || state.entries.isEmpty || state.error != null) await _reloadPages();
+    if (gone > 0 || state.entries.isEmpty || state.error != null) return _reloadPages();
+    // A line may have aged out of «Da guardare» with nothing else changing.
+    if (await _readAttention() && ref.mounted) state = state.copyWith(attention: _attentionLines);
   });
 
   /// «Riprova» after a failed read.
@@ -183,6 +194,8 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
 
   Future<void> _appendNew(List<LogEntry> known) async {
     final fresh = await _repo.newerThan(known.map((e) => e.id!).fold(0, max));
+    final total = await _repo.count();
+    if (total < state.total + fresh.length) return _reloadPages(); // rows went: a cancelled import
     final changed = await _readAttention(); // a row rewritten in place moves it too
     if (fresh.isEmpty) {
       if (changed && ref.mounted) {
@@ -190,13 +203,15 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
       }
       return;
     }
-    final total = await _repo.count();
     final counts = await _counts(total);
     if (!ref.mounted) return;
-    final all = [...known, for (final r in fresh) LogEntry.fromRow(r)]
-      ..sort((a, b) => b.at != a.at ? b.at.compareTo(a.at) : b.id!.compareTo(a.id!));
+    final all = [...known, for (final r in fresh) LogEntry.fromRow(r)]..sort(_newestFirst);
     state = ActivityLogState(all, total, counts, _attentionLines);
   }
+
+  /// The order of the pages.
+  static int _newestFirst(LogEntry a, LogEntry b) =>
+      b.at != a.at ? b.at.compareTo(a.at) : b.id!.compareTo(a.id!);
 
   /// What each area shows, over every row (not only the loaded pages).
   Future<Map<LogArea, int>> _counts(int total) async {
@@ -225,7 +240,9 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
   void _record(ActivityState? prev, ActivityState s) {
     final now = _now();
     for (final c in s.completed) {
-      if (_logged.add(c.key)) add(LogEntry(at: now, item: c, detail: c.failed ? _failureDetail(c) : null));
+      if (!_logged.add(c.key)) continue;
+      add(LogEntry(at: now, item: c, detail: c.failed ? _failureDetail(c) : null));
+      _settleRetry(c);
     }
     for (final r in s.running.where((r) => r.kind == ActivityKind.import)) {
       unawaited(_importProgress(r));
@@ -339,9 +356,13 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
     if (fresh == null || !ref.mounted) return;
     final entry = LogEntry.fromRow(fresh);
     final retried = entry.detail?['retried'] == true; // leaves «Da guardare» at once
-    if (!state.entries.any((e) => e.id == id) && !(retried && state.attention.any((e) => e.id == id))) return;
+    final known = state.entries;
+    // An older row its import moved on top joins the pages: left out, no page would ever hold it.
+    final shown = known.any((e) => e.id == id) ||
+        (known.isNotEmpty && !entry.at.isBefore(known.last.at) && known.any((e) => e.id! > id));
+    if (!shown && !(retried && state.attention.any((e) => e.id == id))) return;
     state = state.copyWith(
-      entries: [for (final e in state.entries) e.id == id ? entry : e],
+      entries: shown ? ([for (final e in known) if (e.id != id) e, entry]..sort(_newestFirst)) : null,
       attention: retried ? [for (final e in state.attention) if (e.id != id) e] : null,
     );
   }
@@ -382,6 +403,7 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
     if (_paging || !state.hasMore) return;
     _paging = true;
     await _run(() async {
+      if (!state.hasMore || state.entries.isEmpty) return; // «Svuota» may have run first
       try {
         final last = state.entries.last; // the rows after the last one seen: a row added meanwhile shifts nothing
         final rows = await _repo.page(
@@ -389,7 +411,10 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
           before: (at: last.at.millisecondsSinceEpoch, id: last.id!),
         );
         if (ref.mounted) {
-          state = state.copyWith(entries: [...state.entries, for (final r in rows) LogEntry.fromRow(r)]);
+          final have = {for (final e in state.entries) e.id};
+          final entries = [...state.entries, for (final r in rows) if (!have.contains(r.id)) LogEntry.fromRow(r)];
+          // A short page is the last one: paging ends whatever the count says.
+          state = state.copyWith(entries: entries, total: rows.length < pageSize ? entries.length : null);
         }
       } on Object catch (e, st) {
         _readFailed(e, st);
@@ -406,6 +431,10 @@ class ActivityLogNotifier extends Notifier<ActivityLogState> with _Retry {
       await _repo.clear();
       _attention = const [];
       _retried.clear();
+      _pending.clear();
+      // A running import starts a new line: its old row is gone.
+      _importRow.clear();
+      _lastCount.clear();
       if (ref.mounted) state = const ActivityLogState([], 0);
     });
   }

@@ -11,6 +11,15 @@ import 'package:flutter_test/flutter_test.dart';
 const _day = 86400000;
 final _now = DateTime(2026, 11, 20, 12).millisecondsSinceEpoch;
 
+class _Broken extends ActivityLogRepository {
+  _Broken(super.db);
+  bool failRefresh = false;
+  @override
+  Future<int> prune(int nowMs) => Future.error(StateError('prune'));
+  @override
+  Future<List<ActivityLogRow>> newerThan(int id) => failRefresh ? Future.error(StateError('db')) : super.newerThan(id);
+}
+
 void main() {
   late AppDatabase db;
   late ActivityLogRepository repo;
@@ -61,6 +70,48 @@ void main() {
     await pumpEventQueue();
     s = c.read(activityLogProvider);
     expect(s.attention.map((e) => e.id), [six]);
+  });
+
+  test('a line exactly 7 days old is in, 1 ms older is out', () async {
+    final edge = await add('download', ago: 7, failed: true);
+    await repo.add(at: _now - 7 * _day - 1, kind: 'download', name: 'x', failed: true);
+    final c = await open();
+    expect(c.read(activityLogProvider).attention.map((e) => e.id), [edge]);
+  });
+
+  test('opening the Registro again drops what aged out of «Da guardare»', () async {
+    await add('download', failed: true);
+    final c = await open();
+    expect(c.read(activityLogProvider).attentionCount, 1);
+    nowMsOverride = () => _now + 8 * _day;
+    await c.read(activityLogProvider.notifier).prune(); // what the screen does when it opens
+    expect(c.read(activityLogProvider).attentionCount, 0);
+  });
+
+  test('a progress line is running', () {
+    final e = LogEntry(at: DateTime(2026), detail: const {'progress': true});
+    expect(outcomeOf(e), LogOutcome.running);
+  });
+
+  test('a failed prune still reads; a failed refresh is shown', () async {
+    await add('download');
+    final broken = _Broken(db);
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      activityLogRepositoryProvider.overrideWithValue(broken),
+      activityProvider.overrideWithValue(const ActivityState([], [])),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(activityLogProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(c.read(activityLogProvider).entries, hasLength(1));
+    broken.failRefresh = true;
+    await add('scan');
+    await pumpEventQueue();
+    expect(c.read(activityLogProvider).error, isNotNull);
+    broken.failRefresh = false;
+    await c.read(activityLogProvider.notifier).prune();
+    expect((c.read(activityLogProvider).error, c.read(activityLogProvider).entries.length), (null, 2));
   });
 
   test('the query and outcomeOf agree', () async {

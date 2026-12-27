@@ -46,13 +46,13 @@ class LogPendingBox extends ConsumerWidget {
   }
 }
 
-/// «1 importazione in corso, apri Attività», only while there are unfinished ones.
+/// «1 importazione da finire, apri Attività», only while there are unfinished ones.
 class LogImportsLink extends ConsumerWidget {
   const LogImportsLink({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(unfinishedImportsProvider.select((v) => v.value?.length ?? 0));
+    final count = ref.watch(unfinishedImportsProvider.select((v) => groupImportChains(v.value ?? const []).length));
     if (count == 0) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),

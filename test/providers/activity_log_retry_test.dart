@@ -11,6 +11,7 @@ import 'package:codecore/providers/database_providers.dart';
 import 'package:codecore/providers/download_log_detail.dart';
 import 'package:codecore/providers/podcast_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,9 @@ const _result = YtResult(
 class _Downloads extends DownloadsNotifier {
   final added = <(YtResult, String?)>[];
   bool failing = false;
+
+  /// The stream cache could not be moved (disk full): nothing is queued.
+  bool noSpace = false;
   Completer<void>? hold;
 
   @override
@@ -32,8 +36,11 @@ class _Downloads extends DownloadsNotifier {
     if (failing) throw StateError('queue');
     added.add((r, tag));
     await hold?.future;
+    if (!noSpace) put(DownloadStatus.queued); // as the real queue does
     return false;
   }
+
+  void drop() => state = const [];
 
   void put(DownloadStatus s) => state = [DownloadItem(id: 7, result: _result, status: s)];
 }
@@ -53,6 +60,19 @@ class _BrokenRepo extends ActivityLogRepository {
   Future<List<ActivityLogRow>> page({required int limit, ({int at, int id})? before}) =>
       broken ? Future.error(StateError('db')) : super.page(limit: limit, before: before);
 }
+
+class _Index extends Fake implements DownloadIndex {
+  @override
+  Future<bool> containsOnDisk(String videoId, {MediaSource source = MediaSource.youtube}) async => true;
+}
+
+class _Activity extends Notifier<ActivityState> {
+  @override
+  ActivityState build() => const ActivityState([], []);
+  void set(ActivityState s) => state = s;
+}
+
+final _activity = NotifierProvider<_Activity, ActivityState>(_Activity.new);
 
 void main() {
   late AppDatabase db;
@@ -114,10 +134,62 @@ void main() {
     final state = c.read(activityLogProvider);
     expect(state.attention, isEmpty);
     expect(state.entries.single.detail!['retried'], true);
-    expect(log.retryAvailability(e).block, RetryBlock.retried, reason: 'also for the line held before');
     expect(await log.retry(e), RetryResult.refused);
-    downloads.put(DownloadStatus.downloading);
-    expect(log.retryAvailability(state.entries.single).block, RetryBlock.retrying);
+    for (final s in [DownloadStatus.downloading, DownloadStatus.waitingRetry]) {
+      downloads.put(s);
+      expect(log.retryAvailability(state.entries.single).block, RetryBlock.retrying, reason: s.name);
+    }
+    downloads.drop();
+    expect(log.retryAvailability(e).block, RetryBlock.retried, reason: 'also for the line held before');
+  });
+
+  test('a retry that queues nothing leaves the line in «Da guardare»', () async {
+    await row(failed);
+    final c = container();
+    final (log, e) = await loaded(c);
+    (c.read(downloadsProvider.notifier) as _Downloads).noSpace = true;
+    expect(await log.retry(e), RetryResult.failed);
+    await pumpEventQueue(times: 100);
+    expect(c.read(activityLogProvider).attention, hasLength(1));
+    expect(log.retryAvailability(e).enabled, isTrue);
+  });
+
+  test('killed before the download ran: the line can be retried again at the next start', () async {
+    await row(failed);
+    var c = container();
+    var (log, e) = await loaded(c);
+    expect(await log.retry(e), RetryResult.queued);
+    await pumpEventQueue(times: 100);
+    c.dispose(); // the download queue is in memory only
+    c = container();
+    (log, e) = await loaded(c);
+    expect(c.read(activityLogProvider).attentionCount, 1);
+    expect(log.retryAvailability(e).block, null);
+  });
+
+  test('once the retried download wrote its own line, the old one stays retried after a restart', () async {
+    await row(failed);
+    var c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      downloadsProvider.overrideWith(_Downloads.new),
+      downloadIndexProvider.overrideWith((ref) => Completer<Never>().future),
+      logYoutubeProvider.overrideWithValue(true),
+      activityProvider.overrideWith((ref) => ref.watch(_activity)),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(activityLogProvider, (_, _) {});
+    final (log, e) = await loaded(c);
+    await log.retry(e);
+    c.read(_activity.notifier).set(const ActivityState([], [
+      ActivityItem(kind: ActivityKind.download, key: 'dl-7', name: 'Uno', running: false, ref: DownloadRef(7)),
+    ]));
+    await pumpEventQueue(times: 100);
+    c.dispose();
+    c = container();
+    await pumpEventQueue(times: 100);
+    final old = c.read(activityLogProvider).entries.singleWhere((x) => x.id == e.id);
+    expect((old.detail!['retried'], old.detail!['pending']), (true, null));
+    expect(c.read(activityLogProvider).attention, isEmpty);
   });
 
   test('off with its reason: old line, no YouTube, same song already going', () async {
@@ -153,12 +225,42 @@ void main() {
     expect(downloads.added, isEmpty);
   });
 
-  test('an episode goes back to the podcast queue', () async {
+  test('an episode goes back to the podcast queue, also in a build without YouTube', () async {
+    final pod = await db.into(db.podcasts).insert(PodcastsCompanion.insert(feedUrl: 'http://f', title: 'P', addedAt: 1));
+    final id = await db.into(db.podcastEpisodes).insert(
+        PodcastEpisodesCompanion.insert(podcastId: pod, guid: 'g', title: 'Puntata', audioUrl: 'u'));
+    await row({'kindOf': 'podcast', 'episodeId': id, 'reason': 'offline'}, name: 'Puntata');
+    final c = container(youtube: false);
+    final (log, e) = await loaded(c);
+    expect(await log.retry(e), RetryResult.queued);
+    expect((c.read(podcastDownloadsProvider.notifier) as _Episodes).added, [(id, 'Puntata')]);
+  });
+
+  test('an episode that is gone says so and stays in «Da guardare»', () async {
     await row({'kindOf': 'podcast', 'episodeId': 9, 'reason': 'offline'}, name: 'Puntata');
     final c = container();
     final (log, e) = await loaded(c);
-    expect(await log.retry(e), RetryResult.queued);
-    expect((c.read(podcastDownloadsProvider.notifier) as _Episodes).added, [(9, 'Puntata')]);
+    expect(await log.retry(e), RetryResult.gone);
+    await pumpEventQueue(times: 100);
+    expect((c.read(podcastDownloadsProvider.notifier) as _Episodes).added, isEmpty);
+    expect(c.read(activityLogProvider).attention, hasLength(1));
+  });
+
+  test('a song already on the device says so', () async {
+    await row(failed);
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      downloadsProvider.overrideWith(_Downloads.new),
+      downloadIndexProvider.overrideWith((ref) async => _Index()),
+      logYoutubeProvider.overrideWithValue(true),
+      activityProvider.overrideWithValue(const ActivityState([], [])),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(activityLogProvider, (_, _) {});
+    c.listen(downloadIndexProvider, (_, _) {});
+    final (log, e) = await loaded(c);
+    (c.read(downloadsProvider.notifier) as _Downloads).noSpace = true; // nothing to queue
+    expect(await log.retry(e), RetryResult.alreadyThere);
   });
 
   test('a failed read says so instead of loading for ever; «Riprova» reads again', () async {

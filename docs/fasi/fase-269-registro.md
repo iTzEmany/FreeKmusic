@@ -99,3 +99,4 @@ Sul Redmi: far fallire un download (rete spenta), aprire Impostazioni › Regist
 - 269.8: il Secondo parere elenca le righe del lavoro di questa sessione (al massimo 50, poi «Vedi i brani»), senza durata; `library_check_screen.dart` non cambia. «Vedi i brani» del giro apre `EnrichRoundScreen`.
 - 269.9: cambiati anche `reportLogShortened` e le 5 frasi di `exportLog*`. `libraryReadFailedHelp` e simili («annotato nel Registro») restano.
 - 269.10: l'errore di lettura si vede a schermo intero solo senza voci; con voci già lette resta l'elenco e in fondo «Riprova».
+- 269 revisione: nelle righe non c'è più «Come risolvere» (sta nel dettaglio, che la riga apre). «Riprova» segna la riga `pending` finché il download non scrive la sua: all'avvio successivo torna riprovabile. Degli indirizzi salvati restano schema, host, percorso e `v`.

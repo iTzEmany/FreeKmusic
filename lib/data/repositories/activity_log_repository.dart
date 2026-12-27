@@ -47,6 +47,24 @@ class ActivityLogRepository {
   Future<void> setDetail(int id, String detail) =>
       (_db.update(_db.activityLogRows)..where((r) => r.id.equals(id))).write(ActivityLogRowsCompanion(detail: Value(detail)));
 
+  /// The retry of row [id] has its own line: the mark stays for good.
+  Future<void> settleRetry(int id) => _db.customUpdate(
+        'UPDATE ${_db.activityLogRows.actualTableName} '
+        r"SET detail = json_remove(detail, '$.pending') WHERE id = ? AND json_valid(detail)",
+        variables: [Variable.withInt(id)],
+        updates: {_db.activityLogRows},
+        updateKind: UpdateKind.update,
+      );
+
+  /// At start: a retry still `pending` never ran to its end (the queues live in memory).
+  Future<void> releaseStaleRetries() => _db.customUpdate(
+        'UPDATE ${_db.activityLogRows.actualTableName} '
+        r"SET detail = json_remove(detail, '$.retried', '$.retriedAt', '$.pending') "
+        r"WHERE CASE WHEN json_valid(detail) THEN json_extract(detail, '$.pending') END = 1",
+        updates: {_db.activityLogRows},
+        updateKind: UpdateKind.update,
+      );
+
   /// The lines to look at since [sinceMs], newest first: failed, stopped, unanswered or with songs
   /// not found; never a retried one or a running count. Keep in step with `outcomeOf`.
   Future<List<ActivityLogRow>> attention({required int sinceMs}) => (_db.select(_db.activityLogRows)

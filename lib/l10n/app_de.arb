@@ -6547,7 +6547,7 @@
   },
   "logAreaEmptyHelp": "In den letzten 30 Tagen gibt es keinen Eintrag dieser Art.",
   "logShowAll": "Alles anzeigen",
-  "logImportsRunning": "{count, plural, one{1 Import läuft, Aktivität öffnen} other{{count} Importe laufen, Aktivität öffnen}}",
+  "logImportsRunning": "{count, plural, one{1 Import noch offen, Aktivität öffnen} other{{count} Importe noch offen, Aktivität öffnen}}",
   "@logImportsRunning": {
     "placeholders": {
       "count": {
@@ -6565,7 +6565,7 @@
   "logRetryAlready": "Der Titel ist bereits auf dem Gerät.",
   "logSearchSong": "Titel suchen",
   "logResultTitle": "Ergebnis",
-  "logSoResult": "{confirmed} bestätigt, {review} zu prüfen",
+  "logSoResult": "{confirmed, plural, one{1 bestätigt} other{{confirmed} bestätigt}}, {review} zu prüfen",
   "@logSoResult": {
     "placeholders": {
       "confirmed": {
@@ -6587,5 +6587,6 @@
       }
     }
   },
-  "logSummaryOk": "Alles in Ordnung"
+  "logSummaryOk": "Alles in Ordnung",
+  "logRetryGone": "Die Folge ist nicht mehr da: Folge dem Podcast erneut und versuche es noch einmal."
 }

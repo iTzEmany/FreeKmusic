@@ -797,4 +797,108 @@ void main() {
       expect(groupLogSections(all, LogArea.online).days, isEmpty);
     });
   });
+
+  group('rows that move or go', () {
+    ActivityItem run(int done) =>
+        ActivityItem(kind: ActivityKind.import, key: 'imp-1', name: 'L', done: done, total: 100);
+    late ActivityLogRepository repo;
+    late StreamController<ImportEvent> events;
+
+    Future<int> scan(int at) => repo.add(at: at, kind: 'scan', name: 'x');
+    Future<void> progressRow(int at) =>
+        repo.add(at: at, kind: 'import', name: 'L', total: 100, detail: '{"progress":true,"key":"imp-1"}');
+    final now = DateTime.now().millisecondsSinceEpoch;
+
+    Future<ProviderContainer> open() async {
+      final c = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        downloadsProvider.overrideWith(_Downloads.new),
+        activityProvider.overrideWith((ref) => ref.watch(_activity)),
+        importEventsProvider.overrideWith((ref) => events.stream),
+      ]);
+      addTearDown(c.dispose);
+      c.listen(activityLogProvider, (_, _) {});
+      await pumpEventQueue(times: 100);
+      return c;
+    }
+
+    setUp(() {
+      repo = ActivityLogRepository(db);
+      events = StreamController<ImportEvent>.broadcast();
+    });
+    tearDown(() => events.close());
+
+    test('a row rewritten outside the loaded pages is read, paging ends', () async {
+      await progressRow(now - 1000000);
+      for (var i = 0; i < 60; i++) {
+        await scan(now - 100000 + i);
+      }
+      final c = await open();
+      c.read(_activity.notifier).set(ActivityState([run(5)], const []));
+      await pumpEventQueue(times: 200);
+      await c.read(activityLogProvider.notifier).loadMore();
+      final s = c.read(activityLogProvider);
+      expect((s.entries.length, s.total, s.hasMore), (61, 61, false));
+    });
+
+    test('paging after an in-place rewrite holds each row once', () async {
+      for (var i = 0; i < 10; i++) {
+        await scan(now - 2000000 + i);
+      }
+      await progressRow(now - 1000000);
+      for (var i = 0; i < 49; i++) {
+        await scan(now - 100000 + i);
+      }
+      final c = await open();
+      c.read(_activity.notifier).set(ActivityState([run(5)], const []));
+      await pumpEventQueue(times: 200);
+      await c.read(activityLogProvider.notifier).loadMore();
+      final ids = c.read(activityLogProvider).entries.map((e) => e.id).toList();
+      expect((ids.length, ids.toSet().length), (60, 60));
+    });
+
+    test('a deleted row (a cancelled import) leaves the list and the counts', () async {
+      await progressRow(now);
+      await scan(now - 5);
+      final c = await open();
+      await repo.dropImportProgress('imp-1');
+      await pumpEventQueue(times: 100);
+      final s = c.read(activityLogProvider);
+      expect((s.entries.length, s.total), (1, 1));
+    });
+
+    test('after «Svuota», a running import writes a new line and its ending', () async {
+      final c = await open();
+      c.read(_activity.notifier).set(ActivityState([run(1)], const []));
+      await pumpEventQueue(times: 100);
+      await c.read(activityLogProvider.notifier).clear();
+      c.read(_activity.notifier).set(ActivityState([run(2)], const []));
+      await pumpEventQueue(times: 100);
+      expect(await repo.count(), 1);
+      await c.read(activityLogProvider.notifier).clear();
+      events.add(const ImportEvent(ImportEventKind.network, 1));
+      await pumpEventQueue(times: 200);
+      final rows = await repo.page(limit: 10);
+      expect(rows.map((r) => (r.kind, r.failed)), [('import', 1)]);
+    });
+
+    test('«Svuota» before the next page is read leaves an empty Registro, not an error', () async {
+      for (var i = 0; i < 60; i++) {
+        await scan(now - i);
+      }
+      final c = await open();
+      final log = c.read(activityLogProvider.notifier);
+      final a = log.clear();
+      final b = log.loadMore();
+      await Future.wait([a, b]);
+      final s = c.read(activityLogProvider);
+      expect((s.entries.length, s.total, s.error), (0, 0, null));
+    });
+
+    test('a detail of the wrong types reads as a line, never a crash', () async {
+      await repo.add(at: now, kind: 'correction', name: 'n', detail: '{"new":{"artist":false}}');
+      final e = LogEntry.fromRow((await repo.page(limit: 1)).single);
+      expect(e.newIdent, (title: '', artist: null));
+    });
+  });
 }

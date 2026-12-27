@@ -48,6 +48,18 @@ void main() {
     expect(d.keys, ['yt']);
   });
 
+  test('userinfo, fragment and any query but «v» never stored', () {
+    String? kept(String url) => (downloadDetail(DownloadItem(
+        id: 1,
+        result: YtResult(id: 'a', title: 't', channel: 'c', duration: null, webpageUrl: url))
+    )['yt']! as Map)['webpageUrl'] as String?;
+    for (final q in ['#access_token=S', '?auth=S', '?apikey=S', '?jwt=S&session=S', '?Policy=S', '?hdnts=exp~S', '?sig=S&x=%FF']) {
+      expect(kept('https://user:S@host.example/a$q'), 'https://host.example/a', reason: q);
+    }
+    expect(kept('https://www.youtube.com/watch?v=abc&si=S'), 'https://www.youtube.com/watch?v=abc');
+    expect(kept('not an address'), isNull);
+  });
+
   test('a request that cannot be trusted is null', () {
     expect(ytResultFromDetail(null), isNull);
     expect(ytResultFromDetail(const {'reason': 'network'}), isNull);

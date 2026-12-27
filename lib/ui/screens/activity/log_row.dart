@@ -66,15 +66,19 @@ String logShort(LogEntry e, LogText text) {
 
 /// «Riprova» of a failed download; «Riprovo…» while it is on its way.
 class LogRetryButton extends ConsumerWidget {
-  const LogRetryButton(this.entry, {super.key});
+  const LogRetryButton(this.entry, {super.key, this.primary = false});
 
   final LogEntry entry;
+
+  /// Filled: the main action of the detail.
+  final bool primary;
 
   Future<void> _retry(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
     final result = await ref.read(activityLogProvider.notifier).retry(entry);
     if (!context.mounted) return;
     if (result == RetryResult.failed) showMsg(context, l.logRetryFailed);
+    if (result == RetryResult.gone) showMsg(context, l.logRetryGone);
     if (result == RetryResult.alreadyThere) showMsg(context, l.logRetryAlready);
   }
 
@@ -86,13 +90,25 @@ class LogRetryButton extends ConsumerWidget {
     ref.watch(podcastDownloadsProvider);
     final can = ref.read(activityLogProvider.notifier).retryAvailability(entry);
     final retrying = can.block == RetryBlock.retrying;
-    return OutlinedButton.icon(
-      key: ValueKey('log-retry-${entry.id}'),
-      style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
-      onPressed: can.enabled ? () => _retry(context, ref) : null,
-      icon: Icon(retrying ? Icons.schedule_rounded : Icons.refresh_rounded),
-      label: Text(retrying ? l.logRetrying : l.retry),
-    );
+    final key = ValueKey('log-retry-${entry.id}');
+    final onPressed = can.enabled ? () => _retry(context, ref) : null;
+    final icon = Icon(retrying ? Icons.schedule_rounded : Icons.refresh_rounded);
+    final label = Text(retrying ? l.logRetrying : l.retry);
+    return primary
+        ? FilledButton.icon(
+            key: key,
+            style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: onPressed,
+            icon: icon,
+            label: label,
+          )
+        : OutlinedButton.icon(
+            key: key,
+            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: onPressed,
+            icon: icon,
+            label: label,
+          );
   }
 }
 
@@ -103,16 +119,12 @@ class LogRowTile extends ConsumerWidget {
     super.key,
     required this.row,
     required this.onTap,
-    required this.onHow,
     this.expanded = false,
     this.selected,
   });
 
   final LogRow row;
   final VoidCallback onTap;
-
-  /// «Come risolvere»: its own action, apart from the tap on the row.
-  final VoidCallback onHow;
 
   /// For a group of downloads: the song names are shown.
   final bool expanded;
@@ -152,7 +164,7 @@ class LogRowTile extends ConsumerWidget {
           child: _content(context, text, title, short, time.format(e.at)),
         ),
         if (grouped && expanded) ..._songs(context, time),
-        ..._actions(context, l, text),
+        ..._actions(context, l),
         const Divider(height: 1),
       ],
     );
@@ -180,21 +192,35 @@ class LogRowTile extends ConsumerWidget {
               children: [
                 Text(title, style: theme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                 if (e.revertible) CorrectionLines(e),
-                Wrap(
-                  spacing: CcDims.gap8,
-                  runSpacing: CcDims.gap2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    LogOutcomeLabel(text.outcome),
-                    if (short.isNotEmpty) Text(short, style: muted),
-                    Text(time, style: muted),
-                  ],
-                ),
+                _underLine(context, text.outcome, short, time, muted),
               ],
             ),
           ),
           const SizedBox(width: CcDims.gap8),
           Icon(Icons.chevron_right_rounded, color: cc.textMuted),
+        ],
+      ),
+    );
+  }
+
+  /// Outcome, cause and time as one text that wraps by words.
+  Widget _underLine(BuildContext context, LogOutcome outcome, String short, String time, TextStyle? muted) {
+    final s = logStateOf(context, outcome);
+    // A cause that is a sentence loses its full stop before the comma.
+    final cause = short.endsWith('.') ? short.substring(0, short.length - 1) : short;
+    return Text.rich(
+      TextSpan(
+        style: muted,
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: CcDims.gap4),
+              child: Icon(s.icon, size: 16, color: s.color),
+            ),
+          ),
+          TextSpan(text: s.word, style: TextStyle(color: s.color, fontWeight: FontWeight.w600)),
+          TextSpan(text: [if (cause.isNotEmpty) cause, time].map((t) => ', $t').join()),
         ],
       ),
     );
@@ -217,7 +243,7 @@ class LogRowTile extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _actions(BuildContext context, AppLocalizations l, LogText text) {
+  List<Widget> _actions(BuildContext context, AppLocalizations l) {
     final e = row.entry;
     const style = ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(48, 48)));
     final buttons = [
@@ -226,8 +252,6 @@ class LogRowTile extends ConsumerWidget {
       else ...[
         if (isFailedDownload(e)) _RowRetry(e),
         if (e.revertible) RevertButton(e),
-        if (text.how.isNotEmpty)
-          OutlinedButton.icon(style: style, onPressed: onHow, icon: const Icon(Icons.info_outline_rounded), label: Text(l.logHowTitle)),
       ],
     ];
     if (buttons.isEmpty) return const [];
