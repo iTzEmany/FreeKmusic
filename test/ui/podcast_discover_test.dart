@@ -162,6 +162,27 @@ void main() {
       await h.dispose(tester);
     });
 
+    testWidgets('the first place paints on its own sheet, never over the header it scrolls under', (tester) async {
+      await open(tester);
+      final ink = find.byType(Ink).first;
+      final sheet = tester.element(ink).findAncestorWidgetOfExactType<Material>();
+      expect(find.ancestor(of: find.byWidget(sheet!), matching: find.byType(CustomScrollView)), findsWidgets);
+      await h.dispose(tester);
+    });
+
+    testWidgets('on a phone a finger drags the country chips to «Altri paesi…»', (tester) async {
+      await open(tester);
+      tester.view.physicalSize = const Size(360, 780);
+      await _settle(tester);
+      final more = find.byKey(const ValueKey('podcast-country-more'));
+      expect(tester.getTopRight(more).dx, greaterThan(360));
+      final before = tester.getTopRight(more).dx;
+      await tester.drag(find.byKey(const ValueKey('podcast-country-world')), const Offset(-300, 0));
+      await _settle(tester);
+      expect(tester.getTopRight(more).dx, lessThan(before - 200));
+      await h.dispose(tester);
+    });
+
     testWidgets('«Altri paesi…» asks nothing by itself; a country picked there gets its chip', (tester) async {
       await open(tester);
       web.asked.clear();

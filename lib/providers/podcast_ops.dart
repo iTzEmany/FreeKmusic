@@ -72,8 +72,11 @@ class PodcastOps {
   }
 
   /// Follows the feed at [url] (typed or picked in the directory).
-  Future<int> followUrl(String url) =>
-      _ref.read(podcastServiceProvider).subscribeFromUrl(url);
+  Future<String> followUrl(String url) async {
+    final repo = _ref.read(podcastRepositoryProvider);
+    final id = await _ref.read(podcastServiceProvider).subscribeFromUrl(url);
+    return (await repo.byId(id))?.title ?? url.trim();
+  }
 
   /// Reads the feed again (only when stale if [onlyIfStale]); the new episodes, null when the network was not asked.
   Future<int?> refresh(int podcastId, {bool onlyIfStale = false}) {

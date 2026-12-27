@@ -45,9 +45,9 @@ class _PodcastSubscribeSheetState extends ConsumerState<PodcastSubscribeSheet> {
       _error = null;
     });
     try {
-      await ref.read(podcastOpsProvider).followUrl(url);
+      final title = await ref.read(podcastOpsProvider).followUrl(url);
       if (!mounted) return;
-      showMsg(context, l.podcastSubscribed(url.trim()));
+      showMsg(context, l.podcastSubscribed(title));
       Navigator.of(context).pop();
     } on PodcastException catch (e) {
       AppLog.w('podcast subscribe failed', e);

@@ -88,8 +88,12 @@ class _Place extends StatelessWidget {
       ].join(', '),
       excludeSemantics: true,
       onTap: cell.open,
-      child: FocusRing(
-        child: InkWell(onTap: cell.open, borderRadius: BorderRadius.circular(CcDims.rGrid), child: child),
+      // Its own Material: ink paints on the nearest one, and the page's is not clipped under the header.
+      child: Material(
+        type: MaterialType.transparency,
+        child: FocusRing(
+          child: InkWell(onTap: cell.open, borderRadius: BorderRadius.circular(CcDims.rGrid), child: child),
+        ),
       ),
     );
   }
