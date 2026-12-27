@@ -340,7 +340,7 @@ class _TitleRow extends ConsumerWidget {
             add: track.queueId.isOnline ? () => actions.downloadEntry(track.id) : null,
           ),
         if (radio != null)
-          RadioStarButton(station: radio)
+          RadioHeartButton(station: radio)
         else if (source.caps.contains(NpCap.heart))
           IconButton(
             tooltip: fav?.isFavorite ?? false ? l.removeFromFavorites : l.bulkAddToFavorites,

@@ -17,6 +17,7 @@ const _stream = 'stream|';
 /// Kinds of favourite collection, for the UI (which does not import the repository).
 const favoriteAlbumKind = FavoriteCollectionsRepository.album;
 const favoritePlaylistKind = FavoriteCollectionsRepository.playlist;
+const favoritePodcastKind = FavoriteCollectionsRepository.podcast;
 
 /// Favourite albums, newest first. A key `artist|album` (with or without `stream|`) finds the album
 /// stored as `artist|album` (the file one wins) or as `stream|artist|album`; a gone key is skipped.

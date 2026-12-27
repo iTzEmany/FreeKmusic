@@ -37,7 +37,7 @@ Come è fatta la UI (`lib/ui/`): la shell con le schede e il dock, i token di de
 | `AsyncBody<T>`, `RowsLoading`, `LoadError` | `async_body.dart`, `error_state.dart` | Caricamento, vuoto, errore, dati. |
 | `Skeleton`, `EmptyState`, `ErrorState` | `skeleton.dart`, `empty_state.dart`, `error_state.dart` | Segnaposto e stati. `EmptyState` ha sempre icona (`icon`, 32 dp, `textMuted`), testo (`message`, `help`) e, se serve, un'azione (`actionLabel`/`onAction`, anche una seconda), tutto in alto a sinistra. |
 | `CatalogAction` | `action_catalog.dart` | La tabella azione → icona → testo (vedi «Catalogo azioni»). |
-| `CcTile`, `CcSearchField`, `GenreGrid` | `cc_tile.dart`, `cc_search_field.dart`, `genre_grid.dart` | Riquadri e campo di ricerca con attesa breve. |
+| `CcTile`, `CcSearchField`, `GenreGrid` | `cc_tile.dart`, `cc_search_field.dart`, `genre_grid.dart` | Riquadri e campo di ricerca con attesa breve. `GenreGrid` è l'unica griglia dei generi: il segno di ogni genere (`genre_sign.dart`, disegni in `genre_sign_paths.dart`) si sceglie dal `tag`, in `accentSoft`; sopra il nome con tre colonne, di fianco con due (270.19). |
 | `TrackRow`, `TrackArt`, `CoverImage`, `AlbumCard`, `SectionHeader` | file omonimi | Righe, copertine, schede, intestazioni. `SectionHeader` è alto almeno `CcDims.sectionHeaderHeight` (48 dp), cresce col testo ed è un’intestazione per lo screen reader: il pulsante «Tutti» (`actionLabel`) sta sempre nell'intestazione e non la fa crescere. |
 | `MarqueeText` | `marquee_text.dart` | Solo titoli lunghi dei player, mai nelle liste. |
 | `RingProgress`, `ProgressFrame`, `ActivityButton`, `SeekBar` | file omonimi | L'anello di avanzamento e i controlli del player. |

@@ -182,7 +182,10 @@ List<TombstoneData> latestTombstones(Iterable<Object?> raw) => [
 Map<TombstoneId, int> blockingTombstones(SyncSide local, SyncSide remote, {required bool mine}) =>
     _latest([...local.tombstones, if (mine) ...remote.tombstones]);
 
-String? _favoriteTombstoneKind(FavoriteCollectionData f) => f.kind == 'playlist'
+/// Null = this favourite never travels by sync.
+String? _favoriteTombstoneKind(FavoriteCollectionData f) => f.kind == 'podcast'
+    ? null // podcasts are not synced: their heart would point at nothing
+    : f.kind == 'playlist'
     ? TombstoneKind.favoritePlaylist
     : f.key.startsWith('unknown|') // a local folder path: it does not travel
         ? null

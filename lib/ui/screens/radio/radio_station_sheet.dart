@@ -111,7 +111,7 @@ class RadioStationSheet extends ConsumerWidget {
             const SizedBox(height: CcDims.gap8),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(saved ? Icons.star_rounded : Icons.star_border_rounded,
+              leading: Icon(saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                   color: saved ? cc.accent : null),
               title: Text(saved ? l.radioUnsave : l.radioSave),
               onTap: () => toggleSavedRadio(context, ref, station),

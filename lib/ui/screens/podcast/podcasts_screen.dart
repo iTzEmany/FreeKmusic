@@ -22,6 +22,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/offline_row.dart';
 import '../../widgets/page_frame.dart';
+import '../../widgets/section_header.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/sort_bar.dart';
 import '../activity/activity_log_screen.dart';
@@ -116,15 +117,17 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
   List<Widget> _content(List<PodcastSummary> podcasts) {
     final l = context.l10n;
     final liked = ref.watch(likedEpisodesProvider).value?.length ?? 0;
-    if (podcasts.isEmpty && liked == 0) return [_fill(_empty())];
+    final favorites = ref.watch(favoritePodcastsProvider).value ?? const [];
+    if (podcasts.isEmpty && liked == 0 && favorites.isEmpty) return [_fill(_empty())];
     final sort = ref.watch(listSortProvider(ListScreen.podcasts));
-    final shown = sortPodcasts(
-      filterByText(podcasts, _query, (PodcastSummary s) => [s.podcast.title, s.podcast.author]),
-      sort,
-    );
+    List<PodcastSummary> matching(Iterable<PodcastSummary> rows) =>
+        filterByText([...rows], _query, (PodcastSummary s) => [s.podcast.title, s.podcast.author]);
+    // With a text typed, one list: the hearted shows not followed join it.
+    final searchable = [...podcasts, if (_query.isNotEmpty) ...favorites.where((s) => !s.podcast.followed)];
+    final shown = sortPodcasts(matching(searchable), sort);
     return [
       // With a text typed the field stays, or it could not be cleared.
-      if (podcasts.isNotEmpty || _query.isNotEmpty)
+      if (podcasts.isNotEmpty || favorites.isNotEmpty || _query.isNotEmpty)
         PageSearchSliver(
           child: PageSearchBar(
             controller: _search,
@@ -132,12 +135,17 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
             onQuery: (q) => setState(() => _query = q),
           ),
         ),
-      if (_query.isEmpty || podcasts.isEmpty) ...[
+      if (_query.isEmpty && favorites.isNotEmpty) ...[
+        SliverToBoxAdapter(child: SectionHeader(l.navFavorites)),
+        PodcastFollowedGrid(podcasts: favorites, failed: _failed, keyPrefix: 'favorite-'),
+      ],
+      if (_query.isEmpty || searchable.isEmpty) ...[
         const SliverToBoxAdapter(child: NewEpisodesRow()),
         SliverToBoxAdapter(child: LikedEpisodesEntry(count: liked, onTap: _openLiked)),
       ],
-      if (podcasts.isEmpty)
-        SliverToBoxAdapter(child: _empty())
+      if (searchable.isEmpty) ...[
+        if (favorites.isEmpty) SliverToBoxAdapter(child: _empty()),
+      ]
       else if (shown.isEmpty)
         SliverToBoxAdapter(
           child: EmptyState(

@@ -9,6 +9,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/podcast_repository.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/episode_selection_providers.dart';
+import '../../../providers/favorite_collections_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/podcast_providers.dart';
@@ -209,6 +210,11 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
         ),
         subtitle: podcast.author == null ? null : Text(podcast.author!),
         meta: when,
+        favorite: ref.watch(isFavoriteCollectionProvider((kind: favoritePodcastKind, key: podcast.feedUrl))).value ?? false,
+        onFavorite: () async {
+          await ref.read(toggleFavoriteCollectionProvider)(favoritePodcastKind, podcast.feedUrl);
+          return true;
+        },
         menu: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

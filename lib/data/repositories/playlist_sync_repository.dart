@@ -120,10 +120,12 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
     });
   }
 
-  /// What `GET /sync/collections` sends under `favorites`: favourite albums and playlists (an `unknown|` album key is a local folder path: no).
+  /// What `GET /sync/collections` sends under `favorites`: favourite albums and playlists (an `unknown|` album key is a local folder
+  /// path: no; a podcast neither, podcasts are not synced).
   Future<List<FavoriteCollectionData>> favorites() async => [
         for (final f in await _db.select(_db.favoriteCollections).get())
-          if (!(f.kind == FavoriteCollectionsRepository.album && f.key.startsWith('unknown|')))
+          if (f.kind != FavoriteCollectionsRepository.podcast &&
+              !(f.kind == FavoriteCollectionsRepository.album && f.key.startsWith('unknown|')))
             FavoriteCollectionData(kind: f.kind, key: f.key, addedAt: f.addedAt),
       ];
 

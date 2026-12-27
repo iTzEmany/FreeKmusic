@@ -6381,7 +6381,7 @@
   },
   "radioSavedSearch": "Search radio",
   "radioSavedEmpty": "No saved radio stations",
-  "radioSavedEmptyHelp": "Find a station by name, by genre or in your area and save it with the star: it will show up here.",
+  "radioSavedEmptyHelp": "Find a station by name, by genre or in your area and save it with the heart: it will show up here.",
   "radioSavedLoadFailed": "Can’t read your radio stations",
   "radioSavedNoneMatch": "No saved station with “{query}”",
   "@radioSavedNoneMatch": {

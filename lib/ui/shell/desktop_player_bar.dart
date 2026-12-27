@@ -228,7 +228,7 @@ class _TrackInfo extends ConsumerWidget {
           ),
         ),
         if (radio != null)
-          RadioStarButton(station: radio, color: cc.textMuted)
+          RadioHeartButton(station: radio, color: cc.textMuted)
         else
           IconButton(
             tooltip: fav?.isFavorite ?? false

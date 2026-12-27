@@ -17,6 +17,7 @@ class LiveTrackRow extends ConsumerWidget {
     this.reorderIndex,
     this.selection,
     this.subtitleSuffix,
+    this.keepSuffix = false,
     this.albumAsSubtitle = false,
     this.current,
     this.artistColumn = false,
@@ -50,6 +51,7 @@ class LiveTrackRow extends ConsumerWidget {
   /// on a phone, Ctrl or Shift + click on a desktop).
   final RowSelection? selection;
   final String? subtitleSuffix;
+  final bool keepSuffix;
 
   /// Replaces the default actions sheet.
   final VoidCallback? onMore;
@@ -143,6 +145,7 @@ class LiveTrackRow extends ConsumerWidget {
       selected: picked,
       selectedPosition: picked ? position + 1 : null,
       subtitleSuffix: subtitleSuffix,
+      keepSuffix: keepSuffix,
       times: times,
       albumAsSubtitle: albumAsSubtitle,
       artistColumn: artistColumn,

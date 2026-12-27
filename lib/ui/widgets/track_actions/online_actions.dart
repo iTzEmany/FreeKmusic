@@ -133,7 +133,7 @@ List<TrackActionGroup> radioTrackActions(
   return [
     TrackActionGroup(l.groupCollection, [
       TrackAction(
-        saved ? Icons.star_rounded : Icons.star_border_rounded,
+        saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
         saved ? l.radioUnsave : l.radioSave,
         () => toggleSavedRadio(outer, ref, station),
       ),

@@ -18163,7 +18163,7 @@ abstract class AppLocalizations {
   /// No description provided for @radioSavedEmptyHelp.
   ///
   /// In it, this message translates to:
-  /// **'Trova una radio per nome, per genere o nella tua zona e salvala con la stella: comparirà qui.'**
+  /// **'Trova una radio per nome, per genere o nella tua zona e salvala con il cuore: comparirà qui.'**
   String get radioSavedEmptyHelp;
 
   /// No description provided for @radioSavedLoadFailed.

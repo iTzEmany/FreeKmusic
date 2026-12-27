@@ -11781,7 +11781,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get radioSavedEmptyHelp =>
-      'Busca una radio por nombre, por género o en tu zona y guárdala con la estrella: aparecerá aquí.';
+      'Busca una radio por nombre, por género o en tu zona y guárdala con el corazón: aparecerá aquí.';
 
   @override
   String get radioSavedLoadFailed => 'No se pueden leer las radios';

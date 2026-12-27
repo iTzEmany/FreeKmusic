@@ -18,6 +18,8 @@ import '../../widgets/net_thumbnail.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/skeleton.dart';
 import 'podcast_texts.dart';
+import '../../../providers/favorite_collections_providers.dart';
+import '../../widgets/motion.dart';
 
 /// What to do with the downloads of a show the user stops following (D-470).
 enum _KeepDownloads { keep, delete }
@@ -94,6 +96,13 @@ class PodcastPreviewScreen extends ConsumerWidget {
     await unfollowPodcast(context, ref, followedId);
   }
 
+  /// The heart is a fact of its own: a show not saved yet is saved without following it, so the Library has it.
+  Future<void> _toggleFavorite(WidgetRef ref, PodcastPreview data) async {
+    final ops = ref.read(podcastOpsProvider), toggle = ref.read(toggleFavoriteCollectionProvider);
+    if (await ref.read(savedPodcastProvider(data.feedUrl).future) == null) await ops.save(data, followed: false);
+    await toggle(favoritePodcastKind, data.feedUrl);
+  }
+
   Future<void> _play(
     BuildContext context,
     WidgetRef ref,
@@ -146,6 +155,8 @@ class PodcastPreviewScreen extends ConsumerWidget {
                     following: followedId != null,
                     onToggle: () =>
                         _toggleFollow(context, ref, data, followedId),
+                    favorite: ref.watch(isFavoriteCollectionProvider((kind: favoritePodcastKind, key: data.feedUrl))).value ?? false,
+                    onFavorite: () => _toggleFavorite(ref, data),
                   )
                 : _EpisodeTile(
                     episode: eps[i - 1],
@@ -164,11 +175,13 @@ class _Header extends StatelessWidget {
     required this.data,
     required this.following,
     required this.onToggle,
+    required this.favorite,
+    required this.onFavorite,
   });
 
   final PodcastPreview data;
-  final bool following;
-  final VoidCallback onToggle;
+  final bool following, favorite;
+  final VoidCallback onToggle, onFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -208,32 +221,44 @@ class _Header extends StatelessWidget {
                         style: theme.bodySmall?.copyWith(color: cc.textMuted),
                       ),
                     const SizedBox(height: CcDims.gap8),
-                    Semantics(
-                      button: true,
-                      label: following
-                          ? l.podcastUnfollowLabel(feed.title)
-                          : l.podcastFollowLabel(feed.title),
-                      excludeSemantics: true,
-                      onTap: onToggle,
-                      child: following
-                          ? OutlinedButton.icon(
-                              key: const ValueKey('follow'),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(0, 48),
-                              ),
-                              onPressed: onToggle,
-                              icon: const Icon(Icons.check_rounded),
-                              label: Text(l.podcastFollowing),
-                            )
-                          : FilledButton.icon(
-                              key: const ValueKey('follow'),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(0, 48),
-                              ),
-                              onPressed: onToggle,
-                              icon: const Icon(Icons.add_rounded),
-                              label: Text(l.podcastFollow),
-                            ),
+                    Wrap(
+                      spacing: CcDims.gap8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Semantics(
+                          button: true,
+                          label: following
+                              ? l.podcastUnfollowLabel(feed.title)
+                              : l.podcastFollowLabel(feed.title),
+                          excludeSemantics: true,
+                          onTap: onToggle,
+                          child: following
+                              ? OutlinedButton.icon(
+                                  key: const ValueKey('follow'),
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(0, 48),
+                                  ),
+                                  onPressed: onToggle,
+                                  icon: const Icon(Icons.check_rounded),
+                                  label: Text(l.podcastFollowing),
+                                )
+                              : FilledButton.icon(
+                                  key: const ValueKey('follow'),
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size(0, 48),
+                                  ),
+                                  onPressed: onToggle,
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: Text(l.podcastFollow),
+                                ),
+                        ),
+                        IconButton(
+                          key: const ValueKey('podcast-favorite'),
+                          tooltip: favorite ? l.removeFromFavorites : l.bulkAddToFavorites,
+                          onPressed: onFavorite,
+                          icon: HeartIcon(favorite: favorite, color: favorite ? cc.accent : cc.textMuted),
+                        ),
+                      ],
                     ),
                   ],
                 ),

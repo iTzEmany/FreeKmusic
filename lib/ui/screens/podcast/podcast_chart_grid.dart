@@ -13,7 +13,6 @@ import '../../../providers/podcast_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../services/podcast/apple_podcasts.dart' show PodcastGenre;
 import '../../../services/radio/country_names.dart' show countryNameIn;
-import '../../../core/theme/palette.dart' show categoryColor;
 import '../../theme/tokens.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/genre_grid.dart';
@@ -261,7 +260,7 @@ class _PodcastChartViewState extends ConsumerState<PodcastChartView> {
         wideColumns: 6,
         minColumns: 1,
         items: [
-          for (final (i, g) in genres.indexed) GenreItem(g.id, podcastGenreName(l, g), color: categoryColor(i)),
+          for (final g in genres) GenreItem(g.id, podcastGenreName(l, g)),
         ],
         onSelect: (id) => widget.onGenre?.call(genres.firstWhere((g) => g.id == id)),
       ),

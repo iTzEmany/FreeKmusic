@@ -11703,7 +11703,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get radioSavedEmptyHelp =>
-      'Find a station by name, by genre or in your area and save it with the star: it will show up here.';
+      'Find a station by name, by genre or in your area and save it with the heart: it will show up here.';
 
   @override
   String get radioSavedLoadFailed => 'Can’t read your radio stations';

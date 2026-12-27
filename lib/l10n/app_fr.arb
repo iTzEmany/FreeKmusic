@@ -6588,7 +6588,7 @@
   },
   "radioSavedSearch": "Rechercher des radios",
   "radioSavedEmpty": "Aucune radio enregistrée",
-  "radioSavedEmptyHelp": "Trouvez une radio par nom, par genre ou dans votre région et enregistrez-la avec l’étoile : elle apparaîtra ici.",
+  "radioSavedEmptyHelp": "Trouvez une radio par nom, par genre ou dans votre région et enregistrez-la avec le cœur : elle apparaîtra ici.",
   "radioSavedLoadFailed": "Impossible de lire les radios",
   "radioSavedNoneMatch": "Aucune radio enregistrée avec « {query} »",
   "@radioSavedNoneMatch": {

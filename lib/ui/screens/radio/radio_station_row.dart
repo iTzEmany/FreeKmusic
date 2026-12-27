@@ -8,13 +8,14 @@ import '../../theme/app_theme.dart' show rowExtentOf;
 import '../../theme/tokens.dart';
 import '../../widgets/focus_ring_button.dart';
 import '../../widgets/match_text.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/radio_art.dart';
 import 'radio_actions.dart';
 import 'radio_labels.dart';
 
 const kRadioRowHeight = 64.0;
 
-/// One station: favicon, name, «region · codec bitrate», the star. Tap plays,
+/// One station: favicon, name, «region · codec bitrate», the heart. Tap plays,
 /// long press (or the menu) opens the details.
 class RadioStationRow extends ConsumerWidget {
   const RadioStationRow({
@@ -99,10 +100,7 @@ class RadioStationRow extends ConsumerWidget {
               IconButton(
                 tooltip: saved ? l.radioUnsave : l.radioSave,
                 onPressed: () => toggleSavedRadio(context, ref, station),
-                icon: Icon(
-                  saved ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: saved ? cc.accent : cc.textMuted,
-                ),
+                icon: HeartIcon(favorite: saved, color: saved ? cc.accent : cc.textMuted),
               ),
             ],
           ),

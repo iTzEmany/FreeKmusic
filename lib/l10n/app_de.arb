@@ -6378,7 +6378,7 @@
   },
   "radioSavedSearch": "Radio suchen",
   "radioSavedEmpty": "Keine gespeicherten Sender",
-  "radioSavedEmptyHelp": "Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Stern: Er erscheint hier.",
+  "radioSavedEmptyHelp": "Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Herz: Er erscheint hier.",
   "radioSavedLoadFailed": "Die Sender können nicht gelesen werden",
   "radioSavedNoneMatch": "Kein gespeicherter Sender mit „{query}“",
   "@radioSavedNoneMatch": {

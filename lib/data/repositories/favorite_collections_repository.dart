@@ -13,7 +13,8 @@ String favoriteAlbumKey(String key) => key.startsWith(_streamPrefix) ? key.subst
 
 const _streamPrefix = 'stream|';
 
-/// Favourite albums and playlists (v23). Album key = [favoriteAlbumKey], playlist key = `Playlists.uuid`.
+/// Favourite albums, playlists and podcasts (v23). Album key = [favoriteAlbumKey], playlist key = `Playlists.uuid`,
+/// podcast key = `Podcasts.feedUrl`. A podcast travels with the backup only: the podcasts themselves are not synced.
 class FavoriteCollectionsRepository {
   FavoriteCollectionsRepository(this._db);
 
@@ -25,7 +26,7 @@ class FavoriteCollectionsRepository {
   /// (kept in the settings, not here) follow it.
   static Stream<(String, String)> get albumKeyMoves => _albumKeyMoves.stream;
 
-  static const album = 'album', playlist = 'playlist';
+  static const album = 'album', playlist = 'playlist', podcast = 'podcast';
 
   static String _canon(String kind, String key) => kind == album ? favoriteAlbumKey(key) : key;
 
@@ -43,9 +44,10 @@ class FavoriteCollectionsRepository {
     });
   }
 
-  /// The tombstone kind of a favourite, or null when it never travels: an `unknown|` album key
-  /// holds a local folder path (D-668).
+  /// The tombstone kind of a favourite, or null when it never travels: a podcast, or an `unknown|` album key
+  /// (it holds a local folder path, D-668).
   static String? _tombstoneKind(String kind, String key) {
+    if (kind == podcast) return null;
     if (kind == playlist) return TombstoneKind.favoritePlaylist;
     return key.startsWith('unknown|') ? null : TombstoneKind.favoriteAlbum;
   }

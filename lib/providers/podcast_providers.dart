@@ -92,6 +92,10 @@ final podcastsProvider = StreamProvider<List<PodcastSummary>>(
   (ref) => ref.watch(podcastRepositoryProvider).watchPodcasts(),
 );
 
+final favoritePodcastsProvider = StreamProvider<List<PodcastSummary>>(
+  (ref) => ref.watch(podcastRepositoryProvider).watchFavorites(),
+);
+
 /// [stream] with its errors written to the log; they still reach the listeners.
 Stream<T> _logged<T>(Stream<T> stream, String what) => stream.handleError((Object e, StackTrace st) {
   AppLog.w(what, e, st);

@@ -88,7 +88,7 @@ final radioSearchProvider =
 
 final radioPrefsProvider = Provider<RadioPrefs>((ref) => RadioPrefs());
 
-/// The ids of the saved stations (for the star of every row).
+/// The ids of the saved stations (for the heart of every row).
 final savedRadioIdsProvider = Provider.autoDispose<Set<String>>(
   (ref) => {
     for (final r in ref.watch(savedRadiosProvider).value ?? const <SavedRadio>[]) r.stationId,

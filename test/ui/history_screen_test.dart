@@ -216,6 +216,28 @@ void main() {
     await h.dispose(tester);
   });
 
+  for (final width in [360.0, 320.0]) {
+    testWidgets('at 200% on ${width.round()} dp the time of a listen is never cut, «× 3» too (270.18)', (tester) async {
+      await open(tester, size: Size(width, 1600), textScale: 2); // tall: the calendar fills a short page
+      // The time leads the line, so the ellipsis eats the artist; «× 3» follows it.
+      final lines = find.textContaining(RegExp(r'^\d\d:\d\d, '), findRichText: true);
+      expect(lines, findsWidgets);
+      expect(find.textContaining(RegExp(r'^\d\d:\d\d, × 3, '), findRichText: true), findsOneWidget);
+      for (var i = 0; i < lines.evaluate().length; i++) {
+        final p = tester.renderObject<RenderParagraph>(lines.at(i));
+        final time = TextPainter(
+          text: TextSpan(text: '00:00…', style: p.text.style),
+          textScaler: p.textScaler,
+          textDirection: TextDirection.ltr,
+        )..layout();
+        expect(p.size.width, greaterThanOrEqualTo(time.width));
+        time.dispose();
+      }
+      expect(tester.takeException(), isNull);
+      await h.dispose(tester);
+    });
+  }
+
   testWidgets('«Vai a un mese» and the arrows change the month; no month before the first listen', (tester) async {
     await open(tester);
     expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_left_rounded)).onPressed, isNull);

@@ -82,6 +82,7 @@ class TrackRow extends StatefulWidget {
     this.selected = false,
     this.selectedPosition,
     this.subtitleSuffix,
+    this.keepSuffix = false,
     this.times = 1,
     this.albumAsSubtitle = false,
     this.artistColumn = false,
@@ -112,6 +113,9 @@ class TrackRow extends StatefulWidget {
 
   /// Appended to the subtitle (the time of a listen in the history).
   final String? subtitleSuffix;
+
+  /// [subtitleSuffix] is never cut: what comes before it gives way.
+  final bool keepSuffix;
 
   /// Times in a row this one row stands for (the history): «× 3» from two on.
   final int times;
@@ -192,16 +196,29 @@ class _TrackRowState extends State<TrackRow> {
               ],
             ],
           ),
-          if (titleSub.isNotEmpty)
-            MatchText(
-              titleSub,
-              widget.highlight,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium,
-            ),
+          if (titleSub.isNotEmpty) _subtitleLine(context, titleSub, theme.textTheme.bodyMedium),
         ],
       ),
+    );
+  }
+
+  /// With large text a history row has no room for a chip beside the title: the time comes first, then «× 3».
+  bool _timeFirst(BuildContext context) =>
+      widget.keepSuffix && widget.subtitleSuffix != null && MediaQuery.textScalerOf(context).scale(10) >= 13;
+
+  Widget _subtitleLine(BuildContext context, String text, TextStyle? style) {
+    Widget line(String s) => MatchText(s, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    final suffix = widget.subtitleSuffix;
+    if (!widget.keepSuffix || suffix == null || text.length <= suffix.length) return line(text);
+    final rest = text.substring(0, text.length - suffix.length - 2);
+    if (_timeFirst(context)) {
+      return line([suffix, if (widget.times > 1) context.l10n.historyRepeat(widget.times), rest].join(', '));
+    }
+    return Row(
+      children: [
+        Flexible(child: line(rest)),
+        Text(', $suffix', maxLines: 1, style: style),
+      ],
     );
   }
 
@@ -287,7 +304,7 @@ class _TrackRowState extends State<TrackRow> {
         const SizedBox(width: CcDims.gap12),
         if (widget.variant == TrackRowVariant.queue && widget.index != null) QueueNumber(widget.index!),
         Expanded(child: titleBlock),
-        if (widget.times > 1) _timesChip(context),
+        if (widget.times > 1 && !_timeFirst(context)) _timesChip(context),
         _trimMark(context),
         if (widget.variant == TrackRowVariant.album)
           Padding(
@@ -367,40 +384,51 @@ class _TrackRowState extends State<TrackRow> {
                   : (d) => widget.onSecondaryTap!(d.globalPosition),
               child: Material(
                 color: tint,
-                child: InkWell(
-                  excludeFromSemantics: true,
-                  onTap: widget.onTap,
-                  onLongPress: widget.onLongPress,
-                  child: Stack(
-                    fit: StackFit.passthrough,
-                    children: [
-                      // «Quaderno» row: 1 dp hairline in surface2 from the text on; none in the queue.
-                      if (widget.variant != TrackRowVariant.queue && !widget.equalizer)
-                      Positioned(
-                        left:
-                            CcDims.margin +
-                            (wide || widget.variant == TrackRowVariant.album
-                                ? 0
-                                : cover + 12),
-                        right: CcDims.margin,
-                        bottom: 0,
-                        height: 1,
-                        child: ColoredBox(color: cc.separator),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: CcDims.margin,
-                        ),
-                        child: row,
-                      ),
-                    ],
-                  ),
-                ),
+                child: _tappable(context, wide, cover, row),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  /// [row] under its InkWell. A queue row's grip is outside: the row's long press would take the finger
+  /// that waits before dragging.
+  Widget _tappable(BuildContext context, bool wide, double cover, Widget row) {
+    final cc = context.cc;
+    final grips = widget.variant == TrackRowVariant.queue && widget.reorderIndex != null;
+    final inked = InkWell(
+      excludeFromSemantics: true,
+      onTap: widget.onTap,
+      onLongPress: widget.onLongPress,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          // «Quaderno» row: 1 dp hairline in surface2 from the text on; none in the queue.
+          if (widget.variant != TrackRowVariant.queue && !widget.equalizer)
+            Positioned(
+              left: CcDims.margin + (wide || widget.variant == TrackRowVariant.album ? 0 : cover + 12),
+              right: CcDims.margin,
+              bottom: 0,
+              height: 1,
+              child: ColoredBox(color: cc.separator),
+            ),
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: CcDims.margin, end: grips ? CcDims.margin + CcDims.gap48 : CcDims.margin),
+            child: row,
+          ),
+        ],
+      ),
+    );
+    if (!grips) return inked;
+    // Over the InkWell, not beside it: the row keeps its own constraints (a reorderable list gives no height).
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        inked,
+        PositionedDirectional(end: CcDims.margin, top: 0, bottom: 0, child: Center(child: _grip(context))),
+      ],
     );
   }
 }

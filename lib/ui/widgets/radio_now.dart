@@ -14,6 +14,7 @@ import '../screens/radio/radio_labels.dart';
 import '../screens/radio/radio_station_sheet.dart';
 import '../theme/app_theme.dart' show ccIconDensity;
 import '../theme/tokens.dart';
+import 'motion.dart';
 import '../../core/audio/queue_id.dart';
 
 /// The station behind [track], or null when it is not a radio entry.
@@ -59,9 +60,9 @@ class NpLiveRow extends StatelessWidget {
   }
 }
 
-/// Star that saves or takes out the station, for the players.
-class RadioStarButton extends ConsumerWidget {
-  const RadioStarButton({super.key, required this.station, this.color});
+/// Heart that saves or takes out the station, for the players.
+class RadioHeartButton extends ConsumerWidget {
+  const RadioHeartButton({super.key, required this.station, this.color});
 
   final RadioStation station;
   final Color? color;
@@ -75,10 +76,7 @@ class RadioStarButton extends ConsumerWidget {
       visualDensity: ccIconDensity,
       tooltip: saved ? l.radioUnsave : l.radioSave,
       onPressed: () => toggleSavedRadio(context, ref, station),
-      icon: Icon(
-        saved ? Icons.star_rounded : Icons.star_border_rounded,
-        color: saved ? cc.accent : (color ?? cc.text),
-      ),
+      icon: HeartIcon(favorite: saved, color: saved ? cc.accent : (color ?? cc.text)),
     );
   }
 }

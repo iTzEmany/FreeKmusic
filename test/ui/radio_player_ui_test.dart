@@ -47,7 +47,7 @@ void main() {
     expect(find.byType(NpSeekRow), findsNothing);
     expect(find.byType(NpLiveRow), findsOneWidget);
     expect(find.byIcon(Icons.repeat_rounded), findsNothing);
-    expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
+    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget); // the station's heart (270.13)
     expect(find.byTooltip('Salva in Le mie radio'), findsOneWidget);
     expect(find.text('Sito della stazione'), findsOneWidget);
     expect(find.text('R'), findsWidgets); // the initial, there is no favicon
@@ -74,7 +74,7 @@ void main() {
     expect(find.text('Radio Alfa'), findsOneWidget);
     expect(find.text('In diretta'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    expect(find.byIcon(Icons.star_border_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
     await h.dispose(tester);
   });
 

@@ -116,10 +116,10 @@ class ArtistAliases extends Table {
   Set<Column> get primaryKey => {aliasId};
 }
 
-/// Albums and playlists the user marked as favourite (schema v23). [key] is the
-/// `albumKey` of an album or the `Playlists.uuid` of a playlist (stable across devices).
+/// Albums, playlists and podcasts the user marked as favourite (schema v23). [key] is the `albumKey` of an
+/// album, the `Playlists.uuid` of a playlist (stable across devices) or the `feedUrl` of a podcast.
 class FavoriteCollections extends Table {
-  /// `album` or `playlist`.
+  /// `album`, `playlist` or `podcast`.
   TextColumn get kind => text()();
   TextColumn get key => text()();
   IntColumn get addedAt => integer().clientDefault(nowMs)();

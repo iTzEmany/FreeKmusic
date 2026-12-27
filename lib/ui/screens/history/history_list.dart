@@ -160,6 +160,7 @@ List<Widget> historyDaySlivers(
                 compact: compact,
                 highlight: query.isEmpty ? null : query,
                 subtitleSuffix: time.format(run.first.at),
+                keepSuffix: true,
                 times: run.length,
                 extra: run.length == 1
                     ? [action(l.historyRemove, l.historyRemoveNote, ids)]

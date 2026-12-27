@@ -117,6 +117,22 @@ extension _TrackRowTail on _TrackRowState {
     );
   }
 
+  /// 48x48 to grab, the transparent fill makes all of it hit-testable. Spoken as the row's hint (no second
+  /// stop); the move actions sit on the list item.
+  Widget _grip(BuildContext context) {
+    final i = widget.reorderIndex;
+    final handle = ColoredBox(
+      color: Colors.transparent,
+      child: SizedBox.square(
+        dimension: CcDims.gap48,
+        child: Icon(Icons.drag_handle_rounded, color: context.cc.textMuted),
+      ),
+    );
+    return ExcludeSemantics(
+      child: i == null ? handle : ReorderableDragStartListener(index: i, child: handle),
+    );
+  }
+
   Widget _trailing(BuildContext context, bool wide) {
     final cc = context.cc;
     final l = context.l10n;
@@ -133,20 +149,8 @@ extension _TrackRowTail on _TrackRowState {
           ),
         );
       case TrackRowVariant.queue:
-        final i = widget.reorderIndex;
-        // 48x48 to grab, the transparent fill makes all of it hit-testable.
-        final handle = ColoredBox(
-          color: Colors.transparent,
-          child: SizedBox.square(
-            dimension: CcDims.gap48,
-            child: Icon(Icons.drag_handle_rounded, color: cc.textMuted),
-          ),
-        );
-        // Spoken as the row's hint (no second stop); the move actions sit on the list item.
-        final grip = ExcludeSemantics(
-          child: i == null ? handle : ReorderableDragStartListener(index: i, child: handle),
-        );
-        return grip;
+        // With a place in the list the grip sits outside the row's InkWell (see [_row]).
+        return widget.reorderIndex != null ? const SizedBox.shrink() : _grip(context);
       case _:
     }
     final showActions = !wide || _revealMore(context) || fav;

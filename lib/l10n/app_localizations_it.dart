@@ -11753,7 +11753,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get radioSavedEmptyHelp =>
-      'Trova una radio per nome, per genere o nella tua zona e salvala con la stella: comparirà qui.';
+      'Trova una radio per nome, per genere o nella tua zona e salvala con il cuore: comparirà qui.';
 
   @override
   String get radioSavedLoadFailed => 'Non riesco a leggere le radio';

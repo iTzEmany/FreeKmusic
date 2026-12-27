@@ -153,7 +153,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'rtl');
     await tester.pump(const Duration(milliseconds: 500));
     await _settle(tester);
-    await tester.tap(find.byIcon(Icons.star_border_rounded).first);
+    await tester.tap(find.byIcon(Icons.favorite_border_rounded).first);
     await _settle(tester);
     expect((await tester.runAsync(repo.getAll))!.map((r) => r.stationId), ['n1']);
     await tester.tap(find.byTooltip('Rimuovi da Le mie radio').first);

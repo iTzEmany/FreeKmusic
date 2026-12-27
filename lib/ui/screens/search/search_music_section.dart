@@ -15,7 +15,6 @@ import '../../../providers/settings_providers.dart';
 import '../../../providers/nav_providers.dart' show SearchSection;
 import '../../../providers/ui_providers.dart';
 import '../../shell/shell_nav.dart';
-import '../../../core/theme/palette.dart' show chartGenreColors;
 import '../../theme/tokens.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/genre_grid.dart';
@@ -254,7 +253,7 @@ class _EmptyQuery extends ConsumerWidget {
           wideColumns: 6,
           items: [
             for (final g in chartGenres)
-              GenreItem(g.id, chartGenreLabel(l, g.id), color: chartGenreColors[g.id]),
+              GenreItem(g.id, chartGenreLabel(l, g.id)),
           ],
           onSelect: (id) => ShellNav.open<void>(
             context,

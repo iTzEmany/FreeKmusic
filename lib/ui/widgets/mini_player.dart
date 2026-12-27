@@ -327,7 +327,7 @@ class _MiniCard extends ConsumerWidget {
                 onPressed: () => DevicesSheet.show(context),
               ),
             if (radio != null)
-              RadioStarButton(station: radio, color: cc.textMuted)
+              RadioHeartButton(station: radio, color: cc.textMuted)
             else if (!inJam && track != null)
               _MiniButton(
                 icon: Icons.favorite_rounded,

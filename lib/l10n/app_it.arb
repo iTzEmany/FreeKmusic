@@ -7421,7 +7421,7 @@
   },
   "radioSavedSearch": "Cerca radio",
   "radioSavedEmpty": "Nessuna radio salvata",
-  "radioSavedEmptyHelp": "Trova una radio per nome, per genere o nella tua zona e salvala con la stella: comparirà qui.",
+  "radioSavedEmptyHelp": "Trova una radio per nome, per genere o nella tua zona e salvala con il cuore: comparirà qui.",
   "radioSavedLoadFailed": "Non riesco a leggere le radio",
   "radioSavedNoneMatch": "Nessuna radio salvata con «{query}»",
   "@radioSavedNoneMatch": {

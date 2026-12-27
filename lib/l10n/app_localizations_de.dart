@@ -11799,7 +11799,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get radioSavedEmptyHelp =>
-      'Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Stern: Er erscheint hier.';
+      'Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Herz: Er erscheint hier.';
 
   @override
   String get radioSavedLoadFailed => 'Die Sender können nicht gelesen werden';
