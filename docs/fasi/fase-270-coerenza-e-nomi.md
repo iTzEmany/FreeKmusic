@@ -106,6 +106,27 @@ Le righe con traduzione «idem» si scrivono con la stessa forma nelle altre lin
   - Comando mirato: `python3 scripts/check_docs_links.py`
   - Fatto quando: le tre righe e la «Copertura» dicono ciò che il codice fa; i link dei file citati esistono.
 
+### Richiesta dell'utente del 27/12: gli stessi segni ovunque, anello e tacche del player
+Mockup scelti: `../mockups/libreria-e-ricerca/segni.html` (variante **B**: il segno sta sulla copertina delle righe) e `../mockups/libreria-e-ricerca/player-segni.html` (prima sezione: segno accanto al cuore, perla staccata, tacche come oggi (i); «Tacche in caricamento»). Regole: **cuore** = preferito (brani, episodi, radio, podcast); **pallino «+»** = brano online da salvare, **spunta** = brano in Libreria (tutti i brani, ovunque); playlist, scarica e il resto nei tre puntini; «Segui» resta per podcast e artisti. Questi task cambiano anche schermate già rifatte e le pagine Online, che l'obiettivo sopra lascia fuori per tutto il resto.
+- [ ] 270.11 Il segno «+»/spunta, un solo widget
+  - Stati: da salvare, in salvataggio, in Libreria (solo streaming), in Libreria e sul telefono, errore; 48 dp al tocco, etichetta per lo screen reader, forma diversa e non solo colore, nessuna animazione con «Riduci animazioni». Lo stato si legge in blocco per la lista (nessuna richiesta al database per riga).
+  - Tocco sul «+»: salva, con «Annulla». Tocco sulla spunta: rimuove dalla Libreria con «Annulla»; se il file scaricato è sul telefono chiede «Rimuovere anche il file?». Un file dell'utente (non scaricato dall'app) non si cancella mai da qui: la spunta è solo un segno.
+  - Fatto quando: test per ogni stato, per il doppio tocco e per «Annulla» dopo aver lasciato la pagina (preferiti, playlist e ascolti del brano tornano com'erano).
+- [ ] 270.12 Le righe e le pagine online
+  - Tutti gli elenchi di brani (ricerca, album e playlist online, pagine condivise, Libreria, playlist, coda, Cronologia, Jam) usano 270.11 sulla copertina; spariscono «Salva in libreria», «Metti in playlist» e «Scarica» come pulsanti; ogni voce tolta è nei tre puntini. In cima ad album e playlist online il «+» salva tutti i brani, con «Annulla».
+  - Fatto quando: `grep` non trova più i vecchi pulsanti, ogni azione rimossa si raggiunge dal menu (test per pagina), il confronto con il mockup è senza differenze.
+- [ ] 270.13 Il cuore per radio e podcast
+  - La stella delle radio diventa cuore (riga, foglio, player, mini player, menu, testi nelle 6 lingue «con il cuore»), stessi dati di oggi. I podcast hanno un cuore accanto a «Segui»: preferito e seguito sono due cose separate; i preferiti si trovano in Libreria › Podcast; entra nel backup e nell'unione. Un episodio ha il solo cuore, come la radio.
+  - Fatto quando: nessuna radio salvata si perde nell'aggiornamento; backup vecchio e nuovo si leggono nei due versi.
+- [ ] 270.14 Il player: segno accanto al cuore, riquadri nel menu
+  - «+»/spunta a sinistra del cuore per i brani; niente per radio ed episodi. «Playlist» e «Non mi piace» vanno nei tre puntini, la copertina dei brani online torna grande; lo scorrimento di lato sulla copertina resta.
+- [ ] 270.15 L'anello «Filo e perla» con la perla staccata
+  - Come nel mockup: linea fine, apertura prima e dopo la perla uguale a `BrokenRingPainter`, perla vuota in pausa, 0 %, 1-2 % e 99 % gestiti, contrasto dell'arco ≥ 3:1 su ogni tinta. Stessa frequenza di ridisegno di oggi (nessun consumo in più). Il mini player resta coerente.
+- [ ] 270.16 Le tacche sempre presenti, spente mentre si caricano
+  - Oggi (`spectrum_bars.dart`) finché l'analisi non arriva non si disegna nulla. Con «Barre» acceso le tacche ci sono da subito, spente, con il segnale di caricamento scelto dall'utente; all'arrivo si accendono. Lo stato dell'analisi (in corso, pronta, non riuscita, non prevista) esce da `SpectrumService`; il segnale si muove solo se il player si vede e l'analisi è davvero in corso, mai all'infinito dopo un errore. Brani in streaming e radio: secondo la scelta dell'utente.
+- [ ] 270.17 Maniglie di trascinamento fuori dall'area toccabile della riga
+  - Difetto trovato in 267 sulle radio: tenere fermo il dito prima di trascinare apre il menu. Controllare e correggere coda, playlist e Jam (`track_row/tail.dart`, `playlist_detail`, `jam_parts`, `online_queue_row`), con un test ciascuna.
+
 ## Criteri di fine fase
 `flutter analyze` pulito; `flutter test test/architecture/ratchet_test.dart test/architecture/row_cover_test.dart test/architecture/page_width_test.dart`; `flutter gen-l10n && flutter test test/l10n test/ui/no_hardcoded_strings_test.dart && python3 scripts/arb_unused.py` (0 chiavi inutilizzate); `flutter test test/ui/a11y_guidelines_test.dart test/ui/accessibility_characterization_test.dart test/ui/theme_contrast_test.dart test/ui/text_scale_2x_test.dart test/ui/anello_text_scale_test.dart test/ui/tap_targets_test.dart test/ui/talkback_labels_test.dart`; `flutter test test/goldens/ui_fluida_golden_test.dart` (solo i golden voluti cambiati); `flutter test test/ui/flows` (i tocchi dei flussi di 243 invariati); `python3 scripts/check_docs_links.py`; CI verde.
 
