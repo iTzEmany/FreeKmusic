@@ -1,4 +1,7 @@
 import 'package:codecore/core/audio/queue_id.dart';
+import 'package:codecore/core/clock.dart';
+import 'package:codecore/core/theme/palette.dart';
+import 'package:codecore/ui/screens/history/history_screen.dart';
 // Golden tests of the main screens at 100 % and 150 % text, phone and desktop.
 // Generated and compared on Linux only (fonts and rasterisation differ elsewhere).
 //   flutter test --update-goldens test/goldens     # after an intended change
@@ -56,6 +59,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../test_shots/support/shot_harness.dart';
 import '../support/fake_youtube.dart';
+import '../support/history_shot_data.dart';
 import '../support/fake_ytm.dart' show FakeCatalog, ytmSong;
 import '../support/search_input.dart';
 import 'tolerant_comparator.dart';
@@ -306,6 +310,22 @@ void main() {
       });
     }
   }
+
+  // Phase 268: the History, dark and light, on a fixed day.
+  group('history', () {
+    for (final size in ShotSize.values) {
+      for (final theme in [AppThemeId.notte, AppThemeId.chiaro]) {
+        testWidgets('${size.name} ${theme.name}', (tester) => withGoldenShot(tester, size, (s) async {
+              nowMsOverride = () => historyShotNow.millisecondsSinceEpoch;
+              addTearDown(() => nowMsOverride = null);
+              await tester.runAsync(() => seedHistory(s.h.db, s.seed.trackIds));
+              await s.show(const HistoryScreen(), theme: theme);
+              await s.settle();
+              await s.expectGolden('${size.name}_${theme.name}_history.png');
+            }));
+      }
+    }
+  });
 
   // Phase 87.3: surfaces that later phases change. Phone and desktop, 100 %.
   group('surfaces', () {

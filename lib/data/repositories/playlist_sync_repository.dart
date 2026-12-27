@@ -15,7 +15,7 @@ import '../../core/online/credits.dart' show TrackCredit, TrackDetails;
 import '../../core/online/yt_types.dart' show YtResult;
 import 'stream_key.dart';
 import '../db/app_database.dart';
-import '../db/tables.dart' show TombstoneKind, kTombstoneKinds;
+import '../db/tables.dart' show TombstoneKind, kLocalTombstoneKinds, kTombstoneKinds, kTombstoneMaxFuture;
 import 'backup_merge.dart' show mergeUserData;
 import 'backup_merge_tables.dart' show mergeTablesData;
 import 'credits_repository.dart';
@@ -390,9 +390,11 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
       if (applyCollections) {
         await _applyCollections(plan.collections, tomb, await _noRow(hasFile));
         if (found != null) {
-          await mergeTablesData(_db, tables.toBackupData(), found);
+          // Filtered again: the history may have been cleared while the preview was open.
+          final plays = (await newTables(TablesBundle(plays: tables.plays), found)).plays;
+          await mergeTablesData(_db, TablesBundle(plays: plays).toBackupData(), found);
           final idOf = _lookup(found);
-          await _refreshPlayStats([for (final p in tables.plays) ?await idOf(p.ref)]);
+          await _refreshPlayStats([for (final p in plays) ?await idOf(p.ref)]);
           for (final e in tables.trims) {
             final id = await idOf(e.ref);
             if (id == null) continue;

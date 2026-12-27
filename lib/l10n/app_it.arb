@@ -1610,11 +1610,10 @@
   "historyTitle": "Cronologia",
   "historyToday": "Oggi",
   "historyYesterday": "Ieri",
-  "historyEmpty": "Qui comparirà quello che ascolti.",
   "historyOff": "La cronologia è spenta: attivala in Impostazioni, Riproduzione, Altre opzioni.",
   "historyClear": "Svuota cronologia",
-  "historyClearTitle": "Svuotare la cronologia?",
-  "historyClearBody": "Si svuota solo l’elenco degli ascolti: contatori, preferiti e playlist restano come sono.",
+  "historyClearTitle": "Svuotare la cronologia di questo dispositivo?",
+  "historyClearBody": "Si rimuovono tutti gli ascolti, anche dalle statistiche. Preferiti, playlist e conteggi dei brani restano. Gli altri tuoi dispositivi tengono la loro cronologia.",
   "historyCleared": "Cronologia svuotata",
   "settingsRecordHistory": "Ricorda cosa ascolto",
   "settingsRecordHistoryHint": "Resta sul dispositivo. Spenta, non si aggiunge nient’altro all’elenco.",
@@ -7502,5 +7501,98 @@
     }
   },
   "sortMyOrder": "Il mio ordine",
-  "radioSearchTooShort": "Scrivi almeno 2 caratteri per cercare."
+  "radioSearchTooShort": "Scrivi almeno 2 caratteri per cercare.",
+  "historyEmptyTitle": "La cronologia è vuota",
+  "historyEmptyHelp": "I brani che ascolti compaiono qui, divisi per giorno. Podcast e radio non ci sono.",
+  "historyReadError": "Non riesco a leggere la cronologia",
+  "historyReadErrorHelp": "Il database non risponde. Il problema è nel Registro.",
+  "historySearchHint": "Cerca nella cronologia",
+  "historyNoResults": "Nessun ascolto con «{query}»",
+  "@historyNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNoResultsHelp": "Cerco nel titolo, nell’artista e nell’album dei brani ascoltati.",
+  "historyFound": "{count, plural, one{1 trovato} other{{count} trovati}}",
+  "@historyFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStatsOf": "Vedi statistiche di {month}",
+  "@historyStatsOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLoadingMore": "Carico altri ascolti…",
+  "historyMoreFailed": "Non riesco a leggere altri ascolti.",
+  "historyEnd": "Questi sono tutti gli ascolti",
+  "historyNoListens": "Nessun ascolto",
+  "historyNoListensDay": "Quel giorno non hai ascoltato niente.",
+  "historyRepeat": "× {count}",
+  "@historyRepeat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRepeatLabel": "{count} volte di fila",
+  "@historyRepeatLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPrevMonth": "Mese prima",
+  "historyNextMonth": "Mese dopo",
+  "historyPrevYear": "Anno prima",
+  "historyNextYear": "Anno dopo",
+  "historyGoToMonth": "Vai a un mese",
+  "historyOpenCalendar": "Apri il calendario",
+  "historyWeekRange": "{from} – {to}",
+  "@historyWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLegendLess": "Meno",
+  "historyLegendMore": "Più ascolti (anche i puntini sotto il numero)",
+  "historyDaySelected": "scelto",
+  "historyRemove": "Rimuovi dalla cronologia",
+  "historyRemoveOne": "Rimuovi un ascolto",
+  "historyRemoveAll": "{count, plural, one{Rimuovi l’ascolto} other{Rimuovi tutti e {count} gli ascolti}}",
+  "@historyRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRemoveNote": "Esce anche dalle statistiche",
+  "historyRemoveAllNote": "Escono anche dalle statistiche",
+  "historyRemoved": "{count, plural, one{Ascolto rimosso dalla cronologia} other{{count} ascolti rimossi dalla cronologia}}",
+  "@historyRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyActionFailed": "Operazione non riuscita. Riprova.",
+  "historyUndoGone": "Il brano non c’è più: l’ascolto non è tornato nella cronologia."
 }

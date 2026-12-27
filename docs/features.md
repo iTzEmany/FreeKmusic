@@ -32,7 +32,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-022 | Brani nascosti | `lib/ui/screens/cleanup/hidden_tracks_screen.dart:20 (HiddenTracksScreen)` | Elenco dei brani nascosti dal Registro/pulizia, per mostrarli di nuovo | fase 21 a03ef1e3 2026-10-17 |  |
 | FE-024 | Libera spazio | `lib/ui/screens/memory/free_space_screen.dart:17 (FreeSpaceScreen)` | Elimina i file scaricati che sono anche in streaming | D-615 · 126 76a16eef 2026-11-17 |  |
 | FE-025 | Mai ascoltati | `lib/ui/screens/memory/never_played_screen.dart:22 (NeverPlayedScreen)` | Brani mai riprodotti, per decidere cosa togliere | memoria 3645d5eb 2026-10-22 |  |
-| FE-026 | Cronologia ascolti | `lib/ui/screens/history/history_screen.dart:31 (HistoryScreen)` | Elenco per giorno di ciò che si è ascoltato, svuota | D-68 · fase 20 97ffb2f1 2026-10-16 | recordHistory |
+| FE-026 | Cronologia ascolti | `lib/ui/screens/history/history_screen.dart:38 (HistoryScreen)` | Calendario con intensità, elenco per giorno a blocchi, ricerca, rimuovi un ascolto con «Annulla», svuota (solo su questo dispositivo) | D-68 · fase 20 97ffb2f1 2026-10-16, rifatta in 268 | recordHistory |
 | FE-027 | Versione migliore | `lib/ui/screens/library/better_version_sheet.dart` | Propone una versione di qualità migliore di un brano di libreria | 177 a5196a40 2026-12-02 |  |
 | FE-028 | Rilettura dei generi (job) | `lib/providers/genre_reread_providers.dart:27` | In background rilegge i generi della libreria esistente | fase 93 a4854033 2026-11-06 | genreRereadAfter, genreRereadDone |
 | FE-029 | Correzione lunghezze mp3 (job una tantum) | `lib/providers/startup_providers.dart:65` | Una sola volta corregge le durate lette male | 70 773c4705 2026-11-02 | mp3DurationFix1 |

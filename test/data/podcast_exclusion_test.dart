@@ -1,5 +1,6 @@
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/history_queries.dart';
 import 'package:codecore/data/repositories/duplicate_repository.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
@@ -103,7 +104,7 @@ void main() {
     final history = PlayHistoryRepository(db);
     await history.start(episodeId, 1000);
     await history.start(songId, 2000);
-    expect((await history.watchHistory().first).map((e) => e.track.id), [songId]);
+    expect((await HistoryQueries(db).page()).map((e) => e.track.id), [songId]);
   });
 
   test('the episode itself is still there for the player', () async {

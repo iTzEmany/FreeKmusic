@@ -1,5 +1,4 @@
-// Flipped by F-1687 (fase 268)
-// Today «Svuota cronologia» leaves no trace: the next sync brings the cleared listens back.
+// Flipped by F-1687 (fase 268): «Svuota cronologia» marks its date, so the next sync does not bring them back.
 import 'dart:convert';
 
 import 'package:codecore/core/clock.dart';
@@ -46,7 +45,7 @@ class _Dev {
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('listens cleared on A come back from B at the next sync', () async {
+  test('listens cleared on A stay cleared after syncing with B, which keeps them', () async {
     nowMsOverride = () => 1000000;
     addTearDown(() => nowMsOverride = null);
     final a = _Dev('/a'), b = _Dev('/b');
@@ -60,6 +59,8 @@ void main() {
     await a.history.clear();
     expect(await a.listens(), isEmpty);
     await a.pull(b);
-    expect(await a.listens(), [1000, 2000]);
+    expect(await a.listens(), isEmpty);
+    await b.pull(a);
+    expect(await b.listens(), [1000, 2000]);
   });
 }

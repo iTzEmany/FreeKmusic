@@ -1281,11 +1281,10 @@
   "historyTitle": "Verlauf",
   "historyToday": "Heute",
   "historyYesterday": "Gestern",
-  "historyEmpty": "Hier erscheint, was du hörst.",
   "historyOff": "Der Verlauf ist aus: Schalte ihn unter Einstellungen, Wiedergabe, Weitere Optionen ein.",
   "historyClear": "Verlauf leeren",
-  "historyClearTitle": "Verlauf leeren?",
-  "historyClearBody": "Geleert wird nur die Liste der Wiedergaben: Zähler, Favoriten und Playlists bleiben unverändert.",
+  "historyClearTitle": "Verlauf dieses Geräts leeren?",
+  "historyClearBody": "Alle Wiedergaben werden entfernt, auch aus den Statistiken. Favoriten, Playlists und die Zähler der Titel bleiben. Deine anderen Geräte behalten ihren Verlauf.",
   "historyCleared": "Verlauf geleert",
   "settingsRecordHistory": "Merken, was ich höre",
   "settingsRecordHistoryHint": "Bleibt auf dem Gerät. Wenn aus, wird nichts mehr hinzugefügt.",
@@ -6452,5 +6451,98 @@
     }
   },
   "sortMyOrder": "Meine Reihenfolge",
-  "radioSearchTooShort": "Gib zum Suchen mindestens 2 Zeichen ein."
+  "radioSearchTooShort": "Gib zum Suchen mindestens 2 Zeichen ein.",
+  "historyEmptyTitle": "Der Verlauf ist leer",
+  "historyEmptyHelp": "Die Titel, die du hörst, erscheinen hier, nach Tagen geordnet. Podcasts und Radio gehören nicht dazu.",
+  "historyReadError": "Der Verlauf kann nicht gelesen werden",
+  "historyReadErrorHelp": "Die Datenbank antwortet nicht. Das Problem steht im Protokoll.",
+  "historySearchHint": "Im Verlauf suchen",
+  "historyNoResults": "Nichts Gehörtes passt zu „{query}“",
+  "@historyNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNoResultsHelp": "Gesucht wird in Titel, Interpret und Album der gehörten Titel.",
+  "historyFound": "{count, plural, one{1 Treffer} other{{count} Treffer}}",
+  "@historyFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStatsOf": "Statistik für {month} ansehen",
+  "@historyStatsOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLoadingMore": "Weitere werden geladen…",
+  "historyMoreFailed": "Weitere Einträge können nicht gelesen werden.",
+  "historyEnd": "Das sind alle Wiedergaben",
+  "historyNoListens": "Nichts gehört",
+  "historyNoListensDay": "An diesem Tag hast du nichts gehört.",
+  "historyRepeat": "× {count}",
+  "@historyRepeat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRepeatLabel": "{count} Mal hintereinander",
+  "@historyRepeatLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPrevMonth": "Vorheriger Monat",
+  "historyNextMonth": "Nächster Monat",
+  "historyPrevYear": "Vorheriges Jahr",
+  "historyNextYear": "Nächstes Jahr",
+  "historyGoToMonth": "Zu einem Monat",
+  "historyOpenCalendar": "Kalender öffnen",
+  "historyWeekRange": "{from} – {to}",
+  "@historyWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLegendLess": "Weniger",
+  "historyLegendMore": "Mehr Wiedergaben (auch die Punkte unter der Zahl)",
+  "historyDaySelected": "ausgewählt",
+  "historyRemove": "Aus dem Verlauf entfernen",
+  "historyRemoveOne": "Eine Wiedergabe entfernen",
+  "historyRemoveAll": "{count, plural, one{Die Wiedergabe entfernen} other{Alle {count} Wiedergaben entfernen}}",
+  "@historyRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRemoveNote": "Verschwindet auch aus der Statistik",
+  "historyRemoveAllNote": "Sie verschwinden auch aus der Statistik",
+  "historyRemoved": "{count, plural, one{Wiedergabe aus dem Verlauf entfernt} other{{count} Wiedergaben aus dem Verlauf entfernt}}",
+  "@historyRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyActionFailed": "Das hat nicht geklappt. Versuche es erneut.",
+  "historyUndoGone": "Der Titel ist nicht mehr da: Die Wiedergabe konnte nicht in den Verlauf zurück."
 }

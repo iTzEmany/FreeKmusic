@@ -1281,11 +1281,10 @@
   "historyTitle": "Historial",
   "historyToday": "Hoy",
   "historyYesterday": "Ayer",
-  "historyEmpty": "Aquí aparecerá lo que escuches.",
   "historyOff": "El historial está desactivado: actívalo en Ajustes, Reproducción, Más opciones.",
   "historyClear": "Vaciar historial",
-  "historyClearTitle": "¿Vaciar el historial?",
-  "historyClearBody": "Solo se vacía la lista de reproducciones: los contadores, los favoritos y las listas se quedan como están.",
+  "historyClearTitle": "¿Vaciar el historial de este dispositivo?",
+  "historyClearBody": "Se quitan todas las reproducciones, también de las estadísticas. Los favoritos, las listas y los contadores de las canciones se quedan. Tus otros dispositivos conservan su historial.",
   "historyCleared": "Historial vaciado",
   "settingsRecordHistory": "Recordar lo que escucho",
   "settingsRecordHistoryHint": "Se queda en el dispositivo. Si se apaga, no se añade nada más a la lista.",
@@ -6452,5 +6451,98 @@
     }
   },
   "sortMyOrder": "Mi orden",
-  "radioSearchTooShort": "Escribe al menos 2 caracteres para buscar."
+  "radioSearchTooShort": "Escribe al menos 2 caracteres para buscar.",
+  "historyEmptyTitle": "El historial está vacío",
+  "historyEmptyHelp": "Las canciones que escuchas aparecen aquí, por días. Los pódcast y la radio no se incluyen.",
+  "historyReadError": "No se puede leer el historial",
+  "historyReadErrorHelp": "La base de datos no responde. El problema está en el registro.",
+  "historySearchHint": "Buscar en el historial",
+  "historyNoResults": "Nada escuchado coincide con «{query}»",
+  "@historyNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNoResultsHelp": "Se busca en el título, el artista y el álbum de las canciones escuchadas.",
+  "historyFound": "{count, plural, one{1 encontrado} other{{count} encontrados}}",
+  "@historyFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStatsOf": "Ver estadísticas de {month}",
+  "@historyStatsOf": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLoadingMore": "Cargando más…",
+  "historyMoreFailed": "No se pueden leer más escuchas.",
+  "historyEnd": "Estas son todas las escuchas",
+  "historyNoListens": "Sin escuchas",
+  "historyNoListensDay": "Ese día no escuchaste nada.",
+  "historyRepeat": "× {count}",
+  "@historyRepeat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRepeatLabel": "{count} veces seguidas",
+  "@historyRepeatLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPrevMonth": "Mes anterior",
+  "historyNextMonth": "Mes siguiente",
+  "historyPrevYear": "Año anterior",
+  "historyNextYear": "Año siguiente",
+  "historyGoToMonth": "Ir a un mes",
+  "historyOpenCalendar": "Abrir el calendario",
+  "historyWeekRange": "{from} – {to}",
+  "@historyWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLegendLess": "Menos",
+  "historyLegendMore": "Más escuchas (también los puntos bajo el número)",
+  "historyDaySelected": "elegido",
+  "historyRemove": "Quitar del historial",
+  "historyRemoveOne": "Quitar una escucha",
+  "historyRemoveAll": "{count, plural, one{Quitar la escucha} other{Quitar las {count} escuchas}}",
+  "@historyRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRemoveNote": "También sale de las estadísticas",
+  "historyRemoveAllNote": "También salen de las estadísticas",
+  "historyRemoved": "{count, plural, one{Escucha quitada del historial} other{{count} escuchas quitadas del historial}}",
+  "@historyRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyActionFailed": "No ha funcionado. Inténtalo de nuevo.",
+  "historyUndoGone": "La canción ya no está: la escucha no ha vuelto al historial."
 }

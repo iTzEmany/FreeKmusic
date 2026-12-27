@@ -1,7 +1,7 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/history_queries.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/core/online/yt_types.dart';
@@ -74,7 +74,7 @@ void main() {
       await repo.start(ids[0], 1000);
       await repo.start(ids[1], 3000);
       await repo.start(ids[0], 2000);
-      final list = await repo.watchHistory().first;
+      final list = await HistoryQueries(db).page();
       expect(list.map((e) => e.play.playedAt), [3000, 2000, 1000]);
       expect(list.map((e) => e.track.title), ['b', 'A', 'A']);
     });
@@ -83,9 +83,10 @@ void main() {
       for (var i = 1; i <= 5; i++) {
         await repo.start(ids[0], i * 1000);
       }
-      final first = await repo.watchHistory(limit: 2).first;
+      final history = HistoryQueries(db);
+      final first = await history.page(limit: 2);
       expect(first.map((e) => e.play.playedAt), [5000, 4000]);
-      final next = await repo.watchHistory(limit: 2, beforePlayedAt: 4000).first;
+      final next = await history.page(before: historyCursorOf(first.last), limit: 2);
       expect(next.map((e) => e.play.playedAt), [3000, 2000]);
     });
 
@@ -94,7 +95,7 @@ void main() {
       await repo.start(ids[1], 2000);
       await (db.update(db.tracks)..where((t) => t.id.equals(ids[1])))
           .write(const TracksCompanion(missing: Value(true)));
-      expect((await repo.watchHistory().first).map((e) => e.track.id), [ids[0]]);
+      expect((await HistoryQueries(db).page()).map((e) => e.track.id), [ids[0]]);
     });
 
     test('listens of a shadow row (a streamed track) are in the history', () async {
@@ -104,18 +105,7 @@ void main() {
           File('pubspec.yaml'));
       await repo.start(shadow, 1000);
       await repo.start(shadow, 2000);
-      expect((await repo.watchHistory().first).map((e) => e.track.id), [shadow, shadow]);
-    });
-
-    test('the stream follows new listens', () async {
-      // Each list is awaited before the next change: no sleeping, no timing.
-      final lengths = StreamIterator(repo.watchHistory().map((l) => l.length));
-      addTearDown(lengths.cancel);
-      expect(await lengths.moveNext(), isTrue);
-      expect(lengths.current, 0);
-      await repo.start(ids[0], 1000);
-      expect(await lengths.moveNext(), isTrue);
-      expect(lengths.current, 1);
+      expect((await HistoryQueries(db).page()).map((e) => e.track.id), [shadow, shadow]);
     });
 
     test('clear forgets the listens but not the play counts', () async {

@@ -1,3 +1,6 @@
+import 'package:codecore/core/clock.dart';
+import 'package:codecore/data/repositories/play_history_repository.dart';
+import 'package:codecore/ui/screens/history/history_screen.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/releases_providers.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -163,6 +166,8 @@ void main() {
     final episode = await h.db.select(h.db.podcastEpisodes).getSingle();
     final liked = await PodcastRepository(h.db).playableTrack(episode.id);
     await (h.db.update(h.db.tracks)..where((t) => t.id.equals(liked!.id))).write(const TracksCompanion(isFavorite: Value(true)));
+    // A listen today, so the History shows its calendar and a row.
+    await PlayHistoryRepository(h.db).start(liked!.id, nowMs());
     final import = await ImportRepository(h.db).create(playlistId: pl, sourceName: 'Mood', rows: const [
       ImportRow(index: 0, title: 'Una canzone dal titolo lungo', artists: ['Band']),
     ]);
@@ -171,6 +176,7 @@ void main() {
 
   final rows = <String, Widget Function(int importId)>{
     'library': (_) => const Scaffold(body: LibraryScreen()),
+    'history': (_) => const HistoryScreen(),
     'all tracks': (_) => const AllTracksScreen(),
     'downloaded': (_) => const AllTracksScreen(downloadedNoPlaylist: true),
     'favorites': (_) => const FavoritesScreen(),

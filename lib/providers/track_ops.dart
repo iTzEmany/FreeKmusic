@@ -15,6 +15,8 @@ import '../core/app_log.dart';
 import 'library_providers.dart' show readPlainList, searchTracks;
 import '../core/text/lrc_parser.dart' show lyricsFromText;
 import 'database_providers.dart';
+import 'history_providers.dart' show yearAgoProvider;
+import '../data/repositories/play_history_repository.dart';
 import 'enrich_completer_providers.dart';
 import 'online_providers.dart' show autoParts;
 import 'player_providers.dart';
@@ -220,9 +222,21 @@ class TrackOps {
   /// «Ripristina intero»: whole file again for [ids].
   Future<void> clearTrim(List<int> ids) => _writes.clearTrim(ids);
 
-  /// «Cronologia» wiped; returns how many plays went.
-  Future<int> clearHistory() =>
-      _ref.read(playHistoryRepositoryProvider).clear();
+  /// «Togli dalla cronologia», on this device only; the returned rows are what [restoreListens] takes.
+  Future<List<Play>> removeListens(List<int> playIds) => _history((h) => h.remove(playIds));
+
+  /// «Annulla» after [removeListens]; returns how many came back.
+  Future<int> restoreListens(List<Play> rows) => _history((h) => h.restore(rows));
+
+  /// «Cronologia» wiped, on this device only; returns how many plays went.
+  Future<int> clearHistory() => _history((h) => h.clear());
+
+  /// The statistics watch `plays` by themselves; «Un anno fa oggi» is a one-shot read, so it is redone.
+  Future<T> _history<T>(Future<T> Function(PlayHistoryRepository) write) async {
+    final out = await write(_ref.read(playHistoryRepositoryProvider));
+    if (_ref.mounted) _ref.invalidate(yearAgoProvider);
+    return out;
+  }
 
   // One-shot reads the screens used to do through the repository.
   Future<List<Track>> byIds(List<int> ids) => _repo.getByIds(ids);

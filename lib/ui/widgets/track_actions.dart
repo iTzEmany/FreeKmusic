@@ -81,6 +81,7 @@ class TrackAction {
     this.destructive = false,
     this.onStreamRow = false,
     this.onOnlineEntry = false,
+    this.note,
   });
 
   final bool destructive;
@@ -93,6 +94,9 @@ class TrackAction {
   final IconData icon;
   final String label;
   final Future<void> Function() run;
+
+  /// A second line on the sheet (the pointer menu has none).
+  final String? note;
 }
 
 class TrackActionGroup {

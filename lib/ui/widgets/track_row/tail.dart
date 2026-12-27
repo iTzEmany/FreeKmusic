@@ -64,6 +64,16 @@ extension _TrackRowTail on _TrackRowState {
     );
   }
 
+  /// The «× 3» of a repeated listen; its words are in the row's label.
+  Widget _timesChip(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      margin: const EdgeInsetsDirectional.only(start: CcDims.gap8),
+      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: CcDims.gap4),
+      decoration: BoxDecoration(color: context.cc.surface3, borderRadius: BorderRadius.circular(CcDims.rPill)),
+      child: Text(context.l10n.historyRepeat(widget.times), style: Theme.of(context).textTheme.labelLarge),
+    ),
+  );
+
   /// Scissors of a trimmed track (R-393), spoken «tagliato»; nothing when the track is whole.
   Widget _trimMark(BuildContext context) {
     final t = widget.track;

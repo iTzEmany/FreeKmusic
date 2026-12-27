@@ -2582,9 +2582,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyYesterday => 'Yesterday';
 
   @override
-  String get historyEmpty => 'What you listen to will show up here.';
-
-  @override
   String get historyOff =>
       'History is off: turn it on in Settings, Playback, More options.';
 
@@ -2592,11 +2589,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyClear => 'Clear history';
 
   @override
-  String get historyClearTitle => 'Clear the history?';
+  String get historyClearTitle => 'Clear the history of this device?';
 
   @override
   String get historyClearBody =>
-      'Only the list of listens is deleted: play counts, favorites and playlists stay as they are.';
+      'All listens are removed, from the statistics too. Favorites, playlists and track play counts stay. Your other devices keep their own history.';
 
   @override
   String get historyCleared => 'History cleared';
@@ -11791,4 +11788,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get radioSearchTooShort => 'Type at least 2 characters to search.';
+
+  @override
+  String get historyEmptyTitle => 'Your history is empty';
+
+  @override
+  String get historyEmptyHelp =>
+      'The tracks you play show up here, day by day. Podcasts and radio are not included.';
+
+  @override
+  String get historyReadError => 'Couldn’t read the history';
+
+  @override
+  String get historyReadErrorHelp =>
+      'The database is not responding. The problem is in the activity log.';
+
+  @override
+  String get historySearchHint => 'Search your history';
+
+  @override
+  String historyNoResults(String query) {
+    return 'Nothing played matches “$query”';
+  }
+
+  @override
+  String get historyNoResultsHelp =>
+      'Titles, artists and albums of the tracks you played are searched.';
+
+  @override
+  String historyFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count found',
+      one: '1 found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyStatsOf(String month) {
+    return 'See statistics for $month';
+  }
+
+  @override
+  String get historyLoadingMore => 'Loading more…';
+
+  @override
+  String get historyMoreFailed => 'Couldn’t read more of the history.';
+
+  @override
+  String get historyEnd => 'That’s everything you’ve played';
+
+  @override
+  String get historyNoListens => 'Nothing played';
+
+  @override
+  String get historyNoListensDay => 'You didn’t play anything that day.';
+
+  @override
+  String historyRepeat(int count) {
+    return '× $count';
+  }
+
+  @override
+  String historyRepeatLabel(int count) {
+    return '$count times in a row';
+  }
+
+  @override
+  String get historyPrevMonth => 'Previous month';
+
+  @override
+  String get historyNextMonth => 'Next month';
+
+  @override
+  String get historyPrevYear => 'Previous year';
+
+  @override
+  String get historyNextYear => 'Next year';
+
+  @override
+  String get historyGoToMonth => 'Go to a month';
+
+  @override
+  String get historyOpenCalendar => 'Open the calendar';
+
+  @override
+  String historyWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get historyLegendLess => 'Less';
+
+  @override
+  String get historyLegendMore => 'More plays (also the dots under the number)';
+
+  @override
+  String get historyDaySelected => 'chosen';
+
+  @override
+  String get historyRemove => 'Remove from history';
+
+  @override
+  String get historyRemoveOne => 'Remove one play';
+
+  @override
+  String historyRemoveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove all $count plays',
+      one: 'Remove the play',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyRemoveNote => 'Also leaves the statistics';
+
+  @override
+  String get historyRemoveAllNote => 'They also leave the statistics';
+
+  @override
+  String historyRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plays removed from history',
+      one: 'Play removed from history',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyActionFailed => 'That didn’t work. Try again.';
+
+  @override
+  String get historyUndoGone =>
+      'The track is gone: the play could not go back into the history.';
 }

@@ -1,4 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/history_queries.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
@@ -128,7 +129,7 @@ void main() {
     expect((await playlists.watchTracks(list).first).map((t) => t.id), [
       keepId,
     ]);
-    expect((await history.watchHistory().first).map((e) => e.track.id), [
+    expect((await HistoryQueries(db).page()).map((e) => e.track.id), [
       keepId,
     ]);
   });

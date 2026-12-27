@@ -105,4 +105,14 @@ void main() {
       expect(contrastRatio(c.danger, fixed), greaterThanOrEqualTo(4.5));
     });
   });
+
+  test('history calendar: the day number reads on every heat level', () {
+    for (final id in [AppThemeId.values.first, ...AppThemeId.values]) {
+      final c = buildPalette(id, CcAccent.values.first);
+      for (var level = 1; level <= 4; level++) {
+        final h = c.heat(level);
+        expect(contrastRatio(h.text, h.fill), greaterThanOrEqualTo(4.5), reason: '${id.name} level $level');
+      }
+    }
+  });
 }

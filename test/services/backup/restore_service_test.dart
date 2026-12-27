@@ -6,6 +6,8 @@ import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/db/tables.dart' show TombstoneKind, kPlaysClearedKey;
+import 'package:codecore/data/repositories/play_history_repository.dart';
 import 'package:codecore/services/backup/backup_service.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:codecore/services/shuffle_plus/dislike_store.dart';
@@ -920,6 +922,19 @@ void main() {
     final second = await mergeBackup(zip, here, dest);
     expect(await counts(), after);
     expect(second.tables.playsAdded, 0);
+
+    // F-1687: «Unisci» asks for the listens back, removed or cleared, and drops their `play` marks only.
+    final history = PlayHistoryRepository(here);
+    await history.remove([(await here.select(here.plays).get()).first.id]);
+    await history.clear();
+    await here.into(here.syncTombstones).insert(SyncTombstonesCompanion.insert(kind: TombstoneKind.play, key: '100'));
+    await here.into(here.syncTombstones).insert(SyncTombstonesCompanion.insert(kind: TombstoneKind.play, key: '999'));
+    expect((await mergeBackup(zip, here, dest)).tables.playsAdded, 2);
+    expect(await counts(), after);
+    expect(
+      {for (final m in await here.select(here.syncTombstones).get()) (m.kind, m.key)},
+      {(TombstoneKind.playsCleared, kPlaysClearedKey), (TombstoneKind.play, '999')},
+    );
   });
 
   test('mergeBackup puts back hand-set covers (track and album) with their files; a track with its own hand cover keeps it', () async {

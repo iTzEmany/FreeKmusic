@@ -19,6 +19,9 @@ import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:codecore/core/clock.dart';
+import 'package:codecore/ui/screens/history/history_screen.dart';
+import '../support/history_shot_data.dart';
 import '../support/app_harness.dart';
 import '../support/podcast_chart_fakes.dart';
 
@@ -68,6 +71,7 @@ void main() {
     'search podcasts': const Scaffold(body: PodcastChartView()),
     'library podcasts': const PodcastsScreen(),
     'library radio': const RadioScreen(),
+    'history': const HistoryScreen(),
   };
   final guidelines = <String, AccessibilityGuideline>{
     'androidTapTarget': androidTapTargetGuideline,
@@ -91,6 +95,7 @@ void main() {
     'desktop settings': const Scaffold(body: SettingsScreen()),
     'desktop now playing': const NowPlayingScreen(),
     'desktop search podcasts': const Scaffold(body: PodcastChartView()),
+    'desktop history': const HistoryScreen(),
   };
   final all = [
     for (final s in screens.entries) (s.key, s.value, false),
@@ -113,6 +118,11 @@ void main() {
             () => h.db.select(h.db.tracks).get(),
           ))!.map((t) => t.id).toList();
           await tester.runAsync(() => h.handler.playQueue([for (final i in ids) QueueId(i)], 0));
+          if (screen is HistoryScreen) {
+            nowMsOverride = () => historyShotNow.millisecondsSinceEpoch;
+            addTearDown(() => nowMsOverride = null);
+            await tester.runAsync(() => seedHistory(h.db, ids));
+          }
           await h.pump(
             tester,
             screen,

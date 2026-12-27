@@ -2593,9 +2593,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historyYesterday => 'Gestern';
 
   @override
-  String get historyEmpty => 'Hier erscheint, was du hörst.';
-
-  @override
   String get historyOff =>
       'Der Verlauf ist aus: Schalte ihn unter Einstellungen, Wiedergabe, Weitere Optionen ein.';
 
@@ -2603,11 +2600,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historyClear => 'Verlauf leeren';
 
   @override
-  String get historyClearTitle => 'Verlauf leeren?';
+  String get historyClearTitle => 'Verlauf dieses Geräts leeren?';
 
   @override
   String get historyClearBody =>
-      'Geleert wird nur die Liste der Wiedergaben: Zähler, Favoriten und Playlists bleiben unverändert.';
+      'Alle Wiedergaben werden entfernt, auch aus den Statistiken. Favoriten, Playlists und die Zähler der Titel bleiben. Deine anderen Geräte behalten ihren Verlauf.';
 
   @override
   String get historyCleared => 'Verlauf geleert';
@@ -11888,4 +11885,147 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get radioSearchTooShort => 'Gib zum Suchen mindestens 2 Zeichen ein.';
+
+  @override
+  String get historyEmptyTitle => 'Der Verlauf ist leer';
+
+  @override
+  String get historyEmptyHelp =>
+      'Die Titel, die du hörst, erscheinen hier, nach Tagen geordnet. Podcasts und Radio gehören nicht dazu.';
+
+  @override
+  String get historyReadError => 'Der Verlauf kann nicht gelesen werden';
+
+  @override
+  String get historyReadErrorHelp =>
+      'Die Datenbank antwortet nicht. Das Problem steht im Protokoll.';
+
+  @override
+  String get historySearchHint => 'Im Verlauf suchen';
+
+  @override
+  String historyNoResults(String query) {
+    return 'Nichts Gehörtes passt zu „$query“';
+  }
+
+  @override
+  String get historyNoResultsHelp =>
+      'Gesucht wird in Titel, Interpret und Album der gehörten Titel.';
+
+  @override
+  String historyFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Treffer',
+      one: '1 Treffer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyStatsOf(String month) {
+    return 'Statistik für $month ansehen';
+  }
+
+  @override
+  String get historyLoadingMore => 'Weitere werden geladen…';
+
+  @override
+  String get historyMoreFailed =>
+      'Weitere Einträge können nicht gelesen werden.';
+
+  @override
+  String get historyEnd => 'Das sind alle Wiedergaben';
+
+  @override
+  String get historyNoListens => 'Nichts gehört';
+
+  @override
+  String get historyNoListensDay => 'An diesem Tag hast du nichts gehört.';
+
+  @override
+  String historyRepeat(int count) {
+    return '× $count';
+  }
+
+  @override
+  String historyRepeatLabel(int count) {
+    return '$count Mal hintereinander';
+  }
+
+  @override
+  String get historyPrevMonth => 'Vorheriger Monat';
+
+  @override
+  String get historyNextMonth => 'Nächster Monat';
+
+  @override
+  String get historyPrevYear => 'Vorheriges Jahr';
+
+  @override
+  String get historyNextYear => 'Nächstes Jahr';
+
+  @override
+  String get historyGoToMonth => 'Zu einem Monat';
+
+  @override
+  String get historyOpenCalendar => 'Kalender öffnen';
+
+  @override
+  String historyWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get historyLegendLess => 'Weniger';
+
+  @override
+  String get historyLegendMore =>
+      'Mehr Wiedergaben (auch die Punkte unter der Zahl)';
+
+  @override
+  String get historyDaySelected => 'ausgewählt';
+
+  @override
+  String get historyRemove => 'Aus dem Verlauf entfernen';
+
+  @override
+  String get historyRemoveOne => 'Eine Wiedergabe entfernen';
+
+  @override
+  String historyRemoveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count Wiedergaben entfernen',
+      one: 'Die Wiedergabe entfernen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyRemoveNote => 'Verschwindet auch aus der Statistik';
+
+  @override
+  String get historyRemoveAllNote => 'Sie verschwinden auch aus der Statistik';
+
+  @override
+  String historyRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Wiedergaben aus dem Verlauf entfernt',
+      one: 'Wiedergabe aus dem Verlauf entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyActionFailed =>
+      'Das hat nicht geklappt. Versuche es erneut.';
+
+  @override
+  String get historyUndoGone =>
+      'Der Titel ist nicht mehr da: Die Wiedergabe konnte nicht in den Verlauf zurück.';
 }

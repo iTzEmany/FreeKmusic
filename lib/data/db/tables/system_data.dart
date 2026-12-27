@@ -19,7 +19,19 @@ abstract final class TombstoneKind {
 
   /// A streamed track whose heart was removed (D-708); same key as [savedStream].
   static const favoriteStream = 'favoriteStream';
+
+  /// Local only ([kLocalTombstoneKinds]): a listen removed from the history here; key = its `playedAt` in ms.
+  static const play = 'play';
+
+  /// Local only: «Svuota cronologia» here, key [kPlaysClearedKey]; no listen up to its date comes in by sync.
+  static const playsCleared = 'playsCleared';
 }
+
+/// The key of the one [TombstoneKind.playsCleared] row.
+const kPlaysClearedKey = 'all';
+
+/// Marks that filter what a sync brings here: never sent (not in [kTombstoneKinds]) and never pruned.
+const kLocalTombstoneKinds = {TombstoneKind.play, TombstoneKind.playsCleared};
 
 const kTombstoneKinds = {
   TombstoneKind.playlist,

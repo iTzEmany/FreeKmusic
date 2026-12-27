@@ -108,7 +108,6 @@ test-fixed-wait test/ui/free_space_screen_test.dart 1
 test-fixed-wait test/ui/genre_and_recent_test.dart 1
 test-fixed-wait test/ui/genre_screen_test.dart 3
 test-fixed-wait test/ui/hidden_tracks_test.dart 1
-test-fixed-wait test/ui/history_screen_test.dart 1
 test-fixed-wait test/ui/home_screen_test.dart 1
 test-fixed-wait test/ui/home_test.dart 1
 test-fixed-wait test/ui/import_detail_test.dart 1

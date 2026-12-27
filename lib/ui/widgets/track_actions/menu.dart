@@ -32,7 +32,7 @@ class _TrackMenuHostState extends ConsumerState<TrackMenuHost> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// The track sheet; [lead] goes first (e.g. «Rimuovi dalla playlist»). Also the
+/// The track sheet; [lead] goes first (e.g. «Rimuovi dalla playlist»), [extra] after the first group. Also the
 /// desktop right click, and the ⋮ of a selection through [showTrackActionGroups].
 /// [context] is the row: its rectangle anchors a share sheet (iPad, desktop); the rest runs on [TrackMenuHost].
 ///
@@ -42,6 +42,7 @@ Future<void> showTrackActions(
   BuildContext context,
   Track track, {
   TrackAction? lead,
+  List<TrackAction> extra = const [],
   Offset? at,
 }) async {
   final host = _host;
@@ -91,10 +92,14 @@ Future<void> showTrackActions(
     if (lead != null) TrackActionGroup('', [lead]),
     ...trackActions(host.context, host.ref, live, row: liveRow, isDownloadedFile: isDownloadedFile, anchor: anchor),
   ];
+  // [extra] sits under the first group (play and queue), not below a long menu.
+  List<TrackActionGroup> withExtra(List<TrackActionGroup> groups) => extra.isEmpty
+      ? groups
+      : [...groups.take(1), TrackActionGroup('', extra), ...groups.skip(1)];
 
   if (at != null && isDesktop && sheetContext.mounted) {
     // shortcut: the pointer menu does not follow a download that finishes while it is open.
-    return showContextMenu(sheetContext, at, menuGroups(build()));
+    return showContextMenu(sheetContext, at, menuGroups(withExtra(build())));
   }
 
   final changed = ValueNotifier(0);
@@ -137,10 +142,10 @@ Future<void> showTrackActions(
     if (!sheetContext.mounted) return;
     await showTrackActionGroups(
       sheetContext,
-      build(),
+      withExtra(build()),
       header: _TrackHeader(track: track, downloadKey: key.startsWith('#') ? null : key),
       refresh: changed,
-      regroup: build,
+      regroup: () => withExtra(build()),
     );
   } on Object catch (e, st) {
     AppLog.w('track menu: sheet failed', e, st);
@@ -190,6 +195,7 @@ Future<TrackAction?> showTrackActionGroups(
             icon: a.icon,
             label: a.label,
             value: a,
+            note: a.note,
             destructive: a.destructive,
             onTap: () async {
               await a.run();

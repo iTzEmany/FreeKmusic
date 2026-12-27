@@ -13,8 +13,10 @@ import 'package:codecore/ui/widgets/ranking/ranking_row.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:codecore/ui/widgets/skeleton.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/wait_until.dart';
 import '../support/app_harness.dart';
 
 Future<void> _settle(WidgetTester tester) async {
@@ -65,6 +67,15 @@ void main() {
     expect(find.textContaining('rispetto a'), findsNothing);
     expect(find.text('Song 0'), findsOneWidget);
     expect(find.text('Con meno di 10 ascolti si vedono solo il tempo e i brani. Artisti, album e ore compaiono da 10 ascolti in su.'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a given month is the one shown first', (tester) async {
+    await open(tester);
+    await h.pump(tester, StatsScreen(key: const ValueKey('september'), now: now, month: DateTime(now.year, now.month - 1)));
+    final label = DateFormat.yMMMM('it').format(DateTime(now.year, now.month - 1));
+    await pumpUntil(tester, () => find.textContaining(label).evaluate().isNotEmpty, reason: label);
+    expect(find.textContaining(label), findsWidgets);
     await h.dispose(tester);
   });
 

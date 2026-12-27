@@ -86,6 +86,7 @@ class CcAction<T> {
     this.destructive = false,
     this.semanticsLabel,
     this.disabledNote,
+    this.note,
   });
 
   final IconData icon;
@@ -104,6 +105,9 @@ class CcAction<T> {
 
   /// Why the row is off: it is greyed, says this and does not react.
   final String? disabledNote;
+
+  /// A second line that says what else the action does.
+  final String? note;
 }
 
 /// Action sheet: optional [header] (or [title]/[subtitle]), [groups] of 59 dp rows
@@ -192,7 +196,7 @@ Future<T?> showCcActionSheet<T>({
                                   : null,
                               selected: a.selected,
                               enabled: a.disabledNote == null,
-                              subtitle: a.disabledNote == null ? null : Text(a.disabledNote!),
+                              subtitle: (a.disabledNote ?? a.note) == null ? null : Text((a.disabledNote ?? a.note)!),
                               onTap: () async {
                                 Navigator.of(sheet).pop(a.value);
                                 try {

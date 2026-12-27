@@ -226,6 +226,26 @@ extension DangerColor on CcColors {
   Color get danger => isLight ? const Color(0xFF8E1020) : const Color(0xFFFF9AA8);
 }
 
+/// The History calendar: a day's fill and number by how much was heard (level 1-4). Fixed pairs, light or
+/// dark by the theme's background, so the number reads at 4.5:1 on any theme.
+extension CalendarHeat on CcColors {
+  ({Color fill, Color text}) heat(int level) => (isLight ? _heatLight : _heatDark)[level - 1];
+}
+
+const _heatDark = [
+  (fill: Color(0xFF2A2140), text: Color(0xFFF4F0FA)),
+  (fill: Color(0xFF44307A), text: Color(0xFFF4F0FA)),
+  (fill: Color(0xFF7A4BD0), text: Color(0xFFFFFFFF)),
+  (fill: Color(0xFFA06BFF), text: Color(0xFF12081F)),
+];
+
+const _heatLight = [
+  (fill: Color(0xFFE1D3FA), text: Color(0xFF1B1427)),
+  (fill: Color(0xFFC7ADF5), text: Color(0xFF1B1427)),
+  (fill: Color(0xFF9B73EA), text: Color(0xFF1B1427)),
+  (fill: Color(0xFF6A35D8), text: Color(0xFFFFFFFF)),
+];
+
 /// Now Playing colours that must read on the cover-tinted page (F-1415): derived from the text
 /// colour, so they follow a dark or yellow tint instead of a fixed grey.
 extension NowPlayingColors on CcColors {

@@ -4,18 +4,35 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart' show Track;
+import '../data/repositories/history_queries.dart';
 import '../data/repositories/play_history_repository.dart';
 import '../core/clock.dart';
 import '../data/repositories/stats_queries.dart';
+import 'cache_for.dart';
 import 'database_providers.dart';
+import 'history_blocks.dart' show historyQueriesProvider;
+export 'history_blocks.dart';
 import 'library_providers.dart';
 
-/// The newest [limit] listens with their tracks (argument: how many).
-final historyProvider =
-    StreamProvider.autoDispose.family<List<HistoryEntry>, int>(
-      (ref, limit) =>
-          ref.watch(playHistoryRepositoryProvider).watchHistory(limit: limit),
-    );
+/// Listens and time of each day of a month, for the calendar and the day headers; follows the history.
+final historyMonthProvider = StreamProvider.autoDispose.family<Map<DateTime, DayTotal>, ({int y, int m})>((ref, k) {
+  ref.cacheFor(kFamilyCache);
+  final queries = ref.watch(historyQueriesProvider);
+  return ref.watch(statsQueriesProvider).watchRecomputed(() => queries.bucketsOf(DateTime(k.y, k.m)));
+});
+
+/// Listens of the 12 months of a year («Vai a un mese»).
+final historyYearProvider = StreamProvider.autoDispose.family<List<int>, int>((ref, year) {
+  ref.cacheFor(kFamilyCache);
+  final queries = ref.watch(historyQueriesProvider);
+  return ref.watch(statsQueriesProvider).watchRecomputed(() => queries.monthsOf(year));
+});
+
+/// The oldest listen (no month before it); null with an empty history.
+final historyFirstProvider = StreamProvider.autoDispose<DateTime?>((ref) {
+  final queries = ref.watch(historyQueriesProvider);
+  return ref.watch(statsQueriesProvider).watchRecomputed(queries.first);
+});
 
 final statsQueriesProvider = Provider<StatsQueries>(
   (ref) => StatsQueries(ref.watch(databaseProvider)),

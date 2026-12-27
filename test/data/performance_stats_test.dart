@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:codecore/data/repositories/play_history_repository.dart';
+import 'package:codecore/data/repositories/history_queries.dart';
 import 'package:codecore/data/repositories/stats_queries.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/rules/rule_parser.dart';
@@ -116,9 +116,8 @@ void main() {
   });
 
   test('the history page and the most played stay under budget', () async {
-    final history = PlayHistoryRepository(db);
-    final page = await _ms(() => history.watchHistory(limit: 200).first);
-    final more = await _ms(() => history.watchHistory(limit: 200, beforePlayedAt: DateTime(year, 6).millisecondsSinceEpoch).first);
+    final page = await _ms(() => HistoryQueries(db).page());
+    final more = await _ms(() => HistoryQueries(db).page(before: historyCursorBefore(DateTime(year, 6))));
     // ignore: avoid_print
     print('perf history ms: page=$page more=$more');
     expect(page, lessThan(80 * margin));
