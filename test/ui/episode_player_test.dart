@@ -157,7 +157,7 @@ void main() {
     await _panels(t, PlayerPanel.chapters);
     expect(_inShell('Capitoli'), findsNothing);
     expect(find.text('Nessuna descrizione'), findsOneWidget);
-    expect(find.text('Apri la pagina web'), findsOneWidget);
+    expect(find.text('Pagina dell’episodio'), findsOneWidget);
     expect(find.textContaining('in streaming'), findsOneWidget);
     await h.dispose(t);
   });
@@ -193,7 +193,7 @@ void main() {
       'Scarica',
       'Aggiungi a playlist…',
       'Vai al podcast',
-      'Apri la pagina web',
+      'Pagina dell’episodio',
       'Condividi',
       'Dettagli',
     ]) {

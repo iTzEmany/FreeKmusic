@@ -18757,7 +18757,7 @@ abstract class AppLocalizations {
   /// No description provided for @episodeWebPage.
   ///
   /// In it, this message translates to:
-  /// **'Apri la pagina web'**
+  /// **'Pagina dell’episodio'**
   String get episodeWebPage;
 
   /// No description provided for @goToPodcast.
@@ -18795,6 +18795,156 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Avanti di 30 secondi (episodi)'**
   String get shortcutSkipAhead;
+
+  /// No description provided for @radioOnAirNow.
+  ///
+  /// In it, this message translates to:
+  /// **'In onda ora'**
+  String get radioOnAirNow;
+
+  /// No description provided for @radioSongOnAir.
+  ///
+  /// In it, this message translates to:
+  /// **'Brano in onda'**
+  String get radioSongOnAir;
+
+  /// No description provided for @radioNoSong.
+  ///
+  /// In it, this message translates to:
+  /// **'La stazione non dice cosa sta suonando.'**
+  String get radioNoSong;
+
+  /// No description provided for @radioWait.
+  ///
+  /// In it, this message translates to:
+  /// **'Un momento'**
+  String get radioWait;
+
+  /// No description provided for @radioWaitHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Appena arriva il suono vedrai qui il brano.'**
+  String get radioWaitHint;
+
+  /// No description provided for @radioConnecting.
+  ///
+  /// In it, this message translates to:
+  /// **'Mi collego…'**
+  String get radioConnecting;
+
+  /// No description provided for @radioLost.
+  ///
+  /// In it, this message translates to:
+  /// **'Connessione persa'**
+  String get radioLost;
+
+  /// No description provided for @radioRetryIn.
+  ///
+  /// In it, this message translates to:
+  /// **'{seconds, plural, one{La radio si è fermata. Riprovo fra 1 secondo.} other{La radio si è fermata. Riprovo fra {seconds} secondi.}}'**
+  String radioRetryIn(int seconds);
+
+  /// No description provided for @radioLiveOn.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}, in diretta'**
+  String radioLiveOn(String name);
+
+  /// No description provided for @panelAired.
+  ///
+  /// In it, this message translates to:
+  /// **'Appena passati'**
+  String get panelAired;
+
+  /// No description provided for @panelSimilar.
+  ///
+  /// In it, this message translates to:
+  /// **'Simili'**
+  String get panelSimilar;
+
+  /// No description provided for @radioSimilarTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Radio simili'**
+  String get radioSimilarTitle;
+
+  /// No description provided for @radioSimilarWhy.
+  ///
+  /// In it, this message translates to:
+  /// **'Stesso genere ({genre}) e stessa zona ({country}).'**
+  String radioSimilarWhy(String genre, String country);
+
+  /// No description provided for @radioSimilarNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna radio simile'**
+  String get radioSimilarNone;
+
+  /// No description provided for @radioAiredNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessun brano'**
+  String get radioAiredNone;
+
+  /// No description provided for @radioAiredNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo quello che è andato in onda mentre ascoltavi. Resta 7 giorni, solo su questo dispositivo.'**
+  String get radioAiredNote;
+
+  /// No description provided for @radioAiredOff.
+  ///
+  /// In it, this message translates to:
+  /// **'La cronologia degli ascolti è spenta: qui non si salva nulla.'**
+  String get radioAiredOff;
+
+  /// No description provided for @radioAiredClear.
+  ///
+  /// In it, this message translates to:
+  /// **'Svuota'**
+  String get radioAiredClear;
+
+  /// No description provided for @radioAiredClearAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Svuotare «Appena passati»?'**
+  String get radioAiredClearAsk;
+
+  /// No description provided for @radioNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora'**
+  String get radioNow;
+
+  /// No description provided for @radioListening.
+  ///
+  /// In it, this message translates to:
+  /// **'In ascolto'**
+  String get radioListening;
+
+  /// No description provided for @radioPickTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quale brano?'**
+  String get radioPickTitle;
+
+  /// No description provided for @radioSongAlready.
+  ///
+  /// In it, this message translates to:
+  /// **'È già nella tua libreria'**
+  String get radioSongAlready;
+
+  /// No description provided for @radioSearchFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'La ricerca non è riuscita: controlla la connessione.'**
+  String get radioSearchFailed;
+
+  /// No description provided for @radioInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Informazioni sulla stazione'**
+  String get radioInfo;
 }
 
 class _AppLocalizationsDelegate

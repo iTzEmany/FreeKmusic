@@ -235,6 +235,14 @@ class NpControls extends ConsumerWidget {
               ),
             ),
           )
+        else if (source.lost(ref))
+          IconButton.filled(
+            tooltip: l.retry,
+            iconSize: 32,
+            style: IconButton.styleFrom(fixedSize: const Size.square(64)),
+            onPressed: source.playPause(context, ref),
+            icon: const Icon(Icons.replay_rounded),
+          )
         else
           PlayCircleButton(
             size: 64,

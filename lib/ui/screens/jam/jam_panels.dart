@@ -39,11 +39,8 @@ class _JamPanelsState extends ConsumerState<JamPanels> {
       PlayerPanel.lyrics => (Icons.subtitles_rounded, l.lyrics),
       PlayerPanel.curiosity => (Icons.lightbulb_rounded, l.fieldCuriosity),
       PlayerPanel.credits => (Icons.person_rounded, l.enrichPartCredits),
-      // An episode's own panels: the Jam has none.
-      PlayerPanel.queue || PlayerPanel.episode || PlayerPanel.chapters || PlayerPanel.others => (
-        CatalogAction.queuePanel.icon,
-        l.queue,
-      ),
+      // The panels of an episode or a radio: the Jam has none.
+      _ => (CatalogAction.queuePanel.icon, l.queue),
     };
   }
 

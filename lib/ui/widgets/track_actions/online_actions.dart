@@ -143,6 +143,10 @@ List<TrackActionGroup> radioTrackActions(
           l.radioSearchSong,
           () async => searchOnAir(outer, ref, onAir),
         ),
+      if (station.homepage.isNotEmpty)
+        TrackAction(Icons.public_rounded, l.radioSite, () => openStationSite(outer, station.homepage)),
+      TrackAction(CatalogAction.share.icon, CatalogAction.share.label(l), () => _shareStation(ref, station)),
+      TrackAction(Icons.info_outline_rounded, l.radioInfo, () => RadioStationSheet.show(outer, station)),
     ]),
     TrackActionGroup(l.groupQueue, [
       TrackAction(
@@ -152,4 +156,13 @@ List<TrackActionGroup> radioTrackActions(
       ),
     ]),
   ];
+}
+
+Future<void> _shareStation(WidgetRef ref, RadioStation s) async {
+  try {
+    final address = s.homepage.isNotEmpty ? s.homepage : s.streamUrl;
+    await ref.read(externalShareProvider).shareText('${s.name}\n$address', subject: s.name);
+  } on Object catch (e, st) {
+    AppLog.w('radio share failed', e, st);
+  }
 }

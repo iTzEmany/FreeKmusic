@@ -37,6 +37,8 @@ import '../widgets/action_catalog.dart';
 import '../widgets/karaoke_sheet.dart';
 import '../screens/now_playing/now_playing_controls.dart' show SleepChip;
 import '../widgets/radio_now.dart';
+import '../widgets/radio_song.dart';
+import '../../services/radio/icy_title.dart';
 import '../widgets/ring_progress.dart';
 import '../widgets/seek_bar.dart';
 import '../widgets/skip_icon.dart';
@@ -228,8 +230,10 @@ class _TrackInfo extends ConsumerWidget {
             ],
           ),
         ),
-        if (radio != null)
-          RadioHeartButton(station: radio, color: cc.textMuted)
+        if (radio != null) ...[
+          if (splitIcyTitle(onAir, radio.name) case final song?) RadioSongMark(key: ValueKey(song), song: song),
+          RadioHeartButton(station: radio, color: cc.textMuted),
+        ]
         else
           IconButton(
             tooltip: fav?.isFavorite ?? false

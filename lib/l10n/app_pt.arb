@@ -6863,7 +6863,7 @@
   },
   "episodeNoDescription": "Sem descrição",
   "episodeNoDescriptionHint": "O podcast não escreveu nenhuma para este episódio.",
-  "episodeWebPage": "Abrir a página web",
+  "episodeWebPage": "Página do episódio",
   "goToPodcast": "Ir para o podcast",
   "episodeNext": "O próximo",
   "episodeStreaming": "em streaming",
@@ -6876,5 +6876,54 @@
     }
   },
   "shortcutSkipBack": "Voltar 15 segundos (episódios)",
-  "shortcutSkipAhead": "Avançar 30 segundos (episódios)"
+  "shortcutSkipAhead": "Avançar 30 segundos (episódios)",
+  "radioOnAirNow": "No ar agora",
+  "radioSongOnAir": "Música no ar",
+  "radioNoSong": "A estação não diz o que está tocando.",
+  "radioWait": "Um momento",
+  "radioWaitHint": "Assim que o som chegar, a música aparece aqui.",
+  "radioConnecting": "Conectando…",
+  "radioLost": "Conexão perdida",
+  "radioRetryIn": "{seconds, plural, =0{O rádio parou. Nova tentativa em 0 segundo.} one{O rádio parou. Nova tentativa em {seconds} segundo.} other{O rádio parou. Nova tentativa em {seconds} segundos.}}",
+  "@radioRetryIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "radioLiveOn": "{name}, ao vivo",
+  "@radioLiveOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "panelAired": "Acabaram de tocar",
+  "panelSimilar": "Parecidas",
+  "radioSimilarTitle": "Rádios parecidas",
+  "radioSimilarWhy": "Mesmo gênero ({genre}) e mesma região ({country}).",
+  "@radioSimilarWhy": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSimilarNone": "Nenhuma rádio parecida",
+  "radioAiredNone": "Nenhuma música ainda",
+  "radioAiredNote": "Só o que tocou enquanto você ouvia. Fica 7 dias, só neste dispositivo.",
+  "radioAiredOff": "O histórico de reprodução está desligado: nada é salvo aqui.",
+  "radioAiredClear": "Esvaziar",
+  "radioAiredClearAsk": "Esvaziar “Acabaram de tocar”?",
+  "radioNow": "Agora",
+  "radioListening": "Tocando",
+  "radioPickTitle": "Qual música?",
+  "radioSongAlready": "Já está na sua biblioteca",
+  "radioSearchFailed": "A busca falhou: verifique a conexão.",
+  "radioInfo": "Informações da estação"
 }

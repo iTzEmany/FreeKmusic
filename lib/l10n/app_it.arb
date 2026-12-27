@@ -7682,7 +7682,7 @@
   },
   "episodeNoDescription": "Nessuna descrizione",
   "episodeNoDescriptionHint": "Il podcast non ne ha scritta una per questo episodio.",
-  "episodeWebPage": "Apri la pagina web",
+  "episodeWebPage": "Pagina dell’episodio",
   "goToPodcast": "Vai al podcast",
   "episodeNext": "Il prossimo",
   "episodeStreaming": "in streaming",
@@ -7695,5 +7695,54 @@
     }
   },
   "shortcutSkipBack": "Indietro di 15 secondi (episodi)",
-  "shortcutSkipAhead": "Avanti di 30 secondi (episodi)"
+  "shortcutSkipAhead": "Avanti di 30 secondi (episodi)",
+  "radioOnAirNow": "In onda ora",
+  "radioSongOnAir": "Brano in onda",
+  "radioNoSong": "La stazione non dice cosa sta suonando.",
+  "radioWait": "Un momento",
+  "radioWaitHint": "Appena arriva il suono vedrai qui il brano.",
+  "radioConnecting": "Mi collego…",
+  "radioLost": "Connessione persa",
+  "radioRetryIn": "{seconds, plural, one{La radio si è fermata. Riprovo fra 1 secondo.} other{La radio si è fermata. Riprovo fra {seconds} secondi.}}",
+  "@radioRetryIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "radioLiveOn": "{name}, in diretta",
+  "@radioLiveOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "panelAired": "Appena passati",
+  "panelSimilar": "Simili",
+  "radioSimilarTitle": "Radio simili",
+  "radioSimilarWhy": "Stesso genere ({genre}) e stessa zona ({country}).",
+  "@radioSimilarWhy": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSimilarNone": "Nessuna radio simile",
+  "radioAiredNone": "Ancora nessun brano",
+  "radioAiredNote": "Solo quello che è andato in onda mentre ascoltavi. Resta 7 giorni, solo su questo dispositivo.",
+  "radioAiredOff": "La cronologia degli ascolti è spenta: qui non si salva nulla.",
+  "radioAiredClear": "Svuota",
+  "radioAiredClearAsk": "Svuotare «Appena passati»?",
+  "radioNow": "Ora",
+  "radioListening": "In ascolto",
+  "radioPickTitle": "Quale brano?",
+  "radioSongAlready": "È già nella tua libreria",
+  "radioSearchFailed": "La ricerca non è riuscita: controlla la connessione.",
+  "radioInfo": "Informazioni sulla stazione"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/radio/radio_station.dart';
 import '../../../data/db/app_database.dart' show Track;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_streams.dart' show currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider;
@@ -21,6 +22,7 @@ import 'episode_player.dart' show watchChapters;
 import 'now_playing_cards.dart' show StreamCardsWait;
 import 'panel_ids.dart';
 import 'proposal_card.dart';
+import 'radio_panels.dart';
 import 'queue_sheet.dart';
 
 export 'panel_ids.dart';
@@ -81,6 +83,9 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
       PlayerPanel.episode => (Icons.info_outline_rounded, l.panelEpisode),
       PlayerPanel.chapters => (Icons.format_list_bulleted_rounded, l.panelChapters),
       PlayerPanel.others => (Icons.mic_none_rounded, l.panelOtherEpisodes),
+      PlayerPanel.aired => (Icons.history_rounded, l.panelAired),
+      PlayerPanel.mine => (Icons.radio_rounded, l.radioMine),
+      PlayerPanel.similar => (Icons.bar_chart_rounded, l.panelSimilar),
     };
   }
 
@@ -89,7 +94,8 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
   PlayerPanel _shown(List<PlayerPanel> tabs) => tabs.contains(widget.panel) ? widget.panel : tabs.first;
 
   Widget _page(Track? track, PlayerPanel panel) {
-    final radio = track != null && radioOfTrack(ref, track) != null;
+    final station = track == null ? null : radioOfTrack(ref, track);
+    final radio = station != null;
     // A streamed track is read and saved on its shadow row (real id).
     final row = track == null || radio
         ? null
@@ -117,7 +123,11 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
             ),
           )
         else if (queue == null)
-          episode ? _episodePage(panel, track!) : _trackPage(panel, track, row, radio),
+          station != null
+              ? _radioPage(panel, station)
+              : episode
+              ? _episodePage(panel, track!)
+              : _trackPage(panel, track, row),
         if (queue != null) KeyedSubtree(key: const ValueKey('queue'), child: queue),
       ],
     );
@@ -132,13 +142,23 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
     };
   }
 
-  Widget _trackPage(PlayerPanel panel, Track? track, Track? row, bool radio) {
+  /// Keyed by station: another one under an open panel starts it again.
+  Widget _radioPage(PlayerPanel panel, RadioStation station) {
+    final key = ValueKey((panel, station.id));
+    return switch (panel) {
+      PlayerPanel.mine => MyRadiosPanel(key: key, station: station),
+      PlayerPanel.similar => SimilarRadiosPanel(key: key, station: station),
+      _ => AiredPanel(key: key, station: station),
+    };
+  }
+
+  Widget _trackPage(PlayerPanel panel, Track? track, Track? row) {
     if (row == null) {
       final l = context.l10n;
       final (icon, title) = _tab(panel);
       return PanelPage(
         title: title,
-        body: PanelState.empty(icon: icon, title: radio ? l.panelRadioEmpty : l.nothingPlaying),
+        body: PanelState.empty(icon: icon, title: l.nothingPlaying),
       );
     }
     final key = ValueKey((panel, row.id));
@@ -158,6 +178,8 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
     final track = ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value;
     final tabs = isEpisodeTrack(track)
         ? episodePanels(chapters: watchChapters(ref, track!.id).isNotEmpty)
+        : track != null && radioOfTrack(ref, track) != null
+        ? kRadioPanels
         : kSongPanels;
     final shown = _shown(tabs);
     return PanelShell(

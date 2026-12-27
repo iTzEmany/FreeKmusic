@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
+import '../../../providers/radio_providers.dart' show radioLinkProvider;
 import '../../../providers/player_streams.dart' show audioHandlerProvider, durationProvider, isPlayingProvider, repeatProvider, streamLoadingProvider;
 import '../../../services/audio/play_queue.dart' show PlayRepeat;
 import 'np_source.dart';
@@ -31,6 +32,9 @@ class LocalNpSource extends NpSource {
     final h = ref.read(audioHandlerProvider);
     return forward ? h.fastForward : h.rewind;
   }
+
+  @override
+  bool lost(WidgetRef ref) => radio && ref.watch(radioLinkProvider).value?.retryIn != null;
 
   @override
   ValueListenable<Duration>? get position => null;

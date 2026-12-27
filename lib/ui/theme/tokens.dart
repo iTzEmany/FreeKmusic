@@ -178,6 +178,9 @@ abstract final class CcTiming {
   static const highlight = Duration(milliseconds: 2700);
 }
 
+/// The ground under a station's logo, in every theme: a transparent logo must not show a dark corner.
+const ccLogoGround = Color(0xFFF2EEF9);
+
 Duration ccDuration(BuildContext context, Duration d) =>
     MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
 

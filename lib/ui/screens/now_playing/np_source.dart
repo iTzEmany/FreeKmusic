@@ -34,6 +34,9 @@ abstract class NpSource {
   /// With [NpCap.skip]: 15 s back or 30 s ahead.
   VoidCallback? skip(WidgetRef ref, {required bool forward}) => null;
 
+  /// A live stream that is down and waits to try again: ▶ becomes «Riprova».
+  bool lost(WidgetRef ref) => false;
+
   /// The bottom row's left button.
   String devicesLabel(BuildContext context, {required bool jam});
   /// Null: the devices sheet.

@@ -74,6 +74,9 @@ class RadioSession {
   bool _stale = false;
   Timer? _retryTimer;
   Timer? _steadyTimer;
+
+  /// The wait before the next attempt while the stream is down; null otherwise.
+  Duration? retryIn;
   DateTime? _pausedAt;
   ({bool shuffle, PlayRepeat repeat})? _beforeRadio;
 
@@ -124,6 +127,7 @@ class RadioSession {
     _steadyTimer?.cancel();
     _steadyTimer = null;
     busy = false;
+    retryIn = null;
   }
 
   /// The handler goes idle: nothing of the session is left.
@@ -181,6 +185,7 @@ class RadioSession {
   void scheduleRetry(RadioEntry radio, int token) {
     if (_retries >= retryDelays.length) {
       _retries = 0;
+      retryIn = null;
       try {
         onFailure(radio.station);
       } on Object catch (e, st) {
@@ -193,6 +198,7 @@ class RadioSession {
     AppLog.w(
       'radio "${radio.station.name}" down, new attempt in ${delay.inSeconds}s',
     );
+    retryIn = delay;
     publishLoading();
     _retryTimer?.cancel();
     _retryTimer = Timer(delay, () {
@@ -205,6 +211,7 @@ class RadioSession {
   /// load that is no longer current: nothing escapes to the timer or to play().
   Future<void> reconnect(RadioEntry radio, int token) async {
     busy = true;
+    retryIn = null;
     try {
       publishLoading();
       await backend.loadUri(streamUri(radio.station));

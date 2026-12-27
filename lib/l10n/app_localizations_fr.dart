@@ -12369,7 +12369,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le podcast n’en a pas écrit pour cet épisode.';
 
   @override
-  String get episodeWebPage => 'Ouvrir la page web';
+  String get episodeWebPage => 'Page de l’épisode';
 
   @override
   String get goToPodcast => 'Aller au podcast';
@@ -12390,4 +12390,95 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shortcutSkipAhead => 'Avancer de 30 secondes (épisodes)';
+
+  @override
+  String get radioOnAirNow => 'À l’antenne';
+
+  @override
+  String get radioSongOnAir => 'Titre à l’antenne';
+
+  @override
+  String get radioNoSong => 'La station n’indique pas ce qu’elle diffuse.';
+
+  @override
+  String get radioWait => 'Un instant';
+
+  @override
+  String get radioWaitHint => 'Le titre s’affichera ici dès que le son arrive.';
+
+  @override
+  String get radioConnecting => 'Connexion…';
+
+  @override
+  String get radioLost => 'Connexion perdue';
+
+  @override
+  String radioRetryIn(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'La radio s’est arrêtée. Nouvel essai dans $seconds secondes.',
+      one: 'La radio s’est arrêtée. Nouvel essai dans $seconds seconde.',
+      zero: 'La radio s’est arrêtée. Nouvel essai dans 0 seconde.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String radioLiveOn(String name) {
+    return '$name, en direct';
+  }
+
+  @override
+  String get panelAired => 'Déjà diffusés';
+
+  @override
+  String get panelSimilar => 'Similaires';
+
+  @override
+  String get radioSimilarTitle => 'Radios similaires';
+
+  @override
+  String radioSimilarWhy(String genre, String country) {
+    return 'Même genre ($genre) et même zone ($country).';
+  }
+
+  @override
+  String get radioSimilarNone => 'Aucune radio similaire';
+
+  @override
+  String get radioAiredNone => 'Aucun titre pour l’instant';
+
+  @override
+  String get radioAiredNote =>
+      'Seulement ce qui est passé pendant votre écoute. Gardé 7 jours, sur cet appareil uniquement.';
+
+  @override
+  String get radioAiredOff =>
+      'L’historique d’écoute est désactivé : rien n’est enregistré ici.';
+
+  @override
+  String get radioAiredClear => 'Vider';
+
+  @override
+  String get radioAiredClearAsk => 'Vider « Déjà diffusés » ?';
+
+  @override
+  String get radioNow => 'En cours';
+
+  @override
+  String get radioListening => 'En écoute';
+
+  @override
+  String get radioPickTitle => 'Quel titre ?';
+
+  @override
+  String get radioSongAlready => 'Déjà dans votre bibliothèque';
+
+  @override
+  String get radioSearchFailed =>
+      'La recherche a échoué : vérifiez la connexion.';
+
+  @override
+  String get radioInfo => 'Infos sur la station';
 }

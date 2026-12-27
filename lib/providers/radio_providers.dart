@@ -103,6 +103,12 @@ final onAirProvider = StreamProvider<String?>((ref) async* {
   yield* h.onAirStream;
 });
 
+/// Whether the radio is connecting, or down and waiting to try again.
+final radioLinkProvider = StreamProvider.autoDispose<({bool connecting, Duration? retryIn})>((ref) {
+  final h = ref.watch(audioHandlerProvider);
+  return h.playbackState.map((_) => h.radioLink).distinct();
+});
+
 /// The one store of «Appena passati»; `clear()` empties it.
 final radioAiredStoreProvider = Provider<RadioAiredStore>((ref) {
   final store = RadioAiredStore(() async => p.join(await appSupportDir(), 'radio_aired.json'));

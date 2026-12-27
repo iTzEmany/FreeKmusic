@@ -12202,7 +12202,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Podcast hat für diese Folge keine geschrieben.';
 
   @override
-  String get episodeWebPage => 'Webseite öffnen';
+  String get episodeWebPage => 'Seite der Folge';
 
   @override
   String get goToPodcast => 'Zum Podcast';
@@ -12223,4 +12223,96 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shortcutSkipAhead => '30 Sekunden vor (Folgen)';
+
+  @override
+  String get radioOnAirNow => 'Läuft gerade';
+
+  @override
+  String get radioSongOnAir => 'Laufender Titel';
+
+  @override
+  String get radioNoSong => 'Der Sender sagt nicht, was gerade läuft.';
+
+  @override
+  String get radioWait => 'Einen Moment';
+
+  @override
+  String get radioWaitHint =>
+      'Sobald der Ton da ist, erscheint hier der Titel.';
+
+  @override
+  String get radioConnecting => 'Verbinde…';
+
+  @override
+  String get radioLost => 'Verbindung verloren';
+
+  @override
+  String radioRetryIn(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other:
+          'Das Radio ist stehen geblieben. Neuer Versuch in $seconds Sekunden.',
+      one: 'Das Radio ist stehen geblieben. Neuer Versuch in 1 Sekunde.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String radioLiveOn(String name) {
+    return '$name, live';
+  }
+
+  @override
+  String get panelAired => 'Gerade gelaufen';
+
+  @override
+  String get panelSimilar => 'Ähnliche';
+
+  @override
+  String get radioSimilarTitle => 'Ähnliche Sender';
+
+  @override
+  String radioSimilarWhy(String genre, String country) {
+    return 'Gleiches Genre ($genre) und gleiche Gegend ($country).';
+  }
+
+  @override
+  String get radioSimilarNone => 'Keine ähnlichen Sender';
+
+  @override
+  String get radioAiredNone => 'Noch keine Titel';
+
+  @override
+  String get radioAiredNote =>
+      'Nur was lief, während du zugehört hast. 7 Tage lang, nur auf diesem Gerät.';
+
+  @override
+  String get radioAiredOff =>
+      'Der Hörverlauf ist aus: Hier wird nichts gespeichert.';
+
+  @override
+  String get radioAiredClear => 'Leeren';
+
+  @override
+  String get radioAiredClearAsk => '„Gerade gelaufen“ leeren?';
+
+  @override
+  String get radioNow => 'Jetzt';
+
+  @override
+  String get radioListening => 'Läuft';
+
+  @override
+  String get radioPickTitle => 'Welcher Titel?';
+
+  @override
+  String get radioSongAlready => 'Ist schon in deiner Bibliothek';
+
+  @override
+  String get radioSearchFailed =>
+      'Die Suche ist fehlgeschlagen: Prüfe die Verbindung.';
+
+  @override
+  String get radioInfo => 'Infos zum Sender';
 }

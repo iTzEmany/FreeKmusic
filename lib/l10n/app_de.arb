@@ -6653,7 +6653,7 @@
   },
   "episodeNoDescription": "Keine Beschreibung",
   "episodeNoDescriptionHint": "Der Podcast hat für diese Folge keine geschrieben.",
-  "episodeWebPage": "Webseite öffnen",
+  "episodeWebPage": "Seite der Folge",
   "goToPodcast": "Zum Podcast",
   "episodeNext": "Die nächste",
   "episodeStreaming": "per Streaming",
@@ -6666,5 +6666,54 @@
     }
   },
   "shortcutSkipBack": "15 Sekunden zurück (Folgen)",
-  "shortcutSkipAhead": "30 Sekunden vor (Folgen)"
+  "shortcutSkipAhead": "30 Sekunden vor (Folgen)",
+  "radioOnAirNow": "Läuft gerade",
+  "radioSongOnAir": "Laufender Titel",
+  "radioNoSong": "Der Sender sagt nicht, was gerade läuft.",
+  "radioWait": "Einen Moment",
+  "radioWaitHint": "Sobald der Ton da ist, erscheint hier der Titel.",
+  "radioConnecting": "Verbinde…",
+  "radioLost": "Verbindung verloren",
+  "radioRetryIn": "{seconds, plural, one{Das Radio ist stehen geblieben. Neuer Versuch in 1 Sekunde.} other{Das Radio ist stehen geblieben. Neuer Versuch in {seconds} Sekunden.}}",
+  "@radioRetryIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "radioLiveOn": "{name}, live",
+  "@radioLiveOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "panelAired": "Gerade gelaufen",
+  "panelSimilar": "Ähnliche",
+  "radioSimilarTitle": "Ähnliche Sender",
+  "radioSimilarWhy": "Gleiches Genre ({genre}) und gleiche Gegend ({country}).",
+  "@radioSimilarWhy": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSimilarNone": "Keine ähnlichen Sender",
+  "radioAiredNone": "Noch keine Titel",
+  "radioAiredNote": "Nur was lief, während du zugehört hast. 7 Tage lang, nur auf diesem Gerät.",
+  "radioAiredOff": "Der Hörverlauf ist aus: Hier wird nichts gespeichert.",
+  "radioAiredClear": "Leeren",
+  "radioAiredClearAsk": "„Gerade gelaufen“ leeren?",
+  "radioNow": "Jetzt",
+  "radioListening": "Läuft",
+  "radioPickTitle": "Welcher Titel?",
+  "radioSongAlready": "Ist schon in deiner Bibliothek",
+  "radioSearchFailed": "Die Suche ist fehlgeschlagen: Prüfe die Verbindung.",
+  "radioInfo": "Infos zum Sender"
 }

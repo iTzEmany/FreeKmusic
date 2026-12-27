@@ -16,13 +16,13 @@ Regole: file ≤ 600 righe, `build` ≤ 150; testi nelle 6 lingue; errori con `A
   - Salti 15 s indietro e 30 s avanti attorno a pausa (precedente e successivo restano; via casuale e ripeti), velocità in evidenza, titolo su tre righe, capitolo in corso e tacche sulla barra solo se ci sono i capitoli. Pannelli «Episodio», «Capitoli», «Altri episodi», «Coda» al posto di Testo, Curiosità e Crediti; via Karaoke. Menu: ricomincia, segna come ascoltato, scarica, playlist, vai al podcast, pagina web, condividi, dettagli con i dati dell'episodio.
   - I due salti anche dalla tastiera e, dove il sistema li prevede per i podcast, dalla notifica.
   - Fatto quando: con e senza capitoli, con e senza descrizione, in streaming e scaricato, il confronto con il mockup è senza differenze; passare da un brano a un episodio e ritorno cambia pannelli e pulsanti senza stati vecchi.
-- [ ] 272.3 «Appena passati» della radio
+- [x] 272.3 «Appena passati» della radio
   - Ogni titolo comunicato dalla radio in ascolto si salva con ora e stazione, 7 giorni, con un tetto di righe; pubblicità, nome della stazione e titoli ripetuti non entrano. Non si sincronizza e non entra nel backup. «Svuota» nel pannello. Se la cronologia degli ascolti è spenta non si salva nulla e il pannello lo dice.
   - Divisione artista e titolo in un solo punto (`icy_title.dart`), con i casi dubbi segnati come tali.
-- [ ] 272.4 Il player della radio (variante B)
+- [x] 272.4 Il player della radio (variante B)
   - Stazione con logo, qualità, sito e cuore; riquadro «In onda ora» con cerca e «+» (270.11); pannelli «Appena passati», «Le mie radio» (si cambia stazione senza uscire), «Radio simili» (una richiesta all'apertura del pannello, genere e paese, copia di 10 minuti), «Coda». Senza logo il nome intero sul disco, non una lettera; logo trasparente su fondo chiaro; anello pieno e fermo con «In diretta», che non sembri una rotella; stati «Mi collego…» e «Connessione persa» con «Riprova» veri, non decorativi. Nell'edizione lite niente «+» né cerca.
   - Fatto quando: ogni stato del mockup ha un test; il tempo di nuova prova scritto è quello vero.
-- [ ] 272.5 Mini player, computer e accessibilità
+- [x] 272.5 Mini player, computer e accessibilità
   - Mini player e finestra del computer coerenti con i due nuovi player (tavole «extra»); schermo 360×640, testo al 200 %, tema chiaro, tastiera e lettore dello schermo.
 - [ ] 272.6 Verifica sul telefono e documenti
   - Prova sul Redmi di radio con e senza titoli, episodio con e senza capitoli, rete spenta; foto accanto al mockup. Aggiornare `features.md`, guida e documenti d'area.
@@ -36,5 +36,7 @@ Niente.
 ## Note di deviazione
 
 - 272.1: nessun passo di schema. Capitoli in linea, indirizzo del file e link stanno in `<appSupport>/podcast_info/` (`EpisodeInfoStore`), scritti a ogni lettura del feed: un episodio già salvato li ha dal primo aggiornamento. Con `psc:chapters` il file `podcast:chapters` non si chiede. Specifiche: https://podlove.org/simple-chapters/ , https://podcasting2.org/docs/podcast-namespace/tags/chapters , https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/examples/chapters/jsonChapters.md
-- 272.3: dati fatti, manca il pannello (lista, «Svuota», avviso a cronologia spenta).
 - 272.2 (con la parte episodi di 272.5): il mini player mostra il podcast, non il capitolo (i capitoli si chiedono solo dal player aperto); la finestra di testo/info del computer mostra la descrizione senza i link scritti dal feed; il menu ⋮ tiene l'equalizzatore e, a episodio scaricato, «Elimina il file» al posto di «Scarica»; «Invia a un dispositivo» non c'è; sul telefono «Apri la pagina web» e i link copiano l'indirizzo (come «Sito della stazione»); gli orari nel testo sono parole toccabili, non pastiglie da 48 dp; Shift+← e Shift+→ per i due salti; con «Barre» acceso il file dell'episodio non si analizza (tacche spente).
+- 272.3: «Appena passati» mostra tutte le stazioni (il nome solo per le altre) e la nota dice la durata vera (7 giorni, solo qui), non «si svuota quando chiudi l’app»; il «+» ricorda la spunta solo finché l’app è aperta.
+- 272.4: dopo il terzo tentativo fallito il player si chiude con l’avviso, come prima; il «+» prende da solo il primo risultato solo da 0,70 in su (titolo e artista), altrimenti fa scegliere fra al massimo tre; il menu ⋮ tiene il gruppo «Coda» e la modalità in auto; il pannello Coda è quello di sempre, senza la frase su precedente e successivo; il pannello laterale della shell del computer per testo e info resta come prima.
+- 272.5 (radio): il mini player non ha «Dispositivi» per la radio; con un brano in onda «+» prende il posto del cuore. L’intestazione dell’episodio dice «In riproduzione da» e il podcast; «Apri la pagina web» è «Pagina dell’episodio».

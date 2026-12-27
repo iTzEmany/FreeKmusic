@@ -400,7 +400,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('a radio on air: no «in arrivo» placeholder, no text or credits panel, only the queue', (t) async {
+  testWidgets('a radio on air: no «in arrivo» placeholder, no text or credits panel: its own tabs', (t) async {
     t.view.physicalSize = const Size(1400, 1000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -411,7 +411,7 @@ void main() {
 
     expect(find.byType(StreamCardsWait), findsNothing);
     expect(find.byType(LyricsPanel), findsNothing);
-    expect(find.text('La radio in diretta non ha testo, curiosità o crediti.'), findsOneWidget);
+    expect(find.text('Ancora nessun brano'), findsOneWidget);
     await _tab(t, 'Coda');
     expect(find.byType(QueueSheet), findsOneWidget);
 

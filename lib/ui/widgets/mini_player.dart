@@ -25,6 +25,9 @@ import 'favorite_actions.dart';
 import 'grow_route.dart';
 import 'motion.dart';
 import 'radio_now.dart';
+import 'radio_song.dart';
+import '../../services/radio/icy_title.dart';
+import '../../providers/nav_providers.dart' show searchHasMusicProvider;
 import 'ring_progress.dart';
 import '../../providers/radio_providers.dart' show onAirProvider;
 import 'track_art.dart';
@@ -161,8 +164,14 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
       subtitle = emptyPlayerSubtitle(context, ref.watch(lastQueueProvider).value);
       playing = false;
     } else {
-      final texts = radio == null ? null : radioTexts(l, radio, onAir);
       final t = track!;
+      // A radio: the song on air, and the station below it.
+      final song = radio == null ? null : splitIcyTitle(onAir, radio.name);
+      final texts = radio == null
+          ? null
+          : onAir == null
+          ? radioTexts(l, radio, null)
+          : (title: song?.title ?? onAir, subtitle: l.radioLiveOn(radio.name));
       title = listeningOn == null ? texts?.title ?? t.title : l.continueListeningOn(listeningOn);
       final loading = ref.watch(streamLoadingProvider).value ?? false;
       subtitle = listeningOn != null
@@ -181,6 +190,8 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
       title: title,
       subtitle: subtitle,
       playing: playing,
+      // «+» takes the place of the heart while a song is on air.
+      song: radio == null || !ref.watch(searchHasMusicProvider) ? null : splitIcyTitle(onAir, radio.name),
     );
 
     return RiseIn(
@@ -228,6 +239,7 @@ class _MiniCard extends ConsumerWidget {
     required this.title,
     required this.subtitle,
     required this.playing,
+    required this.song,
   });
 
   final bool inJam;
@@ -239,6 +251,7 @@ class _MiniCard extends ConsumerWidget {
   final String title;
   final String subtitle;
   final bool playing;
+  final IcySong? song;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -324,13 +337,15 @@ class _MiniCard extends ConsumerWidget {
               ),
             ),
             const JamRequestsCounter(),
-            if (!empty && !episode)
+            if (!empty && !episode && radio == null)
               _MiniButton(
                 icon: Icons.devices_rounded,
                 tooltip: l.devicesTitle,
                 onPressed: () => DevicesSheet.show(context),
               ),
-            if (radio != null)
+            if (song case final s?)
+              RadioSongMark(key: ValueKey(s), song: s)
+            else if (radio != null)
               RadioHeartButton(station: radio, color: cc.textMuted)
             else if (!inJam && !episode && track != null)
               _MiniButton(

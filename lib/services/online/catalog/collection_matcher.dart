@@ -68,13 +68,20 @@ class CollectionMatcher {
     }
   }
 
-  Future<TrackMatch> _one(ImportRow row) async {
+  /// The library song, else the scored candidates, for a choice by hand. Throws when the search fails.
+  Future<(Track?, MatchDecision?)> candidates(ImportRow row) async {
     final hit = library()?.find(row);
     if (hit != null) {
       final t = await trackById(hit.id);
-      if (t != null) return TrackReady.library(t);
+      if (t != null) return (t, null);
     }
-    final d = await searchRow(row, _youtube, thresholds: thresholds, gap: gap);
+    return (null, await searchRow(row, _youtube, thresholds: thresholds, gap: gap));
+  }
+
+  Future<TrackMatch> _one(ImportRow row) async {
+    final (t, found) = await candidates(row);
+    if (t != null) return TrackReady.library(t);
+    final d = found!;
     final best = d.kind == MatchKind.notFound ? null : d.best;
     return best == null ? const TrackNotFound() : TrackReady.online(best.result);
   }
