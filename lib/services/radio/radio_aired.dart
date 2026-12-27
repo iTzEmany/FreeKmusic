@@ -92,8 +92,10 @@ class RadioAiredStore {
         final mine = _recent(list).where((s) => s.stationId == station.id);
         bool same(AiredSong s) =>
             s.artist.toLowerCase() == song.artist.toLowerCase() && s.title.toLowerCase() == song.title.toLowerCase();
-        // The latest row, or any recent one: stations alternate the song with a slogan.
-        if (mine.take(1).any(same) || mine.any((s) => same(s) && at.difference(s.at).abs() < _repeatWindow)) return;
+        // Any recent row: stations alternate the song with a slogan.
+        if (mine.any((s) => same(s) && at.difference(s.at).abs() < _repeatWindow)) return;
+        // Still the latest one, much later (a constant title): its row takes the new time.
+        final stale = mine.take(1).where(same).firstOrNull;
         await _save([
           AiredSong(
             stationId: station.id,
@@ -103,7 +105,7 @@ class RadioAiredStore {
             title: song.title,
             doubtful: song.doubtful,
           ),
-          ...list,
+          ...list.where((s) => !identical(s, stale)),
         ]);
       }),
       'radio aired song',

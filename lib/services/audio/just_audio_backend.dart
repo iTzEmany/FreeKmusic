@@ -44,7 +44,8 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
   final _told = StreamController<BackendState>.broadcast();
   int _loading = 0; // loads in flight: they report their own failures
   bool _broken = false; // failed and not loaded again
-  String? _badNext; // prepared when the player failed: never put back in the window
+  String? _badNext; // prepared when the player failed: kept out of the window until another source loads
+  String? _path; // of the last load
 
   // The playlist holds the current track and, when [setNext] was called, the
   // one that follows. Edits run one after the other; `load` makes the ones
@@ -202,6 +203,8 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
       throw const BackendException('file missing', fileMissing: true);
     }
     _resetWindow();
+    if (filePath != _path) _badNext = null;
+    _path = filePath;
     try {
       await _setSource(() => _player.setAudioSource(_fileSource(filePath, clip)));
     } on PlayerInterruptedException catch (e) {
@@ -221,6 +224,7 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
     Clip? clip,
   }) async {
     _resetWindow();
+    _badNext = _path = null;
     try {
       // An empty (non-null) map would still start just_audio's local proxy,
       // which breaks HLS: relative segments after a redirect.

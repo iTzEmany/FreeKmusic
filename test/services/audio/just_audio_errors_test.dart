@@ -166,4 +166,19 @@ void main() {
     await backend.setNext(b);
     expect(platform.player!.inserted.length, before);
   });
+
+  test('a later track can follow gaplessly the file that was next when the player failed', () async {
+    final dir = tempDir();
+    final a = (File('${dir.path}/a.mp3')..writeAsBytesSync([0])).path;
+    final b = (File('${dir.path}/b.mp3')..writeAsBytesSync([0])).path;
+    final c = (File('${dir.path}/c.mp3')..writeAsBytesSync([0])).path;
+    await backend.load(a);
+    await backend.setNext(b);
+    platform.player!.emit(ProcessingStateMessage.idle, code: 0);
+    await pumpEventQueue();
+    await backend.load(c); // moved on
+    final before = platform.player!.inserted.length;
+    await backend.setNext(b);
+    expect(platform.player!.inserted.length, before + 1);
+  });
 }

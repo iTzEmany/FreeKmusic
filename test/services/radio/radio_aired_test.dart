@@ -52,6 +52,18 @@ void main() {
     await again.close();
   });
 
+  test('a title that never changes shows when it was last heard', () async {
+    final path = '${tempDir().path}/aired.json';
+    var now = DateTime(2026, 12, 27, 12);
+    final store = RadioAiredStore(() async => path, now: () => now);
+    store.record(_station, 'ABBA - SOS');
+    now = now.add(const Duration(hours: 3));
+    store.record(_station, 'ABBA - SOS');
+    final list = await store.all();
+    expect(list.single.at, now);
+    await store.close();
+  });
+
   test('a broken file starts empty and is written again', () async {
     final path = '${tempDir().path}/aired.json';
     await File(path).writeAsString('{not json');

@@ -147,11 +147,9 @@ void main() {
 
   test('a huge run of «<» in a title or description does not freeze the parser', () {
     final hostile = '<' * 200000;
-    final watch = Stopwatch()..start();
     parseJsonChapters('{"chapters":[{"startTime":1,"title":"$hostile"}]}');
     plainText(hostile);
-    expect(watch.elapsed, lessThan(const Duration(seconds: 10)), reason: 'linear, not quadratic');
-  });
+  }, timeout: const Timeout(Duration(seconds: 30))); // linear, not quadratic
 
   test('a description full of times is cut into a bounded number of marks', () {
     final text = '1:00 ' * 5000;

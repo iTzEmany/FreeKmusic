@@ -78,6 +78,7 @@ import 'services/audio/media_control_labels.dart';
 import 'services/audio/just_audio_backend.dart';
 import 'services/audio/media_browse_tree.dart';
 import 'services/audio/online_entries.dart';
+import 'services/audio/radio_interruptions.dart';
 import 'services/audio/mpris_controls.dart';
 import 'services/audio/smtc_controls.dart';
 import 'services/audio/play_queue.dart';
@@ -410,6 +411,9 @@ Future<void> main(List<String> args) async {
   );
   language.bind(() => container.read(settingsProvider).language);
   if (isAndroid) wireTaskRemoval(container, handler, save: persistence.flush); // the listener lives as long as the app
+  if (isAndroid) {
+    unawaited(wireRadioInterruptions(handler).catchError((Object e, StackTrace st) => AppLog.w('audio session: radio not held on interruptions', e, st)));
+  }
   // A language chosen later shows at once: buttons, loading subtitle, browse folders, tray menu.
   container.listen(settingsProvider.select((s) => s.language), (_, code) {
     handler.languageChanged(code);

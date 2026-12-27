@@ -146,7 +146,9 @@ class PlayControls {
         ps.backend == BackendState.idle ||
         ps.backend == BackendState.completed ||
         (ps.backend == BackendState.error && radioNow() == null)) { // a radio resumes below
-      await loader.loadCurrent(play: true);
+      // A broken player is opened again where it was.
+      final broken = ps.backend == BackendState.error;
+      await loader.loadCurrent(play: true, startAt: broken ? ps.position : null, sameTrack: broken);
       return;
     }
     final station = radioNow();

@@ -283,7 +283,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, EpisodeSki
     enterTrack: (t, {keepListen = false}) => _ev.enterTrack(t, keepListen: keepListen), windowChanged: _win.changed, onLoadFailure: _failures.onLoadFailure,
     goIdle: _failures.goIdle, onLoaded: _failures.onLoaded, takeInterruptedRetry: _failures.takeInterruptedRetry,
     setTiming: (t) => _ps.timing = t, onLanFailed: () => onLanFailed, onStreamGone: () => onStreamGone,
-    karaokeSource: () => karaokeSource, videoGate: () => videoGate,
+    karaokeSource: () => karaokeSource, videoGate: () => videoGate, onBroke: () => _ev.onBackendState(BackendState.error),
   );
 
   late final _session = MediaSessionPublisher(

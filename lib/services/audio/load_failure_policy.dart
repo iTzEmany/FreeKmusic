@@ -77,12 +77,21 @@ class LoadFailurePolicy {
   int _interruptedRetries = 0;
   bool permissionReported = false;
 
+  /// Items that broke after loading. A good load does not clear it (a dead audio output loads
+  /// every file): only real listening or a choice of the user does.
+  int cuts = 0;
+
   /// A track played, advanced by itself or was chosen: the run of failures starts over.
-  void resetErrors() => consecutiveErrors = _interruptedRetries = lanErrors = 0;
+  void resetErrors() {
+    cuts = 0;
+    _resetLoadErrors();
+  }
+
+  void _resetLoadErrors() => consecutiveErrors = _interruptedRetries = lanErrors = 0;
 
   /// A track loaded: the failures start over, and a missing audio permission is told again.
   void onLoaded() {
-    resetErrors();
+    _resetLoadErrors();
     permissionReported = false;
   }
 
@@ -156,7 +165,7 @@ class LoadFailurePolicy {
       final l = online()?.lanOf(QueueId(i));
       return l != null && ls.deadLanHosts.contains(l.uri.authority);
     });
-    if (consecutiveErrors >= maxConsecutiveErrors || allDead || lanErrors > queue.items.length * 2) {
+    if (consecutiveErrors >= maxConsecutiveErrors || cuts >= maxConsecutiveErrors || allDead || lanErrors > queue.items.length * 2) {
       await goIdle();
       return;
     }
@@ -192,6 +201,7 @@ class LoadFailurePolicy {
   /// The place stays, the user is told, and the queue goes on (or stops): never stuck.
   Future<void> failCut(Track t) async {
     AppLog.w('episode "${t.title}" stopped early at ${position()}');
+    cuts++;
     bookmarks.save();
     await onLoadFailure(
       PlaybackFailureReason.episodeUnavailable,
@@ -210,6 +220,7 @@ class LoadFailurePolicy {
       final lan = online()?.lanOf(QueueId(cur.id));
       if (lan != null) ls.deadLanHosts.add(lan.uri.authority);
       onLanFailed()?.call(cur.queueId);
+      cuts++;
       await onLoadFailure(PlaybackFailureReason.onlineUnavailable, cur, ls.token, play: ls.playWhenReady);
     } finally {
       ls.handlingCompleted = false;

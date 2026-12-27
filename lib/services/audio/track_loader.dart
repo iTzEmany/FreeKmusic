@@ -56,6 +56,7 @@ class TrackLoader {
     required this.onStreamGone,
     required this.karaokeSource,
     required this.videoGate,
+    required this.onBroke,
   });
 
   final AudioBackend backend;
@@ -101,6 +102,9 @@ class TrackLoader {
   final Future<String?> Function(Track track, String? streamKey)? Function() karaokeSource;
   final KaraokeVideoGate? Function() videoGate;
 
+  /// The player broke while a load was finishing: told again once it is over.
+  final void Function() onBroke;
+
   /// [ended]: when the track before ended by itself (for the gap of the timing line).
   Future<void> loadCurrent({
     required bool play,
@@ -130,7 +134,10 @@ class TrackLoader {
     }
     _prepareTrack(plan);
     try {
-      if (await _loadSource(plan) && token == ls.token) await _startPlayback(plan);
+      if (await _loadSource(plan) && token == ls.token) {
+        ls.errorWhileLoading = false; // a break heard before the audio was in is the old one's
+        await _startPlayback(plan);
+      }
     } on Object catch (e, st) {
       await _onLoadError(plan, e, st);
     } finally {
@@ -138,8 +145,9 @@ class TrackLoader {
       if (ls.coldToken == token) ls.coldToken = -1;
       if (token == ls.token) {
         ls.waitingStream = ls.loadBusy = false;
-        if (ls.errorWhileLoading && ls.url != null) streams.onUrlError();
+        final broke = ls.errorWhileLoading;
         ls.errorWhileLoading = false;
+        if (broke) onBroke();
       }
     }
   }
