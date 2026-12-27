@@ -5,6 +5,7 @@
 | Fase | Contenuto |
 |---|---|
 | 270 | Coerenza e nomi |
+| 272 | Player di radio ed episodi (chiesta il 27/12, si fa prima della 271) |
 | 271 | Chiusura |
 
 Il refactor «giro-natale» (fasi 243–258) è chiuso in [`../storico/refactor/giro-natale/`](../storico/refactor/giro-natale/analisi.md) (analisi, misure finali, «Esito», mockup). Il refactor «giro-dicembre» (fasi 230–239) è chiuso in [`../storico/refactor/giro-dicembre/`](../storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito», mockup); «audit-completo» (fasi 181–229) in [`../storico/refactor/audit-completo/`](../storico/refactor/audit-completo/analisi.md), con le fasi in [`../storico/fasi/`](../storico/fasi/). La feature «Taglio inizio e fine» (fasi 240–242) è chiusa: [`../feature/feature-taglio.md`](../feature/feature-taglio.md), fasi in [`../storico/fasi/`](../storico/fasi/). Il passaggio di consegne è in [`../handoff.md`](../handoff.md).
