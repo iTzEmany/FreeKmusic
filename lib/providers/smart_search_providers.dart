@@ -6,6 +6,7 @@ import '../services/online/net/request_budget.dart';
 import '../services/online/search/query_match.dart' show libraryArtistKey;
 import '../services/online/search/smart_search.dart';
 import '../services/online/net/source_cooldown.dart';
+import '../data/repositories/stream_key.dart' show keyOfStreamPath;
 import 'database_providers.dart' show trackRepositoryProvider;
 import 'library_providers.dart' show artistsProvider, libraryIndexProvider;
 import 'settings_providers.dart' show settingsProvider;
@@ -78,8 +79,9 @@ final smartSearchProvider = StreamProvider.autoDispose
 });
 
 /// D-389: the results (by primary id) that are already a song of the library or a download, whatever the video.
-/// They stay listed, with their check. Worked out once per result (the key is the state itself), not per row.
-final ownedRowsProvider = Provider.autoDispose.family<Set<String>, SmartSearchState>((ref, s) {
+/// They stay listed, with their check; the value is the stream key when the song is only saved for streaming.
+/// Worked out once per result (the key is the state itself), not per row.
+final ownedRowsProvider = Provider.autoDispose.family<Map<String, String?>, SmartSearchState>((ref, s) {
   if (!s.showsLibrary) return const {};
   final index = ref.watch(libraryIndexProvider).value;
   if (index == null) return const {};
@@ -87,6 +89,6 @@ final ownedRowsProvider = Provider.autoDispose.family<Set<String>, SmartSearchSt
   String? path(YtResult r) => downloads?.pathFor(r.id, source: r.source);
   return {
     for (final r in [...s.best, ...s.others])
-      if (ownedMatch(r, index, downloadPath: path) != null) r.primary.id,
+      if (ownedMatch(r, index, downloadPath: path) case final hit?) r.primary.id: keyOfStreamPath(hit.track?.path ?? ''),
   };
 });

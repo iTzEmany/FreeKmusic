@@ -12063,4 +12063,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get isFavoriteLabel => 'in favourites';
+
+  @override
+  String get panelEpisode => 'Episode';
+
+  @override
+  String get panelChapters => 'Chapters';
+
+  @override
+  String get panelOtherEpisodes => 'More episodes';
+
+  @override
+  String get skipBack15 => 'Back 15 seconds';
+
+  @override
+  String get skipAhead30 => 'Forward 30 seconds';
+
+  @override
+  String chapterOf(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String chapterNumber(int n) {
+    return 'Chapter $n';
+  }
+
+  @override
+  String chapterPlaying(String time) {
+    return 'Playing, $time left';
+  }
+
+  @override
+  String get episodeNoDescription => 'No description';
+
+  @override
+  String get episodeNoDescriptionHint =>
+      'The podcast did not write one for this episode.';
+
+  @override
+  String get episodeWebPage => 'Episode page';
+
+  @override
+  String get goToPodcast => 'Go to the podcast';
+
+  @override
+  String get episodeNext => 'Next one';
+
+  @override
+  String get episodeStreaming => 'streaming';
+
+  @override
+  String episodeJumped(String time) {
+    return 'Moved to $time';
+  }
+
+  @override
+  String get shortcutSkipBack => 'Back 15 seconds (episodes)';
+
+  @override
+  String get shortcutSkipAhead => 'Forward 30 seconds (episodes)';
+
+  @override
+  String get radioOnAirNow => 'On air now';
+
+  @override
+  String get radioSongOnAir => 'Track on air';
+
+  @override
+  String get radioNoSong => 'The radio does not say what it is playing.';
+
+  @override
+  String get radioWait => 'One moment';
+
+  @override
+  String get radioWaitHint =>
+      'The track will show here as soon as the sound arrives.';
+
+  @override
+  String get radioConnecting => 'Connecting…';
+
+  @override
+  String get radioLost => 'Connection lost';
+
+  @override
+  String radioRetryIn(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'The radio stopped. Trying again in $seconds seconds.',
+      one: 'The radio stopped. Trying again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String radioLiveOn(String name) {
+    return '$name, live';
+  }
+
+  @override
+  String get panelAired => 'Just aired';
+
+  @override
+  String get panelSimilar => 'Similar';
+
+  @override
+  String get radioSimilarTitle => 'Similar radios';
+
+  @override
+  String radioSimilarWhy(String genre, String country) {
+    return 'Same genre ($genre) and same area ($country).';
+  }
+
+  @override
+  String get radioSimilarNone => 'No similar radios';
+
+  @override
+  String get radioAiredNone => 'No tracks yet';
+
+  @override
+  String get radioAiredNote =>
+      'Only what aired while you were listening. Kept for 7 days, on this device only.';
+
+  @override
+  String get radioAiredOff =>
+      'Listening history is off: nothing is saved here.';
+
+  @override
+  String get radioAiredClear => 'Clear';
+
+  @override
+  String get radioAiredClearAsk => 'Clear “Just aired”?';
+
+  @override
+  String get radioNow => 'Now';
+
+  @override
+  String get radioListening => 'Playing';
+
+  @override
+  String get radioPickTitle => 'Which track?';
+
+  @override
+  String get radioSongAlready => 'It is already in your library';
+
+  @override
+  String get radioSearchFailed => 'The search failed: check your connection.';
+
+  @override
+  String get radioInfo => 'About the radio';
 }

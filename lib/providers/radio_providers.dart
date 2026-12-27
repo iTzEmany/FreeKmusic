@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../core/paths.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/radio_repository.dart';
+import '../services/radio/radio_aired.dart';
 import '../services/radio/radio_browser_client.dart';
 import '../services/radio/radio_catalog.dart';
 import '../services/radio/playlist_fetch.dart';
@@ -101,6 +102,24 @@ final onAirProvider = StreamProvider<String?>((ref) async* {
   yield h.onAir;
   yield* h.onAirStream;
 });
+
+/// Whether the radio is connecting, or down and waiting to try again.
+final radioLinkProvider = StreamProvider.autoDispose<({bool connecting, DateTime? retryAt})>((ref) {
+  final h = ref.watch(audioHandlerProvider);
+  return h.playbackState.map((_) => h.radioLink).distinct();
+});
+
+/// The one store of «Appena passati»; `clear()` empties it.
+final radioAiredStoreProvider = Provider<RadioAiredStore>((ref) {
+  final store = RadioAiredStore(() async => p.join(await appSupportDir(), 'radio_aired.json'));
+  ref.onDispose(store.close);
+  return store;
+});
+
+/// The songs aired while listening in the last 7 days, newest first (all stations).
+final radioAiredProvider = StreamProvider.autoDispose<List<AiredSong>>(
+  (ref) => ref.watch(radioAiredStoreProvider).watch(),
+);
 
 /// The countries Radio Browser knows, to choose from.
 final radioCountriesProvider = FutureProvider.autoDispose<List<RadioCountry>>(

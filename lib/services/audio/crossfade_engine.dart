@@ -97,6 +97,9 @@ class CrossfadeEngine implements AudioBackend, GaplessCapable {
         if (isMain()) {
           _mainPlaying = s == BackendState.playing;
           _stateC.add(s);
+        } else if (s == BackendState.error) {
+          // The other player broke: no fade into it.
+          unawaited(_forgetNext().catchError((Object e, StackTrace st) => AppLog.w('crossfade: could not drop the broken side', e, st)));
         }
       }))
       ..add(b.position.listen((p) {

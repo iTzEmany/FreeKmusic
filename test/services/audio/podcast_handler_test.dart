@@ -404,8 +404,13 @@ void main() {
       await at(const Duration(minutes: 8));
       backend.stateC.add(BackendState.error);
       await settle();
+      // Paused: the episode stays; ▶ opens it again, and a failure there is told.
+      expect(failures, isEmpty);
+      expect(handler.currentTrack?.id, remoteId);
+      backend.failing.add((await repo.getById(remoteId))!.path);
+      await handler.play();
+      await settle();
       expect(failures.map((f) => f.reason), [PlaybackFailureReason.episodeUnavailable]);
-      expect(backend.loaded, ['/m/song.mp3']);
     });
 
     test('marked as heard by hand while playing: the place is forgotten and not written again', () async {

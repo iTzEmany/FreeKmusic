@@ -119,10 +119,15 @@ class JamOutput {
 
   void _onBackend(BackendState s) {
     _backendPlaying = s == BackendState.playing;
-    if (s == BackendState.completed && _loadedId != null) {
+    if (_loadedId == null) return;
+    if (s == BackendState.completed) {
       final id = _loadedId!;
       _loadedId = null; // report once
       onTrackEnded?.call(id);
+    } else if (s == BackendState.error) {
+      final id = _loadedId!;
+      _loadedId = null;
+      onItemFailed?.call(id);
     }
   }
 

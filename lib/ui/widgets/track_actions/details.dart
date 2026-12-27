@@ -1,7 +1,10 @@
 part of '../track_actions.dart';
 
 class _TrackHeader extends StatelessWidget {
-  const _TrackHeader({required this.track, this.downloadKey});
+  const _TrackHeader({required this.track, this.downloadKey, this.line});
+
+  /// Said under the title instead of artist and album (a station's region and quality, an episode's podcast).
+  final String? line;
 
   final Track track;
 
@@ -35,12 +38,12 @@ class _TrackHeader extends StatelessWidget {
                   style: theme.titleSmall,
                 ),
                 Text(
-                  track.artist ?? l.unknownArtist,
+                  line ?? track.artist ?? l.unknownArtist,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.bodyMedium,
                 ),
-                if (track.album != null && track.album!.isNotEmpty)
+                if (line == null && track.album != null && track.album!.isNotEmpty)
                   Text(
                     track.album!,
                     maxLines: 1,

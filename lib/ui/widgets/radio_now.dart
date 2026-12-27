@@ -2,7 +2,6 @@ import 'track_kind.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/constants.dart';
 import '../../data/db/app_database.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
@@ -10,8 +9,6 @@ import '../../providers/player_streams.dart' show onlineEntriesProvider;
 import '../../providers/radio_providers.dart';
 import '../../core/radio/radio_station.dart';
 import '../screens/radio/radio_actions.dart';
-import '../screens/radio/radio_labels.dart';
-import '../screens/radio/radio_station_sheet.dart';
 import '../theme/app_theme.dart' show ccIconDensity;
 import '../theme/tokens.dart';
 import 'motion.dart';
@@ -26,39 +23,21 @@ RadioStation? radioOfTrack(WidgetRef ref, Track track) =>
 RadioStation? radioOfTrackRead(WidgetRef ref, Track track) =>
     track.trackKind == TrackKind.online ? ref.read(onlineEntriesProvider)?.radioOf(QueueId(track.id))?.station : null;
 
+/// Whether the radio is connecting, or down and waiting to try again.
+typedef RadioLink = ({bool connecting, DateTime? retryAt});
+
+RadioLink radioLinkOf(WidgetRef ref) => ref.watch(radioLinkProvider).value ?? (connecting: false, retryAt: null);
+
+bool radioIsLive(RadioLink link) => !link.connecting && link.retryAt == null;
+
+/// «In diretta», «Mi collego…» or «Connessione persa»: every player says the same.
+String radioState(AppLocalizations l, RadioLink link) =>
+    link.retryAt != null ? l.radioLost : (link.connecting ? l.radioConnecting : l.radioLive);
+
 /// What the screens write for a station: the title on air (or the name) and
-/// the line below it (the name when something is on air, else «In diretta»).
-({String title, String subtitle}) radioTexts(AppLocalizations l, RadioStation s, String? onAir) =>
-    onAir == null ? (title: s.name, subtitle: l.radioLive) : (title: onAir, subtitle: s.name);
-
-/// «● In diretta · MP3 · 128 kbps»: in place of the seek bar.
-class NpLiveRow extends StatelessWidget {
-  const NpLiveRow({super.key, required this.station});
-
-  final RadioStation station;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final quality = radioQualityLine(station);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: CcDims.gap14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.circle, size: 10, color: cc.accent),
-          const SizedBox(width: CcDims.gap8),
-          Text(l.radioLive, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cc.text)),
-          if (quality.isNotEmpty) ...[
-            const SizedBox(width: CcDims.gap8),
-            Text(quality, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: cc.textMuted)),
-          ],
-        ],
-      ),
-    );
-  }
-}
+/// the line below it (the name when something is on air, else the [radioState]).
+({String title, String subtitle}) radioTexts(AppLocalizations l, RadioStation s, String? onAir, RadioLink link) =>
+    onAir == null || !radioIsLive(link) ? (title: s.name, subtitle: radioState(l, link)) : (title: onAir, subtitle: s.name);
 
 /// Heart that saves or takes out the station, for the players.
 class RadioHeartButton extends ConsumerWidget {
@@ -77,36 +56,6 @@ class RadioHeartButton extends ConsumerWidget {
       tooltip: saved ? l.radioUnsave : l.radioSave,
       onPressed: () => toggleSavedRadio(context, ref, station),
       icon: HeartIcon(favorite: saved, color: saved ? cc.accent : (color ?? cc.text)),
-    );
-  }
-}
-
-/// Under the title of a radio: look the song on air up, or open the website.
-class NpRadioActions extends ConsumerWidget {
-  const NpRadioActions({super.key, required this.station, required this.onAir});
-
-  final RadioStation station;
-  final String? onAir;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    return Wrap(
-      children: [
-        if (onAir != null && kEnableYoutube)
-          TextButton.icon(
-            key: const ValueKey('radio-search-song'),
-            onPressed: () => searchOnAir(context, ref, onAir!),
-            icon: const Icon(Icons.search_rounded, size: 20),
-            label: Text(l.radioSearchSong),
-          ),
-        if (station.homepage.isNotEmpty)
-          TextButton.icon(
-            onPressed: () => openStationSite(context, station.homepage),
-            icon: const Icon(Icons.public_rounded, size: 20),
-            label: Text(l.radioSite),
-          ),
-      ],
     );
   }
 }

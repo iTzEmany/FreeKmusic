@@ -12115,4 +12115,154 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get isFavoriteLabel => 'nei preferiti';
+
+  @override
+  String get panelEpisode => 'Episodio';
+
+  @override
+  String get panelChapters => 'Capitoli';
+
+  @override
+  String get panelOtherEpisodes => 'Altri episodi';
+
+  @override
+  String get skipBack15 => 'Indietro di 15 secondi';
+
+  @override
+  String get skipAhead30 => 'Avanti di 30 secondi';
+
+  @override
+  String chapterOf(int n, int total) {
+    return '$n di $total';
+  }
+
+  @override
+  String chapterNumber(int n) {
+    return 'Capitolo $n';
+  }
+
+  @override
+  String chapterPlaying(String time) {
+    return 'In ascolto, restano $time';
+  }
+
+  @override
+  String get episodeNoDescription => 'Nessuna descrizione';
+
+  @override
+  String get episodeNoDescriptionHint =>
+      'Il podcast non ne ha scritta una per questo episodio.';
+
+  @override
+  String get episodeWebPage => 'Pagina dell’episodio';
+
+  @override
+  String get goToPodcast => 'Vai al podcast';
+
+  @override
+  String get episodeNext => 'Il prossimo';
+
+  @override
+  String get episodeStreaming => 'in streaming';
+
+  @override
+  String episodeJumped(String time) {
+    return 'Spostato a $time';
+  }
+
+  @override
+  String get shortcutSkipBack => 'Indietro di 15 secondi (episodi)';
+
+  @override
+  String get shortcutSkipAhead => 'Avanti di 30 secondi (episodi)';
+
+  @override
+  String get radioOnAirNow => 'In onda ora';
+
+  @override
+  String get radioSongOnAir => 'Brano in onda';
+
+  @override
+  String get radioNoSong => 'La radio non dice cosa sta suonando.';
+
+  @override
+  String get radioWait => 'Un momento';
+
+  @override
+  String get radioWaitHint => 'Appena arriva il suono vedrai qui il brano.';
+
+  @override
+  String get radioConnecting => 'Mi collego…';
+
+  @override
+  String get radioLost => 'Connessione persa';
+
+  @override
+  String radioRetryIn(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'La radio si è fermata. Riprovo fra $seconds secondi.',
+      one: 'La radio si è fermata. Riprovo fra 1 secondo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String radioLiveOn(String name) {
+    return '$name, in diretta';
+  }
+
+  @override
+  String get panelAired => 'Appena passati';
+
+  @override
+  String get panelSimilar => 'Simili';
+
+  @override
+  String get radioSimilarTitle => 'Radio simili';
+
+  @override
+  String radioSimilarWhy(String genre, String country) {
+    return 'Stesso genere ($genre) e stessa zona ($country).';
+  }
+
+  @override
+  String get radioSimilarNone => 'Nessuna radio simile';
+
+  @override
+  String get radioAiredNone => 'Ancora nessun brano';
+
+  @override
+  String get radioAiredNote =>
+      'Solo quello che è andato in onda mentre ascoltavi. Resta 7 giorni, solo su questo dispositivo.';
+
+  @override
+  String get radioAiredOff =>
+      'La cronologia degli ascolti è spenta: qui non si salva nulla.';
+
+  @override
+  String get radioAiredClear => 'Svuota';
+
+  @override
+  String get radioAiredClearAsk => 'Svuotare «Appena passati»?';
+
+  @override
+  String get radioNow => 'Ora';
+
+  @override
+  String get radioListening => 'In ascolto';
+
+  @override
+  String get radioPickTitle => 'Quale brano?';
+
+  @override
+  String get radioSongAlready => 'È già nella tua libreria';
+
+  @override
+  String get radioSearchFailed =>
+      'La ricerca non è riuscita: controlla la connessione.';
+
+  @override
+  String get radioInfo => 'Informazioni sulla radio';
 }

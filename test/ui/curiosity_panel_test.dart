@@ -282,7 +282,7 @@ void main() {
     await h.dispose(t);
   });
 
-  for (final panel in PlayerPanel.values) {
+  for (final panel in kSongPanels) {
     testWidgets('StreamCardsWait(panel: ${panel.name}): its skeleton, then the unavailable state', (t) async {
       final h = await Harness.create(t, tracks: 0);
       await h.pump(

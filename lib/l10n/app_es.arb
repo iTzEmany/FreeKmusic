@@ -6618,5 +6618,102 @@
       }
     }
   },
-  "isFavoriteLabel": "en favoritos"
+  "isFavoriteLabel": "en favoritos",
+  "panelEpisode": "Episodio",
+  "panelChapters": "Capítulos",
+  "panelOtherEpisodes": "Más episodios",
+  "skipBack15": "Retroceder 15 segundos",
+  "skipAhead30": "Avanzar 30 segundos",
+  "chapterOf": "{n} de {total}",
+  "@chapterOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterNumber": "Capítulo {n}",
+  "@chapterNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterPlaying": "Sonando, quedan {time}",
+  "@chapterPlaying": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeNoDescription": "Sin descripción",
+  "episodeNoDescriptionHint": "El podcast no ha escrito ninguna para este episodio.",
+  "episodeWebPage": "Página del episodio",
+  "goToPodcast": "Ir al podcast",
+  "episodeNext": "El siguiente",
+  "episodeStreaming": "en streaming",
+  "episodeJumped": "Movido a {time}",
+  "@episodeJumped": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutSkipBack": "Retroceder 15 segundos (episodios)",
+  "shortcutSkipAhead": "Avanzar 30 segundos (episodios)",
+  "radioOnAirNow": "En antena ahora",
+  "radioSongOnAir": "Canción en antena",
+  "radioNoSong": "La emisora no dice qué está sonando.",
+  "radioWait": "Un instante",
+  "radioWaitHint": "En cuanto llegue el sonido verás aquí la canción.",
+  "radioConnecting": "Conectando…",
+  "radioLost": "Conexión perdida",
+  "radioRetryIn": "{seconds, plural, one{La radio se ha parado. Reintento en 1 segundo.} other{La radio se ha parado. Reintento en {seconds} segundos.}}",
+  "@radioRetryIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "radioLiveOn": "{name}, en directo",
+  "@radioLiveOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "panelAired": "Recién emitidas",
+  "panelSimilar": "Similares",
+  "radioSimilarTitle": "Radios similares",
+  "radioSimilarWhy": "Mismo género ({genre}) y misma zona ({country}).",
+  "@radioSimilarWhy": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSimilarNone": "Ninguna radio similar",
+  "radioAiredNone": "Todavía ninguna canción",
+  "radioAiredNote": "Solo lo que sonó mientras escuchabas. Se guarda 7 días, solo en este dispositivo.",
+  "radioAiredOff": "El historial de escuchas está desactivado: aquí no se guarda nada.",
+  "radioAiredClear": "Vaciar",
+  "radioAiredClearAsk": "¿Vaciar «Recién emitidas»?",
+  "radioNow": "Ahora",
+  "radioListening": "Sonando",
+  "radioPickTitle": "¿Qué canción?",
+  "radioSongAlready": "Ya está en tu biblioteca",
+  "radioSearchFailed": "La búsqueda ha fallado: comprueba la conexión.",
+  "radioInfo": "Información de la emisora"
 }

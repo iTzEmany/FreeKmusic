@@ -8,7 +8,7 @@ import '../../l10n/l10n_ext.dart';
 import '../../providers/continue_providers.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
-import '../../providers/player_streams.dart' show currentTrackProvider, isPlayingProvider, liveCurrentTrackProvider, streamLoadingProvider;
+import '../../providers/player_streams.dart' show audioHandlerProvider, currentTrackProvider, isPlayingProvider, liveCurrentTrackProvider, streamLoadingProvider;
 import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/jam/jam_models.dart';
 import '../../core/radio/radio_station.dart' show RadioStation;
@@ -25,11 +25,16 @@ import 'favorite_actions.dart';
 import 'grow_route.dart';
 import 'motion.dart';
 import 'radio_now.dart';
+import 'radio_song.dart';
+import '../../services/radio/icy_title.dart';
+import '../../providers/nav_providers.dart' show searchHasMusicProvider;
 import 'ring_progress.dart';
 import '../../providers/radio_providers.dart' show onAirProvider;
 import 'track_art.dart';
 import 'library_mark.dart';
 import 'marquee_text.dart';
+import 'skip_icon.dart';
+import '../../data/repositories/track_kinds.dart' show isEpisodeTrack;
 
 /// Shared-element tags of the cover between the player (mini player or desktop
 /// bar, by width) and Now Playing.
@@ -146,7 +151,8 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
     final width = MediaQuery.sizeOf(context).width;
 
     final radio = (!inJam && track != null) ? radioOfTrack(ref, track) : null;
-    final onAir = radio == null ? null : ref.watch(onAirProvider).value;
+    final link = radio == null ? null : radioLinkOf(ref);
+    final onAir = link == null || !radioIsLive(link) ? null : ref.watch(onAirProvider).value;
     final String title;
     final String subtitle;
     final bool playing;
@@ -159,8 +165,14 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
       subtitle = emptyPlayerSubtitle(context, ref.watch(lastQueueProvider).value);
       playing = false;
     } else {
-      final texts = radio == null ? null : radioTexts(l, radio, onAir);
       final t = track!;
+      // A radio: the song on air, and the station below it.
+      final song = radio == null ? null : splitIcyTitle(onAir, radio.name);
+      final texts = radio == null
+          ? null
+          : onAir == null
+          ? radioTexts(l, radio, null, link!)
+          : (title: song?.title ?? onAir, subtitle: l.radioLiveOn(radio.name));
       title = listeningOn == null ? texts?.title ?? t.title : l.continueListeningOn(listeningOn);
       final loading = ref.watch(streamLoadingProvider).value ?? false;
       subtitle = listeningOn != null
@@ -179,6 +191,9 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
       title: title,
       subtitle: subtitle,
       playing: playing,
+      // «+» takes the place of the heart while a song is on air.
+      song: radio == null || !ref.watch(searchHasMusicProvider) ? null : splitIcyTitle(onAir, radio.name),
+      lost: link?.retryAt != null,
     );
 
     return RiseIn(
@@ -226,6 +241,8 @@ class _MiniCard extends ConsumerWidget {
     required this.title,
     required this.subtitle,
     required this.playing,
+    required this.song,
+    required this.lost,
   });
 
   final bool inJam;
@@ -237,6 +254,10 @@ class _MiniCard extends ConsumerWidget {
   final String title;
   final String subtitle;
   final bool playing;
+  final IcySong? song;
+
+  /// The radio is down: the button tries again, as the full player's does.
+  final bool lost;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -246,6 +267,8 @@ class _MiniCard extends ConsumerWidget {
     final ctrl = ref.read(playerControllerProvider);
     final track = this.track;
     final radio = this.radio;
+    // An episode: pause and «Avanti 30», without devices and heart (the player has them).
+    final episode = !inJam && isEpisodeTrack(track);
     return FocusTraversalGroup(
       child: ConstrainedBox(
         // Grows with the text so nothing overflows at 200 %.
@@ -320,15 +343,17 @@ class _MiniCard extends ConsumerWidget {
               ),
             ),
             const JamRequestsCounter(),
-            if (!empty)
+            if (!empty && !episode && radio == null)
               _MiniButton(
                 icon: Icons.devices_rounded,
                 tooltip: l.devicesTitle,
                 onPressed: () => DevicesSheet.show(context),
               ),
-            if (radio != null)
+            if (song case final s?)
+              RadioSongMark(key: ValueKey(s), song: s)
+            else if (radio != null)
               RadioHeartButton(station: radio, color: cc.textMuted)
-            else if (!inJam && track != null)
+            else if (!inJam && !episode && track != null)
               _MiniButton(
                 icon: Icons.favorite_rounded,
                 iconWidget: HeartIcon(favorite: track.isFavorite),
@@ -346,13 +371,15 @@ class _MiniCard extends ConsumerWidget {
                       ),
                     )
                   : null,
-              icon: playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              icon: lost ? Icons.replay_rounded : playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
               color: empty ? cc.accent : cc.text,
               size: 28,
               tooltip: empty
                   ? emptyPlayerAction(l, ref.watch(lastQueueProvider).value)
-                  : playing ? l.pause : l.play,
-              onPressed: empty
+                  : lost ? l.retry : playing ? l.pause : l.play,
+              onPressed: lost
+                  ? ref.read(audioHandlerProvider).play // not the toggle: during the wait that one pauses
+                  : empty
                   ? ref.read(trackOpsProvider).playWhenEmpty
                   : inJam
                   ? () => ref
@@ -364,6 +391,14 @@ class _MiniCard extends ConsumerWidget {
                         )
                   : ctrl.togglePlayPause,
             ),
+            if (episode)
+              _MiniButton(
+                icon: Icons.forward_30_rounded,
+                iconWidget: const SkipIcon(forward: true, size: 28),
+                color: cc.text,
+                tooltip: l.skipAhead30,
+                onPressed: () => ref.read(audioHandlerProvider).fastForward(),
+              ),
             const SizedBox(width: CcDims.gap4),
           ],
         ),

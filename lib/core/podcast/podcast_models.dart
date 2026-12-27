@@ -1,6 +1,8 @@
 import 'package:path/path.dart' as p;
 
 import '../online/yt_types.dart' show YtErrorKind;
+import 'episode_details.dart';
+
 /// One episode as a feed lists it.
 class PodcastEpisodeInfo {
   const PodcastEpisodeInfo({
@@ -13,6 +15,9 @@ class PodcastEpisodeInfo {
     this.sizeBytes,
     this.description,
     this.link,
+    this.chapters = const [],
+    this.chaptersUrl,
+    this.links = const [],
   });
 
   /// The feed's own id for the episode (the enclosure address when it has none).
@@ -29,6 +34,15 @@ class PodcastEpisodeInfo {
 
   /// The episode's web page (`<link>`), only when it is an http(s) address.
   final String? link;
+
+  /// The `psc:chapters` of the item, normalized.
+  final List<EpisodeChapter> chapters;
+
+  /// The `podcast:chapters` JSON file (http/https), read only when the episode is opened.
+  final String? chaptersUrl;
+
+  /// The `<a href>` of the description.
+  final List<EpisodeLink> links;
 }
 
 /// What a feed says about the show and its episodes.

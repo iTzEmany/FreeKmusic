@@ -149,6 +149,12 @@ enum ShortcutAction {
   next(ShortcutGroup.playback, [
     ShortcutKey(SingleActivator(LogicalKeyboardKey.arrowRight, control: true), 'Ctrl+\u2192'),
   ]),
+  skipBack(ShortcutGroup.playback, [
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true), 'Shift+\u2190', textOnly: true),
+  ]),
+  skipAhead(ShortcutGroup.playback, [
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.arrowRight, shift: true), 'Shift+\u2192', textOnly: true),
+  ]),
   volumeDown(ShortcutGroup.playback, [
     ShortcutKey(SingleActivator(LogicalKeyboardKey.arrowDown, control: true), 'Ctrl+↓', textOnly: true, repeats: true),
   ]),
@@ -191,6 +197,8 @@ enum ShortcutAction {
     playPause => l.shortcutPlayPause,
     previous => l.shortcutPrevious,
     next => l.shortcutNext,
+    skipBack => l.shortcutSkipBack,
+    skipAhead => l.shortcutSkipAhead,
     volumeDown => l.shortcutVolumeDown,
     volumeUp => l.shortcutVolumeUp,
     back => l.shortcutBack,

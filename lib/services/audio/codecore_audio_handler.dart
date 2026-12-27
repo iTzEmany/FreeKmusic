@@ -39,6 +39,7 @@ import 'task_removal.dart';
 import 'track_loader.dart';
 import 'volume_control.dart';
 import 'window_control.dart';
+import 'episode_skips.dart';
 import '../../data/repositories/stream_row_repository.dart';
 import '../../data/repositories/track_write_repository.dart';
 
@@ -47,7 +48,7 @@ export 'playback_failure.dart';
 /// The player the system and the app talk to. A facade: each group of behavior (loading, failures,
 /// the session shown to the system, the queue edits, the backend's events, the transport buttons,
 /// volume, the next-track window, restore, the Jam link) lives in its own collaborator in this folder.
-class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQueueEdits {
+class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, EpisodeSkips, HandlerQueueEdits {
   CodecoreAudioHandler(
     AudioBackend backend,
     this._queue,
@@ -210,6 +211,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQue
 
   /// The listening history (`plays`) is written only while this is on.
   bool recordHistory = true;
+  void Function(RadioStation station, String text)? onAired; // «Appena passati», same switch
   // Set by dispose(): a load or a track end still in flight must not add to the closed streams.
   bool _disposed = false;
 
@@ -281,7 +283,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQue
     enterTrack: (t, {keepListen = false}) => _ev.enterTrack(t, keepListen: keepListen), windowChanged: _win.changed, onLoadFailure: _failures.onLoadFailure,
     goIdle: _failures.goIdle, onLoaded: _failures.onLoaded, takeInterruptedRetry: _failures.takeInterruptedRetry,
     setTiming: (t) => _ps.timing = t, onLanFailed: () => onLanFailed, onStreamGone: () => onStreamGone,
-    karaokeSource: () => karaokeSource, videoGate: () => videoGate,
+    karaokeSource: () => karaokeSource, videoGate: () => videoGate, onBroke: () => _ev.onBackendState(BackendState.error),
   );
 
   late final _session = MediaSessionPublisher(
@@ -337,13 +339,14 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQue
   late final RadioSession _radio = RadioSession(
     backend: _backend, queue: _queue, online: () => online, nowPlaying: () => _radioNow, queueRadio: () => _queueRadio,
     loadToken: () => _ls.token, startList: (ids, index) => _ctl.startList(ids, index),
-    publishLoading: () => _publish(AudioProcessingState.loading), goIdle: () => unawaited(_failures.goIdle()),
+    publishLoading: () => _publish(AudioProcessingState.loading), republish: () => _publish(playbackState.value.processingState), goIdle: () => unawaited(_failures.goIdle()),
     onFailure: (station) => onError(PlaybackFailure(station.name, PlaybackFailureReason.radioUnavailable)),
     onAirChanged: () {
       final t = _ps.current;
       if (t != null && _remote == null) mediaItem.add(_toMediaItem(t));
     },
     now: () => _clock(), onRadioStart: onRadioStart,
+    onAired: (s, t) => recordHistory && wantsPlay ? onAired?.call(s, t) : null,
   );
 
   @override
@@ -369,8 +372,8 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQue
     return id == null ? null : online?.radioOf(QueueId(id));
   }
 
-  /// What the station says is on air, or null.
-  String? get onAir => _radio.onAir;
+  String? get onAir => _radio.onAir; // what the station says is on air
+  ({bool connecting, DateTime? retryAt}) get radioLink => (connecting: _radio.busy || _ps.backend == BackendState.loading, retryAt: _radio.retryAt);
   Stream<String?> get onAirStream => _radio.onAirStream;
 
   /// Sleep timer "end of track": the next track is loaded but not started.
@@ -415,7 +418,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQue
 
   /// The main player's equalizer, or null where there is none.
   Equalizer? get equalizer => _backend.equalizer;
+  @override
   Track? get currentTrack => _ps.current;
+  @override ({Duration at, Duration? of}) get place => (at: _ps.position, of: _ps.duration);
   Duration get wholePlayShift => _ps.wholePlayShift(_queue.fullId); // see PlayerState
   Stream<Track?> get currentTrackStream => _trackController.stream;
   Stream<void> get queueChanges => _queueController.stream;
@@ -430,7 +435,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQue
       _remote == null && _queue.currentId != null && _ls.playWhenReady && (_ps.current != null || _ls.loadBusy);
 
   /// A Jam or other remote transport owns playback.
-  bool get hasRemote => _remote != null;
+  @override bool get hasRemote => _remote != null;
   List<QueueId> get queueIds => [for (final i in _queue.items) QueueId(i)]; // a snapshot: callers await while holding it
   List<int> get queueKeys => List.of(_queue.keys);
   int get currentIndex => _queue.currentIndex;

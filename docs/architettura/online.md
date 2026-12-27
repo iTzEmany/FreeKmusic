@@ -38,7 +38,7 @@ Fuori da `online/`: `files/media_publisher.dart` e `lyrics/lyrics_translator(_ml
 | Testi | `online/catalog/lyrics_chain.dart` (`LyricsChain`), `lyrics/` (`lrc_parser`, `lyrics_translator(_mlkit)`, `romanization_resolver`, `hangul_romanizer`, `pinyin_dictionary`, `cedict_download`); `karaokeLyricsQuery`, `LyricsChain.find(ignoreDuration:)` |
 | Video karaoke | `karaoke_video/` (`karaoke_video.dart`: `isKaraokeVideo`, `karaokeVideoId`; `karaoke_video_cache.dart`: `KaraokeVideoCache`), `core/online/karaoke_video_source.dart` (`KaraokeVideoStream`, `KaraokeVideoSource`), `jam/jam_karaoke_video.dart` (`jamKaraokeVideoId`), `online/search/karaoke_filter.dart` (`karaokeResults`), `online/search/karaoke_channels.dart` (`kKnownKaraokeChannels`), `providers/karaoke_video_cache_providers.dart` |
 | Nuove uscite | `releases/` (`ReleaseCheckController`, `release_checker`, `check_schedule`, `auto_follow_service`, `release_diff`, `release_notification_text`) |
-| Radio | `radio/` (`RadioBrowserClient`, `RadioCatalog`, `radio_prefs`, `near_you`, `icy_title`, `saved_refresh`), `data/repositories/radio_repository.dart` |
+| Radio | `radio/` (`RadioBrowserClient`, `RadioCatalog`, `radio_prefs`, `near_you`, `icy_title`, `radio_aired`, `saved_refresh`), `data/repositories/radio_repository.dart` |
 | Provider enrich | `providers/enrich_completer_providers`, `recognition_providers`, `second_opinion_providers` |
 | Aggiornamento dall'app | `update/update_target.dart` (`detectUpdateTarget`, `pickUpdateAsset`, `selfInstalls`), `update/update_installer.dart`, `update/android_update.dart`, `update/desktop_update.dart`; `providers/update_providers.dart`; `online/net/update_checker.dart` (`UpdateInfo`, `UpdateAsset` con nome, URL, dimensione, `digest`) |
 | Android | `android/app/src/{full,lite}/kotlin/com/codecore/player/YtDlpChannel.kt`, `full/.../NewPipeUrl.kt`, `main/.../IncomingBridge.kt` |
@@ -142,7 +142,9 @@ La notifica c'è su Android (`NotifyBridge.kt`) e sul computer (Linux e Windows,
 
 ### Radio
 
-`RadioBrowserClient.standard()` + `RadioCatalog` per il catalogo, `RadioRepository` per le stazioni salvate, `near_you` per le vicine, `icy_title` per il titolo in onda, `saved_refresh` per aggiornare le salvate. La pulizia cache non tocca le stazioni salvate. `RadioCatalog.country` condivide la lettura in corso di un paese (una richiesta); i generi vanno a pagine di 50 (`radioGenreProvider`), finite quando il server manda meno di 50 righe (contate prima di togliere quelle non riproducibili o ripetute).
+`RadioBrowserClient.standard()` + `RadioCatalog` per il catalogo, `RadioRepository` per le stazioni salvate, `near_you` per le vicine, `icy_title` per il titolo in onda e la divisione artista e titolo, `radio_aired` per «Appena passati», `saved_refresh` per aggiornare le salvate. La pulizia cache non tocca le stazioni salvate. `RadioCatalog.country` condivide la lettura in corso di un paese (una richiesta); i generi vanno a pagine di 50 (`radioGenreProvider`), finite quando il server manda meno di 50 righe (contate prima di togliere quelle non riproducibili o ripetute).
+
+Dal player: «Simili» (`similarRadiosProvider`: stesso genere e paese) chiede solo all’apertura della scheda; il «+» sul brano in onda (`radio_song_providers.dart`) cerca solo al tocco e prende da solo il primo risultato da `kRadioSureScore` (0,70) in su, altrimenti fa scegliere. Il titolo ICY c’è solo su Android: `just_audio_media_kit` non lo dà.
 
 ### Classifiche (Top 20 per genere)
 
@@ -151,6 +153,8 @@ La notifica c'è su Android (`NotifyBridge.kt`) e sul computer (Linux e Windows,
 ### Podcast
 
 `lib/services/podcast/`: `feed_fetcher` (Dio a flusso, max 20 MB, solo http/https), `podcast_service` (`refreshIfStale` a 6 ore), `episode_downloader`, `apple_podcasts` (ricerca iTunes), `ytm_podcast_sync`, `rss_parser`, `podcast_cleanup`.
+
+- **Capitoli e link (fase 272)**: `episode_extras.dart` legge dal feed `psc:chapters`, l'indirizzo `podcast:chapters` e i link della descrizione; il file JSON dei capitoli si chiede solo quando l'episodio è aperto nel player (`episodeDetailsProvider`: 1 MB, 15 s, 200 capitoli, copia su disco, annullato quando nessuno lo guarda). Trappola: il repository che legge i feed deve avere `info` (anche quello di `main.dart`).
 
 - **Potatura episodi** (fase 193.5, F-317): a ogni aggiornamento di un feed RSS (non YouTube Music, dove la pagina è parziale) `PodcastRepository.pruneGone` (`podcast_prune.dart`) cancella gli episodi assenti dal feed, pubblicati da oltre `kPodcastPruneDays` = 90 giorni, mai ascoltati e senza riga di libreria (`track_id` nullo: niente scaricati, in coda, in playlist, col cuore). Non c'è una colonna «visto l'ultima volta» (nessuna migrazione): valgono l'elenco del feed e la data di pubblicazione; senza data resta; un feed vuoto non pota. La descrizione di un episodio nuovo o aggiornato è limitata a 4000 unità UTF-16 (`capDescription`, senza spezzare una coppia surrogata); una riga esistente con una descrizione più lunga viene ridotta allo stesso modo al primo aggiornamento successivo (il confronto vede una modifica e la riscrive). La potatura non usa `NOT IN` (SQLite limita le variabili): legge i candidati vecchi e filtra in Dart, cancellando a gruppi di 500; un suo errore si registra e non fa fallire l'aggiornamento.
 

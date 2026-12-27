@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/clock.dart';
-import '../data/db/app_database.dart' show Track;
+import '../data/db/app_database.dart' show Podcast, Track;
 import '../data/repositories/track_kinds.dart' show isHttpAddress;
 import '../services/podcast/podcast_cover.dart';
 import '../services/podcast/podcast_service.dart';
@@ -18,6 +18,8 @@ class PodcastOps {
   PodcastOps(this._ref);
 
   final Ref _ref;
+
+  Future<Podcast?> podcast(int id) => _ref.read(podcastRepositoryProvider).byId(id);
 
   /// Reads every feed again: it shows in the Activity centre and leaves a
   /// line in the Registro, failed if any feed (or the whole run) failed.

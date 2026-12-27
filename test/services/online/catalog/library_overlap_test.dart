@@ -73,4 +73,12 @@ void main() {
       expect(ownedIn([_track('Time')], _song('Time', seconds: 413)), isTrue);
     });
   });
+
+  test('a song only saved for streaming tells its stream key; a file of the same title does not', () {
+    Track saved(String title, String key) => _track(title).copyWith(path: 'stream:$key', kind: 2, saved: true);
+    final overlap = LibraryOverlap([saved('Time', 'ytm:a'), saved('Money', 'ytm:b'), _track('Money')]);
+    expect(overlap.streamKeysOf(_song('Time')), ['ytm:a']);
+    expect(overlap.streamKeysOf(_song('Money')), isEmpty);
+    expect(overlap.streamKeysOf(_song('Us and Them')), isEmpty);
+  });
 }

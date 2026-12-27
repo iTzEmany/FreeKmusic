@@ -16,6 +16,8 @@ import '../../../providers/player_providers.dart';
 import '../../../providers/sleep_timer_provider.dart';
 import '../../../services/audio/play_queue.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/chapter_track_shape.dart';
+import '../../widgets/skip_icon.dart';
 import '../../widgets/duration_choice_sheet.dart';
 import '../../../core/text/format_utils.dart';
 import '../../widgets/play_buttons.dart';
@@ -41,9 +43,13 @@ class NpSeekRow extends ConsumerStatefulWidget {
     this.track,
     this.accessible = false,
     this.source = const LocalNpSource(),
+    this.chapterMarks = const [],
   });
 
   final NpSource source;
+
+  /// Where the chapters begin, as fractions: the bar is cut there.
+  final List<double> chapterMarks;
 
   /// True when no ring slider is shown: the bar then speaks to a screen reader.
   final bool accessible;
@@ -90,6 +96,8 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final dur = widget.source.duration(ref);
+    // An episode: the speed in view, no analysis of the file.
+    final episode = widget.source.caps.contains(NpCap.skip);
     // Never below the widest «m:ss», so the bar does not move as time runs.
     const side = BoxConstraints(minWidth: 44);
     return Column(
@@ -112,6 +120,7 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
                       inactiveTrackColor: cc.npTrack,
                       // Divisions give the ±5 s step, not visible marks.
                       tickMarkShape: SliderTickMarkShape.noTickMark,
+                      trackShape: widget.chapterMarks.isEmpty ? null : ChapterTrackShape(widget.chapterMarks),
                       thumbColor: cc.text,
                       thumbShape: const RoundSliderThumbShape(
                         enabledThumbRadius: 10,
@@ -156,10 +165,11 @@ class _NpSeekRowState extends ConsumerState<NpSeekRow> {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: CcDims.gap8,
             children: [
+              if (episode && widget.source.caps.contains(NpCap.speed)) const SpeedButton(big: true),
               QualityTag(widget.track!),
-              if (widget.source.caps.contains(NpCap.speed)) const SpeedButton(),
+              if (!episode && widget.source.caps.contains(NpCap.speed)) const SpeedButton(),
               // The rays stand still with «Riduci animazioni»: say why they are off.
-              if (widget.source.caps.contains(NpCap.bars) && MediaQuery.disableAnimationsOf(context))
+              if (!episode && widget.source.caps.contains(NpCap.bars) && MediaQuery.disableAnimationsOf(context))
                 _Analyzing(widget.track!.id),
             ],
           ),
@@ -179,7 +189,7 @@ class _Analyzing extends ConsumerWidget {
       : const SizedBox.shrink();
 }
 
-/// Shuffle · previous · play · next · repeat.
+/// Shuffle · previous · play · next · repeat; an episode has the skips around play.
 class NpControls extends ConsumerWidget {
   const NpControls({super.key, this.source = const LocalNpSource()});
 
@@ -196,6 +206,13 @@ class NpControls extends ConsumerWidget {
     final loop = modes ? source.repeat(context, ref) : null;
     final repeat = loop?.mode ?? PlayRepeat.off;
     final repeatOn = repeat != PlayRepeat.off;
+    final skips = source.caps.contains(NpCap.skip);
+    Widget skipButton(bool forward) => IconButton(
+      tooltip: forward ? l.skipAhead30 : l.skipBack15,
+      iconSize: 40,
+      onPressed: source.skip(ref, forward: forward),
+      icon: SkipIcon(forward: forward, size: 40),
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -206,6 +223,7 @@ class NpControls extends ConsumerWidget {
           onPressed: source.previous(context, ref),
           icon: const Icon(Icons.skip_previous_rounded),
         ),
+        if (skips) skipButton(false),
         if (loading)
           Padding(
             padding: const EdgeInsets.all(CcDims.gap12),
@@ -217,12 +235,21 @@ class NpControls extends ConsumerWidget {
               ),
             ),
           )
+        else if (source.lost(ref))
+          IconButton.filled(
+            tooltip: l.retry,
+            iconSize: 32,
+            style: IconButton.styleFrom(fixedSize: const Size.square(64)),
+            onPressed: source.retry(context, ref),
+            icon: const Icon(Icons.replay_rounded),
+          )
         else
           PlayCircleButton(
             size: 64,
             playing: playing,
             onPressed: source.playPause(context, ref),
           ),
+        if (skips) skipButton(true),
         IconButton(
           tooltip: l.nextTrack,
           iconSize: 36,

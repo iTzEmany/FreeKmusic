@@ -32,11 +32,20 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
 
   JustAudioBackend._(this._player, this.equalizer) {
     _indexSub = _player.currentIndexStream.listen(_onIndex);
+    _errorSub = _player.errorStream.listen(_onPlayerError);
   }
 
   final AudioPlayer _player;
   late final StreamSubscription<int?> _indexSub;
+  late final StreamSubscription<PlayerException> _errorSub;
   final _advanced = StreamController<void>.broadcast();
+
+  // What [state] says besides the player's own states: errors, and the «idle» they swallow.
+  final _told = StreamController<BackendState>.broadcast();
+  int _loading = 0; // loads in flight: they report their own failures
+  bool _broken = false; // failed and not loaded again
+  String? _badNext; // prepared when the player failed: kept out of the window until another source loads
+  String? _path; // of the last load
 
   // The playlist holds the current track and, when [setNext] was called, the
   // one that follows. Edits run one after the other; `load` makes the ones
@@ -51,31 +60,49 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
   @override
   final Equalizer? equalizer;
 
+  // Every 200 ms: `positionStream` ticks every 16 ms when there is no length (a live radio), screen off too.
   @override
-  Stream<Duration> get position => _player.positionStream;
+  // Not the place of an error event: Android sends it with the position of the last pause, seek or rebuffer.
+  late final Stream<Duration> position =
+      _player.createPositionStream().where((_) => _player.playbackEvent.errorCode == null);
 
   @override
   Stream<Duration?> get duration => _player.durationStream;
 
+  // An error leaves the player «idle» with a code: that idle is the error, told once by [_onPlayerError].
   @override
-  Stream<BackendState> get state => _player.playerStateStream
-      .map(
-        (s) => switch (s.processingState) {
-          ProcessingState.idle => BackendState.idle,
-          ProcessingState.loading ||
-          ProcessingState.buffering => BackendState.loading,
-          ProcessingState.ready =>
-            s.playing ? BackendState.playing : BackendState.paused,
-          ProcessingState.completed => BackendState.completed,
-        },
-      )
-      // A stream that breaks while playing arrives as an error event.
-      .transform(StreamTransformer<BackendState, BackendState>.fromHandlers(
-        handleError: (e, st, sink) {
-          AppLog.w('player error', e, st);
-          sink.add(BackendState.error);
-        },
-      ));
+  Stream<BackendState> get state => Stream<BackendState>.multi((out) {
+        final states = _player.playerStateStream.listen((s) {
+          if (s.processingState == ProcessingState.idle && _player.playbackEvent.errorCode != null) return;
+          out.add(switch (s.processingState) {
+            ProcessingState.idle => BackendState.idle,
+            ProcessingState.loading || ProcessingState.buffering => BackendState.loading,
+            ProcessingState.ready => s.playing ? BackendState.playing : BackendState.paused,
+            ProcessingState.completed => BackendState.completed,
+          });
+        }, onDone: out.close);
+        final told = _told.stream.listen(out.add);
+        out.onCancel = () async {
+          await told.cancel();
+          await states.cancel();
+        };
+      }, isBroadcast: true);
+
+  // just_audio tells errors only here. Any error stops the native player, whichever item it names
+  // (its index is the playing one): the handler reopens what was playing.
+  void _onPlayerError(PlayerException e) {
+    if (_loading > 0) {
+      AppLog.d('player error during a load: ${e.code} ${e.message}');
+      return;
+    }
+    AppLog.w('player error ${e.code} (item ${e.index}): ${e.message}');
+    _broken = true;
+    _badNext = _nextPath ?? _badNext;
+    _resetWindow();
+    // just_audio still says «playing»: the next source would start on its own.
+    _player.pause().catchError((Object err, StackTrace st) => AppLog.w('pause after error failed', err, st));
+    _told.add(BackendState.error);
+  }
 
   @override
   Stream<String?> get streamTitle =>
@@ -112,7 +139,7 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
       {double volume = 1.0, bool overlap = true, Clip? clip}) {
     _enqueue(() async {
       var wanted = path;
-      if (wanted != null && !await File(wanted).exists()) wanted = null;
+      if (wanted != null && (wanted == _badNext || !await File(wanted).exists())) wanted = null;
       if (wanted == _nextPath && (wanted == null || clip == _nextClip)) return;
       // Playback may have moved on while this edit waited: leave it to the
       // next call, which the move itself triggers.
@@ -151,14 +178,24 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
   /// just_audio stuck: even the newest load, and every later one, ends «Loading interrupted». stop() frees it.
   Future<void> _setSource(Future<Duration?> Function() set) async {
     final seq = ++_loadSeq;
+    _loading++;
+    _broken = false;
     try {
-      await set();
-    } on PlayerInterruptedException catch (e) {
-      if (seq != _loadSeq) rethrow; // a newer load of ours replaced this one: expected
-      AppLog.w('load interrupted by nothing newer, resetting the player: ${e.message}');
-      await _player.stop();
-      if (seq != _loadSeq) rethrow;
-      await set();
+      try {
+        await set();
+      } on PlayerInterruptedException catch (e) {
+        if (seq != _loadSeq) rethrow; // a newer load of ours replaced this one: expected
+        AppLog.w('load interrupted by nothing newer, resetting the player: ${e.message}');
+        await _player.stop();
+        if (seq != _loadSeq) rethrow;
+        await set();
+      }
+    } on Object catch (e) {
+      // The failed load's «idle» was swallowed with its error code: say it here.
+      if (e is! PlayerInterruptedException && seq == _loadSeq) _told.add(BackendState.idle);
+      rethrow;
+    } finally {
+      _loading--;
     }
   }
 
@@ -168,6 +205,8 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
       throw const BackendException('file missing', fileMissing: true);
     }
     _resetWindow();
+    if (filePath != _path) _badNext = null;
+    _path = filePath;
     try {
       await _setSource(() => _player.setAudioSource(_fileSource(filePath, clip)));
     } on PlayerInterruptedException catch (e) {
@@ -187,6 +226,7 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
     Clip? clip,
   }) async {
     _resetWindow();
+    _badNext = _path = null;
     try {
       // An empty (non-null) map would still start just_audio's local proxy,
       // which breaks HLS: relative segments after a redirect.
@@ -220,9 +260,11 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
   }
 
   @override
-  Future<void> stop() {
+  Future<void> stop() async {
     _loadSeq++; // a load in progress must not start again after the stop (see [_setSource])
-    return _player.stop();
+    await _player.stop();
+    if (_broken) _told.add(BackendState.idle); // its «idle» was swallowed
+    _broken = false;
   }
 
   @override
@@ -242,6 +284,8 @@ class JustAudioBackend implements AudioBackend, GaplessCapable {
     _generation++;
     _loadSeq++;
     await _indexSub.cancel();
+    await _errorSub.cancel();
+    await _told.close();
     await _advanced.close();
     await _player.dispose();
   }

@@ -62,9 +62,11 @@ final _controls = <NpCap, Finder Function()>{
 };
 
 void main() {
-  for (final missing in [null, ...NpCap.values]) {
+  // The skips are an episode's (episode_player_test): never with shuffle and repeat.
+  final songCaps = {...NpCap.values}..remove(NpCap.skip);
+  for (final missing in [null, ...songCaps]) {
     testWidgets('player controls follow the capabilities: without ${missing?.name ?? 'none'}', (tester) async {
-      final h = await _player(tester, _Source({...NpCap.values}..remove(missing)));
+      final h = await _player(tester, _Source({...songCaps}..remove(missing)));
       for (final MapEntry(key: cap, value: finder) in _controls.entries) {
         expect(finder(), cap == missing ? findsNothing : findsOneWidget, reason: cap.name);
       }
@@ -77,6 +79,13 @@ void main() {
   test('a radio has no shuffle, repeat or karaoke', () {
     expect(
       {...NpCap.values}.difference(const LocalNpSource(radio: true).caps),
+      {NpCap.shuffleRepeat, NpCap.karaokeMic, NpCap.skip},
+    );
+  });
+
+  test('an episode has the skips instead of shuffle, repeat and karaoke', () {
+    expect(
+      {...NpCap.values}.difference(const LocalNpSource(episode: true).caps),
       {NpCap.shuffleRepeat, NpCap.karaokeMic},
     );
   });

@@ -70,7 +70,7 @@ class PreviewPlayer {
         await backend.seek(Duration(milliseconds: t.durationMs ~/ 3));
       }
       _sub = backend.state.listen((s) {
-        if (s == BackendState.completed) unawaited(_finish(token));
+        if (s == BackendState.completed || s == BackendState.error) unawaited(_finish(token));
       });
       await backend.play();
       if (token != _token) return;

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
 import '../../../core/platform.dart';
+import '../../../data/repositories/track_kinds.dart' show isHttpAddress;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/radio_ops.dart';
 import '../../../providers/radio_providers.dart';
@@ -21,6 +22,11 @@ import 'radio_labels.dart';
 /// Opens [address] in the browser on a desktop; on a phone, where there is no
 /// way to do it without a new package, copies it and says so.
 Future<void> openStationSite(BuildContext context, String address) async {
+  // The one way out to the system: never a file or another program's scheme.
+  if (!isHttpAddress(address)) {
+    AppLog.w('address not opened: not http(s)');
+    return;
+  }
   final messenger = ScaffoldMessenger.maybeOf(context);
   final copied = context.l10n.radioSiteCopied;
   try {
@@ -123,13 +129,13 @@ class RadioStationSheet extends ConsumerWidget {
                 title: Text(l.rename),
                 onTap: () => _rename(context, ref, shownName),
               ),
-            if (station.homepage.isNotEmpty)
+            if (station.site.isNotEmpty)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.public_rounded),
                 title: Text(l.radioSite),
-                subtitle: Text(station.homepage, maxLines: 1, overflow: TextOverflow.ellipsis),
-                onTap: () => openStationSite(context, station.homepage),
+                subtitle: Text(station.site, maxLines: 1, overflow: TextOverflow.ellipsis),
+                onTap: () => openStationSite(context, station.site),
               ),
           ],
         ),

@@ -14,6 +14,7 @@ import 'load_failure_policy.dart';
 import 'load_state.dart';
 import 'online_entries.dart';
 import 'playable_finder.dart';
+import 'playback_failure.dart';
 import 'player_state.dart';
 import 'queue_editor.dart';
 import 'radio_session.dart';
@@ -133,6 +134,7 @@ class PlaybackEvents {
   void onBackendState(BackendState s) {
     // The pause of a seek that waits for the karaoke video is not the user's (it is told when the wait ends).
     if (ls.seekHold && (s == BackendState.paused || s == BackendState.playing)) return;
+    final wasPaused = ps.backend == BackendState.paused;
     final wasPlaying = ps.backend == BackendState.playing;
     final wasLive = wasPlaying || ps.backend == BackendState.loading;
     ps.backend = s;
@@ -145,22 +147,11 @@ class PlaybackEvents {
     final station = radioNow();
     final current = ps.current;
     if (station != null) {
+      // A failed (re)connection says idle: the session decides what is shown, the service must not stop.
+      if (s == BackendState.idle && radio.attempting) return;
       if (radio.onBackendState(station, s, wasPlaying: wasPlaying, wasLive: wasLive)) return;
     } else if (s == BackendState.error) {
-      // A player error nobody asked about: the load that caused it reports it.
-      AppLog.w('player reported an error');
-      final url = ls.url;
-      if (url != null) {
-        if (ls.loadBusy) {
-          ls.errorWhileLoading = true; // the load is still going: it asks when done
-        } else if (!url.recovering) {
-          streams.onUrlError();
-        }
-      } else if (!ls.loadBusy && current != null && PlayableFinder.isRemoteEpisode(current)) {
-        unawaited(failures.onStreamCut());
-      } else if (!ls.loadBusy && current != null && online()?.isLanId(current.queueId) == true) {
-        unawaited(failures.onLanCut());
-      }
+      _onBroken(current, wasPaused);
       return;
     }
     if (wasPlaying && s == BackendState.paused) {
@@ -177,6 +168,67 @@ class PlaybackEvents {
       BackendState.error => AudioProcessingState.error,
       _ => AudioProcessingState.ready,
     });
+  }
+
+  /// A player that broke after its load (a failed load reports itself).
+  void _onBroken(Track? current, bool wasPaused) {
+    if (ls.loadBusy) {
+      ls.errorWhileLoading = true; // the load is still going: it asks when done
+      return;
+    }
+    final url = ls.url;
+    if (url != null) {
+      if (!url.recovering) {
+        bookmarks.save(); // a recovery that fails saves nothing
+        streams.onUrlError();
+      }
+    } else if (current == null) {
+      return;
+    } else if (wasPaused || !ls.playWhenReady) {
+      // Paused (also by the system): the item and its place stay, ▶ opens it again.
+      bookmarks.save();
+      publish(AudioProcessingState.ready);
+    } else if (PlayableFinder.isRemoteEpisode(current)) {
+      unawaited(failures.onStreamCut());
+    } else if (online()?.isLanId(current.queueId) == true) {
+      unawaited(failures.onLanCut());
+    } else {
+      unawaited(_onFileCut(current).catchError((Object e, StackTrace st) => AppLog.w('could not reopen "${current.title}"', e, st)));
+    }
+  }
+
+  ({int id, Duration at})? _cut;
+
+  /// Listened since the last break, and the position it was counted up to.
+  Duration _heard = Duration.zero, _last = Duration.zero;
+
+  /// Ten seconds really played (not a seek's jump): the broken ones before are forgotten.
+  void _countProgress(Duration p) {
+    final step = p - _last;
+    _last = p;
+    if (failures.cuts == 0) {
+      _heard = Duration.zero;
+    } else if (ps.backend == BackendState.playing && step > Duration.zero && step <= const Duration(seconds: 2)) {
+      _heard += step;
+      if (_heard >= const Duration(seconds: 10)) failures.cuts = 0;
+    }
+  }
+
+  /// A file broke while playing (deleted, corrupt, or the next one took the player down with it):
+  /// opened again where it was, once; broken again at the same place, it is skipped like a failed load.
+  Future<void> _onFileCut(Track t) async {
+    _heard = Duration.zero;
+    final at = ps.position;
+    final before = _cut;
+    _cut = (id: t.id, at: at);
+    bookmarks.save();
+    if (before == null || before.id != t.id || (at - before.at).abs() > const Duration(seconds: 10)) {
+      await loader.loadCurrent(play: ls.playWhenReady, startAt: at, sameTrack: true);
+      return;
+    }
+    _cut = null;
+    failures.cuts++;
+    await failures.onLoadFailure(PlaybackFailureReason.unplayable, t, ls.token, play: ls.playWhenReady);
   }
 
   Future<void> _onCompleted() async {
@@ -253,6 +305,7 @@ class PlaybackEvents {
   void onPosition(Duration p) {
     if (ls.waitingStream) return;
     ps.position = p;
+    _countProgress(p);
     final target = ls.seekTo;
     if (target != null && (p - target).abs() <= kSeekConfirm) ls.seekTo = null;
     final timing = ps.timing;

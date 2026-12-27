@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../core/podcast/podcast_models.dart';
 import 'stream_key.dart';
 import '../db/app_database.dart';
+import '../podcast/episode_info_store.dart';
 import 'podcast_prune.dart';
 import 'track_kinds.dart';
 import 'favorite_collections_repository.dart';
@@ -62,7 +63,10 @@ class NewEpisode {
 /// Subscriptions and their episodes. Downloaded episodes also live in
 /// `tracks` (kind 1); this class never touches music.
 class PodcastRepository with _PodcastPlayback {
-  PodcastRepository(this._db);
+  PodcastRepository(this._db, {this.info});
+
+  /// Keeps the feed's chapters and links; null where no feed is read.
+  final EpisodeInfoStore? info;
 
   @override
   final AppDatabase _db;
@@ -77,8 +81,8 @@ class PodcastRepository with _PodcastPlayback {
     int source = 0,
     String? sourceId,
     bool followed = true,
-  }) {
-    return _db.transaction(() async {
+  }) async {
+    final saved = await _db.transaction(() async {
       final existing = await (_db.select(
         _db.podcasts,
       )..where((p) => p.feedUrl.equals(feedUrl))).getSingleOrNull();
@@ -112,15 +116,28 @@ class PodcastRepository with _PodcastPlayback {
           ),
         );
       }
-      await upsertEpisodes(id, feed.episodes);
+      await _upsert(id, feed.episodes);
       return id;
     });
+    await _remember(saved, feed.episodes);
+    return saved;
   }
 
   /// Adds the episodes the podcast does not have yet (by `guid`) and brings the
   /// listed details of the others up to date. `played` and the download are
   /// never touched. Returns how many are new.
-  Future<int> upsertEpisodes(int podcastId, List<PodcastEpisodeInfo> list) {
+  Future<int> upsertEpisodes(int podcastId, List<PodcastEpisodeInfo> list) async {
+    final added = await _upsert(podcastId, list);
+    await _remember(podcastId, list);
+    return added;
+  }
+
+  Future<void> _remember(int podcastId, List<PodcastEpisodeInfo> list) async {
+    info?.sweep(() async => {for (final p in await _db.select(_db.podcasts).get()) p.id});
+    info?.feedRead(podcastId, list, await episodeGuids(podcastId));
+  }
+
+  Future<int> _upsert(int podcastId, List<PodcastEpisodeInfo> list) {
     return _db.transaction(() async {
       final have = {
         for (final e in await (_db.select(
@@ -246,8 +263,8 @@ class PodcastRepository with _PodcastPlayback {
   /// were downloaded, except the rows a playlist holds or the heart marks: those go back
   /// to streaming (or stay missing). Returns the file paths to delete: the caller
   /// deletes them (and only from the app's own folder).
-  Future<List<String>> unsubscribe(int podcastId) {
-    return _db.transaction(() async {
+  Future<List<String>> unsubscribe(int podcastId) async {
+    final files = await _db.transaction(() async {
       final feed = (await byId(podcastId))?.feedUrl;
       if (feed != null) await FavoriteCollectionsRepository(_db).remove(FavoriteCollectionsRepository.podcast, feed);
       final episodes = await (_db.select(
@@ -291,6 +308,8 @@ class PodcastRepository with _PodcastPlayback {
       )..where((p) => p.id.equals(podcastId))).go();
       return paths;
     });
+    await info?.forget(podcastId);
+    return files;
   }
 
   /// Podcast tracks (kind 1) that no episode points to and no playlist holds nor the heart marks.
@@ -443,6 +462,12 @@ class PodcastRepository with _PodcastPlayback {
       ..limit(limit);
     return q.watch().map((rows) => [for (final r in rows) NewEpisode(r.readTable(e), r.readTable(p))]);
   }
+
+  /// The episode whose library row is [trackId], as it changes.
+  Stream<PodcastEpisode?> watchByTrack(int trackId) => (_db.select(_db.podcastEpisodes)
+        ..where((e) => e.trackId.equals(trackId))
+        ..limit(1))
+      .watchSingleOrNull();
 
   @override
   Future<PodcastEpisode?> episodeById(int id) => (_db.select(

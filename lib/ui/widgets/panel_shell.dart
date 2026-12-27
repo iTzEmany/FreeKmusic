@@ -100,14 +100,17 @@ class PanelShell extends StatelessWidget {
           container: true,
           explicitChildNodes: true,
           label: context.l10n.panelsLabel,
-          child: Row(
-            spacing: CcDims.gap4,
-            children: [
-              for (final (i, tab) in tabs.indexed)
-                Expanded(
-                  child: _Tab(tab, selected: i == selected, compact: compact, onTap: () => onTab?.call(i)),
-                ),
-            ],
+          child: IntrinsicHeight( // a label on two lines makes the other tabs as tall
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: CcDims.gap4,
+              children: [
+                for (final (i, tab) in tabs.indexed)
+                  Expanded(
+                    child: _Tab(tab, selected: i == selected, compact: compact, onTap: () => onTab?.call(i)),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -145,8 +148,11 @@ class _Tab extends StatelessWidget {
     final icon = Icon(tab.icon, size: 20, color: selected ? cc.accent : cc.textMuted);
     final label = Text(
       tab.label,
-      maxLines: 1,
+      maxLines: compact ? 1 : 2,
       overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      // As in the mockup (and Material's own bar): a quarter of a phone cannot hold a word at 200%.
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
       style: Theme.of(context).textTheme.labelSmall?.copyWith(color: selected ? cc.text : cc.textMuted),
     );
     return MergeSemantics(

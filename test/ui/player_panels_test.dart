@@ -228,7 +228,7 @@ void main() {
     });
   }
 
-  testWidgets('a radio has no edge, and only the queue tab has content', (t) async {
+  testWidgets('the edge of a radio opens its own panels, none of a song', (t) async {
     t.view.physicalSize = const Size(411, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -239,15 +239,17 @@ void main() {
     ));
     await h.pump(t, const NowPlayingScreen());
     await _settle(t);
-    expect(_edge, findsNothing);
-    await t.tap(_queueButton);
+    await _tapEdge(t);
+    await _settle(t);
+    for (final label in ['Appena passati', 'Radio salvate', 'Simili']) {
+      expect(_tab(label), findsOneWidget, reason: label);
+    }
+    for (final label in ['Testo', 'Curiosità', 'Crediti']) {
+      expect(find.descendant(of: find.byType(PanelShell), matching: find.text(label)), findsNothing, reason: label);
+    }
+    await t.tap(_tab('Coda'));
     await _settle(t);
     expect(find.byType(QueueSheet), findsOneWidget);
-    for (final label in ['Testo', 'Curiosità', 'Crediti']) {
-      await t.tap(_tab(label));
-      await _settle(t);
-      expect(find.text('La radio in diretta non ha testo, curiosità o crediti.'), findsOneWidget, reason: label);
-    }
     await h.dispose(t);
   });
 

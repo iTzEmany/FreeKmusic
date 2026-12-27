@@ -133,7 +133,7 @@ Future<void> _favorite(
   );
 }
 
-Future<void> _share(
+Future<void> shareEpisode(
   BuildContext context,
   WidgetRef ref,
   PodcastEpisode e,
@@ -194,7 +194,7 @@ List<TrackActionGroup> episodeActionGroups(
       TrackAction(
         CatalogAction.share.icon,
         CatalogAction.share.label(l),
-        () => _share(context, ref, e, podcast),
+        () => shareEpisode(context, ref, e, podcast),
       ),
       TrackAction(
         Icons.info_outline_rounded,

@@ -3,7 +3,7 @@ import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_controls.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/widgets/mini_player.dart';
-import 'package:codecore/ui/widgets/radio_now.dart';
+import 'package:codecore/ui/screens/now_playing/radio_player.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,28 +43,27 @@ void main() {
   testWidgets('now playing for a radio: station, «In diretta», no seek bar, no shuffle or repeat',
       (tester) async {
     await play(tester, const NowPlayingScreen());
-    expect(find.text('Radio Alfa'), findsOneWidget);
+    expect(find.text('Radio Alfa'), findsNWidgets(2)); // under the disc and, without a logo, on it
     expect(find.text('In diretta'), findsOneWidget);
     expect(find.textContaining('MP3, 128 kbps'), findsOneWidget);
     expect(find.byType(NpSeekRow), findsNothing);
-    expect(find.byType(NpLiveRow), findsOneWidget);
+    expect(find.byType(RadioCover), findsOneWidget);
     expect(find.byIcon(Icons.repeat_rounded), findsNothing);
     expect(markIcon(Icons.favorite_border_rounded), findsOneWidget); // the station's heart (270.13)
     expect(find.byTooltip('Salva la radio'), findsOneWidget);
-    expect(find.text('Sito della radio'), findsOneWidget);
-    expect(find.text('R'), findsWidgets); // the initial, there is no favicon
+    expect(find.byTooltip('Sito della radio'), findsOneWidget);
     await h.dispose(tester);
   });
 
   testWidgets('the title on air takes the place of the name, the station goes below',
       (tester) async {
     await play(tester, const NowPlayingScreen());
-    expect(find.text('Cerca questo brano'), findsNothing);
+    expect(find.byTooltip('Cerca questo brano'), findsNothing);
     h.backend.titleC.add('Queen - Radio Ga Ga');
     await _settle(tester);
-    expect(find.text('Queen - Radio Ga Ga'), findsOneWidget);
-    expect(find.text('Radio Alfa'), findsOneWidget);
-    await tester.tap(find.text('Cerca questo brano'));
+    expect(find.text('Radio Ga Ga'), findsOneWidget);
+    expect(find.text('Queen'), findsOneWidget);
+    await tester.tap(find.byTooltip('Cerca questo brano'));
     await tester.pump();
     final container = ProviderScope.containerOf(tester.element(find.byType(NowPlayingScreen)));
     expect(container.read(searchPrefillProvider), 'Queen - Radio Ga Ga');
@@ -80,7 +79,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('the menu of a radio has only save, search and remove from the queue',
+  testWidgets('the menu of a radio is about the station: no playlist, no download',
       (tester) async {
     await play(tester, const NowPlayingScreen());
     await tester.tap(find.byIcon(Icons.more_vert_rounded));

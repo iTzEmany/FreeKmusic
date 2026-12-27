@@ -251,6 +251,7 @@ class SmartRow extends ConsumerWidget {
     super.key,
     required this.row,
     this.owned = false,
+    this.savedKey,
     required this.index,
     required this.selectionKey,
     required this.onArtistTap,
@@ -261,6 +262,9 @@ class SmartRow extends ConsumerWidget {
 
   /// Already in the library under another video: a check, never «+».
   final bool owned;
+
+  /// The stream saved from another video of this song: the mark reads «saved», not «your file».
+  final String? savedKey;
   final int index;
   final String selectionKey;
   final void Function(YtmArtistRef artist)? onArtistTap;
@@ -280,7 +284,7 @@ class SmartRow extends ConsumerWidget {
         ?.copyWith(color: cc.textMuted);
     return OnlineSongRow(
       result: r,
-      mark: MarkSubject.online(r, owned: owned, keys: [r.indexKey, for (final id in row.ids) if (id != r.id) downloadIndexKey(r.source, id)]),
+      mark: MarkSubject.online(r, owned: owned, keys: [r.indexKey, for (final id in row.ids) if (id != r.id) downloadIndexKey(r.source, id), ?savedKey]),
       selecting: pick.selecting,
       selected: pick.selected,
       position: pick.position,

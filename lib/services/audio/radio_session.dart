@@ -21,11 +21,13 @@ class RadioSession {
     required this.loadToken,
     required this.startList,
     required this.publishLoading,
+    required this.republish,
     required this.goIdle,
     required this.onFailure,
     required this.onAirChanged,
     required this.now,
     this.onRadioStart,
+    this.onAired,
   });
 
   /// Waits before the 1st, 2nd and 3rd new attempt when a radio stream drops.
@@ -53,6 +55,9 @@ class RadioSession {
   /// Makes [ids] the playing list from [index] and loads it.
   final Future<void> Function(List<QueueId> ids, int index) startList;
   final void Function() publishLoading;
+
+  /// A connection ended: the screens read [busy] again (a player already playing says nothing new).
+  final void Function() republish;
   final void Function() goIdle;
   final void Function(RadioStation station) onFailure;
 
@@ -61,6 +66,9 @@ class RadioSession {
   final DateTime Function() now;
   final void Function(RadioStation station)? onRadioStart;
 
+  /// Told each new non-empty «on air» text with its station.
+  final void Function(RadioStation station, String text)? onAired;
+
   String? _onAir;
   final _onAirController = StreamController<String?>.broadcast();
   int _retries = 0;
@@ -68,8 +76,14 @@ class RadioSession {
   /// A load or a reconnection is in flight: a drop is not new.
   bool busy = false;
   bool _stale = false;
+
+  /// The user paused while the stream was down or opening: no attempt until play.
+  bool _held = false;
   Timer? _retryTimer;
   Timer? _steadyTimer;
+
+  /// When the next attempt is due while the stream is down; null otherwise.
+  DateTime? retryAt;
   DateTime? _pausedAt;
   ({bool shuffle, PlayRepeat repeat})? _beforeRadio;
 
@@ -120,6 +134,20 @@ class RadioSession {
     _steadyTimer?.cancel();
     _steadyTimer = null;
     busy = false;
+    retryAt = null;
+    _held = false;
+  }
+
+  /// A load or a new attempt is pending.
+  bool get attempting => busy || (_retryTimer?.isActive ?? false);
+
+  /// The user paused: cancels what is pending, play connects again. False: nothing was.
+  bool hold() {
+    if (!attempting) return false;
+    cancelTimers();
+    _held = true;
+    _stale = true;
+    return true;
   }
 
   /// The handler goes idle: nothing of the session is left.
@@ -175,8 +203,13 @@ class RadioSession {
   /// The stream dropped or could not be opened: tries again after 2, 5 and
   /// 15 seconds, then gives up. It never jumps to another station.
   void scheduleRetry(RadioEntry radio, int token) {
+    if (_held) {
+      _stale = true;
+      return;
+    }
     if (_retries >= retryDelays.length) {
       _retries = 0;
+      retryAt = null;
       try {
         onFailure(radio.station);
       } on Object catch (e, st) {
@@ -189,6 +222,7 @@ class RadioSession {
     AppLog.w(
       'radio "${radio.station.name}" down, new attempt in ${delay.inSeconds}s',
     );
+    retryAt = now().add(delay);
     publishLoading();
     _retryTimer?.cancel();
     _retryTimer = Timer(delay, () {
@@ -201,14 +235,17 @@ class RadioSession {
   /// load that is no longer current: nothing escapes to the timer or to play().
   Future<void> reconnect(RadioEntry radio, int token) async {
     busy = true;
+    retryAt = null;
+    _held = false;
     try {
       publishLoading();
       await backend.loadUri(streamUri(radio.station));
-      if (token != loadToken()) return;
+      if (token != loadToken() || _held) return;
       busy = false;
       _stale = false;
       _pausedAt = null;
       await backend.play();
+      republish();
     } on Object catch (e, st) {
       AppLog.w('radio reconnection failed', e, st);
       if (token != loadToken()) return;
@@ -246,7 +283,9 @@ class RadioSession {
   void onStreamTitle(String? raw) {
     final radio = nowPlaying();
     if (radio == null) return;
-    _setOnAir(cleanIcyTitle(raw, radio.station.name));
+    final text = cleanIcyTitle(raw, radio.station.name);
+    _setOnAir(text);
+    if (text != null) onAired?.call(radio.station, text); // repeats are collapsed by the listener
   }
 
   void _setOnAir(String? value) {

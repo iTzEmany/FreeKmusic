@@ -102,7 +102,7 @@ class _StreamCardsWaitState extends ConsumerState<StreamCardsWait> {
       PlayerPanel.lyrics => const Skeleton.card(lines: 8, onCard: false),
       PlayerPanel.curiosity => const Skeleton.card(lines: 12, onCard: false),
       PlayerPanel.credits => const Skeleton.card(lines: 4, roles: true, onCard: false),
-      PlayerPanel.queue => const Skeleton.card(lines: 4, roles: true, onCard: false),
+      _ => const Skeleton.card(lines: 4, roles: true, onCard: false),
     },
   );
 

@@ -17,7 +17,12 @@ class NpPlayerColumn extends StatelessWidget {
     required this.onQueue,
     this.status,
     required this.footer,
+    this.scrollInfo = false,
   });
+
+  /// Large text on an episode: the cover goes and [info] with the seek row
+  /// scrolls, while the controls stay put.
+  final bool scrollInfo;
 
   final NpSource source;
   final Widget header, cover, seek;
@@ -32,10 +37,16 @@ class NpPlayerColumn extends StatelessWidget {
     child: Column(
       children: [
         header,
-        cover,
-        const SizedBox(height: CcDims.gap16),
-        ...info,
-        seek,
+        if (scrollInfo)
+          Expanded(
+            child: SingleChildScrollView(child: Column(children: [...info, seek])),
+          )
+        else ...[
+          cover,
+          const SizedBox(height: CcDims.gap16),
+          ...info,
+          seek,
+        ],
         const SizedBox(height: CcDims.gap8),
         NpControls(source: source),
         ?status,
@@ -88,9 +99,12 @@ class NpPhoneBody extends StatelessWidget {
 
 /// The top of the «Testo» sheet showing under the player: a tap or a drag up opens it.
 class LyricsEdge extends StatefulWidget {
-  const LyricsEdge({super.key, required this.onOpen});
+  const LyricsEdge({super.key, required this.onOpen, this.label});
 
   final VoidCallback onOpen;
+
+  /// What a screen reader calls it; null: the lyrics.
+  final String? label;
 
   @override
   State<LyricsEdge> createState() => _LyricsEdgeState();
@@ -106,7 +120,7 @@ class _LyricsEdgeState extends State<LyricsEdge> {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        label: l.lyricsEditorTitle,
+        label: widget.label ?? l.lyricsEditorTitle,
         hint: l.lyricsEdgeHint,
         child: GestureDetector(
           onVerticalDragStart: (_) => _moved = 0,

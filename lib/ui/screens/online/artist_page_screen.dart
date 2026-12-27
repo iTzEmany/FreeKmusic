@@ -382,7 +382,7 @@ class ArtistPageScreen extends ConsumerWidget {
           result: shelf.songs[i],
           index: start + i,
           selectionKey: SelectionKey.ytmArtistOf(artist.id),
-          ownedLocally: overlap.owns(shelf.songs[i]),
+          overlap: overlap,
           list: (
             songs: allSongs,
             context: PlayContext(PlayContextKind.artist, artist.name),

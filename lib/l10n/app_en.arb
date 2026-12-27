@@ -6621,5 +6621,102 @@
       }
     }
   },
-  "isFavoriteLabel": "in favourites"
+  "isFavoriteLabel": "in favourites",
+  "panelEpisode": "Episode",
+  "panelChapters": "Chapters",
+  "panelOtherEpisodes": "More episodes",
+  "skipBack15": "Back 15 seconds",
+  "skipAhead30": "Forward 30 seconds",
+  "chapterOf": "{n} of {total}",
+  "@chapterOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterNumber": "Chapter {n}",
+  "@chapterNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterPlaying": "Playing, {time} left",
+  "@chapterPlaying": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeNoDescription": "No description",
+  "episodeNoDescriptionHint": "The podcast did not write one for this episode.",
+  "episodeWebPage": "Episode page",
+  "goToPodcast": "Go to the podcast",
+  "episodeNext": "Next one",
+  "episodeStreaming": "streaming",
+  "episodeJumped": "Moved to {time}",
+  "@episodeJumped": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutSkipBack": "Back 15 seconds (episodes)",
+  "shortcutSkipAhead": "Forward 30 seconds (episodes)",
+  "radioOnAirNow": "On air now",
+  "radioSongOnAir": "Track on air",
+  "radioNoSong": "The radio does not say what it is playing.",
+  "radioWait": "One moment",
+  "radioWaitHint": "The track will show here as soon as the sound arrives.",
+  "radioConnecting": "Connecting…",
+  "radioLost": "Connection lost",
+  "radioRetryIn": "{seconds, plural, one{The radio stopped. Trying again in 1 second.} other{The radio stopped. Trying again in {seconds} seconds.}}",
+  "@radioRetryIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "radioLiveOn": "{name}, live",
+  "@radioLiveOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "panelAired": "Just aired",
+  "panelSimilar": "Similar",
+  "radioSimilarTitle": "Similar radios",
+  "radioSimilarWhy": "Same genre ({genre}) and same area ({country}).",
+  "@radioSimilarWhy": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSimilarNone": "No similar radios",
+  "radioAiredNone": "No tracks yet",
+  "radioAiredNote": "Only what aired while you were listening. Kept for 7 days, on this device only.",
+  "radioAiredOff": "Listening history is off: nothing is saved here.",
+  "radioAiredClear": "Clear",
+  "radioAiredClearAsk": "Clear “Just aired”?",
+  "radioNow": "Now",
+  "radioListening": "Playing",
+  "radioPickTitle": "Which track?",
+  "radioSongAlready": "It is already in your library",
+  "radioSearchFailed": "The search failed: check your connection.",
+  "radioInfo": "About the radio"
 }

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../services/audio/play_queue.dart' show PlayRepeat;
 
 /// A control of the player that not every source has; a missing one is not drawn.
-enum NpCap { speed, heart, shuffleRepeat, sleepTimer, resumeHere, karaokeMic, bars, volume }
+enum NpCap { speed, heart, shuffleRepeat, sleepTimer, resumeHere, karaokeMic, bars, volume, skip }
 
 /// What the player's widgets read and command: the local queue or the Jam.
 /// The getters take a [WidgetRef] so each widget watches only what it draws.
@@ -30,6 +30,15 @@ abstract class NpSource {
   /// local player's button (handed in: a source must not import it).
   Widget? shuffleButton(BuildContext context, Widget player);
   ({PlayRepeat mode, VoidCallback cycle})? repeat(BuildContext context, WidgetRef ref);
+
+  /// With [NpCap.skip]: 15 s back or 30 s ahead.
+  VoidCallback? skip(WidgetRef ref, {required bool forward}) => null;
+
+  /// A live stream that is down and waits to try again: ▶ becomes «Riprova».
+  bool lost(WidgetRef ref) => false;
+
+  /// What «Riprova» does.
+  VoidCallback? retry(BuildContext context, WidgetRef ref) => playPause(context, ref);
 
   /// The bottom row's left button.
   String devicesLabel(BuildContext context, {required bool jam});

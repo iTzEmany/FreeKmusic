@@ -1,4 +1,6 @@
 // 270.13: a heart for podcasts, a fact apart from «Segui».
+import 'dart:async';
+
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/data/backup/user_data.dart';
 import 'package:codecore/data/repositories/favorite_collections_repository.dart';
@@ -99,6 +101,34 @@ void main() {
     expect(shows.single.followed, isFalse);
     expect((await tester.runAsync(() => h.db.select(h.db.favoriteCollections).get()))!, hasLength(1));
     await tester.tap(find.byKey(const ValueKey('podcast-favorite')));
+    await _settle(tester);
+    expect((await tester.runAsync(() => h.db.select(h.db.favoriteCollections).get()))!, isEmpty);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Annulla» of the heart still works once the preview is gone', (tester) async {
+    final h = await Harness.create(tester);
+    const preview = PodcastPreview(feedUrl: _feed, feed: PodcastFeed(title: 'Storie di confine', episodes: []));
+    await h.pump(
+      tester,
+      const Scaffold(),
+      extraOverrides: [
+        podcastPreviewProvider.overrideWith((ref, key) async => preview),
+        podcastCoverSaverProvider.overrideWithValue((id, url) async => null),
+      ],
+    );
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(navigator.push(MaterialPageRoute<void>(
+      builder: (_) => const PodcastPreviewScreen(
+          listing: PodcastListing(origin: PodcastOrigin.apple, title: 'Storie di confine', feedUrl: _feed)),
+    )));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('podcast-favorite')));
+    await _settle(tester);
+    navigator.pop();
+    await _settle(tester);
+    expect(find.byType(PodcastPreviewScreen), findsNothing);
+    await tester.tap(find.text('Annulla'));
     await _settle(tester);
     expect((await tester.runAsync(() => h.db.select(h.db.favoriteCollections).get()))!, isEmpty);
     await h.dispose(tester);

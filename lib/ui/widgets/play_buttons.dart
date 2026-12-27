@@ -12,12 +12,16 @@ class PlayCircleButton extends StatelessWidget {
     this.playing = false,
     this.size = 56,
     this.tooltip,
+    this.icon,
   });
 
   final VoidCallback? onPressed;
   final bool playing;
   final double size;
   final String? tooltip;
+
+  /// In place of play/pause (a lost radio's «Riprova»).
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +47,7 @@ class PlayCircleButton extends StatelessWidget {
             child: SizedBox.square(
               dimension: size,
               child: Icon(
-                playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                icon ?? (playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
                 size: size * 0.6,
                 color: cc.onAccent,
               ),

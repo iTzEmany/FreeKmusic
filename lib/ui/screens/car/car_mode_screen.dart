@@ -52,7 +52,7 @@ class _CarModeScreenState extends ConsumerState<CarModeScreen> {
     final l = context.l10n;
     final texts = radio == null
         ? null
-        : radioTexts(l, radio, ref.watch(onAirProvider).value);
+        : radioTexts(l, radio, ref.watch(onAirProvider).value, radioLinkOf(ref));
 
     const controls = _CarControls();
     final info = _CarInfo(track: track, texts: texts);

@@ -180,6 +180,19 @@ void externalTests() {
     await h.dispose(tester);
   });
 
+  testWidgets('a matcher error leaves no waiting «+»: it saves the rows that were found', (tester) async {
+    await showExt(tester, _ext());
+    await emit(tester, 0, TrackReady.online(ytmSong('y0', 'One found')));
+    matcher.out.addError(const FormatException('boom'));
+    await turn(tester);
+    final mark = find.byType(LibraryMark).first;
+    await tester.tap(find.descendant(of: mark, matching: markIcon(Icons.add_circle_outline_rounded)));
+    await settle(tester);
+    expect(find.byTooltip('Cerco le canzoni, 33 %: tocca per fermare'), findsNothing);
+    await pumpUntil(tester, () => find.text('Annulla').evaluate().isNotEmpty, reason: 'the found row is saved');
+    await h.dispose(tester);
+  });
+
   testWidgets('a second tap stops the wait: nothing is saved when the matching ends', (tester) async {
     await showExt(tester, _ext());
     await emit(tester, 0, TrackReady.online(ytmSong('y0', 'One found')));

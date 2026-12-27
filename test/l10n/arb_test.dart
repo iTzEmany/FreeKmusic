@@ -18,6 +18,7 @@ const _sameAsItalian = {
   'offlineSection', // «Offline» in every language
   'offlineRowTitle', // «Offline: {size}», en/de/es/pt
   'karaoke',
+  'panelEpisode', // «Episodio» in es
   'densityLarge', // es, fr and pt
   'karaokePercent', // only a placeholder and a unit
   'searchTop100Title', // «Top 100, {country}» in every language

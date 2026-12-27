@@ -56,7 +56,7 @@ import 'providers/karaoke_video_providers.dart';
 import 'providers/library_providers.dart';
 import 'providers/open_files_providers.dart' show openFilesProvider;
 import 'providers/offline_providers.dart' show offlineRepositoryProvider, pruneOrphanOfflineMarks;
-import 'providers/podcast_providers.dart' show podcastRepositoryProvider;
+import 'providers/podcast_providers.dart' show episodeInfoStoreProvider, newEpisodeInfoStore, podcastRepositoryProvider;
 import 'providers/player_providers.dart';
 import 'providers/player_streams.dart' show audioHandlerProvider, playbackPersistenceProvider, playerErrorsProvider;
 import 'services/platform/window_title.dart';
@@ -78,6 +78,7 @@ import 'services/audio/media_control_labels.dart';
 import 'services/audio/just_audio_backend.dart';
 import 'services/audio/media_browse_tree.dart';
 import 'services/audio/online_entries.dart';
+import 'services/audio/radio_interruptions.dart';
 import 'services/audio/mpris_controls.dart';
 import 'services/audio/smtc_controls.dart';
 import 'services/audio/play_queue.dart';
@@ -95,6 +96,8 @@ import 'services/lyrics/romanization_cache.dart' show romanizationCacheFileName;
 import 'services/lyrics/translation_cache.dart' show translationCacheFileName;
 import 'services/perf/perf_probe.dart';
 import 'ui/screens/database_error_app.dart';
+import 'ui/screens/now_playing/episode_links.dart';
+import 'ui/screens/now_playing/episode_menu.dart';
 import 'data/repositories/stream_row_repository.dart';
 import 'data/repositories/track_write_repository.dart';
 import 'ui/screens/settings/registry/settings_registry.dart';
@@ -200,7 +203,8 @@ Future<void> main(List<String> args) async {
   final playlists = PlaylistRepository(db);
   final libraryQueries = LibraryQueries(db);
   final history = PlayHistoryRepository(db);
-  final podcasts = PodcastRepository(db);
+  final episodeInfo = newEpisodeInfoStore();
+  final podcasts = PodcastRepository(db, info: episodeInfo);
   final offline = OfflineRepository(db);
   final covers = CoverStore(
     Directory(await coversDir()),
@@ -373,6 +377,7 @@ Future<void> main(List<String> args) async {
   if (kPerfProbe) PerfProbe.mark('deviceNameAndCache', sinceMain);
   container = ProviderContainer(
     overrides: [
+      episodeLinksProvider.overrideWithValue(episodeLinks),
       sharedLinkOpenerProvider.overrideWithValue((c, r, s) => fireAndLog(handleSharedPage(c, r, s), 'open shared page')),
       trayAvailableProvider.overrideWithValue(trayService?.available ?? false),
       trayServiceProvider.overrideWithValue(trayService),
@@ -387,6 +392,7 @@ Future<void> main(List<String> args) async {
       libraryQueriesProvider.overrideWithValue(libraryQueries),
       playHistoryRepositoryProvider.overrideWithValue(history),
       podcastRepositoryProvider.overrideWithValue(podcasts),
+      episodeInfoStoreProvider.overrideWithValue(episodeInfo),
       offlineRepositoryProvider.overrideWithValue(offline),
       radioRepositoryProvider.overrideWithValue(radioRepo),
       settingsStoreProvider.overrideWithValue(settingsStore),
@@ -405,6 +411,9 @@ Future<void> main(List<String> args) async {
   );
   language.bind(() => container.read(settingsProvider).language);
   if (isAndroid) wireTaskRemoval(container, handler, save: persistence.flush); // the listener lives as long as the app
+  if (isAndroid) {
+    unawaited(wireRadioInterruptions(handler).catchError((Object e, StackTrace st) => AppLog.w('audio session: radio not held on interruptions', e, st)));
+  }
   // A language chosen later shows at once: buttons, loading subtitle, browse folders, tray menu.
   container.listen(settingsProvider.select((s) => s.language), (_, code) {
     handler.languageChanged(code);

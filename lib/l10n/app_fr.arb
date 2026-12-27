@@ -6828,5 +6828,102 @@
       }
     }
   },
-  "isFavoriteLabel": "dans les favoris"
+  "isFavoriteLabel": "dans les favoris",
+  "panelEpisode": "Épisode",
+  "panelChapters": "Chapitres",
+  "panelOtherEpisodes": "Autres épisodes",
+  "skipBack15": "Reculer de 15 secondes",
+  "skipAhead30": "Avancer de 30 secondes",
+  "chapterOf": "{n} sur {total}",
+  "@chapterOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterNumber": "Chapitre {n}",
+  "@chapterNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterPlaying": "En écoute, encore {time}",
+  "@chapterPlaying": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeNoDescription": "Aucune description",
+  "episodeNoDescriptionHint": "Le podcast n’en a pas écrit pour cet épisode.",
+  "episodeWebPage": "Page de l’épisode",
+  "goToPodcast": "Aller au podcast",
+  "episodeNext": "Le suivant",
+  "episodeStreaming": "en streaming",
+  "episodeJumped": "Déplacé à {time}",
+  "@episodeJumped": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutSkipBack": "Reculer de 15 secondes (épisodes)",
+  "shortcutSkipAhead": "Avancer de 30 secondes (épisodes)",
+  "radioOnAirNow": "À l’antenne",
+  "radioSongOnAir": "Titre à l’antenne",
+  "radioNoSong": "La radio n’indique pas ce qu’elle diffuse.",
+  "radioWait": "Un instant",
+  "radioWaitHint": "Le titre s’affichera ici dès que le son arrive.",
+  "radioConnecting": "Connexion…",
+  "radioLost": "Connexion perdue",
+  "radioRetryIn": "{seconds, plural, =0{La radio s’est arrêtée. Nouvel essai dans 0 seconde.} one{La radio s’est arrêtée. Nouvel essai dans {seconds} seconde.} other{La radio s’est arrêtée. Nouvel essai dans {seconds} secondes.}}",
+  "@radioRetryIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "radioLiveOn": "{name}, en direct",
+  "@radioLiveOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "panelAired": "Déjà diffusés",
+  "panelSimilar": "Similaires",
+  "radioSimilarTitle": "Radios similaires",
+  "radioSimilarWhy": "Même genre ({genre}) et même zone ({country}).",
+  "@radioSimilarWhy": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSimilarNone": "Aucune radio similaire",
+  "radioAiredNone": "Aucun titre pour l’instant",
+  "radioAiredNote": "Seulement ce qui est passé pendant votre écoute. Gardé 7 jours, sur cet appareil uniquement.",
+  "radioAiredOff": "L’historique d’écoute est désactivé : rien n’est enregistré ici.",
+  "radioAiredClear": "Vider",
+  "radioAiredClearAsk": "Vider « Déjà diffusés » ?",
+  "radioNow": "En cours",
+  "radioListening": "En écoute",
+  "radioPickTitle": "Quel titre ?",
+  "radioSongAlready": "Déjà dans votre bibliothèque",
+  "radioSearchFailed": "La recherche a échoué : vérifiez la connexion.",
+  "radioInfo": "Infos sur la radio"
 }

@@ -9,6 +9,8 @@ class MediaControlLabels {
     required this.play,
     required this.pause,
     required this.next,
+    required this.rewind,
+    required this.forward,
   });
 
   /// The package's own buttons (English labels): the default until the app sets its language.
@@ -17,6 +19,8 @@ class MediaControlLabels {
     play: MediaControl.play,
     pause: MediaControl.pause,
     next: MediaControl.skipToNext,
+    rewind: MediaControl.rewind,
+    forward: MediaControl.fastForward,
   );
 
   static final _cache = <String, MediaControlLabels>{};
@@ -30,6 +34,8 @@ class MediaControlLabels {
         play: MediaControl.play.copyWith(label: l.play),
         pause: MediaControl.pause.copyWith(label: l.pause),
         next: MediaControl.skipToNext.copyWith(label: l.nextTrack),
+        rewind: MediaControl.rewind.copyWith(label: l.skipBack15),
+        forward: MediaControl.fastForward.copyWith(label: l.skipAhead30),
       );
     });
   }
@@ -38,4 +44,8 @@ class MediaControlLabels {
   final MediaControl play;
   final MediaControl pause;
   final MediaControl next;
+
+  /// Episodes only: 15 s back and 30 s ahead.
+  final MediaControl rewind;
+  final MediaControl forward;
 }

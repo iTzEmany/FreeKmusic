@@ -276,7 +276,8 @@ class TrackWriteRepository {
 
   /// Sets the favourite flag of many tracks in one transaction. A heart put on is dated (`favorited_at`)
   /// and clears the `favoriteStream` tombstone; one taken off a streamed row leaves it (D-708).
-  Future<void> setFavoriteMany(List<int> ids, bool value) async {
+  /// [keepDate]: a heart given back by an undo keeps its old date.
+  Future<void> setFavoriteMany(List<int> ids, bool value, {bool keepDate = false}) async {
     if (ids.isEmpty) return;
     await _db.transaction(() async {
       for (final chunk in chunked(ids)) {
@@ -286,7 +287,7 @@ class TrackWriteRepository {
               ..where(changing & _db.tracks.kind.equals(kStreamKind)))
             .map((r) => r.read(_db.tracks.path)!)
             .get();
-        if (value) {
+        if (value && !keepDate) {
           await (_db.update(_db.tracks)..where((t) => changing)).write(TracksCompanion(favoritedAt: Value(nowMs())));
         }
         await (_db.update(_db.tracks)..where((t) => t.id.isIn(chunk))).write(

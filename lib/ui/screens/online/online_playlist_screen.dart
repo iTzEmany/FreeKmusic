@@ -112,7 +112,8 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
 
   ({double? done, VoidCallback toggle})? _matching(List<TrackMatch> matches) {
     final pending = matches.whereType<TrackPending>().length;
-    if (!_external || pending == 0) return null;
+    // A failed matcher sends nothing more: the «+» must not wait for it.
+    if (!_external || pending == 0 || ref.read(onlineMatchesProvider(widget.source)).hasError) return null;
     return (done: _saveAll ? 1 - pending / matches.length : null, toggle: () => setState(() => _saveAll = !_saveAll));
   }
 

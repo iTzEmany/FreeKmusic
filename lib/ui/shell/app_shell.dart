@@ -17,7 +17,8 @@ import '../../providers/karaoke_providers.dart' show karaokeReminderProvider, se
 import '../../providers/permission_providers.dart';
 import '../../services/audio/codecore_audio_handler.dart' show PlaybackFailureReason;
 import '../../providers/player_providers.dart';
-import '../../providers/player_streams.dart' show playerFailuresProvider;
+import '../../data/repositories/track_kinds.dart' show isEpisodeTrack;
+import '../../providers/player_streams.dart' show audioHandlerProvider, playerFailuresProvider;
 import '../../providers/pending_playlist_adds.dart';
 import '../../providers/preview_providers.dart';
 import '../../providers/shuffle_plus_providers.dart';
@@ -134,10 +135,19 @@ class AppShell extends ConsumerWidget {
       }
     }
 
+    void skipEpisode({required bool forward}) {
+      final h = ref.read(audioHandlerProvider);
+      if (!isEpisodeTrack(h.currentTrack)) return;
+      forward ? h.fastForward() : h.rewind();
+    }
+
     final k = shortcutBindings({
       ShortcutAction.playPause: ctrl.togglePlayPause,
       ShortcutAction.previous: ctrl.previous,
       ShortcutAction.next: ctrl.next,
+      // Episodes only: a song keeps its place.
+      ShortcutAction.skipBack: () => skipEpisode(forward: false),
+      ShortcutAction.skipAhead: () => skipEpisode(forward: true),
       ShortcutAction.volumeDown: () => bump(-0.05),
       ShortcutAction.volumeUp: () => bump(0.05),
       ShortcutAction.back: () => stack().back(),

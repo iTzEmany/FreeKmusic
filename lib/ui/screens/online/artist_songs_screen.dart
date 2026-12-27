@@ -66,7 +66,7 @@ class ArtistSongsScreen extends ConsumerWidget {
                 context: PlayContext(PlayContextKind.artist, artist.name),
                 listKey: listKey,
               ),
-              ownedLocally: overlap.owns(songs[i]),
+              overlap: overlap,
             ),
           )
         else if (page.hasError)

@@ -39,7 +39,8 @@ class _JamPanelsState extends ConsumerState<JamPanels> {
       PlayerPanel.lyrics => (Icons.subtitles_rounded, l.lyrics),
       PlayerPanel.curiosity => (Icons.lightbulb_rounded, l.fieldCuriosity),
       PlayerPanel.credits => (Icons.person_rounded, l.enrichPartCredits),
-      PlayerPanel.queue => (CatalogAction.queuePanel.icon, l.queue),
+      // The panels of an episode or a radio: the Jam has none.
+      _ => (CatalogAction.queuePanel.icon, l.queue),
     };
   }
 
@@ -89,7 +90,7 @@ class _JamPanelsState extends ConsumerState<JamPanels> {
         // A LAN library item has a video id too, but asking about it would hit the network.
         top: CoverLine(videoId: item.selfFetchable || ref.watch(jamProvider.select((j) => j.remote)) ? item.videoId : null),
       ),
-      PlayerPanel.credits || PlayerPanel.queue => CreditsPanel.shared(key: key, meta: data),
+      _ => CreditsPanel.shared(key: key, meta: data),
     };
   }
 
@@ -98,9 +99,9 @@ class _JamPanelsState extends ConsumerState<JamPanels> {
     docked: widget.docked,
     onClose: widget.onClose,
     selected: widget.panel.index,
-    onTab: (i) => widget.onPanel(PlayerPanel.values[i]),
+    onTab: (i) => widget.onPanel(kSongPanels[i]),
     tabs: [
-      for (final p in PlayerPanel.values) PanelTab(icon: _tab(p).$1, label: _tab(p).$2),
+      for (final p in kSongPanels) PanelTab(icon: _tab(p).$1, label: _tab(p).$2),
     ],
     child: _page(),
   );
