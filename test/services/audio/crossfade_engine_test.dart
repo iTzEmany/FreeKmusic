@@ -122,6 +122,15 @@ void main() {
     expect(fakes[0].playing, isTrue);
   });
 
+  test('the other player breaking calls the fade off; the current track goes on', () async {
+    await aThenB();
+    fakes[1].stateC.add(BackendState.error);
+    await pump();
+    await at(94);
+    expect(ticks.timers, isEmpty);
+    expect(fakes[0].playing, isTrue);
+  });
+
   test('no fade before the last 6 s, then it starts exactly there', () async {
     await aThenB();
     await at(93);

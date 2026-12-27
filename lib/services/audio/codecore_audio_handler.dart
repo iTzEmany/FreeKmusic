@@ -339,7 +339,7 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, EpisodeSki
   late final RadioSession _radio = RadioSession(
     backend: _backend, queue: _queue, online: () => online, nowPlaying: () => _radioNow, queueRadio: () => _queueRadio,
     loadToken: () => _ls.token, startList: (ids, index) => _ctl.startList(ids, index),
-    publishLoading: () => _publish(AudioProcessingState.loading), goIdle: () => unawaited(_failures.goIdle()),
+    publishLoading: () => _publish(AudioProcessingState.loading), republish: () => _publish(playbackState.value.processingState), goIdle: () => unawaited(_failures.goIdle()),
     onFailure: (station) => onError(PlaybackFailure(station.name, PlaybackFailureReason.radioUnavailable)),
     onAirChanged: () {
       final t = _ps.current;

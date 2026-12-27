@@ -14,6 +14,7 @@ import 'load_failure_policy.dart';
 import 'load_state.dart';
 import 'online_entries.dart';
 import 'playable_finder.dart';
+import 'playback_failure.dart';
 import 'player_state.dart';
 import 'queue_editor.dart';
 import 'radio_session.dart';
@@ -145,10 +146,11 @@ class PlaybackEvents {
     final station = radioNow();
     final current = ps.current;
     if (station != null) {
+      // A failed (re)connection says idle: the session decides what is shown, the service must not stop.
+      if (s == BackendState.idle && radio.attempting) return;
       if (radio.onBackendState(station, s, wasPlaying: wasPlaying, wasLive: wasLive)) return;
     } else if (s == BackendState.error) {
-      // A player error nobody asked about: the load that caused it reports it.
-      AppLog.w('player reported an error');
+      // A failed load reports itself: this is a player that broke later.
       final url = ls.url;
       if (url != null) {
         if (ls.loadBusy) {
@@ -160,6 +162,8 @@ class PlaybackEvents {
         unawaited(failures.onStreamCut());
       } else if (!ls.loadBusy && current != null && online()?.isLanId(current.queueId) == true) {
         unawaited(failures.onLanCut());
+      } else if (!ls.loadBusy && current != null) {
+        unawaited(_onFileCut(current).catchError((Object e, StackTrace st) => AppLog.w('could not reopen "${current.title}"', e, st)));
       }
       return;
     }
@@ -177,6 +181,23 @@ class PlaybackEvents {
       BackendState.error => AudioProcessingState.error,
       _ => AudioProcessingState.ready,
     });
+  }
+
+  ({int id, Duration at})? _cut;
+
+  /// A file broke while playing (deleted, corrupt, or the next one took the player down with it):
+  /// opened again where it was, once; broken again at the same place, it is skipped like a failed load.
+  Future<void> _onFileCut(Track t) async {
+    final at = ps.position;
+    final before = _cut;
+    _cut = (id: t.id, at: at);
+    bookmarks.save();
+    if (before == null || before.id != t.id || (at - before.at).abs() > const Duration(seconds: 10)) {
+      await loader.loadCurrent(play: ls.playWhenReady, startAt: at, sameTrack: true);
+      return;
+    }
+    _cut = null;
+    await failures.onLoadFailure(PlaybackFailureReason.unplayable, t, ls.token, play: ls.playWhenReady);
   }
 
   Future<void> _onCompleted() async {

@@ -21,6 +21,7 @@ class RadioSession {
     required this.loadToken,
     required this.startList,
     required this.publishLoading,
+    required this.republish,
     required this.goIdle,
     required this.onFailure,
     required this.onAirChanged,
@@ -54,6 +55,9 @@ class RadioSession {
   /// Makes [ids] the playing list from [index] and loads it.
   final Future<void> Function(List<QueueId> ids, int index) startList;
   final void Function() publishLoading;
+
+  /// A connection ended: the screens read [busy] again (a player already playing says nothing new).
+  final void Function() republish;
   final void Function() goIdle;
   final void Function(RadioStation station) onFailure;
 
@@ -241,6 +245,7 @@ class RadioSession {
       _stale = false;
       _pausedAt = null;
       await backend.play();
+      republish();
     } on Object catch (e, st) {
       AppLog.w('radio reconnection failed', e, st);
       if (token != loadToken()) return;

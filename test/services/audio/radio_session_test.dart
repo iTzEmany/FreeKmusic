@@ -52,6 +52,7 @@ void main() {
       loadToken: () => token,
       startList: (ids, i) async => started.add(([for (final q in ids) q.value], i)),
       publishLoading: () => loadings++,
+      republish: () {},
       goIdle: () => idles++,
       onFailure: (s) => failures.add(s.id),
       onAirChanged: () => airChanges++,
@@ -146,6 +147,7 @@ void main() {
         loadToken: () => token,
         startList: (ids, i) async {},
         publishLoading: publishLoading ?? () => loadings++,
+        republish: () {},
         goIdle: () => idles++,
         onFailure: onFailure ?? (s) => failures.add(s.id),
         onAirChanged: () {},
@@ -334,6 +336,7 @@ void main() {
         publishLoading: () {
           if (calls++ == 0) throw StateError('publish failed');
         },
+        republish: () {},
         goIdle: () {},
         onFailure: (_) {},
         onAirChanged: () {},

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart' show Track;
+import '../../data/repositories/track_kinds.dart' show kEpisodeKind;
 import '../../l10n/app_localizations.dart' show AppLocalizations;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/library_providers.dart' show recentlyAddedTracksProvider;
@@ -77,7 +78,10 @@ class EmptyPlayerBody extends ConsumerWidget {
             accent: true,
             icon: Icons.play_arrow_rounded,
             title: l.playerResumeLastQueue,
-            subtitle: l.playerResumeLastQueueSub(songName(last.first), l.tracksCount(last.count)),
+            // An episode is not a «brano»: its name and podcast say enough.
+            subtitle: last.first.kind == kEpisodeKind
+                ? songName(last.first)
+                : l.playerResumeLastQueueSub(songName(last.first), l.tracksCount(last.count)),
             onTap: ctrl.resumeLastQueue,
           ),
         _Tile(

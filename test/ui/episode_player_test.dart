@@ -15,6 +15,7 @@ import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:codecore/ui/widgets/skip_icon.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/ui/widgets/track_art.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
@@ -303,6 +304,9 @@ void main() {
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
+    // The head of the sheet: cover, title and podcast.
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Voci di costa')), findsOneWidget);
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.byType(TrackArt)), findsOneWidget);
     await h.dispose(t);
   });
 

@@ -79,5 +79,5 @@ Future<void> _playerMenu(BuildContext context, WidgetRef ref, Track track, {Offs
     ]),
   ];
   if (at != null) return showContextMenu(context, at, menuGroups(groups));
-  await showTrackActionGroups(context, groups, title: e.title);
+  await showTrackActionGroups(context, groups, header: trackMenuHeader(track, line: podcast.title));
 }

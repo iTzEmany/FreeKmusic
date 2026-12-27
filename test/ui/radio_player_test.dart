@@ -344,6 +344,8 @@ void main() {
     final f = await _open(t);
     await t.tap(find.byIcon(Icons.more_vert_rounded));
     await f.settle(t);
+    // The head of the sheet says where the station is from and how it sounds.
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.textContaining('AAC, 128 kbps')), findsOneWidget);
     for (final label in ['Cerca questo brano', 'Sito della radio', 'Informazioni sulla radio', 'Rimuovi dalla coda']) {
       expect(find.text(label), findsWidgets, reason: label);
     }

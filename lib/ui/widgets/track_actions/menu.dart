@@ -143,7 +143,11 @@ Future<void> showTrackActions(
     await showTrackActionGroups(
       sheetContext,
       withExtra(build()),
-      header: _TrackHeader(track: track, downloadKey: key.startsWith('#') ? null : key),
+      header: _TrackHeader(
+        track: track,
+        downloadKey: key.startsWith('#') ? null : key,
+        line: _stationLine(container.read(onlineEntriesProvider)?.radioOf(QueueId(track.id))?.station),
+      ),
       refresh: changed,
       regroup: () => withExtra(build()),
     );
@@ -157,6 +161,16 @@ Future<void> showTrackActions(
     changed.dispose();
   }
 }
+
+/// «Liguria, AAC, 128 kbps», or null for what is not a station (or says nothing of itself).
+String? _stationLine(RadioStation? s) {
+  if (s == null) return null;
+  final line = [s.state, radioQualityLine(s)].where((e) => e.isNotEmpty).join(', ');
+  return line.isEmpty ? null : line;
+}
+
+/// The head of a track sheet, for a menu with entries of its own (the episode's).
+Widget trackMenuHeader(Track track, {String? line}) => _TrackHeader(track: track, line: line);
 
 /// [groups] as the entries of a pointer menu.
 List<List<MenuAction>> menuGroups(List<TrackActionGroup> groups) => [

@@ -105,6 +105,33 @@ void main() {
     expect(await title(null), withSubtitle);
   });
 
+  // The test font is as wide as it is tall: 145 % is checked on the phone.
+  testWidgets('a long tab label goes on two lines and the tabs stay level', (t) async {
+    await _pump(
+      t,
+      const PanelShell(
+        tabs: [
+          PanelTab(icon: Icons.history_rounded, label: 'Appena passati'),
+          PanelTab(icon: Icons.radio_rounded, label: 'Radio salvate'),
+          PanelTab(icon: Icons.bar_chart_rounded, label: 'Simili'),
+          PanelTab(icon: Icons.queue_music_rounded, label: 'Coda'),
+        ],
+        child: SizedBox(),
+      ),
+    );
+    t.view.physicalSize = const Size(420, 800); // the test font's letters are as wide as they are tall
+    await t.pump();
+    for (final label in ['Appena passati', 'Radio salvate']) {
+      expect(t.renderObject<RenderParagraph>(find.text(label)).didExceedMaxLines, isFalse, reason: label);
+    }
+    final heights = [
+      for (final label in ['Appena passati', 'Coda'])
+        t.getSize(find.ancestor(of: find.text(label), matching: find.byType(InkWell))).height,
+    ];
+    expect(heights.first, heights.last);
+    expect(t.getSize(find.text('Appena passati')).height, greaterThan(t.getSize(find.text('Coda')).height));
+  });
+
   testWidgets('header, selected tab, 48 dp targets, tab and close callbacks', (t) async {
     final semantics = t.ensureSemantics();
     var closed = 0;

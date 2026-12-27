@@ -56,6 +56,16 @@ void main() {
       ..onItemFailed = failed.add;
   });
 
+  test('a player that breaks reports the item once', () async {
+    await out.apply(st());
+    backend.stateC
+      ..add(BackendState.error)
+      ..add(BackendState.error);
+    await pumpEventQueue();
+    expect(failed, hasLength(1));
+    await out.dispose();
+  });
+
   test('the sleep timer gain scales the shared volume and comes back only once silent', () async {
     await out.apply(st());
     await out.setGain(0.5);

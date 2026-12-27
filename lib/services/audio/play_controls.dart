@@ -142,7 +142,10 @@ class PlayControls {
       republish();
       return;
     }
-    if (ps.current == null || ps.backend == BackendState.idle || ps.backend == BackendState.completed) {
+    if (ps.current == null ||
+        ps.backend == BackendState.idle ||
+        ps.backend == BackendState.completed ||
+        (ps.backend == BackendState.error && radioNow() == null)) { // a radio resumes below
       await loader.loadCurrent(play: true);
       return;
     }

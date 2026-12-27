@@ -362,6 +362,7 @@ class TrackLoader {
     windowChanged(); // the load dropped the backend's window
     // Loaded and started: a backend error from here on is a playback error, not a load one.
     if (token == ls.token) ls.waitingStream = ls.loadBusy = false;
+    if (plan.radio != null && token == ls.token) radio.republish(); // «connecting» is over
   }
 
   /// A load that threw: a newer load, a retry, or the failure the user is told of.
