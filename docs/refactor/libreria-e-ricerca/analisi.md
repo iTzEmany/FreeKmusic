@@ -891,3 +891,177 @@ Decisione dell'utente successiva alla richiesta: **Etichette tolte del tutto, ta
 - Nessuna prova eseguita: F-1866, F-1868 e il salto della Cronologia sono dedotti dal codice.
 - `decisioni.md` cercato per argomento, non letto tutto: una decisione con parole insolite può mancare.
 - F-1695 (cuore degli episodi perso in «Unisci»): coerente con il codice letto, non eseguito.
+
+## Esito
+
+Stato reale per ogni reperto, scritto dalla fase 271 (fasi 259-269 in `../../storico/fasi/`, note di deviazione nel file di ciascuna). «270, da confermare» = lo scrive chi chiude la fase 270.
+
+| F-NN | Fase | Stato | Note |
+|---|---|---|---|
+| Rete (test di caratterizzazione) | 259 | fatto | base misurata in `misure.md` |
+| F-1598 | 263 | fatto | ripreso da giro-natale: ciò che stava solo in «Tutto» è nei pulsanti (263.2) |
+| F-1599 | — | caduto | non serve più: con «Tutto» tolto non c’è una scheda da ricordare (F-1749) |
+| F-1600 | 263 | fatto | ripreso da giro-natale: via `libraryAll` e i riferimenti a «Tutto» (263.7) |
+| F-1601 | 263 | fatto | ripreso da giro-natale: la lente cerca in tutto il salvato, brani compresi (263.6) |
+| F-1665 | 260 | fatto | liste `tags`/`tagged` vuote in uscita, ignorate in entrata (260.3) |
+| F-1666 | 260 | fatto | liste `tags`/`tagged` vuote in uscita, ignorate in entrata (260.3) |
+| F-1667 | — | caduto | come scritto: tabelle eliminate, nessuna conversione; valgono F-1871..F-1873 e le loro prove |
+| F-1668 | — | caduto | come scritto: tabelle eliminate, nessuna conversione; valgono F-1871..F-1873 e le loro prove |
+| F-1669 | — | caduto | come scritto: tabelle eliminate, nessuna conversione; valgono F-1871..F-1873 e le loro prove |
+| F-1670 | — | caduto | come scritto: tabelle eliminate, nessuna conversione; valgono F-1871..F-1873 e le loro prove |
+| F-1671 | — | caduto | come scritto: tabelle eliminate, nessuna conversione; valgono F-1871..F-1873 e le loro prove |
+| F-1672 | — | caduto | come scritto: tabelle eliminate, nessuna conversione; valgono F-1871..F-1873 e le loro prove |
+| F-1673 | — | caduto | come scritto: tabelle eliminate, nessuna conversione; valgono F-1871..F-1873 e le loro prove |
+| F-1674 | — | caduto | come scritto: tabelle eliminate, nessuna conversione; valgono F-1871..F-1873 e le loro prove |
+| F-1675 | — | caduto | come scritto: tabelle eliminate, nessuna conversione; valgono F-1871..F-1873 e le loro prove |
+| F-1676 | 260 | fatto |  |
+| F-1677 | 260 | fatto |  |
+| F-1678 | — | caduto | senza lavoro: le regole `tag:` spariscono |
+| F-1679 | 260 | fatto |  |
+| F-1680 | 260 | fatto |  |
+| F-1681 | 268 | fatto |  |
+| F-1682 | 268 | fatto |  |
+| F-1683 | 268 | fatto |  |
+| F-1684 | 268 | fatto |  |
+| F-1685 | 268 | fatto |  |
+| F-1686 | 268 | verificato senza modifiche | la tabella degli ascolti non si limita (Statistiche usa i dati vecchi); la Cronologia legge a blocchi |
+| F-1687 | 268 | fatto | «Svuota» e «Rimuovi» valgono su questo dispositivo e non tornano con la sincronizzazione (268.2) |
+| F-1688 | — | verificato senza modifiche | il Registro è già limitato a 30 giorni |
+| F-1689 | — | verificato senza modifiche | griglia e densità restano sul dispositivo (D-739) |
+| F-1690 | 261 | fatto |  |
+| F-1691 | 261 | fatto |  |
+| F-1692 | 261 | fatto |  |
+| F-1693 | 266 | fatto |  |
+| F-1694 | 266 | fatto |  |
+| F-1695 | 266 | fatto |  |
+| F-1696 | — | rinviato | iscrizioni e radio salvate non si sincronizzano: fuori ambito, viaggiano nei backup |
+| F-1697 | 266, 267 | verificato senza modifiche | le due letture dei salvati sono riusate, nessun dato cambia |
+| F-1698 | 265 | fatto | ricerche recenti solo in Musica (265.2) |
+| F-1700 | 265 | fatto | Cerca c’è anche senza YouTube, con Podcast e Radio |
+| F-1701 | 265 | fatto | Cerca c’è anche senza YouTube, con Podcast e Radio |
+| F-1702 | 265 | fatto | Cerca c’è anche senza YouTube, con Podcast e Radio |
+| F-1703 | 265 | fatto |  |
+| F-1704 | 265 | fatto |  |
+| F-1705 | 265 | fatto |  |
+| F-1706 | 266 | fatto |  |
+| F-1707 | 266 | fatto |  |
+| F-1708 | 266 | fatto |  |
+| F-1709 | 266 | fatto |  |
+| F-1710 | 266 | fatto |  |
+| F-1711 | — | caduto | OPML: fuori richiesta |
+| F-1712 | 267 | fatto |  |
+| F-1713 | 267 | fatto | il nome; la regione resta una scelta a mano |
+| F-1714 | 267 | fatto |  |
+| F-1715 | 267 | fatto |  |
+| F-1716 | 267 | fatto |  |
+| F-1717 | 267 | fatto |  |
+| F-1718 | — | caduto | lingue, registrazione, ascoltate di recente: fuori richiesta |
+| F-1719 | 267 | fatto |  |
+| F-1720 | 265 | fatto | riga «Sei offline» comune; la rete si legge solo su Android |
+| F-1721 | 266 | fatto |  |
+| F-1722 | 266 | fatto |  |
+| F-1723 | 267 | verificato senza modifiche | Android Auto, widget e scorciatoie non toccati |
+| F-1724 | 265 | fatto |  |
+| F-1725 | 265 | fatto |  |
+| F-1726 | 265 | fatto | idee 2 e 4; la 1 (top mondiale) e la 3 (nuove uscite) cadute |
+| F-1727 | 265, 271 | fatto | codice (265.4) e righe FE (271.4); le decisioni superate le segna il task 271.5 |
+| F-1740 | 263 | fatto |  |
+| F-1741 | 263 | fatto |  |
+| F-1742 | 264 | fatto | Cestino in Impostazioni › Libreria (264.7) |
+| F-1743 | 263 | fatto |  |
+| F-1744 | 263 | fatto |  |
+| F-1745 | 263 | fatto |  |
+| F-1746 | 263 | fatto |  |
+| F-1747 | 263 | fatto |  |
+| F-1748 | 263 | fatto |  |
+| F-1749 | 263 | verificato senza modifiche | nessun ripristino della scheda, né ricarica o «in cima»: nulla da perdere |
+| F-1750 | 263 | verificato senza modifiche | nessun ripristino della scheda, né ricarica o «in cima»: nulla da perdere |
+| F-1751 | 263 | fatto |  |
+| F-1752 | 263 | fatto |  |
+| F-1753 | 263 | fatto |  |
+| F-1754 | 261 | fatto |  |
+| F-1755 | 261, 264 | fatto |  |
+| F-1756 | 261, 264 | fatto |  |
+| F-1757 | 261 | fatto |  |
+| F-1758 | 261 | fatto |  |
+| F-1759 | 264 | fatto |  |
+| F-1760 | 264 | fatto |  |
+| F-1761 | 264 | fatto | solo la pagina del genere; album e artista restano senza ordine né ricerca, per scelta |
+| F-1762 | 263, 264 | fatto |  |
+| F-1763 | 264 | fatto | gli accenti li ignora chi filtra; cronologia delle ricerche solo nella lente |
+| F-1764 | — | verificato senza modifiche | informativo: le fasi 254 e 256 sono venute prima |
+| F-1765 | 268 | fatto |  |
+| F-1766 | 268 | fatto |  |
+| F-1767 | 268 | fatto |  |
+| F-1768 | 268 | fatto |  |
+| F-1769 | 268 | fatto | la Cronologia non ha classifiche: restano a Statistiche |
+| F-1770 | 263 | fatto |  |
+| F-1780 | 262 | fatto |  |
+| F-1781 | 262 | fatto |  |
+| F-1782 | 262–268 | fatto | campo comune sotto il titolo (`PageSearchBar`) |
+| F-1783 | 262 | fatto | guardia: 270.3 |
+| F-1784 | — | caduto | una riga comune per gli elenchi non-brano non si fa |
+| F-1785 | 262, 270 | 270, da confermare | altezze che crescono col testo fatte (262.2); resta il controllo, con l’ora tagliata al 200 % nella Cronologia con «× N» |
+| F-1786 | 262 | fatto | ricontrollo: 270.6 |
+| F-1787 | 262 | fatto | ricontrollo: 270.6 |
+| F-1788 | 262 | fatto | ricontrollo: 270.6 |
+| F-1789 | 266 | fatto | griglia a sliver, 10 voci per volta |
+| F-1790 | 270 | 270, da confermare |  |
+| F-1791 | 262, 270 | 270, da confermare | le sei schermate di 262.6 sono fatte; le altre: 270.5 |
+| F-1792 | 270 | 270, da confermare |  |
+| F-1793 | 262 | fatto |  |
+| F-1794 | 262 | fatto |  |
+| F-1795 | 262 | fatto |  |
+| F-1796 | 261, 264 | fatto | un solo «Ordina per» su una riga |
+| F-1797 | 268 | fatto |  |
+| F-1798 | 269 | fatto |  |
+| F-1799 | 263 | fatto | è la schermata «Playlist» comune, aperta anche dalla Home |
+| F-1800 | 268 | fatto |  |
+| F-1801 | 262 | fatto |  |
+| F-1830 | 269 | fatto |  |
+| F-1831 | 256 | fatto | task 256.8, prima di questo refactor |
+| F-1832 | 270 | 270, da confermare |  |
+| F-1833 | 260 | fatto |  |
+| F-1834 | 260 | fatto |  |
+| F-1835 | 270 | 270, da confermare |  |
+| F-1836 | 270 | 270, da confermare |  |
+| F-1837 | 267 | fatto | «Vicino a me», diverso dal consiglio del piano, per scelta dell’utente; le altre lingue: 270.8 |
+| F-1838 | 270 | 270, da confermare |  |
+| F-1839 | 270 | 270, da confermare |  |
+| F-1840 | 265–267 | fatto |  |
+| F-1841 | 265–267 | fatto |  |
+| F-1842 | 270 | 270, da confermare |  |
+| F-1843 | 261 | parziale | un solo foglio «Ordina per», ma `sortAdded` e `sortAddedRecently` restano due chiavi con lo stesso testo (in `prossimi-lavori.md`) |
+| F-1844 | 270 | 270, da confermare |  |
+| F-1845 | 265 | parziale | le tre sezioni hanno il loro campo; i suggerimenti sono quelli di prima (in `prossimi-lavori.md`) |
+| F-1846 | 270 | 270, da confermare |  |
+| F-1847 | 270 | 270, da confermare |  |
+| F-1848 | 270 | 270, da confermare | atteso: parziale (divieti per lingua sì, scelta pt-PT o pt-BR rinviata) |
+| F-1849 | 269 | fatto |  |
+| F-1850 | 270 | 270, da confermare |  |
+| F-1851 | 270 | 270, da confermare | atteso: verificato senza modifiche (nessun cambio di nome) |
+| F-1852 | 267, 270 | 270, da confermare | la parte Radio è di 267.7 |
+| F-1853 | 269 | fatto |  |
+| F-1854 | 269 | fatto |  |
+| F-1855 | 269 | fatto |  |
+| F-1856 | 269 | fatto |  |
+| F-1857 | 269 | fatto |  |
+| F-1858 | 269 | fatto |  |
+| F-1859 | 269 | fatto |  |
+| F-1860 | 264 | fatto | il genere mostra solo i salvati; playlist intelligente e album restano come sono (D-756, D-757, D-706) |
+| F-1861 | 263 | fatto |  |
+| F-1862 | — | verificato senza modifiche | i due pulsanti «Artisti» e «Artisti seguiti» restano, vicini |
+| F-1863 | 266 | fatto |  |
+| F-1864 | 269 | fatto |  |
+| F-1865 | 256 | fatto | task 256.8 |
+| F-1866 | 265 | fatto |  |
+| F-1867 | 265–267 | fatto |  |
+| F-1868 | 267 | fatto |  |
+| F-1869 | 263 | fatto |  |
+| F-1870 | 263, 267 | fatto | la riga della Home resta e apre le stesse schermate della Libreria |
+| F-1871 | 260 | fatto |  |
+| F-1872 | 260 | fatto |  |
+| F-1873 | 260 | fatto |  |
+| F-1874 | 270 | 270, da confermare | task 270.10 |
+
+**Dati salvati toccati** (stato finale): schema 32 (tabelle `user_tags` e `track_tags` eliminate); preferenze nuove `listSorts` (261) e `podcastChartCountry` (266), `chartCountry` e `radioCountry` esistevano già; `detail` del Registro con campi nuovi, senza schema nuovo.

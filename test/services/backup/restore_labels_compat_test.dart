@@ -188,7 +188,7 @@ void main() {
     }
   });
 
-  // Flipped by F-1871 (fase 260)
+  // F-1871: the label tables are gone, an old backup still restores and merges.
   group('labels', () {
     const ruleSql = "SELECT name, rules FROM smart_playlists WHERE rules LIKE '%tag:%' ORDER BY name";
 

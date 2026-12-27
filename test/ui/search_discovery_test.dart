@@ -33,6 +33,7 @@ import '../support/app_harness.dart';
 import '../support/fake_youtube.dart';
 import '../support/fake_ytm.dart';
 import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 Object _fixture(String name) => jsonDecode(File('test/fixtures/$name.json').readAsStringSync()) as Object;
 
@@ -185,6 +186,8 @@ void main() {
     expect(radio.asked, isEmpty);
 
     await go(t, SearchSection.radio);
+    // The catalog reads its disk copy first: real I/O, no fixed wait covers it.
+    await pumpUntil(t, () => radio.asked.contains('country'), reason: 'the radio section asks');
     expect(radio.asked, contains('country'));
     expect(podcastAsked(), kEnableYoutube ? 0 : greaterThan(0));
     // Hidden section: a change that would refetch asks nothing.
@@ -201,7 +204,7 @@ void main() {
     await tab(t, NavTab.search);
     if (kEnableYoutube) await go(t, SearchSection.podcast);
     expect(find.text('Lo Zoo di 105'), findsOneWidget);
-    // Flipped by 266.5 (fase 266): the genre chips are category tiles with their own page.
+    // The genre chips are category tiles with their own page.
     final tile = find.byKey(const ValueKey('genre-1303'));
     await t.scrollUntilVisible(tile, 300, scrollable: find.descendant(of: find.byType(PodcastChartView), matching: find.byType(Scrollable)).first);
     await t.ensureVisible(tile);

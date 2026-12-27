@@ -1,4 +1,3 @@
-// Flipped by (fase 267)
 // Station requests of the Radio section today, counted at the client (one call = one `stations/search`).
 import 'dart:async';
 
@@ -58,7 +57,7 @@ void main() {
   });
 
   // F-1868: «Vicino a me» and «Le più ascoltate» both ask for the country.
-  // Flipped by F-1868 (fase 267): the request is shared (it was two).
+  // The request is shared: one, not two.
   test('the country twice at once: one request with no copy, none with the copy', () async {
     Future<void> both() => Future.wait([
           catalog.country('IT'),

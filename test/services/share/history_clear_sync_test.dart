@@ -1,4 +1,4 @@
-// Flipped by F-1687 (fase 268): «Svuota cronologia» marks its date, so the next sync does not bring them back.
+// F-1687: «Svuota cronologia» marks its date, so the next sync does not bring them back.
 import 'dart:convert';
 
 import 'package:codecore/core/clock.dart';

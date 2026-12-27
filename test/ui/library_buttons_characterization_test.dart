@@ -1,5 +1,4 @@
-// Fase 263.1: what the Library page and its lens did before the buttons. The lines marked
-// «Flipped by F-NNNN (fase 263)» are the ones the phase changes on purpose.
+// Fase 263.1: what the Library page and its lens did before the buttons, updated where the phase changed it.
 // Flows of test/ui/flows, declared taps before the phase: flow 1 = 3, flow 3 = 5, flow 4 = 3, flow 6 = 2.
 import 'package:codecore/core/online/credits.dart' show creditNameKey;
 import 'package:codecore/core/podcast/podcast_models.dart';
@@ -43,7 +42,7 @@ void main() {
     return Harness.create(t, tracks: tracks);
   }
 
-  // Flipped by F-1741 (fase 263): the words of the mockup, and the buttons under the message.
+  // F-1741: the words of the mockup, and the buttons under the message.
   testWidgets('permission denied: the explanation and «Apri impostazioni» above the buttons', (t) async {
     final h = await pumpLibrary(t);
     await h.pump(t, const LibraryScreen(), extraOverrides: [audioPermissionProvider.overrideWith(_Denied.new)]);
@@ -83,7 +82,7 @@ void main() {
     await h.pump(t, const LibraryScreen(), extraOverrides: [scanStateProvider.overrideWith(_Scanning.new)]);
     await pumpUntil(t, () => find.text('Tutti i brani').evaluate().isNotEmpty, reason: 'page loaded');
     expect(find.byType(ScanStatus), findsOneWidget);
-    // Flipped by F-1741 (fase 263): the running scan has its card above the buttons.
+    // F-1741: the running scan has its card above the buttons.
     expect(find.text('Scansione della musica'), findsOneWidget);
     expect(find.descendant(of: find.byType(ActivityButton), matching: find.text('1')), findsOneWidget);
     await h.dispose(t);
@@ -128,7 +127,6 @@ void main() {
         () => ['Zeta Song', 'Zeta Album', 'Zeta Artist', 'Zeta Mix', 'Song 0']
             .every((s) => inResults(s).evaluate().isNotEmpty),
         reason: 'track, album, artist, playlist and credited track');
-    // Flipped by F-1745 (fase 263)
     await t.scrollUntilVisible(inResults('Zeta FM'), 200,
         scrollable: find.descendant(of: find.byType(LibraryResults), matching: find.byType(Scrollable)).first);
     for (final s in ['Zeta Smart', 'Zeta Cast', 'Zeta FM', 'Zetacore']) {
