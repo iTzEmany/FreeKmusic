@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic · Cuore e spunta</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* ===== marks: the only new pieces ===== */
+.row{padding-right:4px;gap:8px}
+.row .cover{margin-right:4px}
+.row .t small{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tl{display:flex;align-items:center;flex:none}
+.tl .ibt{color:var(--mu)}
+.mk{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:50%;position:relative;color:var(--tx)}
+.mk:hover{background:color-mix(in oklab,var(--tx),transparent 90%)}
+svg.i.f{fill:currentColor}
+/* filled check: disc in the text colour, the tick cut out in the ground */
+svg.i.dsc{fill:currentColor;stroke:none}svg.i.dsc path{fill:none;stroke:var(--bg);stroke-width:2.4}
+.fav{color:var(--ac)}
+.mk.q{color:var(--mu)}
+.g{display:inline-flex;flex:none;vertical-align:middle}
+.g svg.i{width:calc(14px*min(var(--ts),1.5));height:calc(14px*min(var(--ts),1.5));stroke-width:2.2}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+/* B: badge on the picture; the 48 px picture is the button */
+.cbx{position:relative;flex:none;width:48px;height:48px;display:block;margin-right:6px;border-radius:4px}
+.row .cbx .cover{margin:0}.pbar .cbx{width:40px;height:40px}
+.bdg{position:absolute;right:-7px;bottom:-5px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--tx);box-shadow:0 0 0 2px var(--bg)}
+.bdg svg.i{width:22px;height:22px}
+.bdg.fv{color:var(--ac)}.bdg.fv svg.i{width:18px;height:18px}
+.bdg.q{width:18px;height:18px;right:-5px;bottom:-3px;color:var(--mu)}.bdg.q svg.i{width:16px;height:16px}
+.big{position:relative;margin:0 auto;display:block;width:max-content}
+.big .mk{position:absolute;right:-10px;bottom:-10px;width:56px;height:56px;background:var(--s2);box-shadow:0 0 0 3px var(--bg)}
+.big .mk svg.i{width:32px;height:32px}
+/* collection header */
+.hd{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px 4px;gap:4px}
+.hd .cover{width:168px;height:168px;border-radius:12px}
+.hd b{font-weight:800;font-size:calc(22*var(--u));line-height:1.15;margin-top:10px}
+.hd small{color:var(--mu);font-size:calc(13*var(--u))}
+.acts{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:6px 8px}
+.play{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--onac);display:grid;place-items:center;flex:none}
+.play svg{fill:currentColor}
+.pill{min-height:48px;padding:6px 20px;border-radius:24px;border:1px solid var(--fa);display:inline-flex;align-items:center;gap:8px;font-weight:700;justify-content:center}
+.pill.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.pill.on svg.dsc path{stroke:var(--tx)}
+.pill.fill{background:var(--ac);border-color:var(--ac);color:var(--onac)}
+/* now playing */
+.np{padding:0 24px;display:flex;flex-direction:column;gap:10px}
+.np .art{width:240px;height:240px;border-radius:16px;margin:0 auto}
+.np .tr{display:flex;align-items:center;gap:4px;margin-top:12px}
+.np .tr .t{flex:1;min-width:0}.np .t b{display:block;font-weight:800;font-size:calc(20*var(--u));line-height:1.15}.np .t small{color:var(--mu);font-size:calc(14*var(--u))}
+.seek{height:4px;border-radius:2px;background:var(--s3)}.seek i{display:block;height:100%;width:38%;background:var(--ac);border-radius:2px}
+.times{display:flex;justify-content:space-between;color:var(--mu);font-size:12px}
+.ctl{display:flex;align-items:center;justify-content:space-around}
+.tiles{display:flex;gap:8px}.tiles button{flex:1;min-height:64px;border-radius:12px;background:var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:calc(12*var(--u));font-weight:600;text-align:center;padding:6px}
+.stline{display:flex;align-items:center;gap:8px;min-height:48px;border-radius:24px;background:var(--s1);padding:0 16px 0 2px;font-weight:700;align-self:flex-start}
+/* snackbar */
+.snk{position:absolute;left:8px;right:8px;bottom:136px;z-index:12;background:var(--tx);color:var(--bg);border-radius:8px;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;font-weight:600}
+.snk span{flex:1}.snk button{min-height:48px;padding:0 14px;font-weight:800;color:var(--bg);text-decoration:underline;text-underline-offset:3px}
+.opt{font-weight:500}
+.sheet .who{padding:0 16px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.sheet .who b{display:block;font-weight:800;font-size:calc(16*var(--u))}.sheet .who small{color:var(--mu)}
+.chipt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 16px}
+/* desktop table */
+.tr-d{display:grid;grid-template-columns:48px minmax(0,3fr) minmax(0,2fr) minmax(0,2fr) 56px auto;gap:16px;align-items:center;min-height:64px;padding:4px 16px 4px 24px;border-bottom:1px solid var(--line)}
+.tr-d .cover{width:48px;height:48px;border-radius:4px}
+.tr-d b{font-weight:600;font-size:15px}.tr-d small{color:var(--mu);display:flex;align-items:center;gap:4px}
+.tr-d .m{color:var(--mu)}
+.tr-d .tl{width:144px;justify-content:flex-end}
+.tr-d.hdr{min-height:40px;color:var(--mu);font-size:13px;font-weight:700}
+/* + becomes check: 200 ms; base.css kills every animation with reduced motion */
+.anim{display:flex;gap:24px;align-items:center;padding:16px 24px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.anim .mk{transform:scale(1.8);margin:12px}
+.anim .a,.anim .b{position:absolute;inset:0;display:grid;place-items:center}
+.anim .a{opacity:0}
+.anim.go .a{animation:out .1s ease-in forwards}
+.anim.go .b{animation:in .2s cubic-bezier(.2,.9,.3,1.3) both}
+.anim.go .b path{stroke-dasharray:22;animation:draw .2s ease-out .04s both}
+@keyframes out{from{opacity:1;transform:none}to{opacity:0;transform:rotate(90deg) scale(.5)}}
+@keyframes in{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+.strip{display:flex;gap:8px;align-items:center}
+.strip div{text-align:center;font-size:12px;color:var(--mu);width:72px}
+.strip div .mk{margin:0 auto;transform:none}
+.pro{max-width:100ch;margin:4px 0 16px;color:#B3AAC2;font-size:15px}.pro b{color:#F4F0FA}
+.tag{display:inline-block;background:#A06BFF;color:#12081F;border-radius:6px;padding:2px 10px;font-weight:800;font-size:13px;margin-left:8px;vertical-align:middle}
+.top .th-b{min-height:48px;padding:0 20px;border-radius:24px;border:1px solid #887F99;color:#F4F0FA;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 28px;margin:8px 0 16px;color:#B3AAC2;align-items:center}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend .scr{background:none;overflow:visible;display:inline-flex}
+body.sheetmode .top,body.sheetmode .no-sheet{display:none}
+body.sheetmode .wrap{max-width:1600px;padding:24px 32px}
+body.sheetmode h2{margin:0 0 4px;font-size:32px}
+body.sheetmode .pro{font-size:19px}
+body.sheetmode figcaption{font-size:17px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Cuore e spunta</h1>
+  <nav class="dirs" aria-label="Varianti"><a href="?v=A">A, in coda</a><a href="?v=B">B, sulla copertina</a><a href="?v=C">C, sotto il titolo</a></nav>
+  <button class="th-b" id="theme">Tema chiaro</button>
+</header>
+<main class="wrap" id="app"></main>
+<script src="base.js"></script>
+<script>
+const {ic,ibt,ph,th,sh,cov,sf,chips,sheet,opt,covers:C,fig}=FK;
+Object.assign(FK.P,{
+ pring:'<circle cx="12" cy="12" r="10"/><path d="M12 7.5v9M7.5 12h9"/>',
+ cring:'<circle cx="12" cy="12" r="10"/><path d="M7.5 12.3l3 3 6-6.3"/>',
+ cdisc:'<circle cx="12" cy="12" r="11"/><path d="M7 12.3l3.3 3.3 6.7-7"/>',
+ dev:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v8M9 12.2l3 3 3-3"/>',
+ spin:'<path d="M12 3a9 9 0 1 1-9 9"/>',
+ shuffle:'<path d="M4 7h3.5c5 0 4 10 9 10H20M4 17h3.5c1.5 0 2.5-.8 3.3-2M13.2 9c.8-1.2 1.8-2 3.3-2H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>',
+ share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 11l6.4-3.8M8.3 13l6.4 3.8"/>',
+ queue:'<path d="M4 7h11M4 12h11M4 17h7M18 14v7M14.500 17.5h7"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
+ next:'<path d="M6 5l10 7-10 7zM18 5v14"/>',prev:'<path d="M18 5L8 12l10 7zM6 5v14"/>',
+ down:'<path d="M5 9l7 7 7-7"/>',speed:'<path d="M4 17a9 9 0 1 1 16 0"/><path d="M12 14l4-4"/>',
+ star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+ bmk:'<path d="M7 4h10v16l-5-3.500L7 20z"/><path d="M12 8v5M9.500 10.500h5"/>',
+ thumb:'<path d="M7 4v10M7 14l4 6c1.500 0 2-1 2-2v-4h5.500c1 0 1.700-1 1.500-2l-1.500-6.500C18.300 4.600 17.600 4 17 4H7"/>',
+});
+const svg=(n,c='')=>ic(n,c);
+const DISC=svg('cdisc','dsc'), HEART=svg('heart','f');
+const g=(n,c='',label='')=>`<span class="g ${c}" ${label?`role="img" aria-label="${label}"`:''}>${n=='cdisc'?DISC:svg(n,n=='heart'?'f':'')}</span>`;
+const ib=(inner,label,c='')=>`<button class="mk ${c}" aria-label="${label}">${inner}</button>`;
+const more=()=>`<button class="ibt" aria-label="Altre azioni">${ic('more')}</button>`;
+
+/* ---------- songs: s 0 not saved, 1 saving, 2 saved; fav; dev = file on the phone ---------- */
+const S=[
+ {c:C[0],t:'Notte di fine estate sul lungomare',a:'Marta Riva',s:0},
+ {c:C[1],t:'Binario 4',a:'Le Stanze',s:1},
+ {c:C[2],t:'Luce (Tramonti a nord est)',a:'Elisa',s:2},
+ {c:C[3],t:'Carta velina',a:'Nicolò Ferri',s:2,fav:1},
+ {c:C[4],t:'Il giorno dopo la pioggia',a:'Marta Riva',s:2,fav:1,dev:1},
+];
+const LIB=[S[4],S[3],S[2],{c:C[5],t:'Senza fretta',a:'Le Stanze',s:2,dev:1},{c:C[6],t:'Cartoline da un posto qualunque',a:'Giulia Sanna',s:2,fav:1},{c:C[7],t:'Vetro',a:'Nicolò Ferri',s:2},{c:C[8],t:'Ore piccole',a:'Elisa',s:2,dev:1}];
+
+const saveBtn=(o,quiet)=> o.s==0?ib(svg('pring'),'Aggiungi alla Libreria')
+ :o.s==1?ib(svg('spin','spin'),'Salvataggio in corso')
+ :ib(quiet?svg('cring','s'):DISC,'In Libreria, tocca per togliere',quiet?'q':'');
+const devG=o=>o.dev?g('dev','','Sul telefono'):'';
+const favG=o=>o.fav?g('heart','fav','Nei Preferiti'):'';
+
+/* one row per variant. lib = a Library list (every row is saved) */
+const ROW={
+ A:(o,lib,x2)=>{const h=o.fav&&!x2?`<span class="g fav" style="width:24px;justify-content:center" role="img" aria-label="Nei Preferiti">${svg('heart','s f')}</span>`:'';
+  return `<div class="row">${cov(o.c)}<div class="t"><b>${o.t}</b><small>${x2?favG(o):''}${devG(o)}<span>${o.a}</span></small></div><span class="tl">${h}${saveBtn(o,lib)}${more()}</span></div>`},
+ B:(o,lib)=>{const b=o.s==0?`<span class="bdg">${svg('pring')}</span>`:o.s==1?`<span class="bdg">${svg('spin','spin')}</span>`:`<span class="bdg ${lib?'q':''}">${o.dev?DISC:svg('cring')}</span>`;
+  const l=o.s==0?'Aggiungi alla Libreria':o.s==1?'Salvataggio in corso':o.dev?'In Libreria e sul telefono, tocca per togliere':'In Libreria, tocca per togliere';
+  return `<div class="row"><button class="cbx" aria-label="${l}">${cov(o.c)}${b}</button><div class="t"><b>${o.t}</b><small>${favG(o)}<span>${o.a}</span></small></div><span class="tl">${more()}</span></div>`},
+ C:(o,lib)=>{const marks=(lib&&o.s==2?g('cring','','In Libreria'):'')+favG(o)+devG(o);
+  return `<div class="row">${cov(o.c)}<div class="t"><b>${o.t}</b><small>${marks}<span>${o.a}${o.dev?', sul telefono':''}</span></small></div><span class="tl">${lib?'':saveBtn(o)}${more()}</span></div>`},
+};
+
+/* ---------- shell ---------- */
+const mini=(V,o=S[2],radio)=>{const heart=ib(o.fav?HEART:svg('heart'),o.fav?'Rimuovi dai Preferiti':'Aggiungi ai Preferiti',o.fav?'fav':'');
+ const pic=V=='B'&&!radio?`<span class="cbx">${cov(o.c)}<span class="bdg q">${o.dev?DISC:svg('cring')}</span></span>`:cov(o.c);
+ return `<div class="pbar">${pic}<div class="t"><b>${o.t}</b><small>${o.a}</small></div>${ibt('devices','Dispositivi')}${heart}${ibt(radio?'pause':'play',radio?'Pausa':'Riproduci')}</div>`};
+FK.P.devices='<rect x="3" y="6" width="12" height="9" rx="1.5"/><rect x="17" y="9" width="4" height="9" rx="1"/><path d="M6 19h6"/>';
+let LIGHT=false;
+const ph_=({h=640,x2=0,light=LIGHT,head='',body='',over='',player='',nav=true,on=2})=>
+ `<div class="scr phone ${light?'light':''} ${x2?'x2':''}" style="--h:${h}px">${FK.sb()}${head}<div class="sc">${body}</div>${player}${nav?FK.bnav(on):''}${over}</div>`;
+
+/* ---------- scenes ---------- */
+const search=(V,o={})=>ph_({on:1,head:th('Cerca'),body:sf('Cerca','marta riva')+chips(['Tutto','Brani','Video','Album'],1)+S.map(s=>ROW[V](s,0,o.x2)).join(''),player:mini(V),...o});
+const undo=(V)=>search(V,{over:`<div class="snk" role="status"><span>Rimosso dalla Libreria</span><button>Annulla</button></div>`,body:sf('Cerca','marta riva')+chips(['Tutto','Brani','Video','Album'],1)+[S[0],S[1],{...S[2],s:0},S[3],S[4]].map(s=>ROW[V](s,0)).join('')});
+const confirmDl=V=>search(V,{over:`<div class="dlgbg"><div class="dlg" role="dialog" aria-label="Togliere il brano"><h3>Rimuovere anche il file?</h3><p>«Il giorno dopo la pioggia» è sul telefono. Se lo rimuovi dalla Libreria, il file scaricato viene cancellato.</p><div class="btns">${FK.btn('Annulla','t')}${FK.btn('Rimuovi e cancella','d')}</div></div></div>`});
+
+const album=(V,o={})=>{const saved=o.saved;
+ const save=ib(saved?DISC:svg('pring'),saved?'Album in Libreria, tocca per togliere':'Aggiungi l’album alla Libreria');
+ const heart=ib(svg('heart'),'Aggiungi ai Preferiti');
+ const cover=V=='B'?`<span class="big">${cov(C[9])}${save}</span>`:cov(C[9]);
+ const acts=`<div class="acts"><button class="play" aria-label="Riproduci">${ic('play')}</button>${ibt('shuffle','Casuale')}${V=='B'?'':save}${heart}${ibt('share','Condividi')}${ibt('more','Altre azioni')}</div>`;
+ const meta=V=='C'?`Album, 2025<br>${saved?'Tutti i 10 brani in Libreria':'2 di 10 brani in Libreria'}`:'Album, 2025, 10 brani, 36 minuti';
+ const rows=[{...S[0],t:'Lungomare',s:saved?2:0},{...S[2],t:'Persiane',a:'Marta Riva'},{...S[3],t:'Agosto in città',a:'Marta Riva'},{...S[0],t:'Tre fermate',s:saved?2:0}];
+ return ph_({on:1,h:o.h||800,head:ph(''),body:`<div class="hd">${cover}<b>Acqua ferma</b><small>Marta Riva</small><small>${meta}</small></div>${acts}${rows.map(s=>ROW[V](s,0)).join('')}`,player:mini(V),...o});};
+
+const library=(V,o={})=>ph_({head:ph('Tutti i brani'),body:sf('Cerca tra i brani')+FK.sortbar('4.218 brani','Aggiunti di recente')+LIB.map(s=>ROW[V](s,1,o.x2)).join(''),player:mini(V,S[4]),...o});
+
+const menu=V=>search(V,{h:800,over:sheet('Azioni',`<div class="who"><b>Carta velina</b><small>Nicolò Ferri. In Libreria, solo in streaming</small></div>`+
+ [['heart','Rimuovi dai Preferiti'],['cdisc','Rimuovi dalla Libreria'],['queue','Aggiungi alla coda'],['playlist','Aggiungi a playlist…'],['dev','Scarica sul telefono'],['person','Vai all’artista'],['album','Vai all’album'],['info','Dettagli'],['share','Condividi']]
+ .map(([i,l])=>`<button class="opt">${i=='cdisc'?DISC:svg(i,i=='heart'?'f fav':'')}<span>${l}</span></button>`).join('')).replace('<h3>Azioni</h3>','')});
+
+const np=(V,o={})=>{const s=o.s??0;
+ const plus=s==0?ib(svg('pring','l'),'Aggiungi alla Libreria'):ib(DISC.replace('class="i ','class="i l '),'In Libreria, tocca per togliere');
+ const heart=ib(svg('heart'),'Aggiungi ai Preferiti');
+ const art=V=='B'?`<span class="big" style="margin-top:4px">${cov(C[0],'art')}${plus}</span>`:cov(C[0],'art');
+ const title=`<div class="tr"><div class="t"><b>Notte di fine estate</b><small>Marta Riva</small></div>${V=='A'?plus:''}${heart}</div>`;
+ const line=V=='C'?`<button class="stline">${s==0?`<span class="mk">${svg('pring')}</span>Aggiungi alla Libreria`:`<span class="mk">${DISC}</span>In Libreria, solo in streaming`}</button>`:'';
+ return ph_({h:o.h||720,nav:false,head:`<div class="ph">${ibt('down','Chiudi')}<div class="ttl" style="text-align:center;font-size:calc(14*var(--u))">In riproduzione</div>${ibt('more','Altre azioni')}</div>`,
+ body:`<div class="np">${art}${title}${line}<div class="seek" role="img" aria-label="Avanzamento"><i></i></div><div class="times"><span>1:24</span><span>3:41</span></div><div class="ctl">${ibt('shuffle','Casuale')}${ibt('prev','Precedente')}<button class="play" aria-label="Pausa">${ic('pause')}</button>${ibt('next','Successivo')}${ibt('queue','Coda')}</div></div>`,...o});};
+
+const RD=[['Radio Onda Lunga','Lombardia, MP3 128 kbps',C[5],1],['Notte Classica FM','Lazio, AAC 96 kbps',C[6],1],['Jazz sul Molo','Liguria, MP3 192 kbps',C[7],0],['Radio Quartiere','Piemonte, MP3 128 kbps',C[8],0]];
+const stRow=(V,[n,s,c,f])=>{const l=f?'Rimuovi dai Preferiti':'Aggiungi ai Preferiti';
+ const t=`<div class="t"><b>${n}</b><small><span>${s}</span></small></div>`;
+ if(V=='B')return `<div class="row"><button class="cbx" aria-label="${l}">${cov(c)}<span class="bdg ${f?'fv':'q'}">${f?HEART:svg('heart')}</span></button>${t}<span class="tl">${more()}</span></div>`;
+ return `<div class="row">${cov(c)}${t}<span class="tl">${ib(f?HEART:svg('heart'),l,f?'fav':'q')}${V=='C'?more():''}</span></div>`};
+const radio=(V,o={})=>ph_({h:o.h||520,on:1,head:th('Cerca'),body:chips(['Musica','Podcast','Radio'],2)+sh('Vicino a me')+RD.map(r=>stRow(V,r)).join(''),player:mini(V,{c:C[5],t:'Radio Onda Lunga',a:'In diretta',fav:1},1),...o});
+
+const podcast=(V,o={})=>{const follow=`<button class="pill on" aria-pressed="true">${ic('check','s')}Segui già</button>`;
+ const heart=ib(HEART,'Togli il podcast dai Preferiti','fav');
+ const cover=V=='B'?`<span class="big">${cov(C[2])}${heart}</span>`:cov(C[2]);
+ const acts=V=='A'?`<div class="acts">${follow}${heart}${ibt('speed','Velocità')}${ibt('more','Altre azioni')}</div>`
+  :V=='B'?`<div class="acts" style="margin-top:8px">${follow}${ibt('speed','Velocità')}${ibt('more','Altre azioni')}</div>`
+  :`<div class="chipt">${follow}<button class="pill" aria-pressed="true"><span class="g fav">${svg('heart','s f')}</span>Preferito</button></div>`;
+ const ep=(t,m,fav,dl)=>{const h=fav?ib(HEART,'Togli l’episodio dai Preferiti','fav'):ib(svg('heart'),'Aggiungi l’episodio ai Preferiti','q');
+  const d=dl?ibt('play','Riproduci'):ibt('dl','Scarica');
+  const info=`<div class="t"><b>${t}</b><small>${V=='C'&&fav?g('heart','fav','Nei Preferiti'):''}${dl?g('dev','','Scaricato'):''}<span>${m}</span></small></div>`;
+  return `<div class="row">${info}<span class="tl">${V=='C'?d+more():h+d}</span></div>`};
+ return ph_({h:o.h||720,head:ph(''),body:`<div class="hd">${cover}<b>Storie di confine</b><small>Radio Alpe</small></div>${acts}${ep('Il casello abbandonato','12 dic, 38 min',1,1)}${ep('Voci dalla diga','5 dic, 42 min',0,0)}${ep('L’ultimo treno per la valle','28 nov, 35 min',0,0)}`,player:mini(V),...o});};
+
+const desk=V=>{const rows=[S[0],S[2],S[3],S[4]].map(o=>{const h=o.fav?`<span class="g fav" role="img" aria-label="Nei Preferiti">${svg('heart','s f')}</span>`:'';
+  const pic=V=='B'?`<button class="cbx" aria-label="${o.s?'In Libreria, tocca per togliere':'Aggiungi alla Libreria'}">${cov(o.c)}<span class="bdg">${o.s==0?svg('pring'):o.dev?DISC:svg('cring')}</span></button>`:cov(o.c);
+  const marks=V=='A'?`<span style="width:48px;display:grid;place-items:center">${h}</span>${saveBtn(o)}${more()}`:V=='B'?`<span style="width:48px;display:grid;place-items:center">${h}</span>${more()}`:`${saveBtn(o)}${more()}`;
+  return `<div class="tr-d">${pic}<div><b>${o.t}</b><small>${V=='C'?h:''}${devG(o)}${o.dev?'Sul telefono':o.s?'Streaming':''}</small></div><span class="m">${o.a}</span><span class="m">Acqua ferma</span><span class="m">3:41</span><span class="tl">${marks}</span></div>`}).join('');
+ return `<div class="scr desk ${LIGHT?'light':''}" style="--h:460px">${FK.side(1)}<div class="main"><div class="sc">${th('Cerca')}<div class="tr-d hdr"><span></span><span>Titolo</span><span>Artista</span><span>Album</span><span>Durata</span><span></span></div>${rows}</div></div>${mini(V)}</div>`};
+
+/* ---------- today ---------- */
+const before=()=>{const oldRow=(o,a)=>`<div class="row">${cov(o.c)}<div class="t"><b>${o.t}</b><small><span>${o.a}${o.s==2?', già in libreria':''}</span></small></div><span class="tl">${o.s==2?`<span class="mk" style="color:var(--acs)">${DISC}</span>`:ib(svg('bmk'),'Aggiungi alla libreria')}${more()}</span></div>`;
+ return [
+ fig(ph_({h:480,head:th('Cerca'),body:[S[0],S[2],S[4]].map(oldRow).join(''),nav:false}),'Prima: ricerca','Segnalibro col più, poi spunta che non si tocca.'),
+ fig(ph_({h:480,head:ph(''),body:`<div class="np">${cov(C[0],'art')}<div class="tr"><div class="t"><b>Notte di fine estate</b><small>Marta Riva</small></div>${ib(svg('heart'),'Preferiti')}</div><div class="tiles"><button>${svg('bmk')}Aggiungi alla libreria</button><button>${svg('playlist')}Aggiungi a playlist</button><button>${svg('thumb')}Non mi piace</button></div></div>`,nav:false}),'Prima: brano online in riproduzione','Due riquadri grandi sotto il titolo, più «Scarica sul telefono» se già salvato.'),
+ fig(ph_({h:480,head:ph('Radio'),body:RD.map(([n,s,c,f])=>`<div class="row">${cov(c)}<div class="t"><b>${n}</b><small><span>${s}</span></small></div><span class="tl">${ib(svg('star',f?'f':''),f?'Togli':'Salva',f?'fav':'q')}</span></div>`).join(''),player:`<div class="pbar">${cov(C[5])}<div class="t"><b>Radio Onda Lunga</b><small>In diretta</small></div>${ib(svg('star','f'),'Togli','fav')}${ibt('pause','Pausa')}</div>`,nav:false}),'Prima: radio','Stella per le radio, cuore per il resto.')].join('')};
+
+/* ---------- animation ---------- */
+const anim=()=>`<div class="scr ${LIGHT?'light':''}" style="display:block;overflow:visible;background:none"><div class="anim go"><span class="mk" aria-label="Dimostrazione"><span class="a">${svg('pring')}</span><span class="b">${DISC}</span></span>
+ <div class="strip"><div><span class="mk">${svg('pring')}</span>da salvare</div><div><span class="mk">${svg('spin')}</span>salvataggio</div><div><span class="mk">${DISC}</span>salvato</div></div><button class="pill" onclick="replay(this)">Rivedi</button></div></div>`;
+function replay(b){const a=b.closest('.anim');a.classList.remove('go');void a.offsetWidth;a.classList.add('go')}
+
+/* ---------- variants ---------- */
+const V={
+ A:{n:'In coda alla riga: due segni accanto',rec:1,
+  pro:'il più e la spunta stanno sempre nello stesso punto, come un interruttore; il cuore accanto si legge al volo.',
+  con:'sui brani salvati e preferiti il titolo perde spazio (va a capo prima).',
+  how:'Cuore piccolo (solo se preferito) e pallino in coda. Nella Libreria la spunta è sottile e grigia; nelle liste miste è piena. «Sul telefono» è l’icona del telefono sotto il titolo. A 200% il cuore scende nella seconda riga. Tocco sulla spunta: toglie, con «Annulla». Pressione lunga: «Aggiungi a playlist».'},
+ B:{n:'Sulla copertina: la riga resta libera',
+  pro:'il titolo ha tutto lo spazio, anche a 200%; in coda restano solo i tre puntini.',
+  con:'il bersaglio è la copertina: chi la tocca per ascoltare può togliere il brano. Il segno è piccolo.',
+  how:'Il pallino sta sull’angolo della copertina (tutta la copertina è il pulsante). Spunta ad anello = solo salvato, spunta piena = anche sul telefono. Il cuore sta sotto il titolo. Pressione lunga: menu dei tre puntini.'},
+ C:{n:'Sotto il titolo: segni piccoli, un solo pulsante',
+  pro:'la Libreria è pulita: nessun pulsante in più, solo piccoli segni accanto all’artista.',
+  con:'nella Libreria la spunta non si tocca (si toglie dai tre puntini); segni da 14 px facili da non vedere.',
+  how:'Nelle liste miste il pallino è in coda; nella Libreria diventa un segno nella seconda riga insieme a cuore e telefono. Nel brano in riproduzione la spunta ha la sua frase. Pressione lunga sulla riga: selezione, come oggi.'},
+};
+
+const q=new URLSearchParams(location.search),v=V[q.get('v')]?q.get('v'):'A',sheetMode=q.has('sheet');
+LIGHT=q.get('t')=='light';
+if(sheetMode)document.body.classList.add('sheetmode');
+document.body.style.background=LIGHT?'#E4DEF0':'';document.body.style.color=LIGHT?'#1B1427':'';
+if(LIGHT){const st=document.createElement('style');st.textContent='.pro,.pro b,figcaption,figcaption b,figcaption span,.legend,.lead{color:#1B1427}';document.head.append(st)}
+const x=V[v];
+const head=`<h2>Variante ${v}. ${x.n}${x.rec?'<span class="tag">Consigliata</span>':''}</h2><p class="pro"><b>Pro:</b> ${x.pro}<br><b>Contro:</b> ${x.con}</p>`;
+const legend=`<div class="legend">${[[svg('pring'),'da salvare'],[DISC,'in Libreria'],[`<span class="g fav">${HEART}</span>`,'preferito'],[svg('dev'),'sul telefono']].map(([i,l])=>`<span><span class="scr ${LIGHT?'light':''}" style="color:var(--${i.includes('fav')?'ac':'tx'})">${i}</span>${l}</span>`).join('')}</div>`;
+const row=(...f)=>`<div class="flex">${f.join('')}</div><div style="height:20px"></div>`;
+const F={
+ search:()=>fig(search(v,{h:720}),'Ricerca','Da salvare, in salvataggio, salvato, preferito, scaricato.'),
+ undo:()=>fig(undo(v),'Tocco sulla spunta','Il brano esce dalla Libreria, «Annulla» lo rimette.'),
+ dl:()=>fig(confirmDl(v),'Spunta su un brano scaricato','Unico caso con domanda: c’è un file.'),
+ album:()=>fig(album(v),'Pagina album online','Il pallino salva l’album intero; «Scarica» va nei tre puntini.'),
+ albumS:()=>fig(album(v,{saved:1}),'Album salvato','Tutti i brani hanno la spunta.'),
+ lib:(o)=>fig(library(v,{h:720,...o}),'Libreria, Tutti i brani','La spunta c’è su tutte le righe.'),
+ menu:()=>fig(menu(v),'Tre puntini su un brano online','Playlist, scarica e il resto stanno qui.'),
+ np:()=>fig(np(v),'In riproduzione, da salvare','I riquadri «Aggiungi alla libreria» e «Playlist» spariscono.'),
+ npS:()=>fig(np(v,{s:2}),'In riproduzione, salvato',''),
+ radio:()=>fig(radio(v,{h:720}),'Radio e mini lettore','Il cuore prende il posto della stella.'),
+ pod:()=>fig(podcast(v),'Podcast ed episodi','«Segui» per le novità, cuore per i preferiti.'),
+ x2:()=>fig(search(v,{x2:1,h:720}),'Testo al 200%, ricerca','')+fig(library(v,{x2:1,h:720}),'Testo al 200%, Libreria',''),
+ light:()=>fig(search(v,{light:!LIGHT,h:720}),LIGHT?'Tema scuro':'Tema chiaro','')+fig(library(v,{light:!LIGHT,h:720}),LIGHT?'Tema scuro, Libreria':'Tema chiaro, Libreria',''),
+ desk:()=>fig(desk(v),'Computer, riga di tabella',''),
+};
+const app=document.getElementById('app');
+if(sheetMode){
+ app.innerHTML=head+legend+row(F.search(),F.lib(),F.album(),F.np())+row(F.menu(),F.radio(),F.pod(),fig(search(v,{x2:1,h:720}),'Testo al 200%',''))+row(F.undo(),F.dl(),fig(library(v,{x2:1,h:720}),'Testo al 200%, Libreria',''),fig(library(v,{light:true,h:720}),'Tema chiaro',''))+F.desk();
+}else{
+ app.innerHTML=head+legend+`<p class="lead">${x.how}</p>`
+ +`<h2>Prima</h2>`+row(before())
+ +`<h2>Ricerca e spunta</h2>`+row(F.search(),F.undo(),F.dl())
+ +`<h2>Il più diventa spunta</h2><p class="lead">200 ms. Con le animazioni ridotte cambia di colpo.</p>${anim()}`
+ +`<h2>Album e playlist online</h2>`+row(F.album(),F.albumS())
+ +`<h2>Libreria, menu, riproduzione</h2>`+row(F.lib(),F.menu(),F.np(),F.npS())
+ +`<h2>Radio e podcast</h2>`+row(F.radio(),F.pod())
+ +`<h2>Testo al 200%</h2>`+row(F.x2())
+ +`<h2>L’altro tema</h2>`+row(F.light())
+ +`<h2>Computer</h2>`+F.desk();
+}
+document.querySelectorAll('.dirs a').forEach(a=>{const k=new URL(a.href).searchParams.get('v');a.href=`?v=${k}${LIGHT?'&t=light':''}`;if(k==v){a.style.background='#A06BFF';a.style.color='#12081F';a.setAttribute('aria-current','page')}});
+const tb=document.getElementById('theme');tb.textContent=LIGHT?'Tema scuro':'Tema chiaro';tb.onclick=()=>location.search=`?v=${v}${LIGHT?'':'&t=light'}`;
+</script>
+</body>
+</html>
