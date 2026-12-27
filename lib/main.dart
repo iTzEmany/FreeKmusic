@@ -95,6 +95,8 @@ import 'services/lyrics/romanization_cache.dart' show romanizationCacheFileName;
 import 'services/lyrics/translation_cache.dart' show translationCacheFileName;
 import 'services/perf/perf_probe.dart';
 import 'ui/screens/database_error_app.dart';
+import 'ui/screens/now_playing/episode_links.dart';
+import 'ui/screens/now_playing/episode_menu.dart';
 import 'data/repositories/stream_row_repository.dart';
 import 'data/repositories/track_write_repository.dart';
 import 'ui/screens/settings/registry/settings_registry.dart';
@@ -374,6 +376,7 @@ Future<void> main(List<String> args) async {
   if (kPerfProbe) PerfProbe.mark('deviceNameAndCache', sinceMain);
   container = ProviderContainer(
     overrides: [
+      episodeLinksProvider.overrideWithValue(episodeLinks),
       sharedLinkOpenerProvider.overrideWithValue((c, r, s) => fireAndLog(handleSharedPage(c, r, s), 'open shared page')),
       trayAvailableProvider.overrideWithValue(trayService?.available ?? false),
       trayServiceProvider.overrideWithValue(trayService),

@@ -7647,5 +7647,53 @@
       }
     }
   },
-  "isFavoriteLabel": "nei preferiti"
+  "isFavoriteLabel": "nei preferiti",
+  "panelEpisode": "Episodio",
+  "panelChapters": "Capitoli",
+  "panelOtherEpisodes": "Altri episodi",
+  "skipBack15": "Indietro di 15 secondi",
+  "skipAhead30": "Avanti di 30 secondi",
+  "chapterOf": "{n} di {total}",
+  "@chapterOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterNumber": "Capitolo {n}",
+  "@chapterNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterPlaying": "In ascolto, restano {time}",
+  "@chapterPlaying": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeNoDescription": "Nessuna descrizione",
+  "episodeNoDescriptionHint": "Il podcast non ne ha scritta una per questo episodio.",
+  "episodeWebPage": "Apri la pagina web",
+  "goToPodcast": "Vai al podcast",
+  "episodeNext": "Il prossimo",
+  "episodeStreaming": "in streaming",
+  "episodeJumped": "Spostato a {time}",
+  "@episodeJumped": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutSkipBack": "Indietro di 15 secondi (episodi)",
+  "shortcutSkipAhead": "Avanti di 30 secondi (episodi)"
 }

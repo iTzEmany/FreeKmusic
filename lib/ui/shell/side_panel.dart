@@ -6,6 +6,7 @@ import '../../providers/nav_providers.dart';
 import '../../providers/player_streams.dart' show currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider, onlineEntriesProvider;
 import '../screens/lyrics/lyrics_menu.dart';
 import '../screens/lyrics/lyrics_panel.dart';
+import '../screens/now_playing/episode_panels.dart';
 import '../screens/now_playing/now_playing_cards.dart';
 import '../screens/now_playing/panel_ids.dart';
 import '../screens/now_playing/queue_sheet.dart';
@@ -44,16 +45,19 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
         ? ref.watch(currentShadowRowProvider)
         : track;
     // Lyrics are searched and saved on a real row only: never on a stream's negative id.
-    final lyricsTrack = widget.panel == SidePanel.lyrics ? info : null;
+    // An episode has its description instead of lyrics and info: nothing is looked up for it.
+    final episode = isEpisodeTrack(track);
+    final lyricsTrack = widget.panel == SidePanel.lyrics && !episode ? info : null;
     final radio = track != null &&
         ref.watch(onlineEntriesProvider)?.isRadioId(QueueId(track.id)) == true;
     final title = switch (widget.panel) {
       SidePanel.queue => l.queue,
-      SidePanel.lyrics => l.lyrics,
-      SidePanel.info => l.trackInfo,
+      SidePanel.lyrics => episode ? l.panelEpisode : l.lyrics,
+      SidePanel.info => episode ? l.panelEpisode : l.trackInfo,
       SidePanel.none => '',
     };
     final Widget body = switch (widget.panel) {
+      SidePanel.lyrics || SidePanel.info when episode => EpisodeInfoPanel(key: ValueKey(track!.id), track: track, links: false),
       SidePanel.queue => QueueSheet(
         scrollController: _scroll,
         showTitle: false,

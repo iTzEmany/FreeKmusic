@@ -6828,5 +6828,53 @@
       }
     }
   },
-  "isFavoriteLabel": "dans les favoris"
+  "isFavoriteLabel": "dans les favoris",
+  "panelEpisode": "Épisode",
+  "panelChapters": "Chapitres",
+  "panelOtherEpisodes": "Autres épisodes",
+  "skipBack15": "Reculer de 15 secondes",
+  "skipAhead30": "Avancer de 30 secondes",
+  "chapterOf": "{n} sur {total}",
+  "@chapterOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterNumber": "Chapitre {n}",
+  "@chapterNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterPlaying": "En écoute, encore {time}",
+  "@chapterPlaying": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeNoDescription": "Aucune description",
+  "episodeNoDescriptionHint": "Le podcast n’en a pas écrit pour cet épisode.",
+  "episodeWebPage": "Ouvrir la page web",
+  "goToPodcast": "Aller au podcast",
+  "episodeNext": "Le suivant",
+  "episodeStreaming": "en streaming",
+  "episodeJumped": "Déplacé à {time}",
+  "@episodeJumped": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutSkipBack": "Reculer de 15 secondes (épisodes)",
+  "shortcutSkipAhead": "Avancer de 30 secondes (épisodes)"
 }

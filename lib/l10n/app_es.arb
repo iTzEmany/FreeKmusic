@@ -6618,5 +6618,53 @@
       }
     }
   },
-  "isFavoriteLabel": "en favoritos"
+  "isFavoriteLabel": "en favoritos",
+  "panelEpisode": "Episodio",
+  "panelChapters": "Capítulos",
+  "panelOtherEpisodes": "Más episodios",
+  "skipBack15": "Retroceder 15 segundos",
+  "skipAhead30": "Avanzar 30 segundos",
+  "chapterOf": "{n} de {total}",
+  "@chapterOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterNumber": "Capítulo {n}",
+  "@chapterNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterPlaying": "Sonando, quedan {time}",
+  "@chapterPlaying": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeNoDescription": "Sin descripción",
+  "episodeNoDescriptionHint": "El podcast no ha escrito ninguna para este episodio.",
+  "episodeWebPage": "Abrir la página web",
+  "goToPodcast": "Ir al podcast",
+  "episodeNext": "El siguiente",
+  "episodeStreaming": "en streaming",
+  "episodeJumped": "Movido a {time}",
+  "@episodeJumped": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutSkipBack": "Retroceder 15 segundos (episodios)",
+  "shortcutSkipAhead": "Avanzar 30 segundos (episodios)"
 }

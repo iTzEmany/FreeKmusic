@@ -18693,6 +18693,108 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'nei preferiti'**
   String get isFavoriteLabel;
+
+  /// No description provided for @panelEpisode.
+  ///
+  /// In it, this message translates to:
+  /// **'Episodio'**
+  String get panelEpisode;
+
+  /// No description provided for @panelChapters.
+  ///
+  /// In it, this message translates to:
+  /// **'Capitoli'**
+  String get panelChapters;
+
+  /// No description provided for @panelOtherEpisodes.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri episodi'**
+  String get panelOtherEpisodes;
+
+  /// No description provided for @skipBack15.
+  ///
+  /// In it, this message translates to:
+  /// **'Indietro di 15 secondi'**
+  String get skipBack15;
+
+  /// No description provided for @skipAhead30.
+  ///
+  /// In it, this message translates to:
+  /// **'Avanti di 30 secondi'**
+  String get skipAhead30;
+
+  /// No description provided for @chapterOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} di {total}'**
+  String chapterOf(int n, int total);
+
+  /// No description provided for @chapterNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Capitolo {n}'**
+  String chapterNumber(int n);
+
+  /// No description provided for @chapterPlaying.
+  ///
+  /// In it, this message translates to:
+  /// **'In ascolto, restano {time}'**
+  String chapterPlaying(String time);
+
+  /// No description provided for @episodeNoDescription.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna descrizione'**
+  String get episodeNoDescription;
+
+  /// No description provided for @episodeNoDescriptionHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Il podcast non ne ha scritta una per questo episodio.'**
+  String get episodeNoDescriptionHint;
+
+  /// No description provided for @episodeWebPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la pagina web'**
+  String get episodeWebPage;
+
+  /// No description provided for @goToPodcast.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai al podcast'**
+  String get goToPodcast;
+
+  /// No description provided for @episodeNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Il prossimo'**
+  String get episodeNext;
+
+  /// No description provided for @episodeStreaming.
+  ///
+  /// In it, this message translates to:
+  /// **'in streaming'**
+  String get episodeStreaming;
+
+  /// No description provided for @episodeJumped.
+  ///
+  /// In it, this message translates to:
+  /// **'Spostato a {time}'**
+  String episodeJumped(String time);
+
+  /// No description provided for @shortcutSkipBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Indietro di 15 secondi (episodi)'**
+  String get shortcutSkipBack;
+
+  /// No description provided for @shortcutSkipAhead.
+  ///
+  /// In it, this message translates to:
+  /// **'Avanti di 30 secondi (episodi)'**
+  String get shortcutSkipAhead;
 }
 
 class _AppLocalizationsDelegate

@@ -16,10 +16,13 @@ String formatSpeed(BuildContext context, double v) =>
 
 /// Chip with the current speed (highlighted when not 1×); opens the choices.
 class SpeedButton extends ConsumerWidget {
-  const SpeedButton({super.key, this.minTarget = 0});
+  const SpeedButton({super.key, this.minTarget = 0, this.big = false});
 
   /// Smallest tap target (dp) when the chip sits among icon buttons; 0 = the default (48 on a phone).
   final double minTarget;
+
+  /// The episode player puts the speed in view: a taller pill with its gauge.
+  final bool big;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,19 +42,29 @@ class SpeedButton extends ConsumerWidget {
             widthFactor: 1,
             heightFactor: 1,
             child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.gap10, vertical: CcDims.gap4),
-            decoration: BoxDecoration(
-              color: changed ? cc.accent.withValues(alpha: 0.18) : cc.surface2,
-              borderRadius: BorderRadius.circular(CcDims.rSheet),
-            ),
-            child: Text(
-              formatSpeed(context, speed),
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: changed ? cc.accent : cc.textMuted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+              constraints: big ? const BoxConstraints(minHeight: CcDims.gap48) : null,
+              padding: big
+                  ? const EdgeInsets.symmetric(horizontal: CcDims.gap16)
+                  : const EdgeInsets.symmetric(horizontal: CcDims.gap10, vertical: CcDims.gap4),
+              decoration: BoxDecoration(
+                color: changed ? cc.accent.withValues(alpha: 0.18) : (big ? cc.text.withValues(alpha: 0.09) : cc.surface2),
+                borderRadius: BorderRadius.circular(big ? CcDims.rPill : CcDims.rSheet),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: CcDims.gap8,
+                children: [
+                  if (big) Icon(Icons.speed_rounded, size: 20, color: changed ? cc.accent : cc.text),
+                  Text(
+                    formatSpeed(context, speed),
+                    style: (big ? Theme.of(context).textTheme.titleSmall : Theme.of(context).textTheme.labelMedium)?.copyWith(
+                      color: changed ? cc.accent : (big ? cc.text : cc.textMuted),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
+                ],
+              ),
             ),
-          ),
           ),
         ),
       ),

@@ -8,7 +8,7 @@ import '../../l10n/l10n_ext.dart';
 import '../../providers/continue_providers.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
-import '../../providers/player_streams.dart' show currentTrackProvider, isPlayingProvider, liveCurrentTrackProvider, streamLoadingProvider;
+import '../../providers/player_streams.dart' show audioHandlerProvider, currentTrackProvider, isPlayingProvider, liveCurrentTrackProvider, streamLoadingProvider;
 import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/jam/jam_models.dart';
 import '../../core/radio/radio_station.dart' show RadioStation;
@@ -30,6 +30,8 @@ import '../../providers/radio_providers.dart' show onAirProvider;
 import 'track_art.dart';
 import 'library_mark.dart';
 import 'marquee_text.dart';
+import 'skip_icon.dart';
+import '../../data/repositories/track_kinds.dart' show isEpisodeTrack;
 
 /// Shared-element tags of the cover between the player (mini player or desktop
 /// bar, by width) and Now Playing.
@@ -246,6 +248,8 @@ class _MiniCard extends ConsumerWidget {
     final ctrl = ref.read(playerControllerProvider);
     final track = this.track;
     final radio = this.radio;
+    // An episode: pause and «Avanti 30», without devices and heart (the player has them).
+    final episode = !inJam && isEpisodeTrack(track);
     return FocusTraversalGroup(
       child: ConstrainedBox(
         // Grows with the text so nothing overflows at 200 %.
@@ -320,7 +324,7 @@ class _MiniCard extends ConsumerWidget {
               ),
             ),
             const JamRequestsCounter(),
-            if (!empty)
+            if (!empty && !episode)
               _MiniButton(
                 icon: Icons.devices_rounded,
                 tooltip: l.devicesTitle,
@@ -328,7 +332,7 @@ class _MiniCard extends ConsumerWidget {
               ),
             if (radio != null)
               RadioHeartButton(station: radio, color: cc.textMuted)
-            else if (!inJam && track != null)
+            else if (!inJam && !episode && track != null)
               _MiniButton(
                 icon: Icons.favorite_rounded,
                 iconWidget: HeartIcon(favorite: track.isFavorite),
@@ -364,6 +368,14 @@ class _MiniCard extends ConsumerWidget {
                         )
                   : ctrl.togglePlayPause,
             ),
+            if (episode)
+              _MiniButton(
+                icon: Icons.forward_30_rounded,
+                iconWidget: const SkipIcon(forward: true, size: 28),
+                color: cc.text,
+                tooltip: l.skipAhead30,
+                onPressed: () => ref.read(audioHandlerProvider).fastForward(),
+              ),
             const SizedBox(width: CcDims.gap4),
           ],
         ),

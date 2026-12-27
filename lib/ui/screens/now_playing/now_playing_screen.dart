@@ -16,7 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/radio/radio_station.dart' show RadioStation;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
-import '../../../providers/player_streams.dart' show PlayContext, currentShadowRowProvider, currentTrackProvider, liveCurrentTrackProvider, playContextProvider, streamLoadingProvider;
+import '../../../providers/player_streams.dart' show PlayContext, currentShadowRowProvider, currentTrackProvider, durationProvider, liveCurrentTrackProvider, playContextProvider, streamLoadingProvider;
 import '../../../providers/karaoke_video_providers.dart';
 import '../../../services/karaoke_video/karaoke_video.dart' show isKaraokeVideo;
 import '../../../core/online/yt_types.dart' show YtResult;
@@ -27,6 +27,8 @@ import '../../theme/tokens.dart';
 import '../../widgets/track_art.dart';
 import 'suggested_info.dart';
 import 'player_panels.dart';
+import 'episode_links.dart';
+import 'episode_player.dart';
 import 'spectrum_bars.dart';
 import '../../widgets/show_msg.dart';
 import '../../../providers/radio_providers.dart' show onAirProvider;
@@ -234,6 +236,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         ref.watch(currentTrackProvider).value;
     final cc = context.cc;
     final radio = track != null && radioOfTrack(ref, track) != null;
+    final episode = isEpisodeTrack(track);
     final width = MediaQuery.sizeOf(context).width;
     final bigDesktop = (widget.desktop ?? isDesktop) && width >= _desktopBreakpoint;
     final wide = bigDesktop || width >= _wideBreakpoint;
@@ -270,6 +273,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           : () => showPlayerPanels(context, PlayerPanel.queue),
                       desktop: widget.desktop ?? isDesktop,
                       linearBar: bigDesktop,
+                      onChapters: wide
+                          ? () => setState(() => _panel = PlayerPanel.chapters)
+                          : () => showPlayerPanels(context, PlayerPanel.chapters),
                       onDragUpdate: (d) {
                         _dragging = true;
                         _dy.value = (_dy.value + d.delta.dy).clamp(0.0, 600.0);
@@ -278,7 +284,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                     );
                     if (wide) {
                       // A short landscape screen: the player keeps its minimum height and scrolls.
-                      final minH = _minPlayerHeight(context);
+                      final minH = _minPlayerHeight(context, episode: episode);
                       final Widget fit = c.maxHeight >= minH
                           ? player
                           : SingleChildScrollView(child: SizedBox(height: minH, child: player));
@@ -330,8 +336,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                     }
                     return NpPhoneBody(
                       player: player,
-                      minHeight: _minPlayerHeight(context),
-                      edge: edge ? const PlayerTint(child: _LyricsEdge()) : null,
+                      minHeight: _minPlayerHeight(context, episode: episode),
+                      edge: edge ? PlayerTint(child: _LyricsEdge(episode: episode)) : null,
                     );
                   },
                 ),
@@ -347,26 +353,37 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         scaffold,
       ],
     );
-    if (!(widget.desktop ?? isDesktop)) return page;
-    // Desktop: Esc closes the full-screen player, like the arrow.
+    // Desktop: Esc closes the full-screen player, like the arrow. An episode has its skips too.
+    // One tree for both kinds: going from a song to an episode must not rebuild the player from scratch.
+    final desktop = widget.desktop ?? isDesktop;
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop(),
+        if (episode) ...episodeSkipKeys(ref),
+        if (desktop) const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop(),
       },
-      child: Focus(autofocus: true, child: page),
+      child: Focus(autofocus: true, includeSemantics: desktop, child: page),
     );
   }
 }
 
 /// What header, title, seek row, controls and bottom row need, plus the desktop volume row and an 80 dp cover.
-double _minPlayerHeight(BuildContext context) =>
-    460 + 100 * MediaQuery.textScalerOf(context).scale(1);
+double _minPlayerHeight(BuildContext context, {required bool episode}) {
+  final scale = MediaQuery.textScalerOf(context).scale(1);
+  if (!episode) return 460 + 100 * scale;
+  // Large text: the middle scrolls, only header and controls need room. Else three title lines and the chapter.
+  return largeEpisodeText(context) ? 320 + 100 * scale : 520 + 100 * scale;
+}
 
 class _LyricsEdge extends StatelessWidget {
-  const _LyricsEdge();
+  const _LyricsEdge({required this.episode});
+
+  final bool episode;
 
   @override
-  Widget build(BuildContext context) => LyricsEdge(onOpen: () => showPlayerPanels(context, PlayerPanel.lyrics));
+  Widget build(BuildContext context) => LyricsEdge(
+    label: episode ? context.l10n.panelEpisode : null,
+    onOpen: () => showPlayerPanels(context, episode ? PlayerPanel.episode : PlayerPanel.lyrics),
+  );
 }
 
 class _Empty extends StatelessWidget {

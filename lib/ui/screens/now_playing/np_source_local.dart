@@ -4,20 +4,33 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/player_providers.dart';
-import '../../../providers/player_streams.dart' show durationProvider, isPlayingProvider, repeatProvider, streamLoadingProvider;
+import '../../../providers/player_streams.dart' show audioHandlerProvider, durationProvider, isPlayingProvider, repeatProvider, streamLoadingProvider;
 import '../../../services/audio/play_queue.dart' show PlayRepeat;
 import 'np_source.dart';
 
-/// This device's own queue. [radio]: no shuffle, repeat or karaoke.
+/// This device's own queue. [radio]: no shuffle, repeat or karaoke. [episode]:
+/// the two skips instead of them.
 class LocalNpSource extends NpSource {
-  const LocalNpSource({this.radio = false});
+  const LocalNpSource({this.radio = false, this.episode = false});
 
   final bool radio;
+  final bool episode;
 
   @override
   Set<NpCap> get caps => radio
       ? const {NpCap.speed, NpCap.heart, NpCap.sleepTimer, NpCap.resumeHere, NpCap.bars, NpCap.volume}
-      : const {...NpCap.values};
+      : episode
+      ? const {NpCap.speed, NpCap.skip, NpCap.heart, NpCap.sleepTimer, NpCap.resumeHere, NpCap.bars, NpCap.volume}
+      : const {
+          NpCap.speed, NpCap.heart, NpCap.shuffleRepeat, NpCap.sleepTimer,
+          NpCap.resumeHere, NpCap.karaokeMic, NpCap.bars, NpCap.volume,
+        };
+
+  @override
+  VoidCallback skip(WidgetRef ref, {required bool forward}) {
+    final h = ref.read(audioHandlerProvider);
+    return forward ? h.fastForward : h.rewind;
+  }
 
   @override
   ValueListenable<Duration>? get position => null;

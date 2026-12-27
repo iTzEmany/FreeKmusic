@@ -6618,5 +6618,53 @@
       }
     }
   },
-  "isFavoriteLabel": "in den Favoriten"
+  "isFavoriteLabel": "in den Favoriten",
+  "panelEpisode": "Folge",
+  "panelChapters": "Kapitel",
+  "panelOtherEpisodes": "Weitere Folgen",
+  "skipBack15": "15 Sekunden zurück",
+  "skipAhead30": "30 Sekunden vor",
+  "chapterOf": "{n} von {total}",
+  "@chapterOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterNumber": "Kapitel {n}",
+  "@chapterNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterPlaying": "Läuft, noch {time}",
+  "@chapterPlaying": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeNoDescription": "Keine Beschreibung",
+  "episodeNoDescriptionHint": "Der Podcast hat für diese Folge keine geschrieben.",
+  "episodeWebPage": "Webseite öffnen",
+  "goToPodcast": "Zum Podcast",
+  "episodeNext": "Die nächste",
+  "episodeStreaming": "per Streaming",
+  "episodeJumped": "Zu {time} gesprungen",
+  "@episodeJumped": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutSkipBack": "15 Sekunden zurück (Folgen)",
+  "shortcutSkipAhead": "30 Sekunden vor (Folgen)"
 }

@@ -27,6 +27,9 @@ extension TrackQueueId on Track {
   QueueId get queueId => QueueId(id);
 }
 
+/// The library row of a podcast episode (the episode player, its skips and its notification).
+bool isEpisodeTrack(Track? t) => t != null && t.id > 0 && isEpisodeRow(t.kind, t.albumKey);
+
 /// A track that plays from the stream cache: a registry entry or a shadow row.
 bool isStreamTrack(Track t) => t.queueId.isOnline || t.kind == kStreamKind;
 

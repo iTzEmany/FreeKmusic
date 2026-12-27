@@ -39,6 +39,7 @@ import 'task_removal.dart';
 import 'track_loader.dart';
 import 'volume_control.dart';
 import 'window_control.dart';
+import 'episode_skips.dart';
 import '../../data/repositories/stream_row_repository.dart';
 import '../../data/repositories/track_write_repository.dart';
 
@@ -47,7 +48,7 @@ export 'playback_failure.dart';
 /// The player the system and the app talk to. A facade: each group of behavior (loading, failures,
 /// the session shown to the system, the queue edits, the backend's events, the transport buttons,
 /// volume, the next-track window, restore, the Jam link) lives in its own collaborator in this folder.
-class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQueueEdits {
+class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, EpisodeSkips, HandlerQueueEdits {
   CodecoreAudioHandler(
     AudioBackend backend,
     this._queue,
@@ -417,7 +418,9 @@ class CodecoreAudioHandler extends BaseAudioHandler with SeekHandler, HandlerQue
 
   /// The main player's equalizer, or null where there is none.
   Equalizer? get equalizer => _backend.equalizer;
+  @override
   Track? get currentTrack => _ps.current;
+  @override ({Duration at, Duration? of}) get place => (at: _ps.position, of: _ps.duration);
   Duration get wholePlayShift => _ps.wholePlayShift(_queue.fullId); // see PlayerState
   Stream<Track?> get currentTrackStream => _trackController.stream;
   Stream<void> get queueChanges => _queueController.stream;

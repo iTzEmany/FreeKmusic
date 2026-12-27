@@ -16,6 +16,8 @@ import '../../widgets/track_kind.dart';
 import '../lyrics/lyrics_panel.dart';
 import 'credits_panel.dart';
 import 'curiosity_panel.dart';
+import 'episode_panels.dart';
+import 'episode_player.dart' show watchChapters;
 import 'now_playing_cards.dart' show StreamCardsWait;
 import 'panel_ids.dart';
 import 'proposal_card.dart';
@@ -76,12 +78,17 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
       PlayerPanel.curiosity => (Icons.lightbulb_rounded, l.fieldCuriosity),
       PlayerPanel.credits => (Icons.person_rounded, l.enrichPartCredits),
       PlayerPanel.queue => (CatalogAction.queuePanel.icon, l.queue),
+      PlayerPanel.episode => (Icons.info_outline_rounded, l.panelEpisode),
+      PlayerPanel.chapters => (Icons.format_list_bulleted_rounded, l.panelChapters),
+      PlayerPanel.others => (Icons.mic_none_rounded, l.panelOtherEpisodes),
     };
   }
 
-  Widget _page() {
-    final panel = widget.panel;
-    final track = ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value;
+  /// The panel on screen: [PlayerPanels.panel], or the first of [tabs] when the
+  /// track playing has no such panel (a song became an episode, or back).
+  PlayerPanel _shown(List<PlayerPanel> tabs) => tabs.contains(widget.panel) ? widget.panel : tabs.first;
+
+  Widget _page(Track? track, PlayerPanel panel) {
     final radio = track != null && radioOfTrack(ref, track) != null;
     // A streamed track is read and saved on its shadow row (real id).
     final row = track == null || radio
@@ -89,6 +96,7 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
         : (track.queueId.isOnline ? ref.watch(currentShadowRowProvider) : track);
     final queue = panel == PlayerPanel.queue ? QueueSheet(scrollController: _queueScroll) : null;
     final waiting = track != null && !radio && row == null;
+    final episode = isEpisodeTrack(track);
     if (waiting && queue == null) _waitPanel = panel;
     // One structure in every state, the queue in its own keyed slot: it is never
     // remounted (scroll and drag survive) when a stream starts or gets its row.
@@ -109,10 +117,19 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
             ),
           )
         else if (queue == null)
-          _trackPage(panel, track, row, radio),
+          episode ? _episodePage(panel, track!) : _trackPage(panel, track, row, radio),
         if (queue != null) KeyedSubtree(key: const ValueKey('queue'), child: queue),
       ],
     );
+  }
+
+  Widget _episodePage(PlayerPanel panel, Track track) {
+    final key = ValueKey((panel, track.id));
+    return switch (panel) {
+      PlayerPanel.chapters => ChaptersPanel(key: key, track: track),
+      PlayerPanel.others => OtherEpisodesPanel(key: key, track: track),
+      _ => EpisodeInfoPanel(key: key, track: track),
+    };
   }
 
   Widget _trackPage(PlayerPanel panel, Track? track, Track? row, bool radio) {
@@ -132,21 +149,28 @@ class _PlayerPanelsState extends ConsumerState<PlayerPanels> {
         track: row,
         top: track!.trackKind == TrackKind.online ? null : ProposalCard(track: row),
       ),
-      PlayerPanel.credits || PlayerPanel.queue => CreditsPanel(key: key, track: row),
+      _ => CreditsPanel(key: key, track: row),
     };
   }
 
   @override
-  Widget build(BuildContext context) => PanelShell(
-    docked: widget.docked,
-    onClose: widget.onClose,
-    selected: widget.panel.index,
-    onTab: (i) => widget.onPanel(PlayerPanel.values[i]),
-    tabs: [
-      for (final p in PlayerPanel.values) PanelTab(icon: _tab(p).$1, label: _tab(p).$2),
-    ],
-    child: _page(),
-  );
+  Widget build(BuildContext context) {
+    final track = ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value;
+    final tabs = isEpisodeTrack(track)
+        ? episodePanels(chapters: watchChapters(ref, track!.id).isNotEmpty)
+        : kSongPanels;
+    final shown = _shown(tabs);
+    return PanelShell(
+      docked: widget.docked,
+      onClose: widget.onClose,
+      selected: tabs.indexOf(shown),
+      onTab: (i) => widget.onPanel(tabs[i]),
+      tabs: [
+        for (final p in tabs) PanelTab(icon: _tab(p).$1, label: _tab(p).$2),
+      ],
+      child: _page(track, shown),
+    );
+  }
 }
 
 /// The panels drawn inside the sheet; [docked] on a wide desktop window.

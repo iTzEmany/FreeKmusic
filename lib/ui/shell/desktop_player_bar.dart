@@ -10,7 +10,7 @@ import '../../providers/jam_providers.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/player_providers.dart';
 import '../widgets/repeat_label.dart';
-import '../../providers/player_streams.dart' show currentShadowRowProvider, currentTrackProvider, durationProvider, isPlayingProvider, liveCurrentTrackProvider, repeatProvider;
+import '../../providers/player_streams.dart' show audioHandlerProvider, currentShadowRowProvider, currentTrackProvider, durationProvider, isPlayingProvider, liveCurrentTrackProvider, repeatProvider;
 import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/audio/play_queue.dart';
 import '../../services/jam/jam_models.dart';
@@ -39,6 +39,7 @@ import '../screens/now_playing/now_playing_controls.dart' show SleepChip;
 import '../widgets/radio_now.dart';
 import '../widgets/ring_progress.dart';
 import '../widgets/seek_bar.dart';
+import '../widgets/skip_icon.dart';
 import '../widgets/smooth_position.dart';
 import '../../providers/radio_providers.dart' show onAirProvider;
 import '../widgets/shuffle_button.dart';
@@ -358,6 +359,15 @@ class _Center extends ConsumerWidget {
     final playing = ref.watch(isPlayingProvider).value ?? false;
     final repeat = ref.watch(repeatProvider).value ?? PlayRepeat.off;
     final hasTrack = track != null;
+    final episode = isEpisodeTrack(track);
+    Widget skip(bool forward) => IconButton(
+      tooltip: forward ? l.skipAhead30 : l.skipBack15,
+      icon: SkipIcon(forward: forward, size: 28),
+      onPressed: () {
+        final h = ref.read(audioHandlerProvider);
+        forward ? h.fastForward() : h.rewind();
+      },
+    );
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -366,12 +376,13 @@ class _Center extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (!live) const ShuffleModeButton(size: 20, dot: false),
+              if (!live && !episode) const ShuffleModeButton(size: 20, dot: false),
               IconButton(
                 tooltip: l.previousTrack,
                 onPressed: hasTrack ? ctrl.previous : null,
                 icon: const Icon(Icons.skip_previous_rounded),
               ),
+              if (episode) skip(false),
               PlayCircleButton(
                 size: 36,
                 playing: playing,
@@ -382,12 +393,13 @@ class _Center extends ConsumerWidget {
                     ? ctrl.togglePlayPause
                     : ref.read(trackOpsProvider).playWhenEmpty,
               ),
+              if (episode) skip(true),
               IconButton(
                 tooltip: l.nextTrack,
                 onPressed: hasTrack ? ctrl.next : null,
                 icon: const Icon(Icons.skip_next_rounded),
               ),
-              if (!live)
+              if (!live && !episode)
                 IconButton(
                   tooltip: repeatModeLabel(l, repeat),
                   iconSize: 20,
@@ -496,6 +508,8 @@ class _Right extends ConsumerWidget {
     final l = context.l10n;
     final cc = context.cc;
     final panel = ref.watch(sidePanelProvider);
+    // An episode has no lyrics: the same place opens its description.
+    final episode = isEpisodeTrack(ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value);
     final panelCtl = ref.read(sidePanelProvider.notifier);
     final vol = ref.watch(volumeProvider);
     final volCtl = ref.read(volumeProvider.notifier);
@@ -506,8 +520,8 @@ class _Right extends ConsumerWidget {
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         IconButton(
-          tooltip: l.lyrics,
-          icon: Icon(Icons.lyrics_outlined, color: on(SidePanel.lyrics)),
+          tooltip: episode ? l.panelEpisode : l.lyrics,
+          icon: Icon(episode ? Icons.info_outline_rounded : Icons.lyrics_outlined, color: on(SidePanel.lyrics)),
           onPressed: () => panelCtl.toggle(SidePanel.lyrics),
         ),
         if (roomy) ...const [KaraokeButton(), SleepChip()],

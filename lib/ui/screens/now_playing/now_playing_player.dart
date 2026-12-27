@@ -10,8 +10,11 @@ class _Player extends ConsumerWidget {
     required this.linearBar,
     required this.onDragUpdate,
     required this.onDragEnd,
+    required this.onChapters,
     this.source,
   });
+
+  final VoidCallback onChapters;
 
   final NpSource? source;
   final Track track;
@@ -29,9 +32,11 @@ class _Player extends ConsumerWidget {
     final online = track.trackKind == TrackKind.online;
     final radio = radioOfTrack(ref, track);
     final onAir = radio == null ? null : ref.watch(onAirProvider).value;
-    final source = this.source ?? LocalNpSource(radio: radio != null);
+    final episode = isEpisodeTrack(track);
+    final source = this.source ?? LocalNpSource(radio: radio != null, episode: episode);
     return NpPlayerColumn(
       source: source,
+      scrollInfo: episode && !linearBar && largeEpisodeText(context),
       header: _PlayerHeader(
         track: track,
         desktop: desktop,
@@ -48,6 +53,8 @@ class _Player extends ConsumerWidget {
       ),
       info: [
         _TitleRow(track: track, radio: radio, onAir: onAir, source: source),
+        // With the panels docked beside the player the chip would repeat them.
+        if (episode && !linearBar) EpisodeChapterChip(track: track, onOpen: onChapters),
         if (radio != null)
           NpRadioActions(station: radio, onAir: onAir)
         else if (online)
@@ -56,6 +63,8 @@ class _Player extends ConsumerWidget {
       // The ring is decoration only: the bar is the one slider (F-1416, F-1407).
       seek: radio != null
           ? NpLiveRow(station: radio)
+          : episode
+          ? _EpisodeSeekRow(track: track, source: source)
           : NpSeekRow(track: track, accessible: true, source: source),
       onQueue: onQueue,
       footer: SizedBox(height: edge ? npEdgeReserve : CcDims.gap8),
@@ -139,22 +148,21 @@ class _PlayerHeader extends ConsumerWidget {
                       onPressed: () {
                         final nav = Navigator.of(context);
                         final b = button.findRenderObject()! as RenderBox;
-                        showTrackActions(
-                          button,
-                          track,
-                          // A desktop opens the menu under the button, like the rows; a phone keeps the sheet.
-                          at: desktop ? b.localToGlobal(Offset(0, b.size.height)) : null,
-                          // D-732: car mode lives in ⋮, not as a button of its own.
-                          lead: desktop
-                              ? null
-                              : TrackAction(
-                                  Icons.directions_car_outlined,
-                                  l.carMode,
-                                  () async => nav.push(
-                                    MaterialPageRoute<void>(builder: (_) => const CarModeScreen()),
-                                  ),
-                                ),
-                        );
+                        // A desktop opens the menu under the button, like the rows; a phone keeps the sheet.
+                        final at = desktop ? b.localToGlobal(Offset(0, b.size.height)) : null;
+                        // D-732: car mode lives in ⋮, not as a button of its own.
+                        final lead = desktop
+                            ? null
+                            : TrackAction(
+                                Icons.directions_car_outlined,
+                                l.carMode,
+                                () async => nav.push(MaterialPageRoute<void>(builder: (_) => const CarModeScreen())),
+                              );
+                        if (isEpisodeTrack(track)) {
+                          ref.read(episodeLinksProvider).playerMenu(button, ref, track, at: at);
+                        } else {
+                          showTrackActions(button, track, at: at, lead: lead);
+                        }
                       },
                     ),
                   ),
@@ -269,7 +277,14 @@ class _PlayerCover extends ConsumerWidget {
             if (!source.caps.contains(NpCap.bars)) {
               return Center(child: art(c.biggest.shortestSide.clamp(80.0, cap)));
             }
-            return SpectrumBars(track: track, square: linearBar, box: c.biggest, cap: cap, builder: art);
+            // An episode's file is never analyzed: with «Barre» on its rays stay off and still.
+            return SpectrumBars(
+              track: isEpisodeTrack(track) ? null : track,
+              square: linearBar,
+              box: c.biggest,
+              cap: cap,
+              builder: art,
+            );
           },
         ),
       ),
@@ -299,6 +314,7 @@ class _TitleRow extends ConsumerWidget {
     final fav = track.queueId.isOnline ? ref.watch(currentShadowRowProvider) : track;
     final texts = radio == null ? null : radioTexts(l, radio, onAir);
     final actions = ref.watch(suggestionActionsProvider);
+    final episode = isEpisodeTrack(track);
     return Row(
       children: [
         Expanded(
@@ -308,7 +324,7 @@ class _TitleRow extends ConsumerWidget {
               start: npEdge,
               end: 0,
             ),
-            child: Column(
+            child: episode ? EpisodeHeading(track: track) : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 MarqueeText(texts?.title ?? track.title, style: theme.titleLarge),
@@ -333,7 +349,7 @@ class _TitleRow extends ConsumerWidget {
           ),
         ),
         // «+»/check, left of the heart (270.14); none for radios and episodes.
-        if (radio == null)
+        if (radio == null && !episode)
           TrackMark(
             track: track,
             look: MarkLook.button,
@@ -351,6 +367,29 @@ class _TitleRow extends ConsumerWidget {
               color: fav?.isFavorite ?? false ? cc.accent : cc.text,
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// The seek row of an episode: the bar is cut where its chapters begin.
+class _EpisodeSeekRow extends ConsumerWidget {
+  const _EpisodeSeekRow({required this.track, required this.source});
+
+  final Track track;
+  final NpSource source;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chapters = watchChapters(ref, track.id);
+    final length = ref.watch(durationProvider).value?.inMilliseconds ?? 0;
+    return NpSeekRow(
+      track: track,
+      accessible: true,
+      source: source,
+      chapterMarks: [
+        if (length > 0)
+          for (final c in chapters) c.start.inMilliseconds / length,
       ],
     );
   }

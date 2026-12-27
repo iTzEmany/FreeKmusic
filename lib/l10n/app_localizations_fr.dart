@@ -12330,4 +12330,64 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get isFavoriteLabel => 'dans les favoris';
+
+  @override
+  String get panelEpisode => 'Épisode';
+
+  @override
+  String get panelChapters => 'Chapitres';
+
+  @override
+  String get panelOtherEpisodes => 'Autres épisodes';
+
+  @override
+  String get skipBack15 => 'Reculer de 15 secondes';
+
+  @override
+  String get skipAhead30 => 'Avancer de 30 secondes';
+
+  @override
+  String chapterOf(int n, int total) {
+    return '$n sur $total';
+  }
+
+  @override
+  String chapterNumber(int n) {
+    return 'Chapitre $n';
+  }
+
+  @override
+  String chapterPlaying(String time) {
+    return 'En écoute, encore $time';
+  }
+
+  @override
+  String get episodeNoDescription => 'Aucune description';
+
+  @override
+  String get episodeNoDescriptionHint =>
+      'Le podcast n’en a pas écrit pour cet épisode.';
+
+  @override
+  String get episodeWebPage => 'Ouvrir la page web';
+
+  @override
+  String get goToPodcast => 'Aller au podcast';
+
+  @override
+  String get episodeNext => 'Le suivant';
+
+  @override
+  String get episodeStreaming => 'en streaming';
+
+  @override
+  String episodeJumped(String time) {
+    return 'Déplacé à $time';
+  }
+
+  @override
+  String get shortcutSkipBack => 'Reculer de 15 secondes (épisodes)';
+
+  @override
+  String get shortcutSkipAhead => 'Avancer de 30 secondes (épisodes)';
 }

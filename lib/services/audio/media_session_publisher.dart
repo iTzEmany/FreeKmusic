@@ -6,7 +6,7 @@ import '../../core/app_log.dart';
 import '../../core/online/google_thumb.dart';
 import '../../core/radio/radio_station.dart';
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_kinds.dart' show TrackQueueId;
+import '../../data/repositories/track_kinds.dart' show TrackQueueId, isEpisodeTrack;
 import 'audio_backend.dart';
 import 'media_browse_tree.dart';
 import 'media_control_labels.dart';
@@ -155,16 +155,20 @@ class MediaSessionPublisher {
       cancelIdleTimer();
     }
     final c = controlLabels();
+    final skips = isEpisodeTrack(cur);
     showState(
       PlaybackState(
         processingState: _parked ? AudioProcessingState.idle : processing,
         playing: playing,
         controls: [
           c.previous,
+          if (skips) c.rewind,
           playing ? c.pause : c.play,
+          if (skips) c.forward,
           c.next,
         ],
-        androidCompactActionIndices: const [0, 1, 2],
+        // Android 13+ draws the two skips itself; below it the small notification shows them around pause.
+        androidCompactActionIndices: skips ? const [1, 2, 3] : const [0, 1, 2],
         systemActions: live ? const {} : const {MediaAction.seek},
         updatePosition: position(),
         speed: live ? 1.0 : speed(),
