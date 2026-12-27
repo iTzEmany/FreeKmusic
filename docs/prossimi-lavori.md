@@ -149,6 +149,8 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 ## UI e design
 - **«Aggiunti di recente» in due chiavi** (F-1843): `sortAdded` (editor delle playlist intelligenti) e `sortAddedRecently` (anteprima di sincronizzazione) hanno lo stesso testo: tenerne una.
 - **Suggerimenti dei campi di Cerca** (F-1845): Musica, Podcast e Radio hanno ancora le frasi di prima; renderle parallele.
+- **Errori senza azione** (F-1847): `test/l10n/error_shape_test.dart` guarda solo i messaggi fino a 3 parole; estenderlo a quelli più lunghi con «Impossibile» o «non riuscito».
+- **«Nessuna novità» per un artista seguito** (F-1850): `followedNoNews` usa «novità» per le uscite (riga di «Artisti seguiti», accanto a «N uscite nuove»); allineare a «Nuove uscite» nelle 6 lingue.
 - **Dialogo dell'icona dopo una cancellazione dei dati** (11/11, prova fase 117 sul Mi A3): dopo `pm clear` l'alias dell'icona resta il vecchio (Arancio) e a ogni avvio compare «Cambiare anche l'icona dell'app?», prima dell'onboarding. Allineare la preferenza all'alias attivo all'avvio.
 - **`libraryEntriesProvider`** tiene vive fino a 64 combinazioni (scheda, ordine, verso) che si riordinano sul thread UI a ogni cambio della libreria; tenerle è voluto. Rimedio: tenere viva solo l'ultima combinazione per scheda.
 - **`PlaylistOrder.apply`** viene chiamato dentro `build`.

@@ -25,4 +25,37 @@ Misura del 26/12, APK `.perf` della fase 257, 50.000 ascolti su 2.000 brani, due
 - Il 27/12 (268.6): stessi gesti (25 lanci su e 25 giù, il calendario si riduce da sé); lo script è una copia che dopo `am start` aspetta 8 s, tocca Libreria e aspetta 3 s.
 
 ## Registro: 15 stati (fase 269)
-Coperti dai test `test/ui/activity_log_states_test.dart`, `activity_log_screen_test.dart`, `activity_log_failed_download_test.dart` (da ricontrollare in 271.2).
+Coperti dai test `test/ui/activity_log_states_test.dart`, `activity_log_screen_test.dart`, `activity_log_failed_download_test.dart` (ricontrollati in 271.2 il 27/12: verdi).
+
+## Controlli della rete (271.2)
+Eseguiti il 2026-12-27 su `0125a712` (fasi 259-270; la 272 è ancora aperta, quindi vanno rifatti dopo che è entrata). I numeri sono i test passati; nessun rosso dal codice.
+
+| # | Controllo | Esito |
+|---|---|---|
+| 1 | `flutter analyze` | nessun problema |
+| 2 | `test/architecture` (ratchet, copertine di riga, larghezze, caselle di testo) e `scripts/ratchet.sh` | 17 verdi; cicli fra file 4 (entro il ratchet), fra cartelle di `services` 0 |
+| 3 | Etichette nel codice (`grep` di `analisi.md`) | 0 fuori dagli ammessi (82 righe in tutto, da 298). Il filtro del piano ne dava 4 legittime ed è stato allargato |
+| 4 | Catena delle migrazioni, uguaglianza degli schemi, migrazione 32 | 37 verdi (schema 32) |
+| 5 | Condivisione, Jam, sincronizzazione, backup, preferenze; pagina di condivisione | 1.363 verdi e 15 in `node`. Il comando del piano (`node --test test/site`) non va con Node 24: corretto in `node --test test/site/fragment.test.mjs` |
+| 6 | Ordinamento | 35 verdi |
+| 7 | Cerca, Podcast, Radio | 212 verdi |
+| 8 | Cronologia e Registro (con i 15 stati) | 104 verdi |
+| 9 | `flutter gen-l10n` senza differenze, testi, `arb_unused.py` | 61 verdi; 0 chiavi non usate |
+| 10 | Accessibilità | 202 verdi |
+| 11 | Immagini di riferimento | 83 verdi, nessuna rigenerata |
+| 12 | Libreria e flussi | 31 verdi (tocchi dichiarati nei flussi invariati) |
+| — | Interrogazioni della Cronologia su 50.000 ascolti; ricerca e statistiche | 10 interrogazioni e 2.000 righe per 10 blocchi; 68 verdi |
+
+«Comportamento invariato» (13), i 5 punti di `analisi.md`:
+
+| Punto | Prova |
+|---|---|
+| 1. Risultati di ricerca, ordine e conteggi invariati | `library_search_test`, `smart_search_test`, `library_sort_characterization_test`, `stats_queries_test`, `stats_snapshot_characterization_test`: verdi |
+| 2. Backup vecchio, con o senza etichette, in «Sostituisci» e «Unisci» | `test/services/backup` (`restore_labels_compat_test`, `backup_fixture_v28_test`, `legacy_backup_test`): verdi |
+| 3. 1.8.0-1.9.2 si sincronizzano | `test/services/share`, `test/data/sync` (`labels_wire_compat_test`, `sort_map_sync_test`): verdi |
+| 4. La scelta di ordinamento di oggi resta | `sort_map_migration_test`: verde |
+| 5. Nessun consumo in più in background, nessun pacchetto nuovo | da `67bcd67d` (fine fase 258): in `pubspec.yaml` cambia solo la versione; `pubspec.lock` e `AndroidManifest.xml` invariati. Il consumo sul telefono si misura in 271.1 |
+
+Nessun commento `// Flipped by` rimasto nei test. CI di `master` verde fino a `cb6d9ce6` (fase 270); quella di questo ramo arriva con la PR.
+
+**Restano per dopo la 272**: 271.1 (misure sul telefono: background, fotogrammi, Cronologia, classifiche con rete vera, prove a mano) e 271.1b; rifare questi controlli sul ramo finale; la colonna «Dopo» delle righe dei file e dei `build` nella tabella in alto.

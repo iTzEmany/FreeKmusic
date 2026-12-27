@@ -97,14 +97,14 @@ Misure comuni: titolo 24, copertina negli elenchi 48, ricerca sotto il titolo, f
 - Da scrivere: voce Cestino aperta da Impostazioni; aggiungere nuove schermate (Libreria, Cronologia, Podcast salvati, Episodi che mi piacciono, Registro, Cerca) all'elenco di `text_scale_2x_test.dart`.
 
 **Metriche (soglia · comando)**
-- Etichette nel codice = 0, salvo i punti ammessi: `grep -rnE "user_tags|track_tags|UserTags|TrackTags|TagRepository|TaggedTrack|limitTagged|smartFieldTag|syncTags|restoreMergeTags|TagsScreen" lib test | grep -vE "test/fixtures/db/|migration|backup_db_reader|restore_|tables_sync|sync_routes|wire/"`. Ammessi: la migrazione 32, la lettura dei backup, il formato di sincronizzazione.
+- Etichette nel codice = 0, salvo i punti ammessi: `grep -rnE "user_tags|track_tags|UserTags|TrackTags|TagRepository|TaggedTrack|limitTagged|smartFieldTag|syncTags|restoreMergeTags|TagsScreen" lib test | grep -vE "test/fixtures/db/|migration|backup_db_reader|restore_|tables_sync|sync_routes|wire/|DROP TABLE IF EXISTS|schema_v28_snapshot_test|labels_wire_compat_test"`. Ammessi: la migrazione 32 (i due `DROP TABLE IF EXISTS`), la lettura dei backup, il formato di sincronizzazione e le due prove che nominano le tabelle per dire che non ci sono più (`schema_v28_snapshot_test.dart`, `labels_wire_compat_test.dart`).
 - Tocchi (flussi di 243: Libreria→brano, playlist, shuffle): `flutter test test/ui/flows` (`test/support/flow_taps.dart` asserisce il numero dichiarato): i conteggi di oggi, al massimo +1 per aprire un album, una playlist o un artista dalla Libreria.
 - Richieste per la classifica mondiale ≤ 10, e 0 con copia valida: `flutter test test/services/podcast/world_chart_test.dart`.
 - Interrogazioni per l'elenco della Cronologia con 50.000 ascolti: una per blocco (stesso test della sezione 6).
 - Testi fissi nel codice = 0: `flutter test test/ui/no_hardcoded_strings_test.dart`. Chiavi ARB non usate = 0: `flutter gen-l10n && flutter test test/l10n && python3 scripts/arb_unused.py` (le 19 chiavi delle etichette sono già nell'elenco).
 - Testo a 200% senza overflow: `flutter test test/ui/text_scale_2x_test.dart test/ui/anello_text_scale_test.dart test/ui/a11y_guidelines_test.dart`.
 - Immagini di riferimento: `flutter test test/goldens/ui_fluida_golden_test.dart` (da rigenerare solo a mano per le schermate cambiate).
-- Compatibilità e schema: `flutter test test/services/share test/jam test/data/sync test/services/backup test/data/settings_prefs_fixture_test.dart && node --test test/site`; `flutter test test/data/migration_chain_test.dart test/data/migration_schema_equality_test.dart` (ora a 32); `flutter analyze`; `flutter test test/architecture/ratchet_test.dart`.
+- Compatibilità e schema: `flutter test test/services/share test/jam test/data/sync test/services/backup test/data/settings_prefs_fixture_test.dart && node --test test/site/fragment.test.mjs`; `flutter test test/data/migration_chain_test.dart test/data/migration_schema_equality_test.dart` (ora a 32); `flutter analyze`; `flutter test test/architecture/ratchet_test.dart`.
 
 **«Comportamento invariato» qui vuol dire**
 1. I risultati della ricerca musicale, l'ordine di brani, album e artisti, e i conteggi (ascolti, Statistiche) sono gli stessi, a parità di dati.
@@ -894,7 +894,7 @@ Decisione dell'utente successiva alla richiesta: **Etichette tolte del tutto, ta
 
 ## Esito
 
-Stato reale per ogni reperto, scritto dalla fase 271 (fasi 259-269 in `../../storico/fasi/`, note di deviazione nel file di ciascuna). «270, da confermare» = lo scrive chi chiude la fase 270.
+Stato reale per ogni reperto, scritto dalla fase 271 (fasi 259-269 in `../../storico/fasi/`, note di deviazione nel file di ciascuna). La fase 270 è in `../../storico/fasi/`: le sue righe sono state ricontrollate nel codice.
 
 | F-NN | Fase | Stato | Note |
 |---|---|---|---|
@@ -1001,14 +1001,14 @@ Stato reale per ogni reperto, scritto dalla fase 271 (fasi 259-269 in `../../sto
 | F-1782 | 262–268 | fatto | campo comune sotto il titolo (`PageSearchBar`) |
 | F-1783 | 262 | fatto | guardia: 270.3 |
 | F-1784 | — | caduto | una riga comune per gli elenchi non-brano non si fa |
-| F-1785 | 262, 270 | 270, da confermare | altezze che crescono col testo fatte (262.2); resta il controllo, con l’ora tagliata al 200 % nella Cronologia con «× N» |
+| F-1785 | 262, 270 | fatto | altezze con `rowExtentOf`/`trackRowExtentOf`, nessun `itemExtent` numerico; l’ora della Cronologia al 200 % non si taglia più (270.18) |
 | F-1786 | 262 | fatto | ricontrollo: 270.6 |
 | F-1787 | 262 | fatto | ricontrollo: 270.6 |
 | F-1788 | 262 | fatto | ricontrollo: 270.6 |
 | F-1789 | 266 | fatto | griglia a sliver, 10 voci per volta |
-| F-1790 | 270 | 270, da confermare |  |
-| F-1791 | 262, 270 | 270, da confermare | le sei schermate di 262.6 sono fatte; le altre: 270.5 |
-| F-1792 | 270 | 270, da confermare |  |
+| F-1790 | 270 | fatto | «Nuove uscite» a sliver pigri (270.2) |
+| F-1791 | 262, 270 | fatto | `AsyncBody`/`SliverAsyncBody` con «Riprova» sulle schermate-elenco; fogli, tessere e Statistiche non sono elenchi e restano com’erano |
+| F-1792 | 263, 270 | fatto | la lente mostra anteprime, la pagina intera di un tipo è pigra |
 | F-1793 | 262 | fatto |  |
 | F-1794 | 262 | fatto |  |
 | F-1795 | 262 | fatto |  |
@@ -1020,27 +1020,27 @@ Stato reale per ogni reperto, scritto dalla fase 271 (fasi 259-269 in `../../sto
 | F-1801 | 262 | fatto |  |
 | F-1830 | 269 | fatto |  |
 | F-1831 | 256 | fatto | task 256.8, prima di questo refactor |
-| F-1832 | 270 | 270, da confermare |  |
+| F-1832 | 269, 270 | fatto | Attività, Registro, Cronologia; un’unità sola, «voci» |
 | F-1833 | 260 | fatto |  |
 | F-1834 | 260 | fatto |  |
-| F-1835 | 270 | 270, da confermare |  |
-| F-1836 | 270 | 270, da confermare |  |
-| F-1837 | 267 | fatto | «Vicino a me», diverso dal consiglio del piano, per scelta dell’utente; le altre lingue: 270.8 |
-| F-1838 | 270 | 270, da confermare |  |
-| F-1839 | 270 | 270, da confermare |  |
+| F-1835 | 270 | fatto | «radio» e «Radio salvate» nelle 6 lingue (270.8) |
+| F-1836 | 270 | fatto | frasi riscritte senza il nome della sezione dentro |
+| F-1837 | 267, 270 | fatto | «Vicino a me», diverso dal consiglio del piano, per scelta dell’utente; stesso senso nelle altre lingue |
+| F-1838 | 266, 270 | fatto | «Segui» ovunque per i podcast (i nomi delle chiavi `podcastSubscribe*` restano); «Elimina podcast» solo per la cancellazione |
+| F-1839 | 270 | fatto | «episodi», participi al maschile; «puntate» resta solo fra le parole di ricerca delle Impostazioni |
 | F-1840 | 265–267 | fatto |  |
 | F-1841 | 265–267 | fatto |  |
-| F-1842 | 270 | 270, da confermare |  |
+| F-1842 | 263, 270 | fatto | `arb_unused.py`: 0 chiavi inutilizzate |
 | F-1843 | 261 | parziale | un solo foglio «Ordina per», ma `sortAdded` e `sortAddedRecently` restano due chiavi con lo stesso testo (in `prossimi-lavori.md`) |
-| F-1844 | 270 | 270, da confermare |  |
+| F-1844 | 270 | fatto | «Tutti» per gli elenchi, fr «Tous»; `libraryAll`, `logFilterAll`, `podcastGenreAll` non ci sono più |
 | F-1845 | 265 | parziale | le tre sezioni hanno il loro campo; i suggerimenti sono quelli di prima (in `prossimi-lavori.md`) |
-| F-1846 | 270 | 270, da confermare |  |
-| F-1847 | 270 | 270, da confermare |  |
-| F-1848 | 270 | 270, da confermare | atteso: parziale (divieti per lingua sì, scelta pt-PT o pt-BR rinviata) |
+| F-1846 | 270 | fatto | `dayLabel` comune a Registro e Cronologia; niente «Questa settimana»: si raggruppa per giorno |
+| F-1847 | 270 | parziale | i sei messaggi dicono cosa fare; `error_shape_test` guarda ancora solo i messaggi fino a 3 parole (in `prossimi-lavori.md`) |
+| F-1848 | 270 | parziale | divieti per lingua in `glossary_test`; scelta pt-PT o pt-BR rinviata |
 | F-1849 | 269 | fatto |  |
-| F-1850 | 270 | 270, da confermare |  |
-| F-1851 | 270 | 270, da confermare | atteso: verificato senza modifiche (nessun cambio di nome) |
-| F-1852 | 267, 270 | 270, da confermare | la parte Radio è di 267.7 |
+| F-1850 | 270 | parziale | `logReleasesSub` corretto; sulla riga di un artista seguito `followedNoNews` dice ancora «Nessuna novità» (in `prossimi-lavori.md`) |
+| F-1851 | 270 | verificato senza modifiche | nessun cambio di nome; «Offline» e «Scaricati» restano due cose, la regola va nel glossario |
+| F-1852 | 267, 270 | fatto | divieti in `glossary_test` per tutte e 6 le lingue (la parte Radio è di 267.7) |
 | F-1853 | 269 | fatto |  |
 | F-1854 | 269 | fatto |  |
 | F-1855 | 269 | fatto |  |
@@ -1062,6 +1062,6 @@ Stato reale per ogni reperto, scritto dalla fase 271 (fasi 259-269 in `../../sto
 | F-1871 | 260 | fatto |  |
 | F-1872 | 260 | fatto |  |
 | F-1873 | 260 | fatto |  |
-| F-1874 | 270 | 270, da confermare | task 270.10 |
+| F-1874 | 270 | fatto | FE-019, FE-089, FE-128 e «Copertura» (270.10) |
 
 **Dati salvati toccati** (stato finale): schema 32 (tabelle `user_tags` e `track_tags` eliminate); preferenze nuove `listSorts` (261) e `podcastChartCountry` (266), `chartCountry` e `radioCountry` esistevano già; `detail` del Registro con campi nuovi, senza schema nuovo.
