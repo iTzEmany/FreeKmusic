@@ -65,7 +65,7 @@ Future<TablesMergeReport> mergeTablesData(
     // An episode's row is never matched to a song: its link and heart go by feed and guid.
     final episodes = {
       for (final t in data.tracks)
-        if (t['kind'] == kEpisodeKind) t['id'],
+        if (isEpisodeRow(t['kind'], t['album_key'])) t['id'],
     };
     final tracks = <int, int>{};
     for (final e in data.refs.entries) {
@@ -209,7 +209,7 @@ Future<void> _podcasts(AppDatabase db, BackupDbData data, Map<int, int> tracks, 
 Future<void> _episodeHearts(AppDatabase db, BackupDbData data, TablesMergeReport report) async {
   final hearted = {
     for (final t in data.tracks)
-      if (t['kind'] == kEpisodeKind && t['is_favorite'] == 1) t['id']: t,
+      if (isEpisodeRow(t['kind'], t['album_key']) && t['is_favorite'] == 1) t['id']: t,
   };
   if (hearted.isEmpty) return;
   final feeds = {for (final r in data.podcasts) r['id']: r['feed_url']};

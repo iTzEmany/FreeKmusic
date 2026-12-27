@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_kinds.dart' show kEpisodeKind;
+import '../../data/repositories/track_kinds.dart' show isEpisodeRow;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/track_ops.dart';
 import '../../providers/settings_providers.dart';
@@ -20,7 +20,7 @@ Future<void> toggleFavorite(
 ) async {
   final r = await ref.read(trackOpsProvider).toggleFavorite(track.id);
   if (r == null || !context.mounted) return;
-  if (track.kind != kEpisodeKind) return showFavoriteUndo(context, ref, r);
+  if (!isEpisodeRow(track.kind, track.albumKey)) return showFavoriteUndo(context, ref, r);
   if (!ref.read(settingsProvider).showUndoSnackbar) return;
   // Taken now: the player may be gone when «Apri» is tapped.
   final liked = ref.read(openLikedEpisodesProvider.notifier);

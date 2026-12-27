@@ -408,7 +408,7 @@ class PodcastRepository with _PodcastPlayback {
       leftOuterJoin(e, e.trackId.equalsExp(t.id)),
       leftOuterJoin(p, p.id.equalsExp(e.podcastId)),
     ])
-      ..where(t.kind.equals(kEpisodeKind) & t.isFavorite.equals(true))
+      ..where(t.kind.equals(kEpisodeKind) & t.albumKey.like('$kExternalAlbumPrefix%').not() & t.isFavorite.equals(true))
       ..orderBy([
         OrderingTerm(expression: t.favoritedAt, mode: OrderingMode.desc, nulls: NullsOrder.last),
         OrderingTerm.desc(t.id),

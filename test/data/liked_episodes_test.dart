@@ -52,6 +52,11 @@ void main() {
     final song = await db.into(db.tracks).insert(TracksCompanion.insert(
         path: '/music/a.mp3', title: 'Song', albumKey: 'a', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1));
     await writes.setFavorite(song, true);
+    // Nor is a file opened with «Apri con», of the same kind.
+    final outside = await db.into(db.tracks).insert(TracksCompanion.insert(
+        path: '/outside/b.mp3', title: 'Outside', albumKey: 'external|/outside', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1,
+        kind: const Value(1)));
+    await writes.setFavorite(outside, true);
     await repo.setFollowed(unfollowed, false);
     await repo.unsubscribe(removed);
     await repo.keepAsMissing(ids.last);

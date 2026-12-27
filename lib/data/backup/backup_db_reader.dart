@@ -4,7 +4,7 @@ import 'dart:isolate';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../repositories/backup_queries.dart' show trackRefOf;
-import '../repositories/track_kinds.dart' show kEpisodeKind;
+import '../repositories/track_kinds.dart' show isEpisodeRow;
 import 'user_data.dart';
 
 typedef BackupRow = Map<String, Object?>;
@@ -36,7 +36,7 @@ class BackupDbData {
   /// The place (folder, path inside it) of every episode's row: user_data.json carries no kind.
   Set<(String?, String?)> get episodePlaces => {
     for (final t in tracks)
-      if (t['kind'] == kEpisodeKind) (refs[t['id']]?.folder, refs[t['id']]?.relPath),
+      if (isEpisodeRow(t['kind'], t['album_key'])) (refs[t['id']]?.folder, refs[t['id']]?.relPath),
   };
 
   /// Why the file could not be opened or read (the lists are then empty); logged by
@@ -57,7 +57,7 @@ const _columns = <String, List<String>>{
     'size_bytes', 'description', 'track_id', 'played', 'played_at',
   ],
   'tracks': [
-    'id', 'path', 'folder_id', 'title', 'artist', 'duration_ms', 'sha256', 'kind',
+    'id', 'path', 'folder_id', 'title', 'artist', 'duration_ms', 'sha256', 'kind', 'album_key',
     'cover_key', 'cover_source', 'has_cover', 'is_favorite', 'favorited_at',
   ],
   'folders': ['id', 'path'],

@@ -174,4 +174,19 @@ void main() {
     expect(report.playlistItemsSkipped, 1);
     expect(report.notFound.single.title, 'E1');
   });
+
+  test('a file opened with «Apri con» (kind 1 too) keeps its heart and its place: it is a song', () async {
+    final song = await addSong(local);
+    final report = await unisci((b) async {
+      final id = await b.into(b.tracks).insert(TracksCompanion.insert(
+          path: '/outside/e1.mp3', title: 'E1', artist: const Value('Pod'), albumKey: '$kExternalAlbumPrefix/outside', format: 'mp3',
+          sizeBytes: 1, mtimeMs: 1, addedAt: 1, durationMs: const Value(60000), kind: const Value(kEpisodeKind),
+          isFavorite: const Value(true), favoritedAt: const Value(500)));
+      final p = await b.into(b.playlists).insert(PlaylistsCompanion.insert(name: 'P', createdAt: 1));
+      await b.into(b.playlistTracks).insert(PlaylistTracksCompanion.insert(playlistId: p, trackId: id, position: 0));
+    });
+    expect((await tracks()).single.isFavorite, isTrue);
+    expect((await local.select(local.playlistTracks).getSingle()).trackId, song);
+    expect(report.notFound, isEmpty);
+  });
 }

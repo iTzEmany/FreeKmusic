@@ -98,7 +98,7 @@ class TrackWriteRepository {
             missing: const Value(false),
             hiddenByFolder: const Value(false), // a row hidden by «Rimuovi cartella» returns with its folder
             // An «Apri con» row (kind 1, `external|` album) becomes a library track once a scan finds it.
-            kind: existing.albumKey.startsWith('external|') ? const Value(kMusicKind) : const Value.absent(),
+            kind: existing.albumKey.startsWith(kExternalAlbumPrefix) ? const Value(kMusicKind) : const Value.absent(),
             sha256: changed ? const Value(null) : const Value.absent(),
           ),
         );
