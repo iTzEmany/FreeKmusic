@@ -151,8 +151,8 @@ def deny_audio(dev):
     """The test songs are in the app's own folder (no permission needed); with the audio permission
     the app also adds the phone's own Music folder, which must never be read."""
     assert PKG.endswith('.perf'), 'only the perf app'
-    for name in ('READ_EXTERNAL_STORAGE', 'READ_MEDIA_AUDIO'):
-        dev.sh(f'pm revoke {PKG} android.permission.{name}', check=False)
+    for permission in ('READ_EXTERNAL_STORAGE', 'READ_MEDIA_AUDIO'):
+        dev.sh(f'pm revoke {PKG} android.permission.{permission}', check=False)
 
 
 # Every scenario name, in order; the second tuple needs playback. gestures() asserts against it.
