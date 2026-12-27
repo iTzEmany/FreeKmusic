@@ -96,8 +96,9 @@ void main() {
 
   double y(WidgetTester t, String name) => t.getTopLeft(find.text(name)).dy;
 
-  Future<void> drag(WidgetTester t) async {
+  Future<void> drag(WidgetTester t, {Duration hold = Duration.zero}) async {
     final gesture = await t.startGesture(t.getCenter(find.byIcon(Icons.drag_handle_rounded).first));
+    if (hold > Duration.zero) await t.pump(hold);
     await t.pump(const Duration(milliseconds: 50));
     for (var i = 0; i < 10; i++) {
       await gesture.moveBy(const Offset(0, 18));
@@ -136,6 +137,13 @@ void main() {
   testWidgets('«Il mio ordine»: the grip writes the new positions', (t) async {
     await open(t);
     await drag(t);
+    expect(await order(t), ['alfa', 'bravo', 'charlie']);
+    await h.dispose(t);
+  });
+
+  testWidgets('a finger that waits on the grip before moving still drags', (t) async {
+    await open(t);
+    await drag(t, hold: const Duration(seconds: 1));
     expect(await order(t), ['alfa', 'bravo', 'charlie']);
     await h.dispose(t);
   });

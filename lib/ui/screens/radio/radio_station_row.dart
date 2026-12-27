@@ -65,15 +65,16 @@ class RadioStationRow extends ConsumerWidget {
     return FocusRing(
       child: ConstrainedBox(
       constraints: BoxConstraints(minHeight: extent, maxHeight: grows ? double.infinity : extent),
-      child: InkWell(
+      // The grip is outside: the row's long press would take the finger that waits before dragging.
+      child: Row(children: [Expanded(child: InkWell(
         onTap: onTap,
         onLongPress: onMore,
         onSecondaryTap: onMore,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: grows ? CcDims.gap8 : 0),
+          padding: EdgeInsetsDirectional.fromSTEB(CcDims.margin, grows ? CcDims.gap8 : 0, dragHandle == null ? CcDims.margin : 0, grows ? CcDims.gap8 : 0),
           child: Row(
             children: [
-              RadioArt(station: station, size: CcDims.rowCover),
+              ExcludeSemantics(child: RadioArt(station: station, size: CcDims.rowCover)),
               const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Column(
@@ -103,11 +104,12 @@ class RadioStationRow extends ConsumerWidget {
                   color: saved ? cc.accent : cc.textMuted,
                 ),
               ),
-              ?dragHandle,
             ],
           ),
         ),
-      ),
+      )),
+      if (dragHandle case final grip?) Padding(padding: const EdgeInsetsDirectional.only(end: CcDims.margin), child: grip),
+      ]),
       ),
     );
   }

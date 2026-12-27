@@ -129,7 +129,7 @@ void main() {
     await open(t);
     await t.tap(find.bySemanticsLabel('Cambia paese'));
     await _settle(t);
-    await t.tap(find.text('France'));
+    await t.tap(find.text('Francia'));
     await _settle(t);
     expect(find.byType(RadioRegionSheet), findsNothing);
     final settings = ProviderScope.containerOf(t.element(find.byType(SearchRadioSection))).read(settingsProvider);
@@ -151,7 +151,7 @@ void main() {
     await open(t);
     await t.tap(find.bySemanticsLabel('Cambia paese'));
     await _settle(t);
-    await t.tap(find.text('Italy').last);
+    await t.tap(find.text('Italia').last);
     await _settle(t);
     final settings = ProviderScope.containerOf(t.element(find.byType(SearchRadioSection))).read(settingsProvider);
     expect((settings.radioCountry, settings.radioRegion), ('IT', 'lombardia'));

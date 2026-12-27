@@ -88,13 +88,14 @@ class _RadioRegionSheetState extends ConsumerState<RadioRegionSheet> {
             style: theme.titleMedium,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-          child: Text(
-            l.radioRegionHint,
-            style: theme.bodySmall?.copyWith(color: cc.textMuted),
+        if (!_pickingCountry)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+            child: Text(
+              l.radioRegionHint,
+              style: theme.bodySmall?.copyWith(color: cc.textMuted),
+            ),
           ),
-        ),
         const SizedBox(height: CcDims.gap8),
         if (!_pickingCountry)
           ListTile(
@@ -118,12 +119,13 @@ class _RadioRegionSheetState extends ConsumerState<RadioRegionSheet> {
         value: countries,
         errorMessage: context.l10n.radioLoadFailed,
         data: (list) {
+          final lang = Localizations.localeOf(context).languageCode;
           final sorted = [...list]
             ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
           return ListView.builder(
             itemCount: sorted.length,
             itemBuilder: (_, i) => ListTile(
-              title: Text(sorted[i].name),
+              title: Text(countryNameIn(sorted[i].code, lang, sorted[i].name)),
               trailing: Text('${sorted[i].stationCount}'),
               onTap: () => _chooseCountry(sorted[i]),
             ),

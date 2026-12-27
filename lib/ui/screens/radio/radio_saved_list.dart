@@ -69,8 +69,10 @@ class SavedRadioList extends ConsumerWidget {
         dragHandle: reorderable
             ? ReorderableDragStartListener(
                 index: i,
+                // No tooltip on a long press: it would take the finger that waits before dragging.
                 child: Tooltip(
                   message: l.radioReorder,
+                  triggerMode: TooltipTriggerMode.manual,
                   child: SizedBox.square(
                     dimension: CcDims.gap48,
                     child: Icon(Icons.drag_handle_rounded, color: context.cc.textMuted),
