@@ -394,7 +394,7 @@
   "removedFromPlaylist": "Aus der Playlist entfernt",
   "removedFromQueue": "Aus der Warteschlange entfernt",
   "ytSearchPrompt": "Titel suchen oder Link einfügen",
-  "loadFailed": "Die Daten konnten nicht geladen werden.",
+  "loadFailed": "Die Daten konnten nicht geladen werden. Versuche es erneut.",
   "artistLoadingSongs": "Titel werden geladen…",
   "artistTopMissing": "Top-Titel nicht verfügbar",
   "@artistTopMissing": {
@@ -574,7 +574,7 @@
   "activityNone": "Keine Aktivität",
   "importPhaseSearching": "Wird gesucht…",
   "importPhaseDownloading": "Download {percent} %",
-  "importPhaseRetry": "Neuer Versuch in {seconds} s",
+  "importPhaseRetry": "Neuer Versuch in Kürze",
   "importPhaseEnriching": "Wird angereichert…",
   "importPhaseDownloadStart": "Download…",
   "importFilterAll": "Alle",
@@ -772,7 +772,7 @@
   "exportAction": "Exportieren",
   "exportSaved": "Playlist exportiert",
   "exportEmpty": "Die Playlist ist leer",
-  "exportFailed": "Playlist konnte nicht exportiert werden",
+  "exportFailed": "Playlist konnte nicht exportiert werden. Versuche es erneut.",
   "ytErrToolOutdated": "yt-dlp ist zu alt: aktualisiere es (Einstellungen, Online und Downloads, Downloads von YouTube, Aktualisieren) und versuche es erneut",
   "ytDlpOutdatedBanner": "yt-dlp {version} ist zu alt: Downloads funktionieren möglicherweise nicht",
   "@ytDlpOutdatedBanner": {
@@ -1646,7 +1646,7 @@
   "podcastNeverChecked": "Nie aktualisiert",
   "podcastErrInvalidUrl": "Das sieht nicht nach einer gültigen Webadresse aus.",
   "podcastErrTooLarge": "Der Feed ist zu groß.",
-  "podcastErrNetwork": "Der Server ist nicht erreichbar.",
+  "podcastErrNetwork": "Der Server ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
   "podcastErrNotFeed": "Diese Adresse ist kein Podcast-Feed.",
   "podcastErrUnsupportedFormat": "Nicht unterstütztes Audioformat.",
   "podcastErrEpisodeTooLarge": "Die Folge ist zu groß oder der freie Speicher reicht nicht.",
@@ -2280,7 +2280,6 @@
     }
   },
   "dislikesTileHint": "Alles, was du mit „Gefällt mir nicht“ markiert hast",
-  "dislikePlayerLabel": "Gefällt mir nicht: Titel oder Künstler",
   "suggestionDislike": "Gefällt mir nicht",
   "suggestionDisliked": "Wird nicht mehr vorgeschlagen",
   "removeFromQueueAction": "Aus der Warteschlange entfernen",
@@ -2329,7 +2328,6 @@
   "onlineNoneSure": "Kein sicheres Ergebnis",
   "onlineInLibrary": "In deiner Bibliothek",
   "onlineShowAllCount": "Alle anzeigen ({count})",
-  "onlineOwnedHidden": "{count, plural, one{1 Ergebnis, das schon in der Bibliothek ist, ausgeblendet} other{{count} Ergebnisse, die schon in der Bibliothek sind, ausgeblendet}}",
   "onlineArtistSongs": "Titel von {artist}",
   "onlineFilterAll": "Alle",
   "onlineFromSource": "Von {source}",
@@ -2338,10 +2336,10 @@
   "onlineNoticeRateLimited": "{source} bittet um eine Pause: Ergebnisse nur von {other}",
   "onlineNoticeFailed": "{source} hat nicht geantwortet: Ergebnisse nur von {other}",
   "radioTitle": "Radio",
-  "radioLibrarySubtitle": "{count, plural, =0{Live-Sender} one{1 gespeicherter Sender} other{{count} gespeicherte Sender}}",
+  "radioLibrarySubtitle": "{count, plural, =0{Keine gespeicherten Sender} one{1 gespeicherter Sender} other{{count} gespeicherte Sender}}",
   "radioSearchHint": "Sender suchen",
   "radioOnlyCountry": "Nur {country}",
-  "radioMine": "Meine Sender",
+  "radioMine": "Gespeicherte Sender",
   "radioNearYou": "In meiner Nähe",
   "radioGenres": "Genres",
   "radioTopListened": "Am meisten gehört",
@@ -2353,8 +2351,8 @@
   "radioLoadFailed": "Die Sender konnten nicht geladen werden",
   "radioNoResults": "Keine Sender gefunden",
   "radioResults": "Ergebnisse",
-  "radioSave": "In Meine Sender speichern",
-  "radioUnsave": "Aus Meine Sender entfernen",
+  "radioSave": "Sender speichern",
+  "radioUnsave": "Aus gespeicherten Sendern entfernen",
   "radioSavedDone": "Sender gespeichert",
   "radioRemovedDone": "Sender entfernt",
   "radioNotResponding": "antwortet nicht",
@@ -2376,9 +2374,9 @@
   "radioLinkBadScheme": "Die Adresse muss mit http:// oder https:// beginnen",
   "radioLinkNoEntries": "Die Datei enthält keine abspielbare Adresse",
   "radioLinkTooBig": "Die Datei ist zu groß für eine Senderliste",
-  "radioLinkFetchFailed": "Die Datei konnte nicht geladen werden",
+  "radioLinkFetchFailed": "Die Datei konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
   "radioReorder": "Zum Sortieren ziehen",
-  "radioReorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden",
+  "radioReorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden. Versuche es erneut.",
   "memoryRadio": "Radio (Senderlisten)",
   "radioGenrePop": "Pop",
   "radioGenreRock": "Rock",
@@ -2909,7 +2907,7 @@
   "recogFromTo": "Von {from} zu {to}",
   "logRevert": "Wiederherstellen",
   "recogActionFailed": "Aktion fehlgeschlagen. Versuche es erneut.",
-  "logRevertFailed": "Diese Korrektur konnte nicht wiederhergestellt werden",
+  "logRevertFailed": "Diese Korrektur konnte nicht wiederhergestellt werden. Versuche es erneut.",
   "jamInviteNearby": "Nahestehende einladen",
   "jamInviteHint": "Wer den QR-Code scannt oder den Code eingibt, tritt der Jam bei.",
   "jamBridgeConnecting": "Verbinde…",
@@ -2993,8 +2991,6 @@
   "recogAcceptAllCount": "Alle annehmen ({count})",
   "recogAcceptedAll": "{count, plural, one{1 Korrektur angenommen} other{{count} Korrekturen angenommen}}. Dateien werden im Hintergrund aktualisiert.",
   "recogNoProposalsHint": "Es gibt nichts mehr zu prüfen.",
-  "logToday": "Heute",
-  "logYesterday": "Gestern",
   "logDayCount": "{count, plural, one{1 Eintrag} other{{count} Einträge}}",
   "logRetention": "Das Protokoll behält die letzten 30 Tage. Gehörtes steht nicht hier, sondern im Verlauf.",
   "logPickEntry": "Wähle einen Eintrag, um Details zu sehen.",
@@ -3047,7 +3043,7 @@
   "logCountries": "Länder der Künstler gesucht",
   "logCountriesSub": "Das Herkunftsland der Künstler in der Mediathek wurde gesucht.",
   "logReleases": "Neuerscheinungen geprüft",
-  "logReleasesSub": "Neuigkeiten der Künstler, denen du folgst, gesucht.",
+  "logReleasesSub": "Neuerscheinungen der Künstler, denen du folgst, gesucht.",
   "logPodcasts": "Podcasts aktualisiert",
   "logRadio": "Sender geprüft",
   "logTaskFailed": "Aufgabe fehlgeschlagen",
@@ -5341,7 +5337,7 @@
   },
   "sharedUntitledRow": "Titel von YouTube Music",
   "sharedSavedBtn": "Gespeichert",
-  "sharedSavedNoteTitle": "In den Favoriten.",
+  "sharedSavedNoteTitle": "In der Mediathek.",
   "sharedSavedNoteBody": "Du findest ihn auch offline: Titel, Künstler und Cover bleiben.",
   "sharedTrackGoneTitle": "Dieser Titel ist auf YouTube Music nicht mehr verfügbar.",
   "sharedTrackGoneBody": "Du kannst im Katalog nach „{query}“ suchen.",
@@ -6205,8 +6201,6 @@
       }
     }
   },
-  "libraryReadFailedHelp": "Die Datenbank antwortet nicht. Das Problem wurde im Protokoll festgehalten.",
-  "openActivityLog": "Protokoll öffnen",
   "libraryRadiosCount": "{count, plural, =0{0 gespeichert} one{1 gespeichert} other{{count} gespeichert}}",
   "@libraryRadiosCount": {
     "placeholders": {
@@ -6277,7 +6271,6 @@
   "podcastAddByAddress": "Per Adresse hinzufügen",
   "podcastAddHint": "Füge die Adresse des Podcast-Feeds (RSS) ein.",
   "podcastLoadFailed": "Deine Podcasts können nicht gelesen werden",
-  "podcastLoadFailedHelp": "Die Datenbank antwortet nicht. Das Problem steht im Protokoll.",
   "podcastFailingTitle": "{count, plural, one{1 Podcast wird nicht aktualisiert} other{{count} Podcasts werden nicht aktualisiert}}",
   "@podcastFailingTitle": {
     "placeholders": {
@@ -6379,7 +6372,7 @@
   },
   "radioSavedSearch": "Radio suchen",
   "radioSavedEmpty": "Keine gespeicherten Sender",
-  "radioSavedEmptyHelp": "Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Stern: Er erscheint hier.",
+  "radioSavedEmptyHelp": "Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Herz: Er erscheint hier.",
   "radioSavedLoadFailed": "Die Sender können nicht gelesen werden",
   "radioSavedNoneMatch": "Kein gespeicherter Sender mit „{query}“",
   "@radioSavedNoneMatch": {
@@ -6411,7 +6404,6 @@
   "historyEmptyTitle": "Der Verlauf ist leer",
   "historyEmptyHelp": "Die Titel, die du hörst, erscheinen hier, nach Tagen geordnet. Podcasts und Radio gehören nicht dazu.",
   "historyReadError": "Der Verlauf kann nicht gelesen werden",
-  "historyReadErrorHelp": "Die Datenbank antwortet nicht. Das Problem steht im Protokoll.",
   "historySearchHint": "Im Verlauf suchen",
   "historyNoResults": "Nichts Gehörtes passt zu „{query}“",
   "@historyNoResults": {
@@ -6585,5 +6577,46 @@
         "type": "int"
       }
     }
-  }
+  },
+  "spectrumAnalyzing": "Analyse läuft",
+  "markSaving": "Wird gespeichert",
+  "markSaved": "In der Mediathek, zum Entfernen tippen",
+  "markOnDevice": "In der Mediathek und auf dem Gerät, zum Entfernen tippen",
+  "markUserFile": "In der Mediathek und auf dem Gerät",
+  "markError": "Speichern fehlgeschlagen, zum Wiederholen tippen",
+  "markAddRest": "{count, plural, one{Den 1 fehlenden Titel zur Mediathek hinzufügen} other{Die {count} fehlenden Titel zur Mediathek hinzufügen}}",
+  "@markAddRest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markRemoveFileTitle": "Auch die Datei entfernen?",
+  "markRemoveFileBody": "{count, plural, one{Der Titel ist auf dem Gerät. Wenn du ihn aus der Mediathek entfernst, wird die heruntergeladene Datei gelöscht.} other{{count} Titel sind auf dem Gerät. Wenn du sie aus der Mediathek entfernst, werden die heruntergeladenen Dateien gelöscht.}}",
+  "@markRemoveFileBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markFileKept": "Die Datei wurde nicht entfernt: Sie wird abgespielt oder wurde geändert",
+  "markWaitingStop": "Titel werden gesucht, {percent} %: zum Anhalten tippen",
+  "@markWaitingStop": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "markNotFound": "{count, plural, one{1 Titel nicht gefunden} other{{count} Titel nicht gefunden}}",
+  "@markNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "isFavoriteLabel": "in den Favoriten"
 }

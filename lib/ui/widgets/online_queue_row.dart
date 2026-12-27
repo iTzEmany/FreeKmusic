@@ -12,6 +12,7 @@ import 'track_actions.dart';
 import 'radio_now.dart';
 import 'track_art.dart';
 import 'action_catalog.dart';
+import 'library_mark.dart';
 import '../../core/audio/queue_id.dart';
 
 /// «Suggerito»: the small cloud and the word, shown wherever a streamed
@@ -77,14 +78,17 @@ class OnlineQueueRow extends ConsumerWidget {
     final radio = radioOfTrack(ref, track);
     final suggested =
         ref.watch(onlineEntriesProvider)?[QueueId(track.id)]?.suggested ?? false;
-    return InkWell(
+    final row = InkWell(
       onTap: onTap,
       onLongPress: () => showTrackActions(context, track),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+        padding: EdgeInsetsDirectional.only(start: CcDims.margin, end: i == null ? CcDims.margin : CcDims.margin + CcDims.gap48),
         child: Row(
           children: [
-            Stack(
+            TrackMark(
+              track: track,
+              quiet: true,
+              child: Stack(
               alignment: Alignment.center,
               children: [
                 TrackArt(track: track, size: 48),
@@ -107,6 +111,7 @@ class OnlineQueueRow extends ConsumerWidget {
                     child: const NowPlayingDot(),
                   ),
               ],
+              ),
             ),
             const SizedBox(width: CcDims.gap12),
             if (number != null) QueueNumber(number!),
@@ -163,23 +168,37 @@ class OnlineQueueRow extends ConsumerWidget {
               onPressed: () => showTrackActions(context, track),
               icon: Icon(CatalogAction.more.icon, color: cc.textMuted),
             ),
-            if (i != null)
-              // As a library queue row (track_row/tail.dart): 48x48 to grab, not a stop of its own.
-              ExcludeSemantics(
-                child: ReorderableDragStartListener(
-                  index: i,
-                  child: ColoredBox(
-                    color: Colors.transparent,
-                    child: SizedBox.square(
-                      dimension: CcDims.gap48,
-                      child: Icon(Icons.drag_handle_rounded, color: cc.textMuted),
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),
+    );
+    if (i == null) return row;
+    // As a library queue row (track_row.dart): the grip is over the InkWell, not inside it, or the row's long
+    // press would take the finger that waits before dragging.
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        row,
+        PositionedDirectional(
+          end: CcDims.margin,
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: ExcludeSemantics(
+              child: ReorderableDragStartListener(
+                index: i,
+                child: ColoredBox(
+                  color: Colors.transparent,
+                  child: SizedBox.square(
+                    dimension: CcDims.gap48,
+                    child: Icon(Icons.drag_handle_rounded, color: cc.textMuted),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

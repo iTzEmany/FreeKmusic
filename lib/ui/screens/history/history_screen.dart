@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart' show BoxHitTestResult, RenderMetaData;
@@ -21,7 +22,6 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/show_msg.dart';
-import '../activity/activity_log_screen.dart';
 import '../library/all_tracks_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stats/stats_screen.dart';
@@ -29,6 +29,8 @@ import 'history_calendar.dart';
 import 'history_list.dart';
 import 'history_month_sheet.dart';
 import 'history_week_strip.dart';
+import '../../widgets/day_label.dart';
+import '../settings/log_export_tile.dart' show exportDiagnostics;
 
 /// Width of the computer's left column: search and calendar.
 const _sideWidth = 340.0;
@@ -246,11 +248,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           history.error!,
           history.stackTrace!,
           message: l.historyReadError,
-          help: l.historyReadErrorHelp,
+          help: l.logReadFailedHelp,
           icon: Icons.error_outline_rounded,
           onRetry: () => _notifier.reload(),
-          secondaryLabel: l.openActivityLog,
-          onSecondary: () => ShellNav.open<void>(context, const ActivityLogScreen()),
+          secondaryLabel: kDebugMode ? null : l.exportLog,
+          onSecondary: () => exportDiagnostics(context, ref),
         ),
       );
     }
@@ -425,7 +427,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              HistoryDayHeader(title: historyDayLabel(context, selected, today), subtitle: l.historyNoListens),
+              HistoryDayHeader(title: dayLabel(context.l10n, Localizations.localeOf(context).toString(), selected, today), subtitle: l.historyNoListens),
               Padding(
                 padding: const EdgeInsets.all(CcDims.margin),
                 child: Text(l.historyNoListensDay, style: Theme.of(context).textTheme.bodyMedium),

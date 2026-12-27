@@ -43,6 +43,7 @@ import 'playlist_dialogs.dart' show deletePlaylistWithUndo, leaveDeletedPlaylist
 import 'playlist_detail/playlist_search_header.dart';
 import 'playlist_order.dart';
 import '../../widgets/action_catalog.dart';
+import '../../widgets/async_body.dart';
 
 class PlaylistDetailScreen extends ConsumerStatefulWidget {
   const PlaylistDetailScreen({super.key, required this.playlist});
@@ -317,8 +318,12 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     ref.listen(pendingPlaylistDeletesProvider, (_, now) {
       if (now.contains(PlaylistRef(PlaylistKind.normal, id))) leaveDeletedPlaylist(context);
     });
-    final stored =
-        ref.watch(playlistTracksProvider(id)).value ?? const <Track>[];
+    // A failed refresh keeps the list on screen: it is logged all the same.
+    ref.listen(playlistTracksProvider(id), (prev, next) {
+      if (next.hasValue && next.hasError && next.error != prev?.error) AppLog.w('playlist: refresh failed', next.error, next.stackTrace);
+    });
+    final found = ref.watch(playlistTracksProvider(id));
+    final stored = found.value ?? const <Track>[];
     final sortRaw = ref.watch(
       settingsProvider.select((s) => s.playlistSorts),
     )[PlaylistRef(PlaylistKind.normal, id).settingsKey];
@@ -357,13 +362,21 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       visibleIds: [for (final t in shown) t.id],
     );
 
-    final list = _list(
-      tracks: tracks,
-      shown: shown,
-      order: order,
-      selection: selection,
-      searching: searching,
-    );
+    // Loading or failed is not «no tracks».
+    final list = !found.hasValue
+        ? SliverAsyncBody(
+            value: found,
+            onRetry: () => ref.invalidate(playlistTracksProvider(id)),
+            loading: const SliverToBoxAdapter(child: RowsLoading()),
+            data: (_) => const SliverToBoxAdapter(),
+          )
+        : _list(
+            tracks: tracks,
+            shown: shown,
+            order: order,
+            selection: selection,
+            searching: searching,
+          );
 
     return SelectionScope(
       listKey: key,

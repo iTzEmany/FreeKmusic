@@ -466,7 +466,7 @@ class ArtistImageData {
       : null;
 }
 
-/// A favourite album (`kind` 'album', [key] = album key) or playlist ('playlist', [key] = playlist uuid).
+/// A favourite album (`kind` 'album', [key] = album key), playlist ('playlist', uuid) or podcast ('podcast', feed address).
 class FavoriteCollectionData {
   const FavoriteCollectionData({required this.kind, required this.key, this.addedAt});
 
@@ -478,7 +478,7 @@ class FavoriteCollectionData {
   /// Null for a malformed entry or an unknown kind: it is dropped, the backup still reads.
   /// An album key is the canonical one ([favoriteAlbumKey]: `stream|x` is `x`), so both forms are one favourite.
   static FavoriteCollectionData? tryParse(Object? j) {
-    if (j is! Map || (j['kind'] != 'album' && j['kind'] != 'playlist')) {
+    if (j is! Map || !const {'album', 'playlist', 'podcast'}.contains(j['kind'])) {
       return null;
     }
     final raw = j['key'], kind = j['kind'] as String;

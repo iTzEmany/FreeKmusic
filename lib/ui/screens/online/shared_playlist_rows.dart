@@ -13,6 +13,8 @@ import '../../theme/tokens.dart';
 import '../../widgets/equalizer_bars.dart';
 import '../../widgets/net_thumbnail.dart';
 import 'shared_page_parts.dart' show sharedLine, sharedText, sharedWide;
+import '../../widgets/library_mark.dart';
+import '../../../providers/library_mark_providers.dart';
 
 /// Which found row is the track playing now: an online result's index key, or `lib:<id>` for a library track.
 final sharedPlayingKeyProvider = Provider<String?>((ref) {
@@ -277,8 +279,8 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
       label: label,
       button: widget.onTap != null,
       onTap: widget.onTap,
-      excludeSemantics: true,
       child: InkWell(
+        excludeFromSemantics: true,
         onTap: widget.onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 60),
@@ -286,24 +288,27 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
             padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
             child: Row(
               children: [
-                Stack(
-                  children: [
-                    if (cover == null)
-                      const _Skeleton(size: 48, radius: CcDims.rGrid)
-                    else
-                      NetThumbnail(url: cover, width: 48, height: 48, radius: CcDims.rGrid, icon: Icons.music_note_rounded),
-                    if (now) const _RowBars(),
-                  ],
+                _marked(
+                  m,
+                  Stack(
+                    children: [
+                      if (cover == null)
+                        const _Skeleton(size: 48, radius: CcDims.rGrid)
+                      else
+                        NetThumbnail(url: cover, width: 48, height: 48, radius: CcDims.rGrid, icon: Icons.music_note_rounded),
+                      if (now) const _RowBars(),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: CcDims.gap12),
-                Expanded(child: _texts(context, title, artist, now ? (cc.isLight ? cc.accent : cc.accentSoft) : cc.text, cc.npSecondary, tag: inLib ? l.sharedInLibrary : null)),
+                Expanded(child: ExcludeSemantics(child: _texts(context, title, artist, now ? (cc.isLight ? cc.accent : cc.accentSoft) : cc.text, cc.npSecondary, tag: inLib ? l.sharedInLibrary : null))),
                 const SizedBox(width: CcDims.gap12),
                 if (waiting)
                   const _RowSpinner()
                 else
                   ConstrainedBox(
                     constraints: const BoxConstraints(minWidth: 36),
-                    child: Text(dur, textAlign: TextAlign.right, style: sharedText(context, 13, 400, color: cc.textMuted, height: 1.4, tabular: true)),
+                    child: ExcludeSemantics(child: Text(dur, textAlign: TextAlign.right, style: sharedText(context, 13, 400, color: cc.textMuted, height: 1.4, tabular: true))),
                   ),
               ],
             ),
@@ -312,6 +317,13 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
       ),
     );
   }
+
+  /// The «+»/check on the cover of a row whose song is found.
+  Widget _marked(TrackMatch m, Widget cover) => switch (m) {
+    TrackReadyOnline(:final result) => LibraryMark(subjects: [MarkSubject.online(result)], child: cover),
+    TrackReadyLibrary(:final track) => TrackMark(track: track, child: cover),
+    _ => cover,
+  };
 
   Widget _texts(BuildContext context, String title, String artist, Color titleColor, Color artistColor, {String? tail, String? tag}) {
     final sub = [if (artist.isNotEmpty) artist, ?tail].join(', ');

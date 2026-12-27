@@ -1018,7 +1018,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ytSearchPrompt => 'Titel suchen oder Link einfügen';
 
   @override
-  String get loadFailed => 'Die Daten konnten nicht geladen werden.';
+  String get loadFailed =>
+      'Die Daten konnten nicht geladen werden. Versuche es erneut.';
 
   @override
   String get artistLoadingSongs => 'Titel werden geladen…';
@@ -1389,9 +1390,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String importPhaseRetry(int seconds) {
-    return 'Neuer Versuch in $seconds s';
-  }
+  String get importPhaseRetry => 'Neuer Versuch in Kürze';
 
   @override
   String get importPhaseEnriching => 'Wird angereichert…';
@@ -1690,7 +1689,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportEmpty => 'Die Playlist ist leer';
 
   @override
-  String get exportFailed => 'Playlist konnte nicht exportiert werden';
+  String get exportFailed =>
+      'Playlist konnte nicht exportiert werden. Versuche es erneut.';
 
   @override
   String get ytErrToolOutdated =>
@@ -3159,7 +3159,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get podcastErrTooLarge => 'Der Feed ist zu groß.';
 
   @override
-  String get podcastErrNetwork => 'Der Server ist nicht erreichbar.';
+  String get podcastErrNetwork =>
+      'Der Server ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.';
 
   @override
   String get podcastErrNotFeed => 'Diese Adresse ist kein Podcast-Feed.';
@@ -4236,9 +4237,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alles, was du mit „Gefällt mir nicht“ markiert hast';
 
   @override
-  String get dislikePlayerLabel => 'Gefällt mir nicht: Titel oder Künstler';
-
-  @override
   String get suggestionDislike => 'Gefällt mir nicht';
 
   @override
@@ -4374,18 +4372,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String onlineOwnedHidden(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count Ergebnisse, die schon in der Bibliothek sind, ausgeblendet',
-      one: '1 Ergebnis, das schon in der Bibliothek ist, ausgeblendet',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String onlineArtistSongs(String artist) {
     return 'Titel von $artist';
   }
@@ -4424,7 +4410,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$count gespeicherte Sender',
       one: '1 gespeicherter Sender',
-      zero: 'Live-Sender',
+      zero: 'Keine gespeicherten Sender',
     );
     return '$_temp0';
   }
@@ -4438,7 +4424,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get radioMine => 'Meine Sender';
+  String get radioMine => 'Gespeicherte Sender';
 
   @override
   String get radioNearYou => 'In meiner Nähe';
@@ -4479,10 +4465,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get radioResults => 'Ergebnisse';
 
   @override
-  String get radioSave => 'In Meine Sender speichern';
+  String get radioSave => 'Sender speichern';
 
   @override
-  String get radioUnsave => 'Aus Meine Sender entfernen';
+  String get radioUnsave => 'Aus gespeicherten Sendern entfernen';
 
   @override
   String get radioSavedDone => 'Sender gespeichert';
@@ -4555,14 +4541,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get radioLinkTooBig => 'Die Datei ist zu groß für eine Senderliste';
 
   @override
-  String get radioLinkFetchFailed => 'Die Datei konnte nicht geladen werden';
+  String get radioLinkFetchFailed =>
+      'Die Datei konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.';
 
   @override
   String get radioReorder => 'Zum Sortieren ziehen';
 
   @override
   String get radioReorderFailed =>
-      'Die neue Reihenfolge konnte nicht gespeichert werden';
+      'Die neue Reihenfolge konnte nicht gespeichert werden. Versuche es erneut.';
 
   @override
   String get memoryRadio => 'Radio (Senderlisten)';
@@ -5535,7 +5522,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logRevertFailed =>
-      'Diese Korrektur konnte nicht wiederhergestellt werden';
+      'Diese Korrektur konnte nicht wiederhergestellt werden. Versuche es erneut.';
 
   @override
   String get jamInviteNearby => 'Nahestehende einladen';
@@ -5792,12 +5779,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recogNoProposalsHint => 'Es gibt nichts mehr zu prüfen.';
 
   @override
-  String get logToday => 'Heute';
-
-  @override
-  String get logYesterday => 'Gestern';
-
-  @override
   String logDayCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5982,7 +5963,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logReleasesSub =>
-      'Neuigkeiten der Künstler, denen du folgst, gesucht.';
+      'Neuerscheinungen der Künstler, denen du folgst, gesucht.';
 
   @override
   String get logPodcasts => 'Podcasts aktualisiert';
@@ -10069,7 +10050,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sharedSavedBtn => 'Gespeichert';
 
   @override
-  String get sharedSavedNoteTitle => 'In den Favoriten.';
+  String get sharedSavedNoteTitle => 'In der Mediathek.';
 
   @override
   String get sharedSavedNoteBody =>
@@ -11530,13 +11511,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get libraryReadFailedHelp =>
-      'Die Datenbank antwortet nicht. Das Problem wurde im Protokoll festgehalten.';
-
-  @override
-  String get openActivityLog => 'Protokoll öffnen';
-
-  @override
   String libraryRadiosCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11669,10 +11643,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get podcastLoadFailed => 'Deine Podcasts können nicht gelesen werden';
 
   @override
-  String get podcastLoadFailedHelp =>
-      'Die Datenbank antwortet nicht. Das Problem steht im Protokoll.';
-
-  @override
   String podcastFailingTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11802,7 +11772,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get radioSavedEmptyHelp =>
-      'Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Stern: Er erscheint hier.';
+      'Finde einen Sender nach Name, Genre oder in deiner Gegend und speichere ihn mit dem Herz: Er erscheint hier.';
 
   @override
   String get radioSavedLoadFailed => 'Die Sender können nicht gelesen werden';
@@ -11841,10 +11811,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get historyReadError => 'Der Verlauf kann nicht gelesen werden';
-
-  @override
-  String get historyReadErrorHelp =>
-      'Die Datenbank antwortet nicht. Das Problem steht im Protokoll.';
 
   @override
   String get historySearchHint => 'Im Verlauf suchen';
@@ -12129,4 +12095,72 @@ class AppLocalizationsDe extends AppLocalizations {
   String activityDownloadRetrySoon(String title, int attempt, int max) {
     return 'Download, $title, neuer Versuch in Kürze ($attempt/$max)';
   }
+
+  @override
+  String get spectrumAnalyzing => 'Analyse läuft';
+
+  @override
+  String get markSaving => 'Wird gespeichert';
+
+  @override
+  String get markSaved => 'In der Mediathek, zum Entfernen tippen';
+
+  @override
+  String get markOnDevice =>
+      'In der Mediathek und auf dem Gerät, zum Entfernen tippen';
+
+  @override
+  String get markUserFile => 'In der Mediathek und auf dem Gerät';
+
+  @override
+  String get markError => 'Speichern fehlgeschlagen, zum Wiederholen tippen';
+
+  @override
+  String markAddRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die $count fehlenden Titel zur Mediathek hinzufügen',
+      one: 'Den 1 fehlenden Titel zur Mediathek hinzufügen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markRemoveFileTitle => 'Auch die Datei entfernen?';
+
+  @override
+  String markRemoveFileBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Titel sind auf dem Gerät. Wenn du sie aus der Mediathek entfernst, werden die heruntergeladenen Dateien gelöscht.',
+      one: 'Der Titel ist auf dem Gerät. Wenn du ihn aus der Mediathek entfernst, wird die heruntergeladene Datei gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markFileKept =>
+      'Die Datei wurde nicht entfernt: Sie wird abgespielt oder wurde geändert';
+
+  @override
+  String markWaitingStop(int percent) {
+    return 'Titel werden gesucht, $percent %: zum Anhalten tippen';
+  }
+
+  @override
+  String markNotFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel nicht gefunden',
+      one: '1 Titel nicht gefunden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get isFavoriteLabel => 'in den Favoriten';
 }

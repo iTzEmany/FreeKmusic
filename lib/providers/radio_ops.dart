@@ -14,7 +14,7 @@ class RadioOps {
 
   RadioRepository get _repo => _ref.read(radioRepositoryProvider);
 
-  /// The star: saves the station or, if it was saved, takes it out. [undo]
+  /// The heart: saves the station or, if it was saved, takes it out. [undo]
   /// reverts that.
   Future<Future<void> Function()> toggleSaved(RadioStation s) async {
     final saved = _ref.read(savedRadioIdsProvider).contains(s.id);

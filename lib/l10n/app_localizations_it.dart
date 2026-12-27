@@ -1015,7 +1015,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ytSearchPrompt => 'Cerca un brano o incolla un link';
 
   @override
-  String get loadFailed => 'Non riesco a caricare i dati.';
+  String get loadFailed => 'Non riesco a caricare i dati. Riprova.';
 
   @override
   String get artistLoadingSongs => 'Carico i brani…';
@@ -1386,9 +1386,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String importPhaseRetry(int seconds) {
-    return 'Nuovo tentativo tra $seconds s';
-  }
+  String get importPhaseRetry => 'Nuovo tentativo a breve';
 
   @override
   String get importPhaseEnriching => 'Arricchimento…';
@@ -1686,7 +1684,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exportEmpty => 'La playlist è vuota';
 
   @override
-  String get exportFailed => 'Impossibile esportare la playlist';
+  String get exportFailed => 'Impossibile esportare la playlist. Riprova.';
 
   @override
   String get ytErrToolOutdated =>
@@ -3093,7 +3091,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastMarkHeard => 'Segna come ascoltato';
 
   @override
-  String get podcastMarkNotHeard => 'Segna come da ascoltare';
+  String get podcastMarkNotHeard => 'Segna come non ascoltato';
 
   @override
   String get podcastDeleteFile => 'Elimina il file';
@@ -3150,7 +3148,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastErrTooLarge => 'Il feed è troppo grande.';
 
   @override
-  String get podcastErrNetwork => 'Non riesco a raggiungere il server.';
+  String get podcastErrNetwork =>
+      'Non riesco a raggiungere il server. Controlla la connessione e riprova.';
 
   @override
   String get podcastErrNotFeed => 'Questo indirizzo non è un feed di podcast.';
@@ -4220,9 +4219,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dislikesTileHint => 'Quelli che hai segnato «Non mi piace»';
 
   @override
-  String get dislikePlayerLabel => 'Non mi piace: brano o artista';
-
-  @override
   String get suggestionDislike => 'Non mi piace';
 
   @override
@@ -4357,17 +4353,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String onlineOwnedHidden(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count risultati già in libreria nascosti',
-      one: '1 risultato già in libreria nascosto',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String onlineArtistSongs(String artist) {
     return 'Brani di $artist';
   }
@@ -4404,9 +4389,9 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count stazioni salvate',
-      one: '1 stazione salvata',
-      zero: 'Stazioni in diretta',
+      other: '$count radio salvate',
+      one: '1 radio salvata',
+      zero: 'Nessuna radio salvata',
     );
     return '$_temp0';
   }
@@ -4420,7 +4405,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get radioMine => 'Le mie radio';
+  String get radioMine => 'Radio salvate';
 
   @override
   String get radioNearYou => 'Vicino a me';
@@ -4461,16 +4446,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get radioResults => 'Risultati';
 
   @override
-  String get radioSave => 'Salva in Le mie radio';
+  String get radioSave => 'Salva la radio';
 
   @override
-  String get radioUnsave => 'Rimuovi da Le mie radio';
+  String get radioUnsave => 'Rimuovi dalle radio salvate';
 
   @override
   String get radioSavedDone => 'Radio salvata';
 
   @override
-  String get radioRemovedDone => 'Radio rimossa da Le mie radio';
+  String get radioRemovedDone => 'Radio rimossa';
 
   @override
   String get radioNotResponding => 'non risponde';
@@ -4487,7 +4472,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get radioSite => 'Sito della stazione';
+  String get radioSite => 'Sito della radio';
 
   @override
   String get radioSiteCopied => 'Indirizzo del sito copiato';
@@ -4536,16 +4521,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il file è troppo grande per essere una lista di radio';
 
   @override
-  String get radioLinkFetchFailed => 'Non riesco a scaricare il file';
+  String get radioLinkFetchFailed =>
+      'Non riesco a scaricare il file. Controlla la connessione e riprova.';
 
   @override
   String get radioReorder => 'Trascina per riordinare';
 
   @override
-  String get radioReorderFailed => 'Non riesco a salvare il nuovo ordine';
+  String get radioReorderFailed =>
+      'Non riesco a salvare il nuovo ordine. Riprova.';
 
   @override
-  String get memoryRadio => 'Radio (elenco stazioni)';
+  String get memoryRadio => 'Radio (elenchi di radio)';
 
   @override
   String get radioGenrePop => 'Pop';
@@ -4724,7 +4711,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get followOnYtm => 'Segui su YouTube Music';
 
   @override
-  String get followStop => 'Non seguire più';
+  String get followStop => 'Smetti di seguire';
 
   @override
   String followedNow(String name) {
@@ -5510,7 +5497,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get recogActionFailed => 'Operazione non riuscita. Riprova.';
 
   @override
-  String get logRevertFailed => 'Impossibile ripristinare questa correzione';
+  String get logRevertFailed =>
+      'Impossibile ripristinare questa correzione. Riprova.';
 
   @override
   String get jamInviteNearby => 'Invita chi è vicino';
@@ -5768,12 +5756,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get recogNoProposalsHint => 'Non c’è più niente da controllare.';
 
   @override
-  String get logToday => 'Oggi';
-
-  @override
-  String get logYesterday => 'Ieri';
-
-  @override
   String logDayCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5957,7 +5939,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get logReleases => 'Nuove uscite controllate';
 
   @override
-  String get logReleasesSub => 'Cercate le novità degli artisti che segui.';
+  String get logReleasesSub =>
+      'Cercate le nuove uscite degli artisti che segui.';
 
   @override
   String get logPodcasts => 'Podcast aggiornati';
@@ -8297,37 +8280,37 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastDeleteFiles => 'Elimina i file';
 
   @override
-  String get podcastMarkHeardMany => 'Segna come ascoltate';
+  String get podcastMarkHeardMany => 'Segna come ascoltati';
 
   @override
-  String get podcastMarkNotHeardMany => 'Segna come da ascoltare';
+  String get podcastMarkNotHeardMany => 'Segna come non ascoltati';
 
   @override
-  String get podcastStateStarted => 'Iniziata';
+  String get podcastStateStarted => 'Iniziato';
 
   @override
-  String get podcastStateNotDownloaded => 'Non scaricata';
+  String get podcastStateNotDownloaded => 'Non scaricato';
 
   @override
   String get podcastNoDescription => 'Nessuna descrizione.';
 
   @override
-  String get podcastFilterUnplayed => 'Non ascoltate';
+  String get podcastFilterUnplayed => 'Non ascoltati';
 
   @override
-  String get podcastFilterDownloaded => 'Scaricate';
+  String get podcastFilterDownloaded => 'Scaricati';
 
   @override
-  String get podcastFilterStarted => 'Iniziate';
+  String get podcastFilterStarted => 'Iniziati';
 
   @override
   String get podcastEpisodeSearchHint => 'Cerca negli episodi';
 
   @override
-  String get podcastOrderNewest => 'Mostra prima le più recenti';
+  String get podcastOrderNewest => 'Mostra prima i più recenti';
 
   @override
-  String get podcastOrderOldest => 'Mostra prima le più vecchie';
+  String get podcastOrderOldest => 'Mostra prima i più vecchi';
 
   @override
   String podcastFilesNotDeleted(int count) {
@@ -8341,7 +8324,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get podcastActionFailed => 'Operazione non riuscita su alcune puntate';
+  String get podcastActionFailed => 'Operazione non riuscita su alcuni episodi';
 
   @override
   String get offlineAutoTitle => 'Scarica da solo i brani delle liste';
@@ -10031,7 +10014,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sharedSavedBtn => 'Salvato';
 
   @override
-  String get sharedSavedNoteTitle => 'Nei Preferiti.';
+  String get sharedSavedNoteTitle => 'Nella libreria.';
 
   @override
   String get sharedSavedNoteBody =>
@@ -11483,13 +11466,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get libraryReadFailedHelp =>
-      'Il database non risponde. Il problema è stato registrato nel Registro.';
-
-  @override
-  String get openActivityLog => 'Apri il Registro';
-
-  @override
   String libraryRadiosCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11623,10 +11599,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get podcastLoadFailed => 'Non riesco a leggere i tuoi podcast';
 
   @override
-  String get podcastLoadFailedHelp =>
-      'Il database non risponde. Il problema è nel Registro.';
-
-  @override
   String podcastFailingTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11756,7 +11728,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get radioSavedEmptyHelp =>
-      'Trova una radio per nome, per genere o nella tua zona e salvala con la stella: comparirà qui.';
+      'Trova una radio per nome, per genere o nella tua zona e salvala con il cuore: comparirà qui.';
 
   @override
   String get radioSavedLoadFailed => 'Non riesco a leggere le radio';
@@ -11795,10 +11767,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get historyReadError => 'Non riesco a leggere la cronologia';
-
-  @override
-  String get historyReadErrorHelp =>
-      'Il database non risponde. Il problema è nel Registro.';
 
   @override
   String get historySearchHint => 'Cerca nella cronologia';
@@ -12073,10 +12041,78 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get logRetryGone =>
-      'La puntata non c’è più: segui di nuovo il podcast e riprova.';
+      'L’episodio non c’è più: segui di nuovo il podcast e riprova.';
 
   @override
   String activityDownloadRetrySoon(String title, int attempt, int max) {
     return 'Download, $title, nuovo tentativo a breve ($attempt/$max)';
   }
+
+  @override
+  String get spectrumAnalyzing => 'Analisi in corso';
+
+  @override
+  String get markSaving => 'Salvataggio in corso';
+
+  @override
+  String get markSaved => 'In Libreria, tocca per rimuovere';
+
+  @override
+  String get markOnDevice =>
+      'In Libreria e sul dispositivo, tocca per rimuovere';
+
+  @override
+  String get markUserFile => 'In Libreria e sul dispositivo';
+
+  @override
+  String get markError => 'Salvataggio non riuscito, tocca per riprovare';
+
+  @override
+  String markAddRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aggiungi i $count brani mancanti alla libreria',
+      one: 'Aggiungi 1 brano mancante alla libreria',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markRemoveFileTitle => 'Rimuovere anche il file?';
+
+  @override
+  String markRemoveFileBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count brani sono sul dispositivo. Se li rimuovi dalla libreria, i file scaricati vengono eliminati.',
+      one: 'Il brano è sul dispositivo. Se lo rimuovi dalla libreria, il file scaricato viene eliminato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markFileKept =>
+      'Il file non è stato rimosso: è in riproduzione o è cambiato';
+
+  @override
+  String markWaitingStop(int percent) {
+    return 'Cerco le canzoni, $percent %: tocca per fermare';
+  }
+
+  @override
+  String markNotFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani non trovati',
+      one: '1 brano non trovato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get isFavoriteLabel => 'nei preferiti';
 }

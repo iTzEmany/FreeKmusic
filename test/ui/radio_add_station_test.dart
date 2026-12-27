@@ -12,6 +12,7 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   Future<String> Function(Uri) fetch = (_) async => '';
@@ -53,7 +54,7 @@ void main() {
         (_) async => '[playlist]\nNumberOfEntries=0\n'),
     ('playlist too big', 'http://radio.test/x.m3u', 'Il file è troppo grande per essere una lista di radio',
         (_) async => 'x' * 70000),
-    ('playlist not downloadable', 'http://radio.test/x.m3u', 'Non riesco a scaricare il file',
+    ('playlist not downloadable', 'http://radio.test/x.m3u', 'Non riesco a scaricare il file. Controlla la connessione e riprova.',
         (_) async => throw Exception('404')),
   ];
   for (final (name, url, message, fetcher) in cases) {

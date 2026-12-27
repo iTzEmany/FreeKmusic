@@ -18,6 +18,8 @@ import 'offline_choice.dart';
 import 'play_buttons.dart';
 import 'shuffle_button.dart';
 import 'action_catalog.dart';
+import 'cover_badge.dart';
+import 'cc_sheet.dart';
 
 /// Page of one collection (album, artist, playlist, favourites): a pinned bar
 /// whose title appears while scrolling, the cover at the left of name and meta
@@ -193,7 +195,7 @@ class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
   }
 }
 
-/// The action row of a collection header: Play, Casuale, Scarica, the heart, Condividi, ⋮ (each only when given).
+/// The action row of a collection header: Play, Casuale, Offline, the heart, Condividi, ⋮ (each only when given).
 /// Shared by [CollectionScaffold] and the online album and playlist pages.
 List<Widget> collectionActions(
   BuildContext context,
@@ -224,18 +226,9 @@ List<Widget> collectionActions(
           tooltip: l.offlineSection,
           icon: Icon(marked ? Icons.offline_pin_rounded : Icons.offline_pin_outlined, semanticLabel: marked ? l.offlineMenuOn : l.offlineMenuOff),
         ),
-      )
-    else if (offlineMark == null && (downloadTracks?.any((t) => t.kind == kStreamKind) ?? false))
-      SizedBox.square(
-        dimension: 48,
-        child: IconButton(
-          onPressed: () => keepOfflineFlow(context, ref, downloadTracks!),
-          tooltip: CatalogAction.download.label(l),
-          icon: Icon(CatalogAction.download.icon),
-        ),
       ),
     if (onFavorite != null)
-      _FavoriteButton(favorite: favorite, enabled: favoriteEnabled, onFavorite: onFavorite),
+      FavoriteButton(favorite: favorite, enabled: favoriteEnabled, onFavorite: onFavorite),
     if (onShare != null)
       SizedBox.square(
         dimension: 48,
@@ -250,23 +243,49 @@ List<Widget> collectionActions(
           ),
         ),
       ),
-    if (menu != null) ConstrainedBox(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), child: menu),
+    if (menu != null)
+      ConstrainedBox(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), child: menu)
+    // «Scarica» of a page without «Offline» and without a menu of its own lives in a ⋮ (270.12).
+    else if (offlineMark == null && (downloadTracks?.any((t) => t.kind == kStreamKind) ?? false))
+      SizedBox.square(
+        dimension: 48,
+        child: IconButton(
+          key: const ValueKey('collection-more'),
+          tooltip: CatalogAction.more.label(l),
+          icon: Icon(CatalogAction.more.icon),
+          onPressed: () => showCcActionSheet<String>(
+            context: context,
+            title: l.moreActions,
+            groups: [
+              [
+                CcAction<String>(
+                  icon: CatalogAction.download.icon,
+                  label: CatalogAction.download.label(l),
+                  value: 'download',
+                  onTap: () => keepOfflineFlow(context, ref, downloadTracks!),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
   ];
 }
 
 /// The heart of a collection: one toggle at a time (a second tap while it runs is ignored), a snackbar with
 /// «Annulla» only when the favourite really changed.
-class _FavoriteButton extends ConsumerStatefulWidget {
-  const _FavoriteButton({required this.favorite, required this.enabled, required this.onFavorite});
+class FavoriteButton extends ConsumerStatefulWidget {
+  const FavoriteButton({super.key, required this.favorite, this.enabled = true, required this.onFavorite, this.badge = false});
 
-  final bool favorite, enabled;
+  /// [badge]: the 48 dp badge on a big cover (a podcast), else a button of the action row.
+  final bool favorite, enabled, badge;
   final Future<bool> Function()? onFavorite;
 
   @override
-  ConsumerState<_FavoriteButton> createState() => _FavoriteButtonState();
+  ConsumerState<FavoriteButton> createState() => _FavoriteState();
 }
 
-class _FavoriteButtonState extends ConsumerState<_FavoriteButton> {
+class _FavoriteState extends ConsumerState<FavoriteButton> {
   bool _busy = false;
 
   Future<void> _tap() async {
@@ -306,15 +325,14 @@ class _FavoriteButtonState extends ConsumerState<_FavoriteButton> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final fav = widget.favorite;
-    return SizedBox.square(
-      dimension: 48,
-      child: IconButton(
-        key: const ValueKey('collection-favorite'),
-        onPressed: widget.enabled ? _tap : null,
-        tooltip: fav ? l.removeFromFavorites : l.bulkAddToFavorites,
-        icon: Icon(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded),
-      ),
+    final button = IconButton(
+      key: const ValueKey('collection-favorite'),
+      onPressed: widget.enabled ? _tap : null,
+      tooltip: fav ? l.removeFromFavorites : l.bulkAddToFavorites,
+      icon: Icon(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded),
+      color: widget.badge && fav ? context.cc.accent : null,
     );
+    return widget.badge ? HeaderBadge(child: button) : SizedBox.square(dimension: 48, child: button);
   }
 }
 
@@ -395,7 +413,7 @@ class CollectionHeader extends StatelessWidget {
     return Align(
       alignment: Alignment.topLeft,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: wide ? 960 : double.infinity),
+        constraints: BoxConstraints(maxWidth: wide ? CcDims.listWidth : double.infinity),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             CcDims.margin,

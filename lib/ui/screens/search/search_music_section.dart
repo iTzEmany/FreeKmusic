@@ -15,7 +15,6 @@ import '../../../providers/settings_providers.dart';
 import '../../../providers/nav_providers.dart' show SearchSection;
 import '../../../providers/ui_providers.dart';
 import '../../shell/shell_nav.dart';
-import '../../../core/theme/palette.dart' show chartGenreColors;
 import '../../theme/tokens.dart';
 import '../../widgets/cc_search_field.dart';
 import '../../widgets/genre_grid.dart';
@@ -28,6 +27,7 @@ import '../online/online_playlist_screen.dart';
 import 'chart_genre_labels.dart';
 import 'search_music_extras.dart';
 import 'search_section_bar.dart';
+import '../../widgets/shelf_scroller.dart';
 
 /// Search › Music: online only (D-355, the library is searched from Library).
 /// Under the field: recent searches, top artists, Top 100 and the Top 20 genre grid.
@@ -232,13 +232,16 @@ class _EmptyQuery extends ConsumerWidget {
                 children: [
                   SectionHeader(l.recentSearches),
                   // One row, so the genre grid stays near the top (F-1724).
-                  SingleChildScrollView(
-                    key: const ValueKey('search-recents'),
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-                    child: Row(
-                      spacing: CcDims.gap8,
-                      children: [for (final q in recents) _RecentChip(q, onTap: () => onRecent(q))],
+                  ShelfScroller(
+                    builder: (_, controller) => SingleChildScrollView(
+                      key: const ValueKey('search-recents'),
+                      controller: controller,
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+                      child: Row(
+                        spacing: CcDims.gap8,
+                        children: [for (final q in recents) _RecentChip(q, onTap: () => onRecent(q))],
+                      ),
                     ),
                   ),
                   const SizedBox(height: CcDims.gap8),
@@ -254,7 +257,7 @@ class _EmptyQuery extends ConsumerWidget {
           wideColumns: 6,
           items: [
             for (final g in chartGenres)
-              GenreItem(g.id, chartGenreLabel(l, g.id), color: chartGenreColors[g.id]),
+              GenreItem(g.id, chartGenreLabel(l, g.id)),
           ],
           onSelect: (id) => ShellNav.open<void>(
             context,

@@ -104,6 +104,7 @@ PodcastEpisodeInfo _ep(
   duration: Duration(seconds: seconds),
 );
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   late Directory dir;
@@ -648,7 +649,7 @@ void main() {
 
         await tester.tap(find.byKey(ValueKey('menu-$epId')));
         await _settle(tester);
-        expect(find.text('Segna come da ascoltare'), findsOneWidget);
+        expect(find.text('Segna come non ascoltato'), findsOneWidget);
         await tester.tap(find.text('Elimina il file'));
         await _settle(tester);
         expect(find.text('Eliminare il file?'), findsOneWidget);
@@ -720,7 +721,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.descendant(of: d, matching: find.text('Non scaricata')),
+          find.descendant(of: d, matching: find.text('Non scaricato')),
           findsOneWidget,
         );
         await tester.tapAt(const Offset(2, 2));
@@ -821,7 +822,7 @@ void main() {
 
         await tester.tap(find.byKey(const ValueKey('episode-bulk-menu')));
         await _settle(tester);
-        await tester.tap(find.text('Segna come ascoltate'));
+        await tester.tap(find.text('Segna come ascoltati'));
         await _settle(tester);
         final played = await tester.runAsync(
           () async => [

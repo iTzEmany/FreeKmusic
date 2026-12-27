@@ -31,7 +31,10 @@ const _cellWidth = 200.0;
 
 /// Covers with the episodes waiting on a badge; two columns on a phone.
 class PodcastFollowedGrid extends StatelessWidget {
-  const PodcastFollowedGrid({super.key, required this.podcasts, this.failed = const {}});
+  const PodcastFollowedGrid({super.key, required this.podcasts, this.failed = const {}, this.keyPrefix = ''});
+
+  /// Tells the covers of two grids of the same page apart.
+  final String keyPrefix;
 
   final List<PodcastSummary> podcasts;
 
@@ -67,6 +70,7 @@ class PodcastFollowedGrid extends StatelessWidget {
             ),
             itemCount: podcasts.length,
             itemBuilder: (_, i) => _Show(
+              keyPrefix: keyPrefix,
               summary: podcasts[i],
               failed: failed.contains(podcasts[i].podcast.id),
             ),
@@ -78,7 +82,9 @@ class PodcastFollowedGrid extends StatelessWidget {
 }
 
 class _Show extends StatelessWidget {
-  const _Show({required this.summary, required this.failed});
+  const _Show({required this.keyPrefix, required this.summary, required this.failed});
+
+  final String keyPrefix;
 
   final PodcastSummary summary;
   final bool failed;
@@ -94,7 +100,7 @@ class _Show extends StatelessWidget {
     return FocusRing(
       radius: BorderRadius.circular(CcDims.rGrid),
       child: InkWell(
-        key: ValueKey('podcast-${p.id}'),
+        key: ValueKey('${keyPrefix}podcast-${p.id}'),
         borderRadius: BorderRadius.circular(CcDims.rGrid),
         onTap: () => ShellNav.open<void>(context, PodcastDetailScreen(podcastId: p.id)),
         child: Padding(

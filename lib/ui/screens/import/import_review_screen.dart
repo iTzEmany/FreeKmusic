@@ -21,6 +21,7 @@ import 'import_manual_search_sheet.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
+import '../../widgets/async_body.dart';
 
 /// Rows of an import that need the user: unsure matches (with candidates),
 /// nothing found and errors.
@@ -33,7 +34,8 @@ class ImportReviewScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final items = ref.watch(importItemsProvider(importId)).value ?? const [];
+    final found = ref.watch(importItemsProvider(importId));
+    final items = found.value ?? const [];
     final svc = ref.read(playlistImportServiceProvider);
     List<PlaylistImportItem> of(ImportItemStatus s) => [
       for (final i in items)
@@ -60,7 +62,10 @@ class ImportReviewScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: empty
+      body: AsyncBody(
+        value: found,
+        onRetry: () => ref.invalidate(importItemsProvider(importId)),
+        data: (_) => empty
           ? EmptyState(
               icon: Icons.check_circle_outline_rounded,
               message: l.csvImportNothing,
@@ -103,6 +108,7 @@ class ImportReviewScreen extends ConsumerWidget {
               },
             ),
           ),
+      ),
     );
   }
 }

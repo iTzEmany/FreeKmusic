@@ -95,6 +95,7 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   Future<(Harness, Track, _Fix)> open(WidgetTester tester, Recognition? rec, Widget Function(Track) child) async {
     tester.view.physicalSize = const Size(400, 900);
@@ -220,7 +221,7 @@ void main() {
     expect(fix.lastLog, hasLength(2));
     expect(fix.undone, [fix.lastLog.map((r) => r.id).toList()]);
     fix.filesGate!.complete();
-    expect(find.text('Impossibile ripristinare questa correzione'), findsNothing);
+    expect(find.text('Impossibile ripristinare questa correzione. Riprova.'), findsNothing);
     await h.dispose(tester);
   });
 
@@ -231,7 +232,7 @@ void main() {
     fix.revertOk = false;
     await tester.tap(find.text('Annulla'));
     await _settle(tester);
-    expect(find.text('Impossibile ripristinare questa correzione'), findsOneWidget);
+    expect(find.text('Impossibile ripristinare questa correzione. Riprova.'), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -279,7 +280,7 @@ void main() {
     await tester.tap(find.text('Ripristina'));
     await _settle(tester);
     expect(fix.reverted, isNonZero);
-    expect(find.text('Impossibile ripristinare questa correzione'), findsOneWidget);
+    expect(find.text('Impossibile ripristinare questa correzione. Riprova.'), findsOneWidget);
     await h.dispose(tester);
   });
 

@@ -5,6 +5,7 @@ import 'stream_key.dart';
 import '../db/app_database.dart';
 import 'podcast_prune.dart';
 import 'track_kinds.dart';
+import 'favorite_collections_repository.dart';
 import '../db/chunked.dart';
 
 part 'podcast_playback.dart';
@@ -247,6 +248,8 @@ class PodcastRepository with _PodcastPlayback {
   /// deletes them (and only from the app's own folder).
   Future<List<String>> unsubscribe(int podcastId) {
     return _db.transaction(() async {
+      final feed = (await byId(podcastId))?.feedUrl;
+      if (feed != null) await FavoriteCollectionsRepository(_db).remove(FavoriteCollectionsRepository.podcast, feed);
       final episodes = await (_db.select(
         _db.podcastEpisodes,
       )..where((e) => e.podcastId.equals(podcastId))).get();
@@ -344,7 +347,16 @@ class PodcastRepository with _PodcastPlayback {
         PodcastsCompanion(followed: Value(followed)),
       );
 
-  Stream<List<PodcastSummary>> watchPodcasts() {
+  /// The followed shows, by name.
+  Stream<List<PodcastSummary>> watchPodcasts() => _summaries('WHERE p.followed = 1 ORDER BY lower(p.title), p.id');
+
+  /// The hearted shows, followed or not, the latest heart first.
+  Stream<List<PodcastSummary>> watchFavorites() => _summaries(
+    "JOIN favorite_collections f ON f.kind = '${FavoriteCollectionsRepository.podcast}' AND f.key = p.feed_url "
+    'ORDER BY f.added_at DESC, lower(p.title), p.id',
+  );
+
+  Stream<List<PodcastSummary>> _summaries(String tail) {
     return _db
         .customSelect(
           'SELECT p.*, '
@@ -355,8 +367,8 @@ class PodcastRepository with _PodcastPlayback {
           '(SELECT COUNT(*) FROM podcast_episodes e WHERE e.podcast_id = p.id '
           'AND e.played = 0 AND EXISTS (SELECT 1 FROM tracks t WHERE t.id = e.track_id '
           "AND t.path NOT LIKE 'http%' AND t.path NOT LIKE 'stream:%')) AS to_listen "
-          'FROM podcasts p WHERE p.followed = 1 ORDER BY lower(p.title), p.id',
-          readsFrom: {_db.podcasts, _db.podcastEpisodes, _db.tracks},
+          'FROM podcasts p $tail',
+          readsFrom: {_db.podcasts, _db.podcastEpisodes, _db.tracks, _db.favoriteCollections},
         )
         .watch()
         .map(

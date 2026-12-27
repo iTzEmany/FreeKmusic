@@ -7,11 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/history_queries.dart' show DayTotal;
 import '../../../l10n/l10n_ext.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/day_label.dart';
 
 /// Heat of a day: none, 1-8, 9-14, 15-20, over 20.
 int heatLevel(int plays) => plays == 0 ? 0 : plays <= 8 ? 1 : plays <= 14 ? 2 : plays <= 20 ? 3 : 4;
-
-String capitalized(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 DateTime monthOf(DateTime d) => DateTime(d.year, d.month);
 

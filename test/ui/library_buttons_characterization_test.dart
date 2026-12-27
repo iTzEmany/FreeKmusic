@@ -12,7 +12,6 @@ import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/permission_providers.dart';
 import 'package:codecore/services/scanner/library_scanner.dart' show ScanProgress;
-import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/ui/screens/library/library_results.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/library/scan_status.dart';
@@ -35,6 +34,7 @@ class _Scanning extends ScanNotifier {
   ScanState build() => const ScanState(running: true, progress: ScanProgress(done: 3, total: 10));
 }
 
+// Changed by 270.8: the read error names the diagnostics file.
 void main() {
   Future<Harness> pumpLibrary(WidgetTester t, {int tracks = 2, double width = 400}) async {
     t.view.physicalSize = Size(width, 1600);
@@ -74,9 +74,7 @@ void main() {
     await pumpUntil(t, () => find.text('Riprova').evaluate().isNotEmpty, reason: 'error state');
     expect(find.text('Non riesco a leggere la libreria'), findsOneWidget);
     expect(find.text('Tutti i brani'), findsNothing);
-    await t.tap(find.text('Apri il Registro'));
-    await pumpUntil(t, () => find.byType(ActivityLogScreen).evaluate().isNotEmpty,
-        step: const Duration(milliseconds: 100), reason: 'log');
+    expect(find.text('Il database non risponde. Il problema è stato annotato nel File di diagnostica.'), findsOneWidget);
     await h.dispose(t);
   });
 

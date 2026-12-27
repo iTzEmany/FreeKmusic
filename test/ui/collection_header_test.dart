@@ -89,7 +89,7 @@ void main() {
   }
 
   group('icon row', () {
-    Future<Harness> pumpScaffold(WidgetTester tester, {int? kind, ValueChanged<Rect?>? onShare, bool heart = false}) async {
+    Future<Harness> pumpScaffold(WidgetTester tester, {int? kind, ValueChanged<Rect?>? onShare, bool heart = false, bool menu = true}) async {
       final h = await Harness.create(tester, tracks: 0);
       final downloadTracks = kind == null
           ? null
@@ -108,7 +108,7 @@ void main() {
           downloadTracks: downloadTracks,
           onShare: onShare,
           onFavorite: heart ? () async => true : null,
-          menu: const SizedBox.square(key: ValueKey('menu'), dimension: 48),
+          menu: menu ? const SizedBox.square(key: ValueKey('menu'), dimension: 48) : null,
         ),
       );
       return h;
@@ -126,12 +126,12 @@ void main() {
       await h.dispose(tester);
     });
 
-    testWidgets('at 360 dp every action, Scarica included, sits on one row', (tester) async {
+    // Changed by 270.12: «Scarica» lives in the ⋮.
+    testWidgets('at 360 dp every action sits on one row', (tester) async {
       final h = await pumpScaffold(tester, kind: kStreamKind, onShare: (_) {}, heart: true);
       final ys = <double>{
         for (final f in [
           find.byType(PlayCircleButton),
-          find.byTooltip('Scarica'),
           find.byKey(const ValueKey('collection-favorite')),
           find.byTooltip('Condividi'),
           find.byKey(const ValueKey('menu')),
@@ -144,20 +144,18 @@ void main() {
 
     testWidgets('sizes, labels and tooltips', (tester) async {
       final sem = tester.ensureSemantics();
-      final h = await pumpScaffold(tester, kind: kStreamKind);
+      final h = await pumpScaffold(tester, kind: kStreamKind, menu: false);
       expect(tester.getSize(find.byType(PlayCircleButton)), const Size(56, 56));
       expect(tester.getSize(find.byIcon(Icons.shuffle_rounded).hitTestable()).width, lessThan(48));
       expect(find.bySemanticsLabel('Riproduci'), findsOneWidget);
       expect(find.byTooltip('Riproduci'), findsOneWidget);
       // IconButton hands its tooltip to the semantics node as its name.
-      expect(find.byTooltip('Scarica'), findsOneWidget);
+      expect(find.byKey(const ValueKey('collection-more')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('[Cc]asuale|[Ss]huffle|mescol', caseSensitive: false)), findsWidgets);
       final shuffle = tester.getSize(find.ancestor(
           of: find.byIcon(Icons.shuffle_rounded), matching: find.byType(SizedBox)).first);
       expect(shuffle, const Size(48, 48));
-      expect(tester.getSize(find.ancestor(
-          of: find.byIcon(Icons.download_rounded), matching: find.byType(SizedBox)).first),
-          const Size(48, 48));
+      expect(tester.getSize(find.byKey(const ValueKey('collection-more'))), const Size(48, 48));
       sem.dispose();
       await h.dispose(tester);
     });
@@ -319,7 +317,9 @@ void main() {
             return 1;
           }),
         ]);
-        await tester.tap(find.byTooltip('Scarica'));
+        await tester.tap(find.byKey(const ValueKey('collection-more')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Scarica'));
         await tester.pump();
         expect(got?.map((t) => t.id), [stream.id]);
         await tester.pump(const Duration(seconds: 5));

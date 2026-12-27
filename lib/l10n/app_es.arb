@@ -394,7 +394,7 @@
   "removedFromPlaylist": "Quitada de la lista",
   "removedFromQueue": "Quitada de la cola",
   "ytSearchPrompt": "Busca una canción o pega un enlace",
-  "loadFailed": "No se pudieron cargar los datos.",
+  "loadFailed": "No se pudieron cargar los datos. Inténtalo de nuevo.",
   "artistLoadingSongs": "Cargando canciones…",
   "artistTopMissing": "Top no disponible",
   "@artistTopMissing": {
@@ -574,7 +574,7 @@
   "activityNone": "Sin actividad",
   "importPhaseSearching": "Buscando…",
   "importPhaseDownloading": "Descargando {percent} %",
-  "importPhaseRetry": "Nuevo intento en {seconds} s",
+  "importPhaseRetry": "Nuevo intento en breve",
   "importPhaseEnriching": "Enriqueciendo…",
   "importPhaseDownloadStart": "Descargando…",
   "importFilterAll": "Todos",
@@ -772,7 +772,7 @@
   "exportAction": "Exportar",
   "exportSaved": "Lista exportada",
   "exportEmpty": "La lista está vacía",
-  "exportFailed": "No se pudo exportar la lista",
+  "exportFailed": "No se pudo exportar la lista. Inténtalo de nuevo.",
   "ytErrToolOutdated": "yt-dlp es demasiado antiguo: actualízalo (Ajustes, En línea y descargas, Descargas de YouTube, Actualizar) e inténtalo de nuevo",
   "ytDlpOutdatedBanner": "yt-dlp {version} es demasiado antiguo: puede que las descargas no funcionen",
   "@ytDlpOutdatedBanner": {
@@ -1646,7 +1646,7 @@
   "podcastNeverChecked": "Nunca actualizado",
   "podcastErrInvalidUrl": "Eso no parece una dirección web válida.",
   "podcastErrTooLarge": "El feed es demasiado grande.",
-  "podcastErrNetwork": "No se puede llegar al servidor.",
+  "podcastErrNetwork": "No se puede llegar al servidor. Comprueba la conexión e inténtalo de nuevo.",
   "podcastErrNotFeed": "Esa dirección no es un feed de podcast.",
   "podcastErrUnsupportedFormat": "Formato de audio no compatible.",
   "podcastErrEpisodeTooLarge": "El episodio es demasiado grande o no hay espacio libre suficiente.",
@@ -2280,7 +2280,6 @@
     }
   },
   "dislikesTileHint": "Los que marcaste con «No me gusta»",
-  "dislikePlayerLabel": "No me gusta: canción o artista",
   "suggestionDislike": "No me gusta",
   "suggestionDisliked": "No te lo sugeriré más",
   "removeFromQueueAction": "Quitar de la cola",
@@ -2329,7 +2328,6 @@
   "onlineNoneSure": "Ningún resultado seguro",
   "onlineInLibrary": "En tu biblioteca",
   "onlineShowAllCount": "Mostrar todo ({count})",
-  "onlineOwnedHidden": "{count, plural, one{1 resultado que ya está en la biblioteca, oculto} other{{count} resultados que ya están en la biblioteca, ocultos}}",
   "onlineArtistSongs": "Canciones de {artist}",
   "onlineFilterAll": "Todas",
   "onlineFromSource": "De {source}",
@@ -2338,10 +2336,10 @@
   "onlineNoticeRateLimited": "{source} pide una pausa: resultados solo de {other}",
   "onlineNoticeFailed": "{source} no respondió: resultados solo de {other}",
   "radioTitle": "Radio",
-  "radioLibrarySubtitle": "{count, plural, =0{Emisoras en directo} one{1 emisora guardada} other{{count} emisoras guardadas}}",
+  "radioLibrarySubtitle": "{count, plural, =0{Ninguna emisora guardada} one{1 emisora guardada} other{{count} emisoras guardadas}}",
   "radioSearchHint": "Buscar una emisora",
   "radioOnlyCountry": "Solo {country}",
-  "radioMine": "Mis emisoras",
+  "radioMine": "Emisoras guardadas",
   "radioNearYou": "Cerca de mí",
   "radioGenres": "Géneros",
   "radioTopListened": "Las más escuchadas",
@@ -2353,8 +2351,8 @@
   "radioLoadFailed": "No se pudieron cargar las emisoras",
   "radioNoResults": "No se encontró ninguna emisora",
   "radioResults": "Resultados",
-  "radioSave": "Guardar en Mis emisoras",
-  "radioUnsave": "Quitar de Mis emisoras",
+  "radioSave": "Guardar emisora",
+  "radioUnsave": "Quitar de emisoras guardadas",
   "radioSavedDone": "Emisora guardada",
   "radioRemovedDone": "Emisora quitada",
   "radioNotResponding": "no responde",
@@ -2376,9 +2374,9 @@
   "radioLinkBadScheme": "La dirección debe empezar por http:// o https://",
   "radioLinkNoEntries": "El archivo no contiene ninguna dirección que reproducir",
   "radioLinkTooBig": "El archivo es demasiado grande para ser una lista de emisoras",
-  "radioLinkFetchFailed": "No se pudo descargar el archivo",
+  "radioLinkFetchFailed": "No se pudo descargar el archivo. Comprueba la conexión e inténtalo de nuevo.",
   "radioReorder": "Arrastra para reordenar",
-  "radioReorderFailed": "No se pudo guardar el nuevo orden",
+  "radioReorderFailed": "No se pudo guardar el nuevo orden. Inténtalo de nuevo.",
   "memoryRadio": "Radio (listas de emisoras)",
   "radioGenrePop": "Pop",
   "radioGenreRock": "Rock",
@@ -2738,7 +2736,7 @@
     }
   },
   "activityPodcastRefresh": "Actualizando los podcasts",
-  "activityRadio": "Comprobando las radios guardadas",
+  "activityRadio": "Comprobando las emisoras guardadas",
   "activityEnrichBackground": "Completando el enriquecimiento: {done} de {total}",
   "@activityEnrichBackground": {
     "placeholders": {
@@ -2909,7 +2907,7 @@
   "recogFromTo": "De {from} a {to}",
   "logRevert": "Restaurar",
   "recogActionFailed": "La acción falló. Inténtalo de nuevo.",
-  "logRevertFailed": "No se pudo restaurar esta corrección",
+  "logRevertFailed": "No se pudo restaurar esta corrección. Inténtalo de nuevo.",
   "jamInviteNearby": "Invitar a quien está cerca",
   "jamInviteHint": "Quien escanee el QR o escriba el código entra en la Jam.",
   "jamBridgeConnecting": "Conectando…",
@@ -2993,8 +2991,6 @@
   "recogAcceptAllCount": "Aceptar todas ({count})",
   "recogAcceptedAll": "{count, plural, one{1 corrección aceptada} other{{count} correcciones aceptadas}}. Los archivos se actualizan en segundo plano.",
   "recogNoProposalsHint": "Ya no queda nada por revisar.",
-  "logToday": "Hoy",
-  "logYesterday": "Ayer",
   "logDayCount": "{count, plural, one{1 entrada} other{{count} entradas}}",
   "logRetention": "El registro guarda los últimos 30 días. Las escuchas no están aquí: están en Historial.",
   "logPickEntry": "Elige una entrada para ver los detalles.",
@@ -3047,9 +3043,9 @@
   "logCountries": "Países de los artistas buscados",
   "logCountriesSub": "Se buscó el país de origen de los artistas de la biblioteca.",
   "logReleases": "Novedades revisadas",
-  "logReleasesSub": "Se buscaron novedades de los artistas que sigues.",
+  "logReleasesSub": "Se buscaron nuevos lanzamientos de los artistas que sigues.",
   "logPodcasts": "Pódcast actualizados",
-  "logRadio": "Radios revisadas",
+  "logRadio": "Emisoras revisadas",
   "logTaskFailed": "Tarea fallida",
   "logImportDone": "Lista «{name}» importada",
   "logImportReady": "Lista «{name}» lista",
@@ -5341,7 +5337,7 @@
   },
   "sharedUntitledRow": "Canción de YouTube Music",
   "sharedSavedBtn": "Guardada",
-  "sharedSavedNoteTitle": "En Favoritos.",
+  "sharedSavedNoteTitle": "En la biblioteca.",
   "sharedSavedNoteBody": "La encuentras también sin conexión: quedan título, artista y carátula.",
   "sharedTrackGoneTitle": "Esta canción ya no está disponible en YouTube Music.",
   "sharedTrackGoneBody": "Puedes buscar «{query}» en el catálogo.",
@@ -6205,8 +6201,6 @@
       }
     }
   },
-  "libraryReadFailedHelp": "La base de datos no responde. El problema se ha anotado en el Registro.",
-  "openActivityLog": "Abrir el Registro",
   "libraryRadiosCount": "{count, plural, =0{0 guardadas} one{1 guardada} other{{count} guardadas}}",
   "@libraryRadiosCount": {
     "placeholders": {
@@ -6277,7 +6271,6 @@
   "podcastAddByAddress": "Añadir por dirección",
   "podcastAddHint": "Pega la dirección del feed (RSS) del podcast.",
   "podcastLoadFailed": "No puedo leer tus podcasts",
-  "podcastLoadFailedHelp": "La base de datos no responde. El problema está en el Registro.",
   "podcastFailingTitle": "{count, plural, one{1 podcast no se actualiza} other{{count} podcasts no se actualizan}}",
   "@podcastFailingTitle": {
     "placeholders": {
@@ -6369,7 +6362,7 @@
   "radioRegionWhy": "Para ver las radios de tu zona. No se lee tu ubicación.",
   "radioLoadMore": "Cargar más",
   "radioLoadMoreFailed": "No puedo cargar más",
-  "radiosCount": "{count, plural, one{1 radio} other{{count} radios}}",
+  "radiosCount": "{count, plural, one{1 emisora} other{{count} emisoras}}",
   "@radiosCount": {
     "placeholders": {
       "count": {
@@ -6377,11 +6370,11 @@
       }
     }
   },
-  "radioSavedSearch": "Buscar radios",
-  "radioSavedEmpty": "No hay radios guardadas",
-  "radioSavedEmptyHelp": "Busca una radio por nombre, por género o en tu zona y guárdala con la estrella: aparecerá aquí.",
-  "radioSavedLoadFailed": "No se pueden leer las radios",
-  "radioSavedNoneMatch": "Ninguna radio guardada con «{query}»",
+  "radioSavedSearch": "Buscar emisoras",
+  "radioSavedEmpty": "No hay emisoras guardadas",
+  "radioSavedEmptyHelp": "Busca una emisora por nombre, por género o en tu zona y guárdala con el corazón: aparecerá aquí.",
+  "radioSavedLoadFailed": "No se pueden leer las emisoras",
+  "radioSavedNoneMatch": "Ninguna emisora guardada con «{query}»",
   "@radioSavedNoneMatch": {
     "placeholders": {
       "query": {
@@ -6389,7 +6382,7 @@
       }
     }
   },
-  "radioSavedNoneMatchHelp": "Solo busco entre las radios guardadas. Para encontrar otras usa Buscar.",
+  "radioSavedNoneMatchHelp": "Solo busco entre las emisoras guardadas. Para encontrar otras usa Buscar.",
   "radioSearchInSearch": "Buscar «{query}» en Radio",
   "@radioSearchInSearch": {
     "placeholders": {
@@ -6411,7 +6404,6 @@
   "historyEmptyTitle": "El historial está vacío",
   "historyEmptyHelp": "Las canciones que escuchas aparecen aquí, por días. Los pódcast y la radio no se incluyen.",
   "historyReadError": "No se puede leer el historial",
-  "historyReadErrorHelp": "La base de datos no responde. El problema está en el registro.",
   "historySearchHint": "Buscar en el historial",
   "historyNoResults": "Nada escuchado coincide con «{query}»",
   "@historyNoResults": {
@@ -6585,5 +6577,46 @@
         "type": "int"
       }
     }
-  }
+  },
+  "spectrumAnalyzing": "Analizando",
+  "markSaving": "Guardando",
+  "markSaved": "En la biblioteca, toca para quitar",
+  "markOnDevice": "En la biblioteca y en el dispositivo, toca para quitar",
+  "markUserFile": "En la biblioteca y en el dispositivo",
+  "markError": "No se pudo guardar, toca para reintentar",
+  "markAddRest": "{count, plural, one{Añadir la 1 canción que falta a la biblioteca} other{Añadir las {count} canciones que faltan a la biblioteca}}",
+  "@markAddRest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markRemoveFileTitle": "¿Quitar también el archivo?",
+  "markRemoveFileBody": "{count, plural, one{La canción está en el dispositivo. Si la quitas de la biblioteca, el archivo descargado se borra.} other{{count} canciones están en el dispositivo. Si las quitas de la biblioteca, los archivos descargados se borran.}}",
+  "@markRemoveFileBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markFileKept": "El archivo no se ha quitado: está sonando o ha cambiado",
+  "markWaitingStop": "Buscando las canciones, {percent} %: toca para parar",
+  "@markWaitingStop": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "markNotFound": "{count, plural, one{1 canción no encontrada} other{{count} canciones no encontradas}}",
+  "@markNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "isFavoriteLabel": "en favoritos"
 }

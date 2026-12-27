@@ -15,8 +15,6 @@ import 'package:codecore/services/online/search/smart_search.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/ui/screens/youtube/online_results.dart';
-import 'package:codecore/ui/screens/youtube/online_results_sections.dart' show SourceFilter;
-import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,10 +22,11 @@ import 'package:path/path.dart' as p;
 
 import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
+import '../support/mark_finder.dart';
 import '../support/temp_dir.dart';
 
-// «Nella tua libreria» (92.1): the library's songs on top, the ones already
-// owned out of the online rows.
+// «Nella tua libreria» (92.1): the library's songs on top. The ones already owned stay in the
+// online rows, with their check (270).
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
@@ -59,20 +58,6 @@ class _CountingIndex extends LibraryIndex {
   }
 }
 
-/// The library index the test can swap while the page is open.
-class _IndexHolder extends Notifier<LibraryIndex> {
-  _IndexHolder(this.first);
-
-  final LibraryIndex first;
-
-  @override
-  LibraryIndex build() => first;
-
-  void set(LibraryIndex i) => state = i;
-}
-
-late NotifierProvider<_IndexHolder, LibraryIndex> _holderOverride;
-
 class _FakeDownloads extends DownloadsNotifier {
   final added = <String>[];
 
@@ -84,15 +69,6 @@ class _FakeDownloads extends DownloadsNotifier {
     added.add(r.id);
     return false;
   }
-}
-
-Finder _sourceFilter(String label) =>
-    find.descendant(of: find.byType(SegmentedBlocks<SourceFilter>), matching: find.text(label));
-
-Future<void> _tapFilter(WidgetTester tester, String label) async {
-  await tester.ensureVisible(_sourceFilter(label));
-  await tester.pump();
-  await tester.tap(_sourceFilter(label));
 }
 
 void main() {
@@ -107,8 +83,6 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     int n = 5,
-    bool textFindsThem = true,
-    bool indexed = true,
   }) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
@@ -129,18 +103,15 @@ void main() {
     downloads = _FakeDownloads();
     final dir = tempDir();
     downloadIndex = DownloadIndex(File(p.join(dir.path, 'downloads.json')));
-    final holder = NotifierProvider<_IndexHolder, LibraryIndex>(
-        () => _IndexHolder(indexed ? index : LibraryIndex(const [])));
-    _holderOverride = holder;
     await h.pump(
       tester,
       const Scaffold(body: OnlineResults(query: 'song', submitted: 1)),
       extraOverrides: [
         smartSearchProvider.overrideWith((ref, request) => engine.stream),
         searchTracksProvider.overrideWith(
-          (ref, text) => AsyncData(textFindsThem ? tracks : const []),
+          (ref, text) => AsyncData(tracks),
         ),
-        libraryIndexProvider.overrideWith((ref) async => ref.watch(holder)),
+        libraryIndexProvider.overrideWith((ref) async => index),
         downloadsProvider.overrideWith(() => downloads),
         downloadIndexProvider.overrideWith((ref) async => downloadIndex),
       ],
@@ -201,7 +172,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('an artist or album search has no section and hides nothing', (
+  testWidgets('an artist or album search has no section', (
     tester,
   ) async {
     await open(tester);
@@ -216,7 +187,6 @@ void main() {
     );
     expect(find.text('Nella tua libreria'), findsNothing);
     expect(find.byKey(const ValueKey('row-o')), findsOneWidget);
-    expect(find.byKey(const ValueKey('online-owned-hidden')), findsNothing);
 
     engine.add(
       SmartSearchState(
@@ -231,24 +201,17 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('an online song already in the library leaves the list, a line says so', (
-    tester,
-  ) async {
+  testWidgets('a result already in the library stays listed, with its check and no «+»', (tester) async {
     await open(tester);
-    await emit(
-      tester,
-      best: [_row('dup', 'Song 1'), _row('a', 'Mother', artist: 'Pink Floyd')],
+    await emit(tester, best: [_row('dup', 'Song 1'), _row('a', 'Mother', artist: 'Pink Floyd')]);
+    final dup = find.byKey(const ValueKey('row-dup'));
+    expect(dup, findsOneWidget);
+    expect(find.descendant(of: dup, matching: markIcon(Icons.check_circle_rounded)), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('row-a')), matching: markIcon(Icons.add_circle_outline_rounded)),
+      findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('row-dup')), findsNothing);
-    expect(find.byKey(const ValueKey('row-a')), findsOneWidget);
-    expect(find.text('1 risultato già in libreria nascosto'), findsOneWidget);
-    await h.dispose(tester);
-  });
-
-  testWidgets('several hidden results use the plural', (tester) async {
-    await open(tester);
-    await emit(tester, best: [_row('d1', 'Song 1'), _row('d2', 'Song 2')]);
-    expect(find.text('2 risultati già in libreria nascosti'), findsOneWidget);
+    expect(find.textContaining('nascost'), findsNothing);
     await h.dispose(tester);
   });
 
@@ -262,42 +225,15 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('an empty library has no section and no hidden line', (tester) async {
+  testWidgets('an empty library has no section', (tester) async {
     await open(tester, n: 0);
     await emit(tester, best: [_row('a', 'Mother', artist: 'Pink Floyd')]);
     expect(find.text('Nella tua libreria'), findsNothing);
-    expect(find.byKey(const ValueKey('online-owned-hidden')), findsNothing);
     expect(find.byKey(const ValueKey('row-a')), findsOneWidget);
     await h.dispose(tester);
   });
 
-  testWidgets('a hidden duplicate the text search misses still shows in the library section', (
-    tester,
-  ) async {
-    await open(tester, textFindsThem: false);
-    await emit(
-      tester,
-      best: [_row('dup', 'Song 1'), _row('a', 'Mother', artist: 'Pink Floyd')],
-    );
-    expect(find.text('1 risultato già in libreria nascosto'), findsOneWidget);
-    expect(find.byKey(const ValueKey('online-library')), findsOneWidget);
-    expect(find.text('Song 1'), findsOneWidget);
-    expect(find.textContaining('Mostra tutti'), findsNothing);
-    await h.dispose(tester);
-  });
-
-  testWidgets('a hidden duplicate the text search finds too is listed once, in the text search order', (
-    tester,
-  ) async {
-    await open(tester);
-    await emit(tester, best: [_row('dup', 'Song 3')]);
-    // The preview is the first three of the text search, not the duplicate first.
-    expect(find.text('Song 3'), findsNothing);
-    expect(find.text('Song 0'), findsOneWidget);
-    await h.dispose(tester);
-  });
-
-  testWidgets('the duplicates are looked up once per result, not at every rebuild', (
+  testWidgets('the owned results are looked up once per result, not at every rebuild', (
     tester,
   ) async {
     await open(tester);
@@ -315,33 +251,17 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('the picks follow the results, not their place, when the library hides a row above', (
-    tester,
-  ) async {
-    await open(tester, indexed: false);
-    await emit(
-      tester,
-      best: [_row('dup', 'Song 1'), _row('x', 'Mother', artist: 'Pink Floyd'), _row('y', 'Time', artist: 'Pink Floyd')],
-    );
-    expect(find.byKey(const ValueKey('row-dup')), findsOneWidget);
+  testWidgets('an owned result can be picked but is not downloaded again', (tester) async {
+    await open(tester);
+    await emit(tester, best: [_row('dup', 'Song 1'), _row('x', 'Mother', artist: 'Pink Floyd')]);
     await tester.longPress(find.text('Mother'));
     await _settle(tester);
-    await tester.tap(find.text('Time'));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('row-dup')), matching: find.text('Song 1')));
     await _settle(tester);
     expect(find.text('2 selezionati'), findsOneWidget);
-
-    // The index finishes loading: «Song 1» is owned and leaves the rows above.
-    ProviderScope.containerOf(tester.element(find.byType(OnlineResults)))
-        .read(_holderOverride.notifier)
-        .set(index);
-    await _settle(tester);
-    await _settle(tester);
-    expect(find.byKey(const ValueKey('row-dup')), findsNothing);
-    expect(find.text('2 selezionati'), findsOneWidget);
-
     await tester.tap(find.byTooltip('Scarica').first);
     await _settle(tester);
-    expect(downloads.added, ['x', 'y']);
+    expect(downloads.added, ['x']);
     await h.dispose(tester);
   });
 
@@ -361,15 +281,14 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('the section and the duplicate filter come in together once the intent is known', (
-    tester,
-  ) async {
+  testWidgets('the section and the check come in together once the intent is known', (tester) async {
     await open(tester);
     await emit(tester, best: [_row('dup', 'Song 1')], intentKnown: false);
-    expect(find.byKey(const ValueKey('row-dup')), findsOneWidget);
+    final check = find.descendant(of: find.byKey(const ValueKey('row-dup')), matching: markIcon(Icons.check_circle_rounded));
+    expect(check, findsNothing);
     expect(find.byKey(const ValueKey('online-library')), findsNothing);
     await emit(tester, best: [_row('dup', 'Song 1')]);
-    expect(find.byKey(const ValueKey('row-dup')), findsNothing);
+    expect(check, findsOneWidget);
     expect(find.byKey(const ValueKey('online-library')), findsOneWidget);
     await h.dispose(tester);
   });
@@ -418,45 +337,14 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('a video already downloaded leaves the rows too, its file in the library section', (
-    tester,
-  ) async {
+  testWidgets('a video already downloaded stays listed with the device check', (tester) async {
     await open(tester);
     final file = tempFile('lib92-dl.mp3')..writeAsStringSync('x');
     await tester.runAsync(() => downloadIndex.add('dl', file.path));
-    await emit(tester, best: [_row('dl', 'Another Title', artist: 'Someone'), _row('a', 'Mother', artist: 'Pink Floyd')]);
-    expect(find.byKey(const ValueKey('row-dl')), findsNothing);
-    expect(find.byKey(const ValueKey('row-a')), findsOneWidget);
-    expect(find.text('1 risultato già in libreria nascosto'), findsOneWidget);
+    await emit(tester, best: [_row('dl', 'Another Title', artist: 'Someone')]);
+    final row = find.byKey(const ValueKey('row-dl'));
+    expect(find.descendant(of: row, matching: markIcon(Icons.check_circle_rounded)), findsOneWidget);
     await h.dispose(tester);
   });
 
-  testWidgets('the hidden count follows the source filter and sits at the end', (tester) async {
-    await open(tester);
-    final video = SmartResult(
-      primary: YtResult(id: 'vdup', title: 'Song 2', channel: 'Artist', duration: const Duration(seconds: 200)),
-      sources: {MediaKind.ytVideo},
-      alternatives: const [],
-      confidence: 0.8,
-      hasVideo: false,
-    );
-    await emit(
-      tester,
-      best: [_row('dup', 'Song 1'), video, _row('a', 'Mother', artist: 'Pink Floyd')],
-    );
-    expect(find.text('2 risultati già in libreria nascosti'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('online-owned-hidden'))).dy,
-      greaterThan(tester.getTopLeft(find.byKey(const ValueKey('row-a'))).dy),
-    );
-
-    await _tapFilter(tester, 'YouTube');
-    await _settle(tester);
-    expect(find.text('1 risultato già in libreria nascosto'), findsOneWidget);
-
-    await _tapFilter(tester, 'YouTube Music');
-    await _settle(tester);
-    expect(find.text('1 risultato già in libreria nascosto'), findsOneWidget);
-    await h.dispose(tester);
-  });
 }

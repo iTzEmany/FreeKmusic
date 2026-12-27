@@ -79,20 +79,26 @@ List<Color> paletteFromPixels(Uint8List rgba) {
 /// Highest luminance that keeps the primary text (`#F4F0FA`) at ≥ 7:1.
 const _maxHeroLuminance = 0.08;
 
-/// The muted text colour of [cc] for the shared pages: [CcColors.textMuted] pulled towards [CcColors.text] just
-/// enough to keep 4.5:1 over [layer] (the light page's tinted tiles are darker than the plain surface it was made for).
-Color mutedOnLayer(CcColors cc, Color layer) {
+/// [from] pulled towards [to] just enough to reach a [min]:1 contrast on [on].
+Color _readable(Color from, Color to, Color on, double min) {
   double ratio(Color a) {
-    final x = a.computeLuminance(), y = layer.computeLuminance();
+    final x = a.computeLuminance(), y = on.computeLuminance();
     return (x > y ? x + 0.05 : y + 0.05) / ((x > y ? y : x) + 0.05);
   }
 
-  var c = cc.textMuted;
-  for (var t = 0.0; t <= 1 && ratio(c) < 4.5; t += 0.05) {
-    c = Color.lerp(cc.textMuted, cc.text, t)!;
+  var c = from;
+  for (var t = 0.0; t <= 1 && ratio(c) < min; t += 0.05) {
+    c = Color.lerp(from, to, t)!;
   }
   return c;
 }
+
+/// The muted text colour of [cc] for the shared pages: [CcColors.textMuted] pulled towards [CcColors.text] just
+/// enough to keep 4.5:1 over [layer] (the light page's tinted tiles are darker than the plain surface it was made for).
+Color mutedOnLayer(CcColors cc, Color layer) => _readable(cc.textMuted, cc.text, layer, 4.5);
+
+/// The accent of the ring on [page] (the player's cover tint): 3:1 at least.
+Color ringArcColor(CcColors cc, Color page) => _readable(cc.accent, cc.text, page, 3.05);
 
 /// Lowest luminance that keeps the dark text of the light theme (`#1B1427`)
 /// at ≥ 7:1.

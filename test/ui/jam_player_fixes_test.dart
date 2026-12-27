@@ -226,8 +226,8 @@ void main() {
     const item = JamItem(id: 7, ownerDeviceId: 'marco', ref: '1', title: 'Sua', ext: 'mp3', durationMs: 180000);
     final (_, h) = await _open(tester, _jam(items: const [item], playing: true), tracks: 1, extra: bars(1));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(SpectrumBars), findsOneWidget); // the room stays reserved
-    expect(painter(), findsNothing);
+    final looks = (tester.widget<CustomPaint>(painter()).painter! as SpectrumBarsPainter).looks;
+    expect(looks.tone.every((t) => t == 0), isTrue, reason: 'no file here: the rays stay off');
     expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });

@@ -14,20 +14,22 @@ import '../../../providers/external_share_provider.dart' show externalShareProvi
 import '../../../providers/issue_providers.dart' show linkOpenerProvider;
 import '../../../providers/online_collection_providers.dart' show SharedRef;
 import '../../../providers/shared_lookup_providers.dart';
-import '../../../providers/track_ops.dart' show trackOpsProvider;
-import '../../../core/online/yt_types.dart' show smallVideoThumbnail;
+import '../../../providers/library_add_providers.dart' show libraryAdderProvider;
+import '../../../providers/library_mark_providers.dart';
+import '../../../core/online/yt_types.dart' show YtResult, smallVideoThumbnail;
 import '../../../services/online/catalog/external_collection.dart';
 import '../../shell/shazam_share.dart' show openSearchWith;
 import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/net_thumbnail.dart';
+import '../../widgets/library_mark_actions.dart';
 import '../../widgets/show_msg.dart';
 import '../now_playing/now_playing_screen.dart' show playFromSearchAndOpen, playFromSearchNotice;
 import 'online_song_row.dart' show queueOnline;
 import 'shared_page_parts.dart';
 
 /// The page of one track shared by link (mockup section c): title, artist and length come from the link, the cover
-/// from YouTube Music when the network is there. Nothing plays by itself; «Salva» puts the track in the favourites as a
+/// from YouTube Music when the network is there. Nothing plays by itself; «Salva» keeps the track in the library as a
 /// streamed row (no file) and only on this tap.
 class SharedTrackScreen extends ConsumerStatefulWidget {
   const SharedTrackScreen(this.fragment, {super.key});
@@ -39,7 +41,7 @@ class SharedTrackScreen extends ConsumerStatefulWidget {
 }
 
 class _SharedTrackScreenState extends ConsumerState<SharedTrackScreen> {
-  bool _busy = false, _saved = false;
+  bool _busy = false;
 
   late final _src = SharedRef(widget.fragment);
   SharedRow get _row => widget.fragment.rows.first;
@@ -52,9 +54,6 @@ class _SharedTrackScreenState extends ConsumerState<SharedTrackScreen> {
       if (mounted) _lookup.want(0);
     });
   }
-
-  /// «Salvato»: tapped now, or the track was already in the favourites when the page opened (read from the library).
-  bool get _savedNow => _saved || (_row.id != null && (ref.read(sharedTrackSavedProvider(_row.id!)).value ?? false));
 
   /// Runs [job] with the found track; a second tap while one runs does nothing.
   Future<void> _withTrack(Future<void> Function(TrackReady m) job) async {
@@ -85,25 +84,24 @@ class _SharedTrackScreenState extends ConsumerState<SharedTrackScreen> {
     if (m is TrackReadyOnline) await queueOnline(context, ref, m.result);
   });
 
-  /// «Salva»: a streamed row in the favourites. The toggle must not switch an existing favourite off. The button
-  /// shows «Salvato» at once and goes back when nothing was saved.
-  Future<void> _save() async {
-    if (_savedNow || _busy) return;
-    setState(() => _saved = true);
-    var ok = false;
-    await _withTrack((m) async {
-      final ops = ref.read(trackOpsProvider);
-      final done = switch (m) {
-        TrackReadyOnline(:final result) => await ops.favoriteOnline(result),
-        TrackReadyLibrary(:final track) => await ops.toggleFavorite(track.id),
-      };
-      if (!mounted) return;
-      if (done == null) return showMsg(context, context.l10n.loadFailed);
-      if (!done.added) await done.undo();
-      ok = true;
-    });
-    if (!ok && mounted) setState(() => _saved = false);
+  /// What the «+»/check of the track stands on, once the lookup found it.
+  MarkSubject? _subject(TrackMatch m) => switch (m) {
+    TrackReadyOnline(:final result) => _onlineSubject(result),
+    TrackReadyLibrary(:final track) => MarkSubject.of(track),
+    _ => null,
+  };
+
+  /// «Salva» keeps the track without a file, in either storage mode.
+  MarkSubject _onlineSubject(YtResult r) {
+    final adder = ref.read(libraryAdderProvider);
+    return MarkSubject.online(r, add: () async => await adder.saveStreamNow(r) == null ? null : true);
   }
+
+  Future<void> _toggleSaved(bool saved) => _withTrack((m) async {
+    final s = _subject(m);
+    if (s == null) return;
+    saved ? await removeFromLibraryMark(context, [s]) : await saveToLibraryMark(context, [s]);
+  });
 
   void _searchMore() {
     final a = _row.artist ?? '';
@@ -140,9 +138,13 @@ class _SharedTrackScreenState extends ConsumerState<SharedTrackScreen> {
     final l = context.l10n;
     final cc = context.cc;
     final lookup = ref.watch(sharedLookupProvider(_src));
-    if (_row.id != null) ref.watch(sharedTrackSavedProvider(_row.id!));
-    final saved = _savedNow;
     final m = lookup.matches.first;
+    // «Salvato»: the track is in the library (read from the row while the lookup runs).
+    final subject = _subject(m);
+    final state = subject == null ? null : ref.watch(markSourcesProvider.select((m) => markStateOf(m, subject)));
+    final saved = state == null
+        ? _row.id != null && (ref.watch(sharedTrackSavedProvider(_row.id!)).value ?? false)
+        : state == MarkState.saved || state == MarkState.downloaded || state == MarkState.userFile;
     final lite = !ref.watch(sharedYoutubeProvider);
     final off = lookup.offline;
     final gone = m is TrackNotFound;
@@ -227,7 +229,7 @@ class _SharedTrackScreenState extends ConsumerState<SharedTrackScreen> {
                     child: SizedBox(height: CcDims.gap48, child: Center(child: SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3, color: cc.accent, backgroundColor: sharedLine(context))))),
                   )
                 else ...[
-                  SharedCtaRow(center: true, children: _buttons(l, lite, off, gone, saved, artist, linkTitle)),
+                  SharedCtaRow(center: true, children: _buttons(l, lite, off, gone, saved, state == MarkState.userFile || state == MarkState.saving, artist, linkTitle)),
                   _note(l, lite, off, gone, failed, saved, artist, linkTitle),
                   if (!lite && !gone) ..._actions(l, artist),
                 ],
@@ -283,7 +285,7 @@ class _SharedTrackScreenState extends ConsumerState<SharedTrackScreen> {
     );
   }
 
-  List<Widget> _buttons(AppLocalizations l, bool lite, bool off, bool gone, bool saved, String artist, String title) {
+  List<Widget> _buttons(AppLocalizations l, bool lite, bool off, bool gone, bool saved, bool locked, String artist, String title) {
     if (lite) {
       return [
         SharedPill(label: l.copyLink, filled: true, onPressed: () => fireAndLog(_copy(), 'shared copy link')),
@@ -306,10 +308,12 @@ class _SharedTrackScreenState extends ConsumerState<SharedTrackScreen> {
       SharedPill(label: l.play, icon: Icons.play_arrow_rounded, filled: true, whyOff: why, onPressed: off ? null : () => fireAndLog(_play(), 'shared play')),
       SharedPill(
         label: saved ? l.sharedSavedBtn : l.save,
-        icon: saved ? Icons.check_rounded : Icons.favorite_border_rounded,
+        icon: saved ? Icons.check_circle_outline_rounded : Icons.add_circle_outline_rounded,
         pressed: saved,
         whyOff: why,
-        onPressed: off ? null : () => fireAndLog(_save(), 'shared save'),
+        onPressed: off || locked
+            ? null
+            : () => fireAndLog(_toggleSaved(saved), 'shared save'),
       ),
     ];
   }

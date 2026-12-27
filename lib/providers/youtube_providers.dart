@@ -412,6 +412,7 @@ class DownloadsNotifier extends Notifier<List<DownloadItem>> {
   void cancel(int id) => _queue.cancel(id);
   void cancelWhere(bool Function(DownloadItem item) test) =>
       _queue.cancelWhere(test);
+  void forgetFailed(Set<String> keys) => _queue.forgetFailed(keys);
   void clearFinished() => _queue.clearFinished();
 }
 

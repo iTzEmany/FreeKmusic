@@ -1019,7 +1019,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ytSearchPrompt => 'Busca una canción o pega un enlace';
 
   @override
-  String get loadFailed => 'No se pudieron cargar los datos.';
+  String get loadFailed =>
+      'No se pudieron cargar los datos. Inténtalo de nuevo.';
 
   @override
   String get artistLoadingSongs => 'Cargando canciones…';
@@ -1390,9 +1391,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String importPhaseRetry(int seconds) {
-    return 'Nuevo intento en $seconds s';
-  }
+  String get importPhaseRetry => 'Nuevo intento en breve';
 
   @override
   String get importPhaseEnriching => 'Enriqueciendo…';
@@ -1691,7 +1690,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportEmpty => 'La lista está vacía';
 
   @override
-  String get exportFailed => 'No se pudo exportar la lista';
+  String get exportFailed =>
+      'No se pudo exportar la lista. Inténtalo de nuevo.';
 
   @override
   String get ytErrToolOutdated =>
@@ -3155,7 +3155,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get podcastErrTooLarge => 'El feed es demasiado grande.';
 
   @override
-  String get podcastErrNetwork => 'No se puede llegar al servidor.';
+  String get podcastErrNetwork =>
+      'No se puede llegar al servidor. Comprueba la conexión e inténtalo de nuevo.';
 
   @override
   String get podcastErrNotFeed => 'Esa dirección no es un feed de podcast.';
@@ -4228,9 +4229,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dislikesTileHint => 'Los que marcaste con «No me gusta»';
 
   @override
-  String get dislikePlayerLabel => 'No me gusta: canción o artista';
-
-  @override
   String get suggestionDislike => 'No me gusta';
 
   @override
@@ -4366,17 +4364,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String onlineOwnedHidden(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count resultados que ya están en la biblioteca, ocultos',
-      one: '1 resultado que ya está en la biblioteca, oculto',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String onlineArtistSongs(String artist) {
     return 'Canciones de $artist';
   }
@@ -4415,7 +4402,7 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: '$count emisoras guardadas',
       one: '1 emisora guardada',
-      zero: 'Emisoras en directo',
+      zero: 'Ninguna emisora guardada',
     );
     return '$_temp0';
   }
@@ -4429,7 +4416,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get radioMine => 'Mis emisoras';
+  String get radioMine => 'Emisoras guardadas';
 
   @override
   String get radioNearYou => 'Cerca de mí';
@@ -4470,10 +4457,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get radioResults => 'Resultados';
 
   @override
-  String get radioSave => 'Guardar en Mis emisoras';
+  String get radioSave => 'Guardar emisora';
 
   @override
-  String get radioUnsave => 'Quitar de Mis emisoras';
+  String get radioUnsave => 'Quitar de emisoras guardadas';
 
   @override
   String get radioSavedDone => 'Emisora guardada';
@@ -4545,13 +4532,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'El archivo es demasiado grande para ser una lista de emisoras';
 
   @override
-  String get radioLinkFetchFailed => 'No se pudo descargar el archivo';
+  String get radioLinkFetchFailed =>
+      'No se pudo descargar el archivo. Comprueba la conexión e inténtalo de nuevo.';
 
   @override
   String get radioReorder => 'Arrastra para reordenar';
 
   @override
-  String get radioReorderFailed => 'No se pudo guardar el nuevo orden';
+  String get radioReorderFailed =>
+      'No se pudo guardar el nuevo orden. Inténtalo de nuevo.';
 
   @override
   String get memoryRadio => 'Radio (listas de emisoras)';
@@ -5212,7 +5201,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityPodcastRefresh => 'Actualizando los podcasts';
 
   @override
-  String get activityRadio => 'Comprobando las radios guardadas';
+  String get activityRadio => 'Comprobando las emisoras guardadas';
 
   @override
   String activityEnrichBackground(int done, int total) {
@@ -5522,7 +5511,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recogActionFailed => 'La acción falló. Inténtalo de nuevo.';
 
   @override
-  String get logRevertFailed => 'No se pudo restaurar esta corrección';
+  String get logRevertFailed =>
+      'No se pudo restaurar esta corrección. Inténtalo de nuevo.';
 
   @override
   String get jamInviteNearby => 'Invitar a quien está cerca';
@@ -5782,12 +5772,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recogNoProposalsHint => 'Ya no queda nada por revisar.';
 
   @override
-  String get logToday => 'Hoy';
-
-  @override
-  String get logYesterday => 'Ayer';
-
-  @override
   String logDayCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5972,13 +5956,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get logReleasesSub =>
-      'Se buscaron novedades de los artistas que sigues.';
+      'Se buscaron nuevos lanzamientos de los artistas que sigues.';
 
   @override
   String get logPodcasts => 'Pódcast actualizados';
 
   @override
-  String get logRadio => 'Radios revisadas';
+  String get logRadio => 'Emisoras revisadas';
 
   @override
   String get logTaskFailed => 'Tarea fallida';
@@ -10054,7 +10038,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sharedSavedBtn => 'Guardada';
 
   @override
-  String get sharedSavedNoteTitle => 'En Favoritos.';
+  String get sharedSavedNoteTitle => 'En la biblioteca.';
 
   @override
   String get sharedSavedNoteBody =>
@@ -11511,13 +11495,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get libraryReadFailedHelp =>
-      'La base de datos no responde. El problema se ha anotado en el Registro.';
-
-  @override
-  String get openActivityLog => 'Abrir el Registro';
-
-  @override
   String libraryRadiosCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11651,10 +11628,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get podcastLoadFailed => 'No puedo leer tus podcasts';
 
   @override
-  String get podcastLoadFailedHelp =>
-      'La base de datos no responde. El problema está en el Registro.';
-
-  @override
   String podcastFailingTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11770,33 +11743,33 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count radios',
-      one: '1 radio',
+      other: '$count emisoras',
+      one: '1 emisora',
     );
     return '$_temp0';
   }
 
   @override
-  String get radioSavedSearch => 'Buscar radios';
+  String get radioSavedSearch => 'Buscar emisoras';
 
   @override
-  String get radioSavedEmpty => 'No hay radios guardadas';
+  String get radioSavedEmpty => 'No hay emisoras guardadas';
 
   @override
   String get radioSavedEmptyHelp =>
-      'Busca una radio por nombre, por género o en tu zona y guárdala con la estrella: aparecerá aquí.';
+      'Busca una emisora por nombre, por género o en tu zona y guárdala con el corazón: aparecerá aquí.';
 
   @override
-  String get radioSavedLoadFailed => 'No se pueden leer las radios';
+  String get radioSavedLoadFailed => 'No se pueden leer las emisoras';
 
   @override
   String radioSavedNoneMatch(String query) {
-    return 'Ninguna radio guardada con «$query»';
+    return 'Ninguna emisora guardada con «$query»';
   }
 
   @override
   String get radioSavedNoneMatchHelp =>
-      'Solo busco entre las radios guardadas. Para encontrar otras usa Buscar.';
+      'Solo busco entre las emisoras guardadas. Para encontrar otras usa Buscar.';
 
   @override
   String radioSearchInSearch(String query) {
@@ -11824,10 +11797,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyReadError => 'No se puede leer el historial';
-
-  @override
-  String get historyReadErrorHelp =>
-      'La base de datos no responde. El problema está en el registro.';
 
   @override
   String get historySearchHint => 'Buscar en el historial';
@@ -12109,4 +12078,72 @@ class AppLocalizationsEs extends AppLocalizations {
   String activityDownloadRetrySoon(String title, int attempt, int max) {
     return 'Descarga, $title, nuevo intento en breve ($attempt/$max)';
   }
+
+  @override
+  String get spectrumAnalyzing => 'Analizando';
+
+  @override
+  String get markSaving => 'Guardando';
+
+  @override
+  String get markSaved => 'En la biblioteca, toca para quitar';
+
+  @override
+  String get markOnDevice =>
+      'En la biblioteca y en el dispositivo, toca para quitar';
+
+  @override
+  String get markUserFile => 'En la biblioteca y en el dispositivo';
+
+  @override
+  String get markError => 'No se pudo guardar, toca para reintentar';
+
+  @override
+  String markAddRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir las $count canciones que faltan a la biblioteca',
+      one: 'Añadir la 1 canción que falta a la biblioteca',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markRemoveFileTitle => '¿Quitar también el archivo?';
+
+  @override
+  String markRemoveFileBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count canciones están en el dispositivo. Si las quitas de la biblioteca, los archivos descargados se borran.',
+      one: 'La canción está en el dispositivo. Si la quitas de la biblioteca, el archivo descargado se borra.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markFileKept =>
+      'El archivo no se ha quitado: está sonando o ha cambiado';
+
+  @override
+  String markWaitingStop(int percent) {
+    return 'Buscando las canciones, $percent %: toca para parar';
+  }
+
+  @override
+  String markNotFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones no encontradas',
+      one: '1 canción no encontrada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get isFavoriteLabel => 'en favoritos';
 }

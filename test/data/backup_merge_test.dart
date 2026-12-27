@@ -788,17 +788,18 @@ void main() {
       await repo.add('album', 'k1');
       await repo.add('album', 'k2');
       await repo.add('playlist', uuid);
+      await repo.add('podcast', 'https://a/feed'); // travels with the backup (270.13)
       final data = UserData.fromJson(jsonDecode(jsonEncode((await collectUserData(db)).toJson())) as Map<String, dynamic>);
-      expect(data.favoriteCollections, hasLength(3));
+      expect(data.favoriteCollections, hasLength(4));
       await merge(data);
       await merge(data);
       expect((await db.select(db.favoriteCollections).get()).map((r) => '${r.kind}:${r.key}').toSet(),
-          {'album:k1', 'album:k2', 'playlist:$uuid'});
+          {'album:k1', 'album:k2', 'playlist:$uuid', 'podcast:https://a/feed'});
       await db.delete(db.playlists).go();
       await db.delete(db.favoriteCollections).go();
       // The playlist travels with the backup: it comes back under its uuid, so its favourite does too.
       await merge(data);
-      expect(await db.select(db.favoriteCollections).get(), hasLength(3));
+      expect(await db.select(db.favoriteCollections).get(), hasLength(4));
       await db.delete(db.favoriteCollections).go();
       await merge(UserData(createdAt: 1, favoriteCollections: [
         const FavoriteCollectionData(kind: 'album', key: 'k1'),

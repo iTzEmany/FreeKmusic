@@ -1,8 +1,8 @@
 part of '../track_row.dart';
 
-/// Right-hand side of [TrackRow]: favourite, duration and ⋮.
+/// Right-hand side of [TrackRow]: duration, favourite (wide) and ⋮.
 extension _TrackRowTail on _TrackRowState {
-  /// Wide rows end with [heart slot] [duration] [more slot]: fixed widths so
+  /// Wide rows end with [duration] [heart slot] [more slot]: fixed widths so
   /// the columns line up whether or not the actions are visible.
   Widget _wideTail(BuildContext context) {
     final cc = context.cc;
@@ -21,13 +21,24 @@ extension _TrackRowTail on _TrackRowState {
               Text(formatDuration(playedDurationMs(widget.track)), textAlign: TextAlign.end, style: theme.labelSmall),
             ),
           ),
-          _trailing(context, true),
+          _trailing(context),
         ],
       );
     }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        SizedBox(
+          width: 56,
+          child: _withTrimMark(
+            context,
+            Text(
+              formatDuration(playedDurationMs(widget.track)),
+              textAlign: TextAlign.center,
+              style: theme.labelSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ),
+        ),
         SizedBox(
           width: 40,
           child: showHeart && widget.onFavorite != null
@@ -42,17 +53,6 @@ extension _TrackRowTail on _TrackRowState {
                   ),
                 )
               : null,
-        ),
-        SizedBox(
-          width: 56,
-          child: _withTrimMark(
-            context,
-            Text(
-              formatDuration(playedDurationMs(widget.track)),
-              textAlign: TextAlign.center,
-              style: theme.labelSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-            ),
-          ),
         ),
         SizedBox(
           width: 48,
@@ -117,10 +117,24 @@ extension _TrackRowTail on _TrackRowState {
     );
   }
 
-  Widget _trailing(BuildContext context, bool wide) {
+  /// 48x48 to grab, the transparent fill makes all of it hit-testable. Spoken as the row's hint (no second
+  /// stop); the move actions sit on the list item.
+  Widget _grip(BuildContext context) {
+    final i = widget.reorderIndex;
+    final handle = ColoredBox(
+      color: Colors.transparent,
+      child: SizedBox.square(
+        dimension: CcDims.gap48,
+        child: Icon(Icons.drag_handle_rounded, color: context.cc.textMuted),
+      ),
+    );
+    return ExcludeSemantics(
+      child: i == null ? handle : ReorderableDragStartListener(index: i, child: handle),
+    );
+  }
+
+  Widget _trailing(BuildContext context) {
     final cc = context.cc;
-    final l = context.l10n;
-    final fav = widget.track.isFavorite;
     switch (widget.variant) {
       case TrackRowVariant.pick:
         return Padding(
@@ -133,65 +147,10 @@ extension _TrackRowTail on _TrackRowState {
           ),
         );
       case TrackRowVariant.queue:
-        final i = widget.reorderIndex;
-        // 48x48 to grab, the transparent fill makes all of it hit-testable.
-        final handle = ColoredBox(
-          color: Colors.transparent,
-          child: SizedBox.square(
-            dimension: CcDims.gap48,
-            child: Icon(Icons.drag_handle_rounded, color: cc.textMuted),
-          ),
-        );
-        // Spoken as the row's hint (no second stop); the move actions sit on the list item.
-        final grip = ExcludeSemantics(
-          child: i == null ? handle : ReorderableDragStartListener(index: i, child: handle),
-        );
-        if (!widget.inLibrary) return grip;
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: CcDims.gap8),
-              child: Icon(
-                Icons.check_circle_rounded,
-                color: cc.accentSoft,
-                semanticLabel: l.ytAlreadyInLibrary,
-              ),
-            ),
-            grip,
-          ],
-        );
+        // With a place in the list the grip sits outside the row's InkWell (see [_row]).
+        return widget.reorderIndex != null ? const SizedBox.shrink() : _grip(context);
       case _:
+        return widget.onMore == null ? const SizedBox.shrink() : _moreButton(context, visible: true);
     }
-    final showActions = !wide || _revealMore(context) || fav;
-    final actions = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (wide && (_hover || fav) && widget.onFavorite != null)
-          IconButton(
-            tooltip: fav ? l.removeFromFavorites : l.bulkAddToFavorites,
-            onPressed: widget.onFavorite,
-            visualDensity: ccIconDensity,
-            icon: Icon(
-              fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              size: 18,
-              color: fav ? cc.accent : cc.textMuted,
-            ),
-          )
-        else if (fav)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CcDims.gap4),
-            child: Icon(Icons.favorite_rounded, size: 16, color: cc.accent),
-          ),
-        if (widget.onMore != null) _moreButton(context, visible: showActions),
-      ],
-    );
-    // Same width whether or not the actions show, so the columns line up.
-    return wide
-        ? SizedBox(
-            width: 96,
-            child: Align(alignment: Alignment.centerRight, child: actions),
-          )
-        : actions;
   }
 }

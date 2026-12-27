@@ -32,6 +32,7 @@ import 'track_row_selection.dart';
 import 'motion.dart';
 import 'show_msg.dart';
 import 'action_catalog.dart';
+import 'library_mark.dart';
 import 'context_menu.dart';
 part 'track_row/leading.dart';
 part 'track_row/tail.dart';
@@ -81,9 +82,9 @@ class TrackRow extends StatefulWidget {
     this.selected = false,
     this.selectedPosition,
     this.subtitleSuffix,
+    this.keepSuffix = false,
     this.times = 1,
     this.albumAsSubtitle = false,
-    this.inLibrary = false,
     this.artistColumn = false,
     this.equalizer = false,
     this.highlight,
@@ -103,9 +104,6 @@ class TrackRow extends StatefulWidget {
   /// Wide row only: the artist gets a column of its own (a `TrackTable`) instead of sitting under the title.
   final bool artistColumn;
 
-  /// Queue variant: the song is in the library (check circle before the handle).
-  final bool inLibrary;
-
   /// The list is in selection mode: a tick box replaces the cover or number,
   /// and a picked row ([selected]) is tinted. Same height either way.
   final bool selectionMode, selected;
@@ -115,6 +113,9 @@ class TrackRow extends StatefulWidget {
 
   /// Appended to the subtitle (the time of a listen in the history).
   final String? subtitleSuffix;
+
+  /// [subtitleSuffix] is never cut: what comes before it gives way.
+  final bool keepSuffix;
 
   /// Times in a row this one row stands for (the history): «× 3» from two on.
   final int times;
@@ -162,11 +163,19 @@ class _TrackRowState extends State<TrackRow> {
   /// Columns (# · title · album · duration) only when the row itself is wide
   /// enough: the desktop side panel is 320 px inside a wide window.
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) => _row(context, trackRowWide(context, c.maxWidth)),
-  );
+  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width < CcDims.wideBreakpoint
+      // A phone is never wide: no layout callback per row while scrolling.
+      ? _row(context, false)
+      : LayoutBuilder(builder: (context, c) => _row(context, trackRowWide(context, c.maxWidth)));
 
-  Widget _titleBlock(BuildContext context, String titleSub, bool saved) {
+  /// The «+»/check is on the cover (or the number): it already says «streaming».
+  bool get _marked => !widget.selectionMode && widget.variant != TrackRowVariant.pick;
+
+  /// Wide library rows have the heart in a column of the tail; elsewhere it leads the subtitle.
+  bool _subtitleHeart(bool wide) =>
+      widget.track.isFavorite && (!wide || widget.variant == TrackRowVariant.queue || widget.variant == TrackRowVariant.pick);
+
+  Widget _titleBlock(BuildContext context, String titleSub, bool saved, bool heart) {
     final cc = context.cc;
     final theme = Theme.of(context);
     final t = widget.track;
@@ -178,33 +187,54 @@ class _TrackRowState extends State<TrackRow> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Flexible(
-                child: MatchText(
-                  t.title,
-                  widget.highlight,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: titleStyle,
+          if (saved && !_marked)
+            Row(
+              children: [
+                Flexible(
+                  child: MatchText(t.title, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
                 ),
-              ),
-              if (saved) ...[
                 const SizedBox(width: CcDims.gap4),
                 Icon(Icons.cloud_outlined, size: 14, color: cc.textMuted),
               ],
-            ],
-          ),
-          if (titleSub.isNotEmpty)
-            MatchText(
-              titleSub,
-              widget.highlight,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium,
-            ),
+            )
+          else
+            MatchText(t.title, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+          if (heart)
+            Row(
+              children: [
+                Icon(Icons.favorite_rounded, size: 14, color: cc.accent),
+                if (titleSub.isNotEmpty) ...[
+                  const SizedBox(width: CcDims.gap4),
+                  Expanded(child: _subtitleLine(context, titleSub, theme.textTheme.bodyMedium)),
+                ],
+              ],
+            )
+          else if (titleSub.isNotEmpty)
+            _subtitleLine(context, titleSub, theme.textTheme.bodyMedium),
         ],
       ),
+    );
+  }
+
+  /// With large text a history row has no room for a chip beside the title: the time comes first, then «× 3».
+  bool _timeFirst(BuildContext context) =>
+      widget.keepSuffix && widget.subtitleSuffix != null && MediaQuery.textScalerOf(context).scale(10) >= 13;
+
+  Widget _subtitleLine(BuildContext context, String text, TextStyle? style) {
+    Widget line(String s) => MatchText(s, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    final suffix = widget.subtitleSuffix;
+    if (!widget.keepSuffix || suffix == null) return line(text);
+    // No artist: [text] is the time alone, there is no separator to cut.
+    final rest = text.length <= suffix.length ? '' : text.substring(0, text.length - suffix.length - 2);
+    if (_timeFirst(context)) {
+      return line([suffix, if (widget.times > 1) context.l10n.historyRepeat(widget.times), if (rest.isNotEmpty) rest].join(', '));
+    }
+    if (rest.isEmpty) return line(text);
+    return Row(
+      children: [
+        Flexible(child: line(rest)),
+        Text(', $suffix', maxLines: 1, style: style),
+      ],
     );
   }
 
@@ -239,11 +269,12 @@ class _TrackRowState extends State<TrackRow> {
           // Without the bars the dot already sits in the number column.
           _leading(context, cover, dot: widget.equalizer),
           const SizedBox(width: CcDims.gap12),
-        ],
+        ] else if (!widget.selectionMode)
+          TrackMark(track: t, quiet: true, child: const SizedBox.square(dimension: CcDims.gap48)),
         // The chip sits inside the title column, so the columns of the other rows stay aligned.
         Expanded(
           flex: 5,
-          child: widget.times > 1
+          child: widget.times > 1 && !_timeFirst(context)
               ? Row(children: [Expanded(child: titleBlock), _timesChip(context)])
               : titleBlock,
         ),
@@ -289,7 +320,7 @@ class _TrackRowState extends State<TrackRow> {
         const SizedBox(width: CcDims.gap12),
         if (widget.variant == TrackRowVariant.queue && widget.index != null) QueueNumber(widget.index!),
         Expanded(child: titleBlock),
-        if (widget.times > 1) _timesChip(context),
+        if (widget.times > 1 && !_timeFirst(context)) _timesChip(context),
         _trimMark(context),
         if (widget.variant == TrackRowVariant.album)
           Padding(
@@ -301,7 +332,7 @@ class _TrackRowState extends State<TrackRow> {
               ),
             ),
           ),
-        _trailing(context, false),
+        _trailing(context),
       ],
     );
   }
@@ -315,7 +346,7 @@ class _TrackRowState extends State<TrackRow> {
     final cover = widget.compact ? 40.0 : 48.0;
     // A saved stream (D-607): the cloud, and its words for the screen reader.
     final saved = t.kind == kStreamKind && t.saved;
-    final titleBlock = _titleBlock(context, titleSub, saved);
+    final titleBlock = _titleBlock(context, titleSub, saved, _subtitleHeart(wide && widget.variant != TrackRowVariant.pick));
 
     final Widget row;
     if (wide && widget.variant != TrackRowVariant.pick) {
@@ -342,6 +373,7 @@ class _TrackRowState extends State<TrackRow> {
           label: [
             t.title,
             if (subtitle.isNotEmpty) subtitle,
+            if (t.isFavorite) context.l10n.isFavoriteLabel,
             if (saved) context.l10n.storageModeStream,
             if (widget.times > 1) context.l10n.historyRepeatLabel(widget.times),
           ].join(', '),
@@ -369,40 +401,51 @@ class _TrackRowState extends State<TrackRow> {
                   : (d) => widget.onSecondaryTap!(d.globalPosition),
               child: Material(
                 color: tint,
-                child: InkWell(
-                  excludeFromSemantics: true,
-                  onTap: widget.onTap,
-                  onLongPress: widget.onLongPress,
-                  child: Stack(
-                    fit: StackFit.passthrough,
-                    children: [
-                      // «Quaderno» row: 1 dp hairline in surface2 from the text on; none in the queue.
-                      if (widget.variant != TrackRowVariant.queue && !widget.equalizer)
-                      Positioned(
-                        left:
-                            CcDims.margin +
-                            (wide || widget.variant == TrackRowVariant.album
-                                ? 0
-                                : cover + 12),
-                        right: CcDims.margin,
-                        bottom: 0,
-                        height: 1,
-                        child: ColoredBox(color: cc.separator),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: CcDims.margin,
-                        ),
-                        child: row,
-                      ),
-                    ],
-                  ),
-                ),
+                child: _tappable(context, wide, cover, row),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  /// [row] under its InkWell. A queue row's grip is outside: the row's long press would take the finger
+  /// that waits before dragging.
+  Widget _tappable(BuildContext context, bool wide, double cover, Widget row) {
+    final cc = context.cc;
+    final grips = widget.variant == TrackRowVariant.queue && widget.reorderIndex != null;
+    final inked = InkWell(
+      excludeFromSemantics: true,
+      onTap: widget.onTap,
+      onLongPress: widget.onLongPress,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          // «Quaderno» row: 1 dp hairline in surface2 from the text on; none in the queue.
+          if (widget.variant != TrackRowVariant.queue && !widget.equalizer)
+            Positioned(
+              left: CcDims.margin + (wide || widget.variant == TrackRowVariant.album ? 0 : cover + 12),
+              right: CcDims.margin,
+              bottom: 0,
+              height: 1,
+              child: ColoredBox(color: cc.separator),
+            ),
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: CcDims.margin, end: grips ? CcDims.margin + CcDims.gap48 : CcDims.margin),
+            child: row,
+          ),
+        ],
+      ),
+    );
+    if (!grips) return inked;
+    // Over the InkWell, not beside it: the row keeps its own constraints (a reorderable list gives no height).
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        inked,
+        PositionedDirectional(end: CcDims.margin, top: 0, bottom: 0, child: Center(child: _grip(context))),
+      ],
     );
   }
 }

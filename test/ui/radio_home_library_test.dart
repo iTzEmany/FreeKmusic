@@ -30,6 +30,7 @@ const _b = RadioStation(
   streamUrl: 'http://radio.test/b',
 );
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
 
@@ -70,7 +71,7 @@ void main() {
     (tester) async {
       await open(tester, const HomeScreen(), saved: [_a, _b]);
       // The box shows the count under the name.
-      expect(find.text('2 stazioni salvate'), findsOneWidget);
+      expect(find.text('2 radio salvate'), findsOneWidget);
       final radio = find.descendant(
         of: find.byType(ShortcutsRow),
         matching: find.text('Radio'),

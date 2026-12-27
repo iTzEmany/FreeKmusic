@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart' show kMusicKind;
@@ -97,6 +99,27 @@ class FreeSpaceService {
     return out;
   }
 
+  /// A downloaded file of [wanted] deleted outside the app: nothing to delete, the row just goes back to
+  /// being a stream (the candidates never list it).
+  Future<List<int>> _forgetGone(Set<int> wanted) async {
+    final active = activeKeys?.call() ?? const <String>{};
+    final out = <int>[];
+    for (final e in index.entries.toList()) {
+      // A missing folder is an unplugged card, not a deleted file (as `pruneGone`).
+      if (active.contains(e.key) || await File(e.value).exists() || !await Directory(p.dirname(e.value)).exists()) continue;
+      final t = await tracks.byPath(e.value);
+      if (t == null || t.kind != kMusicKind || !wanted.contains(t.id)) continue;
+      try {
+        if (await streamRows.demoteToStream(t.id, e.key, onMerged: onShadowMerged) == null) continue;
+        await index.removeByPath(e.value);
+        out.add(t.id);
+      } on Object catch (err, st) {
+        AppLog.w('free space: gone file not forgotten: ${e.value}', err, st);
+      }
+    }
+    return out;
+  }
+
   /// Order, per track: 1. the row is demoted, 2. the file is deleted, 3. the download index forgets it.
   /// So there is never a row pointing to a missing file, nor a deleted file whose row still says
   /// «file». When the delete fails (after the platform dialog, if any) the row is put back as it was:
@@ -107,6 +130,7 @@ class FreeSpaceService {
       return const FreeSpaceReport(freedIds: [], failedIds: [], freedBytes: 0);
     }
     final wanted = ids.toSet();
+    final gone = await _forgetGone(wanted);
     final todo = [for (final c in await freeSpaceCandidates()) if (wanted.contains(c.track.id)) c];
     final demoted = <FreeSpaceCandidate>[];
     final notDemoted = <int>[];
@@ -148,9 +172,9 @@ class FreeSpaceService {
         await index.removeByPath(c.track.path);
       }
     }
-    if (freed.isNotEmpty) onFreed?.call();
+    if (freed.isNotEmpty || gone.isNotEmpty) onFreed?.call();
     return FreeSpaceReport(
-      freedIds: [for (final c in freed) c.track.id],
+      freedIds: [...gone, for (final c in freed) c.track.id],
       failedIds: back,
       freedBytes: freed.fold(0, (s, c) => s + c.sizeBytes),
     );

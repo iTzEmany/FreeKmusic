@@ -54,6 +54,23 @@ final spectrumProvider = Provider.autoDispose.family<SpectrumData?, int>((ref, i
   return ref.watch(_loadedProvider(id)).value;
 });
 
+/// Where the analysis of a track is. [running] also covers its turn in the
+/// queue; [waiting]: it gave its turn away, and nothing is being made for it.
+enum SpectrumStatus { running, ready, failed, notApplicable, waiting }
+
+/// The state behind [spectrumProvider]: only [SpectrumStatus.running] may animate anything.
+final spectrumStatusProvider = Provider.autoDispose.family<SpectrumStatus, int>((ref, id) {
+  // Negative ids are streamed queue entries: no file to read.
+  if (id <= 0 || !ref.watch(settingsProvider.select((s) => s.playerBars))) return SpectrumStatus.notApplicable;
+  final loaded = ref.watch(_loadedProvider(id));
+  if (loaded.value != null) return SpectrumStatus.ready;
+  if (loaded.isLoading) return SpectrumStatus.running;
+  if (loaded.hasError) return SpectrumStatus.failed;
+  final track = ref.read(importedTrackProvider(id)).value;
+  if (track == null || !spectrumSupports(track)) return SpectrumStatus.notApplicable;
+  return ref.read(spectrumServiceProvider).hasFailed(id) ? SpectrumStatus.failed : SpectrumStatus.waiting;
+});
+
 /// Analyzes a track on its first listen, player closed too (D-1095): whatever
 /// starts playing is asked for. Watched once by the app; nothing but the switch is read while it is off.
 final spectrumWarmupProvider = Provider<void>((ref) {

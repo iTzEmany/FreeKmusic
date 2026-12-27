@@ -10,6 +10,8 @@ import '../../widgets/activity_button.dart';
 import '../../widgets/page_frame.dart';
 import 'online_selection_scope.dart';
 import 'online_song_row.dart';
+import '../../widgets/action_catalog.dart';
+import '../../../providers/library_add_providers.dart';
 
 /// The frame of every online page (artist, album, long song list): a pinned
 /// bar with the activity button, the page's [slivers], the selection bar with
@@ -84,8 +86,8 @@ class OnlinePageFrame extends ConsumerWidget {
                     ids: [for (var i = 0; i < pickable.length; i++) i],
                     actions: (picked) => [
                       IconButton(
-                        tooltip: l.ytDownload,
-                        icon: const Icon(Icons.download_rounded),
+                        tooltip: ref.read(libraryAdderProvider).streaming ? CatalogAction.library.label(l) : l.ytDownload,
+                        icon: Icon((ref.read(libraryAdderProvider).streaming ? CatalogAction.library : CatalogAction.download).icon),
                         onPressed: () {
                           startOnlineDownloads(context, ref, [
                             for (final i in picked.orderedIds)

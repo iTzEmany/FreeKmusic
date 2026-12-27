@@ -13315,7 +13315,7 @@ class $FavoriteCollectionsTable extends FavoriteCollections
 
 class FavoriteCollection extends DataClass
     implements Insertable<FavoriteCollection> {
-  /// `album` or `playlist`.
+  /// `album`, `playlist` or `podcast`.
   final String kind;
   final String key;
   final int addedAt;

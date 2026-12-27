@@ -42,7 +42,7 @@ Future<void> _mobileDataNotice(WidgetRef ref, ScaffoldMessengerState? messenger,
   showMsgOn(messenger, text);
 }
 
-/// The star: saves the station in «Le mie radio» or takes it out.
+/// The heart: saves the station in «Le mie radio» or takes it out.
 Future<void> toggleSavedRadio(BuildContext context, WidgetRef ref, RadioStation s) async {
   final saved = ref.read(savedRadioIdsProvider).contains(s.id);
   final l = context.l10n;

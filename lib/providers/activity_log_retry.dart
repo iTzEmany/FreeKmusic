@@ -13,6 +13,9 @@ enum RetryResult { queued, alreadyThere, failed, refused, gone }
 bool isFailedDownload(LogEntry e) => e.item?.kind == ActivityKind.download && e.failed;
 
 /// False in the builds that cannot download from YouTube.
+/// «Esporta diagnostica» beside a read error: not in debug builds (there is no log file to copy).
+final logExportProvider = Provider<bool>((_) => !kDebugMode);
+
 final logYoutubeProvider = Provider<bool>((_) => kEnableYoutube);
 
 /// «Riprova» of a failed download, through the same paths that downloaded it.

@@ -394,7 +394,7 @@
   "removedFromPlaylist": "Removed from the playlist",
   "removedFromQueue": "Removed from the queue",
   "ytSearchPrompt": "Search for a track or paste a link",
-  "loadFailed": "Couldn’t load the data.",
+  "loadFailed": "Couldn’t load the data. Try again.",
   "artistLoadingSongs": "Loading tracks…",
   "artistTopMissing": "Top tracks unavailable",
   "@artistTopMissing": {
@@ -574,7 +574,7 @@
   "activityNone": "No activity",
   "importPhaseSearching": "Searching…",
   "importPhaseDownloading": "Downloading {percent} %",
-  "importPhaseRetry": "Trying again in {seconds} s",
+  "importPhaseRetry": "Retrying shortly",
   "importPhaseEnriching": "Enriching…",
   "importPhaseDownloadStart": "Downloading…",
   "importFilterAll": "All",
@@ -772,7 +772,7 @@
   "exportAction": "Export",
   "exportSaved": "Playlist exported",
   "exportEmpty": "The playlist is empty",
-  "exportFailed": "Couldn’t export the playlist",
+  "exportFailed": "Couldn’t export the playlist. Try again.",
   "ytErrToolOutdated": "yt-dlp is too old: update it (Settings, Online and downloads, Downloads from YouTube, Update) and try again",
   "ytDlpOutdatedBanner": "yt-dlp {version} is too old: downloads may not work",
   "@ytDlpOutdatedBanner": {
@@ -1646,7 +1646,7 @@
   "podcastNeverChecked": "Never refreshed",
   "podcastErrInvalidUrl": "That does not look like a valid web address.",
   "podcastErrTooLarge": "The feed is too big.",
-  "podcastErrNetwork": "Could not reach the server.",
+  "podcastErrNetwork": "Could not reach the server. Check your connection and try again.",
   "podcastErrNotFeed": "That address is not a podcast feed.",
   "podcastErrUnsupportedFormat": "Unsupported audio format.",
   "podcastErrEpisodeTooLarge": "The episode is too big, or there is not enough free space.",
@@ -2280,7 +2280,6 @@
     }
   },
   "dislikesTileHint": "The ones you marked “Dislike”",
-  "dislikePlayerLabel": "Dislike: track or artist",
   "suggestionDislike": "Don’t like it",
   "suggestionDisliked": "It won’t be suggested again",
   "removeFromQueueAction": "Remove from queue",
@@ -2329,7 +2328,6 @@
   "onlineNoneSure": "No sure result",
   "onlineInLibrary": "In your library",
   "onlineShowAllCount": "Show all ({count})",
-  "onlineOwnedHidden": "{count, plural, one{1 result already in your library hidden} other{{count} results already in your library hidden}}",
   "onlineArtistSongs": "Tracks by {artist}",
   "onlineFilterAll": "All",
   "onlineFromSource": "From {source}",
@@ -2338,33 +2336,33 @@
   "onlineNoticeRateLimited": "{source} asked to slow down: results only from {other}",
   "onlineNoticeFailed": "{source} did not answer: results only from {other}",
   "radioTitle": "Radio",
-  "radioLibrarySubtitle": "{count, plural, =0{Live stations} one{1 saved station} other{{count} saved stations}}",
-  "radioSearchHint": "Search for a station",
+  "radioLibrarySubtitle": "{count, plural, =0{None saved} one{1 saved radio} other{{count} saved radios}}",
+  "radioSearchHint": "Search for a radio",
   "radioOnlyCountry": "Only {country}",
-  "radioMine": "My stations",
+  "radioMine": "Saved radios",
   "radioNearYou": "Near me",
   "radioGenres": "Genres",
   "radioTopListened": "Most listened",
   "radioChooseRegion": "Choose your region",
-  "radioRegionHint": "Nearby stations come from the country and region you pick: the app does not use your location.",
+  "radioRegionHint": "Nearby radios come from the country and region you pick: the app does not use your location.",
   "radioCountryChip": "Country: {country}",
   "radioChooseCountry": "Choose a country",
   "radioOfflineList": "Offline, list from {date}",
-  "radioLoadFailed": "Could not load the stations",
-  "radioNoResults": "No stations found",
+  "radioLoadFailed": "Could not load the radios",
+  "radioNoResults": "No radios found",
   "radioResults": "Results",
-  "radioSave": "Save to My stations",
-  "radioUnsave": "Remove from My stations",
-  "radioSavedDone": "Station saved",
-  "radioRemovedDone": "Station removed",
+  "radioSave": "Save radio",
+  "radioUnsave": "Remove from saved radios",
+  "radioSavedDone": "Radio saved",
+  "radioRemovedDone": "Radio removed",
   "radioNotResponding": "not responding",
   "radioLive": "Live",
-  "reasonRadioUnavailable": "the station is not responding",
+  "reasonRadioUnavailable": "the radio is not responding",
   "radioDataPerHour": "≈ {mb} MB per hour",
-  "radioSite": "Station website",
+  "radioSite": "Radio website",
   "radioSiteCopied": "Website address copied",
   "radioSearchSong": "Search for this track",
-  "radioRenameTitle": "Station name",
+  "radioRenameTitle": "Radio name",
   "radioMobileNotice": "Radio uses about 1 MB of data per minute.",
   "radioAddAddress": "Add by address",
   "radioAddName": "Name",
@@ -2375,11 +2373,11 @@
   "radioLinkNotAnAddress": "That does not look like an address: write it in full, e.g. https://…",
   "radioLinkBadScheme": "The address must start with http:// or https://",
   "radioLinkNoEntries": "The file contains no address to play",
-  "radioLinkTooBig": "The file is too big to be a station list",
-  "radioLinkFetchFailed": "Could not download the file",
+  "radioLinkTooBig": "The file is too big to be a list of radios",
+  "radioLinkFetchFailed": "Could not download the file. Check your connection and try again.",
   "radioReorder": "Drag to reorder",
-  "radioReorderFailed": "Couldn’t save the new order",
-  "memoryRadio": "Radio (station lists)",
+  "radioReorderFailed": "Couldn’t save the new order. Try again.",
+  "memoryRadio": "Radio (radio lists)",
   "radioGenrePop": "Pop",
   "radioGenreRock": "Rock",
   "radioGenreClassicRock": "Classic rock",
@@ -2909,7 +2907,7 @@
   "recogFromTo": "From {from} to {to}",
   "logRevert": "Restore",
   "recogActionFailed": "The action failed. Try again.",
-  "logRevertFailed": "This correction could not be restored",
+  "logRevertFailed": "This correction could not be restored. Try again.",
   "jamInviteNearby": "Invite people nearby",
   "jamInviteHint": "Anyone who scans the QR or types the code joins the Jam.",
   "jamBridgeConnecting": "Connecting…",
@@ -2993,8 +2991,6 @@
   "recogAcceptAllCount": "Accept all ({count})",
   "recogAcceptedAll": "{count, plural, one{1 fix accepted} other{{count} fixes accepted}}. Files update in the background.",
   "recogNoProposalsHint": "There is nothing left to check.",
-  "logToday": "Today",
-  "logYesterday": "Yesterday",
   "logDayCount": "{count, plural, one{1 entry} other{{count} entries}}",
   "logRetention": "The log keeps the last 30 days. Listens are not here: they are in History.",
   "logPickEntry": "Pick an entry to see its details.",
@@ -3047,9 +3043,9 @@
   "logCountries": "Artists’ countries looked up",
   "logCountriesSub": "The home country of the artists in the library was looked up.",
   "logReleases": "New releases checked",
-  "logReleasesSub": "Looked for news from the artists you follow.",
+  "logReleasesSub": "Looked for new releases from the artists you follow.",
   "logPodcasts": "Podcasts updated",
-  "logRadio": "Stations checked",
+  "logRadio": "Radios checked",
   "logTaskFailed": "Task failed",
   "logImportDone": "Playlist “{name}” imported",
   "logImportReady": "Playlist “{name}” ready",
@@ -5344,7 +5340,7 @@
   },
   "sharedUntitledRow": "YouTube Music track",
   "sharedSavedBtn": "Saved",
-  "sharedSavedNoteTitle": "In Favourites.",
+  "sharedSavedNoteTitle": "In your library.",
   "sharedSavedNoteBody": "You find it offline too: title, artist and cover stay.",
   "sharedTrackGoneTitle": "This track is no longer available on YouTube Music.",
   "sharedTrackGoneBody": "You can search for “{query}” in the catalogue.",
@@ -6208,8 +6204,6 @@
       }
     }
   },
-  "libraryReadFailedHelp": "The database is not answering. The problem has been written to the Log.",
-  "openActivityLog": "Open the Log",
   "libraryRadiosCount": "{count, plural, =0{0 saved} one{1 saved} other{{count} saved}}",
   "@libraryRadiosCount": {
     "placeholders": {
@@ -6280,7 +6274,6 @@
   "podcastAddByAddress": "Add by address",
   "podcastAddHint": "Paste the address of the podcast feed (RSS).",
   "podcastLoadFailed": "I can’t read your podcasts",
-  "podcastLoadFailedHelp": "The database does not answer. The problem is in the Log.",
   "podcastFailingTitle": "{count, plural, one{1 podcast does not update} other{{count} podcasts do not update}}",
   "@podcastFailingTitle": {
     "placeholders": {
@@ -6369,10 +6362,10 @@
   "podcastGenreLeisure": "Leisure",
   "radioChange": "Change",
   "radioChangeRegion": "Change region",
-  "radioRegionWhy": "To see the radio stations of your area. Your location is not read.",
+  "radioRegionWhy": "To see the radios of your area. Your location is not read.",
   "radioLoadMore": "Load more",
   "radioLoadMoreFailed": "Could not load any more",
-  "radiosCount": "{count, plural, one{1 radio station} other{{count} radio stations}}",
+  "radiosCount": "{count, plural, one{1 radio} other{{count} radios}}",
   "@radiosCount": {
     "placeholders": {
       "count": {
@@ -6381,10 +6374,10 @@
     }
   },
   "radioSavedSearch": "Search radio",
-  "radioSavedEmpty": "No saved radio stations",
-  "radioSavedEmptyHelp": "Find a station by name, by genre or in your area and save it with the star: it will show up here.",
-  "radioSavedLoadFailed": "Can’t read your radio stations",
-  "radioSavedNoneMatch": "No saved station with “{query}”",
+  "radioSavedEmpty": "No saved radios",
+  "radioSavedEmptyHelp": "Find a radio by name, by genre or in your area and save it with the heart: it will show up here.",
+  "radioSavedLoadFailed": "Can’t read your radios",
+  "radioSavedNoneMatch": "No saved radio with “{query}”",
   "@radioSavedNoneMatch": {
     "placeholders": {
       "query": {
@@ -6392,7 +6385,7 @@
       }
     }
   },
-  "radioSavedNoneMatchHelp": "Only your saved stations are searched. Use Search to find new ones.",
+  "radioSavedNoneMatchHelp": "Only your saved radios are searched. Use Search to find new ones.",
   "radioSearchInSearch": "Search “{query}” in Radio",
   "@radioSearchInSearch": {
     "placeholders": {
@@ -6414,7 +6407,6 @@
   "historyEmptyTitle": "Your history is empty",
   "historyEmptyHelp": "The tracks you play show up here, day by day. Podcasts and radio are not included.",
   "historyReadError": "Couldn’t read the history",
-  "historyReadErrorHelp": "The database is not responding. The problem is in the activity log.",
   "historySearchHint": "Search your history",
   "historyNoResults": "Nothing played matches “{query}”",
   "@historyNoResults": {
@@ -6588,5 +6580,46 @@
         "type": "int"
       }
     }
-  }
+  },
+  "spectrumAnalyzing": "Analysing",
+  "markSaving": "Saving",
+  "markSaved": "In your library, tap to remove",
+  "markOnDevice": "In your library and on this device, tap to remove",
+  "markUserFile": "In your library and on this device",
+  "markError": "Could not save, tap to retry",
+  "markAddRest": "{count, plural, one{Add the 1 missing track to your library} other{Add the {count} missing tracks to your library}}",
+  "@markAddRest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markRemoveFileTitle": "Remove the file too?",
+  "markRemoveFileBody": "{count, plural, one{The track is on this device. If you remove it from your library, the downloaded file is deleted.} other{{count} tracks are on this device. If you remove them from your library, the downloaded files are deleted.}}",
+  "@markRemoveFileBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markFileKept": "The file was not removed: it is playing or has changed",
+  "markWaitingStop": "Finding the tracks, {percent}%: tap to stop",
+  "@markWaitingStop": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "markNotFound": "{count, plural, one{1 track not found} other{{count} tracks not found}}",
+  "@markNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "isFavoriteLabel": "in favourites"
 }

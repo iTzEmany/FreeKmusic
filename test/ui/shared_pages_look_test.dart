@@ -152,10 +152,10 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('D2: «Salva» is the plain bookmark', (t) async {
+  testWidgets('D2: «Salva» is the «+» of the app', (t) async {
     await open(t, OnlinePlaylistScreen(OnlineCollectionRef.shared(_list)));
     final icon = find.descendant(of: pill('Salva'), matching: find.byType(Icon));
-    expect(t.widget<Icon>(icon).icon, Icons.bookmark_border_rounded);
+    expect(t.widget<Icon>(icon).icon, Icons.add_circle_outline_rounded);
     await h.dispose(t);
   });
 
@@ -190,19 +190,21 @@ void main() {
     await open(t, const SharedTrackScreen(_track));
     await pumpUntil(t, () => pill('Salva').evaluate().isNotEmpty);
     await t.tap(pill('Salva'));
+    // Two frames: the saved key, then the state the mark derives from it.
+    await t.pump();
     await t.pump();
     expect(pill('Salvato'), findsOneWidget);
     await h.dispose(t);
   });
 
-  testWidgets('D5: a track already in the favourites opens as «Salvato», with no lookup answer needed', (t) async {
+  testWidgets('D5: a track already in the library opens as «Salvato», with no lookup answer needed', (t) async {
     await open(
       t,
       const SharedTrackScreen(_track),
       hold: true,
       seed: (h) async {
         final id = await StreamRowRepository(h.db).ensureStreamRow(ytmSong('abcdefghijk', 'Hoshi'));
-        await (h.db.update(h.db.tracks)..where((r) => r.id.equals(id))).write(const TracksCompanion(isFavorite: Value(true)));
+        await (h.db.update(h.db.tracks)..where((r) => r.id.equals(id))).write(const TracksCompanion(saved: Value(true)));
       },
     );
     await pumpUntil(t, () => pill('Salvato').evaluate().isNotEmpty);

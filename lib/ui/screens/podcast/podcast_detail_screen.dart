@@ -9,6 +9,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/podcast_repository.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/episode_selection_providers.dart';
+import '../../../providers/favorite_collections_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/podcast_providers.dart';
@@ -84,6 +85,17 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
       }
     } finally {
       if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  Future<void> _follow(int podcastId) async {
+    final l = context.l10n;
+    try {
+      await ref.read(podcastOpsProvider).setFollowed(podcastId, true);
+      if (mounted) showMsg(context, l.podcastFollowedMsg);
+    } on Object catch (e, st) {
+      AppLog.w('podcast follow failed', e, st);
+      if (mounted) showMsg(context, l.loadFailed);
     }
   }
 
@@ -202,10 +214,23 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
       child: CollectionScaffold(
         title: podcast.title,
         name: podcast.title,
-        cover: (size) => CoverImage(
-          coverKey: podcast.coverKey,
-          size: size,
-          radius: CcDims.rGrid,
+        // The heart is the badge on the cover, like the «+» of an album.
+        cover: (size) => Stack(
+          children: [
+            CoverImage(coverKey: podcast.coverKey, size: size, radius: CcDims.rGrid),
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: FavoriteButton(
+                badge: true,
+                favorite: ref.watch(isFavoriteCollectionProvider((kind: favoritePodcastKind, key: podcast.feedUrl))).value ?? false,
+                onFavorite: () async {
+                  await ref.read(toggleFavoriteCollectionProvider)(favoritePodcastKind, podcast.feedUrl);
+                  return true;
+                },
+              ),
+            ),
+          ],
         ),
         subtitle: podcast.author == null ? null : Text(podcast.author!),
         meta: when,
@@ -243,6 +268,9 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
             ? EpisodeSelectionBar(podcastId: widget.podcastId, rows: visible)
             : null,
         slivers: [
+          // A hearted show opens from the Library without being followed (270.13).
+          if (!podcast.followed)
+            SliverToBoxAdapter(child: _FollowBar(title: podcast.title, onFollow: () => _follow(podcast.id))),
           SliverToBoxAdapter(child: AutoDelete(podcast: podcast)),
           if (rows.isNotEmpty)
             SliverToBoxAdapter(
@@ -286,6 +314,37 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _FollowBar extends StatelessWidget {
+  const _FollowBar({required this.title, required this.onFollow});
+
+  final String title;
+  final VoidCallback onFollow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap8),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          button: true,
+          label: l.podcastFollowLabel(title),
+          excludeSemantics: true,
+          onTap: onFollow,
+          child: FilledButton.icon(
+            key: const ValueKey('follow'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+            onPressed: onFollow,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(l.podcastFollow),
+          ),
+        ),
       ),
     );
   }

@@ -47,6 +47,7 @@ class _Broken extends HistoryQueries {
   }
 }
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   late List<Track> tracks;
@@ -216,6 +217,28 @@ void main() {
     await h.dispose(tester);
   });
 
+  for (final width in [360.0, 320.0]) {
+    testWidgets('at 200% on ${width.round()} dp the time of a listen is never cut, «× 3» too (270.18)', (tester) async {
+      await open(tester, size: Size(width, 1600), textScale: 2); // tall: the calendar fills a short page
+      // The time leads the line, so the ellipsis eats the artist; «× 3» follows it.
+      final lines = find.textContaining(RegExp(r'^\d\d:\d\d, '), findRichText: true);
+      expect(lines, findsWidgets);
+      expect(find.textContaining(RegExp(r'^\d\d:\d\d, × 3, '), findRichText: true), findsOneWidget);
+      for (var i = 0; i < lines.evaluate().length; i++) {
+        final p = tester.renderObject<RenderParagraph>(lines.at(i));
+        final time = TextPainter(
+          text: TextSpan(text: '00:00…', style: p.text.style),
+          textScaler: p.textScaler,
+          textDirection: TextDirection.ltr,
+        )..layout();
+        expect(p.size.width, greaterThanOrEqualTo(time.width));
+        time.dispose();
+      }
+      expect(tester.takeException(), isNull);
+      await h.dispose(tester);
+    });
+  }
+
   testWidgets('«Vai a un mese» and the arrows change the month; no month before the first listen', (tester) async {
     await open(tester);
     expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_left_rounded)).onPressed, isNull);
@@ -298,7 +321,8 @@ void main() {
     await open(tester, queries: (db) => broken = _Broken(db, failFirst: true));
     await _settle(tester); // the three quick new tries
     expect(find.text('Non riesco a leggere la cronologia'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Apri il Registro'), findsOneWidget);
+    expect(find.text('Il database non risponde. Il problema è stato annotato nel File di diagnostica.'), findsOneWidget);
+    expect(find.text('Apri il Registro'), findsNothing); // «Esporta diagnostica» is release only
     broken.failFirst = false;
     await tester.tap(find.widgetWithText(FilledButton, 'Riprova'));
     await _settle(tester);

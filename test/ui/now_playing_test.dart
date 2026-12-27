@@ -7,6 +7,7 @@ import 'package:codecore/providers/player_streams.dart' show durationProvider, p
 import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_panel.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/context_menu.dart' show MenuAction;
@@ -35,6 +36,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/providers/karaoke_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import '../support/app_harness.dart';
+import '../support/mark_finder.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
@@ -70,7 +72,7 @@ void main() {
     await h.pump(tester, const NowPlayingScreen());
     expect(find.text('Song 0'), findsOneWidget);
     expect(find.text('Artist'), findsWidgets);
-    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_border_rounded), findsOneWidget);
     expect(find.byIcon(Icons.queue_music_rounded), findsOneWidget);
     expect(
       tester
@@ -374,7 +376,7 @@ void main() {
       return (
         h,
         tester.getCenter(ring),
-        RingProgress.innerSize(size, stroke: 12) / 2,
+        RingProgress.innerSize(size, stroke: CcDims.playerRingStroke) / 2,
       );
     }
 

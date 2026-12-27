@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/nav_providers.dart' show searchHasMusicProvider;
 import '../../../l10n/l10n_ext.dart';
 import '../../../core/app_log.dart';
+import '../../../core/fire_and_log.dart';
 import '../../../providers/favorite_collections_providers.dart';
 import '../../../providers/settings_providers.dart' show settingsStoreProvider;
 import '../../../providers/online_collection_providers.dart';
@@ -36,6 +37,10 @@ import 'shared_playlist_view.dart';
 import 'online_song_row.dart';
 import '../../widgets/action_catalog.dart';
 import '../../shell/shazam_share.dart' show openSearchWith;
+import '../../../providers/library_add_providers.dart';
+import '../../../providers/library_mark_providers.dart';
+import '../../widgets/library_mark.dart';
+import '../../widgets/library_mark_actions.dart';
 
 /// A playlist, album or channel read from a link: cover, songs streamed on tap,
 /// Play, Shuffle and a ⋮ menu with «Scarica» and «Copia link». A Deezer or
@@ -65,6 +70,51 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
   }
 
   bool get _external => widget.source is! YoutubeListingRef;
+
+  /// The header «+» was tapped while rows were still being looked up: they are saved when the last one is
+  /// settled. It goes with the page.
+  bool _saveAll = false;
+
+  /// One tap saves the whole list: every match not in the library yet, one message, one «Annulla».
+  void _saveMatched(List<TrackMatch> matches) {
+    final sources = ref.read(markSourcesProvider);
+    final subjects = {
+      for (final m in matches)
+        if (m is TrackReadyOnline) m.result.indexKey: MarkSubject.online(m.result),
+    };
+    fireAndLog(
+      saveToLibraryMark(
+        context,
+        [
+          for (final s in subjects.values)
+            if (const {MarkState.add, MarkState.error}.contains(markStateOf(sources, s))) s,
+        ],
+        collection: true,
+        missing: matches.whereType<TrackNotFound>().length,
+      ),
+      'save the whole list',
+    );
+  }
+
+  void _finishSaveAll(AsyncValue<List<TrackMatch>> next) {
+    if (!_saveAll) return;
+    final matches = next.value;
+    if (next.hasError) {
+      showMsg(context, context.l10n.loadFailed);
+    } else if (matches == null || matches.any((m) => m is TrackPending)) {
+      setState(() {});
+      return;
+    } else {
+      _saveMatched(matches);
+    }
+    setState(() => _saveAll = false);
+  }
+
+  ({double? done, VoidCallback toggle})? _matching(List<TrackMatch> matches) {
+    final pending = matches.whereType<TrackPending>().length;
+    if (!_external || pending == 0) return null;
+    return (done: _saveAll ? 1 - pending / matches.length : null, toggle: () => setState(() => _saveAll = !_saveAll));
+  }
 
   PlayContext _contextOf(ExternalCollection c) => PlayContext(
       c.kind == CollectionKind.album ? PlayContextKind.album : PlayContextKind.playlist, c.title);
@@ -155,6 +205,8 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
       title: c.title,
       groups: [
         [
+          // In streaming mode «Scarica tutto» only adds to the library: that is the header «+».
+          if (!_external || !ref.read(libraryAdderProvider).streaming)
           CcAction<String>(
             icon: CatalogAction.download.icon,
             label: _external ? l.extDownloadAll : l.ytDownload,
@@ -200,12 +252,18 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
     final canPlay = _external ? anyReady : songs.isNotEmpty;
     _loading ??= _loadSaved(c.sourceUrl);
     return CollectionHeader(
-      cover: (s) => NetThumbnail(
-        url: thumbAt(context, c.coverUrl, s),
-        width: s,
-        height: s,
-        radius: CcDims.rGrid,
-        icon: Icons.queue_music_rounded,
+      // The «+» on the cover saves every song of the playlist (the menu entry makes a playlist of them).
+      cover: (s) => LibraryMark(
+        look: MarkLook.header,
+        matching: _matching(matches),
+        subjects: [for (final r in songs) MarkSubject.online(r)],
+        child: NetThumbnail(
+          url: thumbAt(context, c.coverUrl, s),
+          width: s,
+          height: s,
+          radius: CcDims.rGrid,
+          icon: Icons.queue_music_rounded,
+        ),
       ),
       name: c.title,
       subtitle: owner == null || owner.isEmpty ? null : Text(owner, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -241,7 +299,12 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
     final source = widget.source;
     // A list from a share link has its own page (mockup 244): built at once, rows found while shown.
     if (source is SharedRef) return SharedPlaylistView(source, play: playMixedAndOpen, shuffle: sharedShufflePill);
-    if (_external) ref.listen(onlineMatchesProvider(source), (_, next) => _extendQueue(next.value));
+    if (_external) {
+      ref.listen(onlineMatchesProvider(source), (_, next) {
+        _extendQueue(next.value);
+        _finishSaveAll(next);
+      });
+    }
     final page = ref.watch(onlineCollectionProvider(source));
     final live = _external ? ref.watch(onlineMatchesProvider(source)).value : null;
     final first = page.value;

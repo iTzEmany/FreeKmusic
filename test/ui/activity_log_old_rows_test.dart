@@ -1,5 +1,6 @@
 // Rows already saved must keep reading as they do today (269.1). Pruning at 30 days and `clear()` are
 // covered by test/data/activity_log_repository_test.dart.
+import 'package:codecore/ui/widgets/day_label.dart' show dayLabel;
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/activity_log_repository.dart';
 import 'package:codecore/l10n/app_localizations.dart';
@@ -29,7 +30,7 @@ void main() {
       DateTime(2026, 10, 26),
     ]) {
       test('$now', () {
-        String label(DateTime day) => logDayLabel(l, 'it', day, now);
+        String label(DateTime day) => dayLabel(l, 'it', day, now);
         expect(label(DateTime(now.year, now.month, now.day)), 'Oggi');
         expect(label(DateTime(now.year, now.month, now.day - 1)), 'Ieri');
         expect(label(DateTime(now.year, now.month, now.day - 2)), isNot(anyOf('Oggi', 'Ieri')));
@@ -53,7 +54,8 @@ void main() {
     await row('download', 'Download non riuscito', 'N', failed: 1);
     await row('transfer', 'Brani inviati', 'N');
     await row('cleanup', 'Doppioni cercati', 'Confrontati i brani della libreria.');
-    await row('releases', 'Nuove uscite controllate', 'Cercate le novità degli artisti che segui.');
+    // Changed by 270.8
+    await row('releases', 'Nuove uscite controllate', 'Cercate le nuove uscite degli artisti che segui.');
     await row('secondOpinion', 'Secondo parere da YouTube Music', 'Controllati i brani incerti.');
     await row('podcastRefresh', 'Podcast aggiornati', '');
     await row('radio', 'Radio controllate', '');

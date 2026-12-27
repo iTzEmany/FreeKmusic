@@ -51,10 +51,7 @@ class _Player extends ConsumerWidget {
         if (radio != null)
           NpRadioActions(station: radio, onAir: onAir)
         else if (online)
-          SuggestedInfo(
-            track: track,
-            onDislike: () => showDislikeSheet(context, ref, track.id),
-          ),
+          SuggestedInfo(track: track),
       ],
       // The ring is decoration only: the bar is the one slider (F-1416, F-1407).
       seek: radio != null
@@ -227,7 +224,7 @@ class _PlayerCover extends ConsumerWidget {
               );
             }
             Widget art(double s) {
-              const stroke = 12.0;
+              const stroke = CcDims.playerRingStroke;
               final inner = RingProgress.innerSize(s, stroke: stroke);
               if (linearBar) {
                 return TrackArt(
@@ -301,6 +298,7 @@ class _TitleRow extends ConsumerWidget {
     final radio = this.radio;
     final fav = track.queueId.isOnline ? ref.watch(currentShadowRowProvider) : track;
     final texts = radio == null ? null : radioTexts(l, radio, onAir);
+    final actions = ref.watch(suggestionActionsProvider);
     return Row(
       children: [
         Expanded(
@@ -334,8 +332,15 @@ class _TitleRow extends ConsumerWidget {
             ),
           ),
         ),
+        // «+»/check, left of the heart (270.14); none for radios and episodes.
+        if (radio == null)
+          TrackMark(
+            track: track,
+            look: MarkLook.button,
+            add: track.queueId.isOnline ? () => actions.downloadEntry(track.id) : null,
+          ),
         if (radio != null)
-          RadioStarButton(station: radio)
+          RadioHeartButton(station: radio)
         else if (source.caps.contains(NpCap.heart))
           IconButton(
             tooltip: fav?.isFavorite ?? false ? l.removeFromFavorites : l.bulkAddToFavorites,

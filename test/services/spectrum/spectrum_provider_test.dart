@@ -26,6 +26,10 @@ class _Settings extends SettingsNotifier {
 
 class _Service implements SpectrumService {
   final done = Completer<SpectrumData?>();
+  bool failed = false;
+
+  @override
+  bool hasFailed(int id) => failed;
 
   @override
   Future<SpectrumData?> request(t) => done.future;
@@ -94,4 +98,50 @@ void main() {
     c.read(settingsProvider.notifier).update((s) => s.copyWith(playerBars: false));
     expect(c.read(spectrumProvider(1)), isNull);
   });
+
+  test('the state: running, then ready, failed or waiting; streams have none', () async {
+    for (final (result, failed, expected) in [
+      (spectrumSample, false, SpectrumStatus.ready),
+      (null, true, SpectrumStatus.failed),
+      (null, false, SpectrumStatus.waiting),
+    ]) {
+      final service = _Service()..failed = failed;
+      final c = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith(_Settings.new),
+          spectrumServiceProvider.overrideWithValue(service),
+          importedTrackProvider.overrideWith((ref, id) => Stream.value(spectrumTrack(id))),
+        ],
+      );
+      final seen = <SpectrumStatus>[];
+      final done = Completer<void>();
+      c.listen(spectrumStatusProvider(1), (_, v) {
+        seen.add(v);
+        if (v == expected && !done.isCompleted) done.complete();
+      }, fireImmediately: true);
+      // The row arrives, then the analysis is asked for.
+      await pumpEventQueue();
+      expect(c.read(spectrumStatusProvider(1)), SpectrumStatus.running);
+      service.done.complete(result);
+      await done.future;
+      expect(seen.last, expected);
+      expect(c.read(spectrumStatusProvider(-1)), SpectrumStatus.notApplicable);
+      c.dispose();
+    }
+  });
+
+  test('an unsupported track has no analysis to wait for', () async {
+    final c = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith(_Settings.new),
+        spectrumServiceProvider.overrideWithValue(_Service()..done.complete(null)),
+        importedTrackProvider.overrideWith((ref, id) => Stream.value(spectrumTrack(id, durationMs: 31 * 60 * 1000))),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(spectrumStatusProvider(1), (_, _) {});
+    await pumpEventQueue();
+    expect(c.read(spectrumStatusProvider(1)), SpectrumStatus.notApplicable);
+  });
 }
+

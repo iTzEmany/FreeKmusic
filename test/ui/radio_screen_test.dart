@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/wait_until.dart';
+import '../support/mark_finder.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   // In-memory fakes and an in-process db: event-loop turns deliver the results, no clock needed.
@@ -50,6 +51,7 @@ class _Genre extends RadioGenreNotifier {
   Future<GenreStations> build() async => GenreStations(await load(key.tag), finished: true);
 }
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   late RadioRepository repo;
@@ -97,7 +99,7 @@ void main() {
   testWidgets('with a region: the sections come in order, the saved stations are not among them',
       (tester) async {
     await open(tester, height: 3000); // the wrapped genres push later sections down
-    expect(find.text('Le mie radio'), findsNothing);
+    expect(find.text('Radio salvate'), findsNothing);
     double y(String t) => tester.getTopLeft(find.textContaining(t)).dy;
     expect(y('Vicino a me'), lessThan(y('Le più ascoltate')));
     expect(y('Le più ascoltate'), lessThan(y('Generi')));
@@ -153,10 +155,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'rtl');
     await tester.pump(const Duration(milliseconds: 500));
     await _settle(tester);
-    await tester.tap(find.byIcon(Icons.star_border_rounded).first);
+    await tester.tap(markIcon(Icons.favorite_border_rounded).first);
     await _settle(tester);
     expect((await tester.runAsync(repo.getAll))!.map((r) => r.stationId), ['n1']);
-    await tester.tap(find.byTooltip('Rimuovi da Le mie radio').first);
+    await tester.tap(markIcon(Icons.favorite_rounded).first);
     await _settle(tester);
     expect(await tester.runAsync(repo.getAll), isEmpty);
     await h.dispose(tester);

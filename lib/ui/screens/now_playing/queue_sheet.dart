@@ -186,7 +186,6 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
               reorderIndex: i,
               // The block's rows are numbered 1, 2, 3.
               index: i < block ? i + 1 : null,
-              inLibrary: similar && !t.queueId.isOnline,
               onTap: () => ctrl.jumpToQueueIndex(first + i),
             ),
           ),

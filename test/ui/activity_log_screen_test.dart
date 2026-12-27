@@ -10,13 +10,12 @@ import 'package:codecore/services/import/playlist_import_service.dart' show Impo
 import 'package:codecore/providers/recognition_providers.dart';
 import 'package:codecore/data/repositories/track_identity.dart';
 import 'package:codecore/l10n/app_localizations_it.dart';
-import 'package:codecore/ui/screens/activity/activity_log_entry.dart' show logDayLabel;
+import 'package:codecore/ui/widgets/day_label.dart' show dayLabel;
 import 'package:codecore/ui/screens/activity/activity_log_screen.dart';
 import 'package:codecore/ui/screens/activity/activity_sheet.dart' show activityTitle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 
 class _Blur extends SettingsNotifier {
   _Blur(this.blurred);
@@ -206,7 +205,8 @@ void main() {
     await pump(tester);
     expect(find.text('Oggi'), findsOneWidget);
     expect(find.text('Ieri'), findsOneWidget);
-    expect(find.text(DateFormat.MMMEd('it').format(DateTime(old.year, old.month, old.day))), findsOneWidget);
+    // Changed by 270.8: the date as in Cronologia.
+    expect(find.text(dayLabel(AppLocalizationsIt(), 'it', DateTime(old.year, old.month, old.day), DateTime.now())), findsOneWidget);
   });
 
   for (final (backdrop, blurred) in [(false, false), (true, false), (true, true)]) {
@@ -385,7 +385,7 @@ void main() {
   test('«Ieri» also on the first of January', () {
     final l = AppLocalizationsIt();
     final now = DateTime(2026, 1, 1, 10);
-    expect(logDayLabel(l, 'it', DateTime(2025, 12, 31), now), 'Ieri');
-    expect(logDayLabel(l, 'it', DateTime(2026, 1, 1), now), 'Oggi');
+    expect(dayLabel(l, 'it', DateTime(2025, 12, 31), now), 'Ieri');
+    expect(dayLabel(l, 'it', DateTime(2026, 1, 1), now), 'Oggi');
   });
 }

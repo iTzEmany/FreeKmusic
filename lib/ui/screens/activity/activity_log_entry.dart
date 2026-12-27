@@ -1,7 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/log_export.dart' show logHome, redactLog;
 import '../../../core/platform.dart';
@@ -205,13 +204,6 @@ String? recogSourcesLine(AppLocalizations l, Map<String, Object?>? detail) {
         '${recogSourceLabel(l, s)} $n',
   ];
   return shown.isEmpty ? null : l.logRecogSources(shown.join(', '));
-}
-
-String logDayLabel(AppLocalizations l, String locale, DateTime day, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
-  if (day == today) return l.logToday;
-  if (day == DateTime(today.year, today.month, today.day - 1)) return l.logYesterday;
-  return DateFormat.MMMEd(locale).format(day);
 }
 
 /// A small label: the number, the status.

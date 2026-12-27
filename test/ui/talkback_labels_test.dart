@@ -51,6 +51,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/settings_groups.dart';
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late SemanticsHandle handle;
   setUp(
@@ -362,7 +363,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
       }
       expect(find.bySemanticsLabel('Cerca negli episodi'), findsWidgets);
-      for (final f in ['Non ascoltate', 'Scaricate', 'Iniziate']) {
+      for (final f in ['Non ascoltati', 'Scaricati', 'Iniziati']) {
         final chip = find.semantics.byLabel(f);
         expect(chip, findsOneWidget);
         expect(
@@ -370,7 +371,7 @@ void main() {
           Tristate.isFalse,
         );
       }
-      expect(find.byTooltip('Mostra prima le più vecchie'), findsOneWidget);
+      expect(find.byTooltip('Mostra prima i più vecchi'), findsOneWidget);
       expect(find.byTooltip('Altre azioni'), findsWidgets);
       // A filter narrows the list and the count is announced as a live region.
       await tester.tap(find.byKey(const ValueKey('filter-started')));

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,7 +21,7 @@ Widget? logWholeState(BuildContext context, WidgetRef ref, ActivityLogState log)
       message: l.logReadFailed,
       help: l.logReadFailedHelp,
       onRetry: ref.read(activityLogProvider.notifier).reload,
-      secondaryLabel: kDebugMode ? null : l.exportLog,
+      secondaryLabel: ref.watch(logExportProvider) ? l.exportLog : null,
       onSecondary: () => exportDiagnostics(context, ref),
     );
   }

@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
+import '../support/mark_finder.dart';
 
 const _r = YtResult(
   id: 'v1',
@@ -125,7 +126,7 @@ void main() {
     tester,
   ) async {
     final h = await pumpRow(tester);
-    expect(find.byTooltip('Aggiungi alla libreria'), findsOneWidget);
+    expect(markIcon(Icons.add_circle_outline_rounded), findsOneWidget);
     await tester.tap(find.text('Online song'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -314,14 +315,14 @@ void main() {
   ) async {
     final sem = tester.ensureSemantics();
     final h = await pumpRow(tester);
-    await tester.tap(find.byTooltip('Aggiungi alla libreria'));
+    await tester.tap(markIcon(Icons.add_circle_outline_rounded));
     await tester.pump();
     expect(downloads.adds, ['plain']);
     downloads.put([
       const DownloadItem(id: 1, result: _r, status: DownloadStatus.downloading, progress: 0.4),
     ]);
     await tester.pump();
-    expect(find.byTooltip('Aggiungi alla libreria'), findsNothing);
+    expect(markIcon(Icons.add_circle_outline_rounded), findsNothing);
     expect(find.bySemanticsLabel(RegExp('Scarico… 40%')), findsOneWidget);
     sem.dispose();
     await h.dispose(tester);
@@ -360,8 +361,8 @@ void main() {
     expect(rows!.where((t) => t.kind == 2 && t.saved), hasLength(1));
     expect(find.text('Aggiunto alla libreria'), findsOneWidget);
     // The row follows the saved row: check instead of the button, and no second add.
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
-    expect(find.byTooltip('Aggiungi alla libreria'), findsNothing);
+    expect(markIcon(Icons.check_circle_outline_rounded), findsOneWidget);
+    expect(markIcon(Icons.add_circle_outline_rounded), findsNothing);
 
     await tester.pump(const Duration(seconds: 5));
     await open();
@@ -383,9 +384,9 @@ void main() {
     );
     await tester.tap(find.byTooltip('Altre azioni').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Aggiungi alla libreria'));
-    await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    // Changed by 270.12: already there, so the entry is the remove one.
+    expect(find.text('Aggiungi alla libreria'), findsNothing);
+    expect(find.text('Rimuovi dalla libreria'), findsOneWidget);
     final rows = await tester.runAsync(() => h.db.select(h.db.tracks).get());
     expect(rows!.where((t) => t.kind == 2), isEmpty);
     await h.dispose(tester);

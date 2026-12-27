@@ -43,6 +43,7 @@ import 'log_row.dart';
 import 'log_sections.dart';
 import 'log_states.dart';
 import 'proposals_screen.dart';
+import '../../widgets/day_label.dart';
 
 part 'enrich_round_screen.dart';
 part 'log_detail.dart';
@@ -193,7 +194,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
         _section(l.logAttention, sections.attention.length, sections.attention, null, wide, sel),
       for (final (i, day) in days.indexed)
         _section(
-          logDayLabel(l, locale, day.day, now),
+          dayLabel(l, locale, day.day, now),
           day.rows.fold(0, (a, r) => a + (r.group.isEmpty ? 1 : r.group.length)),
           day.rows,
           day.day,

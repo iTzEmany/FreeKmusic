@@ -36,6 +36,8 @@ import 'online_page_frame.dart';
 import 'online_song_row.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/action_catalog.dart';
+import '../../../providers/library_mark_providers.dart';
+import '../../widgets/library_mark.dart';
 
 /// An album, single or EP of YouTube Music: cover, numbered songs with
 /// «Scarica», Play, Shuffle and a ⋮ menu (with «Scarica album»). [release] is what the page
@@ -189,13 +191,19 @@ class OnlineAlbumScreen extends ConsumerWidget {
     final savedKey = songs.isEmpty ? null : ref.watch(savedOnlineAlbumKeyProvider(songs.first.indexKey)).value;
     final fav = savedKey != null &&
         (ref.watch(isFavoriteCollectionProvider((kind: favoriteAlbumKind, key: savedKey))).value ?? false);
+    final overlap = ref.watch(localOverlapProvider(artist?.name ?? ''));
     return CollectionHeader(
-      cover: (s) => NetThumbnail(
-        url: thumbAt(context, a?.coverUrl ?? release?.thumbnailUrl, s),
-        width: s,
-        height: s,
-        radius: CcDims.rGrid,
-        icon: Icons.album_rounded,
+      // The «+» on the cover saves every song of the album.
+      cover: (s) => LibraryMark(
+        look: MarkLook.header,
+        subjects: [for (final r in songs) MarkSubject.online(r, owned: artist != null && overlap.owns(r))],
+        child: NetThumbnail(
+          url: thumbAt(context, a?.coverUrl ?? release?.thumbnailUrl, s),
+          width: s,
+          height: s,
+          radius: CcDims.rGrid,
+          icon: Icons.album_rounded,
+        ),
       ),
       name: title,
       subtitle: artist == null || artist.name.isEmpty

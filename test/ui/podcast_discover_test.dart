@@ -91,6 +91,7 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   late PodcastRepository repo;
@@ -333,7 +334,7 @@ void main() {
       web.down = true;
       ytm.fail = true;
       await search(tester, 'tintoria');
-      expect(find.text('Non riesco a raggiungere il server.'), findsOneWidget);
+      expect(find.text('Non riesco a raggiungere il server. Controlla la connessione e riprova.'), findsOneWidget);
       expect(find.text('Riprova'), findsOneWidget);
       await h.dispose(tester);
     });

@@ -12,9 +12,6 @@ import '../../../core/constants.dart';
 import '../../../data/sort_spec.dart';
 import '../../../providers/list_shuffle_providers.dart' show GenreShuffleKey, ShuffleMode, listShuffleProvider;
 import '../../../providers/list_sort_providers.dart';
-import '../../../providers/library_add_providers.dart';
-import '../../../providers/track_state_providers.dart';
-import '../../../providers/youtube_providers.dart';
 import '../../../core/online/yt_types.dart';
 import '../../../services/shuffle_plus/genre_mix.dart';
 import '../../../providers/library_providers.dart';
@@ -28,7 +25,8 @@ import '../../widgets/page_frame.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/sort_bar.dart';
 import '../../widgets/skeleton.dart';
-import '../../widgets/track_actions.dart' show downloadOnline, showOnlineActions;
+import '../../widgets/track_actions.dart' show showOnlineActions;
+import '../../../providers/library_mark_providers.dart';
 import '../online/online_song_row.dart';
 import '../../widgets/collection_header.dart';
 import '../../widgets/empty_state.dart';
@@ -292,16 +290,9 @@ class MixSuggestedRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
-    final inLibrary = ref.watch(trackStateProvider(result.indexKey)) != TrackState.online;
-    final item = ref.watch(
-      downloadsProvider.select(
-        (d) => d.where((x) => x.result.id == result.id).lastOrNull,
-      ),
-    );
     return OnlineSongRow(
       result: result,
-      inLibrary: inLibrary,
-      item: item,
+      mark: MarkSubject.online(result),
       tagLine: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -321,7 +312,6 @@ class MixSuggestedRow extends ConsumerWidget {
       onTap: () => tapOnline(context, ref, result),
       onQueue: () => queueOnline(context, ref, result),
       onMore: () => showOnlineActions(context, ref, result),
-      onDownload: () => downloadOnline(context, inLibrary: false, start: () => ref.read(libraryAdderProvider).add(result)),
     );
   }
 }

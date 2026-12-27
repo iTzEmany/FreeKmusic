@@ -8,6 +8,9 @@ import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/online/online_album_screen.dart';
 import 'package:codecore/ui/screens/releases/followed_artists_screen.dart';
 import 'package:codecore/ui/screens/releases/new_releases_screen.dart';
+import 'package:codecore/data/db/app_database.dart' show ArtistRelease;
+import 'package:codecore/data/repositories/release_repository.dart' show RecentRelease;
+import 'package:codecore/providers/releases_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,6 +161,31 @@ void main() {
     await _settle(tester);
     expect(chips(), 11);
     expect(find.text('Mostra tutto'), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('300 releases build only the visible rows, 960 wide on a big screen', (tester) async {
+    final many = [
+      for (var i = 0; i < 300; i++)
+        RecentRelease(
+          ArtistRelease(browseId: 'MPREb_$i', artistId: 'UCl', title: 'Disco $i', kind: 0, firstSeenAt: 0, isNew: false, groupKey: 'disco $i'),
+          'Lucio Corsi',
+          false,
+          0,
+        ),
+    ];
+    tester.view.physicalSize = const Size(1920, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    h = await Harness.create(tester);
+    checks = FakeChecks(h.db, h.store);
+    await h.pump(tester, const NewReleasesScreen(),
+        extraOverrides: [checks.override, recentReleasesProvider.overrideWith((ref, days) => Stream.value(many))]);
+    await _settle(tester);
+    final rows = find.byWidgetPredicate((w) => w is ListTile && '${w.key}'.contains('release-row-'), skipOffstage: false);
+    expect(rows, findsWidgets);
+    expect(rows.evaluate().length, lessThan(30));
+    expect(tester.getSize(rows.first).width, 960);
     await close(tester);
   });
 }

@@ -24,6 +24,8 @@ import '../../widgets/show_msg.dart';
 import '../../widgets/track_actions.dart' show downloadOnline;
 import '../../widgets/track_artists_sheet.dart';
 import '../../widgets/action_catalog.dart';
+import '../../widgets/library_mark.dart';
+import '../../../providers/library_mark_providers.dart';
 
 /// A curiosity as the owner sends it, «text\nurl»: the text without the source
 /// url (which is not shown); null when there is none.
@@ -244,6 +246,37 @@ class JamQueueRow extends ConsumerWidget {
       if (!item.available) l.jamUnavailable,
     ].join(', ');
     final added = l.jamAddedBy(who);
+    // The playing item: a 2 dp accent ring round a round cover.
+    final cover = SizedBox.square(
+      dimension: 52,
+      child: isCurrent
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: cc.accent, width: 2),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(CcDims.gap2),
+                child: JamCover(item: item, size: 44, radius: 22),
+              ),
+            )
+          : Center(child: JamCover(item: item, size: 48)),
+    );
+    // Only a song with its own address can be told saved or not; the rest keeps the entry of the ⋮.
+    Widget marked = cover;
+    if (item.selfFetchable) {
+      final saver = ref.watch(jamSaverProvider);
+      final mine = ref.read(shareHubProvider.notifier).deviceId ?? '';
+      marked = LibraryMark(
+        subjects: [
+          MarkSubject.online(
+            jamYtResult(item),
+            add: saver.canSave(item, mine) ? () async => await saver.save(item) ? true : null : null,
+          ),
+        ],
+        child: cover,
+      );
+    }
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -253,22 +286,7 @@ class JamQueueRow extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            // The playing item: a 2 dp accent ring round a round cover.
-            SizedBox.square(
-              dimension: 52,
-              child: isCurrent
-                  ? DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: cc.accent, width: 2),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(CcDims.gap2),
-                        child: JamCover(item: item, size: 44, radius: 22),
-                      ),
-                    )
-                  : Center(child: JamCover(item: item, size: 48)),
-            ),
+            marked,
             const SizedBox(width: CcDims.gap12),
             Expanded(
               child: Column(

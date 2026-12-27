@@ -362,11 +362,10 @@ class _PulsingAvatarsState extends State<_PulsingAvatars>
             scale: 1 + 0.12 * _c.value,
             child: RingProgress(
               size: 96,
-              stroke: 4,
               live: true,
               child: JamAvatar(
                 name: n,
-                size: RingProgress.innerSize(96, stroke: 4),
+                size: RingProgress.innerSize(96),
               ),
             ),
           ),

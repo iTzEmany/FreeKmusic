@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/mark_finder.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
@@ -25,6 +26,7 @@ const _a = RadioStation(
     bitrate: 128);
 const _b = RadioStation(id: 'b', name: 'Radio Beta', streamUrl: 'http://radio.test/b');
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
 
@@ -47,9 +49,9 @@ void main() {
     expect(find.byType(NpSeekRow), findsNothing);
     expect(find.byType(NpLiveRow), findsOneWidget);
     expect(find.byIcon(Icons.repeat_rounded), findsNothing);
-    expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
-    expect(find.byTooltip('Salva in Le mie radio'), findsOneWidget);
-    expect(find.text('Sito della stazione'), findsOneWidget);
+    expect(markIcon(Icons.favorite_border_rounded), findsOneWidget); // the station's heart (270.13)
+    expect(find.byTooltip('Salva la radio'), findsOneWidget);
+    expect(find.text('Sito della radio'), findsOneWidget);
     expect(find.text('R'), findsWidgets); // the initial, there is no favicon
     await h.dispose(tester);
   });
@@ -74,7 +76,7 @@ void main() {
     expect(find.text('Radio Alfa'), findsOneWidget);
     expect(find.text('In diretta'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    expect(find.byIcon(Icons.star_border_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_border_rounded), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -83,7 +85,7 @@ void main() {
     await play(tester, const NowPlayingScreen());
     await tester.tap(find.byIcon(Icons.more_vert_rounded));
     await _settle(tester);
-    expect(find.text('Salva in Le mie radio'), findsWidgets);
+    expect(find.text('Salva la radio'), findsWidgets);
     expect(find.text('Rimuovi dalla coda'), findsOneWidget);
     expect(find.text('Aggiungi a playlist…'), findsNothing);
     expect(find.text('Scarica'), findsNothing);

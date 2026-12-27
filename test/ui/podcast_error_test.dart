@@ -31,6 +31,7 @@ Future<PodcastErrorKind> _kindOf(DioExceptionType t) async {
   throw StateError('no error');
 }
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   test('a SocketException is offline, any other failure a server error', () {
     expect(podcastNetKind(const SocketException('x')), PodcastErrorKind.offline);
@@ -49,7 +50,7 @@ void main() {
   );
   for (final (kind, text) in [
     (PodcastErrorKind.offline, 'Non riesco a collegarmi: controlla la connessione a internet.'),
-    (PodcastErrorKind.network, 'Non riesco a raggiungere il server.'),
+    (PodcastErrorKind.network, 'Non riesco a raggiungere il server. Controlla la connessione e riprova.'),
     (PodcastErrorKind.notFeed, 'Questo indirizzo non è un feed di podcast.'),
   ]) {
     testWidgets('$kind: the error page keeps the show title and «Riprova»', (tester) async {

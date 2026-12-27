@@ -6,6 +6,8 @@ import '../../../providers/radio_providers.dart';
 import '../../../core/radio/radio_station.dart';
 import '../../theme/app_theme.dart' show rowExtentOf;
 import '../../theme/tokens.dart';
+import '../../widgets/action_catalog.dart';
+import '../../widgets/cover_badge.dart';
 import '../../widgets/focus_ring_button.dart';
 import '../../widgets/match_text.dart';
 import '../../widgets/radio_art.dart';
@@ -14,8 +16,8 @@ import 'radio_labels.dart';
 
 const kRadioRowHeight = 64.0;
 
-/// One station: favicon, name, «region · codec bitrate», the star. Tap plays,
-/// long press (or the menu) opens the details.
+/// One station: favicon with the heart badge, name, «region · codec bitrate», ⋮. Tap plays,
+/// long press (or ⋮) opens the details.
 class RadioStationRow extends ConsumerWidget {
   const RadioStationRow({
     super.key,
@@ -74,7 +76,31 @@ class RadioStationRow extends ConsumerWidget {
           padding: EdgeInsetsDirectional.fromSTEB(CcDims.margin, grows ? CcDims.gap8 : 0, dragHandle == null ? CcDims.margin : 0, grows ? CcDims.gap8 : 0),
           child: Row(
             children: [
-              ExcludeSemantics(child: RadioArt(station: station, size: CcDims.rowCover)),
+              // As the song mark: the badge on the cover, the whole cover toggles.
+              Semantics(
+                container: true,
+                button: true,
+                label: saved ? l.radioUnsave : l.radioSave,
+                onTap: () => toggleSavedRadio(context, ref, station),
+                excludeSemantics: true,
+                child: GestureDetector(
+                  key: ValueKey('radio-heart-${station.id}'),
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: () => toggleSavedRadio(context, ref, station),
+                  child: CustomPaint(
+                    foregroundPainter: CoverBadgePainter(
+                      icon: saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                      color: saved ? cc.accent : cc.textMuted,
+                      fill: cc.bg,
+                      size: CcDims.gap18,
+                      box: CcDims.gap24,
+                      direction: Directionality.of(context),
+                    ),
+                    child: RadioArt(station: station, size: CcDims.rowCover),
+                  ),
+                ),
+              ),
               const SizedBox(width: CcDims.gap12),
               Expanded(
                 child: Column(
@@ -97,12 +123,9 @@ class RadioStationRow extends ConsumerWidget {
                 ),
               ),
               IconButton(
-                tooltip: saved ? l.radioUnsave : l.radioSave,
-                onPressed: () => toggleSavedRadio(context, ref, station),
-                icon: Icon(
-                  saved ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: saved ? cc.accent : cc.textMuted,
-                ),
+                tooltip: l.moreActions,
+                onPressed: onMore,
+                icon: Icon(CatalogAction.more.icon, color: cc.textMuted),
               ),
             ],
           ),

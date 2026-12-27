@@ -5,22 +5,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../../../providers/library_add_providers.dart';
-import '../../../providers/track_state_providers.dart';
-import '../../../providers/youtube_providers.dart';
-import '../../../services/online/ytdlp/download_queue.dart';
 import '../../../core/online/yt_types.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../theme/tokens.dart';
-import '../../widgets/track_actions.dart' show downloadOnline, showOnlineActions;
+import '../../widgets/track_actions.dart' show showOnlineActions;
 import '../../widgets/track_row.dart' show SwipeToQueue, trackRowWide;
 import '../now_playing/now_playing_screen.dart' show playFromSearchAndOpen, playMixedAndOpen;
-import '../../widgets/download_bar.dart';
 import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
 import '../../../core/text/format_utils.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../../widgets/track_row_selection.dart';
+import '../../widgets/library_mark.dart';
+import '../../../providers/library_mark_providers.dart';
 import 'online_selection_scope.dart';
 import '../../../services/jam/jam_models.dart' show jamFullResult;
 import '../../widgets/show_msg.dart';
@@ -77,7 +74,7 @@ Future<void> queueOnline(
 }
 
 /// A song of an artist page, an album or a long list: the row, with its
-/// download state, «Già in libreria» and the pick state of list [selectionKey]
+/// «+»/check mark and the pick state of list [selectionKey]
 /// (the song is id [index] of that list).
 class OnlineSongTile extends ConsumerWidget {
   const OnlineSongTile({
@@ -114,18 +111,9 @@ class OnlineSongTile extends ConsumerWidget {
       index,
       play: onTap ?? () => list == null ? tapOnline(context, ref, result) : tapOnlineInList(context, ref, list!, index),
     );
-    final inLibrary =
-        ownedLocally ||
-        ref.watch(trackStateProvider(result.indexKey)) != TrackState.online;
-    final item = ref.watch(
-      downloadsProvider.select(
-        (d) => d.where((x) => x.result.id == result.id).lastOrNull,
-      ),
-    );
     return OnlineSongRow(
       result: result,
-      inLibrary: inLibrary,
-      item: item,
+      mark: MarkSubject.online(result, owned: ownedLocally),
       selecting: pick.selecting,
       selected: pick.selected,
       position: pick.position,
@@ -135,20 +123,17 @@ class OnlineSongTile extends ConsumerWidget {
       onQueue: () => queueOnline(context, ref, result),
       onMore: () => showOnlineActions(context, ref, result),
       onMoreAt: (at) => showOnlineActions(context, ref, result, at: at),
-      onDownload: () => downloadOnline(context, inLibrary: false, start: () => ref.read(libraryAdderProvider).add(result)),
     );
   }
 }
 
-/// One online song: picture, title, artist and length, an optional
-/// extra button and «Scarica» (or the state of the download), 72 px tall.
+/// One online song: picture with its «+»/check mark, title, artist and length, an optional
+/// extra button, 72 px tall.
 class OnlineSongRow extends StatelessWidget {
   const OnlineSongRow({
     super.key,
     required this.result,
-    required this.inLibrary,
-    required this.item,
-    required this.onDownload,
+    required this.mark,
     this.listen,
     this.selecting = false,
     this.selected = false,
@@ -165,11 +150,9 @@ class OnlineSongRow extends StatelessWidget {
   });
 
   final YtResult result;
-  final bool inLibrary;
-  final DownloadItem? item;
-  final VoidCallback onDownload;
+  final MarkSubject mark;
 
-  /// An extra button before «Scarica» (hidden while picking).
+  /// An extra button before the ⋮ (hidden while picking).
   final Widget? listen;
 
   /// While picking, a tick box leads the row and a tap picks or drops it.
@@ -192,52 +175,52 @@ class OnlineSongRow extends StatelessWidget {
   /// Place on the record, shown in the picture's place.
   final int? number;
 
-  /// A line under the artist (replaces «Già in libreria»).
+  /// A line under the artist.
   final String? note;
 
-  /// A small line of its own under the artist (where the song comes from),
-  /// before «Già in libreria».
+  /// A small line of its own under the artist (where the song comes from).
   final Widget? tagLine;
 
   Widget _leading(BuildContext context) {
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
-    if (number != null && !selecting) {
-      return SizedBox(
-        width: 32,
-        child: Text(
-          '$number',
-          textAlign: TextAlign.center,
-          style: theme.bodyMedium?.copyWith(color: cc.textMuted),
-        ),
-      );
-    }
+    final picture = number != null && !selecting
+        ? SizedBox.square(
+            dimension: CcDims.gap48,
+            child: Center(
+              child: Text(
+                '$number',
+                textAlign: TextAlign.center,
+                style: theme.bodyMedium?.copyWith(color: cc.textMuted),
+              ),
+            ),
+          )
+        : NetThumbnail(
+            url: result.thumbnailUrl,
+            width: 48,
+            height: 48,
+            icon: Icons.music_note,
+          );
+    if (!selecting) return LibraryMark(subjects: [mark], child: picture);
     return Stack(
       alignment: Alignment.center,
       children: [
-        NetThumbnail(
-          url: result.thumbnailUrl,
+        picture,
+        Container(
           width: 48,
           height: 48,
-          icon: Icons.music_note,
-        ),
-        if (selecting) ...[
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: cc.bg.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(
-                CcDims.rList,
-              ),
+          decoration: BoxDecoration(
+            color: cc.bg.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(
+              CcDims.rList,
             ),
           ),
-          SelectionBox(
-            selected: selected,
-            position: position,
-            size: 40,
-          ),
-        ],
+        ),
+        SelectionBox(
+          selected: selected,
+          position: position,
+          size: 40,
+        ),
       ],
     );
   }
@@ -330,7 +313,6 @@ class OnlineSongRow extends StatelessWidget {
                       flex: table ? 5 : 1,
                       child: _SongText(
                         result: result,
-                        inLibrary: inLibrary,
                         onArtistTap: onArtistTap,
                         note: note,
                         tagLine: tagLine,
@@ -339,12 +321,6 @@ class OnlineSongRow extends StatelessWidget {
                     ),
                     if (table) ..._tableCells(context),
                     ?listen,
-                    _DownloadState(
-                      entryKey: item?.result.indexKey ?? result.indexKey,
-                      item: item,
-                      inLibrary: inLibrary,
-                      onDownload: onDownload,
-                    ),
                     _moreButton(context),
                   ],
                     );
@@ -365,54 +341,9 @@ class OnlineSongRow extends StatelessWidget {
   }
 }
 
-class _DownloadState extends ConsumerWidget {
-  const _DownloadState({
-    required this.entryKey,
-    required this.item,
-    required this.inLibrary,
-    required this.onDownload,
-  });
-
-  final String entryKey;
-  final DownloadItem? item;
-  final bool inLibrary;
-  final VoidCallback onDownload;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final st = item?.status;
-    final Widget trailing;
-    if (st == DownloadStatus.done || inLibrary) {
-      trailing = SizedBox(
-        width: 48,
-        child: Center(
-          child: Icon(Icons.check_circle_rounded, color: cc.accentSoft),
-        ),
-      );
-    } else if (st == DownloadStatus.failed) {
-      trailing = IconButton(
-        tooltip: l.retry,
-        icon: Icon(Icons.warning_amber_rounded, color: cc.error),
-        onPressed: onDownload,
-      );
-    } else {
-      trailing = IconButton(
-        tooltip: CatalogAction.library.label(l),
-        icon: Icon(CatalogAction.library.icon),
-        onPressed: onDownload,
-      );
-    }
-    // While it downloads the bar takes the button's place.
-    return DownloadBar(entryKey: entryKey, compact: true, idle: trailing);
-  }
-}
-
 class _SongText extends StatelessWidget {
   const _SongText({
     required this.result,
-    required this.inLibrary,
     required this.onArtistTap,
     required this.note,
     required this.tagLine,
@@ -422,14 +353,12 @@ class _SongText extends StatelessWidget {
   /// Wide table row: the artist and the length have columns of their own.
   final bool table;
   final YtResult result;
-  final bool inLibrary;
   final VoidCallback? onArtistTap;
   final String? note;
   final Widget? tagLine;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
     final length = result.duration == null
@@ -499,22 +428,8 @@ class _SongText extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: theme.labelSmall?.copyWith(color: cc.textMuted),
           )
-        else if (tagLine != null || inLibrary)
-          Row(
-            children: [
-              if (tagLine != null) Flexible(child: tagLine!),
-              if (tagLine != null && inLibrary) const SizedBox(width: CcDims.gap8),
-              if (inLibrary)
-                Flexible(
-                  child: Text(
-                    l.ytAlreadyInLibrary,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.labelSmall?.copyWith(color: cc.accentSoft),
-                  ),
-                ),
-            ],
-          ),
+        else
+          ?tagLine,
       ],
     );
   }

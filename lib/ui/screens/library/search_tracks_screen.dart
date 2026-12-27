@@ -13,6 +13,7 @@ import '../../widgets/cc_app_bar.dart';
 import '../../widgets/selection_bar.dart';
 import '../../widgets/track_row.dart';
 import '../../widgets/track_row_selection.dart';
+import '../../widgets/async_body.dart';
 
 // Its own file: «Cerca» opens it too, and importing the lens from there closed an import cycle.
 /// «Mostra tutti»: every track matching the text.
@@ -24,8 +25,8 @@ class SearchTracksScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final tracks =
-        ref.watch(searchTracksProvider(text)).value ?? const <Track>[];
+    final found = ref.watch(searchTracksProvider(text));
+    final tracks = found.value ?? const <Track>[];
     final ctrl = ref.read(playerControllerProvider);
     final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final key = SelectionKey.searchAll.key;
@@ -42,17 +43,21 @@ class SearchTracksScreen extends ConsumerWidget {
           tracks: tracks,
           normal: CcAppBar(title: l.tracks),
         ),
-        body: ListView.builder(
-          itemExtent: trackRowExtentOf(context, compact),
-          itemCount: tracks.length,
-          itemBuilder: (_, i) => LiveTrackRow(
-            track: tracks[i],
-            compact: compact,
-            selection: selection,
-            onTap: () => ctrl.playFromList(
-              tracks,
-              i,
-              context: const PlayContext(PlayContextKind.search),
+        body: AsyncBody(
+          value: found,
+          onRetry: () => retrySearch(ref, text),
+          data: (_) => ListView.builder(
+            itemExtent: trackRowExtentOf(context, compact),
+            itemCount: tracks.length,
+            itemBuilder: (_, i) => LiveTrackRow(
+              track: tracks[i],
+              compact: compact,
+              selection: selection,
+              onTap: () => ctrl.playFromList(
+                tracks,
+                i,
+                context: const PlayContext(PlayContextKind.search),
+              ),
             ),
           ),
         ),

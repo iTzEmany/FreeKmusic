@@ -66,6 +66,7 @@ class _BrokenOps extends PodcastOps {
   Future<RefreshReport> refreshAll({void Function(int, int, String)? onProgress}) async => throw StateError('db');
 }
 
+// Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
   late _NoWeb web;
@@ -132,7 +133,8 @@ void main() {
     );
     expect(find.text('Non riesco a leggere i tuoi podcast'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Riprova'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Apri il Registro'), findsOneWidget);
+    expect(find.text('Il database non risponde. Il problema è stato annotato nel File di diagnostica.'), findsOneWidget);
+    expect(find.text('Apri il Registro'), findsNothing); // «Esporta diagnostica» is release only
     await h.dispose(tester);
   });
 
