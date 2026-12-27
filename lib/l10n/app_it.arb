@@ -7607,8 +7607,7 @@
     }
   },
   "logSummaryOk": "Tutto a posto",
-<<<<<<< HEAD
-  "logRetryGone": "La puntata non c’è più: segui di nuovo il podcast e riprova.",
+  "logRetryGone": "L’episodio non c’è più: segui di nuovo il podcast e riprova.",
   "activityDownloadRetrySoon": "Download, {title}, nuovo tentativo a breve ({attempt}/{max})",
   "@activityDownloadRetrySoon": {
     "placeholders": {
@@ -7623,9 +7622,6 @@
       }
     }
   },
-=======
-  "logRetryGone": "L’episodio non c’è più: segui di nuovo il podcast e riprova.",
->>>>>>> b213361f (feat(270.1-10): real loading and error states, one cover size and page width, glossary in 6 languages)
   "spectrumAnalyzing": "Analisi in corso",
   "markSaving": "Salvataggio in corso",
   "markSaved": "In Libreria, tocca per rimuovere",
