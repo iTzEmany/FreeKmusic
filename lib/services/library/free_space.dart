@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/track_kinds.dart' show kMusicKind;
@@ -103,7 +105,8 @@ class FreeSpaceService {
     final active = activeKeys?.call() ?? const <String>{};
     final out = <int>[];
     for (final e in index.entries.toList()) {
-      if (active.contains(e.key) || await File(e.value).exists()) continue;
+      // A missing folder is an unplugged card, not a deleted file (as `pruneGone`).
+      if (active.contains(e.key) || await File(e.value).exists() || !await Directory(p.dirname(e.value)).exists()) continue;
       final t = await tracks.byPath(e.value);
       if (t == null || t.kind != kMusicKind || !wanted.contains(t.id)) continue;
       try {

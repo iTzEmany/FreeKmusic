@@ -10,6 +10,7 @@ import '../../providers/library_mark_providers.dart';
 import '../../providers/player_streams.dart' show onlineEntriesProvider;
 import '../../services/online/ytdlp/download_queue.dart';
 import '../theme/tokens.dart';
+import 'cover_badge.dart';
 import 'library_mark_actions.dart';
 
 enum MarkLook {
@@ -33,9 +34,14 @@ class LibraryMark extends ConsumerWidget {
     this.look = MarkLook.cover,
     this.quiet = false,
     this.readOnly = false,
+    this.matching,
   });
 
   final List<MarkSubject> subjects;
+
+  /// Songs of the collection are still being looked up: the «+» waits for them ([toggle] starts and stops the
+  /// wait); [done] is the part looked up while waiting, null while not.
+  final ({double? done, VoidCallback toggle})? matching;
 
   /// The cover under the badge.
   final Widget? child;
@@ -51,13 +57,16 @@ class LibraryMark extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // The same song twice in a playlist is one song.
     final subjects = {for (final s in this.subjects) s.id: s}.values.toList();
-    if (subjects.isEmpty) return child ?? const SizedBox.shrink();
+    final matching = this.matching;
+    if (subjects.isEmpty && matching == null) return child ?? const SizedBox.shrink();
     final l = context.l10n;
-    final (:state, :have, :progress) = ref.watch(markSourcesProvider.select((m) => _collectionState(m, subjects)));
+    final (:state, :have, :progress) = matching == null
+        ? ref.watch(markSourcesProvider.select((m) => _collectionState(m, subjects)))
+        : (state: matching.done == null ? MarkState.add : MarkState.saving, have: 0, progress: matching.done);
     final partial = state == MarkState.add && have > 0;
     // A download says how far it is.
     final percent = state == MarkState.saving ? progress : null;
-    final label = switch (state) {
+    final label = matching?.done != null ? l.markWaitingStop((percent! * 100).round()) : switch (state) {
       MarkState.add => partial ? l.markAddRest(subjects.length - have) : l.addToLibrary,
       MarkState.saving => percent == null ? l.markSaving : l.downloadBarProgress((percent * 100).round()),
       MarkState.saved => l.markSaved,
@@ -85,9 +94,10 @@ class LibraryMark extends ConsumerWidget {
       }
     }
 
-    final VoidCallback? onTap = readOnly || state == MarkState.saving || state == MarkState.userFile ? null : tap;
+    final VoidCallback? onTap =
+        matching?.toggle ?? (readOnly || state == MarkState.saving || state == MarkState.userFile ? null : tap);
     // While it works a tap does nothing: it must not reach the cover or the row under the mark.
-    final VoidCallback? absorbed = !readOnly && state == MarkState.saving ? () {} : onTap;
+    final VoidCallback? absorbed = onTap ?? (!readOnly && state == MarkState.saving ? () {} : null);
     final muted = quiet && (state == MarkState.saved || state == MarkState.downloaded || state == MarkState.userFile);
     final size = switch (look) {
       MarkLook.cover => muted ? CcDims.gap18 : CcDims.gap20,
@@ -114,14 +124,6 @@ class LibraryMark extends ConsumerWidget {
     );
     Widget hint(Widget child) => Tooltip(message: label, child: tappable(child));
 
-    Widget badge(double box) => Container(
-      width: box,
-      height: box,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: context.cc.bg),
-      alignment: Alignment.center,
-      child: glyph,
-    );
-
     final cover = child;
     switch (look) {
       case MarkLook.button:
@@ -130,19 +132,42 @@ class LibraryMark extends ConsumerWidget {
         return Stack(
           children: [
             ?cover,
-            Positioned(right: 0, bottom: 0, child: node(child: hint(badge(CcDims.gap48)))),
+            Positioned(right: 0, bottom: 0, child: node(child: hint(HeaderBadge(child: glyph)))),
           ],
         );
       case MarkLook.cover:
+        final box = muted ? CcDims.gap20 : CcDims.gap24;
+        // A ring in progress is the only badge that needs widgets.
+        final still = glyph.progress == null && (state != MarkState.saving || MediaQuery.disableAnimationsOf(context));
+        final painter = !still
+            ? null
+            : CoverBadgePainter(
+                icon: _icon(state),
+                color: state == MarkState.error ? context.cc.error : muted ? context.cc.textMuted : context.cc.text,
+                fill: context.cc.bg,
+                size: size,
+                box: box,
+                direction: Directionality.of(context),
+              );
         final stack = Stack(
           clipBehavior: Clip.none,
           children: [
-            ?cover,
-            PositionedDirectional(
-              end: -CcDims.gap4,
-              bottom: -CcDims.gap4,
-              child: IgnorePointer(child: badge(muted ? CcDims.gap20 : CcDims.gap24)),
-            ),
+            // Always there: a changing tree would remount the cover under it.
+            CustomPaint(foregroundPainter: painter, child: cover ?? const SizedBox.expand()),
+            if (!still)
+              PositionedDirectional(
+                end: -CcDims.gap4,
+                bottom: -CcDims.gap4,
+                child: IgnorePointer(
+                  child: Container(
+                    width: box,
+                    height: box,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: context.cc.bg),
+                    alignment: Alignment.center,
+                    child: glyph,
+                  ),
+                ),
+              ),
             // A node of its own over the cover, which keeps what it says itself («In riproduzione»).
             Positioned.fill(child: node()),
           ],
@@ -246,16 +271,14 @@ class _Glyph extends StatelessWidget {
         child: CircularProgressIndicator(strokeWidth: 2.5, color: color),
       );
     }
-    return Icon(
-      switch (state) {
-        MarkState.add => Icons.add_circle_outline_rounded,
-        MarkState.saving => Icons.hourglass_empty_rounded,
-        MarkState.saved => Icons.check_circle_outline_rounded,
-        MarkState.downloaded || MarkState.userFile => Icons.check_circle_rounded,
-        MarkState.error => Icons.error_rounded,
-      },
-      size: size,
-      color: state == MarkState.error ? cc.error : color,
-    );
+    return Icon(_icon(state), size: size, color: state == MarkState.error ? cc.error : color);
   }
 }
+
+IconData _icon(MarkState state) => switch (state) {
+  MarkState.add => Icons.add_circle_outline_rounded,
+  MarkState.saving => Icons.hourglass_empty_rounded,
+  MarkState.saved => Icons.check_circle_outline_rounded,
+  MarkState.downloaded || MarkState.userFile => Icons.check_circle_rounded,
+  MarkState.error => Icons.error_rounded,
+};

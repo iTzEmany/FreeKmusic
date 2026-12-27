@@ -1,5 +1,6 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
+import 'package:codecore/providers/library_mark_providers.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
@@ -21,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/mark_finder.dart';
 
 Track _track({
   String title = 'Futura',
@@ -63,7 +65,12 @@ Future<void> _pump(WidgetTester tester, Widget child, {double width = 400}) {
   addTearDown(tester.view.reset);
   return tester.pumpWidget(
     ProviderScope(
-      overrides: const [],
+      // No app behind these rows: their mark reads nothing saved.
+      overrides: [
+        markSourcesProvider.overrideWithValue(
+          (flags: (busy: const {}, failed: const {}), paths: const {}, downloaded: const {}, saved: const {}, downloads: const {}),
+        ),
+      ],
       child: MaterialApp(
         theme: buildThemeFromColors(CcColors.notte, false),
         locale: const Locale('it'),
@@ -87,9 +94,9 @@ void main() {
     expect(find.text('Lucio Dalla'), findsOneWidget);
     expect(find.textContaining('·'), findsNothing);
     expect(find.text('Dalla'), findsNothing);
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_rounded), findsOneWidget);
     await _pump(tester, TrackRow(track: _track(), onTap: () {}));
-    expect(find.byIcon(Icons.favorite_rounded), findsNothing);
+    expect(markIcon(Icons.favorite_rounded), findsNothing);
   });
 
   testWidgets('EmptyState: top left, icon, one filled action', (tester) async {
@@ -104,7 +111,7 @@ void main() {
         onAction: () => taps++,
       ),
     );
-    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_border_rounded), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'A'));
     expect(taps, 1);
     expect(tester.getTopLeft(find.text('Niente qui')).dx, CcDims.margin);
@@ -232,7 +239,7 @@ void main() {
       tester,
       const Scaffold(body: PlaylistCover(size: 80, favorites: true)),
     );
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_rounded), findsOneWidget);
     await h.dispose(tester);
   });
 

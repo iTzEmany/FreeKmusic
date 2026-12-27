@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/mark_finder.dart';
 import '../support/app_harness.dart';
 import '../support/wait_until.dart';
 
@@ -236,7 +237,7 @@ void main() {
     await open(t, saved: const ['Alfa']);
     await t.enterText(find.byType(TextField), 'alf');
     await settle(t);
-    await t.tap(find.byTooltip('Rimuovi dalle radio salvate'));
+    await t.tap(markIcon(Icons.favorite_rounded));
     await settle(t);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Nessuna radio salvata'), findsOneWidget);

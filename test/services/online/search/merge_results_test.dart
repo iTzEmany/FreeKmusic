@@ -133,24 +133,23 @@ void main() {
     ]);
     SmartResult row(YtResult r, [MediaKind k = MediaKind.ytmSong]) => mergeResults([s(r, 0.9, k, 0)]).single;
 
-    test('same title and artist is owned whatever the length, and leaves the rows', () {
+    test('same title and artist is owned whatever the length', () {
       final owned = row(song('a', 'Born on the Bayou', secs: 231, artist: 'Creedence Clearwater Revival'));
       final other = row(song('b', 'Proud Mary', secs: 187, artist: 'Creedence Clearwater Revival'));
-      final r = withoutOwned([owned, other], library);
-      expect(r.kept, [other]);
-      expect(r.hiddenRows, [owned]);
+      expect(ownedMatch(owned, library), isNotNull);
+      expect(ownedMatch(other, library), isNull);
     });
 
-    test('another recording or another artist stays', () {
+    test('another recording or another artist is not owned', () {
       final live = row(song('a', 'Born On The Bayou (Live)', artist: 'Creedence Clearwater Revival'));
       final cover = row(song('b', 'Born On The Bayou', artist: 'Dr. John'));
-      expect(withoutOwned([live, cover], library).hiddenRows, isEmpty);
+      expect([live, cover].where((r) => ownedMatch(r, library) != null), isEmpty);
     });
 
     test('an upload «Artist - Title» from any channel is owned too', () {
       final up = row(video('v', 'Creedence Clearwater Revival - Born On The Bayou', channel: 'Some Channel'),
           MediaKind.ytVideo);
-      expect(ownedByLibrary(up, library), isTrue);
+      expect(ownedMatch(up, library), isNotNull);
     });
 
     test('the video already downloaded is owned: its file is the library track, else it stands alone', () {
@@ -164,14 +163,11 @@ void main() {
       final hit = ownedMatch(dl, LibraryIndex(const []), downloadPath: path);
       expect(hit, isNotNull);
       expect(hit!.track, isNull);
-      final r = withoutOwned([dl], LibraryIndex(const []), downloadPath: path);
-      expect(r.hiddenRows, [dl]);
-      expect(r.matches, isEmpty);
     });
 
-    test('an empty library hides nothing', () {
+    test('an empty library owns nothing', () {
       final r = row(song('a', 'Born On The Bayou', artist: 'Creedence Clearwater Revival'));
-      expect(withoutOwned([r], LibraryIndex(const [])).kept, [r]);
+      expect(ownedMatch(r, LibraryIndex(const [])), isNull);
     });
 
     test('only a song search looks at the library', () {

@@ -2573,7 +2573,6 @@
   "onlineNoneSure": "Aucun résultat sûr",
   "onlineInLibrary": "Dans votre bibliothèque",
   "onlineShowAllCount": "Tout afficher ({count})",
-  "onlineOwnedHidden": "{count, plural, =0{0 résultats déjà dans la bibliothèque masqués} one{1 résultat déjà dans la bibliothèque masqué} other{{count} résultats déjà dans la bibliothèque masqués}}",
   "onlineArtistSongs": "Titres de {artist}",
   "onlineFilterAll": "Toutes",
   "onlineFromSource": "Depuis {source}",
@@ -6812,5 +6811,22 @@
       }
     }
   },
-  "markFileKept": "Le fichier n’a pas été supprimé : il est en cours de lecture ou a changé"
+  "markFileKept": "Le fichier n’a pas été supprimé : il est en cours de lecture ou a changé",
+  "markWaitingStop": "Recherche des titres, {percent} % : touchez pour arrêter",
+  "@markWaitingStop": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "markNotFound": "{count, plural, =0{0 titre introuvable} one{{count} titre introuvable} other{{count} titres introuvables}}",
+  "@markNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "isFavoriteLabel": "dans les favoris"
 }

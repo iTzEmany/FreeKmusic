@@ -9,8 +9,6 @@ import '../../../l10n/l10n_ext.dart';
 import '../../../data/db/app_database.dart' show Track;
 import '../../../providers/library_providers.dart' show searchTracksProvider;
 import '../../../providers/settings_providers.dart';
-import '../../../providers/smart_search_providers.dart'
-    show ownedTracksProvider;
 import '../../../providers/library_mark_providers.dart';
 import '../../../core/online/yt_types.dart' show downloadIndexKey;
 import '../../../services/online/search/merge_results.dart';
@@ -37,38 +35,16 @@ String sourceName(AppLocalizations l, MediaKind k) => switch (k) {
 /// «Nella tua libreria» (D-399): up to three of the library's tracks for the
 /// text, «Mostra tutti (N)» for the rest. A tap plays the local file.
 class LibraryTracksSection extends ConsumerWidget {
-  const LibraryTracksSection({super.key, required this.query, this.owned});
+  const LibraryTracksSection({super.key, required this.query});
 
   final String query;
-
-  /// The library tracks of the hidden online rows the text search does not find
-  /// come after its results, so «N nascosti» does not stand alone on a short list.
-  final OwnedSplit? owned;
 
   static const _preview = 3;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final byText = ref.watch(searchTracksProvider(query)).value;
-    final o = owned;
-    final extra = o == null || o.matchIds.isEmpty
-        ? const <Track>[]
-        : ref.watch(ownedTracksProvider(o)).value ?? const <Track>[];
-    // The text search's order, which «Mostra tutti» shows too, so the preview is its
-    // first rows; hidden duplicates the text misses follow, in a fixed order.
-    final found = byText ?? const <Track>[];
-    final foundIds = {for (final t in found) t.id};
-    final missed =
-        [
-          for (final t in extra)
-            if (!foundIds.contains(t.id)) t,
-        ]..sort((a, b) {
-          final byTitle = a.title.toLowerCase().compareTo(
-            b.title.toLowerCase(),
-          );
-          return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
-        });
-    final tracks = [...found, ...missed];
+    final tracks = byText ?? const <Track>[];
     if (tracks.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
     final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
@@ -101,31 +77,6 @@ class LibraryTracksSection extends ConsumerWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// «N risultati già in libreria nascosti».
-class OwnedHiddenNote extends StatelessWidget {
-  const OwnedHiddenNote({super.key, required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      key: const ValueKey('online-owned-hidden'),
-      padding: const EdgeInsets.fromLTRB(
-        CcDims.margin,
-        0,
-        CcDims.margin,
-        CcDims.gap8,
-      ),
-      child: Text(
-        context.l10n.onlineOwnedHidden(count),
-        style: Theme.of(context).textTheme.bodySmall
-            ?.copyWith(color: context.cc.textMuted),
-      ),
     );
   }
 }
@@ -299,6 +250,7 @@ class SmartRow extends ConsumerWidget {
   const SmartRow({
     super.key,
     required this.row,
+    this.owned = false,
     required this.index,
     required this.selectionKey,
     required this.onArtistTap,
@@ -306,6 +258,9 @@ class SmartRow extends ConsumerWidget {
   });
 
   final SmartResult row;
+
+  /// Already in the library under another video: a check, never «+».
+  final bool owned;
   final int index;
   final String selectionKey;
   final void Function(YtmArtistRef artist)? onArtistTap;
@@ -325,7 +280,7 @@ class SmartRow extends ConsumerWidget {
         ?.copyWith(color: cc.textMuted);
     return OnlineSongRow(
       result: r,
-      mark: MarkSubject.online(r, keys: [r.indexKey, for (final id in row.ids) if (id != r.id) downloadIndexKey(r.source, id)]),
+      mark: MarkSubject.online(r, owned: owned, keys: [r.indexKey, for (final id in row.ids) if (id != r.id) downloadIndexKey(r.source, id)]),
       selecting: pick.selecting,
       selected: pick.selected,
       position: pick.position,

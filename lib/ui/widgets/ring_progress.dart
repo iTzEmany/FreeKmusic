@@ -443,7 +443,8 @@ class RingPainter extends CustomPainter {
     void draw(double from, double sweep, Color color, double width) =>
         canvas.drawArc(rect, from, sweep, false, line..color = color..strokeWidth = width);
     final p = _progress;
-    if (p == null) return draw(_start, _sweep, arc, stroke);
+    // No position: [live], the arc is full. A duration still unknown paints the thin track only.
+    if (p == null) return position == null ? draw(_start, _sweep, arc, stroke) : draw(_start, _sweep, rest, stroke / 2);
     final gap = gapFor(side, stroke);
     final a = _start + _sweep * p;
     final left = _start + _sweep - a - gap;

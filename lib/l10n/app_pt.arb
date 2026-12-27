@@ -2573,7 +2573,6 @@
   "onlineNoneSure": "Nenhum resultado seguro",
   "onlineInLibrary": "Na sua biblioteca",
   "onlineShowAllCount": "Mostrar tudo ({count})",
-  "onlineOwnedHidden": "{count, plural, =0{0 resultados já na biblioteca ocultos} one{1 resultado já na biblioteca oculto} other{{count} resultados já na biblioteca ocultos}}",
   "onlineArtistSongs": "Músicas de {artist}",
   "onlineFilterAll": "Todas",
   "onlineFromSource": "De {source}",
@@ -6812,5 +6811,22 @@
       }
     }
   },
-  "markFileKept": "O ficheiro não foi removido: está a tocar ou foi alterado"
+  "markFileKept": "O ficheiro não foi removido: está a tocar ou foi alterado",
+  "markWaitingStop": "A procurar as músicas, {percent}%: toque para parar",
+  "@markWaitingStop": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "markNotFound": "{count, plural, =0{0 músicas não encontradas} one{{count} música não encontrada} other{{count} músicas não encontradas}}",
+  "@markNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "isFavoriteLabel": "nos favoritos"
 }

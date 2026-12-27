@@ -2328,7 +2328,6 @@
   "onlineNoneSure": "No sure result",
   "onlineInLibrary": "In your library",
   "onlineShowAllCount": "Show all ({count})",
-  "onlineOwnedHidden": "{count, plural, one{1 result already in your library hidden} other{{count} results already in your library hidden}}",
   "onlineArtistSongs": "Tracks by {artist}",
   "onlineFilterAll": "All",
   "onlineFromSource": "From {source}",
@@ -6605,5 +6604,22 @@
       }
     }
   },
-  "markFileKept": "The file was not removed: it is playing or has changed"
+  "markFileKept": "The file was not removed: it is playing or has changed",
+  "markWaitingStop": "Finding the tracks, {percent}%: tap to stop",
+  "@markWaitingStop": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "markNotFound": "{count, plural, one{1 track not found} other{{count} tracks not found}}",
+  "@markNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "isFavoriteLabel": "in favourites"
 }

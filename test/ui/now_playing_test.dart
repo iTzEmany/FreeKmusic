@@ -36,6 +36,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/providers/karaoke_providers.dart';
 import 'package:codecore/providers/settings_providers.dart';
 import '../support/app_harness.dart';
+import '../support/mark_finder.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
@@ -71,7 +72,7 @@ void main() {
     await h.pump(tester, const NowPlayingScreen());
     expect(find.text('Song 0'), findsOneWidget);
     expect(find.text('Artist'), findsWidgets);
-    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_border_rounded), findsOneWidget);
     expect(find.byIcon(Icons.queue_music_rounded), findsOneWidget);
     expect(
       tester

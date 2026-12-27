@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/fake_share.dart';
 import '../support/wait_until.dart';
+import '../support/mark_finder.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   // In-process db and fakes: event-loop turns deliver the results, no clock needed.
@@ -423,7 +424,7 @@ void main() {
     await _settle(tester);
     expect(find.text('Preferiti'), findsWidgets);
     expect(find.text('Nessun preferito, per ora'), findsOneWidget);
-    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_border_rounded), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
     expect(find.byTooltip('Riproduci'), findsNothing);
     expect(tester.takeException(), isNull);

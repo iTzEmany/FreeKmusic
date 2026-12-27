@@ -63,8 +63,8 @@ class OnlineResults extends ConsumerStatefulWidget {
 
 class _OnlineResultsState extends ConsumerState<OnlineResults> {
   /// Picks are keyed by a number given to each result the first time it is seen
-  /// (any of its video ids finds it again), not by its place in the list: hiding
-  /// a row above (the library index changes) must not move the picks.
+  /// (any of its video ids finds it again), not by its place in the list, which
+  /// changes as the sources answer.
   static final _selectionKey = SelectionKey.online.key;
   final _slots = <String, int>{};
   SmartSearchRequest? _request;
@@ -278,11 +278,11 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
 
   /// Starts a download for each picked row that is not already in the library
   /// or on its way.
-  void _downloadSelection(Map<int, SmartResult> bySlot) {
+  void _downloadSelection(Map<int, SmartResult> bySlot, Set<String> owned) {
     final picked = ref.read(selectionProvider(_selectionKey));
     startOnlineDownloads(context, ref, [
       for (final i in picked.orderedIds)
-        if (bySlot[i] case final r?) r.primary,
+        if (bySlot[i] case final r? when !owned.contains(r.primary.id)) r.primary,
     ]);
     ref.read(selectionProvider(_selectionKey).notifier).clear();
   }
@@ -311,13 +311,10 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
         ? null
         : ref.watch(smartSearchProvider(request));
     final s = async?.value;
-    // D-399: songs the library already has leave the online rows (the split is
-    // worked out once per result; until the index is ready nothing is hidden).
     final inLibrary = s != null && s.showsLibrary;
-    final owned = s == null ? null : ref.watch(ownedSplitProvider(s));
-    final bestRows = owned?.best ?? s?.best ?? const <SmartResult>[];
-    final othersRows = owned?.others ?? s?.others ?? const <SmartResult>[];
-    final hidden = owned?.hidden ?? 0;
+    final owned = s == null ? const <String>{} : ref.watch(ownedRowsProvider(s));
+    final bestRows = s?.best ?? const <SmartResult>[];
+    final othersRows = s?.others ?? const <SmartResult>[];
     final all = [...bestRows, ...othersRows];
     final autoId = _autoPlayId;
     if (autoId != null && s != null) {
@@ -369,7 +366,7 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
           icon: Icon((ref.read(libraryAdderProvider).streaming ? CatalogAction.library : CatalogAction.download).icon),
           onPressed: () => _downloadSelection({
             for (var i = 0; i < all.length; i++) slots[i]: all[i],
-          }),
+          }, owned),
         ),
       ],
       child: Column(
@@ -405,11 +402,10 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
               SourceFilterChips(filter: _filter, onPick: _pickFilter),
             Expanded(
               child: error != null && all.isEmpty
-                  ? _withLibrary(s, owned, OnlineErrorView(error: error, retry: retry))
-                  : s != null && all.isEmpty && hidden == 0 && s.card == null && !s.loading
+                  ? _withLibrary(s, OnlineErrorView(error: error, retry: retry))
+                  : s != null && all.isEmpty && s.card == null && !s.loading
                   ? _withLibrary(
                       s,
-                      owned,
                       EmptyState(icon: Icons.smart_display, message: l.ytNoResults),
                     )
                   : RefreshIndicator(
@@ -433,10 +429,10 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
 
   /// A song search shows what the library has even with nothing (or an error)
   /// from online.
-  Widget _withLibrary(SmartSearchState? s, OwnedSplit? owned, Widget child) =>
+  Widget _withLibrary(SmartSearchState? s, Widget child) =>
       s == null || !s.showsLibrary
           ? child
-          : ListView(children: [LibraryTracksSection(query: s.query, owned: owned), child]);
+          : ListView(children: [LibraryTracksSection(query: s.query), child]);
 
   Widget _list(
     SmartSearchState s,
@@ -444,7 +440,7 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
     List<(int, SmartResult)> others,
     bool selecting, {
     required bool showLibrary,
-    required OwnedSplit? owned,
+    required Set<String> owned,
   }) {
     final l = context.l10n;
     var n = 0;
@@ -455,6 +451,7 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
         SmartRow(
           key: ValueKey('row-${r.primary.id}'),
           row: r,
+          owned: owned.contains(r.primary.id),
           index: i,
           selectionKey: _selectionKey,
           onArtistTap: _openArtist,
@@ -465,7 +462,7 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
 
     final card = s.card;
     // Above every online row, the cards and the Artists and Albums rows too (D-399).
-    final children = <Widget>[if (showLibrary) LibraryTracksSection(query: s.query, owned: owned)];
+    final children = <Widget>[if (showLibrary) LibraryTracksSection(query: s.query)];
     switch (card) {
       case TopArtist(:final artist):
         children.add(
@@ -532,10 +529,6 @@ class _OnlineResultsState extends ConsumerState<OnlineResults> {
       );
       if (_othersOpen) children.addAll(others.map(row));
     }
-    // At the end, where the total of the page makes sense; under a source
-    // filter only the hidden rows of that source count.
-    final hiddenShown = owned?.hiddenRows.where(_shows).length ?? 0;
-    if (hiddenShown > 0) children.add(OwnedHiddenNote(count: hiddenShown));
     return EntranceScope(
       // A new search is a new list: its rows come in again.
       key: ValueKey(_serial),

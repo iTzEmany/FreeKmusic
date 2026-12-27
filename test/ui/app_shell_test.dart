@@ -43,6 +43,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/mark_finder.dart';
 
 void _phone(WidgetTester tester) {
   tester.view.physicalSize = const Size(400, 800);
@@ -503,7 +504,7 @@ void main() {
     await _settle(tester);
     expect(h.handler.currentTrack?.title, 'Song 1');
     expect(find.byType(MiniPlayer), findsOneWidget);
-    expect(find.byIcon(Icons.favorite_border_rounded), findsWidgets);
+    expect(markIcon(Icons.favorite_border_rounded), findsWidgets);
     expect(find.byIcon(Icons.devices_rounded), findsOneWidget);
     await tester.tap(find.byIcon(Icons.devices_rounded));
     await _settle(tester);

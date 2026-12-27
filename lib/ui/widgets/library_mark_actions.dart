@@ -21,13 +21,17 @@ import 'show_msg.dart';
 /// «Salva in libreria» did (a download in device mode); a [collection] (an album or playlist header, even
 /// with one song missing) saves without files.
 /// Everything is read from the container: the row or the page may be gone when it ends.
-Future<void> saveToLibraryMark(BuildContext context, List<MarkSubject> subjects, {bool collection = false}) async {
+/// [missing] songs of the list had no match online: the message counts them.
+Future<void> saveToLibraryMark(BuildContext context, List<MarkSubject> subjects, {bool collection = false, int missing = 0}) async {
   final c = ProviderScope.containerOf(context);
   final messenger = ScaffoldMessenger.of(context);
   final l = context.l10n;
   final flags = c.read(markFlagsProvider.notifier);
   final todo = [for (final s in subjects) if (!c.read(markFlagsProvider).busy.contains(s.id)) s];
-  if (todo.isEmpty) return;
+  if (todo.isEmpty) {
+    if (missing > 0) showMsgOn(messenger, l.markNotFound(missing));
+    return;
+  }
   flags.start([for (final s in todo) s.id]);
   final done = <String>[], failed = <String>[], retried = <String>[];
   var downloads = 0;
@@ -37,8 +41,8 @@ Future<void> saveToLibraryMark(BuildContext context, List<MarkSubject> subjects,
       final r = s.result;
       final bool? now;
       // A failed download is tried again, also from a header; «Annulla» then only stops it.
-      final retry = r != null &&
-          c.read(downloadsProvider).any((d) => d.status == DownloadStatus.failed && s.keys.contains(d.result.indexKey));
+      // The latest item of each key, as the mark reads it: an old failure left in the queue does not count.
+      final retry = r != null && s.keys.any((k) => c.read(markSourcesProvider).downloads[k]?.status == DownloadStatus.failed);
       if (retry) {
         now = await adder.download(r);
       } else if (s.add case final add?) {
@@ -75,7 +79,7 @@ Future<void> saveToLibraryMark(BuildContext context, List<MarkSubject> subjects,
   if (!messenger.mounted) return;
   showMsgOn(
     messenger,
-    text,
+    [text, if (missing > 0) l.markNotFound(missing)].join('\n'),
     action: undo
         ? SnackBarAction(label: l.undo, onPressed: () => fireAndLog(_undoSave(c, done, retried, messenger, l), 'undo save'))
         : null,
@@ -138,6 +142,8 @@ Future<void> removeFromLibraryMark(BuildContext context, List<MarkSubject> subje
       if (!ok) return;
     }
     final r = await _drop(c, [for (final keys in songs) ...keys]);
+    // A removed song starts again from «+», not from its old failed download.
+    c.read(downloadsProvider.notifier).forgetFailed(r.removed.toSet());
     if (!messenger.mounted) return;
     final gone = songs.where((keys) => keys.any(r.removed.contains)).length;
     final text = [

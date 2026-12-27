@@ -4353,17 +4353,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String onlineOwnedHidden(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count risultati già in libreria nascosti',
-      one: '1 risultato già in libreria nascosto',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String onlineArtistSongs(String artist) {
     return 'Brani di $artist';
   }
@@ -12107,4 +12096,23 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get markFileKept =>
       'Il file non è stato rimosso: è in riproduzione o è cambiato';
+
+  @override
+  String markWaitingStop(int percent) {
+    return 'Cerco le canzoni, $percent %: tocca per fermare';
+  }
+
+  @override
+  String markNotFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani non trovati',
+      one: '1 brano non trovato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get isFavoriteLabel => 'nei preferiti';
 }

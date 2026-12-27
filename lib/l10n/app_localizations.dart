@@ -6768,12 +6768,6 @@ abstract class AppLocalizations {
   /// **'Mostra tutti ({count})'**
   String onlineShowAllCount(int count);
 
-  /// No description provided for @onlineOwnedHidden.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 risultato già in libreria nascosto} other{{count} risultati già in libreria nascosti}}'**
-  String onlineOwnedHidden(int count);
-
   /// No description provided for @onlineArtistSongs.
   ///
   /// In it, this message translates to:
@@ -18681,6 +18675,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il file non è stato rimosso: è in riproduzione o è cambiato'**
   String get markFileKept;
+
+  /// No description provided for @markWaitingStop.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerco le canzoni, {percent} %: tocca per fermare'**
+  String markWaitingStop(int percent);
+
+  /// No description provided for @markNotFound.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano non trovato} other{{count} brani non trovati}}'**
+  String markNotFound(int count);
+
+  /// No description provided for @isFavoriteLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'nei preferiti'**
+  String get isFavoriteLabel;
 }
 
 class _AppLocalizationsDelegate

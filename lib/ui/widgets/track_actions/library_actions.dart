@@ -147,7 +147,7 @@ List<TrackActionGroup> trackActions(
     TrackActionGroup(l.groupGoTo, [
       TrackAction(Icons.album_outlined, l.goToAlbum, goToAlbum, onOnlineEntry: true),
       if ((track.artist ?? '').trim().isNotEmpty)
-        TrackAction(Icons.person_outline_rounded, l.goToArtist, goToArtist, onOnlineEntry: true),
+        TrackAction(Icons.person_outline_rounded, l.goToArtist, goToArtist),
       if (kEnableYoutube && (track.artist ?? '').trim().isNotEmpty)
         TrackAction(
           Icons.smart_display_rounded,

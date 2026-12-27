@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
 import '../support/wait_until.dart';
+import '../support/mark_finder.dart';
 
 final _album = YtmAlbum(
   browseId: 'MPREb_wall',
@@ -161,12 +162,12 @@ void main() {
           (await h.db.select(h.db.tracks).get()).where((t) => t.saved).length,
         ]))!;
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the album is favourited');
+    await pumpUntil(tester, () => markIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the album is favourited');
     await tester.pumpAndSettle();
     expect(await counts(), [1, 2]);
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_rounded), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isEmpty, reason: 'the favourite is dropped');
+    await pumpUntil(tester, () => markIcon(Icons.favorite_rounded).evaluate().isEmpty, reason: 'the favourite is dropped');
     await tester.pumpAndSettle();
     expect(await counts(), [0, 2]);
     await h.dispose(tester);

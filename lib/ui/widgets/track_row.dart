@@ -163,11 +163,19 @@ class _TrackRowState extends State<TrackRow> {
   /// Columns (# · title · album · duration) only when the row itself is wide
   /// enough: the desktop side panel is 320 px inside a wide window.
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) => _row(context, trackRowWide(context, c.maxWidth)),
-  );
+  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width < CcDims.wideBreakpoint
+      // A phone is never wide: no layout callback per row while scrolling.
+      ? _row(context, false)
+      : LayoutBuilder(builder: (context, c) => _row(context, trackRowWide(context, c.maxWidth)));
 
-  Widget _titleBlock(BuildContext context, String titleSub, bool saved) {
+  /// The «+»/check is on the cover (or the number): it already says «streaming».
+  bool get _marked => !widget.selectionMode && widget.variant != TrackRowVariant.pick;
+
+  /// Wide library rows have the heart in a column of the tail; elsewhere it leads the subtitle.
+  bool _subtitleHeart(bool wide) =>
+      widget.track.isFavorite && (!wide || widget.variant == TrackRowVariant.queue || widget.variant == TrackRowVariant.pick);
+
+  Widget _titleBlock(BuildContext context, String titleSub, bool saved, bool heart) {
     final cc = context.cc;
     final theme = Theme.of(context);
     final t = widget.track;
@@ -179,24 +187,30 @@ class _TrackRowState extends State<TrackRow> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Flexible(
-                child: MatchText(
-                  t.title,
-                  widget.highlight,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: titleStyle,
+          if (saved && !_marked)
+            Row(
+              children: [
+                Flexible(
+                  child: MatchText(t.title, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
                 ),
-              ),
-              if (saved) ...[
                 const SizedBox(width: CcDims.gap4),
                 Icon(Icons.cloud_outlined, size: 14, color: cc.textMuted),
               ],
-            ],
-          ),
-          if (titleSub.isNotEmpty) _subtitleLine(context, titleSub, theme.textTheme.bodyMedium),
+            )
+          else
+            MatchText(t.title, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+          if (heart)
+            Row(
+              children: [
+                Icon(Icons.favorite_rounded, size: 14, color: cc.accent),
+                if (titleSub.isNotEmpty) ...[
+                  const SizedBox(width: CcDims.gap4),
+                  Expanded(child: _subtitleLine(context, titleSub, theme.textTheme.bodyMedium)),
+                ],
+              ],
+            )
+          else if (titleSub.isNotEmpty)
+            _subtitleLine(context, titleSub, theme.textTheme.bodyMedium),
         ],
       ),
     );
@@ -318,7 +332,7 @@ class _TrackRowState extends State<TrackRow> {
               ),
             ),
           ),
-        _trailing(context, false),
+        _trailing(context),
       ],
     );
   }
@@ -332,7 +346,7 @@ class _TrackRowState extends State<TrackRow> {
     final cover = widget.compact ? 40.0 : 48.0;
     // A saved stream (D-607): the cloud, and its words for the screen reader.
     final saved = t.kind == kStreamKind && t.saved;
-    final titleBlock = _titleBlock(context, titleSub, saved);
+    final titleBlock = _titleBlock(context, titleSub, saved, _subtitleHeart(wide && widget.variant != TrackRowVariant.pick));
 
     final Widget row;
     if (wide && widget.variant != TrackRowVariant.pick) {
@@ -359,6 +373,7 @@ class _TrackRowState extends State<TrackRow> {
           label: [
             t.title,
             if (subtitle.isNotEmpty) subtitle,
+            if (t.isFavorite) context.l10n.isFavoriteLabel,
             if (saved) context.l10n.storageModeStream,
             if (widget.times > 1) context.l10n.historyRepeatLabel(widget.times),
           ].join(', '),

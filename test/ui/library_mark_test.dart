@@ -16,6 +16,7 @@ import 'package:codecore/services/online/ytdlp/download_index.dart';
 import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/widgets/library_mark.dart';
+import 'package:codecore/ui/widgets/library_mark_actions.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
+import '../support/mark_finder.dart';
 
 /// «Libera spazio» without files: the row becomes a saved stream, as the real one leaves it; [keep]
 /// leaves the file there. (The real service is covered by `free_space_test`.)
@@ -99,6 +101,10 @@ class _Downloads extends DownloadsNotifier {
 
   @override
   void cancel(int id) => cancelled.add(id);
+
+  @override
+  void forgetFailed(Set<String> keys) =>
+      state = [for (final d in state) if (d.status != DownloadStatus.failed || !keys.contains(d.result.indexKey)) d];
 }
 
 class _FailingAdder implements LibraryAdder {
@@ -154,14 +160,14 @@ void main() {
   testWidgets('«+» saves once however fast it is tapped, «Annulla» takes it back after the page is gone', (t) async {
     final h = await create(t);
     final page = await show(t, h, online(_a));
-    expect(find.byIcon(Icons.add_circle_outline_rounded), findsOneWidget);
+    expect(markIcon(Icons.add_circle_outline_rounded), findsOneWidget);
 
     await t.tap(find.byType(LibraryMark));
     await t.tap(find.byType(LibraryMark), warnIfMissed: false);
     await settle(t);
     expect((await row(h, _a.id)).saved, isTrue);
     expect((await h.db.select(h.db.tracks).get()), hasLength(1));
-    expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
+    expect(markIcon(Icons.check_circle_outline_rounded), findsOneWidget);
     expect(find.text('Aggiunto alla libreria'), findsOneWidget);
 
     page.value = false;
@@ -202,7 +208,7 @@ void main() {
     final track = (await h.db.select(h.db.tracks).get()).single;
     await show(t, h, TrackMark(track: track, child: const SizedBox.square(dimension: 48)));
 
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(markIcon(Icons.check_circle_rounded), findsOneWidget);
     final sem = t.ensureSemantics();
     await t.pump();
     final node = t.getSemantics(find.bySemanticsLabel('In Libreria e sul dispositivo'));
@@ -277,7 +283,7 @@ void main() {
     await t.tap(find.byIcon(Icons.add_rounded));
     await settle(t);
     expect(find.text('2 brani aggiunti alla libreria'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
+    expect(markIcon(Icons.check_circle_outline_rounded), findsOneWidget);
 
     await t.tap(find.text('Annulla'));
     await settle(t);
@@ -293,7 +299,7 @@ void main() {
     await show(t, h, online(_a), extra: [libraryAdderProvider.overrideWithValue(adder)]);
     await t.tap(find.byType(LibraryMark));
     await settle(t);
-    expect(find.byIcon(Icons.error_rounded), findsOneWidget);
+    expect(markIcon(Icons.error_rounded), findsOneWidget);
     await t.tap(find.byType(LibraryMark));
     await settle(t);
     expect(adder.calls, 2);
@@ -312,7 +318,7 @@ void main() {
     await h.pump(t, const NowPlayingScreen());
     await settle(t);
     final mark = find.descendant(of: find.byType(NowPlayingScreen), matching: find.byType(LibraryMark));
-    final heart = find.byIcon(Icons.favorite_border_rounded);
+    final heart = markIcon(Icons.favorite_border_rounded);
     expect(mark, findsOneWidget);
     expect(t.getCenter(mark).dx, lessThan(t.getCenter(heart).dx));
     expect(t.getCenter(mark).dy, t.getCenter(heart).dy);
@@ -487,7 +493,7 @@ void main() {
     await StreamRowRepository(h.db).saveStream(_a);
     final downloads = _Downloads(const [DownloadItem(id: 1, result: _a, status: DownloadStatus.failed)]);
     await show(t, h, header([subject(_a)]), extra: [downloadsProvider.overrideWith(() => downloads)]);
-    expect(find.byIcon(Icons.error_rounded), findsOneWidget);
+    expect(markIcon(Icons.error_rounded), findsOneWidget);
     await t.tap(badge());
     await settle(t);
     expect(downloads.added, [_a.id]);
@@ -495,6 +501,32 @@ void main() {
     await settle(t);
     expect(downloads.cancelled, contains(2)); // the new job (the failed one ignores it)
     expect((await row(h, _a.id)).saved, isTrue);
+    await h.dispose(t);
+  });
+
+  testWidgets('an old failed download does not turn a later «+» into a download', (t) async {
+    final h = await create(t);
+    final downloads = _Downloads(const [
+      DownloadItem(id: 1, result: _a, status: DownloadStatus.failed),
+      DownloadItem(id: 3, result: _a, status: DownloadStatus.cancelled),
+    ]);
+    await show(t, h, online(_a), extra: [downloadsProvider.overrideWith(() => downloads)]);
+    await t.tap(find.byType(LibraryMark));
+    await settle(t);
+    expect(downloads.added, isEmpty);
+    expect((await row(h, _a.id)).saved, isTrue);
+    await h.dispose(t);
+  });
+
+  testWidgets('removing a song forgets its failed download, the mark goes back to «+»', (t) async {
+    final h = await create(t);
+    await StreamRowRepository(h.db).saveStream(_a);
+    final downloads = _Downloads(const [DownloadItem(id: 1, result: _a, status: DownloadStatus.failed)]);
+    await show(t, h, online(_a), extra: [downloadsProvider.overrideWith(() => downloads)]);
+    final context = t.element(find.byType(LibraryMark));
+    unawaited(removeFromLibraryMark(context, [MarkSubject.online(_a)]));
+    await settle(t);
+    expect(markIcon(Icons.add_circle_outline_rounded), findsOneWidget);
     await h.dispose(t);
   });
 
@@ -558,8 +590,8 @@ void main() {
       LibraryMark(subjects: [MarkSubject.online(_a, owned: true)], child: const SizedBox.square(dimension: 48)),
       LibraryMark(readOnly: true, subjects: [subject(_b)], child: const SizedBox.square(dimension: 48)),
     ]));
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
+    expect(markIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(markIcon(Icons.check_circle_outline_rounded), findsOneWidget);
     for (final g in t.widgetList<GestureDetector>(find.byType(GestureDetector))) {
       expect(g.onTap, isNull);
     }

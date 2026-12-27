@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/db/app_database.dart' show Track;
 import '../services/online/catalog/collection_matcher.dart';
 import '../services/online/search/merge_results.dart';
 import '../services/online/net/request_budget.dart';
@@ -12,6 +11,7 @@ import 'library_providers.dart' show artistsProvider, libraryIndexProvider;
 import 'settings_providers.dart' show settingsProvider;
 import 'youtube_providers.dart';
 import 'ytm_catalog_providers.dart';
+import '../core/online/yt_types.dart' show YtResult;
 
 /// The pauses of the sources that said «too many requests», kept for the session.
 final sourceCooldownProvider = Provider<SourceCooldown>((ref) => SourceCooldown());
@@ -77,20 +77,16 @@ final smartSearchProvider = StreamProvider.autoDispose
       );
 });
 
-/// D-399: the page without the songs the library already has (or has
-/// downloaded), worked out once per result and per read of the library or of the
-/// download index (the key is the state itself), not at every build. Null while
-/// the library index is not ready or the page is not a song search.
-final ownedSplitProvider = Provider.autoDispose.family<OwnedSplit?, SmartSearchState>((ref, s) {
-  if (!s.showsLibrary) return null;
+/// D-389: the results (by primary id) that are already a song of the library or a download, whatever the video.
+/// They stay listed, with their check. Worked out once per result (the key is the state itself), not per row.
+final ownedRowsProvider = Provider.autoDispose.family<Set<String>, SmartSearchState>((ref, s) {
+  if (!s.showsLibrary) return const {};
   final index = ref.watch(libraryIndexProvider).value;
-  if (index == null) return null;
+  if (index == null) return const {};
   final downloads = ref.watch(downloadIndexProvider).value;
-  return OwnedSplit(s.best, s.others, index,
-      downloadPath: (r) => downloads?.pathFor(r.id, source: r.source));
+  String? path(YtResult r) => downloads?.pathFor(r.id, source: r.source);
+  return {
+    for (final r in [...s.best, ...s.others])
+      if (ownedMatch(r, index, downloadPath: path) != null) r.primary.id,
+  };
 });
-
-/// The library tracks the hidden online rows stand for.
-final ownedTracksProvider = FutureProvider.autoDispose.family<List<Track>, OwnedSplit>(
-  (ref, owned) => ref.watch(trackRepositoryProvider).getByIds(owned.matchIds),
-);

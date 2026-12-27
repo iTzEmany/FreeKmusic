@@ -53,7 +53,10 @@ extension _TrackRowLeading on _TrackRowState {
         position: widget.selectedPosition,
         size: album ? 32 : cover,
       );
-      return album ? box : _coverWithBox(context, cover, box);
+      if (album) return box;
+      final picked = _coverWithBox(context, cover, box);
+      // The compact cover keeps the 48 dp box of its mark, so the title does not move.
+      return cover < CcDims.gap48 ? SizedBox.square(dimension: CcDims.gap48, child: Center(child: picked)) : picked;
     }
     if (widget.variant == TrackRowVariant.album) {
       final n = t.trackNumber;

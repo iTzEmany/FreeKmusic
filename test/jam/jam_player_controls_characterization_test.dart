@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
+import '../support/mark_finder.dart';
 
 class _FakeJam extends JamController {
   _FakeJam(this.initial);
@@ -72,7 +73,7 @@ void main() {
       expect(find.byType(ShuffleModeButton), findsNothing);
       expect(find.byTooltip('Casuale'), findsOneWidget);
       expect(find.byIcon(Icons.repeat_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+      expect(markIcon(Icons.favorite_border_rounded), findsOneWidget);
       expect(find.byTooltip('Brano precedente'), findsOneWidget);
       expect(find.byTooltip('Brano successivo'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());

@@ -4364,17 +4364,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String onlineOwnedHidden(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count resultados que ya están en la biblioteca, ocultos',
-      one: '1 resultado que ya está en la biblioteca, oculto',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String onlineArtistSongs(String artist) {
     return 'Canciones de $artist';
   }
@@ -11780,7 +11769,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get radioSavedNoneMatchHelp =>
-      'Solo busco entre las radios guardadas. Para encontrar otras usa Buscar.';
+      'Solo busco entre las emisoras guardadas. Para encontrar otras usa Buscar.';
 
   @override
   String radioSearchInSearch(String query) {
@@ -12138,4 +12127,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get markFileKept =>
       'El archivo no se ha quitado: está sonando o ha cambiado';
+
+  @override
+  String markWaitingStop(int percent) {
+    return 'Buscando las canciones, $percent %: toca para parar';
+  }
+
+  @override
+  String markNotFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones no encontradas',
+      one: '1 canción no encontrada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get isFavoriteLabel => 'en favoritos';
 }

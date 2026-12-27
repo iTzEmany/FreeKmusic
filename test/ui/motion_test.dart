@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/spin_support.dart';
+import '../support/mark_finder.dart';
 
 Widget _app(Widget child, {bool reduce = false}) => MaterialApp(
       home: MediaQuery(
@@ -69,7 +70,7 @@ void main() {
     expect(scale(), greaterThan(1.1));
     await tester.pump(const Duration(milliseconds: 200));
     expect(scale(), 1);
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_rounded), findsOneWidget);
   });
 
   group('with «Riduci animazioni» nothing moves', () {

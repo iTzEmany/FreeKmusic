@@ -18,6 +18,7 @@ import 'offline_choice.dart';
 import 'play_buttons.dart';
 import 'shuffle_button.dart';
 import 'action_catalog.dart';
+import 'cover_badge.dart';
 import 'cc_sheet.dart';
 
 /// Page of one collection (album, artist, playlist, favourites): a pinned bar
@@ -227,7 +228,7 @@ List<Widget> collectionActions(
         ),
       ),
     if (onFavorite != null)
-      _FavoriteButton(favorite: favorite, enabled: favoriteEnabled, onFavorite: onFavorite),
+      FavoriteButton(favorite: favorite, enabled: favoriteEnabled, onFavorite: onFavorite),
     if (onShare != null)
       SizedBox.square(
         dimension: 48,
@@ -273,17 +274,18 @@ List<Widget> collectionActions(
 
 /// The heart of a collection: one toggle at a time (a second tap while it runs is ignored), a snackbar with
 /// «Annulla» only when the favourite really changed.
-class _FavoriteButton extends ConsumerStatefulWidget {
-  const _FavoriteButton({required this.favorite, required this.enabled, required this.onFavorite});
+class FavoriteButton extends ConsumerStatefulWidget {
+  const FavoriteButton({super.key, required this.favorite, this.enabled = true, required this.onFavorite, this.badge = false});
 
-  final bool favorite, enabled;
+  /// [badge]: the 48 dp badge on a big cover (a podcast), else a button of the action row.
+  final bool favorite, enabled, badge;
   final Future<bool> Function()? onFavorite;
 
   @override
-  ConsumerState<_FavoriteButton> createState() => _FavoriteButtonState();
+  ConsumerState<FavoriteButton> createState() => _FavoriteState();
 }
 
-class _FavoriteButtonState extends ConsumerState<_FavoriteButton> {
+class _FavoriteState extends ConsumerState<FavoriteButton> {
   bool _busy = false;
 
   Future<void> _tap() async {
@@ -323,15 +325,14 @@ class _FavoriteButtonState extends ConsumerState<_FavoriteButton> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final fav = widget.favorite;
-    return SizedBox.square(
-      dimension: 48,
-      child: IconButton(
-        key: const ValueKey('collection-favorite'),
-        onPressed: widget.enabled ? _tap : null,
-        tooltip: fav ? l.removeFromFavorites : l.bulkAddToFavorites,
-        icon: Icon(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded),
-      ),
+    final button = IconButton(
+      key: const ValueKey('collection-favorite'),
+      onPressed: widget.enabled ? _tap : null,
+      tooltip: fav ? l.removeFromFavorites : l.bulkAddToFavorites,
+      icon: Icon(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded),
+      color: widget.badge && fav ? context.cc.accent : null,
     );
+    return widget.badge ? HeaderBadge(child: button) : SizedBox.square(dimension: 48, child: button);
   }
 }
 

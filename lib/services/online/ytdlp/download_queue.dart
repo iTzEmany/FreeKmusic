@@ -225,6 +225,12 @@ class DownloadQueue {
     }
   }
 
+  /// Drops the failed items of [keys].
+  void forgetFailed(Set<String> keys) {
+    _items.removeWhere((_, e) => e.status == DownloadStatus.failed && keys.contains(e.result.indexKey));
+    _emit();
+  }
+
   void clearFinished() {
     _items.removeWhere((_, e) =>
         e.status == DownloadStatus.done ||

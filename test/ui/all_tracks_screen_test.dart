@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/mark_finder.dart';
 
 // Selection, search, sort and drag are covered in selection_lists_test and
 // track_drag_test; this file pins what the header buttons and a row tap start.
@@ -43,7 +44,7 @@ Future<Harness> _open(
 }
 
 
-/// A saved stream row (D-607): shown with the cloud, in the «In streaming» filter only.
+/// A saved stream row (D-607): shown with the outlined check, in the «In streaming» filter only.
 Future<void> _insertSaved(Harness h) => h.db.into(h.db.tracks).insert(
   TracksCompanion.insert(
     path: 'stream:youtube:cloud1',
@@ -86,7 +87,7 @@ Future<List<String>> _queueTitles(WidgetTester t, Harness h) async {
 }
 
 void main() {
-  testWidgets('the filter keeps the files or the saved streams; the cloud and the filter have their words', (tester) async {
+  testWidgets('the filter keeps the files or the saved streams; the stream row and the filter have their words', (tester) async {
     final sem = tester.ensureSemantics();
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
@@ -96,7 +97,9 @@ void main() {
     await h.pump(tester, const AllTracksScreen());
     await _settle(tester);
     expect(find.byType(TrackRow), findsNWidgets(5));
-    expect(find.byIcon(Icons.cloud_outlined), findsOneWidget);
+    // The mark's outlined check says «streaming»: no cloud beside the title (270).
+    expect(find.byIcon(Icons.cloud_outlined), findsNothing);
+    expect(markIcon(Icons.check_circle_outline_rounded), findsOneWidget);
     expect(find.bySemanticsLabel('Cloud Song, Cloud Artist, In streaming'), findsOneWidget);
     expect(find.bySemanticsLabel('Filtro della libreria'), findsOneWidget);
     await tester.tap(find.text('In streaming'));
@@ -106,7 +109,7 @@ void main() {
     await tester.tap(find.text('Sul dispositivo'));
     await _settle(tester);
     expect(find.byType(TrackRow), findsNWidgets(4));
-    expect(find.byIcon(Icons.cloud_outlined), findsNothing);
+    expect(markIcon(Icons.check_circle_outline_rounded), findsNothing);
     await tester.tap(find.text('Tutti'));
     await _settle(tester);
     expect(find.byType(TrackRow), findsNWidgets(5));

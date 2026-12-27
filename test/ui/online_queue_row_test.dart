@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/temp_dir.dart';
+import '../support/mark_finder.dart';
 
 class _Handler implements CodecoreAudioHandler {
   _Handler(this.libraryIdOf);
@@ -213,7 +214,7 @@ void main() {
       tester,
       Scaffold(body: LiveTrackRow(track: track, variant: TrackRowVariant.queue, onTap: () {})),
     );
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(markIcon(Icons.check_circle_rounded), findsOneWidget);
     final sem = tester.ensureSemantics();
     await tester.pump();
     expect(find.bySemanticsLabel(RegExp('In Libreria e sul dispositivo')), findsOneWidget);

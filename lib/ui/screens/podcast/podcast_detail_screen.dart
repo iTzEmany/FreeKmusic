@@ -214,18 +214,26 @@ class _PodcastDetailScreenState extends ConsumerState<PodcastDetailScreen> {
       child: CollectionScaffold(
         title: podcast.title,
         name: podcast.title,
-        cover: (size) => CoverImage(
-          coverKey: podcast.coverKey,
-          size: size,
-          radius: CcDims.rGrid,
+        // The heart is the badge on the cover, like the «+» of an album.
+        cover: (size) => Stack(
+          children: [
+            CoverImage(coverKey: podcast.coverKey, size: size, radius: CcDims.rGrid),
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: FavoriteButton(
+                badge: true,
+                favorite: ref.watch(isFavoriteCollectionProvider((kind: favoritePodcastKind, key: podcast.feedUrl))).value ?? false,
+                onFavorite: () async {
+                  await ref.read(toggleFavoriteCollectionProvider)(favoritePodcastKind, podcast.feedUrl);
+                  return true;
+                },
+              ),
+            ),
+          ],
         ),
         subtitle: podcast.author == null ? null : Text(podcast.author!),
         meta: when,
-        favorite: ref.watch(isFavoriteCollectionProvider((kind: favoritePodcastKind, key: podcast.feedUrl))).value ?? false,
-        onFavorite: () async {
-          await ref.read(toggleFavoriteCollectionProvider)(favoritePodcastKind, podcast.feedUrl);
-          return true;
-        },
         menu: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -16,6 +16,7 @@ import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
 import '../support/wait_until.dart';
 import 'package:codecore/ui/widgets/library_mark.dart';
+import '../support/mark_finder.dart';
 final _album = YtmAlbum(
   browseId: 'MPREb_wall',
   title: 'The Wall',
@@ -103,14 +104,14 @@ void main() {
 
   testWidgets('album page: the header check takes back what the header «+» saved', (tester) async {
     final h = await show(tester, mode: StorageMode.stream);
-    await tester.tap(find.descendant(of: marks(MarkLook.header), matching: find.byIcon(Icons.add_circle_outline_rounded)));
+    await tester.tap(find.descendant(of: marks(MarkLook.header), matching: markIcon(Icons.add_circle_outline_rounded)));
     await settle(tester);
     expect(await saved(tester, h), [true, true]);
-    expect(find.descendant(of: marks(MarkLook.header), matching: find.byIcon(Icons.check_circle_outline_rounded)), findsOneWidget);
+    expect(find.descendant(of: marks(MarkLook.header), matching: markIcon(Icons.check_circle_outline_rounded)), findsOneWidget);
     ScaffoldMessenger.of(tester.element(find.byType(OnlineAlbumScreen))).clearSnackBars();
     await settle(tester);
 
-    await tester.tap(find.descendant(of: marks(MarkLook.header), matching: find.byIcon(Icons.check_circle_outline_rounded)));
+    await tester.tap(find.descendant(of: marks(MarkLook.header), matching: markIcon(Icons.check_circle_outline_rounded)));
     await settle(tester);
     // A later fix asks before removing several songs: confirm if it does.
     if (find.text('Rimuovi').evaluate().isNotEmpty) {

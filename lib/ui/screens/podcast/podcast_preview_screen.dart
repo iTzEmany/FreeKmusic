@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/collection_header.dart' show FavoriteButton;
 import '../../widgets/page_frame.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -19,7 +20,6 @@ import '../../widgets/show_msg.dart';
 import '../../widgets/skeleton.dart';
 import 'podcast_texts.dart';
 import '../../../providers/favorite_collections_providers.dart';
-import '../../widgets/motion.dart';
 
 /// What to do with the downloads of a show the user stops following (D-470).
 enum _KeepDownloads { keep, delete }
@@ -105,8 +105,8 @@ class _PodcastPreviewScreenState extends ConsumerState<PodcastPreviewScreen> {
   }
 
   /// The heart is a fact of its own: a show not saved yet is saved without following it, so the Library has it.
-  Future<void> _toggleFavorite(PodcastPreview data) async {
-    if (_favoriting) return;
+  Future<bool> _toggleFavorite(PodcastPreview data) async {
+    if (_favoriting) return false;
     _favoriting = true;
     final ops = ref.read(podcastOpsProvider), toggle = ref.read(toggleFavoriteCollectionProvider);
     final messenger = ScaffoldMessenger.of(context);
@@ -114,9 +114,11 @@ class _PodcastPreviewScreenState extends ConsumerState<PodcastPreviewScreen> {
     try {
       if (await ref.read(savedPodcastProvider(data.feedUrl).future) == null) await ops.save(data, followed: false);
       await toggle(favoritePodcastKind, data.feedUrl);
+      return true;
     } on Object catch (e, st) {
       AppLog.w('podcast preview: heart failed', e, st);
       if (messenger.mounted) showMsgOn(messenger, l.loadFailed);
+      return false;
     } finally {
       _favoriting = false;
     }
@@ -198,7 +200,8 @@ class _Header extends StatelessWidget {
 
   final PodcastPreview data;
   final bool following, favorite;
-  final VoidCallback onToggle, onFavorite;
+  final VoidCallback onToggle;
+  final Future<bool> Function() onFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -219,12 +222,26 @@ class _Header extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              NetThumbnail(
-                url: feed.imageUrl,
-                width: 112,
-                height: 112,
-                icon: Icons.podcasts_rounded,
-                radius: CcDims.rGrid,
+              Stack(
+                children: [
+                  NetThumbnail(
+                    url: feed.imageUrl,
+                    width: 112,
+                    height: 112,
+                    icon: Icons.podcasts_rounded,
+                    radius: CcDims.rGrid,
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: FavoriteButton(
+                      key: const ValueKey('podcast-favorite'),
+                      badge: true,
+                      favorite: favorite,
+                      onFavorite: onFavorite,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(width: CcDims.gap16),
               Expanded(
@@ -268,12 +285,6 @@ class _Header extends StatelessWidget {
                                   icon: const Icon(Icons.add_rounded),
                                   label: Text(l.podcastFollow),
                                 ),
-                        ),
-                        IconButton(
-                          key: const ValueKey('podcast-favorite'),
-                          tooltip: favorite ? l.removeFromFavorites : l.bulkAddToFavorites,
-                          onPressed: onFavorite,
-                          icon: HeartIcon(favorite: favorite, color: favorite ? cc.accent : cc.textMuted),
                         ),
                       ],
                     ),

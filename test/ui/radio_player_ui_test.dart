@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/mark_finder.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
@@ -48,7 +49,7 @@ void main() {
     expect(find.byType(NpSeekRow), findsNothing);
     expect(find.byType(NpLiveRow), findsOneWidget);
     expect(find.byIcon(Icons.repeat_rounded), findsNothing);
-    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget); // the station's heart (270.13)
+    expect(markIcon(Icons.favorite_border_rounded), findsOneWidget); // the station's heart (270.13)
     expect(find.byTooltip('Salva la radio'), findsOneWidget);
     expect(find.text('Sito della radio'), findsOneWidget);
     expect(find.text('R'), findsWidgets); // the initial, there is no favicon
@@ -75,7 +76,7 @@ void main() {
     expect(find.text('Radio Alfa'), findsOneWidget);
     expect(find.text('In diretta'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_border_rounded), findsOneWidget);
     await h.dispose(tester);
   });
 

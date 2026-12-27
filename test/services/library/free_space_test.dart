@@ -147,6 +147,16 @@ void main() {
     expect(index.entries, isEmpty);
   });
 
+  test('a missing parent folder is an unplugged card: the download is kept', () async {
+    final card = Directory(p.join(dir.path, 'card'))..createSync();
+    final id = await add('card/a.mp3', vid: 'a');
+    File(p.join(card.path, 'a.mp3')).deleteSync();
+    card.deleteSync();
+    expect((await svc().freeSpace([id])).freedIds, isEmpty);
+    expect((await repo.getById(id))!.kind, 0);
+    expect(index.entries, hasLength(1));
+  });
+
   test('the playing track is excluded', () async {
     final id = await add('a.mp3', vid: 'a');
     final s = svc(playing: () => {id});

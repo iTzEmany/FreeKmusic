@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
 import '../support/wait_until.dart';
+import '../support/mark_finder.dart';
 
 Future<void> _settle(WidgetTester tester) async {
   // In-memory fakes and an in-process db: event-loop turns deliver the results, no clock needed.
@@ -154,10 +155,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'rtl');
     await tester.pump(const Duration(milliseconds: 500));
     await _settle(tester);
-    await tester.tap(find.byIcon(Icons.favorite_border_rounded).first);
+    await tester.tap(markIcon(Icons.favorite_border_rounded).first);
     await _settle(tester);
     expect((await tester.runAsync(repo.getAll))!.map((r) => r.stationId), ['n1']);
-    await tester.tap(find.byTooltip('Rimuovi dalle radio salvate').first);
+    await tester.tap(markIcon(Icons.favorite_rounded).first);
     await _settle(tester);
     expect(await tester.runAsync(repo.getAll), isEmpty);
     await h.dispose(tester);

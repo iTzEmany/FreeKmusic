@@ -80,6 +80,17 @@ void main() {
     expect(ringProgress(const Duration(seconds: 5), Duration.zero), isNull);
   });
 
+  test('while the duration is unknown only the thin track is painted, no filled ring', () {
+    final c = _Rec();
+    final position = ValueNotifier(Duration.zero);
+    addTearDown(position.dispose);
+    RingPainter(progress: null, position: position, arc: const Color(0xFFF44336), rest: const Color(0xFF9E9E9E), stroke: 2)
+        .paint(c, const Size.square(52));
+    expect(c.arcs.single.color.toARGB32(), 0xFF9E9E9E);
+    expect(c.arcs.single.width, 1);
+    expect(c.dots, isEmpty);
+  });
+
   const start = -math.pi / 4 + (40 * math.pi / 180) / 2;
   const sweep = 2 * math.pi - 40 * math.pi / 180;
   const arcColor = Color(0xFFF44336), rest = Color(0xFF9E9E9E), pearl = Color(0xFFFFFFFF);

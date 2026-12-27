@@ -26,6 +26,8 @@ import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
 import '../support/fake_youtube.dart';
 import '../support/wait_until.dart';
+import '../support/mark_finder.dart';
+import 'package:codecore/ui/widgets/library_mark.dart';
 
 class _Yt extends FakeYoutube {
   _Yt(this.listing);
@@ -159,6 +161,40 @@ void externalTests() {
   ProviderContainer container(WidgetTester tester) =>
       ProviderScope.containerOf(tester.element(find.byType(OnlinePlaylistScreen)));
 
+  testWidgets('one tap on the header «+» waits for the rest, then saves all with one «Annulla»', (tester) async {
+    await showExt(tester, _ext());
+    await emit(tester, 0, TrackReady.online(ytmSong('y0', 'One found')));
+    final mark = find.byType(LibraryMark).first;
+    await tester.tap(find.descendant(of: mark, matching: markIcon(Icons.add_circle_outline_rounded)));
+    await settle(tester);
+    expect(find.byTooltip('Cerco le canzoni, 33 %: tocca per fermare'), findsOneWidget);
+    await emit(tester, 1, TrackReady.online(ytmSong('y1', 'Two found')));
+    Future<List<bool>> saved() async => (await tester.runAsync(
+        () async => [for (final t in await h.db.select(h.db.tracks).get()) if (t.saved) true]))!;
+    expect(await saved(), isEmpty, reason: 'still matching');
+    await emit(tester, 2, const TrackNotFound());
+    await pumpUntil(tester, () => find.textContaining('1 brano non trovato').evaluate().isNotEmpty, reason: 'one message');
+    expect(await saved(), hasLength(2));
+    expect(find.textContaining('2 brani aggiunti alla libreria'), findsOneWidget);
+    expect(find.text('Annulla'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a second tap stops the wait: nothing is saved when the matching ends', (tester) async {
+    await showExt(tester, _ext());
+    await emit(tester, 0, TrackReady.online(ytmSong('y0', 'One found')));
+    final mark = find.byType(LibraryMark).first;
+    await tester.tap(find.descendant(of: mark, matching: markIcon(Icons.add_circle_outline_rounded)));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Cerco le canzoni, 33 %: tocca per fermare'));
+    await emit(tester, 1, const TrackNotFound());
+    await emit(tester, 2, const TrackNotFound());
+    await settle(tester);
+    expect((await tester.runAsync(() => h.db.select(h.db.tracks).get()))!.where((t) => t.saved), isEmpty);
+    expect(find.textContaining('aggiunt'), findsNothing);
+    await h.dispose(tester);
+  });
+
   testWidgets('the page is there before matching ends, rows pending, Play off', (tester) async {
     await showExt(tester, _ext());
     expect(find.text('Mix'), findsWidgets);
@@ -272,12 +308,12 @@ void externalTests() {
         ]))!;
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
     await settle(tester);
-    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'saved and favourited');
+    await pumpUntil(tester, () => markIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'saved and favourited');
     await settle(tester);
     expect(await counts(), [1, 1]);
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_rounded), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isEmpty, reason: 'the favourite is dropped');
+    await pumpUntil(tester, () => markIcon(Icons.favorite_rounded).evaluate().isEmpty, reason: 'the favourite is dropped');
     await settle(tester);
     expect(await counts(), [0, 1]);
     await h.dispose(tester);
@@ -289,17 +325,17 @@ void externalTests() {
       await emit(tester, i, i == 0 ? TrackReady.online(ytmSong('y0', 'One found')) : const TrackNotFound());
     }
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the first visit favourites the page');
+    await pumpUntil(tester, () => markIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the first visit favourites the page');
     await settle(tester);
     await showExt(tester, _ext(), reopen: true);
     for (var i = 0; i < 3; i++) {
       await emit(tester, i, i == 0 ? TrackReady.online(ytmSong('y0', 'One found')) : const TrackNotFound());
     }
-    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the second visit finds the saved copy');
+    await pumpUntil(tester, () => markIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the second visit finds the saved copy');
     await settle(tester);
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(markIcon(Icons.favorite_rounded), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isEmpty, reason: 'the favourite is dropped');
+    await pumpUntil(tester, () => markIcon(Icons.favorite_rounded).evaluate().isEmpty, reason: 'the favourite is dropped');
     await settle(tester);
     final names = await tester.runAsync(() async => [for (final p in await h.db.select(h.db.playlists).get()) p.name]);
     expect(names, ['Mix']);
@@ -313,7 +349,7 @@ void externalTests() {
     }
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
     await tester.tap(find.byKey(const ValueKey('collection-favorite')));
-    await pumpUntil(tester, () => find.byIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the page is saved and favourited');
+    await pumpUntil(tester, () => markIcon(Icons.favorite_rounded).evaluate().isNotEmpty, reason: 'the page is saved and favourited');
     await settle(tester);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100))); // negative wait: a second save would land here
     await tester.pump();

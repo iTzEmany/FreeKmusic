@@ -2328,7 +2328,6 @@
   "onlineNoneSure": "Ningún resultado seguro",
   "onlineInLibrary": "En tu biblioteca",
   "onlineShowAllCount": "Mostrar todo ({count})",
-  "onlineOwnedHidden": "{count, plural, one{1 resultado que ya está en la biblioteca, oculto} other{{count} resultados que ya están en la biblioteca, ocultos}}",
   "onlineArtistSongs": "Canciones de {artist}",
   "onlineFilterAll": "Todas",
   "onlineFromSource": "De {source}",
@@ -6383,7 +6382,7 @@
       }
     }
   },
-  "radioSavedNoneMatchHelp": "Solo busco entre las radios guardadas. Para encontrar otras usa Buscar.",
+  "radioSavedNoneMatchHelp": "Solo busco entre las emisoras guardadas. Para encontrar otras usa Buscar.",
   "radioSearchInSearch": "Buscar «{query}» en Radio",
   "@radioSearchInSearch": {
     "placeholders": {
@@ -6602,5 +6601,22 @@
       }
     }
   },
-  "markFileKept": "El archivo no se ha quitado: está sonando o ha cambiado"
+  "markFileKept": "El archivo no se ha quitado: está sonando o ha cambiado",
+  "markWaitingStop": "Buscando las canciones, {percent} %: toca para parar",
+  "@markWaitingStop": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "markNotFound": "{count, plural, one{1 canción no encontrada} other{{count} canciones no encontradas}}",
+  "@markNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "isFavoriteLabel": "en favoritos"
 }
