@@ -52,11 +52,11 @@ class FilterCountsRepository {
   }
 
   /// The whole list, sorted, with the normalised name of each value.
-  Future<List<KeyedCount>> load(FilterList list) async {
+  Future<List<KeyedCount>> load(FilterList list, {String Function(String id, String? renamed)? genreName}) async {
     final all = switch (list) {
       FilterList.artists => await _artists(),
       FilterList.albumArtists => await _albumArtists(),
-      FilterList.genres => await _genres(),
+      FilterList.genres => await _genres(genreName),
       FilterList.countries => await _countries(),
       FilterList.labels => await _labels(),
     };
@@ -87,15 +87,40 @@ class FilterCountsRepository {
         {_db.tracks},
       );
 
-  // `genere:"X"`: any genre of track_genres, or the old tracks.genre column.
-  Future<List<ValueCount>> _genres() => _grouped(
-        "SELECT MIN(trim(g)) AS v, COUNT(DISTINCT x.id) AS n FROM ("
-        "SELECT g.track_id AS id, g.genre AS g FROM track_genres g "
-        "UNION SELECT t.id, t.genre FROM tracks t WHERE t.genre IS NOT NULL) x "
-        "JOIN tracks t ON t.id = x.id WHERE $_visible AND trim(g) <> '' "
-        "GROUP BY trim(g) COLLATE NOCASE",
-        {_db.trackGenres, _db.tracks},
-      );
+  // `genere:"X"`: any genre of track_genres or the old tracks.genre column, and with [genreName] the computed
+  // genre and style under their shown names (phase 273): one value when the two are written alike.
+  Future<List<ValueCount>> _genres(String Function(String id, String? renamed)? genreName) async {
+    final byName = <String, ({String name, Set<int> ids})>{};
+    void add(int id, String name) {
+      // ASCII case only, as the rule's NOCASE.
+      final key = name.replaceAllMapped(RegExp('[A-Z]'), (m) => m[0]!.toLowerCase());
+      final entry = byName.putIfAbsent(key, () => (name: name, ids: <int>{}));
+      // The smallest spelling, as MIN() did.
+      if (name.compareTo(entry.name) < 0) byName[key] = (name: name, ids: entry.ids);
+      entry.ids.add(id);
+    }
+
+    final raw = await _db.customSelect(
+      "SELECT x.id AS id, trim(g) AS v FROM ("
+      "SELECT g.track_id AS id, g.genre AS g FROM track_genres g "
+      "UNION SELECT t.id, t.genre FROM tracks t WHERE t.genre IS NOT NULL) x "
+      "JOIN tracks t ON t.id = x.id WHERE $_visible AND trim(g) <> ''",
+    ).get();
+    for (final r in raw) {
+      add(r.read<int>('id'), r.read<String>('v'));
+    }
+    if (genreName != null) {
+      final computed = await _db.customSelect(
+        'SELECT t.id AS id, j.value AS g, r.name AS n FROM genre_picks p JOIN tracks t ON t.id = p.track_id '
+        'JOIN json_each(json_array(p.shown_genre, p.shown_style)) j LEFT JOIN genre_rules r ON r.id = j.value '
+        'WHERE $_visible AND j.value IS NOT NULL',
+      ).get();
+      for (final r in computed) {
+        add(r.read<int>('id'), genreName(r.read<String>('g'), r.readNullable<String>('n')));
+      }
+    }
+    return [for (final e in byName.values) ValueCount(e.name, e.ids.length)];
+  }
 
   Future<List<ValueCount>> _labels() => _grouped(
         "SELECT MIN(trim(l)) AS v, COUNT(*) AS n FROM (SELECT ${labelSql()} AS l FROM track_enrich e "

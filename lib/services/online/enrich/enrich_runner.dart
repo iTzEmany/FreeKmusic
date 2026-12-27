@@ -184,14 +184,23 @@ class MarkCursor implements EnrichIds {
 
 /// The genre pass (phase 273.3): the tracks not through the genre part, the vaguest genres first.
 class GenreIds implements EnrichIds {
-  GenreIds(this.repo);
+  GenreIds(this.repo, {this.interrupt});
 
   final CreditsRepository repo;
+
+  /// See [RecogPassIds.interrupt]; the done marks in the database are the place to carry on from.
+  final bool Function()? interrupt;
+  bool interrupted = false;
   final _tried = <int>{}; // one that failed waits for the next run
 
   @override
-  Future<List<int>> chunk(Set<EnrichPart> parts, AskMode mode, DateTime now, int limit) =>
-      repo.dueGenreIds(_tried, limit: limit);
+  Future<List<int>> chunk(Set<EnrichPart> parts, AskMode mode, DateTime now, int limit) async {
+    if (interrupt?.call() ?? false) {
+      interrupted = true;
+      return const [];
+    }
+    return repo.dueGenreIds(_tried, limit: limit);
+  }
 
   @override
   void tried(int id) => _tried.add(id);

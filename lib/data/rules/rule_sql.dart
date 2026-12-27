@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 
 import '../repositories/enrich_filter_queries.dart';
 import '../../core/tags/tag_reader.dart' show splitGenres;
+import '../../l10n/genre_names.dart' show genreIdsNamed;
 import 'rule_ast.dart';
 
 const _dayMs = 86400000;
@@ -120,6 +121,28 @@ String _genreSql(String cmp, List<Variable> vars, List<String> params, String ol
   return _leaf('EXISTS (SELECT 1 FROM track_genres g WHERE g.track_id = tracks.id AND $cmp) OR $oldCmp$whole');
 }
 
+/// The computed genre or style (phase 273) shown with one of [values]: the table's names in any language, the
+/// user's renames and own styles. The ids before a merge count too, so a merged genre keeps its songs.
+/// [like]: the values are `%…%` patterns (a «contains»).
+String _computedGenre(List<String> values, List<Variable> vars, {bool like = false}) {
+  final ids = {for (final v in values) ...genreIdsNamed(v, contains: like)};
+  final byId = _jsonList(ids.toList(), vars);
+  String named(String column) {
+    if (like) {
+      vars.add(Variable<String>(likeContains(values.single)));
+      return "$column LIKE ? ESCAPE '\\'";
+    }
+    return 'TRIM($column) COLLATE NOCASE IN ${_jsonList(values, vars)}';
+  }
+
+  final renamed = named('r.name');
+  final own = named("substr(j.value, instr(j.value, '.u:') + 3)");
+  return 'EXISTS (SELECT 1 FROM genre_picks p, json_each(json_array(p.genre, p.style, p.shown_genre, p.shown_style)) j '
+      'WHERE p.track_id = tracks.id AND j.value IS NOT NULL AND (j.value IN $byId '
+      'OR EXISTS (SELECT 1 FROM genre_rules r WHERE r.id = j.value AND $renamed) '
+      "OR (instr(j.value, '.u:') > 0 AND $own)))";
+}
+
 /// The genres of [s] joined with `/` when it has several (`Rock; Pop` -> `Rock/Pop`).
 String? _joinedGenres(String s) {
   final parts = splitGenres([s]);
@@ -138,13 +161,14 @@ String _in(RuleIn e, List<Variable> vars, Map<String, List<String>> ca) {
       final list = jsonEncode(values);
       const sub = '(SELECT value FROM json_each(?))';
       final multi = [for (final v in values) ?_joinedGenres(v)];
-      return _genreSql(
+      final raw = _genreSql(
         'TRIM(g.genre) COLLATE NOCASE IN $sub',
         vars,
         [list],
         'TRIM(genre) COLLATE NOCASE IN $sub',
         joined: multi.isEmpty ? null : ('COLLATE NOCASE IN $sub', jsonEncode(multi)),
       );
+      return '($raw) OR ${_computedGenre(values, vars)}';
     case RuleField.recordLabel:
       final marks = _jsonList(values, vars);
       return _leaf(
@@ -176,7 +200,7 @@ String _contains(RuleContains e, List<Variable> vars, Map<String, List<String>> 
       );
     case RuleField.genre:
       final p = likeContains(e.value);
-      return _genreSql(
+      final raw = _genreSql(
         r"g.genre LIKE ? ESCAPE '\'",
         vars,
         [p],
@@ -186,6 +210,7 @@ String _contains(RuleContains e, List<Variable> vars, Map<String, List<String>> 
           _ => null,
         },
       );
+      return '($raw) OR ${_computedGenre([e.value], vars, like: true)}';
     case RuleField.format:
       vars.add(Variable<String>(e.value));
       return _leaf('lower(format) = lower(?)');

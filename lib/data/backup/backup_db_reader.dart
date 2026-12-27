@@ -19,6 +19,8 @@ class BackupDbData {
     this.smartPlaylists = const [],
     this.podcasts = const [],
     this.podcastEpisodes = const [],
+    this.genrePicks = const [],
+    this.genreRules = const [],
     this.refs = const {},
     this.error,
   });
@@ -29,6 +31,8 @@ class BackupDbData {
   final List<BackupRow> smartPlaylists;
   final List<BackupRow> podcasts;
   final List<BackupRow> podcastEpisodes;
+  final List<BackupRow> genrePicks;
+  final List<BackupRow> genreRules;
 
   /// Portable reference of every backup track, by the backup's track id.
   final Map<int, TrackRef> refs;
@@ -61,6 +65,8 @@ const _columns = <String, List<String>>{
     'cover_key', 'cover_source', 'has_cover', 'is_favorite', 'favorited_at',
   ],
   'folders': ['id', 'path'],
+  'genre_picks': ['track_id', 'genre', 'style', 'source'],
+  'genre_rules': ['id', 'name', 'merged_into'],
 };
 
 /// [readBackupDb] off the UI isolate (here, so the closure captures only [file]).
@@ -79,6 +85,8 @@ BackupDbData readBackupDb(File file) {
       smartPlaylists: rows('smart_playlists'),
       podcasts: rows('podcasts'),
       podcastEpisodes: rows('podcast_episodes'),
+      genrePicks: rows('genre_picks'),
+      genreRules: rows('genre_rules'),
       refs: {for (final t in tracks) t['id'] as int: _refOf(t, folders)},
     );
   } catch (e, st) {

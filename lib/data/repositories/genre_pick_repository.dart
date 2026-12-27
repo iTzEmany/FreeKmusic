@@ -13,10 +13,13 @@ import 'track_order_sql.dart';
 /// A genre of the library with its styles, biggest first; [id] null = songs without a genre.
 typedef GenreCount = ({String? id, int count, String? coverKey, List<({String id, int count})> styles});
 
+/// A song's computed genre and style (after the merges) with the user's own names for them.
+typedef ShownGenre = ({String genre, String? style, String? genreName, String? styleName});
+
 /// What one song shows. [byHand]: chosen by the user.
 typedef TrackGenrePick = ({String? genre, String? style, bool byHand});
 
-const _manual = 2;
+const _manual = GenrePickRepository.byHandSource;
 
 /// Artists of compilations: their labels say nothing about a song.
 const _variousArtists = {
@@ -30,9 +33,21 @@ class GenrePickRepository {
 
   final AppDatabase _db;
 
+  /// `genre_picks.source` of a choice made by hand.
+  static const byHandSource = 2;
+
   static String trackScope(int trackId) => 't:$trackId';
   static String albumScope(String albumKey) => 'al:$albumKey';
   static String artistScope(String artist) => 'ar:${artistKey(artist)}';
+
+  /// The whole credit («Earth, Wind & Fire»), not cut to its first name; the same as [artistScope] for one name.
+  static String creditScope(String? credit) => 'ar:${matchKey(credit ?? '')}';
+
+  Future<bool> hasLabels(String scopeKey, GenreSource source) async => (await (_db.select(_db.genreLabels)
+            ..where((l) => l.scopeKey.equals(scopeKey) & l.source.equals(source.index) & l.label.equals('').not())
+            ..limit(1))
+          .get())
+      .isNotEmpty;
 
   /// Compilation artist keys, whose labels say nothing about a song.
   static bool isVariousArtists(String key) => _variousArtists.contains(key);
@@ -49,6 +64,16 @@ class GenrePickRepository {
   Future<void> reaskSongs() => (_db.delete(_db.genreLabels)
         ..where((l) => l.source.equals(GenreSource.file.index) & l.label.equals('') & l.scopeKey.like('t:%')))
       .go();
+
+  /// Their title, artist or album changed: what was found online for the old ones goes, with the marks that
+  /// said it was asked, so the next pass asks again. A choice made by hand stays.
+  Future<void> forgetSongs(List<int> ids) async {
+    for (final chunk in chunked(ids)) {
+      await (_db.delete(_db.genreLabels)..where((l) => l.scopeKey.isIn([for (final id in chunk) trackScope(id)]))).go();
+      await (_db.update(_db.genrePicks)..where((p) => p.trackId.isIn(chunk)))
+          .write(const GenrePicksCompanion(tableVersion: Value(0)));
+    }
+  }
 
   /// Computes the songs that have no genre yet or a stale one, [block] per transaction; returns how many.
   /// Stopped or killed, the next call carries on.
@@ -101,8 +126,10 @@ class GenrePickRepository {
       (tags[g.trackId] ??= []).add(g.genre);
     }
 
+    final credits = {for (final r in rows) r.read<int>('id'): creditScope(r.readNullable<String>('artist'))};
     final scopes = {
       for (final r in rows) ...[
+        credits[r.read<int>('id')]!,
         trackScope(r.read<int>('id')),
         albumScope(r.read<String>('album_key')),
         'ar:${artists[r.read<int>('id')]}',
@@ -136,11 +163,16 @@ class GenrePickRepository {
         final ownAlbum = (r.readNullable<String>('album') ?? '').isNotEmpty &&
             (albumArtist.isEmpty || !isVariousArtists(artistKey(albumArtist)));
         final first = r.readNullable<String>('genre');
+        // The first name speaks only when the whole credit was asked and gave nothing.
+        var byArtist = online[credits[id]];
+        if (credits[id] != 'ar:$artist' && (byArtist?.every((l) => l.name.isEmpty) ?? false)) {
+          byArtist = online['ar:$artist'];
+        }
         final pick = pickGenre([
           for (final name in {?first, ...?tags[id]}) GenreLabel(name, GenreSource.file, GenreLevel.file),
           ...?online[trackScope(id)],
           if (ownAlbum) ...?online[albumScope(r.read<String>('album_key'))],
-          if (!_variousArtists.contains(artist)) ...?online['ar:$artist'],
+          if (!_variousArtists.contains(artist)) ...?byArtist,
         ], handEdited: r.read<bool>('user_edited'));
         genre = pick.genre;
         style = pick.style;
@@ -183,10 +215,13 @@ class GenrePickRepository {
         ? 'track_id = CAST(?1 AS INTEGER)'
         : scopeKey.startsWith('al:')
             ? 'track_id IN (SELECT id FROM tracks WHERE album_key = ?1)'
-            : 'artist_key = ?1';
+            : null;
+    // An artist scope may be a whole credit: its songs carry the first name, a leading run of its words.
+    final words = key.split(' ');
+    final keys = where != null ? [key] : [for (var i = 1; i <= words.length; i++) words.take(i).join(' ')];
     await _db.customUpdate(
-      'UPDATE genre_picks SET table_version = 0 WHERE $where',
-      variables: [Variable<String>(key)],
+      'UPDATE genre_picks SET table_version = 0 WHERE ${where ?? 'artist_key IN (${List.filled(keys.length, '?').join(',')})'}',
+      variables: [for (final k in keys) Variable<String>(k)],
       updates: {_db.genrePicks},
     );
   });
@@ -222,6 +257,40 @@ class GenrePickRepository {
     final p = await (_db.select(_db.genrePicks)..where((p) => p.trackId.equals(trackId))).getSingleOrNull();
     return p == null ? null : (genre: p.shownGenre, style: p.shownStyle, byHand: p.source == _manual);
   }
+
+  Selectable<QueryRow> _shownQuery(String where, [List<Variable> vars = const []]) => _db.customSelect(
+    'SELECT p.track_id, p.shown_genre AS g, p.shown_style AS s, rg.name AS gn, rs.name AS sn FROM genre_picks p '
+    'LEFT JOIN genre_rules rg ON rg.id = p.shown_genre LEFT JOIN genre_rules rs ON rs.id = p.shown_style '
+    'WHERE p.shown_genre IS NOT NULL$where',
+    variables: vars,
+    readsFrom: {_db.genrePicks, _db.genreRules},
+  );
+
+  static Map<int, ShownGenre> _shown(List<QueryRow> rows) => {
+    for (final r in rows)
+      r.read<int>('track_id'): (
+        genre: r.read<String>('g'),
+        style: r.readNullable<String>('s'),
+        genreName: r.readNullable<String>('gn'),
+        styleName: r.readNullable<String>('sn'),
+      ),
+  };
+
+  /// The computed genre of [ids] (all songs when null), by track id; a song without one is absent.
+  Future<Map<int, ShownGenre>> shownGenres([List<int>? ids]) async {
+    if (ids == null) return _shown(await _shownQuery('').get());
+    return {
+      for (final chunk in chunked(ids))
+        ..._shown(
+          await _shownQuery(
+            ' AND p.track_id IN (${List.filled(chunk.length, '?').join(',')})',
+            [for (final id in chunk) Variable<int>(id)],
+          ).get(),
+        ),
+    };
+  }
+
+  Stream<Map<int, ShownGenre>> watchShownGenres() => _shownQuery('').watch().map(_shown);
 
   /// Renames and merges, by genre or style id.
   Stream<Map<String, GenreRule>> watchRules() =>

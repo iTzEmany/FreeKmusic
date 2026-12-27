@@ -337,22 +337,6 @@ ORDER BY g.k COLLATE NOCASE
         .map((rows) => [for (final r in rows) _db.tracks.map(r.data)]);
   }
 
-  /// Genres present in the library with their track counts, biggest first.
-  Stream<List<GenreSummary>> watchGenres() {
-    return _db
-        .customSelect(
-          'SELECT trim(genre) AS g, COUNT(*) AS n, MAX(cover_key) AS c FROM tracks '
-          "WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} AND genre IS NOT NULL AND trim(genre) <> '' "
-          'GROUP BY lower(trim(genre)) ORDER BY n DESC, g COLLATE NOCASE',
-          readsFrom: {_db.tracks},
-        )
-        .watch()
-        .map((rows) => [
-              for (final r in rows)
-                GenreSummary(r.read<String>('g'), r.read<int>('n'), r.readNullable<String>('c')),
-            ]);
-  }
-
   /// The tracks of an album, under its key in either form (`stream|k` or `k`): a page opened on one form
   /// follows the album when a download or «Libera spazio» rewrites the key to the other.
   Stream<List<Track>> watchAlbumTracks(String albumKey) {
@@ -371,18 +355,23 @@ ORDER BY g.k COLLATE NOCASE
         .watch();
   }
 
-  /// How many of the library tracks [ids] have each genre (key `lower(trim(genre))`):
+  /// What a song counts as for the Jam (phase 273): computed style, else genre, else its tag.
+  static const _genreOfSong =
+      "COALESCE((SELECT COALESCE(p.shown_style, p.shown_genre) FROM genre_picks p WHERE p.track_id = tracks.id), "
+      "lower(trim(tracks.genre)), '')";
+
+  /// How many of the library tracks [ids] have each genre (key [_genreOfSong]):
   /// the weights of the Jam suggestions (R-102).
   Future<Map<String, int>> genreCounts(List<int> ids) async {
     final out = <String, int>{};
     for (final chunk in chunked(ids)) {
       final rows = await _db
           .customSelect(
-            'SELECT lower(trim(genre)) AS g, COUNT(*) AS n FROM tracks '
+            'SELECT $_genreOfSong AS g, COUNT(*) AS n FROM tracks '
             "WHERE id IN (${List.filled(chunk.length, '?').join(',')}) AND missing = 0 AND ignored = 0 AND ${libraryRowSql()} "
-            "AND genre IS NOT NULL AND trim(genre) <> '' GROUP BY g",
+            "AND $_genreOfSong <> '' GROUP BY g",
             variables: [for (final id in chunk) Variable<int>(id)],
-            readsFrom: {_db.tracks},
+            readsFrom: {_db.tracks, _db.genrePicks},
           )
           .get();
       for (final r in rows) {
@@ -399,10 +388,13 @@ ORDER BY g.k COLLATE NOCASE
     final rows = await _db
         .customSelect(
           'SELECT ${lightTrackColumns(_db)} FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} '
-          '${genre == null ? '' : 'AND lower(trim(genre)) = lower(trim(?)) '}'
+          '${genre == null ? '' : 'AND $_genreOfSong IN (?, lower(trim(?))) '}'
           'ORDER BY random() LIMIT ?',
-          variables: [if (genre != null) Variable<String>(genre), Variable<int>(limit)],
-          readsFrom: {_db.tracks},
+          variables: [
+            if (genre != null) ...[Variable<String>(genre), Variable<String>(genre)],
+            Variable<int>(limit),
+          ],
+          readsFrom: {_db.tracks, _db.genrePicks},
         )
         .get();
     return [for (final r in rows) _db.tracks.map(r.data)];

@@ -141,6 +141,9 @@ class TrackEditor {
       await FavoriteCollectionsRepository(_db)
           .followAlbumKey(track.albumKey, key);
       if (markEdited && genre != null && genre != track.genre) await _pickByHand(track.id, genre);
+      if (e.title.trim() != track.title || artist != track.artist || album != track.album) {
+        await GenrePickRepository(_db).forgetSongs([track.id]);
+      }
     });
     // The genre text emptied by hand: the automatic choice again.
     if (markEdited && genre == null && track.genre != null) await GenrePickRepository(_db).clearManual([track.id]);
@@ -175,6 +178,7 @@ class TrackEditor {
     final repo = CoverRowsRepository(_db);
     final favs = FavoriteCollectionsRepository(_db);
     await _db.transaction(() async {
+      await GenrePickRepository(_db).forgetSongs([for (final t in tracks) if (t.album != al) t.id]);
       // A hand-picked album cover travels with [cover]; a hand-picked track one never changes.
       final pick = cover?.coverKey;
       final source = pick != null && await _isAlbumPick(pick) ? 1 : 0;

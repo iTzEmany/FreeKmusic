@@ -82,4 +82,31 @@ void main() {
     expect(await store.read(), isNull);
     expect(find.text(l.discogsKeyRefused), findsNothing);
   });
+
+  testWidgets('a refused typed key: the refusal is shown, and that the saved one still works', (t) async {
+    final (client, store) = fakeDiscogs(FakeDiscogsAdapter((_) => (401, {})), token: 'Good');
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [discogsKeyProvider.overrideWithValue(store), discogsClientProvider.overrideWithValue(client)],
+        child: MaterialApp(
+          theme: buildThemeFromColors(CcColors.notte, false),
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const GenreSourcesScreen(),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'Truncated');
+    await t.tap(find.text(l.discogsKeyTest));
+    // Not pumpAndSettle: the snackbar's countdown ring would run until it is gone.
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining(l.discogsKeyRefused), findsOneWidget);
+    expect(find.textContaining('La chiave salvata resta e funziona.'), findsOneWidget);
+    expect(find.text(l.discogsKeyWorks), findsOneWidget);
+    expect((await store.read())!, (token: 'Good', refused: false));
+  });
 }

@@ -92,6 +92,11 @@ class _RadioFeed {
   void newSeeds() {
     _c.pool.clear();
     _c._suggestedWithSeeds = 0;
-    _c._seeds = chooseMixedSeeds(_c._sourceTracks, sourceOnline(_c._source!, _c.online), random: _c._random);
+    _c._seeds = chooseMixedSeeds(
+      _c._sourceTracks,
+      sourceOnline(_c._source!, _c.online),
+      random: _c._random,
+      genres: _c._sourceGenres,
+    );
   }
 }

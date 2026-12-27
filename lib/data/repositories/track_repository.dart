@@ -179,7 +179,7 @@ class TrackRepository {
     final f = fieldsOf(rules);
     return {
       _db.tracks,
-      if (f.contains(RuleField.genre)) _db.trackGenres,
+      if (f.contains(RuleField.genre)) ...[_db.trackGenres, _db.genrePicks, _db.genreRules],
       if (f.contains(RuleField.bpm) || f.contains(RuleField.recordLabel))
         _db.trackEnrich,
       if (f.contains(RuleField.country)) _db.artistCountries,

@@ -6992,7 +6992,7 @@
   },
   "genreStylesShowAll": "Afficher tous les styles",
   "genreStyleRest": "Autres",
-  "genreStyleBar": "{name}, {count} titres sur {total}",
+  "genreStyleBar": "{count, plural, =0{{name}, 0 titres sur {total}} one{{name}, 1 titre sur {total}} other{{name}, {count} titres sur {total}}}",
   "@genreStyleBar": {
     "placeholders": {
       "name": {
@@ -7098,5 +7098,30 @@
   },
   "genreStyleNone": "Aucun",
   "genreStyleNew": "Nouveau style",
-  "genreAuto": "Revenir au choix automatique"
+  "genreAuto": "Revenir au choix automatique",
+  "discogsKeyKept": "La clé enregistrée est conservée et fonctionne toujours.",
+  "genreStylePopItalian": "Pop italienne",
+  "genreStyleFrenchRap": "Rap français",
+  "genreStyleItalianRock": "Rock italien",
+  "genreStyleBaroque": "Baroque",
+  "genreStyleRomantic": "Romantique",
+  "genreStyleOpera": "Opéra",
+  "genreStyleContemporaryClassical": "Classique contemporaine",
+  "genreStyleClassicalPiano": "Piano classique",
+  "genreStyleChoral": "Chorale",
+  "genreStyleGames": "Musiques de jeux vidéo",
+  "genreStyleCeltic": "Celtique",
+  "genreStyleLiturgical": "Liturgique",
+  "genreStyleLullabies": "Berceuses",
+  "genreStyleNeapolitan": "Chanson napolitaine",
+  "genreStyleItalianFolk": "Folk italien",
+  "genreStyleItalianLight": "Variété italienne",
+  "genreRenameTaken": "« {name} » existe déjà. Pour les réunir, utilisez « Fusionner ».",
+  "@genreRenameTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

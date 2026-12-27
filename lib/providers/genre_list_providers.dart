@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/app_log.dart';
 import '../data/db/app_database.dart' show GenreRule;
 import '../data/repositories/genre_pick_repository.dart';
 import '../data/repositories/library_queries.dart' show GenreSummary;
+import '../l10n/app_localizations.dart';
 import '../l10n/genre_names.dart';
 import '../l10n/l10n_for.dart';
 import 'cache_for.dart';
@@ -54,7 +56,8 @@ List<({String id, int count})> _bigStyles(GenreCount g) =>
 List<({String id, int count})> genreStyleRows(GenreCount g, {String? chosen}) {
   final big = _bigStyles(g);
   final small = [for (final s in g.styles) if (s.id == chosen && s.count < kMinStyleSongs) s];
-  final rest = g.count - big.fold<int>(0, (sum, s) => sum + s.count);
+  // The rows add up to the genre: a small chosen style is out of «Altro».
+  final rest = g.count - [...big, ...small].fold<int>(0, (sum, s) => sum + s.count);
   if (big.isEmpty && small.isEmpty) return const [];
   return [...big, ...small, if (rest > 0 && big.isNotEmpty) (id: kRestStyle, count: rest)];
 }
@@ -75,6 +78,25 @@ final genreSummariesProvider = Provider<List<GenreSummary>>((ref) {
       ],
   ];
 });
+
+/// The shown genre and style names of every song with a computed genre, for the search and the album header.
+/// Never fails: without them the raw text alone is used.
+final genreNamesByTrackProvider = StreamProvider<Map<int, List<String>>>((ref) async* {
+  try {
+    final l = l10nFor(ref.watch(settingsProvider.select((s) => s.language)));
+    yield* ref.watch(genrePickRepositoryProvider).watchShownGenres().map(
+      (all) => {for (final e in all.entries) e.key: genreNamesOf(l, e.value)},
+    );
+  } on Object catch (e, st) {
+    AppLog.w('genre names of the songs not read', e, st);
+    yield const {};
+  }
+});
+
+List<String> genreNamesOf(AppLocalizations l, ShownGenre g) => [
+  genreLabelOf(l, g.genre, g.genreName),
+  if (g.style case final s?) genreLabelOf(l, s, g.styleName),
+];
 
 /// Whether the styles block of the genre pages is open: remembered.
 final genreStylesOpenProvider = NotifierProvider<GenreStylesOpen, bool>(GenreStylesOpen.new);

@@ -5,6 +5,7 @@ import '../../../core/constants.dart';
 import '../../../data/repositories/library_entries.dart';
 import '../../../data/sort_spec.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/genre_list_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/list_sort_providers.dart';
 import '../../../providers/podcast_providers.dart';
@@ -53,7 +54,7 @@ class LibraryShortcutsSection extends ConsumerWidget {
     final releaseTopArtists = ref.watch(releaseOptionsProvider.select((o) => o.topArtists));
     final counts = ref.watch(libraryCountsProvider).value;
     final trackCount = counts?.visible ?? 0;
-    final genreCount = ref.watch(genresProvider).value?.length ?? 0;
+    final genreCount = ref.watch(genreListProvider.select((g) => g.value?.where((x) => x.id != null).length ?? 0));
     final downloadedCount = ref.watch(downloadedNoPlaylistCountProvider).value ?? 0;
     void open(Widget w) => ShellNav.open<void>(context, w);
     LibraryShortcut compact(String label, IconData icon, String meta, int? count, Widget page) =>

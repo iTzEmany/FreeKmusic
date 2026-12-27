@@ -386,7 +386,8 @@ class EnrichEngine {
     if (todo.contains(EnrichPart.genres)) {
       final r = g.genres = await genres!.gather(
         t,
-        mbid: (known != null && known.sure ? identity?.mbid : null) ?? enrich?.mbid ?? g.credits?.mbid,
+        // A hand-edited track may be another recording than the stored one.
+        mbid: (known != null && known.sure ? identity?.mbid : null) ?? (t.userEdited ? null : enrich?.mbid) ?? g.credits?.mbid,
         cancel: cancel,
       );
       out[EnrichPart.genres] = r.failed

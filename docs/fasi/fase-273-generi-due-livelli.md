@@ -30,7 +30,7 @@ Regole: nessun pacchetto nuovo; un solo punto decide genere e stile (`core/genre
 - [x] 273.6 Chiave Discogs
   - Passi: riga e pagina nelle Impostazioni come nelle bozze (assente, funziona, rifiutata), «Prova la chiave», «Rimuovi»; la chiave non entra in backup, sincronizzazione, registro e diagnostica; con la chiave tornano le curiosità degli album (oggi `masters/{id}` risponde 401 senza chiave), senza chiave quella richiesta non parte.
   - Fatto quando: test che la chiave non compare nel registro né nel backup.
-- [ ] 273.7 Chi usa il genere
+- [x] 273.7 Chi usa il genere
   - Passi: playlist intelligenti (le regole salvate trovano almeno gli stessi brani di prima, più quelli del genere o stile nuovo), Daylist, Casuale+ e mix del genere, ricerca con una parola di genere, statistiche se presenti; backup e «Unisci» portano scelte a mano, rinomine e unioni; con la versione vecchia si sincronizza come prima.
   - Fatto quando: test di ogni consumatore con un brano «Pop» nel file e «Indie pop» trovato online.
 - [ ] 273.8 Verifica
@@ -50,3 +50,4 @@ Facoltativo: creare la chiave gratuita su discogs.com e incollarla nell'app.
 - 273.6: la chiave sta nel file dei segreti locali (quello della Jam), non nelle preferenze, che il backup Android copia; la riga è in Online e download; `/oauth/identity` con token personale non verificato dalla documentazione ufficiale (403).
 - 273.4: rispetto alle bozze, la pagina del genere tiene la ricerca dietro una lente nella barra e «Senza genere» non ha «Cerca di nuovo» (arriva con la ricerca); «Altro» comprende anche i brani senza stile; la lente della Libreria trova i generi calcolati e i loro stili, non più il testo grezzo.
 - 273.5: rinomina e unione dello stile stanno nei tre puntini del genere, con lo stile scelto («Stile Trap»); corretto in `genre_pick_repository.dart` l'annullo di unione su un genere rinominato (il valore vuoto non veniva scritto).
+- 273.7: le regole, la Daylist, i semi e la Jam aggiungono il genere calcolato al testo grezzo senza toglierlo; la ricerca cerca i nomi calcolati solo da inizio parola (una canzone K-pop si trova comunque con «pop» perché sta nel genere Pop); la sincronizzazione fra dispositivi non porta scelte a mano, rinomine e unioni (senza data, «torna automatica» non si potrebbe propagare); statistiche, esportazioni, playlist condivise ed equalizzatore non usano il genere calcolato.

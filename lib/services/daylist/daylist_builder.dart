@@ -15,6 +15,8 @@ import '../../data/db/app_database.dart' show Track;
 import '../shuffle_plus/suggestion_pool.dart'
     show SuggestionCandidate, suggestionArtistKey;
 import '../../core/tags/tag_reader.dart' show splitGenres;
+import '../../data/repositories/genre_pick_repository.dart' show ShownGenre;
+import 'daylist_taste.dart';
 import '../../core/daylist/daylist_slots.dart';
 import '../../core/daylist/mood_table.dart';
 
@@ -40,6 +42,7 @@ class DaylistInputs {
     this.suggest,
     this.genresOfSuggestion,
     this.genresOf,
+    this.picks = const {},
     this.recent = const [],
   });
 
@@ -58,6 +61,9 @@ class DaylistInputs {
   /// Genres per library track id (track_genres); a track missing here or with
   /// an empty list uses its `genre` tag.
   final Map<int, List<String>>? genresOf;
+
+  /// The computed genre and style by track id (phase 273), read with the tags.
+  final Map<int, ShownGenre> picks;
 
   /// Own track ids of the last daylists, newest first (DaylistStore.recent).
   final List<Set<int>> recent;
@@ -129,12 +135,13 @@ class DaylistPlan {
 
   /// Avoided genre: out. Else the slot's taste: preferred genre or a mood of
   /// the slot (no taste set = everything). A genre-less song only passes then.
-  bool passes(Iterable<String> genres) {
+  /// [computed]: the moods of the song's style or genre; else those of [genres].
+  bool passes(Iterable<String> genres, [Set<Mood>? computed]) {
     if (genres.any(avoid.contains)) return false;
     final prefer = {for (final g in slot.prefer) matchKey(g)};
     if (prefer.isEmpty && slot.moods.isEmpty) return true;
     return genres.any(prefer.contains) ||
-        moods.moodsOfAll(genres).any(slot.moods.contains);
+        (computed ?? moods.moodsOfAll(genres)).any(slot.moods.contains);
   }
 }
 
@@ -184,6 +191,7 @@ class DaylistBuilder {
       library: inp.library,
       plays: inp.plays,
       genresOf: inp.genresOf,
+      picks: inp.picks,
       recent: inp.recent,
     ),
     suggest: inp.suggest,
@@ -200,6 +208,7 @@ class DaylistBuilder {
     required List<Track> library,
     required List<DaylistPlay> plays,
     Map<int, List<String>>? genresOf,
+    Map<int, ShownGenre> picks = const {},
     List<Set<int>> recent = const [],
   }) => Isolate.run(
     () => plan(
@@ -210,6 +219,7 @@ class DaylistBuilder {
       library: library,
       plays: plays,
       genresOf: genresOf,
+      picks: picks,
       recent: recent,
     ),
   );
@@ -223,6 +233,7 @@ class DaylistBuilder {
     required List<Track> library,
     required List<DaylistPlay> plays,
     Map<int, List<String>>? genresOf,
+    Map<int, ShownGenre> picks = const {},
     List<Set<int>> recent = const [],
   }) {
     final slotIndex = config.slotAt(now);
@@ -249,13 +260,14 @@ class DaylistBuilder {
           _ => DaylistBuilder.genresOf(t.genre),
         },
     };
+    final taste = {for (final t in library) t.id: tasteOf(genreOf[t.id]!, picks[t.id], moods)};
     final artistGenres = <String, Set<String>>{};
     final libraryKeys = <String>{};
     final spelled = <String, String>{};
     for (final t in library) {
       artistGenres
           .putIfAbsent(artistKey(t.artist), () => {})
-          .addAll(genreOf[t.id]!);
+          .addAll(taste[t.id]!.genres);
       libraryKeys.add(_key(t.title, artistKey(t.artist)));
       for (final g in splitGenres([t.genre])) {
         spelled.putIfAbsent(matchKey(g), () => g);
@@ -263,7 +275,7 @@ class DaylistBuilder {
     }
     final ok = [
       for (final t in library)
-        if (pl.passes(genreOf[t.id]!)) t,
+        if (pl.passes(taste[t.id]!.genres, taste[t.id]!.moods)) t,
     ];
 
     // Plays in the slot's hours, per track.
@@ -425,7 +437,10 @@ class DaylistBuilder {
       genres: _topGenres([
         for (final t in own) ...pl.genreOf[t.id]!,
         for (final c in suggested)
-          ..._suggestionGenres(pl, genresOfSuggestion, c).genres,
+          // An artist's computed genres filter, but name no daylist: only the tags do.
+          ..._suggestionGenres(pl, genresOfSuggestion, c)
+              .genres
+              .where((g) => genresOfSuggestion != null || pl.spelled.containsKey(g)),
       ], pl.spelled),
       tooFew: false,
     );

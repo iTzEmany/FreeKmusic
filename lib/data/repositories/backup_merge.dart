@@ -20,6 +20,7 @@ import 'artist_alias_repository.dart';
 import 'artist_info_repository.dart';
 import 'credits_repository.dart';
 import 'favorite_collections_repository.dart';
+import 'genre_pick_repository.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_genre_repository.dart';
 import 'track_kinds.dart';
@@ -187,6 +188,9 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
           albumKey: Value(newKey),
           userEdited: const Value(true),
         );
+        if (e.title.trim() != t.title || artist != t.artist || album != t.album) {
+          await GenrePickRepository(db).forgetSongs([id]);
+        }
       }
       if (_blank(t.lyricsPlain) && !_blank(u.lyricsPlain)) upd = upd.copyWith(lyricsPlain: Value(u.lyricsPlain));
       if (_blank(t.lyricsSynced) && !_blank(u.lyricsSynced)) upd = upd.copyWith(lyricsSynced: Value(u.lyricsSynced));

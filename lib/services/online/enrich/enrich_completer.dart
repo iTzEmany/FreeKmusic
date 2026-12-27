@@ -62,7 +62,7 @@ class EnrichCompleter {
   /// `needsRecognition` of one track of the pass.
   final Future<bool> Function(int id)? recogNeeds;
 
-  /// True when something else wants the runner (a new start arrived): the pass stops, its bookmark stays.
+  /// True when something else wants the runner (a new start arrived): the re-pass and the genre pass stop, their place stays.
   final bool Function()? yieldPass;
   final int Function()? loadPassAfter;
   final void Function(int id)? savePassAfter;
@@ -82,7 +82,7 @@ class EnrichCompleter {
   /// The re-pass that followed the last [run]; null when none ran.
   EnrichRound? pass;
 
-  /// The last pass stopped for other work and has more to do: run again.
+  /// The re-pass or the genre pass stopped for other work and has more to do: run again.
   bool passInterrupted = false;
 
   /// The re-pass is wired, not done for this version, and a part is on.
@@ -129,7 +129,7 @@ class EnrichCompleter {
 
   Future<void> _genres() async {
     Set<EnrichPart> only() => parts().intersection(const {EnrichPart.genres});
-    final ids = GenreIds(repo);
+    final ids = GenreIds(repo, interrupt: yieldPass);
     Future<void> report() async => onGenres?.call(await ids.progress(only(), DateTime.fromMillisecondsSinceEpoch(_nowMs())));
     if ((await repo.dueGenreIds(const {}, limit: 1)).isEmpty) return;
     await report();
@@ -145,6 +145,7 @@ class EnrichCompleter {
     _runner = runner;
     try {
       genrePass = await runner.run();
+      if (ids.interrupted) passInterrupted = true;
     } finally {
       onGenres?.call(null);
     }

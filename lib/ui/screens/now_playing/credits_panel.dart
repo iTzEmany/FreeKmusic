@@ -7,6 +7,7 @@ import '../../../data/db/app_database.dart' show Track;
 import '../../../data/sync/track_meta.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/credits_providers.dart';
+import '../../../providers/genre_list_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/credits_section.dart';
@@ -72,6 +73,7 @@ class CreditsPanel extends ConsumerWidget {
     final people = data == null ? 0 : CreditsSection.peopleCount(data.credits);
     final readFailed = data == null && async.hasError;
     final loading = !readFailed && !has && (busy || data == null);
+    final genre = ref.watch(genreNamesByTrackProvider.select((all) => all.value?[id]));
     return PanelPage(
       title: l.enrichPartCredits,
       subtitle: people > 0 ? l.creditsPeopleCount(people) : null,
@@ -102,6 +104,11 @@ class CreditsPanel extends ConsumerWidget {
             ),
           ] else if (!has)
             PanelState.empty(icon: Icons.groups_rounded, title: l.creditsEmpty),
+          if (genre != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap8),
+              child: Text('${l.fieldGenre}: ${genre.join(', ')}'),
+            ),
           if (has) _people(data.credits, data.details, key: ValueKey(id)),
         ],
       ),

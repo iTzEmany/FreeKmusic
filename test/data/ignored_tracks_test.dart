@@ -90,14 +90,9 @@ void main() {
     expect((await queries.watchArtistTracks('queen').first).map((t) => t.id), [
       keepId,
     ]);
-    expect(
-      (await queries.watchGenres().first)
-          .firstWhere((g) => g.name == 'Rock')
-          .trackCount,
-      1,
-    );
     final picks = GenrePickRepository(db);
     await picks.refresh();
+    expect((await picks.watchGenres().first).firstWhere((g) => g.id == 'rock').count, 1);
     expect((await picks.watchSongs('rock').first).map((t) => t.id), [
       keepId,
     ]);

@@ -271,6 +271,7 @@ final shufflePlusProvider = FutureProvider<ShufflePlusController?>((ref) async {
     toolAvailable: () async =>
         (await ref.read(ytDlpStatusProvider.future)).version != null,
     loadTracks: tracks.getByIdsLight,
+    loadGenres: (ids) => ref.read(genrePickRepositoryProvider).shownGenres(ids),
     loadLibrary: () => ref.read(libraryIndexProvider.future),
     hasDownload: downloads.contains,
     prepare: ref.read(shufflePlusPrepareProvider),
@@ -465,6 +466,8 @@ Stream<GenreMixState> _mixOf(
     filter: filter,
     gate: gate,
     accept: accept,
+    // Read after awaits, as [library] below.
+    loadGenres: (ids) async => ref.mounted ? ref.read(genrePickRepositoryProvider).shownGenres(ids) : const {},
     offReason: () => radioOffReason(
       jam: jam,
       toolVersion: tool.then((s) => s.version),

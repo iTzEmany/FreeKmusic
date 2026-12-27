@@ -12621,7 +12621,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String genreStyleBar(String name, int count, int total) {
-    return '$name, $count titres sur $total';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name, $count titres sur $total',
+      one: '$name, 1 titre sur $total',
+      zero: '$name, 0 titres sur $total',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -12629,7 +12636,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get genreNoneHelp =>
-      'Aucune source ne les a reconnus : touchez les trois points d’un titre pour lui donner un genre.';
+      'Aucune source ne les a reconnus : touchez les trois points d’un titre pour lui donner un genre.';
 
   @override
   String genreProgress(int done, int total) {
@@ -12692,7 +12699,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String genreSheetTitle(String title) {
-    return 'Genre de « $title »';
+    return 'Genre de « $title »';
   }
 
   @override
@@ -12709,7 +12716,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get genreSheetNote =>
-      'Le fichier ne change pas ; le choix vaut dans l’application et reste après les recherches.';
+      'Le fichier ne change pas ; le choix vaut dans l’application et reste après les recherches.';
 
   @override
   String genreSheetStyle(String genre) {
@@ -12724,4 +12731,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get genreAuto => 'Revenir au choix automatique';
+
+  @override
+  String get discogsKeyKept =>
+      'La clé enregistrée est conservée et fonctionne toujours.';
+
+  @override
+  String get genreStylePopItalian => 'Pop italienne';
+
+  @override
+  String get genreStyleFrenchRap => 'Rap français';
+
+  @override
+  String get genreStyleItalianRock => 'Rock italien';
+
+  @override
+  String get genreStyleBaroque => 'Baroque';
+
+  @override
+  String get genreStyleRomantic => 'Romantique';
+
+  @override
+  String get genreStyleOpera => 'Opéra';
+
+  @override
+  String get genreStyleContemporaryClassical => 'Classique contemporaine';
+
+  @override
+  String get genreStyleClassicalPiano => 'Piano classique';
+
+  @override
+  String get genreStyleChoral => 'Chorale';
+
+  @override
+  String get genreStyleGames => 'Musiques de jeux vidéo';
+
+  @override
+  String get genreStyleCeltic => 'Celtique';
+
+  @override
+  String get genreStyleLiturgical => 'Liturgique';
+
+  @override
+  String get genreStyleLullabies => 'Berceuses';
+
+  @override
+  String get genreStyleNeapolitan => 'Chanson napolitaine';
+
+  @override
+  String get genreStyleItalianFolk => 'Folk italien';
+
+  @override
+  String get genreStyleItalianLight => 'Variété italienne';
+
+  @override
+  String genreRenameTaken(String name) {
+    return '« $name » existe déjà. Pour les réunir, utilisez « Fusionner ».';
+  }
 }

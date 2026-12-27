@@ -34,6 +34,9 @@ class GenreEnricher {
   final GenrePickRepository repo;
   final int Function() _nowMs;
 
+  /// Discogs answers by album scope: the mark is written only when the block commits.
+  final _albums = <String, Map<String, int>>{};
+
   /// An artist is asked again after this long.
   static const artistAgeDays = 180;
 
@@ -51,14 +54,24 @@ class GenreEnricher {
       g.saves.add((scope: scope, source: source, labels: marked(labels)));
     }
 
-    final name = extractPrimaryArtist(t.artist ?? '').trim();
+    final full = (t.artist ?? '').trim();
+    final name = extractPrimaryArtist(full).trim();
     final artist = isGenericArtist(name) || GenrePickRepository.isVariousArtists(artistKey(name)) ? null : name;
     final album = (t.album ?? '').trim();
     await _ask(g, 'musicbrainz', () async {
       if (await repo.askedDay(song, GenreSource.musicbrainz) != null) return;
-      final artistScope = artist == null ? null : GenrePickRepository.artistScope(artist);
-      final asked = artistScope == null ? null : await repo.askedDay(artistScope, GenreSource.musicbrainz);
-      var artistDue = artistScope != null && (asked == null || day - asked >= artistAgeDays);
+      // The whole credit and its first name are two keys; with one name they are the same.
+      final credit = artist == null ? null : GenrePickRepository.creditScope(full);
+      final first = artist == null ? null : GenrePickRepository.artistScope(artist);
+      Future<bool> due(String? scope) async {
+        if (scope == null) return false;
+        final asked = await repo.askedDay(scope, GenreSource.musicbrainz);
+        return asked == null || day - asked >= artistAgeDays;
+      }
+
+      var creditDue = await due(credit);
+      var firstDue = first != credit && await due(first);
+      bool? creditKnown; // what this run learnt about the whole credit, before it is written
       final rec = mbid == null || mbid.isEmpty ? null : await musicBrainz.recordingGenres(mbid, cancel: cancel);
       if (rec != null) {
         for (final e in rec.albums.entries) {
@@ -68,21 +81,45 @@ class GenreEnricher {
           }
         }
         // The artist comes in the same answer: no request of its own.
-        if (artistDue && rec.artist.isNotEmpty && artistKey(rec.artistName) == artistKey(artist)) {
-          save(artistScope, GenreSource.musicbrainz, rec.artist);
-          artistDue = false;
+        final by = matchKey(rec.artistName ?? '');
+        if (rec.artist.isNotEmpty && creditDue && by == matchKey(full)) {
+          save(credit!, GenreSource.musicbrainz, rec.artist);
+          creditDue = false;
+          creditKnown = true;
+        } else if (rec.artist.isNotEmpty && firstDue && by == matchKey(artist!)) {
+          save(first!, GenreSource.musicbrainz, rec.artist);
+          firstDue = false;
         }
       }
-      if (artistDue) save(artistScope!, GenreSource.musicbrainz, await musicBrainz.artistLabels(artist!, cancel: cancel));
+      // «Earth, Wind & Fire» is one band: the whole credit first, its first name only when that gives nothing.
+      if (creditDue) {
+        final found = await musicBrainz.artistLabels(full, cancel: cancel);
+        save(credit!, GenreSource.musicbrainz, found);
+        creditKnown = found.isNotEmpty;
+      }
+      if (firstDue && !(creditKnown ?? await repo.hasLabels(credit!, GenreSource.musicbrainz))) {
+        save(first!, GenreSource.musicbrainz, await musicBrainz.artistLabels(artist!, cancel: cancel));
+      }
       save(song, GenreSource.musicbrainz, rec?.song ?? const {});
     });
     var discogsLost = false;
     await _ask(g, 'discogs', () async {
-      if (artist == null || album.isEmpty) return;
+      final albumArtist = (t.albumArtist ?? '').trim();
+      final names = albumArtist.isEmpty
+          ? {if (artist != null) ...[full, artist]}
+          : {if (!GenrePickRepository.isVariousArtists(artistKey(albumArtist))) albumArtist};
+      if (names.isEmpty || album.isEmpty) return;
       final scope = GenrePickRepository.albumScope(t.albumKey);
       if (await repo.askedDay(scope, GenreSource.discogs) != null) return;
       try {
-        final labels = await discogs.albumLabels(artist, album, cancel: cancel);
+        var labels = _albums[scope];
+        if (labels == null) {
+          for (final n in names) {
+            labels = await discogs.albumLabels(n, album, cancel: cancel);
+            if (labels == null || labels.isNotEmpty) break;
+          }
+          if (labels != null) _albums[scope] = labels;
+        }
         if (labels != null) save(scope, GenreSource.discogs, labels);
       } on DiscogsKeyRefused {
         discogsLost = true; // not done; a next run goes without Discogs

@@ -19201,7 +19201,7 @@ abstract class AppLocalizations {
   /// No description provided for @genreStyleBar.
   ///
   /// In it, this message translates to:
-  /// **'{name}, {count} brani su {total}'**
+  /// **'{count, plural, one{{name}, 1 brano su {total}} other{{name}, {count} brani su {total}}}'**
   String genreStyleBar(String name, int count, int total);
 
   /// No description provided for @genreNone.
@@ -19329,6 +19329,114 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Torna alla scelta automatica'**
   String get genreAuto;
+
+  /// No description provided for @discogsKeyKept.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave salvata resta e funziona.'**
+  String get discogsKeyKept;
+
+  /// No description provided for @genreStylePopItalian.
+  ///
+  /// In it, this message translates to:
+  /// **'Pop italiano'**
+  String get genreStylePopItalian;
+
+  /// No description provided for @genreStyleFrenchRap.
+  ///
+  /// In it, this message translates to:
+  /// **'Rap francese'**
+  String get genreStyleFrenchRap;
+
+  /// No description provided for @genreStyleItalianRock.
+  ///
+  /// In it, this message translates to:
+  /// **'Rock italiano'**
+  String get genreStyleItalianRock;
+
+  /// No description provided for @genreStyleBaroque.
+  ///
+  /// In it, this message translates to:
+  /// **'Barocca'**
+  String get genreStyleBaroque;
+
+  /// No description provided for @genreStyleRomantic.
+  ///
+  /// In it, this message translates to:
+  /// **'Romantica'**
+  String get genreStyleRomantic;
+
+  /// No description provided for @genreStyleOpera.
+  ///
+  /// In it, this message translates to:
+  /// **'Opera'**
+  String get genreStyleOpera;
+
+  /// No description provided for @genreStyleContemporaryClassical.
+  ///
+  /// In it, this message translates to:
+  /// **'Classica contemporanea'**
+  String get genreStyleContemporaryClassical;
+
+  /// No description provided for @genreStyleClassicalPiano.
+  ///
+  /// In it, this message translates to:
+  /// **'Piano classico'**
+  String get genreStyleClassicalPiano;
+
+  /// No description provided for @genreStyleChoral.
+  ///
+  /// In it, this message translates to:
+  /// **'Corale'**
+  String get genreStyleChoral;
+
+  /// No description provided for @genreStyleGames.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica per videogiochi'**
+  String get genreStyleGames;
+
+  /// No description provided for @genreStyleCeltic.
+  ///
+  /// In it, this message translates to:
+  /// **'Celtica'**
+  String get genreStyleCeltic;
+
+  /// No description provided for @genreStyleLiturgical.
+  ///
+  /// In it, this message translates to:
+  /// **'Liturgica'**
+  String get genreStyleLiturgical;
+
+  /// No description provided for @genreStyleLullabies.
+  ///
+  /// In it, this message translates to:
+  /// **'Ninne nanne'**
+  String get genreStyleLullabies;
+
+  /// No description provided for @genreStyleNeapolitan.
+  ///
+  /// In it, this message translates to:
+  /// **'Canzone napoletana'**
+  String get genreStyleNeapolitan;
+
+  /// No description provided for @genreStyleItalianFolk.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica popolare italiana'**
+  String get genreStyleItalianFolk;
+
+  /// No description provided for @genreStyleItalianLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica leggera'**
+  String get genreStyleItalianLight;
+
+  /// No description provided for @genreRenameTaken.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}» esiste già. Per metterli insieme usa «Unisci».'**
+  String genreRenameTaken(String name);
 }
 
 class _AppLocalizationsDelegate

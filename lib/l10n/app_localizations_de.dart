@@ -12456,7 +12456,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String genreStyleBar(String name, int count, int total) {
-    return '$name, $count von $total Titeln';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name, $count von $total Titeln',
+      one: '$name, 1 von $total Titeln',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -12556,4 +12562,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get genreAuto => 'Zurück zur automatischen Wahl';
+
+  @override
+  String get discogsKeyKept =>
+      'Der gespeicherte Schlüssel bleibt und funktioniert weiter.';
+
+  @override
+  String get genreStylePopItalian => 'Italienischer Pop';
+
+  @override
+  String get genreStyleFrenchRap => 'Französischer Rap';
+
+  @override
+  String get genreStyleItalianRock => 'Italienischer Rock';
+
+  @override
+  String get genreStyleBaroque => 'Barock';
+
+  @override
+  String get genreStyleRomantic => 'Romantik';
+
+  @override
+  String get genreStyleOpera => 'Oper';
+
+  @override
+  String get genreStyleContemporaryClassical => 'Zeitgenössische Klassik';
+
+  @override
+  String get genreStyleClassicalPiano => 'Klassisches Klavier';
+
+  @override
+  String get genreStyleChoral => 'Chormusik';
+
+  @override
+  String get genreStyleGames => 'Videospielmusik';
+
+  @override
+  String get genreStyleCeltic => 'Keltisch';
+
+  @override
+  String get genreStyleLiturgical => 'Liturgisch';
+
+  @override
+  String get genreStyleLullabies => 'Schlaflieder';
+
+  @override
+  String get genreStyleNeapolitan => 'Neapolitanisches Lied';
+
+  @override
+  String get genreStyleItalianFolk => 'Italienische Volksmusik';
+
+  @override
+  String get genreStyleItalianLight => 'Italienische Unterhaltungsmusik';
+
+  @override
+  String genreRenameTaken(String name) {
+    return '„$name“ gibt es schon. Zum Zusammenlegen „Zusammenführen“ nutzen.';
+  }
 }

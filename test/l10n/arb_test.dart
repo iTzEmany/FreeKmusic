@@ -171,6 +171,9 @@ const _sameAsItalian = {
   'genreBigRnb',
   'genreBigRock',
   'genreStyleItalianRap',
+  'genreStyleItalianRock',
+  'genreStyleOpera',
+  'genreStylePopItalian',
 };
 
 Map<String, dynamic> _arb(String lang) =>

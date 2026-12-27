@@ -5,6 +5,7 @@ import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/discogs_providers.dart';
 import '../../../providers/issue_providers.dart' show linkOpenerProvider;
+import '../../../providers/online_providers.dart' show discogsKeyProvider;
 import '../../../services/online/catalog/discogs_client.dart' show DiscogsCheck;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
@@ -60,6 +61,12 @@ class _GenreSourcesScreenState extends ConsumerState<GenreSourcesScreen> {
       final result = await ref.read(discogsKeyOpsProvider).test(_field.text);
       if (!mounted) return;
       if (result == DiscogsCheck.unreachable) showMsg(context, context.l10n.discogsKeyUnreachable);
+      if (result == DiscogsCheck.refused) {
+        // Refused but the stored one is good: it was a typed key, and the old one stays.
+        final kept = (await ref.read(discogsKeyProvider).read())?.refused == false;
+        if (!mounted) return;
+        if (kept) showMsg(context, '${context.l10n.discogsKeyRefused} ${context.l10n.discogsKeyKept}');
+      }
       if (result == DiscogsCheck.works || result == DiscogsCheck.refused) _field.clear();
     } on Object catch (e, st) {
       // The type only: nothing that could carry the key.

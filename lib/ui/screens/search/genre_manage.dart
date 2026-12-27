@@ -38,7 +38,9 @@ Future<void> showGenreMenu(
     CcAction(
       icon: Icons.edit_outlined,
       label: l.rename,
-      onTap: () => _rename(context, ref, id, name(id), rules[id]?.name),
+      onTap: () => _rename(context, ref, id, name(id), rules, [
+        for (final g in list) ...[?g.id, for (final s in g.styles) s.id],
+      ]),
     ),
     CcAction(
       icon: Icons.merge_rounded,
@@ -101,11 +103,23 @@ Future<bool> _run(BuildContext context, Future<void> Function() write) async {
   }
 }
 
-Future<void> _rename(BuildContext context, WidgetRef ref, String id, String shown, String? old) async {
+Future<void> _rename(
+  BuildContext context,
+  WidgetRef ref,
+  String id,
+  String shown,
+  Map<String, GenreRule> rules,
+  List<String> ids,
+) async {
   final l = context.l10n;
+  final old = rules[id]?.name;
   final ops = ref.read(genreOpsProvider);
   final name = await promptName(context, title: l.rename, confirmLabel: l.save, initial: shown);
   if (name == null || name == shown || !context.mounted) return;
+  if (genreNameTaken(l, id, name, {for (final r in rules.values) r.id: r.name}, ids)) {
+    showMsg(context, l.genreRenameTaken(name));
+    return;
+  }
   if (!await _run(context, () => ops.rename(id, name)) || !context.mounted) return;
   showUndoSnack(context, l.genreRenamed, () => fireAndLog(ops.rename(id, old), 'genre rename undo'));
 }

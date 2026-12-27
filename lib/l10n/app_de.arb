@@ -6782,7 +6782,7 @@
   },
   "genreStylesShowAll": "Alle Stile anzeigen",
   "genreStyleRest": "Weitere",
-  "genreStyleBar": "{name}, {count} von {total} Titeln",
+  "genreStyleBar": "{count, plural, one{{name}, 1 von {total} Titeln} other{{name}, {count} von {total} Titeln}}",
   "@genreStyleBar": {
     "placeholders": {
       "name": {
@@ -6888,5 +6888,30 @@
   },
   "genreStyleNone": "Keiner",
   "genreStyleNew": "Neuer Stil",
-  "genreAuto": "Zurück zur automatischen Wahl"
+  "genreAuto": "Zurück zur automatischen Wahl",
+  "discogsKeyKept": "Der gespeicherte Schlüssel bleibt und funktioniert weiter.",
+  "genreStylePopItalian": "Italienischer Pop",
+  "genreStyleFrenchRap": "Französischer Rap",
+  "genreStyleItalianRock": "Italienischer Rock",
+  "genreStyleBaroque": "Barock",
+  "genreStyleRomantic": "Romantik",
+  "genreStyleOpera": "Oper",
+  "genreStyleContemporaryClassical": "Zeitgenössische Klassik",
+  "genreStyleClassicalPiano": "Klassisches Klavier",
+  "genreStyleChoral": "Chormusik",
+  "genreStyleGames": "Videospielmusik",
+  "genreStyleCeltic": "Keltisch",
+  "genreStyleLiturgical": "Liturgisch",
+  "genreStyleLullabies": "Schlaflieder",
+  "genreStyleNeapolitan": "Neapolitanisches Lied",
+  "genreStyleItalianFolk": "Italienische Volksmusik",
+  "genreStyleItalianLight": "Italienische Unterhaltungsmusik",
+  "genreRenameTaken": "„{name}“ gibt es schon. Zum Zusammenlegen „Zusammenführen“ nutzen.",
+  "@genreRenameTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -69,6 +69,7 @@ void main() {
       covers: r.engine.covers,
       chain: r.chain,
       language: () => 'it',
+      limiter: RateLimiter(minGap: Duration.zero),
       genres: GenreEnricher(
         // Hours pass between two requests: only the database can save one, not the client's cache.
         MusicBrainzClient(web, pause: (_) async {}, now: () => mbNow = mbNow.add(const Duration(hours: 7))),
@@ -242,6 +243,135 @@ void main() {
     expect(progress.last, isNull);
     expect(await r.credits.dueGenreIds(const {}), isEmpty);
     expect(rock, isPositive);
+  });
+
+  test('the genre pass gives way to waiting work and carries on where it was', () async {
+    for (var i = 0; i < 25; i++) {
+      await r.add(artist: 'Lazza', path: '/$i.mp3');
+    }
+    var waiting = false;
+    final completer = EnrichCompleter(
+      engine: engine(),
+      repo: r.credits,
+      parts: () => genres,
+      waitIdle: () async {},
+      yieldPass: () => waiting,
+      onGenres: (g) => waiting = waiting || (g?.done ?? 0) > 0,
+    );
+    await completer.run();
+    expect(completer.passInterrupted, isTrue);
+    expect(await r.credits.dueGenreIds(const {}, limit: 100), hasLength(5), reason: 'the chunk in hand, no more');
+    // Work waiting from the start: the pass takes nothing, so the other work goes first.
+    await completer.run();
+    expect(await r.credits.dueGenreIds(const {}, limit: 100), hasLength(5));
+    final alone = EnrichCompleter(engine: engine(), repo: r.credits, parts: () => genres, waitIdle: () async {});
+    await alone.run();
+    expect(alone.passInterrupted, isFalse);
+    expect(await r.credits.dueGenreIds(const {}), isEmpty);
+  });
+
+  test('a song edited by hand: the stored recording id is not used', () async {
+    final id = await r.add(artist: 'Lazza', userEdited: true);
+    await r.db.into(r.db.trackEnrich).insert(TrackEnrichCompanion.insert(trackId: Value(id), mbid: const Value('833f00e1')));
+    await engine().completeOne(id, genres);
+    expect(web.paths, ['/ws/2/artist']);
+  });
+
+  test('a band with «&» or «,» in its name is searched whole', () async {
+    web.artists = {
+      'artists': [
+        {'id': 'e', 'name': 'Earth, Wind & Fire', 'score': 100, 'tags': [{'name': 'funk', 'count': 3}]},
+      ],
+    };
+    await engine().completeOne(await r.add(artist: 'Earth, Wind & Fire'), genres);
+    expect(web.queries, ['artist:"Earth, Wind & Fire"']);
+    expect((await labels()).values.single, {'funk'});
+  });
+
+  test('a credit of two artists: whole first, then the first name', () async {
+    await engine().completeOne(await r.add(artist: 'Lazza, Sfera Ebbasta'), genres);
+    expect(web.queries, ['artist:"Lazza, Sfera Ebbasta"', 'artist:"Lazza"']);
+    expect((await labels())[('ar:lazza', GenreSource.musicbrainz)], contains('italian rap'));
+  });
+
+  Map<String, Object?> artistsTagged(Map<String, String> tags) => {
+    'artists': [
+      for (final e in tags.entries)
+        {'id': e.key, 'name': e.key, 'score': 100, 'tags': [{'name': e.value, 'count': 3}]},
+    ],
+  };
+
+  Future<String?> genreOf(int id) async => (await repo.pickOf(id))?.genre;
+
+  Future<void> run(List<int> ids) async {
+    await repo.refresh();
+    for (final id in ids) {
+      await engine().completeOne(id, genres);
+    }
+    await repo.refresh();
+  }
+
+  for (final bandFirst in [true, false]) {
+    test('«Earth, Wind & Fire» and «Earth» keep their own genres (band first: $bandFirst)', () async {
+      web.artists = artistsTagged({'Earth, Wind & Fire': 'funk', 'Earth': 'doom metal'});
+      final band = await r.add(artist: 'Earth, Wind & Fire', path: '/1');
+      final other = await r.add(artist: 'Earth', path: '/2');
+      await run(bandFirst ? [band, other] : [other, band]);
+      expect(await genreOf(other), 'metal');
+      expect(await genreOf(band), allOf(isNotNull, isNot('metal')));
+      expect((await labels())[('ar:earth wind and fire', GenreSource.musicbrainz)], {'funk'});
+      expect((await labels())[('ar:earth', GenreSource.musicbrainz)], {'doom metal'});
+    });
+  }
+
+  test('«Artist feat. Guest» falls back to the artist, also when the artist is already known', () async {
+    web.artists = artistsTagged({'Lazza': 'italian rap'});
+    final solo = await r.add(artist: 'Lazza', path: '/1');
+    final feat = await r.add(artist: 'Lazza feat. Guest', path: '/2');
+    final again = await r.add(artist: 'Lazza feat. Guest', path: '/3');
+    await run([solo, feat]);
+    expect(web.queries, ['artist:"Lazza"', 'artist:"Lazza feat. Guest"']);
+    expect([await genreOf(solo), await genreOf(feat), await genreOf(again)], ['hiphop', 'hiphop', 'hiphop']);
+  });
+
+  test('«AC/DC»: one search for the whole name, and its labels reach every song of it', () async {
+    web.artists = artistsTagged({'AC/DC': 'hard rock', 'AC': 'jazz'});
+    final one = await r.add(artist: 'AC/DC', path: '/1');
+    final two = await r.add(artist: 'AC/DC', path: '/2');
+    await run([one]);
+    expect(web.queries, ['artist:"AC/DC"']);
+    expect([await genreOf(one), await genreOf(two)], ['rock', 'rock']);
+    final ac = await r.add(artist: 'AC', path: '/3');
+    await run([ac]);
+    expect(await genreOf(ac), 'jazz');
+    expect(await genreOf(one), 'rock');
+  });
+
+  test('Discogs is asked with the album artist, else the whole credit and then its first name', () async {
+    final own = await r.add(artist: 'Guest, Daft Punk', album: 'Random Access Memories', path: '/1');
+    await (r.db.update(r.db.tracks)..where((t) => t.id.equals(own))).write(const TracksCompanion(albumArtist: Value('Daft Punk')));
+    await engine(key: 'k').completeOne(own, genres);
+    expect([for (final s in discogs.sent) s.queryParameters['artist']], ['Daft Punk']);
+
+    discogs.sent.clear();
+    await r.db.delete(r.db.genreLabels).go();
+    final feat = await r.add(artist: 'Daft Punk feat. Guest', album: 'Random Access Memories', path: '/2');
+    await engine(key: 'k').completeOne(feat, genres);
+    expect([for (final s in discogs.sent) s.queryParameters['artist']], ['Daft Punk feat. Guest', 'Daft Punk feat. Guest', 'Daft Punk']);
+    expect((await labels())[('al:k', GenreSource.discogs)], contains('Disco'));
+  });
+
+  test('one Discogs search per album, also before the first answer is written', () async {
+    final a = await r.add(artist: 'Daft Punk', album: 'Random Access Memories', path: '/1');
+    final b = await r.add(artist: 'Daft Punk', album: 'Random Access Memories', path: '/2');
+    final e = engine(key: 'k').genres!;
+    final tracks = await r.db.select(r.db.tracks).get();
+    final first = await e.gather(tracks.firstWhere((t) => t.id == a));
+    final second = await e.gather(tracks.firstWhere((t) => t.id == b));
+    expect(discogs.sent, hasLength(1));
+    for (final g in [first, second]) {
+      expect(g.saves.where((s) => s.source == GenreSource.discogs).single.labels, contains('Disco'));
+    }
   });
 
   test('what iTunes already answers is kept as a label, at no extra request', () async {

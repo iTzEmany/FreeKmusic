@@ -7811,7 +7811,7 @@
   },
   "genreStylesShowAll": "Mostra tutti gli stili",
   "genreStyleRest": "Altro",
-  "genreStyleBar": "{name}, {count} brani su {total}",
+  "genreStyleBar": "{count, plural, one{{name}, 1 brano su {total}} other{{name}, {count} brani su {total}}}",
   "@genreStyleBar": {
     "placeholders": {
       "name": {
@@ -7917,5 +7917,30 @@
   },
   "genreStyleNone": "Nessuno",
   "genreStyleNew": "Nuovo stile",
-  "genreAuto": "Torna alla scelta automatica"
+  "genreAuto": "Torna alla scelta automatica",
+  "discogsKeyKept": "La chiave salvata resta e funziona.",
+  "genreStylePopItalian": "Pop italiano",
+  "genreStyleFrenchRap": "Rap francese",
+  "genreStyleItalianRock": "Rock italiano",
+  "genreStyleBaroque": "Barocca",
+  "genreStyleRomantic": "Romantica",
+  "genreStyleOpera": "Opera",
+  "genreStyleContemporaryClassical": "Classica contemporanea",
+  "genreStyleClassicalPiano": "Piano classico",
+  "genreStyleChoral": "Corale",
+  "genreStyleGames": "Musica per videogiochi",
+  "genreStyleCeltic": "Celtica",
+  "genreStyleLiturgical": "Liturgica",
+  "genreStyleLullabies": "Ninne nanne",
+  "genreStyleNeapolitan": "Canzone napoletana",
+  "genreStyleItalianFolk": "Musica popolare italiana",
+  "genreStyleItalianLight": "Musica leggera",
+  "genreRenameTaken": "«{name}» esiste già. Per metterli insieme usa «Unisci».",
+  "@genreRenameTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

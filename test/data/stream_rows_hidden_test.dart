@@ -245,7 +245,7 @@ void main() {
         LibraryQueries(d).watchArtistAlbums('shadow artist').first,
     'artist tracks': (d, _) =>
         LibraryQueries(d).watchArtistTracks('shadow artist').first,
-    'genres': (d, _) => LibraryQueries(d).watchGenres().first,
+    'genres': (d, _) => GenrePickRepository(d).watchGenres().first,
     'genre tracks': (d, _) => _genreSongs(d),
     'album tracks': (d, _) =>
         LibraryQueries(d).watchAlbumTracks('stream|youtube:abc').first,
@@ -279,7 +279,7 @@ void main() {
     'artist albums': (d, _) => LibraryQueries(d).watchArtistAlbums('shadow artist').first,
     'artist tracks': (d, _) => LibraryQueries(d).watchArtistTracks('shadow artist').first,
     'tracksOfArtist': (_, t) => t.tracksOfArtist('Shadow Artist'),
-    'genres': (d, _) => LibraryQueries(d).watchGenres().first,
+    'genres': (d, _) => GenrePickRepository(d).watchGenres().first,
     'genre tracks': (d, _) => _genreSongs(d),
     'album tracks': (d, _) => LibraryQueries(d).watchAlbumTracks('stream|youtube:abc').first,
     'genreCounts': (d, t) async => LibraryQueries(d).genreCounts([(await StreamRowRepository(d).streamRow('youtube:abc'))!.id]),

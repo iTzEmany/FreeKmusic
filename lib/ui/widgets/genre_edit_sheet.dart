@@ -70,8 +70,9 @@ class _GenreSheetState extends ConsumerState<_GenreSheet> {
     final l = context.l10n;
     final name = await promptName(context, title: l.genreStyleNew, confirmLabel: l.save);
     if (name == null || !mounted) return;
-    final known = lookupGenre(name).where((r) => r.genre == genre && r.style != null).firstOrNull;
-    setState(() => _style = known?.style ?? customStyleId(genre, name));
+    final known = lookupGenre(name).where((r) => r.genre == genre && r.style != null).firstOrNull?.style ??
+        genreIdsNamed(name).where((id) => id.startsWith('$genre.')).firstOrNull;
+    setState(() => _style = known ?? customStyleId(genre, name));
   }
 
   @override

@@ -11,6 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/cover_ops.dart';
 import '../../../providers/favorite_collections_providers.dart';
+import '../../../providers/genre_list_providers.dart' show genreNamesByTrackProvider;
 import '../../../providers/library_providers.dart';
 import '../../../providers/online_providers.dart';
 import '../../../providers/player_providers.dart';
@@ -158,8 +159,9 @@ class AlbumDetailScreen extends ConsumerWidget {
             ),
             );
 
+    final genres = ref.watch(genreNamesByTrackProvider).value;
     final extra = [
-      ...{for (final t in list) ?t.genre}.take(2),
+      ...{for (final t in list) ?(genres?[t.id]?.first ?? t.genre)}.take(2),
     ];
     // One key for the pill and Play: they must be the same list (D-534).
 

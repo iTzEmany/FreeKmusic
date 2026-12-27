@@ -15,6 +15,7 @@ import 'track_trim.dart';
 import 'trim_policy.dart';
 import '../../core/app_log.dart';
 import './cover_rows_repository.dart';
+import 'genre_pick_repository.dart';
 
 /// Writes to `tracks`: scan upsert, received meta, flags, lengths, play counters and deletes.
 class TrackWriteRepository {
@@ -155,6 +156,9 @@ class TrackWriteRepository {
         userEdited: const Value(true),
       ),
     );
+    if ((m.title ?? t.title) != t.title || artist != t.artist || album != t.album) {
+      await GenrePickRepository(_db).forgetSongs([trackId]);
+    }
     await _covers.settleMovedCover(t, key);
     return key;
   }

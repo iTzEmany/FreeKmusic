@@ -12353,7 +12353,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String genreStyleBar(String name, int count, int total) {
-    return '$name, $count of $total tracks';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name, $count of $total tracks',
+      one: '$name, 1 of $total tracks',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -12452,4 +12458,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genreAuto => 'Back to automatic choice';
+
+  @override
+  String get discogsKeyKept => 'The saved key is kept and still works.';
+
+  @override
+  String get genreStylePopItalian => 'Italian pop';
+
+  @override
+  String get genreStyleFrenchRap => 'French rap';
+
+  @override
+  String get genreStyleItalianRock => 'Italian rock';
+
+  @override
+  String get genreStyleBaroque => 'Baroque';
+
+  @override
+  String get genreStyleRomantic => 'Romantic';
+
+  @override
+  String get genreStyleOpera => 'Opera';
+
+  @override
+  String get genreStyleContemporaryClassical => 'Contemporary classical';
+
+  @override
+  String get genreStyleClassicalPiano => 'Classical piano';
+
+  @override
+  String get genreStyleChoral => 'Choral';
+
+  @override
+  String get genreStyleGames => 'Video game music';
+
+  @override
+  String get genreStyleCeltic => 'Celtic';
+
+  @override
+  String get genreStyleLiturgical => 'Liturgical';
+
+  @override
+  String get genreStyleLullabies => 'Lullabies';
+
+  @override
+  String get genreStyleNeapolitan => 'Neapolitan music';
+
+  @override
+  String get genreStyleItalianFolk => 'Italian folk';
+
+  @override
+  String get genreStyleItalianLight => 'Italian light music';
+
+  @override
+  String genreRenameTaken(String name) {
+    return '“$name” already exists. To put them together use “Merge”.';
+  }
 }

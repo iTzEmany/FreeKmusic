@@ -1,4 +1,5 @@
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:codecore/ui/screens/library/library_shortcuts_section.dart';
@@ -39,6 +40,22 @@ void main() {
     final h = await _open(tester, const Scaffold(body: SingleChildScrollView(child: LibraryShortcutsSection())));
     await pumpUntil(tester, () => find.textContaining('4 brani').evaluate().isNotEmpty, reason: 'Libreria count');
     expect(find.text('4 brani (escluso 1 nascosto)'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('Libreria «Generi» counts the genres of the page, not the raw texts', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 3);
+    await tester.runAsync(() async {
+      for (final (i, genre) in ['Hip-Hop/Rap', 'Hip Hop', 'Trap'].indexed) {
+        await (h.db.update(h.db.tracks)..where((t) => t.id.equals(i + 1))).write(TracksCompanion(genre: Value(genre)));
+      }
+      await GenrePickRepository(h.db).refresh();
+    });
+    await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: LibraryShortcutsSection())));
+    await pumpUntil(tester, () => find.text('1 genere').evaluate().isNotEmpty, reason: 'computed genres');
     await h.dispose(tester);
   });
 

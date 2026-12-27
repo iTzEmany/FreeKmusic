@@ -70,9 +70,9 @@ void main() {
     expect((await queries.watchAlbumTracks('band|band').first), isEmpty);
     expect((await queries.watchArtists().first).single.trackCount, 1);
     expect((await queries.watchArtistTracks('band').first).map((t) => t.id), [songId]);
-    expect((await queries.watchGenres().first).map((g) => g.name), ['Rock']);
     final picks = GenrePickRepository(db);
     await picks.refresh();
+    expect((await picks.watchGenres().first).map((g) => (g.id, g.count)), [('rock', 1)]);
     expect((await picks.watchSongs('other').first), isEmpty);
     expect((await queries.watchTopTracks().first).map((t) => t.id), [songId], reason: 'its 9 plays do not make it a favourite song');
     expect((await tracks.liteEntries()).map((e) => e.id), [songId], reason: 'an import never links to an episode');
