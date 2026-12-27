@@ -10,12 +10,13 @@ import '../../services/online/search/shared_text.dart' show ShazamShare;
 import '../widgets/show_msg.dart';
 import 'shell_nav.dart';
 
-/// Search › Music with [query] already typed; nothing without Music (lite).
-/// The one writer of [searchPrefillProvider].
-void openSearchWith(BuildContext context, WidgetRef ref, String query) {
-  if (!ref.read(searchHasMusicProvider)) return;
-  ref.read(searchPrefillProvider.notifier).set(query);
-  ShellNav.showSearch(context, ref);
+/// Search › Music (or Podcast) with [query] already typed and run; Music does
+/// nothing in the lite build. The one writer of the prefill providers.
+void openSearchWith(BuildContext context, WidgetRef ref, String query, {SearchSection section = SearchSection.music}) {
+  final podcast = section == SearchSection.podcast;
+  if (!podcast && !ref.read(searchHasMusicProvider)) return;
+  ref.read((podcast ? podcastPrefillProvider : searchPrefillProvider).notifier).set(query);
+  ShellNav.showSearch(context, ref, section: section);
 }
 
 // A shared title is arbitrary text: keep the snackbar small.

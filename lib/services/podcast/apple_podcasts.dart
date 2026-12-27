@@ -69,15 +69,20 @@ class ApplePodcasts {
     return json;
   }
 
+  /// For a show read from a saved copy, not from [chart]: its [lookup] asks the same store.
+  void rememberCountry(String appleId, String country) => _countryOf[appleId] = country;
+
   /// The top-level categories of Podcasts.
   Future<List<PodcastGenre>> genres() => _cached('genres', () async {
         final json = await _getMap('$_host/WebObjects/MZStoreServices.woa/ws/genres', {'id': _podcastsGenre});
         final sub = _m(json[_podcastsGenre])?['subgenres'];
         if (sub is! Map) throw const PodcastException(PodcastErrorKind.network, 'genres');
-        return [
+        final out = [
           for (final g in sub.values)
             if (g is Map && _s(g['id']) != null && _s(g['name']) != null) PodcastGenre(_s(g['id'])!, _s(g['name'])!),
         ];
+        if (out.isEmpty) throw const PodcastException(PodcastErrorKind.network, 'genres');
+        return out;
       });
 
   /// The chart of [country] (two letters), for [genreId] or all podcasts.
@@ -104,6 +109,8 @@ class ApplePodcasts {
             summary: _s(_m(e['summary'])?['label']),
           ));
         }
+        // Thrown, so it is not kept: «Riprova» asks the store again.
+        if (out.isEmpty) throw const PodcastException(PodcastErrorKind.network, 'empty chart');
         return out;
       });
 

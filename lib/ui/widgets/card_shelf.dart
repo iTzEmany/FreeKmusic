@@ -8,13 +8,16 @@ import 'shelf_scroller.dart';
 
 /// One card of a [CardShelf]: a [CcDims.shelfCard] square picture, two lines of title, one of subtitle.
 class ShelfCard {
-  const ShelfCard({this.key, required this.cover, required this.title, this.subtitle, required this.onTap});
+  const ShelfCard({this.key, required this.cover, required this.title, this.subtitle, required this.onTap, this.onMenu});
 
   final Key? key;
   final Widget cover;
   final String title;
   final String? subtitle;
   final VoidCallback onTap;
+
+  /// Long press (null position) and right click.
+  final void Function(Offset? at)? onMenu;
 }
 
 /// A titled row of cards that scrolls sideways (arrows and wheel on desktop),
@@ -110,6 +113,8 @@ class CardShelf extends StatelessWidget {
                         key: card.key,
                         borderRadius: BorderRadius.circular(CcDims.rGrid),
                         onTap: card.onTap,
+                        onLongPress: card.onMenu == null ? null : () => card.onMenu!(null),
+                        onSecondaryTapDown: card.onMenu == null ? null : (d) => card.onMenu!(d.globalPosition),
                         child: Padding(
                           padding: const EdgeInsets.all(_pad),
                           child: Column(

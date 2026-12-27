@@ -39,7 +39,7 @@ SortSpec listSortOf(AppSettings s, ListScreen screen) =>
       ListScreen.playlists || ListScreen.albums || ListScreen.artists => _librarySortOf(s, screen),
       ListScreen.genres => const SortSpec(SortKey.trackCount, false),
       ListScreen.followed || ListScreen.podcasts => SortSpec.title,
-      ListScreen.favorites => const SortSpec(SortKey.favorited, false),
+      ListScreen.favorites || ListScreen.likedEpisodes => const SortSpec(SortKey.favorited, false),
       ListScreen.tracks ||
       ListScreen.downloaded ||
       ListScreen.genre ||

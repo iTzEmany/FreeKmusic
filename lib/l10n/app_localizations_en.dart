@@ -3016,13 +3016,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get podcastsNotice => 'Podcasts are only refreshed when you ask.';
-
-  @override
-  String get podcastsEmpty => 'You are not subscribed to any podcast.';
-
-  @override
-  String get podcastAdd => 'Add a podcast';
+  String get podcastsEmpty => 'You don’t follow any podcast yet.';
 
   @override
   String get podcastRefreshAll => 'Refresh all';
@@ -3057,7 +3051,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get podcastFeedUrl => 'Feed address';
 
   @override
-  String get podcastSubscribe => 'Subscribe';
+  String get podcastSubscribe => 'Follow';
 
   @override
   String get podcastSearchHint => 'Search a podcast by name';
@@ -3067,7 +3061,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String podcastSubscribed(String name) {
-    return 'Subscribed to “$name”';
+    return 'You now follow “$name”';
   }
 
   @override
@@ -6329,22 +6323,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notSameRemove => 'Remove';
 
   @override
-  String get podcastYours => 'Your podcasts';
-
-  @override
-  String get podcastDiscover => 'Discover';
-
-  @override
-  String get podcastChartTitle => 'Apple Podcasts top chart, Italy';
-
-  @override
-  String get podcastGenreAll => 'All';
-
-  @override
   String get podcastSearchLens => 'Search podcasts';
 
   @override
-  String get podcastSubscribedLabel => 'Subscribed';
+  String get podcastSubscribedLabel => 'Following';
 
   @override
   String get podcastOriginApple => 'Apple Podcasts';
@@ -6409,7 +6391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String podcastSubscribeTo(String name) {
-    return 'Subscribe to $name';
+    return 'Follow $name';
   }
 
   @override
@@ -11613,4 +11595,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchChangeCountry => 'Change country';
+
+  @override
+  String get podcastLiked => 'Episode added to the ones you like';
+
+  @override
+  String get podcastUnliked => 'Removed from the ones you like';
+
+  @override
+  String get podcastLikedTitle => 'Episodes I like';
+
+  @override
+  String get podcastLikedEmpty => 'No episode with a heart';
+
+  @override
+  String get podcastLikedEmptyHelp =>
+      'Tap the heart on an episode: you find it here, even if you later unfollow the podcast.';
+
+  @override
+  String get podcastNotFollowed => 'Podcast you no longer follow';
+
+  @override
+  String get podcastEmptyHelp =>
+      'Search by name or category, or add a show with the address of its feed.';
+
+  @override
+  String get podcastAddByAddress => 'Add by address';
+
+  @override
+  String get podcastAddHint => 'Paste the address of the podcast feed (RSS).';
+
+  @override
+  String get podcastLoadFailed => 'I can’t read your podcasts';
+
+  @override
+  String get podcastLoadFailedHelp =>
+      'The database does not answer. The problem is in the Log.';
+
+  @override
+  String podcastFailingTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count podcasts do not update',
+      one: '1 podcast does not update',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String podcastFailingHelp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Their addresses do not answer. The episodes you have stay.',
+      one: 'Its address does not answer. The episodes you have stay.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get podcastFeedUnreachable => 'Feed unreachable';
+
+  @override
+  String podcastRefreshProgress(int current, int total, String name) {
+    return '$current of $total, $name';
+  }
+
+  @override
+  String podcastNoneMatch(String query) {
+    return 'No followed podcast with “$query”';
+  }
+
+  @override
+  String get podcastNoneMatchHelp =>
+      'Only the podcasts you follow are searched. To find new ones use Search.';
+
+  @override
+  String podcastSearchInSearch(String query) {
+    return 'Search “$query” in Podcasts';
+  }
+
+  @override
+  String podcastsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count podcasts',
+      one: '1 podcast',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sortToListen => 'To listen to';
+
+  @override
+  String get sortEpisodeDate => 'Episode date';
+
+  @override
+  String get sortHeartDate => 'Date of the heart';
+
+  @override
+  String get podcastWorld => 'Worldwide';
+
+  @override
+  String get podcastMoreCountries => 'More countries…';
+
+  @override
+  String get podcastCategories => 'Categories';
+
+  @override
+  String podcastCollecting(int done, int total) {
+    return 'Collected from $done of $total countries';
+  }
+
+  @override
+  String podcastCollected(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Collected from $count countries, updated $date',
+      one: 'Collected from 1 country, updated $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get podcastGenreFiction => 'Fiction';
+
+  @override
+  String get podcastGenreLeisure => 'Leisure';
 }

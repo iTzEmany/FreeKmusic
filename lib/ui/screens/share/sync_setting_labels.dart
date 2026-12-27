@@ -66,6 +66,7 @@ String syncListSortsValue(AppLocalizations l, Object? local, Object remote) => [
       ListScreen.followed => l.releasesFollowedLibrary,
       ListScreen.genres => l.genresTitle,
       ListScreen.podcasts => l.podcastsTitle,
+      ListScreen.likedEpisodes => l.podcastLikedTitle,
       ListScreen.radios => l.radioTitle,
     },
 ].join(', ');

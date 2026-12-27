@@ -7,6 +7,8 @@ import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/now_playing/queue_sheet.dart';
+import 'package:codecore/ui/screens/podcast/podcast_chart_grid.dart';
+import 'package:codecore/ui/screens/podcast/podcasts_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +16,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/podcast_chart_fakes.dart';
 
 void main() {
   late SemanticsHandle handle;
@@ -29,6 +32,8 @@ void main() {
     'library': () => const LibraryScreen(),
     'now playing': () => const NowPlayingScreen(desktop: false),
     'settings': () => const SettingsScreen(),
+    'search podcasts': () => const Scaffold(body: PodcastChartView()),
+    'library podcasts': () => const PodcastsScreen(),
     'queue': () =>
         Scaffold(body: QueueSheet(scrollController: ScrollController())),
   };
@@ -41,7 +46,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final h = await Harness.create(tester, tracks: 3);
-      await h.pump(tester, e.value());
+      await h.pump(tester, e.value(), extraOverrides: podcastChartOverrides());
       final dead = <String>[];
       var buttons = 0;
       void visit(SemanticsNode n) {

@@ -41,6 +41,7 @@ abstract final class OnlineCodec {
     radioCountry: r.get<String>(PrefKeys.radioCountry) ?? '',
     radioRegion: r.get<String>(PrefKeys.radioRegion) ?? '',
     chartCountry: r.get<String>(PrefKeys.chartCountry) ?? '',
+    podcastChartCountry: r.get<String>(PrefKeys.podcastChartCountry) ?? '',
     radioOnlyCountry: r.get<bool>(PrefKeys.radioOnlyCountry) ?? false,
   );
 
@@ -60,6 +61,7 @@ abstract final class OnlineCodec {
     PrefKeys.radioCountry: s.radioCountry,
     PrefKeys.radioRegion: s.radioRegion,
     PrefKeys.chartCountry: s.chartCountry,
+    PrefKeys.podcastChartCountry: s.podcastChartCountry,
     PrefKeys.radioOnlyCountry: s.radioOnlyCountry,
   };
 }

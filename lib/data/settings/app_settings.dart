@@ -115,6 +115,7 @@ class AppSettings {
     this.radioCountry = '',
     this.radioRegion = '',
     this.chartCountry = '',
+    this.podcastChartCountry = '',
     this.radioOnlyCountry = false,
     this.iconFollow = IconFollow.ask,
   });
@@ -288,6 +289,9 @@ class AppSettings {
 
   /// Country of the Top 20 charts (ISO code); empty = follow the device locale.
   final String chartCountry;
+
+  /// Country of the podcast charts: empty = «Nel mondo», else two capital letters.
+  final String podcastChartCountry;
   final bool radioOnlyCountry;
 
   /// The launcher icon follows the theme and accent (Android).
@@ -388,6 +392,7 @@ class AppSettings {
     String? radioCountry,
     String? radioRegion,
     String? chartCountry,
+    String? podcastChartCountry,
     bool? radioOnlyCountry,
     IconFollow? iconFollow,
     // `x ?? this.x` cannot go back to null: these flags do (F-1204).
@@ -474,6 +479,7 @@ class AppSettings {
     radioCountry: radioCountry ?? this.radioCountry,
     radioRegion: radioRegion ?? this.radioRegion,
     chartCountry: chartCountry ?? this.chartCountry,
+    podcastChartCountry: podcastChartCountry ?? this.podcastChartCountry,
     radioOnlyCountry: radioOnlyCountry ?? this.radioOnlyCountry,
     iconFollow: iconFollow ?? this.iconFollow,
   )._normalized();
@@ -490,14 +496,17 @@ class AppSettings {
         level = karaokeLevel.clamp(0.0, 1.0).toDouble(),
         fade = crossfadeSeconds.clamp(2, 12),
         every = shufflePlusEvery.clamp(3, 10);
+    final podcasts = podcastChartCountry.toUpperCase();
+    final podcastCountry = RegExp(r'^[A-Z]{2}$').hasMatch(podcasts) ? podcasts : '';
     // compareTo, not ==: a NaN must count as unchanged, or this would never stop.
     bool same(double a, double b) => a.compareTo(b) == 0;
     if (same(t.sure, importThresholds.sure) && same(t.review, importThresholds.review) && same(speed, playbackSpeed) &&
         same(level, karaokeLevel) && density == libraryDensity && parallel == downloadParallel && cache == streamCacheMb &&
-        cap == offlineCapMb && fade == crossfadeSeconds && every == shufflePlusEvery) {
+        cap == offlineCapMb && fade == crossfadeSeconds && every == shufflePlusEvery && podcastCountry == podcastChartCountry) {
       return this;
     }
     return copyWith(importThresholds: t, libraryDensity: density, downloadParallel: parallel, streamCacheMb: cache,
-        offlineCapMb: cap, playbackSpeed: speed, karaokeLevel: level, crossfadeSeconds: fade, shufflePlusEvery: every);
+        offlineCapMb: cap, playbackSpeed: speed, karaokeLevel: level, crossfadeSeconds: fade, shufflePlusEvery: every,
+        podcastChartCountry: podcastCountry);
   }
 }

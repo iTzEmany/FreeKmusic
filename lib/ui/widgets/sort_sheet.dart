@@ -15,7 +15,7 @@ String sortKeyName(AppLocalizations l, SortKey key, ListScreen? screen) => switc
     _ => l.sortTitle,
   },
   SortKey.artist => l.sortArtist,
-  SortKey.album => l.sortAlbum,
+  SortKey.album => screen == ListScreen.likedEpisodes ? l.podcastsTitle : l.sortAlbum,
   SortKey.year => l.sortYear,
   SortKey.added => l.sortAddedDate,
   SortKey.recent => l.sortLastPlayed,
@@ -23,9 +23,11 @@ String sortKeyName(AppLocalizations l, SortKey key, ListScreen? screen) => switc
   SortKey.duration => l.sortDuration,
   SortKey.trackCount => l.sortTrackCount,
   SortKey.albumCount => l.sortAlbumCount,
-  SortKey.favorited => l.sortFavorited,
+  SortKey.favorited => screen == ListScreen.likedEpisodes ? l.sortHeartDate : l.sortFavorited,
   SortKey.followed => l.sortFollowed,
   SortKey.lastEpisode => l.sortLastEpisode,
+  SortKey.toListen => l.sortToListen,
+  SortKey.published => l.sortEpisodeDate,
 };
 
 /// A direction in words, as fits the criterion.
@@ -37,8 +39,9 @@ String sortDirectionName(AppLocalizations l, SortKey key, bool ascending) => swi
   SortKey.recent ||
   SortKey.favorited ||
   SortKey.followed ||
+  SortKey.published ||
   SortKey.lastEpisode => ascending ? l.sortOldestFirst : l.sortNewestFirst,
-  SortKey.plays || SortKey.duration || SortKey.trackCount || SortKey.albumCount =>
+  SortKey.plays || SortKey.duration || SortKey.trackCount || SortKey.albumCount || SortKey.toListen =>
     ascending ? l.sortLowestFirst : l.sortHighestFirst,
 };
 

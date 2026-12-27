@@ -14,15 +14,18 @@ import '../../../providers/podcast_ops.dart';
 import '../../../providers/podcast_providers.dart';
 import '../../../providers/track_ops.dart';
 import '../../../services/podcast/episode_share.dart';
+import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/action_catalog.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/context_menu.dart';
+import '../../widgets/favorite_actions.dart' show showEpisodeLikedSnack;
 import '../../../core/text/format_utils.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/track_actions.dart';
 import '../playlists/playlist_dialogs.dart';
+import 'liked_episodes_screen.dart';
 
 /// «Elimina il file»: one confirmation (with the number when several), then the files go one by one
 /// and the episodes stay listed (D-787). Null when cancelled; else the ids whose file could not be deleted
@@ -117,15 +120,16 @@ Future<void> _favorite(
   WidgetRef ref,
   int episodeId,
 ) async {
-  final l = context.l10n;
   final tracks = await ref.read(playableEpisodesProvider)([episodeId]);
   if (tracks.isEmpty || !context.mounted) return;
   final r = await ref.read(trackOpsProvider).toggleFavorites(tracks);
   if (!context.mounted) return;
-  showUndoSnack(
+  // Taken now: the page may be gone when «Apri» is tapped.
+  final navigator = Navigator.of(context);
+  showEpisodeLikedSnack(
     context,
-    r.added ? l.favoritesAdded(r.count) : l.favoritesRemoved(r.count),
-    r.undo,
+    (added: r.added, undo: r.undo),
+    onOpen: () => ShellNav.pushOnce(navigator, const LikedEpisodesScreen(onMenu: showEpisodeActions), kLikedEpisodesRoute),
   );
 }
 

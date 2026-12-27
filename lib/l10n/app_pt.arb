@@ -1698,9 +1698,7 @@
       }
     }
   },
-  "podcastsNotice": "Os podcasts só se atualizam quando o pedes.",
-  "podcastsEmpty": "Não estás subscrito a nenhum podcast.",
-  "podcastAdd": "Adicionar um podcast",
+  "podcastsEmpty": "Ainda não segues nenhum podcast.",
   "podcastRefreshAll": "Atualizar todos",
   "podcastRefresh": "Atualizar",
   "podcastRefreshed": "{count, plural, =0{Nenhum episódio novo} one{1 episódio novo} other{{count} episódios novos}}",
@@ -1720,10 +1718,10 @@
     }
   },
   "podcastFeedUrl": "Endereço do feed",
-  "podcastSubscribe": "Subscrever",
+  "podcastSubscribe": "Seguir",
   "podcastSearchHint": "Procura um podcast pelo nome",
   "podcastSearchNone": "Nenhum podcast encontrado",
-  "podcastSubscribed": "Subscrito a «{name}»",
+  "podcastSubscribed": "Agora segues «{name}»",
   "@podcastSubscribed": {
     "placeholders": {
       "name": {
@@ -3425,12 +3423,8 @@
   "mergedArtistsSplitAll": "Separar tudo",
   "notSameTitle": "Marcados como diferentes",
   "notSameRemove": "Remover",
-  "podcastYours": "Os teus podcasts",
-  "podcastDiscover": "Descobrir",
-  "podcastChartTitle": "Tabela do Apple Podcasts, Itália",
-  "podcastGenreAll": "Todos",
   "podcastSearchLens": "Pesquisar podcasts",
-  "podcastSubscribedLabel": "Subscrito",
+  "podcastSubscribedLabel": "A seguir",
   "podcastOriginApple": "Apple Podcasts",
   "podcastChartError": "A tabela não responde. Acontece, não é culpa tua.",
   "podcastNoFeed": "A Apple não tem feed para este podcast.",
@@ -3451,7 +3445,7 @@
   "podcastGenreGovernment": "Governo",
   "podcastGenreHistory": "História",
   "podcastGenreTrueCrime": "True crime",
-  "podcastSubscribeTo": "Subscrever {name}",
+  "podcastSubscribeTo": "Seguir {name}",
   "@podcastSubscribeTo": {
     "placeholders": {
       "name": {
@@ -6527,5 +6521,102 @@
     }
   },
   "searchTop100Open": "Abrir o Top 100",
-  "searchChangeCountry": "Mudar de país"
+  "searchChangeCountry": "Mudar de país",
+  "podcastLiked": "Episódio entre os que gostas",
+  "podcastUnliked": "Retirado dos que gostas",
+  "podcastLikedTitle": "Episódios de que gosto",
+  "podcastLikedEmpty": "Nenhum episódio com coração",
+  "podcastLikedEmptyHelp": "Toca no coração de um episódio: encontra-lo aqui, mesmo que depois deixes de seguir o podcast.",
+  "podcastNotFollowed": "Podcast que já não segues",
+  "podcastEmptyHelp": "Procura por nome ou categoria, ou adiciona um programa com o endereço do seu feed.",
+  "podcastAddByAddress": "Adicionar por endereço",
+  "podcastAddHint": "Cola o endereço do feed (RSS) do podcast.",
+  "podcastLoadFailed": "Não consigo ler os teus podcasts",
+  "podcastLoadFailedHelp": "A base de dados não responde. O problema está no Registo.",
+  "podcastFailingTitle": "{count, plural, =0{0 podcasts são atualizados} one{1 podcast não é atualizado} other{{count} podcasts não são atualizados}}",
+  "@podcastFailingTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastFailingHelp": "{count, plural, one{O seu endereço não responde. Os episódios que já tens ficam.} other{Os seus endereços não respondem. Os episódios que já tens ficam.}}",
+  "@podcastFailingHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastFeedUnreachable": "Feed inacessível",
+  "podcastRefreshProgress": "{current} de {total}, {name}",
+  "@podcastRefreshProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastNoneMatch": "Nenhum podcast seguido com «{query}»",
+  "@podcastNoneMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastNoneMatchHelp": "Procuro apenas nos podcasts que segues. Para encontrar outros usa Pesquisar.",
+  "podcastSearchInSearch": "Procurar «{query}» em Podcasts",
+  "@podcastSearchInSearch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastsCount": "{count, plural, =0{0 podcasts} one{1 podcast} other{{count} podcasts}}",
+  "@podcastsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortToListen": "Por ouvir",
+  "sortEpisodeDate": "Data do episódio",
+  "sortHeartDate": "Data do coração",
+  "podcastWorld": "No mundo",
+  "podcastMoreCountries": "Mais países…",
+  "podcastCategories": "Categorias",
+  "podcastCollecting": "Reunida de {done} de {total} países",
+  "@podcastCollecting": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastCollected": "{count, plural, one{Reunida de 1 país, atualizada {date}} other{Reunida de {count} países, atualizada {date}}}",
+  "@podcastCollected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastGenreFiction": "Ficção",
+  "podcastGenreLeisure": "Lazer"
 }

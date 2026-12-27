@@ -195,7 +195,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - `inspectBackup` rifiuta un `backupFormat` sconosciuto o un DB più nuovo.
 - `stageFullRestore` estrae in `<appSupport>/restore` solo db, settings, dislikes, copertine; il marcatore `ready` è l'ultimo; protetto dal path traversal.
 - `applyPendingRestore` gira all'avvio **prima** di aprire il DB: rinomina il DB attuale in `*.before-restore`, applica le impostazioni, fonde le copertine (i file esistenti vincono). Se fallisce, l'originale resta.
-- `mergeBackup` («Unisci»): solo dati utente (`mergeUserData`). `TrackResolver` ritrova i brani per percorso relativo, poi metadati, poi sha256; se resta ambiguo dà null.
+- `mergeBackup` («Unisci»): solo dati utente (`mergeUserData`). `TrackResolver` ritrova i brani per percorso relativo, poi metadati, poi sha256; se resta ambiguo dà null. I cuori degli episodi (F-1695) li riporta `mergeBackupTables`, trovando l’episodio solo per indirizzo del feed + `guid`: a un episodio noto e mai aperto crea la riga come farebbe il cuore nell’app, uno sconosciuto lo salta.
 - «Sostituisci tutto» solo se `sameDevice`. I vecchi backup restano ripristinabili: i campi mancanti valgono vuoto. Il ripristino azzera `playlistSorts`, `playlistShuffles` e `smartMixOff`.
 - Legate al dispositivo (mai nel backup): `deviceId`, `deviceName`, `trustedDevices`, chiavi Jam, `enrichMarkKey`, `recogPassAfter/Done`, `genreRereadAfter/Done`.
 

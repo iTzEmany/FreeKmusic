@@ -17,17 +17,19 @@ final _banned = <String, List<RegExp>>{
     RegExp(r'\bPC\b'),
     RegExp(r'\bLAN\b'),
     RegExp(r'rete a consumo'),
+    RegExp(r'\bIscri(viti|tt)', caseSensitive: false), // Segui, Già seguito
   ],
   // D-880: «track» everywhere, Shazam included.
   'en': [
     RegExp(r'\bsongs?\b', caseSensitive: false),
     RegExp(r'Resume here'), // Continue here
+    RegExp(r'subscri', caseSensitive: false), // Follow
   ],
-  // de/es/fr/pt: checked by typography and structure only; per-language bans are a recorded follow-up.
-  'de': [],
-  'es': [],
-  'fr': [],
-  'pt': [],
+  // de/es/fr/pt: only «follow» is pinned; the other bans per language are a recorded follow-up.
+  'de': [RegExp(r'abonn', caseSensitive: false)],
+  'es': [RegExp(r'suscri', caseSensitive: false)],
+  'fr': [RegExp(r'abonn', caseSensitive: false)],
+  'pt': [RegExp(r'subscr', caseSensitive: false)],
 };
 
 /// key -> reason, per language. May only shrink.

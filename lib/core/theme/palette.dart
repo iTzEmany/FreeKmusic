@@ -166,3 +166,11 @@ const chartGenreColors = <String, Color>{
   'metal': Color(0xFF37474F),
   'country': Color(0xFF8D6E00),
 };
+
+/// Those that take white text, in a cycle, for tiles with no colour of their own.
+final _categoryColors = [
+  for (final c in chartGenreColors.values)
+    if (contrastRatio(Colors.white, c) >= 4.5) c,
+];
+
+Color categoryColor(int i) => _categoryColors[i % _categoryColors.length];

@@ -21,11 +21,23 @@ class PodcastOps {
 
   /// Reads every feed again: it shows in the Activity centre and leaves a
   /// line in the Registro, failed if any feed (or the whole run) failed.
-  Future<RefreshReport> refreshAll() async {
+  /// [onProgress] is told which show is about to be read ([done] of [total] already are).
+  Future<RefreshReport> refreshAll({void Function(int done, int total, String title)? onProgress}) async {
     _ref.read(podcastRefreshingProvider.notifier).set(true);
     var failed = true;
     try {
-      final report = await _ref.read(podcastServiceProvider).refreshAll();
+      // The same list, in the same order, the service reads.
+      final shows = onProgress == null ? null : await _ref.read(podcastRepositoryProvider).allFollowed();
+      var done = 0;
+      final report = await _ref.read(podcastServiceProvider).refreshAll(
+        proceed: shows == null
+            ? null
+            : () async {
+                if (done < shows.length) onProgress!(done, shows.length, shows[done].title);
+                done++;
+                return true;
+              },
+      );
       failed = report.failed.isNotEmpty;
       return report;
     } finally {
@@ -47,7 +59,7 @@ class PodcastOps {
     }
   }
 
-  /// Follows a show of «Scopri» or of the search; null when Apple has no feed for it.
+  /// Follows a show of the search; null when Apple has no feed for it.
   Future<int?> followListing(PodcastListing item) async {
     if (item.origin == PodcastOrigin.ytm) {
       return _ref.read(ytmPodcastSyncProvider).subscribe(item.ytmId!);
@@ -60,8 +72,11 @@ class PodcastOps {
   }
 
   /// Follows the feed at [url] (typed or picked in the directory).
-  Future<int> followUrl(String url) =>
-      _ref.read(podcastServiceProvider).subscribeFromUrl(url);
+  Future<String> followUrl(String url) async {
+    final repo = _ref.read(podcastRepositoryProvider);
+    final id = await _ref.read(podcastServiceProvider).subscribeFromUrl(url);
+    return (await repo.byId(id))?.title ?? url.trim();
+  }
 
   /// Reads the feed again (only when stale if [onlyIfStale]); the new episodes, null when the network was not asked.
   Future<int?> refresh(int podcastId, {bool onlyIfStale = false}) {

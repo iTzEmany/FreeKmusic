@@ -10,7 +10,10 @@ import '../backup/track_resolver.dart';
 import '../db/app_database.dart';
 import 'backup_merge_helpers.dart';
 import '../db/chunked.dart';
+import 'podcast_repository.dart';
 import './stream_row_repository.dart';
+import 'track_kinds.dart';
+import 'track_write_repository.dart';
 
 class TablesMergeReport {
   int playsAdded = 0;
@@ -21,6 +24,9 @@ class TablesMergeReport {
   int podcastsAdded = 0;
   int episodesAdded = 0;
   int coversLinked = 0;
+
+  /// (title, artist) of the backup's episodes whose heart is here after the merge.
+  final restoredHearts = <(String, String?)>{};
 
   /// The backup's database could not be read: none of the above was merged.
   bool backupDbUnreadable = false;
@@ -33,9 +39,10 @@ Future<TablesMergeReport> mergeBackupTables(
   File backupDb,
   TrackResolver resolver, {
   Directory? coversDir,
+  BackupDbData? read,
 }) async {
   // Synchronous sqlite I/O: off the UI isolate. The data is plain maps and TrackRefs.
-  final data = await readBackupDbOffThread(backupDb);
+  final data = read ?? await readBackupDbOffThread(backupDb);
   if (data.error != null) AppLog.e('backup db unreadable: ${data.error}');
   // Which cover files exist, listed once off the UI isolate.
   final covers = coversDir == null ? const <String>{} : await _coverNames(coversDir);
@@ -55,8 +62,14 @@ Future<TablesMergeReport> mergeTablesData(
   return db.transaction(() async {
     // Backup track id -> local id; unresolved ones are left out. A streamed track
     // maps to its existing shadow row only: none is created here (D-546).
+    // An episode's row is never matched to a song: its link and heart go by feed and guid.
+    final episodes = {
+      for (final t in data.tracks)
+        if (isEpisodeRow(t['kind'], t['album_key'])) t['id'],
+    };
     final tracks = <int, int>{};
     for (final e in data.refs.entries) {
+      if (episodes.contains(e.key)) continue;
       final key = e.value.streamKey;
       final local = key == null ? resolver.resolve(e.value) : (await repo.streamRow(key))?.id;
       if (local != null) tracks[e.key] = local;
@@ -64,6 +77,7 @@ Future<TablesMergeReport> mergeTablesData(
     await _plays(db, data, tracks, report);
     await _smartPlaylists(db, data, report);
     await _podcasts(db, data, tracks, report);
+    await _episodeHearts(db, data, report);
     await _covers(db, data, tracks, covers, report);
     return report;
   });
@@ -187,6 +201,39 @@ Future<void> _podcasts(AppDatabase db, BackupDbData data, Map<int, int> tracks, 
   }
   await db.batch((b) => b.insertAll(db.podcastEpisodes, fresh));
   report.episodesAdded += fresh.length;
+}
+
+/// The hearts of the backup's episodes (F-1695), matched by feed address and guid (both unique). An episode known
+/// here but never opened gets its row as a heart in the app would make it; an unknown one is skipped. A new heart
+/// takes the backup's date; a merge never removes one nor moves its date.
+Future<void> _episodeHearts(AppDatabase db, BackupDbData data, TablesMergeReport report) async {
+  final hearted = {
+    for (final t in data.tracks)
+      if (isEpisodeRow(t['kind'], t['album_key']) && t['is_favorite'] == 1) t['id']: t,
+  };
+  if (hearted.isEmpty) return;
+  final feeds = {for (final r in data.podcasts) r['id']: r['feed_url']};
+  final podcasts = PodcastRepository(db);
+  var restored = 0;
+  for (final r in data.podcastEpisodes) {
+    final backup = hearted[r['track_id']];
+    final feed = feeds[r['podcast_id']], guid = r['guid'];
+    if (backup == null || feed is! String || guid is! String) continue;
+    final podcast = await podcasts.byFeedUrl(feed);
+    final episode = podcast == null ? null : await podcasts.episodeByGuid(podcast.id, guid);
+    final track = episode == null ? null : await podcasts.playableTrack(episode.id);
+    if (track == null || track.kind != kEpisodeKind) continue;
+    restored++;
+    report.restoredHearts.add(((backup['title'] as String?) ?? '', backup['artist'] as String?));
+    if (track.isFavorite) continue;
+    await TrackWriteRepository(db).setFavorite(track.id, true);
+    if (backup['favorited_at'] case final int at) {
+      await (db.update(db.tracks)..where((t) => t.id.equals(track.id))).write(TracksCompanion(favoritedAt: Value(at)));
+    }
+  }
+  if (restored < hearted.length) {
+    AppLog.w('backup: ${hearted.length - restored} episode hearts skipped (episode unknown here)');
+  }
 }
 
 Future<Set<String>> _coverNames(Directory dir) =>

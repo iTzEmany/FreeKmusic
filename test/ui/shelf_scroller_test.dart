@@ -79,6 +79,14 @@ void main() {
     await h.dispose(t);
   });
 
+  testWidgets('a pointer of unknown kind (Voice Access) drags the shelf', (t) async {
+    final h = await open(t, width: 360);
+    await t.drag(find.text('tile 1'), const Offset(-200, 0), kind: PointerDeviceKind.unknown);
+    await t.pumpAndSettle();
+    expect(ctrl.offset, greaterThan(0));
+    await h.dispose(t);
+  });
+
   testWidgets('the mouse drags the shelf', (t) async {
     final h = await open(t);
     await t.drag(find.text('tile 1'), const Offset(-300, 0), kind: PointerDeviceKind.mouse);

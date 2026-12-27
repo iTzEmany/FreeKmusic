@@ -36,6 +36,8 @@ import '../screens/releases/new_releases_screen.dart';
 import '../../providers/releases_providers.dart' show launchTargetProvider;
 import 'incoming_handler.dart';
 import 'shazam_share.dart' show openSearchWith;
+import '../screens/podcast/episode_actions.dart' show showEpisodeActions;
+import '../screens/podcast/liked_episodes_screen.dart';
 import 'shell_nav.dart';
 import 'shortcuts_overlay.dart' show showShortcutsOverlay;
 import '../../l10n/l10n_ext.dart';
@@ -391,6 +393,10 @@ class AppShell extends ConsumerWidget {
       if (failed) showMsg(context, context.l10n.settingsNotSaved, persist: true);
     });
     // D-685: karaoke on for 20 minutes without being used.
+    // «Apri» after an episode's heart in a player (266.8).
+    ref.listen(openLikedEpisodesProvider, (_, _) {
+      ShellNav.openInLibrary(context, ref, const LikedEpisodesScreen(onMenu: showEpisodeActions), name: kLikedEpisodesRoute);
+    });
     ref.listen(karaokeReminderProvider, (prev, next) {
       if (next <= (prev ?? 0)) return;
       final l = context.l10n;

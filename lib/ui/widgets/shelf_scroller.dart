@@ -113,12 +113,8 @@ class _ShelfScrollerState extends State<ShelfScroller> {
             ScrollConfiguration(
               behavior: ScrollConfiguration.of(context).copyWith(
                 scrollbars: false,
-                dragDevices: {
-                  PointerDeviceKind.touch,
-                  PointerDeviceKind.mouse,
-                  PointerDeviceKind.stylus,
-                  PointerDeviceKind.trackpad,
-                },
+                // `unknown` (Voice Access, adb) comes with the inherited ones.
+                dragDevices: {...ScrollConfiguration.of(context).dragDevices, PointerDeviceKind.mouse},
               ),
               child: widget.builder(context, _controller),
             ),

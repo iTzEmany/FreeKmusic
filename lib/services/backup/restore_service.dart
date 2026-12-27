@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_info.dart' show kAppVersion;
 import '../../core/app_log.dart';
+import '../../data/backup/backup_db_reader.dart';
 import '../../data/db/app_database.dart';
 import '../../data/playlist_ref.dart';
 import '../../data/repositories/backup_merge.dart';
@@ -422,11 +423,12 @@ Future<MergeReport> mergeBackup(
     }
     final resolver = await PlaylistSyncRepository(db).resolver(caseInsensitive: windows);
     final staged = x.hasDb ? File(p.join(tmpPath, _stagedDb)) : null;
+    final backup = staged == null ? null : await readBackupDbOffThread(staged);
     // One transaction: user data first (it creates the shadow rows of playlists).
     final report = await db.transaction(() async {
-      final r = await mergeUserData(db, data, resolver, coversDir: coversDir);
+      final r = await mergeUserData(db, data, resolver, coversDir: coversDir, backup: backup);
       if (staged != null) {
-        r.tables = await mergeBackupTables(db, staged, resolver, coversDir: coversDir);
+        r.addTables(await mergeBackupTables(db, staged, resolver, coversDir: coversDir, read: backup));
       }
       return r;
     });

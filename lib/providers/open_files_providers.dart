@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart' show TracksCompanion;
-import '../data/repositories/track_kinds.dart' show kEpisodeKind;
+import '../data/repositories/track_kinds.dart' show kEpisodeKind, kExternalAlbumPrefix;
 import '../services/platform/open_files.dart';
 import 'database_providers.dart';
 import 'library_providers.dart';
@@ -64,7 +64,7 @@ final openFilesProvider = Provider<OpenFiles>((ref) {
         TracksCompanion.insert(
           path: path,
           title: p.basenameWithoutExtension(path),
-          albumKey: 'external|${p.dirname(path)}',
+          albumKey: '$kExternalAlbumPrefix${p.dirname(path)}',
           format: p.extension(path).replaceFirst('.', '').toLowerCase(),
           sizeBytes: st.size,
           mtimeMs: st.modified.millisecondsSinceEpoch,

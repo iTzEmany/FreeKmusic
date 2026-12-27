@@ -295,3 +295,4 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 263 | [Libreria: solo pulsanti, con Album, Playlist e Artisti](fasi/fase-263-libreria-pulsanti.md) | La Libreria è una pagina di pulsanti; Playlist, Album e Artisti hanno la loro schermata con ricerca, filtri e «Ordina per»; la lente cerca in tutto ciò che è salvato |
 | 264 | [Schermate della Libreria: ricerca e «Ordina per» ovunque](fasi/fase-264-schermate-libreria.md) | Ricerca e «Ordina per» in ogni schermata della Libreria, suggeriti di un genere solo con Casuale+ |
 | 265 | [Cerca in tre sezioni: Musica, Podcast, Radio](fasi/fase-265-cerca-tre-sezioni.md) | Cerca in tre sezioni (Musica, Podcast, Radio), Top 100 con scelta del paese, artisti più ascoltati |
+| 266 | [Podcast: scoperta in Cerca, salvati in Libreria](fasi/fase-266-podcast.md) | Podcast: classifica del mondo e categorie in Cerca, seguiti ed episodi con il cuore in Libreria |

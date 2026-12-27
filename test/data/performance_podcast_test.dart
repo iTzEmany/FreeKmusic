@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
+import 'package:codecore/data/repositories/track_kinds.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -71,6 +73,20 @@ void main() {
     final summary = await repo.watchPodcasts().first;
     final summarised = sw.elapsedMilliseconds;
 
+    // 100 hearted episodes among the 20 000 songs, for «Episodi che mi piacciono».
+    await db.batch((b) => b.insertAll(db.tracks, [
+          for (var i = 0; i < 100; i++)
+            TracksCompanion.insert(
+                path: 'https://x/$i.mp3', title: 'Liked $i', albumKey: 'podcast|$id', format: 'mp3', sizeBytes: 0,
+                mtimeMs: 0, addedAt: i, kind: const Value(kEpisodeKind), isFavorite: const Value(true)),
+        ]));
+    sw
+      ..reset()
+      ..start();
+    final liked = await repo.watchLikedEpisodes().first;
+    final fresh = await repo.watchNewEpisodes().first;
+    final homeMs = sw.elapsedMilliseconds;
+
     sw
       ..reset()
       ..start();
@@ -83,12 +99,15 @@ void main() {
     expect(none, 0);
     expect(more, 10);
     expect(summary.single.episodeCount, 2010);
+    expect(liked, hasLength(100));
+    expect(fresh.first.episode.guid, 'guid-2009');
+    expect(homeMs, lessThan(300 * margin), reason: 'liked and new episodes');
     expect(music, hasLength(20000));
     expect(albums, hasLength(1500), reason: 'the 2 000 episodes add no album and no track');
 
     // ignore: avoid_print
     print('podcast perf: save=$saved ms, list=$listed ms, no-op refresh=$again ms, +10 episodes=$grown ms, '
-        'summary=$summarised ms, music views with episodes around=$musicMs ms');
+        'summary=$summarised ms, liked+new=$homeMs ms, music views with episodes around=$musicMs ms');
     expect(saved, lessThan(1500 * margin), reason: 'saving 2 000 episodes');
     expect(listed, lessThan(500 * margin), reason: 'listing them (the page opens in under a second)');
     expect(again, lessThan(800 * margin), reason: 'a refresh with nothing new');

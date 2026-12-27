@@ -12,6 +12,7 @@ abstract final class PrefKeys {
   static const backupLastAt = 'backupLastAt';
   static const blurredChrome = 'blurredChrome';
   static const chartCountry = 'chartCountry';
+  static const podcastChartCountry = 'podcastChartCountry';
   static const checkUpdatesOnStart = 'checkUpdatesOnStart';
   static const closeToTray = 'closeToTray';
   static const compactMode = 'compactMode';

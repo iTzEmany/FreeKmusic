@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
@@ -7,10 +9,13 @@ import '../services/podcast/apple_podcasts.dart';
 import '../core/podcast/podcast_models.dart';
 import 'podcast_providers.dart';
 import '../core/artist_key.dart';
+import '../services/podcast/podcast_world_chart.dart';
+import 'settings_providers.dart';
+import 'ytm_catalog_providers.dart' show catalogCacheProvider;
 
 enum PodcastOrigin { apple, ytm }
 
-/// A show in «Scopri» or in the search: from the Apple chart or search, or from YouTube Music.
+/// A show of the charts or of the search: from the Apple chart or search, or from YouTube Music.
 class PodcastListing {
   const PodcastListing({
     required this.origin,
@@ -21,6 +26,9 @@ class PodcastListing {
     this.appleId,
     this.ytmId,
   });
+
+  PodcastListing.chart(PodcastChartEntry e)
+    : this(origin: PodcastOrigin.apple, title: e.name, author: e.author, artworkUrl: e.artworkUrl, appleId: e.appleId);
 
   final PodcastOrigin origin;
   final String title;
@@ -49,7 +57,7 @@ String _showKey(String s) {
   return k.isEmpty ? s.trim().toLowerCase() : k;
 }
 
-/// What the user already follows, to tell «Iscriviti» from «Iscritto».
+/// What the user already follows, to tell «Segui» from «Già seguito».
 class PodcastSubscriptions {
   PodcastSubscriptions(List<PodcastSummary> all)
     : _feeds = {for (final s in all) s.podcast.feedUrl: s.podcast.id},
@@ -112,29 +120,47 @@ List<PodcastListing> mergeListings(
 
 Duration? _noRetry(int _, Object _) => null;
 
+/// The country of the device as Apple's addresses want it (two letters; «us» when the locale has none).
+final deviceCountryProvider = Provider<String>((ref) {
+  final c = PlatformDispatcher.instance.locale.countryCode ?? '';
+  return RegExp(r'^[A-Za-z]{2}$').hasMatch(c) ? c.toLowerCase() : 'us';
+});
+
+/// The country of the podcast chart and categories: the chosen one, else (and in «Nel mondo») the device's.
+final podcastCountryProvider = Provider<String>((ref) {
+  final chosen = ref.watch(settingsProvider.select((s) => s.podcastChartCountry));
+  return chosen.isEmpty ? ref.watch(deviceCountryProvider) : chosen.toLowerCase();
+});
+
+final podcastWorldChartServiceProvider = Provider<PodcastWorldChart>(
+  (ref) => PodcastWorldChart(
+    apple: ref.watch(podcastServiceProvider.select((s) => s.apple)),
+    cache: ref.watch(catalogCacheProvider),
+    now: DateTime.now,
+  ),
+);
+
+/// «Nel mondo», filling up country by country. Watched only by the Podcast section of Search while it is on
+/// screen: once hidden, Riverpod pauses the stream and no new request starts (D-1108). «Riprova» invalidates it.
+final podcastWorldChartProvider = StreamProvider.autoDispose<WorldChart>(
+  (ref) => ref.watch(podcastWorldChartServiceProvider).load(),
+  retry: _noRetry,
+);
+
 /// Top-level genres of the Apple directory (names in English).
 final podcastGenresProvider = FutureProvider.autoDispose<List<PodcastGenre>>(
   (ref) => ref.read(podcastServiceProvider).apple.genres(),
   retry: _noRetry,
 );
 
-/// The Italian chart, for a genre or (null) all podcasts.
+/// The chart of [podcastCountryProvider], for a genre or (null) all podcasts.
 final podcastChartProvider = FutureProvider.autoDispose
     .family<List<PodcastListing>, String?>((ref, genreId) async {
       final entries = await ref
           .read(podcastServiceProvider)
           .apple
-          .chart(genreId: genreId);
-      return [
-        for (final e in entries)
-          PodcastListing(
-            origin: PodcastOrigin.apple,
-            title: e.name,
-            author: e.author,
-            artworkUrl: e.artworkUrl,
-            appleId: e.appleId,
-          ),
-      ];
+          .chart(country: ref.watch(podcastCountryProvider), genreId: genreId, limit: 50);
+      return [for (final e in entries) PodcastListing.chart(e)];
     }, retry: _noRetry);
 
 /// One search over Apple and (when the build has it) YouTube Music. One source
@@ -143,8 +169,9 @@ final podcastSearchProvider = FutureProvider.autoDispose
     .family<List<PodcastListing>, ({String query, String hl})>((ref, q) async {
       final apple = ref.read(podcastServiceProvider).apple;
       final ytm = kEnableYoutube ? ref.read(ytmPodcastsProvider) : null;
+      final country = ref.read(deviceCountryProvider);
       Future<List<PodcastListing>> fromApple() async => [
-        for (final h in await apple.search(q.query, country: 'it'))
+        for (final h in await apple.search(q.query, country: country))
           PodcastListing(
             origin: PodcastOrigin.apple,
             title: h.name,

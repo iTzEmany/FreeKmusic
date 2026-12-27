@@ -15,6 +15,13 @@ const kEpisodeKind = 1;
 const kStreamKind = 2;
 const listenKinds = [kMusicKind, kStreamKind];
 
+/// A file opened with «Apri con» from outside the library: [kEpisodeKind] too, told apart by its album key.
+const kExternalAlbumPrefix = 'external|';
+
+/// A podcast episode's row, not a file opened with «Apri con». No album key (an old backup): an episode.
+bool isEpisodeRow(Object? kind, Object? albumKey) =>
+    kind == kEpisodeKind && !(albumKey is String && albumKey.startsWith(kExternalAlbumPrefix));
+
 extension TrackQueueId on Track {
   /// This track's id as a play-queue id (negative for an online entry, radio station or LAN source).
   QueueId get queueId => QueueId(id);

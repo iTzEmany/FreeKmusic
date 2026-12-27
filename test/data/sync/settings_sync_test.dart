@@ -183,6 +183,7 @@ void main() {
     'radioCountry',
     'radioRegion',
     'chartCountry',
+    'podcastChartCountry', // a place, like the other chart countries
     'radioOnlyCountry',
     'iconFollow',
   };
