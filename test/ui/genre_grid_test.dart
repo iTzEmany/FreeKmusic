@@ -134,6 +134,14 @@ void main() {
       }
     });
   }
+
+  test('an unknown, empty or oddly cased name gets the neutral sign', () {
+    for (final tag in ['', ' ', 'foo', 'ROCK', ' rock', 'Pop', '9999', 'musica italiana']) {
+      expect(genreSignOf(tag), same(kNeutralGenreSign), reason: '«$tag»');
+    }
+    expect(genreSignOf('rock'), isNot(same(kNeutralGenreSign)));
+  });
+
 }
 
 /// The top-level Apple podcast categories, old ids too.

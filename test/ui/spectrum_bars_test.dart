@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -144,6 +145,48 @@ void main() {
   late _Host host;
   setUp(() => host = _Host());
   tearDown(() => host.close());
+
+  for (final seed in [270, 271]) {
+    testWidgets('random loading, ready, pause, hidden and next song, seed $seed: finite rays, nothing left ticking', (tester) async {
+      final rnd = Random(seed);
+      var id = 1, play = true, visible = true, still = false;
+      SpectrumData? data;
+      SpectrumStatus? status = SpectrumStatus.running;
+      Future<void> show() => host.pump(tester, track: spectrumTrack(id), data: data, status: status, visible: visible, still: still);
+      await show();
+      for (var step = 0; step < 60; step++) {
+        switch (rnd.nextInt(6)) {
+          case 0:
+            data = null;
+            status = SpectrumStatus.running;
+          case 1:
+            data = _data;
+            status = null;
+          case 2:
+            host.playing.add(play = !play);
+          case 3:
+            visible = !visible;
+          case 4:
+            id = 3 - id;
+            data = null;
+            status = rnd.nextBool() ? SpectrumStatus.running : null;
+          case 5:
+            still = !still;
+        }
+        await show();
+        await host.run(tester, rnd.nextInt(10) * 100);
+        expect(tester.takeException(), isNull, reason: 'seed $seed step $step');
+        expect(_snapshot(tester).every((v) => v.isFinite && v >= 0 && v <= 1.001), isTrue, reason: 'seed $seed step $step');
+      }
+      if (play) host.playing.add(false);
+      data = null;
+      status = null;
+      visible = true;
+      await show();
+      await host.run(tester, 3000);
+      await _expectStopped(tester);
+    });
+  }
 
   testWidgets('the frame is read at trim start + position, again after a seek', (tester) async {
     final track = spectrumTrack(1).copyWith(trimStartMs: const Value(2000));

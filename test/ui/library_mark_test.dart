@@ -82,11 +82,23 @@ class _Counted extends YtResult {
   }
 }
 
+/// A queue that only records: `add` leaves a running item.
 class _Downloads extends DownloadsNotifier {
   _Downloads(this.items);
   final List<DownloadItem> items;
+  final added = <String>[];
+  final cancelled = <int>[];
   @override
   List<DownloadItem> build() => items;
+  @override
+  Future<bool> add(YtResult r, {String? tag}) async {
+    added.add(r.id);
+    state = [...state, DownloadItem(id: 2, result: r, status: DownloadStatus.downloading)];
+    return false;
+  }
+
+  @override
+  void cancel(int id) => cancelled.add(id);
 }
 
 class _FailingAdder implements LibraryAdder {
@@ -445,6 +457,112 @@ void main() {
     await show(t, h, header([for (var i = 0; i < 100; i++) MarkSubject(keys: ['youtube:s$i'])]),
         extra: [downloadsProvider.overrideWith(() => _Downloads(items))]);
     expect(reads[0], lessThan(100 * 200 ~/ 10));
+    await h.dispose(t);
+  });
+
+  group('the state per download status', () {
+    MarkSources sources(DownloadStatus status, {bool saved = false}) => (
+      flags: (busy: const {}, failed: const {}),
+      paths: const {},
+      downloaded: const {},
+      saved: {if (saved) _a.indexKey},
+      downloads: {_a.indexKey: DownloadItem(id: 1, result: _a, status: status)},
+    );
+    for (final (status, state) in [
+      (DownloadStatus.queued, MarkState.saving),
+      (DownloadStatus.downloading, MarkState.saving),
+      (DownloadStatus.waitingRetry, MarkState.saving),
+      (DownloadStatus.failed, MarkState.error),
+      (DownloadStatus.cancelled, MarkState.add),
+    ]) {
+      test(status.name, () => expect(markStateOf(sources(status), MarkSubject.online(_a)), state));
+    }
+    test('a failed download wins over the saved row it left behind', () {
+      expect(markStateOf(sources(DownloadStatus.failed, saved: true), MarkSubject.online(_a)), MarkState.error);
+    });
+  });
+
+  testWidgets('a failed download shows the error mark, the tap retries it, «Annulla» keeps the song', (t) async {
+    final h = await create(t);
+    await StreamRowRepository(h.db).saveStream(_a);
+    final downloads = _Downloads(const [DownloadItem(id: 1, result: _a, status: DownloadStatus.failed)]);
+    await show(t, h, header([subject(_a)]), extra: [downloadsProvider.overrideWith(() => downloads)]);
+    expect(find.byIcon(Icons.error_rounded), findsOneWidget);
+    await t.tap(badge());
+    await settle(t);
+    expect(downloads.added, [_a.id]);
+    await t.tap(find.text('Annulla'));
+    await settle(t);
+    expect(downloads.cancelled, contains(2)); // the new job (the failed one ignores it)
+    expect((await row(h, _a.id)).saved, isTrue);
+    await h.dispose(t);
+  });
+
+  testWidgets('«Annulla» cancels the download the «+» started', (t) async {
+    final h = await Harness.create(t);
+    final downloads = _Downloads(const []);
+    await show(t, h, online(_a), extra: [downloadsProvider.overrideWith(() => downloads)]);
+    await t.tap(find.byType(LibraryMark));
+    await settle(t);
+    expect(downloads.added, [_a.id]);
+    await t.tap(find.text('Annulla'));
+    await settle(t);
+    expect(downloads.cancelled, [2]);
+    expect((await row(h, _a.id)).saved, isFalse);
+    await h.dispose(t);
+  });
+
+  testWidgets('without «Annulla» snackbars the «+» offers none', (t) async {
+    final h = await create(t);
+    await t.runAsync(() => h.store.writeSettings(const AppSettings(showUndoSnackbar: false, storageMode: StorageMode.stream)));
+    await show(t, h, online(_a));
+    await t.tap(find.byType(LibraryMark));
+    await settle(t);
+    expect(find.text('Aggiunto alla libreria'), findsOneWidget);
+    expect(find.text('Annulla'), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('a file in the download index with no library row keeps the song saved', (t) async {
+    final h = await create(t);
+    await StreamRowRepository(h.db).saveStream(_a);
+    final dir = tempDir('mark_');
+    final file = File('${dir.path}/a.m4a')..writeAsStringSync('a');
+    final index = DownloadIndex(File('${dir.path}/downloads.json'));
+    await t.runAsync(() => index.add(_a.id, file.path));
+    await show(t, h, online(_a), extra: [
+      downloadIndexProvider.overrideWith((ref) async => index),
+      freeSpaceServiceProvider.overrideWith((ref) async => _Free(h.db)),
+    ]);
+    await t.tap(find.byType(LibraryMark));
+    await settle(t);
+    await t.tap(find.text('Rimuovi'));
+    await settle(t);
+    expect((await row(h, _a.id)).saved, isTrue);
+    expect(find.textContaining('Il file non è stato rimosso'), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('a radio in the queue has no mark', (t) async {
+    final h = await create(t, tracks: 1);
+    final track = (await h.db.select(h.db.tracks).get()).single.copyWith(id: -5);
+    await show(t, h, TrackMark(track: track, child: const SizedBox.square(dimension: 48)));
+    expect(find.byType(LibraryMark), findsNothing);
+    await h.dispose(t);
+  });
+
+  testWidgets('a song owned as a file, and a read-only mark, take no tap', (t) async {
+    final h = await create(t);
+    await StreamRowRepository(h.db).saveStream(_b);
+    await show(t, h, Column(children: [
+      LibraryMark(subjects: [MarkSubject.online(_a, owned: true)], child: const SizedBox.square(dimension: 48)),
+      LibraryMark(readOnly: true, subjects: [subject(_b)], child: const SizedBox.square(dimension: 48)),
+    ]));
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_outline_rounded), findsOneWidget);
+    for (final g in t.widgetList<GestureDetector>(find.byType(GestureDetector))) {
+      expect(g.onTap, isNull);
+    }
     await h.dispose(t);
   });
 

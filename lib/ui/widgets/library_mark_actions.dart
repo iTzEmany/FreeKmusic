@@ -29,14 +29,19 @@ Future<void> saveToLibraryMark(BuildContext context, List<MarkSubject> subjects,
   final todo = [for (final s in subjects) if (!c.read(markFlagsProvider).busy.contains(s.id)) s];
   if (todo.isEmpty) return;
   flags.start([for (final s in todo) s.id]);
-  final done = <String>[], failed = <String>[];
+  final done = <String>[], failed = <String>[], retried = <String>[];
   var downloads = 0;
   for (final s in todo) {
     try {
       final adder = c.read(libraryAdderProvider);
       final r = s.result;
       final bool? now;
-      if (s.add case final add?) {
+      // A failed download is tried again, also from a header; «Annulla» then only stops it.
+      final retry = r != null &&
+          c.read(downloadsProvider).any((d) => d.status == DownloadStatus.failed && s.keys.contains(d.result.indexKey));
+      if (retry) {
+        now = await adder.download(r);
+      } else if (s.add case final add?) {
         now = await add();
       } else if (r == null) {
         now = null;
@@ -48,7 +53,7 @@ Future<void> saveToLibraryMark(BuildContext context, List<MarkSubject> subjects,
       if (now == null) {
         failed.add(s.id);
       } else {
-        done.add(s.id);
+        (retry ? retried : done).add(s.id);
         if (!now) downloads++;
       }
     } on Object catch (e, st) {
@@ -58,27 +63,35 @@ Future<void> saveToLibraryMark(BuildContext context, List<MarkSubject> subjects,
   }
   flags.end([for (final s in todo) s.id], failed: failed);
   final many = collection || subjects.length > 1;
+  final added = done.length + retried.length;
   final text = failed.isNotEmpty
-      ? (done.isEmpty ? l.libraryAddFailed : l.libraryAddedSomeFailed(done.length, failed.length))
+      ? (added == 0 ? l.libraryAddFailed : l.libraryAddedSomeFailed(added, failed.length))
       : downloads > 0
       ? (many ? l.ytDownloadsStarted(downloads) : l.suggestionDownloadStarted)
       : many
-      ? l.libraryAddedMany(done.length)
+      ? l.libraryAddedMany(added)
       : l.addedToLibrary;
-  final undo = done.isNotEmpty && c.read(settingsProvider).showUndoSnackbar;
+  final undo = added > 0 && c.read(settingsProvider).showUndoSnackbar;
   if (!messenger.mounted) return;
   showMsgOn(
     messenger,
     text,
     action: undo
-        ? SnackBarAction(label: l.undo, onPressed: () => fireAndLog(_undoSave(c, done, messenger, l), 'undo save'))
+        ? SnackBarAction(label: l.undo, onPressed: () => fireAndLog(_undoSave(c, done, retried, messenger, l), 'undo save'))
         : null,
   );
 }
 
-Future<void> _undoSave(ProviderContainer c, List<String> keys, ScaffoldMessengerState messenger, AppLocalizations l) async {
+Future<void> _undoSave(
+  ProviderContainer c,
+  List<String> keys,
+  List<String> retried,
+  ScaffoldMessengerState messenger,
+  AppLocalizations l,
+) async {
   for (final d in c.read(downloadsProvider)) {
-    if (keys.contains(d.result.indexKey) && d.status != DownloadStatus.done) {
+    final key = d.result.indexKey;
+    if ((keys.contains(key) || retried.contains(key)) && d.status != DownloadStatus.done) {
       c.read(downloadsProvider.notifier).cancel(d.id);
     }
   }

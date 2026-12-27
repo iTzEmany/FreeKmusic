@@ -111,7 +111,8 @@ MarkState markStateOf(MarkSources m, MarkSubject s) {
     }
   }
   if (s.keys.any(m.downloaded.contains)) return MarkState.downloaded;
+  // Before «saved»: a download saves the row first, and its failure must not look done.
+  if (failed) return MarkState.error;
   if (s.keys.any(m.saved.contains)) return MarkState.saved;
-  if (s.owned) return MarkState.userFile;
-  return failed ? MarkState.error : MarkState.add;
+  return s.owned ? MarkState.userFile : MarkState.add;
 }

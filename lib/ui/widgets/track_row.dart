@@ -209,11 +209,13 @@ class _TrackRowState extends State<TrackRow> {
   Widget _subtitleLine(BuildContext context, String text, TextStyle? style) {
     Widget line(String s) => MatchText(s, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
     final suffix = widget.subtitleSuffix;
-    if (!widget.keepSuffix || suffix == null || text.length <= suffix.length) return line(text);
-    final rest = text.substring(0, text.length - suffix.length - 2);
+    if (!widget.keepSuffix || suffix == null) return line(text);
+    // No artist: [text] is the time alone, there is no separator to cut.
+    final rest = text.length <= suffix.length ? '' : text.substring(0, text.length - suffix.length - 2);
     if (_timeFirst(context)) {
-      return line([suffix, if (widget.times > 1) context.l10n.historyRepeat(widget.times), rest].join(', '));
+      return line([suffix, if (widget.times > 1) context.l10n.historyRepeat(widget.times), if (rest.isNotEmpty) rest].join(', '));
     }
+    if (rest.isEmpty) return line(text);
     return Row(
       children: [
         Flexible(child: line(rest)),
@@ -258,7 +260,7 @@ class _TrackRowState extends State<TrackRow> {
         // The chip sits inside the title column, so the columns of the other rows stay aligned.
         Expanded(
           flex: 5,
-          child: widget.times > 1
+          child: widget.times > 1 && !_timeFirst(context)
               ? Row(children: [Expanded(child: titleBlock), _timesChip(context)])
               : titleBlock,
         ),
