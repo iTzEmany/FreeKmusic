@@ -36,7 +36,7 @@
 .bar i,.bar u{position:absolute;left:4px;top:22px;height:4px;border-radius:2px;right:4px;background:color-mix(in srgb,var(--tx) 60%,transparent)}
 .bar u{right:auto;background:var(--ac)}
 .bar s{position:absolute;top:14px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--tx)}
-.q{display:flex;justify-content:center;align-items:center;gap:8px;min-height:48px;flex:none}
+.q{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;min-height:48px;flex:none}
 .q .tag{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--acs);border-radius:8px;padding:2px 6px;font-size:calc(12*var(--u));font-weight:500;white-space:nowrap}
 .q .spd{min-height:32px;padding:0 14px;border-radius:999px;background:var(--s2);color:var(--mu);font-size:calc(12*var(--u));font-weight:700;display:flex;align-items:center}
 .ctl{display:flex;justify-content:space-evenly;align-items:center;height:64px;flex:none}
@@ -168,11 +168,22 @@ const bars=(s,col)=>{let h='';for(let k=0;k<60;k++){const a=(k+.5)/60*360-90;if(
 const RAY={i:{halo:44,off:7,w:3.4,len:30},ii:{halo:30,off:3,w:2,len:22}};
 const level=(b,t)=>{const base=.82-b*.026+.2*Math.sin(b*2.3)+.1*Math.sin(b*5.1);const beat=t?(.72+.28*Math.abs(Math.sin(t*5.2)))*(1+.3*Math.sin(t*7.3+b*1.7)):1;return Math.max(.06,Math.min(1,base*beat))};
 function rays(s,col,o){const g=RAY[o.rays];let h='';for(let k=0;k<60;k++){const b=Math.min(23,Math.round(Math.abs((k+.5)/60-.5)*2*23)),v=o.paused?.04:level(b,o.t),a=(k+.5)/60*360-90,p=pt(s/2,s/2+g.off,a),q=pt(s/2,s/2+g.off+3+v*g.len,a);h+=`<path d="M${p} L${q}" stroke="${col}" stroke-width="${g.w}" stroke-linecap="round" opacity="${(.45+.55*v).toFixed(2)}"/>`}return h}
+/* «off» rays and the two loading ideas. Same geometry as today; off = text colour at 38%, length of today's silence (4.2) */
+const OFF=.38;
+function stubs(s,t,o){let h='';const g=RAY.i,time=o.t||0,grow=o.grow||0,e=1-(1-grow)**3;
+ for(let k=0;k<60;k++){const f=(k+.5)/60,d=Math.abs(f-.5)*2,a=f*360-90;
+  let lit=0,add=0;
+  if(o.load=='A'){const back=(((time/2.4)*60-k)%60+60)%60;if(back<10){lit=1-back/10;add=lit*7}}
+  if(o.load=='B'){const ph=(time%1.6)/1.6*1.5-.25;lit=Math.exp(-(((d-ph)/.15)**2));add=lit*10}
+  let len=3+.04*g.len+add,col=mix(t.tx,t.ac,Math.min(1,lit*1.4)),op=OFF+(1-OFF)*lit;
+  if(grow){const v=level(Math.min(23,Math.round(d*23)),time);len+=(3+v*g.len-len)*e;col=mix(col,t.ac,e);op+=(.45+.55*v-op)*e}
+  const p=pt(s/2,s/2+g.off,a),q=pt(s/2,s/2+g.off+len,a);h+=`<path d="M${p} L${q}" stroke="${col}" stroke-width="${g.w}" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`}
+ return h}
 /* cover + ring; o: {ring,p,k,light,mk,paused,bars} */
 function disc(s,o){const t=TH(o.light),bg=tint(o.k,o.light),R=RINGS[o.ring];
   const m=o.mk?markAt(s,o.ring):null;
   return `<div class="cvin" style="width:${s}px;height:${s}px"><div class="art" role="img" aria-label="Copertina" style="left:${R.inset}px;top:${R.inset}px;width:${s-2*R.inset}px;height:${s-2*R.inset}px;background-image:url(${C[o.k]})"></div>
-  <svg width="${s}" height="${s}" aria-hidden="true">${o.bars?bars(s,t.ac):''}${o.rays&&!o.nodata?rays(s,t.ac,o):''}${R.draw(s,o.p,{...t,bg,col:ringCol(bg,o.light),paused:o.paused})}</svg>${m?mark(o.mk,'on',`left:${m[0]-24}px;top:${m[1]-24}px`):''}</div>`}
+  <svg width="${s}" height="${s}" aria-hidden="true">${o.bars?bars(s,t.ac):''}${o.load?stubs(s,t,o):o.rays&&!o.nodata?rays(s,t.ac,o):''}${R.draw(s,o.p,{...t,bg,col:ringCol(bg,o.light),paused:o.paused})}</svg>${m?mark(o.mk,'on',`left:${m[0]-24}px;top:${m[1]-24}px`):''}</div>`}
 const vars=(k,light)=>{const bg=tint(k,light);return `--bg:${bg};--edge:${mix(bg,light?'#000000':'#ffffff',light?.05:.08)};--np:${light?mix('#5C5170','#1B1427',.4):mix('#B3AAC2','#F4F0FA',.4)}`};
 
 /* ---------- songs ---------- */
@@ -197,11 +208,11 @@ function phone(o){
  const pc=Math.round(p*100);
  const seek=s.radio?`<div class="live"><i></i>In diretta<small>MP3, 128 kbps</small></div>`
   :`<div class="sk"><span>${s.cur}</span><div class="bar" role="slider" tabindex="0" aria-label="Posizione nel brano" aria-valuenow="${pc}" aria-valuetext="${s.cur} di ${s.dur}"><i></i><u style="width:calc(${p} * (100% - 8px))"></u><s style="left:calc(4px + ${p} * (100% - 8px))"></s></div><span>${s.dur}</span></div>
-  <div class="q"><span class="tag">${s.q}</span><span class="spd">1×</span></div>`;
+  <div class="q"><span class="tag">${s.q}</span><span class="spd">1×</span>${o.chip?'<span class="tag" role="status">Analisi in corso</span>':''}</div>`;
  const ctl=`<div class="ctl">${s.radio?'':`<button class="mk m" aria-label="Casuale">${ic('shuf')}</button>`}<button class="mk sk2" aria-label="Precedente">${F('prev2')}</button><button class="pp" aria-label="${o.paused?'Riproduci':'Pausa'}">${F(o.paused?'play2':'pause2')}</button><button class="mk sk2" aria-label="Successivo">${F('next2')}</button>${s.radio?'':`<button class="mk m" aria-label="Ripeti: spento">${ic('rep')}</button>`}</div>`;
  const edge=!s.radio;
  return `<div class="scr phone ${light?'light':''} ${o.x2?'x2':''}" style="--h:780px;${vars(s.k,light)}${place=='now'?'':';--mu:var(--np)'}">${FK.sb()}
- <div class="pl ${edge?'':'noedge'}">${hdr}<div class="cv" data-o='${JSON.stringify({ring:o.ring||'now',p,k:s.k,light,mk:place=='cover'?mk:null,paused:!!o.paused,bars:!!o.bars,live:!!o.live,rays:o.rays,nodata:!!o.nodata})}'></div><div class="gap16"></div>${info}${seek}<div class="gap8"></div>${ctl}
+ <div class="pl ${edge?'':'noedge'}">${hdr}<div class="cv" data-o='${JSON.stringify({ring:o.ring||'now',p,k:s.k,light,mk:place=='cover'?mk:null,paused:!!o.paused,bars:!!o.bars,live:!!o.live,rays:o.rays,load:o.load,t:o.t,grow:o.grow,nodata:!!o.nodata})}'></div><div class="gap16"></div>${info}${seek}<div class="gap8"></div>${ctl}
  <div class="bot"><span class="s">${ic('devs','s')}<span class="el">Dispositivi</span></span><span>${ic('moon','s')}</span><span class="s e">${ic('queuePanel','s')}Coda</span></div><div style="height:${edge?22:8}px;flex:none"></div></div>${edge?'<div class="edge" role="button" aria-label="Testo del brano"></div>':''}</div>`}
 FK.P.queuePanel='<path d="M4 7h11M4 12h11M4 17h6M19 8v9"/><circle cx="17" cy="17" r="2"/>';
 /* cover + ring alone */
@@ -252,8 +263,8 @@ function contrasts(){const r=[0,1,2,3,4].flatMap(k=>[false,true].map(l=>{const b
 const CH=o=>phone({place:'title',ring:'d',...o});
 const full=()=>[
  [CH({song:'online',mk:'add'}),'Online da salvare, «Barre» spento'],
- [CH({song:'lib',mk:'dev',rays:'i'}),'(i) Raggi come oggi','Copertina e anello 272 px.'],
- [CH({song:'lib',mk:'dev',rays:'ii'}),'(ii) Raggi su misura','Copertina e anello 300 px.'],
+ [CH({song:'lib',mk:'dev',rays:'i'}),'(i) Raggi come oggi: SCELTA','Copertina e anello 272 px.'],
+ [CH({song:'lib',mk:'dev',rays:'ii'}),'(ii) Raggi su misura: non scelta','Copertina e anello 300 px.'],
  [CH({song:'lib',mk:'saved',rays:'i',light:!LIGHT}),(LIGHT?'Tema scuro':'Tema chiaro')+', (i)'],
  [CH({song:'lib',mk:'saved',rays:'ii',light:!LIGHT}),(LIGHT?'Tema scuro':'Tema chiaro')+', (ii)'],
  [CH({song:'lib',mk:'dev',rays:'ii',paused:1}),'In pausa, (ii)','I raggi diventano trattini corti, come oggi.'],
@@ -264,10 +275,30 @@ const full=()=>[
 const CL=[[0,'0%'],[.35,'35%'],[.8,'80%'],[.99,'99%']];
 const near=(o,size=272)=>crop({ring:'d',mk:null,...o},'lib',size);
 const zoom=(pp,label,paused)=>{const size=272,R=size/2-8,q=pt(size/2,R,START+SWEEP*pp);return `<figure><div style="width:360px;height:240px;overflow:hidden;border-radius:20px;position:relative;${vars(3,LIGHT)};background:var(--bg)"><div style="position:absolute;left:${180-q[0]*5}px;top:${120-q[1]*5}px;transform:scale(5);transform-origin:0 0">${disc(size,{ring:'d',p:pp,k:3,light:LIGHT,paused})}</div></div><figcaption><b>${label}</b></figcaption></figure>`};
-const closeups=()=>['i','ii'].map(r=>`<h3 class="s">(${r}) ${r=='i'?'Raggi come oggi':'Raggi su misura'}</h3><div class="flex" style="gap:4px">${CL.map(([p,l])=>fig(near({p,rays:r}),l)).join('')}</div>`).join('')
+const closeups=()=>['i','ii'].map(r=>`<h3 class="s">(${r}) ${r=='i'?'Raggi come oggi (scelta)':'Raggi su misura (non scelta)'}</h3><div class="flex" style="gap:4px">${CL.map(([p,l])=>fig(near({p,rays:r}),l)).join('')}</div>`).join('')
  +`<h3 class="s">La perla staccata, ingrandita 5 volte</h3><div class="flex" style="gap:4px">${zoom(0,'0%: parte solo la perla')}${zoom(.015,'1,5%: l’arco non c’è ancora')}${zoom(.35,'35%')}${zoom(.99,'99%: il filo dopo sparisce')}</div><div class="flex" style="gap:4px;margin-top:12px">${zoom(.35,'In pausa: perla vuota',1)}${zoom(.03,'3%: l’arco compare')}</div>`;
-const chosenPro=`<p class="pc"><b>(i) Raggi come oggi.</b> Pro: nessuna modifica ai raggi. Contro: copertina più piccola (272 px), raggi grossi accanto a un filo sottile.<br><b>(ii) Raggi su misura.</b> Pro: stesso peso del filo, stacco regolare dalla perla, copertina più grande (300 px). Contro: da ritoccare quattro numeri; raggi un po’ più corti.<br><b>Consiglio: (ii).</b></p>`;
-function chosen(){return `<h2>Scelta: filo e perla staccata</h2><p class="pc">Segno accanto al cuore. Lo stacco è quello del pallino già usato nell’app (avvisi e ruota «Riprendi»): spazio pari allo spessore del filo, prima e dopo la perla.</p>${chosenPro}${row(...full().map(f=>fig(...f)))}${closeups()}`}
+const chosenPro=`<p class="pc"><b>Scelti: i raggi (i), come oggi.</b> Copertina e anello 272 px, geometria invariata. La proposta (ii), più fine, resta qui solo per confronto.</p>`;
+function chosen(){return `<h2>Scelta: filo e perla staccata</h2><p class="pc">Segno accanto al cuore. Lo stacco è quello del pallino già usato nell’app (avvisi e ruota «Riprendi»): spazio pari allo spessore del filo, prima e dopo la perla.</p>${chosenPro}${row(...full().map(f=>fig(...f)))}${closeups()}${loadSec()}`}
+
+/* ---------- rays while the analysis loads ---------- */
+const LD=o=>phone({place:'title',ring:'d',song:'lib',mk:'dev',rays:'i',...o});
+const loading=()=>[
+ [LD({load:'A',t:.9}),'A: tratto che gira','Dieci tacche accese con la coda che sfuma, un giro in 2,4 s.'],
+ [LD({load:'B',t:.7}),'B: onda dal basso: consigliata','Salgono insieme sui due lati, dai bassi agli acuti.'],
+ [LD({t:1.3}),'Pronte','In 400 ms le tacche crescono dai mozziconi e si accendono.'],
+ [LD({load:'off',chip:1}),'Con «Riduci animazioni»','Tacche ferme e la scritta «Analisi in corso» nella riga del formato.'],
+ [LD({load:'B',t:.7,paused:1}),'In pausa mentre carica','L’analisi va avanti, quindi l’onda continua.'],
+ [LD({load:'off'}),'Analisi fallita','Spente e ferme: la copertina non cambia misura.'],
+ [LD({song:'online',mk:'add',load:'off'}),'Online: spente e ferme (consigliata)','Stessa misura dei brani sul telefono.'],
+ [LD({song:'online',mk:'add',rays:null}),'Online: senza tacche','Copertina grande, ma cambia misura passando da un brano all’altro.'],
+ [LD({song:'radio',load:'off'}),'Radio: spente e ferme (consigliata)'],
+ [LD({song:'radio',rays:null}),'Radio: senza tacche'],
+ [LD({load:'A',t:.9,light:!LIGHT}),(LIGHT?'Tema scuro':'Tema chiaro')+', A'],
+ [LD({load:'B',t:.7,light:!LIGHT}),(LIGHT?'Tema scuro':'Tema chiaro')+', B'],
+];
+function offContrast(){return [false,true].map(l=>Math.min(...[0,1,2,3,4].map(k=>{const bg=tint(k,l);return FK.contrast(mix(bg,TH(l).tx,OFF),bg)})).toFixed(1))}
+const loadPro=()=>`<p class="pc"><b>A.</b> Pro: si capisce subito che sta lavorando. Contro: gira nello stesso verso della perla e può sembrare un secondo avanzamento.<br><b>B.</b> Pro: simmetrica, non si confonde con la perla, anticipa come si muoveranno le tacche. Contro: un po’ più vivace.<br><b>Consiglio: B; su streaming, radio e analisi fallita tacche spente e ferme.</b></p><p class="pc">Batteria: le tacche si ridisegnano 30 volte al secondo solo mentre qualcosa si muove. L’attesa aggiunge pochi secondi di disegno al primo ascolto di ogni brano; poi l’analisi è in memoria. Contrasto delle tacche spente sulle tinte: ${offContrast()[0]}:1 scuro, ${offContrast()[1]}:1 chiaro.</p>`;
+const loadSec=()=>`<h2>Tacche in caricamento</h2>${loadPro()}${row(...loading().map(f=>fig(...f)))}`;
 
 /* ---------- composite sheets (?sheet=1|2|3|mp4) ---------- */
 const SH={
@@ -280,12 +311,15 @@ const SH={
  c:()=>contrasts(),
  4:()=>{const f=full();return `<h2>Scelta: filo e perla staccata</h2>`+[0,3,6].map(i=>row(...f.slice(i,i+3).map(([h,...t])=>fig(Z(h),...t)))).join('')+chosenPro},
  5:()=>`<h2>Anello, perla e raggi da vicino</h2>`+closeups(),
+ 6:()=>{const f=loading();return `<h2>Tacche in caricamento</h2>`+[0,3,6,9].map(i=>row(...f.slice(i,i+3).map(([h,...t])=>fig(Z(h),...t)))).join('')+loadPro()},
+ mp4l:()=>{const t=+Q.get('t')||0,o=t<4?{}:t<4.4?{grow:(t-4)/.4}:{ready:1};return `<div class="flex" style="gap:24px;margin:0">${['A','B'].map(k=>fig(LD({t:t+.01,p:.02+t*.012,...(o.ready?{}:{load:k,...o})}),k+': '+(k=='A'?'tratto che gira':'onda dal basso'))).join('')}</div>`},
  mp4r:()=>{const t=+Q.get('t')||0,p=.1+t*.11;return `<h2>Perla staccata con le «Barre»</h2><div class="flex" style="gap:20px">${['i','ii'].map(r=>fig(near({p,rays:r,t:t+.01}),r=='i'?'(i) Raggi come oggi':'(ii) Raggi su misura')).join('')}</div>`},
  mp4:()=>{const p=+Q.get('p')||0;return `<h2>Filo e perla, Quadrante, Cometa</h2><div class="flex" style="gap:8px">${['a','b','c'].map(r=>fig(crop({ring:r,p,mk:'add'},'lib',340),'2'+r+'. '+RN[r])).join('')}</div>`},
 };
-function fit(){document.querySelectorAll('.cv[data-o]').forEach(e=>{const o=JSON.parse(e.dataset.o);
+function fit(){document.querySelectorAll('.cv[data-o]').forEach(e=>draw(e,JSON.parse(e.dataset.o)))}
+function draw(e,o){
   const room=o.rays?Math.min(e.clientWidth+32,e.clientHeight)-2*RAY[o.rays].halo:o.bars?Math.min(e.clientWidth+32,e.clientHeight)-88:Math.min(e.clientWidth,e.clientHeight);
-  const s=Math.max(80,Math.min(room,327.6));e.innerHTML=disc(s,o)})}
+  const s=Math.max(80,Math.min(room,327.6));e.innerHTML=disc(s,o)}
 function render(){
  const a=document.getElementById('app');
  if(SHEET){document.body.classList.add('sheet');a.innerHTML=SH[SHEET]()}
@@ -297,7 +331,7 @@ function render(){
 }
 document.querySelector('.dirs').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){V=v;render()}});
 document.getElementById('th').addEventListener('click',()=>{LIGHT=!LIGHT;render()});
-if(!RM&&!SHEET){let t=0;setInterval(()=>{t=(t+.004)%1;document.querySelectorAll('[data-live]').forEach(e=>{const o=JSON.parse(e.dataset.live);e.innerHTML=disc(o.size,{...o,p:t})})},100)}
+if(!RM&&!SHEET){let lt=0;setInterval(()=>{lt+=.066;document.querySelectorAll('.cv[data-o]').forEach(e=>{const o=JSON.parse(e.dataset.o);if(o.load=='A'||o.load=='B')draw(e,{...o,t:lt})})},66);let t=0;setInterval(()=>{t=(t+.004)%1;document.querySelectorAll('[data-live]').forEach(e=>{const o=JSON.parse(e.dataset.live);e.innerHTML=disc(o.size,{...o,p:t})})},100)}
 document.fonts.ready.then(render);
 </script>
 </body>
