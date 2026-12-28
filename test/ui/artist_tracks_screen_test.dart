@@ -2,7 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/providers/library_providers.dart';
-import 'package:codecore/ui/screens/library/artist_tracks_screen.dart';
+import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

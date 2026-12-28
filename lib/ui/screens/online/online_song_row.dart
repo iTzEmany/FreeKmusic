@@ -86,6 +86,7 @@ class OnlineSongTile extends ConsumerWidget {
     required this.selectionKey,
     this.overlap,
     this.number,
+    this.inAlbum,
     this.list,
     this.onTap,
     this.coverUrl,
@@ -107,6 +108,9 @@ class OnlineSongTile extends ConsumerWidget {
   /// Place on the record, shown before the picture.
   final int? number;
 
+  /// See [OnlineSongRow.inAlbum].
+  final bool? inAlbum;
+
   /// The list the row plays when tapped; null: it plays alone with similar songs.
   final OnlineListSource? list;
 
@@ -127,6 +131,7 @@ class OnlineSongTile extends ConsumerWidget {
       selected: pick.selected,
       position: pick.position,
       number: number,
+      inAlbum: inAlbum,
       coverUrl: coverUrl,
       albumArtist: albumArtist,
       albumAsSubtitle: albumAsSubtitle,
@@ -157,6 +162,7 @@ class OnlineSongRow extends StatelessWidget {
     this.onMoreAt,
     this.onArtistTap,
     this.number,
+    this.inAlbum,
     this.note,
     this.tagLine,
     this.coverUrl,
@@ -199,6 +205,11 @@ class OnlineSongRow extends StatelessWidget {
   /// Place on the record, shown before a smaller picture.
   final int? number;
 
+  /// An album row (number slot, 40 dp cover, no artist and album columns); null: when there is a [number].
+  final bool? inAlbum;
+
+  bool get _album => inAlbum ?? number != null;
+
   /// A line under the artist.
   final String? note;
 
@@ -208,7 +219,7 @@ class OnlineSongRow extends StatelessWidget {
   /// The number on the record (album rows), then the cover with its mark in a 48 dp target.
   Widget _leading(BuildContext context, bool table) {
     final cc = context.cc;
-    final size = number == null ? CcDims.gap48 : 40.0;
+    final size = _album ? 40.0 : CcDims.gap48;
     Widget picture = NetThumbnail(url: result.thumbnailUrl ?? coverUrl, width: size, height: size, icon: Icons.music_note);
     if (selecting) {
       picture = Stack(
@@ -227,18 +238,18 @@ class OnlineSongRow extends StatelessWidget {
         ],
       );
     }
-    if (number != null) picture = SizedBox.square(dimension: CcDims.gap48, child: Center(child: picture));
+    if (_album) picture = SizedBox.square(dimension: CcDims.gap48, child: Center(child: picture));
     final cover = selecting
         ? picture
         : LibraryMark(subjects: [mark], coverMargin: (CcDims.gap48 - size) / 2, child: picture);
-    if (number == null) return cover;
+    if (!_album) return cover;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
           width: trackNumberWidth(context, wide: table),
           child: Text(
-            '$number',
+            number == null ? '' : '$number',
             maxLines: 1,
             softWrap: false,
             textAlign: TextAlign.center,
@@ -254,7 +265,7 @@ class OnlineSongRow extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     return [
       // An album page has no artist and album columns: they would repeat the header.
-      if (number == null) ...[
+      if (!_album) ...[
         const SizedBox(width: CcDims.gap12),
         Expanded(
           flex: 3,
@@ -332,7 +343,7 @@ class OnlineSongRow extends StatelessWidget {
                   builder: (context, box) {
                     // The columns of a `TrackTable` row: title, artist, album, length.
                     final table = trackRowWide(context, box.maxWidth);
-                    final inAlbum = table && number != null;
+                    final albumTable = table && _album;
                     return Row(
                   children: [
                     const SizedBox(width: CcDims.margin),
@@ -346,19 +357,19 @@ class OnlineSongRow extends StatelessWidget {
                         note: note,
                         tagLine: tagLine,
                         table: table,
-                        inAlbum: number != null,
+                        inAlbum: _album,
                         albumArtist: albumArtist,
                         albumAsSubtitle: albumAsSubtitle,
                       ),
                     ),
                     if (table) ..._tableCells(context),
                     // The heart column of a library row, so an album table lines up.
-                    if (inAlbum) SizedBox(width: 40, child: listen) else ?listen,
-                    if (inAlbum && (onMore == null || selecting))
+                    if (albumTable) SizedBox(width: 40, child: listen) else ?listen,
+                    if (albumTable && (onMore == null || selecting))
                       const SizedBox(width: CcDims.gap48)
                     else
                       _moreButton(context),
-                    if (inAlbum) const SizedBox(width: CcDims.margin),
+                    if (albumTable) const SizedBox(width: CcDims.margin),
                   ],
                     );
                   },

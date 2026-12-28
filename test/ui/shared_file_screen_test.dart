@@ -229,7 +229,6 @@ void main() {
           row: const SharedRow.search('Una artista con un nome davvero molto molto lungo e mai finito', 'Sera sul molo', seconds: 221),
           match: TrackReadyLibrary(_LibTrack()),
           waiting: false,
-          libraryTag: true,
           onShown: () {},
           onTap: () {},
           onFind: () {},
@@ -276,6 +275,8 @@ void main() {
     for (var i = 0; i < 60; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
       await t.pump();
+      // Every frame where the note is there, it counts the checks on screen.
+      if (noteCount() != -1) expect(_checks(), findsNWidgets(noteCount()));
     }
     expect(_checks(), findsNWidgets(11));
     expect(noteCount(), 11);

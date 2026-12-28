@@ -49,6 +49,17 @@ void main() {
     checks.dispose();
   }
 
+  testWidgets('a followed «Earth» is not «Earth, Wind & Fire» (full names are compared)', (tester) async {
+    await open(
+      tester,
+      const Scaffold(body: LibraryFollowButton(name: 'Earth, Wind & Fire')),
+      seed: () => FollowRepository(h.db).follow(const YtmArtistRef(id: 'UCe', name: 'Earth')),
+    );
+    expect(find.text('Segui'), findsOneWidget);
+    expect(find.text('Segui già'), findsNothing);
+    await close(tester);
+  });
+
   testWidgets(
     '«Segui» follows the artist, runs its first check and turns into «Segui già»',
     (tester) async {

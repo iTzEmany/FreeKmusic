@@ -53,6 +53,8 @@ import 'package:codecore/ui/screens/jam/jam_remote_sheets.dart';
 import 'package:codecore/ui/screens/jam/jam_screen.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/ui/screens/library/artist_screen.dart';
+import 'package:codecore/ui/screens/library/favorites_screen.dart';
+import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/screens/online/online_album_screen.dart';
@@ -403,6 +405,28 @@ final Map<String, (_Body, bool)> _shots = {
     unawaited(_container(s).read(tabNavigatorKeysProvider)[NavTab.library.index].currentState!
         .push(MaterialPageRoute<void>(builder: (_) => ArtistDetailScreen(artist: a))));
     await _wait(s);
+  }, false),
+  'artist_all_songs': ((s) async {
+    await _db(s, () => s.h.db.customUpdate('UPDATE tracks SET play_count = id % 7'));
+    await _shell(s, const []);
+    final artists = await _db(s, () => _container(s).read(libraryQueriesProvider).watchArtists().first);
+    final a = artists.firstWhere((a) => a.name == 'Daft Punk');
+    unawaited(_container(s).read(tabNavigatorKeysProvider)[NavTab.library.index].currentState!
+        .push(MaterialPageRoute<void>(builder: (_) => ArtistTracksScreen(artist: a))));
+    await _wait(s);
+  }, false),
+  'playlist': ((s) async {
+    final list = await _db(s, () async {
+      final repo = PlaylistRepository(s.h.db);
+      final id = await repo.create('Viaggio al mare');
+      await repo.addTracks(id, [for (final t in (await s.h.db.select(s.h.db.tracks).get()).take(9)) t.id]);
+      return (s.h.db.select(s.h.db.playlists)..where((p) => p.id.equals(id))).getSingle();
+    });
+    await _page(s, PlaylistDetailScreen(playlist: list));
+  }, false),
+  'favorites': ((s) async {
+    await _db(s, () => s.h.db.customUpdate('UPDATE tracks SET is_favorite = 1 WHERE id IN (1, 4, 6, 9, 12, 15)'));
+    await _page(s, const FavoritesScreen());
   }, false),
   'artist_online': ((s) => _page(s, const ArtistPageScreen(artist: _ref), extra: [
         artistPageProvider.overrideWith((ref, id) async => CatalogResult(_artistPage, DateTime(2026, 12, 20))),

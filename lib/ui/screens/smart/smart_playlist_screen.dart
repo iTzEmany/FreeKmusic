@@ -15,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
 import '../../../l10n/l10n_ext.dart';
-import '../library/album_detail_screen.dart' show collectionMeta;
+import '../../widgets/collection_meta.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../../providers/list_shuffle_providers.dart' show PlaylistShuffleKey;

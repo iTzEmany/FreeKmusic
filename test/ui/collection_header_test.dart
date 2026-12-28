@@ -335,6 +335,46 @@ void main() {
     });
   });
 
+  testWidgets('wide: the bar title waits until the name has gone under the bar', (tester) async {
+    tester.view.physicalSize = const Size(1280, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: _theme(AppThemeId.notte),
+      home: Scaffold(
+        body: TitleOnScroll(
+          title: 'Mix',
+          builder: (scroll, title) => CustomScrollView(
+            controller: scroll,
+            slivers: [
+              SliverAppBar(pinned: true, title: title),
+              SliverToBoxAdapter(
+                child: CollectionHeader(
+                  cover: (s) => SizedBox.square(dimension: s),
+                  name: 'Mix',
+                  meta: '2 brani',
+                  actions: const [SizedBox(width: 48, height: 48)],
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 900)),
+            ],
+          ),
+        ),
+      ),
+    ));
+    final name = find.byKey(const ValueKey('collection-name'));
+    final controller = tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!;
+    double opacity() => tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+    // The last offset at which a part of the name is still below the bar.
+    final last = tester.getRect(name).bottom - kToolbarHeight - 1;
+    controller.jumpTo(last);
+    await tester.pumpAndSettle();
+    expect(opacity(), 0, reason: 'name still visible at $last');
+    controller.jumpTo(CollectionHeader.titleThreshold(tester.element(name)) + 1);
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+  });
+
   testWidgets('wide window: actions sit beside the cover, genre line shown (D-721)', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;

@@ -1,9 +1,10 @@
+import 'dart:async';
+
 import 'package:codecore/core/constants.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/data/repositories/follow_repository.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
-import 'package:codecore/ui/screens/library/artist_tracks_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/providers/ytm_catalog_providers.dart';
@@ -11,6 +12,7 @@ import 'package:codecore/providers/cover_ops.dart';
 import 'package:codecore/providers/credits_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/ui/screens/library/artist_screen.dart';
+import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/widgets/album_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -88,6 +90,28 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('«Su YouTube Music» in the ⋮ opens the artist page', (tester) async {
+    if (!kEnableYoutube) return;
+    phoneView(tester, const Size(360, 2400));
+    final h = await Harness.create(tester);
+    await h.pump(
+      tester,
+      const ArtistDetailScreen(artist: ArtistSummary(key: 'artist', name: 'Artist', trackCount: 0, albumCount: 0)),
+      extraOverrides: [
+        ytmCatalogProvider.overrideWithValue(_Found()),
+        artistPageProvider.overrideWith((ref, id) => Completer<Never>().future),
+      ],
+    );
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('artist-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Su YouTube Music'));
+    await settle(tester);
+    await settle(tester);
+    expect(find.byType(ArtistPageScreen), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   testWidgets('a followed artist with that name reads «Segui già»', (tester) async {
     if (!kEnableYoutube) return;
     final h = await openArtist(
@@ -140,6 +164,17 @@ void main() {
     );
     expect(find.text('Più ascoltati'), findsOneWidget);
     expect(find.text('Tutti'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('nothing ever played: «Tutti i brani» shows the first five and «Tutti» (F-1900)', (tester) async {
+    final h = await openArtist(tester, tracks: 7);
+    expect(find.text('Più ascoltati'), findsNothing);
+    expect(find.text('Tutti i brani'), findsOneWidget);
+    expect(shownSongs(), hasLength(5));
+    await tester.tap(find.text('Tutti'));
+    await settle(tester);
+    expect(find.byType(ArtistTracksScreen), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -201,7 +236,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Compare come'), has ? findsOneWidget : findsNothing);
       expect(find.text('P1'), has ? findsOneWidget : findsNothing);
-      expect(find.text('C1'), findsNothing);
+      // Never played, so it is under «Tutti i brani»: once, not again under «Compare come».
+      expect(find.text('C1'), has ? findsOneWidget : findsNothing);
       await h.dispose(tester);
     });
   }

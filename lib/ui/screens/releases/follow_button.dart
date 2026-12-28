@@ -36,11 +36,12 @@ class LibraryFollowButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final want = artistKey(name);
+    // The full name: `artistKey` would read «Earth, Wind & Fire» as «Earth».
+    final want = matchKey(name);
     // shortcut: by name only; a followed profile spelled differently reads «Segui», store the UC id if it happens.
     final match = want.isEmpty
         ? null
-        : ref.watch(followedArtistsProvider).value?.where((a) => artistKey(a.name) == want).firstOrNull;
+        : ref.watch(followedArtistsProvider).value?.where((a) => matchKey(a.name) == want).firstOrNull;
     if (match != null) {
       return FollowButton(artist: YtmArtistRef(id: match.ytmId, name: match.name));
     }

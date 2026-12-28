@@ -18,8 +18,8 @@ import '../../../data/db/app_database.dart' show Track;
 import '../../../providers/genre_list_providers.dart' show genreNamesByTrackProvider;
 import '../../../providers/library_providers.dart';
 import '../../../providers/settings_providers.dart' show settingsProvider;
-import '../library/album_detail_screen.dart' show durationWords;
-import '../../widgets/track_table.dart' show TrackTableHeaderSliver;
+import '../../widgets/collection_meta.dart';
+import '../../widgets/track_table_header.dart';
 import '../../../providers/track_state_providers.dart' show TrackState, trackStateProvider;
 import '../../../providers/ytm_catalog_providers.dart';
 import '../../../services/import/import_options.dart';
@@ -64,7 +64,7 @@ class OnlineAlbumScreen extends ConsumerWidget {
         album, (r) => ref.read(trackStateProvider(r.indexKey)) == TrackState.downloaded);
     if (plan.tracks.isEmpty) return;
     final body = [
-      l.ytmAlbumConfirmBody(plan.tracks.length, l.durationMinutes(plan.duration.inMinutes),
+      l.ytmAlbumConfirmBody(plan.tracks.length, durationWords(l, plan.duration.inMilliseconds),
           formatBytes(plan.estimatedBytes, Localizations.localeOf(context).toString())),
       if (plan.owned > 0) l.ytmAlbumConfirmOwned(plan.owned),
     ].join('\n');

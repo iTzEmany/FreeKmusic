@@ -36,7 +36,7 @@ import '../../widgets/track_row_selection.dart';
 import '../../widgets/track_table.dart';
 import '../devices/devices_sheet.dart';
 import '../import/import_banner.dart';
-import '../library/album_detail_screen.dart' show collectionMeta;
+import '../../widgets/collection_meta.dart';
 import 'add_tracks_screen.dart';
 import 'export_dialog.dart';
 import 'playlist_dialogs.dart' show deletePlaylistWithUndo, leaveDeletedPlaylist, renamePlaylistDialog;

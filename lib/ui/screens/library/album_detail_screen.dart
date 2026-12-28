@@ -8,7 +8,6 @@ import '../../../core/constants.dart' show kEnableYoutube;
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/favorite_collections_repository.dart' show favoriteAlbumKey;
 import '../../../data/repositories/library_queries.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/cover_ops.dart';
 import '../../../providers/favorite_collections_providers.dart';
@@ -30,6 +29,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_sheet.dart';
+import '../../widgets/collection_meta.dart';
 import '../../widgets/collection_header.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/cover_picker_sheet.dart';
@@ -48,28 +48,6 @@ import '../online/online_song_row.dart';
 import '../playlists/playlist_dialogs.dart';
 import 'artist_screen.dart';
 import '../../widgets/action_catalog.dart';
-
-/// «44 min», from 100 minutes «1 h 52 min»; never «0 min» (under a minute rounds up).
-String durationWords(AppLocalizations l, int ms) {
-  final minutes = ms > 0 ? (ms / 60000).ceil() : 0;
-  return minutes < 100 ? l.durationMinutes(minutes) : l.statsHoursMinutes(minutes ~/ 60, minutes % 60);
-}
-
-/// «2004, 12 brani, 48 min».
-String collectionMeta(
-  AppLocalizations l, {
-  int? year,
-  required int tracks,
-  required int durationMs,
-  int? albums,
-}) => tracks == 0
-    ? l.collectionNoTracks
-    : [
-        if (albums != null) l.albumsCount(albums),
-        if (year != null) '$year',
-        l.tracksCount(tracks),
-        durationWords(l, durationMs),
-      ].join(', ');
 
 class AlbumDetailScreen extends ConsumerWidget {
   const AlbumDetailScreen({super.key, required this.album});
@@ -255,6 +233,7 @@ class _AlbumMissingState extends ConsumerState<_AlbumMissing> {
               index: i,
               selectionKey: selectionKey,
               number: songs[i].number,
+              inAlbum: true,
               albumArtist: widget.albumArtist,
             ),
           ),

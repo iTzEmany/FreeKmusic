@@ -29,9 +29,9 @@ class CollectionHeader extends StatelessWidget {
 
   static const _coverSize = 200.0;
 
-  /// Scroll offset at which the big name is under the pinned bar.
+  /// Scroll offset at which the big name is under the pinned bar; wide, it sits low beside the cover.
   static double titleThreshold(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint ? 80 : _coverSize + CcDims.gap48;
+      MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint ? 128 : _coverSize + CcDims.gap48;
 
   @override
   Widget build(BuildContext context) {

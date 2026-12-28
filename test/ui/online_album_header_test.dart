@@ -1,3 +1,5 @@
+import 'package:codecore/data/db/app_database.dart' show TracksCompanion;
+import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/settings/settings_store.dart' show StorageMode;
 import 'package:codecore/providers/player_providers.dart';
@@ -75,7 +77,7 @@ void main() {
   late _Ctrl ctrl;
   late _Downloads downloads;
 
-  Future<Harness> show(WidgetTester tester, {bool jam = false, StorageMode? mode, bool savedElsewhere = false}) async {
+  Future<Harness> show(WidgetTester tester, {bool jam = false, StorageMode? mode, bool savedElsewhere = false, Future<void> Function(Harness h)? seed}) async {
     tester.view.physicalSize = const Size(500, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -93,6 +95,7 @@ void main() {
         await repo.saveStream(ytmSong('zb', 'The Thin Ice', artist: 'Pink Floyd', seconds: 147));
       });
     }
+    if (seed != null) await tester.runAsync(() => seed(h));
     await h.pump(tester, const OnlineAlbumScreen(browseId: 'MPREb_wall'), extraOverrides: [
       onlineAlbumProvider.overrideWith((ref, id) async => CatalogResult(_album, DateTime(2026, 10, 22))),
       playerControllerProvider.overrideWithValue(ctrl),
@@ -225,6 +228,23 @@ void main() {
     sem.dispose();
     await h.dispose(tester);
   });
+
+  for (final owned in [true, false]) {
+    testWidgets('the genres under the meta come from its songs in the library ($owned)', (tester) async {
+      final h = await show(tester, seed: !owned ? null : (h) async {
+        await h.db.into(h.db.tracks).insert(TracksCompanion.insert(
+          path: '/m/flesh.mp3', title: 'In the Flesh?', albumKey: 'pink floyd|the wall', format: 'mp3',
+          sizeBytes: 1, mtimeMs: 1, addedAt: 1,
+          artist: const Value('Pink Floyd'), genre: const Value('Rock'), durationMs: const Value(199000),
+        ));
+      });
+      if (owned) {
+        await pumpUntil(tester, () => find.text('Rock').evaluate().isNotEmpty, reason: 'the genre of the library song');
+      }
+      expect(find.text('Rock'), owned ? findsOneWidget : findsNothing);
+      await h.dispose(tester);
+    });
+  }
 
   testWidgets('the artist is a 48 dp link', (tester) async {
     final sem = tester.ensureSemantics();

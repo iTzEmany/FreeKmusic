@@ -24,6 +24,7 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/cover_picker_sheet.dart';
 import '../../widgets/artist_avatar.dart';
 import '../../widgets/collection_header.dart';
+import '../../widgets/collection_meta.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/selection_bar.dart';
@@ -34,13 +35,20 @@ import '../../widgets/track_row_selection.dart';
 import '../online/artist_picker_sheet.dart';
 import '../releases/follow_button.dart';
 import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
-import 'artist_tracks_screen.dart';
+import '../../../data/sort_spec.dart';
+import '../../../providers/list_sort_providers.dart';
+import '../../widgets/async_body.dart';
+import '../../widgets/cc_app_bar.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/page_frame.dart';
+import '../../widgets/sort_bar.dart';
+import '../playlists/playlist_order.dart';
 import 'album_detail_screen.dart';
 import '../../widgets/action_catalog.dart';
 import '../../../data/repositories/track_kinds.dart' show kStreamKind;
 import '../../widgets/keep_offline_action.dart';
 
-/// An artist: Play / Shuffle over all their tracks, the five most played and
+/// An artist: Play / Shuffle over all their tracks, the five most played (else the first five) and
 /// a grid of their albums.
 class ArtistDetailScreen extends ConsumerWidget {
   const ArtistDetailScreen({super.key, required this.artist});
@@ -64,9 +72,9 @@ class ArtistDetailScreen extends ConsumerWidget {
         picked ??
         artist.coverKey ??
         albumList.map((a) => a.coverKey).whereType<String>().firstOrNull;
-    final top = ([
-      ...list.where((t) => t.playCount > 0),
-    ]..sort((a, b) => b.playCount.compareTo(a.playCount))).take(5).toList();
+    final played = [...list.where((t) => t.playCount > 0)]..sort((a, b) => b.playCount.compareTo(a.playCount));
+    // Nothing played yet: the first songs, so «Tutti i brani» stays reachable (F-1900).
+    final top = (played.isEmpty ? list : played).take(5).toList();
     final extent = trackRowExtentOf(context, compact);
     final meta = collectionMeta(
       l,
@@ -74,7 +82,7 @@ class ArtistDetailScreen extends ConsumerWidget {
       tracks: list.length,
       durationMs: list.fold<int>(0, (sum, t) => sum + playedDurationMs(t)),
     );
-    // The rows shown here are the most played ones.
+    // The rows shown here are the ones in [top].
     final key = SelectionKey.artistOf(artist.key);
     final selection = RowSelection(
       listKey: key,
@@ -137,7 +145,7 @@ class ArtistDetailScreen extends ConsumerWidget {
           if (top.isNotEmpty) ...[
             SliverToBoxAdapter(
               child: SectionHeader(
-                l.mostPlayed,
+                played.isEmpty ? l.allTracks : l.mostPlayed,
                 actionLabel: list.length > top.length ? l.showAll : null,
                 actionSemantics: l.allTracks,
                 onAction: list.length > top.length
@@ -229,7 +237,8 @@ class _CreditedSection extends ConsumerWidget {
               child: LiveTrackRow(
                 track: e.value[i],
                 compact: compact,
-                albumAsSubtitle: true,
+                // Wide rows have an album column: the artist stays under the title.
+                albumAsSubtitle: MediaQuery.sizeOf(context).width < CcDims.wideBreakpoint,
                 onTap: () => ctrl.playFromList(e.value, i, context: playCtx),
               ),
             ),
@@ -301,6 +310,95 @@ class _ArtistMenu extends ConsumerWidget {
           },
         );
       },
+    );
+  }
+}
+
+/// The library songs on the online artist page: the table of the local page when wide, or the album would be
+/// written twice.
+class ArtistLibraryRows extends StatelessWidget {
+  const ArtistLibraryRows({super.key, required this.tracks, required this.onPlay});
+
+  final List<Track> tracks;
+  final void Function(int index) onPlay;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint
+      ? TrackTable(tracks: tracks, compact: false, onPlay: (_, i) => onPlay(i))
+      : SliverList.builder(
+          itemCount: tracks.length,
+          itemBuilder: (_, i) => SizedBox(
+            height: trackRowExtentOf(context, false),
+            child: LiveTrackRow(track: tracks[i], albumAsSubtitle: true, onTap: () => onPlay(i)),
+          ),
+        );
+}
+
+/// «Tutti i brani» of an artist: every library track of theirs, most played first.
+class ArtistTracksScreen extends ConsumerWidget {
+  const ArtistTracksScreen({super.key, required this.artist});
+
+  final ArtistSummary artist;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final tracks = ref.watch(artistTracksProvider(artist.key));
+    final sort = ref.watch(listSortProvider(ListScreen.artistTracks));
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
+    final ctrl = ref.read(playerControllerProvider);
+    final name = artist.name ?? l.unknownArtist;
+    final playCtx = PlayContext(PlayContextKind.artist, name);
+    // Sorted by title first: the sort is stable, so equal values keep it.
+    final shown = sort.apply(SortSpec.title.apply(tracks.value ?? const <Track>[]));
+    // Not the key of the artist page under this one: its selection is its own.
+    final key = '${SelectionKey.artistOf(artist.key)}:all';
+    final selection = RowSelection(listKey: key, visibleIds: [for (final t in shown) t.id]);
+    final extent = trackRowExtentOf(context, compact);
+    void play(int i) => ctrl.playFromList(shown, i, context: playCtx);
+    return SelectionScope(
+      listKey: key,
+      visibleIds: selection.visibleIds,
+      child: Scaffold(
+        appBar: SelectableAppBar(listKey: key, tracks: shown, normal: CcAppBar(title: l.allTracks)),
+        body: PageFrame.list(
+          child: AsyncBody(
+            value: tracks,
+            onRetry: () => ref.invalidate(artistTracksProvider(artist.key)),
+            isEmpty: (t) => t.isEmpty,
+            empty: EmptyState(icon: Icons.music_note_rounded, message: l.collectionNoTracks),
+            rowHeight: extent,
+            data: (_) => CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: SortBar(
+                    countLabel:
+                        '$name, ${collectionMeta(l, tracks: shown.length, durationMs: shown.fold<int>(0, (sum, t) => sum + playedDurationMs(t)))}',
+                    screen: ListScreen.artistTracks,
+                    sort: sort,
+                    onChanged: ref.read(listSortProvider(ListScreen.artistTracks).notifier).set,
+                  ),
+                ),
+                if (MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint)
+                  TrackTable(tracks: shown, compact: compact, selection: selection, onPlay: (_, i) => play(i))
+                else
+                  SliverFixedExtentList.builder(
+                    itemCount: shown.length,
+                    itemExtent: extent,
+                    itemBuilder: (_, i) => LiveTrackRow(
+                      track: shown[i],
+                      compact: compact,
+                      selection: selection,
+                      albumAsSubtitle: true,
+                      onTap: () => play(i),
+                    ),
+                  ),
+                SliverToBoxAdapter(child: SizedBox(height: CcDims.gap24 + context.dockInset)),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

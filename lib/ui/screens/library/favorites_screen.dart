@@ -36,7 +36,8 @@ import '../../widgets/sort_bar.dart';
 import '../../widgets/track_row.dart';
 import '../../widgets/track_row_selection.dart';
 import '../playlists/playlist_detail_screen.dart';
-import 'album_detail_screen.dart' show AlbumDetailScreen, collectionMeta;
+import '../../widgets/collection_meta.dart';
+import 'album_detail_screen.dart' show AlbumDetailScreen;
 
 /// The favourites as a collection page (pinned in the Library).
 class FavoritesScreen extends ConsumerStatefulWidget {

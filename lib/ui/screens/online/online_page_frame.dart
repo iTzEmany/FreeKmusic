@@ -8,7 +8,7 @@ import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/activity_button.dart';
 import '../../widgets/clip_under_pinned.dart';
-import '../../widgets/collection_header.dart' show TitleOnScroll;
+import '../../widgets/collection_page_header.dart' show TitleOnScroll;
 import '../../widgets/page_frame.dart';
 import 'online_selection_scope.dart';
 import 'online_song_row.dart';

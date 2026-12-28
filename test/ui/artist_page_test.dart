@@ -20,7 +20,7 @@ import 'package:codecore/ui/screens/online/online_album_screen.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/ui/widgets/net_thumbnail.dart';
 import 'package:codecore/ui/widgets/play_buttons.dart';
-import 'package:codecore/ui/screens/library/artist_tracks_screen.dart';
+import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -867,6 +867,24 @@ void main() {
       '1 index=null artist/Pink Floyd key=artist:Pink Floyd',
       'toggle artist:Pink Floyd plus=true',
     ]);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the top songs could not be read: the page says so under the header', (tester) async {
+    tester.view.physicalSize = const Size(600, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(
+      tester,
+      const ArtistPageScreen(artist: _ref),
+      extraOverrides: [
+        artistPageProvider.overrideWith((ref, id) async => CatalogResult(_full, DateTime(2026, 10, 22))),
+        artistAllSongsProvider.overrideWith((ref, key) async => (items: <MixItem>[], topMissing: true)),
+      ],
+    );
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('artist-top-missing')), findsOneWidget);
     await h.dispose(tester);
   });
 

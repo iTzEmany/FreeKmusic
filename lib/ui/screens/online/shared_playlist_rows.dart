@@ -207,7 +207,6 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
     this.onFind,
     this.failed = false,
     this.onRetry,
-    this.libraryTag = false,
   });
 
   final SharedRow row;
@@ -224,9 +223,6 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
   final VoidCallback? onFind;
   final VoidCallback? onRetry;
   final VoidCallback? onTap;
-
-  /// Unused: the check on the cover already says «in the library». The view still passes it.
-  final bool libraryTag;
 
   @override
   ConsumerState<SharedPlaylistRow> createState() => _SharedPlaylistRowState();

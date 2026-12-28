@@ -8,6 +8,8 @@ import 'package:codecore/data/db/app_database.dart' show Track, TracksCompanion;
 import 'package:codecore/providers/keep_offline_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart' show albumMissingTracksProvider;
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
+import 'package:codecore/ui/screens/online/online_song_row.dart';
+import 'package:codecore/ui/widgets/net_thumbnail.dart';
 import 'package:codecore/core/online/ytm_artist.dart' show YtmAlbumTrack;
 import 'package:codecore/ui/widgets/track_row.dart' show LiveTrackRow;
 import 'package:codecore/ui/widgets/track_table.dart';
@@ -21,6 +23,42 @@ import '../support/temp_dir.dart';
 import 'package:codecore/data/repositories/cover_rows_repository.dart';
 
 void main() {
+  testWidgets('a missing song with no number is still an album row: 40 dp cover, no artist and album columns', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 4);
+    await h.pump(
+      tester,
+      const AlbumDetailScreen(
+        album: AlbumSummary(
+          albumKey: 'artist|album 0',
+          title: 'Album 0',
+          artist: 'Artist',
+          variousArtists: false,
+          trackCount: 2,
+          durationMs: 370000,
+          year: 2019,
+          coverKey: null,
+        ),
+      ),
+      extraOverrides: [
+        albumMissingTracksProvider.overrideWith((ref, key) async => const [
+              YtmAlbumTrack(null, YtResult(id: 'm', title: 'Lost one', channel: 'Other', duration: null, album: 'Elsewhere')),
+            ]),
+      ],
+    );
+    await tester.runAsync(() => pumpEventQueue(times: 100));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Altri brani dell’album'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    final row = find.byType(OnlineSongRow);
+    expect(tester.getSize(find.descendant(of: row, matching: find.byType(NetThumbnail))), const Size.square(40));
+    expect(find.text('Elsewhere'), findsNothing);
+    await h.dispose(tester);
+  });
+
   testWidgets('wide window: the album is a table and a click plays the list as shown (156.6)', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;

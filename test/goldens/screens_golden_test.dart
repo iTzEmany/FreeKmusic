@@ -33,8 +33,11 @@ import 'package:codecore/ui/screens/stats/stats_screen.dart';
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/import_providers.dart' show searchCacheCountProvider;
 import 'package:codecore/providers/youtube_providers.dart';
-import 'package:codecore/providers/ytm_catalog_providers.dart' show albumMissingTracksProvider, ytmCatalogProvider;
-import 'package:codecore/core/online/ytm_artist.dart' show YtmAlbumTrack;
+import 'package:codecore/providers/ytm_catalog_providers.dart' show albumMissingTracksProvider, artistPageProvider, ytmCatalogProvider;
+import 'package:codecore/core/online/ytm_artist.dart';
+import 'package:codecore/services/online/catalog/ytm_catalog.dart';
+import 'package:codecore/ui/screens/online/artist_page_screen.dart';
+import 'package:codecore/providers/artist_all_songs_provider.dart';
 import 'package:codecore/data/settings/settings_store.dart' show StorageMode;
 import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart' show clockProvider;
@@ -409,6 +412,27 @@ void main() {
             );
             await s.expectGolden('${tag}_chart_top20.png');
           }));
+
+      if (size == ShotSize.phone) {
+        testWidgets('surface $tag artist_online', (tester) => withGoldenShot(tester, size, (s) async {
+              const ref = YtmArtistRef(id: 'UCdp', name: 'Daft Punk', audience: '25,9 Mln ascoltatori mensili');
+              final page = YtmArtistPage(ref: ref, shelves: [
+                YtmSongShelf('Brani più ascoltati', [
+                  for (final (i, t) in const ['One More Time', 'Get Lucky'].indexed) ytmSong('d$i', t, artist: 'Daft Punk', seconds: 210),
+                ]),
+                YtmReleaseShelf('Album', const [
+                  YtmRelease(browseId: 'MPREb_1', title: 'Discovery', subtitle: '2001'),
+                  YtmRelease(browseId: 'MPREb_2', title: 'Homework', subtitle: '1997'),
+                ]),
+              ]);
+              await s.show(const ArtistPageScreen(artist: ref), extra: [
+                artistPageProvider.overrideWith((ref, id) async => CatalogResult(page, DateTime(2026, 10, 22))),
+                artistAllSongsProvider.overrideWith((ref, key) async =>
+                    (items: [(track: null, online: ytmSong('d0', 'One More Time'), seedTitle: null)], topMissing: false)),
+              ]);
+              await s.expectGolden('${tag}_artist_online.png');
+            }));
+      }
 
       testWidgets('surface $tag smart_editor', (tester) => withGoldenShot(tester, size, (s) async {
             // An existing playlist: the editor opens with its filter cards filled in.

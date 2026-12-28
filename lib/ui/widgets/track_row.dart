@@ -29,11 +29,14 @@ import 'preview_cover.dart';
 import 'track_actions.dart';
 import 'track_drag.dart';
 import 'track_row_selection.dart';
+import 'track_columns.dart';
 import 'motion.dart';
 import 'show_msg.dart';
 import 'action_catalog.dart';
 import 'library_mark.dart';
 import 'context_menu.dart';
+
+export 'track_columns.dart';
 part 'track_row/leading.dart';
 part 'track_row/tail.dart';
 part 'track_row/live.dart';
@@ -53,16 +56,6 @@ enum TrackRowVariant {
   /// Round ＋/✓ on the right (selection lists).
   pick,
 }
-
-/// Whether a row [maxWidth] wide shows its columns (the table layout).
-bool trackRowWide(BuildContext context, double maxWidth) =>
-    MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint && maxWidth >= 520;
-
-/// Width of the track number column: grows with large text, so three digits are not cut.
-double trackNumberWidth(BuildContext context, {required bool wide}) => math.max(
-  wide ? 40.0 : 28.0,
-  MediaQuery.textScalerOf(context).scale(Theme.of(context).textTheme.labelSmall?.fontSize ?? 11) * 2,
-);
 
 Widget _trackNumber(BuildContext context, int? n) => Text(
   n == null ? '' : '$n',

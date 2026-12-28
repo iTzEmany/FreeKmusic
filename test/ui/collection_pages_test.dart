@@ -1,3 +1,5 @@
+import 'package:codecore/ui/widgets/album_card.dart';
+import 'package:codecore/ui/widgets/collection_meta.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/favorite_collections_repository.dart';
@@ -16,7 +18,6 @@ import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import '../support/app_harness.dart';
 import '../support/fake_share.dart';
 import '../support/wait_until.dart';
@@ -229,7 +230,7 @@ void main() {
     expect(find.textContaining('2 album, 4 brani'), findsOneWidget);
     expect(find.byTooltip('Riproduci'), findsOneWidget);
     expect(find.byIcon(Icons.shuffle_rounded), findsOneWidget);
-    expect(find.text('Album 0'), findsOneWidget);
+    expect(find.widgetWithText(AlbumCard, 'Album 0'), findsOneWidget); // the song rows name the album too
     expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });

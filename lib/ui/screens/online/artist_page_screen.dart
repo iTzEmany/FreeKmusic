@@ -21,8 +21,7 @@ import '../../../core/online/yt_types.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../shell/shell_nav.dart';
 import '../../widgets/section_header.dart';
-import '../../widgets/track_row.dart';
-import '../library/artist_tracks_screen.dart';
+import '../library/artist_screen.dart';
 import '../releases/follow_button.dart';
 import '../youtube/online_results.dart';
 import 'artist_page_sections.dart';
@@ -38,7 +37,6 @@ import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/action_catalog.dart';
-import '../../theme/app_theme.dart' show trackRowExtentOf;
 
 /// The page of an artist on YouTube Music: the songs of the library first,
 /// then top songs, releases, similar artists and the biography. [artist] is
@@ -338,17 +336,7 @@ class ArtistPageScreen extends ConsumerWidget {
               ShellNav.open<void>(context, ArtistTracksScreen(artist: local)),
         ),
       ),
-      SliverList.builder(
-        itemCount: shown.length,
-        itemBuilder: (_, i) => SizedBox(
-          height: trackRowExtentOf(context, false),
-          child: LiveTrackRow(
-            track: shown[i],
-            albumAsSubtitle: true,
-            onTap: () => ctrl.playFromList(tracks, i, context: ctx),
-          ),
-        ),
-      ),
+      ArtistLibraryRows(tracks: shown, onPlay: (i) => ctrl.playFromList(tracks, i, context: ctx)),
     ];
   }
 

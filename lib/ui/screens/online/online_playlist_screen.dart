@@ -23,7 +23,7 @@ import '../../widgets/track_row.dart' show TrackRow;
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/collection_header.dart' show CollectionHeader, collectionActions, sharedShufflePill;
 import '../../widgets/empty_state.dart';
-import '../library/album_detail_screen.dart' show durationWords;
+import '../../widgets/collection_meta.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../../widgets/show_msg.dart';
 import '../import/import_flow.dart' show startCsvImport;

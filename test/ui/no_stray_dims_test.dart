@@ -62,7 +62,7 @@ void main() {
     'lib/ui/widgets/smooth_position.dart|Duration(milliseconds: 100)': (1, 'interval'),
     'lib/ui/widgets/track_actions/menu.dart|Duration(milliseconds: 500)': (1, 'timeout'),
     'lib/ui/widgets/track_row/swipe.dart|Duration(milliseconds: 150)': (1, 'swipe'),
-    'lib/ui/widgets/track_table.dart|SizedBox(width: 40)': (1, 'one-off'),
+    'lib/ui/widgets/track_table_header.dart|SizedBox(width: 40)': (1, 'one-off'),
   };
 
   final spacing = RegExp(

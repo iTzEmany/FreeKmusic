@@ -3,6 +3,7 @@ import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
+import 'package:codecore/ui/widgets/track_table.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,8 +14,8 @@ import '../support/row_playback.dart';
 const _ref = YtmArtistRef(id: 'UCpf', name: 'Artist');
 
 void main() {
-  Future<Harness> open(WidgetTester tester) async {
-    phoneView(tester, const Size(600, 2600));
+  Future<Harness> open(WidgetTester tester, {Size size = const Size(600, 2600)}) async {
+    phoneView(tester, size);
     final h = await Harness.create(tester, tracks: 3);
     await h.pump(
       tester,
@@ -37,6 +38,13 @@ void main() {
     for (final i in [1, 2]) {
       await tapAndExpect(tester, h, shown, i);
     }
+    await h.dispose(tester);
+  });
+
+  testWidgets('wide: «Nella tua libreria» is the table of the local page, the album named once per row', (tester) async {
+    final h = await open(tester, size: const Size(1280, 2600));
+    expect(find.byType(TrackTable), findsOneWidget);
+    expect(find.descendant(of: find.widgetWithText(LiveTrackRow, 'Song 0'), matching: find.text('Album 0')), findsOneWidget);
     await h.dispose(tester);
   });
 
