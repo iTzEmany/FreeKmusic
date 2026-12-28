@@ -258,3 +258,9 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 
 ## Da libreria-e-ricerca (27/12)
 - Script di misura: con 3000 brani già nel database l'evento «scan» non è arrivato in 8 minuti (`wait_for("scan")`), causa non nota.
+
+## Da album, artista e raccolte (fase 276)
+- «Tutti i brani» di un artista ordina a ogni ricostruzione della pagina e i generi dell'album online si ricalcolano ogni volta (`ArtistTracksScreen`, `online_album_screen.dart`): da spostare in un provider se con migliaia di brani si sentono scatti (non misurato).
+- Barra del player su PC: con testo al 200 % esce dai bordi a 1280x800 (c'era già).
+- Un brano con artista «Alice» e artista dell'album «Artisti vari» viene salvato come «Artisti vari»: nelle raccolte si perde il nome (visto nella prova del 28/12, c'era già).
+- «Earth, Wind & Fire» online propone di unirsi al profilo «EARTH», che non c'entra (c'era già).
