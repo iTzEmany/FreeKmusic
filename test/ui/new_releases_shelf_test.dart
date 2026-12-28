@@ -1,6 +1,7 @@
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
+import 'package:codecore/ui/screens/home/home_blocks.dart' show NewReleasesBlock;
 import 'package:codecore/ui/screens/home/home_row.dart' show HomeBlock;
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:codecore/ui/widgets/net_thumbnail.dart';
@@ -69,9 +70,27 @@ void main() {
     final block = find.ancestor(of: find.byKey(const ValueKey('resume-releases')), matching: find.byType(HomeBlock));
     expect(find.descendant(of: block, matching: find.byType(NetThumbnail)), findsNWidgets(3));
     expect(find.descendant(of: block, matching: find.text('Disco 2')), findsOneWidget);
+    expect(find.descendant(of: block, matching: find.textContaining('Album, trovata')), findsNWidgets(3));
+    expect(tester.getSize(find.descendant(of: block, matching: find.byType(NetThumbnail)).first), const Size(148, 148));
     await tester.tap(find.descendant(of: find.byKey(const ValueKey('resume-releases')), matching: find.byType(TextButton)));
     await _settle(tester);
     expect(find.byType(NewReleasesScreen), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('the release shelf has no overflow at 200% on 360 dp', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    h = await Harness.create(tester);
+    checks = FakeChecks(h.db, h.store);
+    await tester.runAsync(
+        () => seedNewRelease(h.db, _lucio, 'MPREb_1', 'Un disco dal titolo molto lungo davvero'));
+    await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: NewReleasesBlock())),
+        textScale: 2, extraOverrides: [checks.override]);
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('shelf-release-MPREb_1')), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await close(tester);
   });
 

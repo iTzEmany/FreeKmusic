@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic: Riprendi, Nuove uscite, importa ed esporta</title>
+<link rel="stylesheet" href="../../storico/refactor/libreria-e-ricerca/mockup/base.css">
+<style>
+.phone{width:390px}.top button{min-height:48px;padding:0 18px;border-radius:24px;background:#2A2140;color:#F4F0FA;font-weight:700}
+.flex{gap:28px}figcaption{max-width:390px;font-size:14px}figcaption b{font-size:16px}figcaption span{font-size:14px}
+.c2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pg{display:block;height:4px;border-radius:2px;background:var(--s3);overflow:hidden}.pg i{display:block;height:100%;background:var(--ac)}
+/* A and B: stage */
+.stage{position:relative;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;flex:none}
+.stage .it{position:absolute;top:0;left:0;will-change:transform}
+.stage .cover{width:100%;height:100%;border-radius:8px}
+.A{height:calc(180px + 34*var(--u));perspective:760px}.A .it{width:188px;height:188px;left:50%;margin-left:-94px;top:6px}
+.A .lb{position:absolute;left:50%;top:176px;width:104px;margin-left:-52px;text-align:center;font-weight:600;font-size:calc(13*var(--u));line-height:1.25}
+.now{padding:4px 24px 0;text-align:center;flex:none}.now b{display:block;font-weight:800;font-size:calc(20*var(--u));line-height:1.2}.now small{display:block;color:var(--mu);font-size:calc(14*var(--u));margin:2px 0 10px}
+.now .pg{width:188px;margin:0 auto 12px}
+.ctl{display:flex;justify-content:center;align-items:center;gap:8px}
+.B{height:calc(204px + 74*var(--u))}.B .it .cover{display:block}
+.B .it b,.mz b,.cc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:calc(14*var(--u));line-height:1.25;margin-top:6px}
+.B .it small,.mz small,.cc small{display:block;color:var(--mu);font-size:calc(13*var(--u));line-height:1.25}
+.B .pg,.mz .pg,.cc .pg{margin-top:6px}
+.B .it.big b{font-size:calc(17*var(--u));font-weight:800}
+/* C */
+.feat{display:flex;gap:14px;margin:0 16px 14px;padding:12px;border-radius:12px;background:var(--s1);border:1px solid var(--line);align-items:center;flex-wrap:wrap;flex:none}
+.feat .cover{width:148px;height:148px;border-radius:8px}.feat .t{flex:1;min-width:120px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.feat .t b{font-weight:800;font-size:calc(19*var(--u));line-height:1.2}.feat small{color:var(--mu);font-size:calc(13*var(--u))}.feat .pg{width:100%}
+.cc{width:124px;flex:none;align-self:flex-start}.card{align-self:flex-start}.cc .cover{width:124px;height:124px;border-radius:8px}
+/* D */
+.mz{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:0 16px 8px;flex:none}
+.mz .cover{width:100%;aspect-ratio:1;border-radius:8px}.mz .big{grid-column:span 2;grid-row:span 2}.mz .big b{font-size:calc(18*var(--u));font-weight:800}
+/* releases */
+.avs{display:flex;gap:12px;overflow-x:auto;padding:8px 16px;scrollbar-width:none;flex:none}
+.av{align-self:flex-start;width:72px;flex:none;text-align:center;font-size:calc(13*var(--u));line-height:1.2;overflow-wrap:anywhere}.av .cover,.av .all{width:64px;height:64px;margin:0 auto 6px;border-radius:50%;border:3px solid transparent}
+.av .all{display:grid;place-items:center;background:var(--s2);color:var(--acs)}.av[aria-pressed=true] .cover,.av[aria-pressed=true] .all{border-color:var(--ac)}.av[aria-pressed=true]{font-weight:700}
+.hero{margin:4px 16px 8px;display:block;width:calc(100% - 32px);flex:none}.hero .cover{width:100%;aspect-ratio:1.25;border-radius:12px;background-position:center 35%}
+.hero b{display:block;font-weight:800;font-size:calc(22*var(--u));line-height:1.15;margin-top:10px}.hero small{color:var(--mu);font-size:calc(14*var(--u))}
+.rr{display:flex;gap:14px;padding:8px 16px;align-items:center;width:100%}.rr .cover{width:88px;height:88px;border-radius:8px}.rr .t{flex:1;min-width:0}
+.rr b{display:block;font-weight:700;font-size:calc(16*var(--u));line-height:1.25}.rr small{display:block;color:var(--mu);font-size:calc(13*var(--u))}
+.new{color:var(--acs)!important;font-weight:700}
+.line{padding:0 16px 4px;color:var(--mu);font-size:calc(13*var(--u));flex:none}
+.arh{display:flex;align-items:center;gap:12px;padding:14px 4px 8px 16px}.arh .cover{width:44px;height:44px}.arh .t{flex:1}.arh b{font-weight:700;font-size:calc(17*var(--u))}.arh small{display:block;color:var(--mu);font-size:calc(13*var(--u))}
+.cw{width:148px}.cw .cover{width:148px;height:148px}
+/* import / export */
+.box{margin:4px 16px 12px;padding:16px;border-radius:12px;background:var(--s1);border:1px solid var(--line);flex:none}
+.box h3{font-weight:700;font-size:calc(17*var(--u));margin-bottom:4px}.box p{color:var(--mu);font-size:calc(14*var(--u));margin-bottom:12px}.box .btn{width:100%}
+.stp{list-style:none;padding:0;margin:0 0 8px}.stp li{padding:8px 0;font-size:calc(15*var(--u));display:flex;gap:12px}.stp li b{color:var(--acs);width:16px;flex:none}
+.err{color:var(--err);font-weight:600;font-size:calc(14*var(--u));margin-top:12px;display:flex;gap:8px}
+.sum{display:flex;gap:12px;align-items:center;padding:4px 16px 12px}.sum .cover{width:56px;height:56px;border-radius:4px}.sum b{display:block;font-weight:700;font-size:calc(16*var(--u))}.sum small{color:var(--mu);font-size:calc(13*var(--u))}
+.sw{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:56px;border-top:1px solid var(--line);margin-top:6px}.sw .t{flex:1;font-weight:600}.sw small{display:block;color:var(--mu);font-weight:500;font-size:calc(13*var(--u))}
+.sw i{width:48px;height:28px;border-radius:14px;background:var(--s3);position:relative;flex:none}.sw i::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--mu)}
+.ft{padding:12px 16px 4px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.opt{padding-top:10px;padding-bottom:10px}
+body.shot .wrap{max-width:none;padding:16px}body.shot .flex{flex-wrap:nowrap}body.shot .top,body.shot figcaption,body.shot h2,body.shot .lead{display:none}
+</style></head><body>
+<header class="top"><h1>Riprendi, Nuove uscite, playlist</h1><nav class="dirs"><a href="#riprendi">Riprendi</a><a href="#uscite">Nuove uscite</a><a href="#importa">Importa</a><a href="#esporta">Esporta</a></nav><button id="th">Tema chiaro</button><button id="tx">Testo al 200%</button></header>
+<main class="wrap" id="m"></main>
+<script src="../../storico/refactor/libreria-e-ricerca/mockup/base.js"></script>
+<script>
+for(const a of [FK.covers,FK.arts])a.forEach((v,i)=>a[i]=v.replace('../../giro-natale','../../storico/refactor/giro-natale'));
+const {covers:C,arts:R,ic,cov,ibt,th,ph,sh,btn,phone,fig,sheet,opt,shelf,row,empty}=FK;
+const pg=p=>p==null?'':`<span class="pg"><i style="width:${p}%"></i></span>`;
+const I=[
+ {c:C[0],t:'Notte a Trastevere',s:'Album, brano 4 di 11',p:36},
+ {c:C[5],t:'Storie di mare, ep. 42',s:'Podcast, mancano 18 min',p:62},
+ {c:C[9],t:'Viaggio lungo',s:'Playlist, 37 brani',p:20},
+ {c:C[6],t:'Radio Laguna Jazz',s:'Radio, in diretta',p:null},
+ {c:C[3],t:'Blues dal vivo a Chicago',s:'Album, brano 2 di 9',p:22},
+ {c:C[7],t:'Preludio in re minore',s:'Brano, mancano 6 min',p:71},
+ {c:C[4],t:'Mattina con calma',s:'Daylist, brano 12 di 50',p:24},
+ {c:C[8],t:'Canzoni per cucinare',s:'Playlist, 64 brani',p:8}];
+const head=th('Home',ibt('hist','Cronologia'));
+const below=sh('Aggiunti di recente','','Mostra tutte')+shelf([2,9,4,0].map((n,i)=>FK.card(C[n],['Vento di levante','Sale','Luce bassa','Terrazza'][i],['Marea Nord','Ida Corsi','Trio Banchina','Notturno 9'][i])).join(''));
+const hom=(b,id)=>phone({h:800,on:0,head,body:sh('Riprendi','8')+b+below,id});
+const A=`<div class="stage A" data-k="A">${I.map((x,i)=>`<div class="it" data-i="${i}">${cov(x.c)}</div>`).join('')}${I.map((x,i)=>`<div class="lb c2" data-l="${i}">${x.t}</div>`).join('')}</div><div class="now"><b></b><small></small><span class="pg"><i></i></span><div class="ctl">${btn('Riprendi','','play')}</div></div>`;
+const B=`<div class="stage B" data-k="B">${I.map((x,i)=>`<div class="it" data-i="${i}">${cov(x.c)}<b>${x.t}</b><small>${x.s}</small>${pg(x.p)}</div>`).join('')}</div>`;
+const f=I[0];
+const Cc=`<div class="feat">${cov(f.c)}<div class="t"><b>${f.t}</b><small>${f.s}</small>${pg(f.p)}${btn('Riprendi','','play')}</div></div><div class="shelf">${I.slice(1).map(x=>`<button class="cc">${cov(x.c)}<b>${x.t}</b><small>${x.s.split(',')[0]}</small>${pg(x.p)}</button>`).join('')}</div>`;
+const D=`<div class="mz">${I.slice(0,6).map((x,i)=>`<button class="${i?'':'big'}">${cov(x.c)}<b>${x.t}</b>${i?'':`<small>${x.s}</small>`}${pg(x.p)}</button>`).join('')}</div>`;
+const N=[['Alba sul molo','Marea Nord','Album','Trovata ieri',C[2],1],['Fuori stagione','Ida Corsi','Singolo','Trovata 2 giorni fa',C[5],1],['Tre notti','Trio Banchina','EP','Trovata 4 giorni fa',C[9],1],['Sotto i portici','Leo Vanni','Singolo','Trovata 5 giorni fa',C[1],1],['Ritorno a casa','Marea Nord','Singolo','12 dicembre',C[7],0],['Le ore piccole','Nora Sale','Album','8 dicembre',C[3],0],['Bianco','Ida Corsi','EP','27 novembre',C[8],0],['Radici','Leo Vanni','Album','19 novembre',C[4],0]];
+const AR=['Marea Nord','Ida Corsi','Trio Banchina','Leo Vanni','Nora Sale'];
+const avs=`<div class="avs"><button class="av" aria-pressed="true"><span class="all">${ic('album')}</span>Tutti</button>${AR.map((a,i)=>`<button class="av" aria-pressed="false">${cov(R[i])}${a}</button>`).join('')}</div>`;
+
+FK.P.refresh='<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4v5h-5"/>';
+const uh2=()=>ph('Nuove uscite',ibt('follow','Artisti seguiti')+ibt('refresh','Controlla ora'));
+const last='<p class="line">Ultimo controllo oggi alle 9:10</p>';
+const rr=n=>`<button class="rr">${cov(n[4])}<div class="t"><b>${n[0]}</b><small>${n[1]}, ${n[2].toLowerCase()}</small><small class="${n[5]?'new':''}">${n[5]?'Nuova, ':''}${n[3].toLowerCase()}</small></div></button>`;
+const gc=n=>`<button>${cov(n[4])}<b>${n[0]}</b><small>${n[1]}, ${n[2].toLowerCase()}</small></button>`;
+const U1=avs+`<button class="hero">${cov(N[0][4])}<b>${N[0][0]}</b><small>${N[0][1]}, album, trovata ieri</small></button>`+sh('Da ascoltare','3')+`<div class="ag">${N.slice(1,4).map(gc).join('')}</div>`+sh('Già viste','4')+N.slice(4).map(n=>row({c:n[4],t:n[0],s:`${n[1]}, ${n[2].toLowerCase()}, ${n[3]}`})).join('')+last;
+const U2=avs+sh('Questa settimana','4')+N.slice(0,4).map(rr).join('')+sh('Dicembre','2')+N.slice(4,6).map(rr).join('')+sh('Novembre','2')+N.slice(6).map(rr).join('')+last;
+const U3=last+AR.slice(0,4).map((a,i)=>`<div class="arh">${cov(R[i],'round')}<div class="t"><b>${a}</b><small>${N.filter(n=>n[1]==a&&n[5]).length?'1 nuova':'nessuna nuova'}</small></div>${ibt('chev','Apri '+a)}</div><div class="shelf">${N.filter(n=>n[1]==a).map(n=>`<button class="card cw">${cov(n[4])}<b>${n[0]}</b><small class="${n[5]?'new':''}">${n[2]}, ${n[3].toLowerCase()}</small></button>`).join('')}</div>`).join('');
+const UH=sh('Nuove uscite','4','Mostra tutte')+`<div class="shelf">${N.slice(0,5).map(n=>`<button class="card cw">${cov(n[4])}<b>${n[0]}</b><small>${n[1]}</small><small class="${n[5]?'new':''}">${n[2]}, ${n[3].toLowerCase()}</small></button>`).join('')}</div>`;
+const imp=(st)=>`<div class="box"><h3>Hai già il file?</h3><p>CSV di Exportify, TuneMyMusic, Soundiiz o Last.fm, playlist M3U, M3U8 o XSPF, oppure lo ZIP con tutte le playlist.</p>${st=='busy'?btn('Leggo il file…','s'):btn('Scegli file','','folder')}${st=='err'?`<div class="err" role="alert">${ic('alert','s')}<span>Formato non riconosciuto. Scegli un CSV o una playlist M3U, M3U8 o XSPF.</span></div>`:''}</div>`+sh('Da Spotify, con Exportify')+`<div class="box"><ol class="stp"><li><b>1</b><span>Apri exportify.net: è gratis e non serve nessuna app.</span></li><li><b>2</b><span>Tocca «Get Started» e accedi con il tuo account Spotify.</span></li><li><b>3</b><span>Tocca «Export» accanto alla playlist, oppure «Export All» per averle tutte in uno ZIP.</span></li></ol>${btn('Apri exportify.net','s')}<div style="text-align:center">${btn('Copia indirizzo','t')}</div></div><p class="line">FreeKmusic cerca i brani nella tua libreria e scarica gli altri da YouTube Music.</p>`;
+const ip=st=>phone({h:800,head:ph('Importa una playlist'),body:imp(st),player:st!='err'});
+const ex=(sel)=>phone({h:800,head:ph('Viaggio lungo',ibt('more','Altro')),body:[2,9,4,0,7,3].map((n,i)=>row({c:C[n],t:['Vento di levante','Sale','Luce bassa','Terrazza','Onda corta','Il ponte'][i],s:['Marea Nord','Ida Corsi','Trio Banchina','Notturno 9','Leo Vanni','Nora Sale'][i],tail:'more'})).join(''),overlay:sheet('Esporta playlist',`<div class="sum">${cov(C[9])}<div><b>Viaggio lungo</b><small>37 brani</small></div></div><div role="radiogroup" aria-label="Formato">${opt('M3U8',sel==0,'Per aprirla in altri lettori musicali')}${opt('CSV',sel==1,'Come Exportify, per portarla su altri servizi')}${opt('JSON',sel==2,'Formato FreeKmusic, con tutti i dati dei brani')}</div>${sel==0?`<div class="sw" role="switch" aria-checked="false"><div class="t">Percorsi relativi<small>Salva il file nella cartella comune dei brani</small></div><i></i></div>`:''}<div class="ft">${btn('Annulla','t')}${btn('Esporta','','export')}</div>`)});
+m.innerHTML=`<h2 id="riprendi">Riprendi</h2><p class="lead">Quattro versioni con gli stessi 8 elementi. <b>A e B si trascinano</b> col mouse o col dito.</p><div class="flex">${fig(hom(A,'rA'),'A. Carosello in prospettiva','Copertina centrale da 188 (oggi 108). Le laterali sono inclinate, con il loro titolo sotto. Il pulsante riprende quella al centro.')}${fig(hom(B,'rB'),'B. Carosello che cresce','La prima è da 196, la seconda da 116, la terza spunta dal bordo. Scorrendo, ognuna cresce quando arriva a sinistra. Titolo, tipo e avanzamento su tutte.')}${fig(hom(Cc,'rC'),'C. Ultimo ascolto e fila','L’ultimo ascolto in un riquadro largo con il pulsante, gli altri in una fila da 124 che scorre.')}${fig(hom(D,'rD'),'D. Mosaico','Una copertina grande e cinque piccole, tutte visibili senza scorrere. Ne mostra 6 invece di 8.')}</div>
+<h2 id="uscite">Nuove uscite</h2><p class="lead">Tre versioni della pagina e la fila nella Home. Controllo e artisti seguiti salgono nella barra del titolo.</p><div class="flex">${fig(phone({h:900,head:uh2(),body:U1,id:'u1'}),'1. In primo piano','L’ultima uscita in grande, poi le altre da ascoltare e, sotto, quelle già viste. Si filtra toccando la foto di un artista.')}${fig(phone({h:900,head:uh2(),body:U2,id:'u2'}),'2. Per data','Divise per settimana e mese, copertine da 88 (oggi 48) e da quando l’app l’ha trovata.')}${fig(phone({h:900,head:uh2(),body:U3,id:'u3'}),'3. Per artista','Ogni artista seguito con le sue uscite in fila.')}${fig(phone({h:900,on:0,head,body:UH+below,id:'uh'}),'Nella Home','Copertine da 148, con tipo e data. Vale con tutte e tre.')}</div>
+<h2 id="importa">Importa una playlist</h2><p class="lead">Da foglio a pagina, con la barra del titolo e i riquadri delle altre. Il pulsante per chi ha già il file è in alto.</p><div class="flex" id="fi">${fig(ip(''),'Pagina')}${fig(ip('busy'),'Mentre legge il file')}${fig(ip('err'),'File non riconosciuto')}</div>
+<h2 id="esporta">Esporta playlist</h2><p class="lead">Da finestra a foglio dal basso, come le altre scelte dell’app. Ogni formato dice a cosa serve.</p><div class="flex" id="fe">${fig(ex(0),'M3U8, con i percorsi relativi')}${fig(ex(1),'CSV')}</div>`;
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+document.querySelectorAll('.stage').forEach(st=>{const its=[...st.querySelectorAll('.it')],lb=[...st.querySelectorAll('.lb')],n=its.length,k=st.dataset.k;let pos=k=='A'?1:0;
+ const now=k=='A'?st.nextElementSibling:null;
+ const draw=()=>{if(k=='A'){its.forEach((e,i)=>{const d=i-pos,a=Math.abs(d),s=Math.sign(d),q=cl(a,0,1),x=s*(q*142+Math.max(0,a-1)*74),z=lerp(1,.76,q);
+   e.style.transform=`translateX(${x}px) scale(${z}) rotateY(${-s*q*40}deg)`;e.style.zIndex=100-Math.round(a*10);e.style.opacity=a>2.4?0:1;
+   lb[i].style.transform=`translateX(${x}px)`;lb[i].style.opacity=a<.5||a>1.5?0:Math.min(1,(a-.5)*2.5,(1.5-a)*2.5)});
+   const x=I[Math.round(cl(pos,0,n-1))];now.querySelector('b').textContent=x.t;now.querySelector('small').textContent=x.s;const g=now.querySelector('.pg');g.style.visibility=x.p==null?'hidden':'';g.firstElementChild.style.width=(x.p||0)+'%'}
+  else{const w=i=>{const d=i-pos;return d<=0?196:d<1?lerp(196,116,d):116};let x=16;const f=Math.floor(pos);for(let i=0;i<f;i++)x-=208;x-=(pos-f)*208;
+   its.forEach((e,i)=>{const z=w(i);e.style.width=z+'px';e.firstElementChild.style.height=z+'px';e.style.transform=`translate(${x}px,${0}px)`;e.classList.toggle('big',z>156);x+=z+12})}};
+ st.go=p=>{pos=cl(p,0,n-1);draw()};let sx=null,sp;const px=k=='A'?120:208;
+ const anim=to=>{const a=pos,t0=performance.now();to=cl(to,0,n-1);const f=t=>{const u=cl((t-t0)/260,0,1);st.go(lerp(a,to,1-(1-u)**3));if(u<1&&sx==null)requestAnimationFrame(f)};requestAnimationFrame(f)};
+ st.onpointerdown=e=>{sx=e.clientX;sp=pos;st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(sx!=null)st.go(sp-(e.clientX-sx)/px)};
+ st.onpointerup=st.onpointercancel=e=>{if(sx==null)return;const m=Math.abs(e.clientX-sx)>6;sx=null;if(m)return anim(Math.round(pos));const r=st.getBoundingClientRect(),h=k=='A'?Math.round((e.clientX-r.left-r.width/2)/130):(e.clientX-r.left>220?1:0);anim(Math.round(pos)+h)};
+ draw()});
+const all=c=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle(c));
+document.getElementById('th').onclick=()=>all('light');document.getElementById('tx').onclick=()=>all('x2');
+const q=new URLSearchParams(location.search);if(q.has('light'))all('light');if(q.has('x2'))all('x2');
+if(q.has('only')){document.body.classList.add('shot');const s=q.get('only');document.querySelectorAll('.flex').forEach((e,i)=>e.style.display=i==s?'':'none')}
+if(q.has('pos'))document.querySelectorAll('.stage').forEach(s=>s.go(+q.get('pos')));
+</script></body></html>

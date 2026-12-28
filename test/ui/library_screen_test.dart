@@ -26,7 +26,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:codecore/ui/widgets/tab_header.dart';
-import 'package:codecore/ui/screens/playlists/export_dialog.dart' show ExportDialog;
+import 'package:codecore/ui/screens/playlists/export_dialog.dart' show ExportSheet;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:codecore/providers/activity_providers.dart';
@@ -122,7 +122,7 @@ void main() {
     final h = await open(t);
     await t.tap(find.byTooltip('Esporta tutte le playlist'));
     await t.pumpAndSettle();
-    expect(find.byType(ExportDialog), findsOneWidget);
+    expect(find.byType(ExportSheet), findsOneWidget);
     await h.dispose(t);
   });
 

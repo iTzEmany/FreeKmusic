@@ -5,7 +5,7 @@ import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/core/theme/palette.dart';
 import 'package:codecore/providers/karaoke_providers.dart' show karaokeButtonVisibleProvider;
 import 'package:codecore/services/online/net/update_checker.dart';
-import 'package:codecore/ui/screens/import/import_intro_sheet.dart';
+import 'package:codecore/ui/screens/import/import_intro_page.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_view.dart';
 import 'package:codecore/ui/screens/settings/accent_picker.dart';
 import 'package:codecore/ui/screens/settings/whats_new_page.dart';
@@ -116,7 +116,7 @@ void main() {
   });
 
   testWidgets('«Scegli file» of the Exportify import', (tester) async {
-    await check(tester, const ImportIntroSheet(), only: find.widgetWithText(FilledButton, 'Scegli file'));
+    await check(tester, const ImportIntroPage(), only: find.widgetWithText(FilledButton, 'Scegli file'));
   });
 
   testWidgets('«Inizia» of the release notes', (tester) async {

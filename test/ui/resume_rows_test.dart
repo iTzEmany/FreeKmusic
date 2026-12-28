@@ -1,6 +1,3 @@
-import 'dart:math' as math;
-
-import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/providers/player_providers.dart';
@@ -8,12 +5,12 @@ import 'package:codecore/providers/player_streams.dart' show PlayContext;
 import 'package:codecore/providers/radio_providers.dart';
 import 'package:codecore/ui/screens/home/resume_rows.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
-import 'package:codecore/ui/widgets/broken_ring_painter.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/resume_card.dart';
 import '../support/app_harness.dart';
 
 /// Radio taps go to the controller: a spy keeps them off the audio engine.
@@ -71,7 +68,7 @@ void main() {
       final id = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!
           .firstWhere((t) => t.title == 'Song 2')
           .id;
-      await tester.tap(find.byKey(const ValueKey('resume-track')));
+      await tester.tap(resumeCard('resume-track'));
       await _settle(tester);
       expect(h.handler.queueIds, [id]);
       expect(h.handler.currentIndex, 0);
@@ -81,64 +78,30 @@ void main() {
     },
   );
 
-  testWidgets('a ring tile has no title of its own, read once by the semantics', (
+  testWidgets('every item shows its title and type, read once by the semantics', (
     tester,
   ) async {
     final sem = tester.ensureSemantics();
     final h = await openResume(tester);
-    final album = find.byKey(const ValueKey('resume-album'));
-    expect(tester.getSize(album).width, lessThanOrEqualTo(60));
-    expect(
-      find.descendant(
-        of: find.byType(ResumeList),
-        matching: find.textContaining('Album '),
-      ),
-      findsNothing,
-    );
-    expect(find.bySemanticsLabel(RegExp('Album \\d')), findsOneWidget);
+    expect(find.text('Song 2'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Album \d$')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'Album \d')), findsOneWidget);
     await h.dispose(tester);
     sem.dispose();
   });
 
-  testWidgets('the middle ring fills with the elapsed fraction', (
+  testWidgets('the bar of a track left in the middle shows the elapsed fraction', (
     tester,
   ) async {
     final h = await openResume(tester);
     final track = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!
         .firstWhere((t) => t.title == 'Song 2');
-    final ring = tester
-        .widgetList<CustomPaint>(find.byType(CustomPaint))
-        .map((c) => c.painter)
-        .whereType<BrokenRingPainter>()
-        .firstWhere((r) => r.progress > 0);
-    expect(ring.progress, closeTo(60000 / track.durationMs, 1e-9));
+    final bar = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+    expect(bar.value, closeTo(60000 / track.durationMs, 1e-9));
     await h.dispose(tester);
   });
 
-  testWidgets('every tile wears a ring: track and dot also at progress 0', (
-    tester,
-  ) async {
-    final h = await openResume(tester);
-    final rings = tester
-        .widgetList<CustomPaint>(find.byType(CustomPaint))
-        .map((c) => c.painter)
-        .whereType<BrokenRingPainter>()
-        .toList();
-    final cc = Theme.of(tester.element(find.byType(ResumeList))).extension<CcColors>()!;
-    expect(rings.length, greaterThan(1));
-    final centre = rings.where((r) => r.color == cc.accent).single;
-    expect(centre.track, cc.surface3);
-    final sides = rings.where((r) => r != centre);
-    expect(sides, isNotEmpty);
-    for (final r in sides) {
-      expect([r.progress, r.color, r.track], [0, cc.textFaint, cc.textFaint]);
-    }
-    // Two items sit opposite on the wheel (a = 180): ring turned by a + 180 = 360.
-    expect(rings.map((r) => r.rotation), everyElement(closeTo(2 * math.pi, 1e-9)));
-    await h.dispose(tester);
-  });
-
-  testWidgets('the ring does not overflow at text 2.0', (tester) async {
+  testWidgets('no overflow at text 2.0', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final h = await openResume(tester);
@@ -148,11 +111,8 @@ void main() {
 
   testWidgets('the album tile opens that album', (tester) async {
     final h = await openResume(tester);
-    for (var i = 0; i < 2; i++) {
-      // The first tap brings the side tile to the middle, the second opens it.
-      await tester.tap(find.byKey(const ValueKey('resume-album')));
-      await _settle(tester);
-    }
+    await tester.tap(resumeCard('resume-album'));
+    await _settle(tester);
     expect(find.byType(AlbumDetailScreen), findsOneWidget);
     await h.dispose(tester);
   });
@@ -186,10 +146,12 @@ void main() {
         ),
       ],
     );
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byKey(const ValueKey('resume-radio')));
-      await _settle(tester);
-    }
+    final row = find.descendant(of: find.byType(ResumeList), matching: find.byType(Scrollable));
+    final scroll = tester.state<ScrollableState>(row).position;
+    scroll.jumpTo(scroll.maxScrollExtent);
+    await _settle(tester);
+    await tester.tap(resumeCard('resume-radio'));
+    await _settle(tester);
     expect(spy.played, hasLength(1));
     expect(spy.played.single.$1, ['Radio X']);
     expect(spy.played.single.$2, 0);

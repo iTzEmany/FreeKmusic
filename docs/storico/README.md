@@ -303,3 +303,5 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 271 | [Chiusura libreria-e-ricerca](fasi/fase-271-chiusura.md) | Misure finali sul Redmi, «Esito» di F-1665..F-1874, funzioni, documenti e decisioni allineati, versione 1.11.0 (schema 32); piano e mockup nello storico |
 | 272 | [Player di radio ed episodi](fasi/fase-272-player-radio-podcast.md) | Player nuovi per radio (brano in onda, appena passati, riconnessione) ed episodi (capitoli, salti, descrizione) |
 | 273 | [Generi in due livelli](fasi/fase-273-generi-due-livelli.md) | Pochi generi grandi con gli stili dentro, nomi uniti da una tabella, MusicBrainz e chiave Discogs facoltativa, rinomina, unione e correzione a mano; schema 33 |
+| 274 | [Artisti separati, Daylist, intestazioni](fasi/fase-274-artisti-daylist-intestazioni.md) | Un brano di più artisti conta per ciascuno; Daylist con generi e stili calcolati; ciò che scorre si ferma sotto calendario e barre di ricerca |
+| 275 | [«Riprendi», «Nuove uscite», playlist](fasi/fase-275-riprendi-uscite-playlist.md) | «Riprendi» a carosello con titoli, «Nuove uscite» in primo piano, importa a pagina ed esporta a foglio |

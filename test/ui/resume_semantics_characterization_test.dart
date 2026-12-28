@@ -1,11 +1,10 @@
 // Characterization test (phase 230.1): pins today's behaviour of Home «Riprendi».
 // - what a screen reader reads for each kind of item: «area, title, subtitle»
-//   (the middle item also starts with «Riprendi»), and where a tap goes;
+//   (the radio and daylist say their type once), and where a tap goes;
 // - the order of `recentResumeItems` on a fixed input (limit 8, the playing queue
 //   always first, no second Daylist item next to the Daylist card);
 // - every tap target is at least 48 dp.
-// It is green on the current code. Phase 234 («Riprendi a ruota») may change the
-// labels and destinations (F-1501..F-1504): then update these expectations on purpose.
+// Since D-1446 (carousel) one tap acts on any item.
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/home_sections.dart';
@@ -16,6 +15,7 @@ import 'package:codecore/providers/daylist_providers.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/player_streams.dart' show PlayContext, playContextProvider;
 import 'package:codecore/providers/resume_providers.dart';
+import 'package:codecore/ui/screens/home/resume_carousel.dart';
 import 'package:codecore/ui/screens/home/resume_rows.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
@@ -24,6 +24,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/resume_card.dart';
 import '../support/app_harness.dart';
 
 /// Taps reach the controller: a spy keeps them off the audio engine.
@@ -87,6 +88,17 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+/// Brings the item to the leading place, as a swipe would.
+Future<void> _lead(WidgetTester tester, String key) async {
+  final card = resumeCard(key);
+  final scroll = Scrollable.of(tester.element(card), axis: Axis.horizontal).position;
+  for (var i = 0; i < 8 && tester.getTopLeft(card).dx.round() != 16; i++) {
+    final dir = tester.getTopLeft(card).dx > 16 ? 1 : -1;
+    scroll.jumpTo((scroll.pixels + dir * kResumeStride).clamp(0, scroll.maxScrollExtent));
+    await _settle(tester);
+  }
+}
+
 Future<List<Track>> _tracks(WidgetTester tester, Harness h) async => (await tester.runAsync(
   () => (h.db.select(h.db.tracks)..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
 ))!;
@@ -94,7 +106,7 @@ Future<List<Track>> _tracks(WidgetTester tester, Harness h) async => (await test
 void main() {
   const playlist = Playlist(id: 1, name: 'Mix', createdAt: 0, uuid: 'u1', updatedAt: 0);
 
-  // The items of the ring, middle first; the keys are the ones ResumeList gives.
+  // The items, leading first; the keys are the ones ResumeList gives.
   Future<(Harness, _CtrlSpy, _DaylistSpy)> openRing(
     WidgetTester tester, {
     PlayContext? source,
@@ -132,17 +144,16 @@ void main() {
     return (h, ctrl, day);
   }
 
-  String label(WidgetTester tester, String key) => tester.getSemantics(find.byKey(ValueKey(key))).label;
+  String label(WidgetTester tester, String key) => tester.getSemantics(resumeCard(key)).label;
 
   testWidgets('each kind of item reads «area, title, subtitle»', (tester) async {
     final sem = tester.ensureSemantics();
     final (h, _, _) = await openRing(tester);
-    // The middle item (the playing queue) starts with the section name.
-    expect(label(tester, 'resume-track'), 'Riprendi, Brano, Song 0, Brano 2 di 4');
+    expect(label(tester, 'resume-track'), 'Brano, Song 0, Brano 2 di 4');
     expect(label(tester, 'resume-album'), 'Album, Album 1, Artist');
     expect(label(tester, 'resume-playlist'), 'Playlist, Mix, 3 brani');
-    expect(label(tester, 'resume-radio'), 'Radio, Radio X, Radio');
-    expect(label(tester, 'resume-daylist'), 'Daylist, Daylist, Daylist');
+    expect(label(tester, 'resume-radio'), 'Radio, Radio X');
+    expect(label(tester, 'resume-daylist'), 'Daylist, Daylist');
     expect(label(tester, 'resume-podcast'), 'Podcast, Song 2, Artist, riprendi da 1:00, mancano 3 min');
     // A track left in the middle says how long is left; a plain one names its artist.
     expect(label(tester, 'resume-track-1'), 'Brano, Song 3, Artist');
@@ -153,22 +164,20 @@ void main() {
   testWidgets('the playing queue names its source when it has one', (tester) async {
     final sem = tester.ensureSemantics();
     final (h, _, _) = await openRing(tester, source: const PlayContext(PlayContextKind.album, 'Album 1'));
-    expect(label(tester, 'resume-track'), 'Riprendi, Brano, Song 0, Album 1: brano 2 di 4');
+    expect(label(tester, 'resume-track'), 'Brano, Song 0, Album 1: brano 2 di 4');
     await h.dispose(tester);
     sem.dispose();
   });
 
   testWidgets('a tap goes where it goes today, per kind', (tester) async {
     final (h, ctrl, day) = await openRing(tester);
-    // A side tile first comes to the middle (234.4), the second tap acts.
-    Future<void> tap(String key, {bool side = true}) async {
-      for (var i = 0; i < (side ? 2 : 1); i++) {
-        await tester.tap(find.byKey(ValueKey(key)));
-        await _settle(tester);
-      }
+    Future<void> tap(String key) async {
+      await _lead(tester, key);
+      await tester.tap(resumeCard(key));
+      await _settle(tester);
     }
 
-    await tap('resume-track', side: false); // the queue: pause/resume, never a restart
+    await tap('resume-track'); // the queue: pause/resume, never a restart
     expect(ctrl.calls, ['togglePlayPause']);
     await tap('resume-track-1'); // a track: plays it alone
     expect(ctrl.calls.last, 'playFromList:Song 3@0');
@@ -184,20 +193,18 @@ void main() {
 
   testWidgets('the album item opens that album', (tester) async {
     final (h, _, _) = await openRing(tester, spy: false);
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byKey(const ValueKey('resume-album')));
-      await _settle(tester);
-    }
+    await _lead(tester, 'resume-album');
+    await tester.tap(resumeCard('resume-album'));
+    await _settle(tester);
     expect(find.byType(AlbumDetailScreen), findsOneWidget);
     await h.dispose(tester);
   });
 
   testWidgets('the playlist item opens that playlist', (tester) async {
     final (h, _, _) = await openRing(tester, spy: false);
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(find.byKey(const ValueKey('resume-playlist')));
-      await _settle(tester);
-    }
+    await _lead(tester, 'resume-playlist');
+    await tester.tap(resumeCard('resume-playlist'));
+    await _settle(tester);
     expect(find.byType(PlaylistDetailScreen), findsOneWidget);
     await h.dispose(tester);
   });
@@ -205,7 +212,7 @@ void main() {
   testWidgets('every tap target is at least 48 dp', (tester) async {
     final (h, _, _) = await openRing(tester);
     for (final key in ['track', 'album', 'playlist', 'radio', 'daylist', 'podcast', 'track-1']) {
-      final s = tester.getSize(find.byKey(ValueKey('resume-$key')));
+      final s = tester.getSize(resumeCard('resume-$key'));
       expect(s.width, greaterThanOrEqualTo(48), reason: key);
       expect(s.height, greaterThanOrEqualTo(48), reason: key);
     }

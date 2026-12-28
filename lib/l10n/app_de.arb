@@ -500,7 +500,6 @@
   "homeAddedLately": "Neu hinzugefügt",
   "homeResumeQueue": "Titel {n} von {m}",
   "homeResumeQueueFrom": "{source}: Titel {n} von {m}",
-  "homeMinutesLeft": "{count, plural, one{Noch 1 Minute} other{Noch {count} Minuten}}",
   "homeEpisodeLeft": "{count, plural, one{noch 1 Min.} other{noch {count} Min.}}",
   "homeFanOpen": "Kürzlich hinzugefügte Titel anzeigen",
   "showAll": "Alle",
@@ -603,9 +602,7 @@
   "removeAll": "Alle entfernen",
   "csvImportMenu": "Aus Exportify importieren (CSV)",
   "csvImportIntroTitle": "Playlist importieren",
-  "csvImportIntroSource": "Die CSV-Datei erstellst du kostenlos auf der Website Exportify — exportify.net (keine App nötig).",
   "csvImportStep2": "Tippe auf „Get Started“ und melde dich mit deinem Spotify-Konto an.",
-  "csvImportStep3": "Tippe neben der gewünschten Playlist auf „Export“: eine .csv-Datei mit dem Namen der Playlist wird heruntergeladen.",
   "csvImportNote": "FreeKmusic sucht die Titel in deiner Bibliothek und lädt die übrigen von YouTube Music.",
   "csvImportNoteOffline": "Es werden nur Titel verknüpft, die bereits in deiner Bibliothek sind.",
   "csvImportCopy": "Adresse kopieren",
@@ -764,9 +761,6 @@
   "exportLogFailed": "Die Diagnose konnte nicht gespeichert werden",
   "exportPlaylist": "Exportieren…",
   "exportPlaylistTitle": "Playlist exportieren",
-  "exportFormatM3u8": "M3U8, für andere Player",
-  "exportFormatCsv": "CSV, wie Exportify",
-  "exportFormatJson": "JSON, FreeKmusic-Format",
   "exportRelativePaths": "Relative Pfade",
   "exportRelativeHint": "Relativ zum gemeinsamen Ordner aller Titel: Datei dort speichern",
   "exportAction": "Exportieren",
@@ -855,7 +849,6 @@
     }
   },
   "csvImportTooBig": "Die Datei ist zu groß für eine Playlist (höchstens 5 MB und 10.000 Titel)",
-  "csvImportAlsoAccepts": "Auch akzeptiert: TuneMyMusic, Soundiiz, Last.fm (CSV), M3U/M3U8, XSPF.",
   "csvImportPlanned": "Treffer bereit: prüfen und herunterladen",
   "csvImportLinkOnly": "Nur verknüpfen (keine Downloads)",
   "csvImportLinkOnlyHint": "Erstellt die Playlist nur aus dem, was du schon hast",
@@ -2442,14 +2435,6 @@
   "releasesChanged": "YouTube Music hat sein Format geändert: neuer Versuch bei der nächsten Runde.",
   "releasesEmpty": "Keine Neuerscheinungen in den letzten 90 Tagen. Öffne die Seite eines Künstlers und tippe auf „Folgen“.",
   "releasesAllArtists": "Alle",
-  "releasesFollowedTitle": "Gefolgte Künstler ({count})",
-  "@releasesFollowedTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "releasesFollowedLibrary": "Gefolgte Künstler",
   "followedEmpty": "Du folgst noch keinem Künstler. Öffne die Seite eines Künstlers und tippe auf „Folgen“.",
   "followAction": "Folgen",
@@ -2479,22 +2464,6 @@
   "followedToConfirm": "Zu bestätigen",
   "followedNotFound": "Nicht gefunden",
   "followedRetry": "Erneut versuchen",
-  "releaseAlbumYear": "Album, {year}",
-  "@releaseAlbumYear": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
-  "releaseSingleYear": "Single, {year}",
-  "@releaseSingleYear": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "releaseAlbumPlain": "Album",
   "releaseSinglePlain": "Single",
   "releaseVariants": "{count, plural, one{und 1 weitere Version} other{und {count} weitere Versionen}}",
@@ -2505,7 +2474,6 @@
       }
     }
   },
-  "releaseNewBadge": "Neu",
   "activityReleases": "Prüfe Neuerscheinungen",
   "releaseNotifyOne": "Neuerscheinung: {title} von {artist}",
   "@releaseNotifyOne": {
@@ -2627,7 +2595,6 @@
   "exportifySyncPickTitle": "Playlist auswählen",
   "csvImportOpenExportify": "exportify.net öffnen",
   "csvImportOpenFailed": "Browser kann nicht geöffnet werden",
-  "csvImportZipHint": "Mit «Export All» erhältst du eine ZIP-Datei mit allen Playlists: wähle sie hier und synchronisiere alle zusammen.",
   "exportifySyncFailed": "Abgleich fehlgeschlagen. Prüfe die ZIP-Datei und versuche es erneut.",
   "exportifySyncEntryFailed": "Diese Playlist kann nicht gelesen werden",
   "exportifySyncLoadFailed": "Die Playlists der ZIP-Datei können nicht gelesen werden",
@@ -5171,16 +5138,6 @@
   "smartPreviewEmpty": "Keine Titel entsprechen den Regeln.",
   "smartPreviewError": "Vorschau nicht verfügbar. Prüfe die Regeln.",
   "smartPreviewLoading": "Vorschau wird geladen",
-  "resumePrev": "Vorheriger Eintrag",
-  "resumeNext": "Nächster Eintrag",
-  "resumeWheelLabel": "{count, plural, one{1 Eintrag} other{{count} Einträge}}, mit den Pfeiltasten links und rechts drehen",
-  "@resumeWheelLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trimSection": "Kürzen",
   "trimStart": "Anfang",
   "trimEnd": "Ende",
@@ -6922,5 +6879,46 @@
       }
     }
   },
-  "daylistMoodRestore": "Standardwerte"
+  "daylistMoodRestore": "Standardwerte",
+  "importHaveFile": "Hast du die Datei schon?",
+  "importFormats": "CSV von Exportify, TuneMyMusic, Soundiiz oder Last.fm, M3U-, M3U8- oder XSPF-Playlists oder die ZIP-Datei mit allen Playlists.",
+  "importReading": "Datei wird gelesen…",
+  "importFromSpotify": "Von Spotify, mit Exportify",
+  "csvImportStep1": "Öffne exportify.net: kostenlos und ohne App.",
+  "csvImportStepExport": "Tippe neben der Playlist auf «Export» oder auf «Export All», um alle in einer ZIP-Datei zu erhalten.",
+  "exportM3u8Hint": "Zum Öffnen in anderen Musikplayern",
+  "exportCsvHint": "Wie Exportify, um sie zu anderen Diensten mitzunehmen",
+  "exportJsonHint": "FreeKmusic-Format: Titel, Interpret, Dauer und Speicherort jedes Titels",
+  "exportAllHint": "Eine Datei pro Playlist, Favoriten inklusive, alle in einer ZIP-Datei",
+  "releasesToListen": "Noch zu hören",
+  "releasesSeen": "Schon gesehen",
+  "releaseFoundToday": "heute gefunden",
+  "releaseFoundYesterday": "gestern gefunden",
+  "releaseFoundDaysAgo": "vor {count} Tagen gefunden",
+  "@releaseFoundDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseFoundOn": "gefunden: {date}",
+  "@releaseFoundOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeResumeQueueLower": "Titel {n} von {m}",
+  "@homeResumeQueueLower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -5,7 +5,7 @@ import 'package:codecore/data/db/app_database.dart' show PlaylistImportItem;
 import 'package:codecore/services/import/csv_profiles.dart';
 import 'package:codecore/services/import/imported_playlist.dart';
 import 'package:codecore/services/import/import_diff.dart' show ImportDiff;
-import 'package:codecore/ui/screens/import/import_intro_sheet.dart';
+import 'package:codecore/ui/screens/import/import_intro_page.dart';
 import 'package:codecore/ui/screens/import/import_preview_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +20,7 @@ ImportedPlaylist fixture() => readCsvPlaylist('Just_a_mood.csv',
 const _noYoutube = !kEnableYoutube;
 
 void main() {
-  testWidgets('intro sheet says where the CSV comes from and copies the address',
+  testWidgets('intro page says where the CSV comes from and copies the address',
       (tester) async {
     tester.view.physicalSize = const Size(600, 1600);
     tester.view.devicePixelRatio = 1;
@@ -36,12 +36,13 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null));
     final h = await Harness.create(tester);
-    await h.pump(tester, const Scaffold(body: ImportIntroSheet()));
+    await h.pump(tester, const ImportIntroPage());
 
     expect(find.text('Importa una playlist'), findsOneWidget);
-    expect(find.textContaining('Exportify — exportify.net'), findsOneWidget);
-    // The address is shown once (not in the steps) and there are two steps, not four.
-    expect(find.textContaining('https://exportify.net'), findsOneWidget);
+    expect(find.text('Da Spotify, con Exportify'), findsOneWidget);
+    // Three steps; the address itself is only copied, not printed.
+    expect(find.textContaining('Apri exportify.net: è gratis'), findsOneWidget);
+    expect(find.textContaining('https://exportify.net'), findsNothing);
     expect(find.textContaining('Get Started'), findsOneWidget);
     expect(find.textContaining('Scegli file CSV'), findsNothing);
     expect(find.text('Scegli file'), findsOneWidget);

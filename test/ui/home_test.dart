@@ -2,7 +2,6 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/ui/screens/home/home_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
-import 'package:codecore/ui/widgets/broken_ring_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -41,12 +40,8 @@ void main() {
     tester,
   ) async {
     final h = await _open(tester);
-    final ring = tester
-        .widgetList<CustomPaint>(find.byType(CustomPaint))
-        .map((c) => c.painter)
-        .whereType<BrokenRingPainter>()
-        .firstWhere((r) => r.progress > 0);
-    expect(ring.progress, closeTo(60 / 185, 0.01));
+    final bar = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator).first);
+    expect(bar.value, closeTo(60 / 185, 0.01));
     await h.dispose(tester);
   });
 

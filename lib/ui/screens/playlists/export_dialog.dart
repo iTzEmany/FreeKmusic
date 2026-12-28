@@ -15,80 +15,156 @@ import '../../../providers/playlist_ops.dart';
 import '../../../providers/track_ops.dart';
 import '../../../services/export/playlist_exporter.dart';
 import '../../../services/export/save_file.dart';
-import '../../widgets/segmented_blocks.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/cc_sheet.dart';
+import '../../widgets/playlist_cover.dart';
 import '../../widgets/show_msg.dart';
 
-class _ExportChoice {
-  const _ExportChoice(this.format, this.relative);
+class ExportChoice {
+  const ExportChoice(this.format, this.relative);
 
   final ExportFormat format;
+
+  /// Only ever true for M3U8.
   final bool relative;
 }
 
-class ExportDialog extends StatefulWidget {
-  const ExportDialog({super.key});
+/// «Esporta playlist»: the format and, for M3U8, relative paths. [playlist]
+/// null means all the playlists, in one ZIP.
+class ExportSheet extends StatefulWidget {
+  const ExportSheet({super.key, this.playlist});
+
+  final ({String name, int count, List<String> coverKeys})? playlist;
+
+  static Future<ExportChoice?> show(
+    BuildContext context, {
+    ({String name, int count, List<String> coverKeys})? playlist,
+  }) => showCcSheet<ExportChoice>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => ExportSheet(playlist: playlist),
+  );
 
   @override
-  State<ExportDialog> createState() => _ExportDialogState();
+  State<ExportSheet> createState() => _ExportSheetState();
 }
 
-class _ExportDialogState extends State<ExportDialog> {
+class _ExportSheetState extends State<ExportSheet> {
   ExportFormat _format = ExportFormat.m3u8;
   bool _relative = false;
 
-  String _label(AppLocalizations l, ExportFormat f) => switch (f) {
-    ExportFormat.m3u8 => l.exportFormatM3u8,
-    ExportFormat.csv => l.exportFormatCsv,
-    ExportFormat.json => l.exportFormatJson,
+  String _hint(AppLocalizations l, ExportFormat f) => switch (f) {
+    ExportFormat.m3u8 => l.exportM3u8Hint,
+    ExportFormat.csv => l.exportCsvHint,
+    ExportFormat.json => l.exportJsonHint,
   };
+
+  Widget _header(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context).textTheme;
+    final muted = theme.bodySmall?.copyWith(color: context.cc.textMuted);
+    final p = widget.playlist;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(p == null ? l.exportAllPlaylists : l.exportPlaylistTitle, style: theme.titleMedium),
+          ),
+          const SizedBox(height: CcDims.gap8),
+          if (p == null)
+            Text(l.exportAllHint, style: muted)
+          else
+            MergeSemantics(
+              child: Row(
+                children: [
+                  PlaylistCover(size: 48, coverKeys: p.coverKeys),
+                  const SizedBox(width: CcDims.gap12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.titleSmall),
+                        Text(l.tracksCount(p.count), style: muted),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
-      title: Text(l.exportPlaylistTitle),
-      content: SizedBox(
-        width: 360,
+    final cc = context.cc;
+    return SafeArea(
+      child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SegmentedBlocks<ExportFormat>(
-              items: [
-                for (final f in ExportFormat.values)
-                  BlockItem(
-                    value: f,
-                    icon: switch (f) {
-                      ExportFormat.m3u8 => Icons.queue_music_rounded,
-                      ExportFormat.csv => Icons.table_chart_rounded,
-                      ExportFormat.json => Icons.data_object_rounded,
-                    },
-                    label: _label(l, f),
+            _header(context),
+            // Same radio rows as «Ordina per».
+            for (final f in ExportFormat.values)
+              Semantics(
+                inMutuallyExclusiveGroup: true,
+                checked: f == _format,
+                child: ListTile(
+                  key: ValueKey(f),
+                  horizontalTitleGap: CcDims.gap12,
+                  leading: Icon(
+                    f == _format ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
+                    color: f == _format ? cc.accent : cc.textMuted,
                   ),
-              ],
-              selected: _format,
-              onChanged: (v) => setState(() => _format = v),
-            ),
-            if (_format == ExportFormat.m3u8)
-              CheckboxListTile(
+                  title: Text(f.extension.toUpperCase()),
+                  subtitle: Text(_hint(l, f)),
+                  selected: f == _format,
+                  selectedColor: cc.text,
+                  onTap: () => setState(() => _format = f),
+                ),
+              ),
+            if (_format == ExportFormat.m3u8) ...[
+              const Divider(height: 1),
+              SwitchListTile(
                 value: _relative,
-                onChanged: (v) => setState(() => _relative = v ?? false),
+                onChanged: (v) => setState(() => _relative = v),
                 title: Text(l.exportRelativePaths),
                 subtitle: Text(l.exportRelativeHint),
               ),
+            ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap12, CcDims.margin, CcDims.margin),
+              child: OverflowBar(
+                alignment: MainAxisAlignment.end,
+                overflowAlignment: OverflowBarAlignment.end,
+                spacing: CcDims.gap8,
+                overflowSpacing: CcDims.gap8,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(l.cancel),
+                  ),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.pop(
+                      context,
+                      ExportChoice(_format, _relative && _format == ExportFormat.m3u8),
+                    ),
+                    icon: const Icon(Icons.file_upload_outlined),
+                    label: Text(l.exportAction),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.cancel),
-        ),
-        FilledButton(
-          onPressed: () =>
-              Navigator.pop(context, _ExportChoice(_format, _relative)),
-          child: Text(l.exportAction),
-        ),
-      ],
     );
   }
 }
@@ -107,9 +183,13 @@ Future<void> exportPlaylistFlow(
     showMsgOn(messenger, l.exportEmpty);
     return;
   }
-  final choice = await showDialog<_ExportChoice>(
-    context: context,
-    builder: (_) => const ExportDialog(),
+  final choice = await ExportSheet.show(
+    context,
+    playlist: (
+      name: name,
+      count: tracks.length,
+      coverKeys: playlistCoverKeys(playlist.coverKey, [for (final t in tracks) t.coverKey]),
+    ),
   );
   if (choice == null) return;
   try {
@@ -198,10 +278,7 @@ Future<Archive> buildPlaylistsArchive(
 Future<void> exportAllPlaylistsFlow(BuildContext context, WidgetRef ref) async {
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
-  final choice = await showDialog<_ExportChoice>(
-    context: context,
-    builder: (_) => const ExportDialog(),
-  );
+  final choice = await ExportSheet.show(context);
   if (choice == null) return;
   try {
     final archive = await buildPlaylistsArchive(

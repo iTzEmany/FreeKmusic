@@ -2149,12 +2149,6 @@ abstract class AppLocalizations {
   /// **'{source}: brano {n} di {m}'**
   String homeResumeQueueFrom(String source, int n, int m);
 
-  /// No description provided for @homeMinutesLeft.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{Manca 1 minuto} other{Mancano {count} minuti}}'**
-  String homeMinutesLeft(int count);
-
   /// No description provided for @homeEpisodeLeft.
   ///
   /// In it, this message translates to:
@@ -2503,23 +2497,11 @@ abstract class AppLocalizations {
   /// **'Importa una playlist'**
   String get csvImportIntroTitle;
 
-  /// No description provided for @csvImportIntroSource.
-  ///
-  /// In it, this message translates to:
-  /// **'Il file CSV si crea gratis dal sito Exportify — exportify.net (non serve nessuna app).'**
-  String get csvImportIntroSource;
-
   /// No description provided for @csvImportStep2.
   ///
   /// In it, this message translates to:
   /// **'Tocca «Get Started» e accedi con il tuo account Spotify.'**
   String get csvImportStep2;
-
-  /// No description provided for @csvImportStep3.
-  ///
-  /// In it, this message translates to:
-  /// **'Accanto alla playlist che vuoi tocca «Export»: si scarica un file .csv col nome della playlist.'**
-  String get csvImportStep3;
 
   /// No description provided for @csvImportNote.
   ///
@@ -2803,24 +2785,6 @@ abstract class AppLocalizations {
   /// **'Esporta playlist'**
   String get exportPlaylistTitle;
 
-  /// No description provided for @exportFormatM3u8.
-  ///
-  /// In it, this message translates to:
-  /// **'M3U8, per altri lettori'**
-  String get exportFormatM3u8;
-
-  /// No description provided for @exportFormatCsv.
-  ///
-  /// In it, this message translates to:
-  /// **'CSV, come Exportify'**
-  String get exportFormatCsv;
-
-  /// No description provided for @exportFormatJson.
-  ///
-  /// In it, this message translates to:
-  /// **'JSON, formato FreeKmusic'**
-  String get exportFormatJson;
-
   /// No description provided for @exportRelativePaths.
   ///
   /// In it, this message translates to:
@@ -2994,12 +2958,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il file è troppo grande per essere una playlist (massimo 5 MB e 10.000 brani)'**
   String get csvImportTooBig;
-
-  /// No description provided for @csvImportAlsoAccepts.
-  ///
-  /// In it, this message translates to:
-  /// **'Accetta anche: TuneMyMusic, Soundiiz, Last.fm (CSV), M3U/M3U8, XSPF.'**
-  String get csvImportAlsoAccepts;
 
   /// No description provided for @csvImportPlanned.
   ///
@@ -7326,12 +7284,6 @@ abstract class AppLocalizations {
   /// **'Tutti'**
   String get releasesAllArtists;
 
-  /// No description provided for @releasesFollowedTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Artisti seguiti ({count})'**
-  String releasesFollowedTitle(int count);
-
   /// No description provided for @releasesFollowedLibrary.
   ///
   /// In it, this message translates to:
@@ -7422,18 +7374,6 @@ abstract class AppLocalizations {
   /// **'Riprova'**
   String get followedRetry;
 
-  /// No description provided for @releaseAlbumYear.
-  ///
-  /// In it, this message translates to:
-  /// **'Album, {year}'**
-  String releaseAlbumYear(String year);
-
-  /// No description provided for @releaseSingleYear.
-  ///
-  /// In it, this message translates to:
-  /// **'Singolo, {year}'**
-  String releaseSingleYear(String year);
-
   /// No description provided for @releaseAlbumPlain.
   ///
   /// In it, this message translates to:
@@ -7451,12 +7391,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, one{e un’altra versione} other{e altre {count} versioni}}'**
   String releaseVariants(int count);
-
-  /// No description provided for @releaseNewBadge.
-  ///
-  /// In it, this message translates to:
-  /// **'Nuovo'**
-  String get releaseNewBadge;
 
   /// No description provided for @activityReleases.
   ///
@@ -7763,12 +7697,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non riesco ad aprire il browser'**
   String get csvImportOpenFailed;
-
-  /// No description provided for @csvImportZipHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Con «Export All» ottieni uno ZIP con tutte le playlist: scegli quello e le sincronizzi insieme.'**
-  String get csvImportZipHint;
 
   /// No description provided for @exportifySyncFailed.
   ///
@@ -15016,24 +14944,6 @@ abstract class AppLocalizations {
   /// **'Caricamento dell’anteprima'**
   String get smartPreviewLoading;
 
-  /// No description provided for @resumePrev.
-  ///
-  /// In it, this message translates to:
-  /// **'Voce precedente'**
-  String get resumePrev;
-
-  /// No description provided for @resumeNext.
-  ///
-  /// In it, this message translates to:
-  /// **'Voce successiva'**
-  String get resumeNext;
-
-  /// No description provided for @resumeWheelLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 voce} other{{count} voci}}, frecce sinistra e destra per girare'**
-  String resumeWheelLabel(int count);
-
   /// No description provided for @trimSection.
   ///
   /// In it, this message translates to:
@@ -19449,6 +19359,108 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Valori di serie'**
   String get daylistMoodRestore;
+
+  /// No description provided for @importHaveFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai già il file?'**
+  String get importHaveFile;
+
+  /// No description provided for @importFormats.
+  ///
+  /// In it, this message translates to:
+  /// **'CSV di Exportify, TuneMyMusic, Soundiiz o Last.fm, playlist M3U, M3U8 o XSPF, oppure lo ZIP con tutte le playlist.'**
+  String get importFormats;
+
+  /// No description provided for @importReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo il file…'**
+  String get importReading;
+
+  /// No description provided for @importFromSpotify.
+  ///
+  /// In it, this message translates to:
+  /// **'Da Spotify, con Exportify'**
+  String get importFromSpotify;
+
+  /// No description provided for @csvImportStep1.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri exportify.net: è gratis e non serve nessuna app.'**
+  String get csvImportStep1;
+
+  /// No description provided for @csvImportStepExport.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca «Export» accanto alla playlist, oppure «Export All» per averle tutte in uno ZIP.'**
+  String get csvImportStepExport;
+
+  /// No description provided for @exportM3u8Hint.
+  ///
+  /// In it, this message translates to:
+  /// **'Per aprirla in altri lettori musicali'**
+  String get exportM3u8Hint;
+
+  /// No description provided for @exportCsvHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Come Exportify, per portarla su altri servizi'**
+  String get exportCsvHint;
+
+  /// No description provided for @exportJsonHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Formato FreeKmusic: titolo, artista, durata e posizione di ogni brano'**
+  String get exportJsonHint;
+
+  /// No description provided for @exportAllHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un file per playlist, preferiti compresi, tutti in uno ZIP'**
+  String get exportAllHint;
+
+  /// No description provided for @releasesToListen.
+  ///
+  /// In it, this message translates to:
+  /// **'Da ascoltare'**
+  String get releasesToListen;
+
+  /// No description provided for @releasesSeen.
+  ///
+  /// In it, this message translates to:
+  /// **'Già viste'**
+  String get releasesSeen;
+
+  /// No description provided for @releaseFoundToday.
+  ///
+  /// In it, this message translates to:
+  /// **'trovata oggi'**
+  String get releaseFoundToday;
+
+  /// No description provided for @releaseFoundYesterday.
+  ///
+  /// In it, this message translates to:
+  /// **'trovata ieri'**
+  String get releaseFoundYesterday;
+
+  /// No description provided for @releaseFoundDaysAgo.
+  ///
+  /// In it, this message translates to:
+  /// **'trovata {count} giorni fa'**
+  String releaseFoundDaysAgo(int count);
+
+  /// No description provided for @releaseFoundOn.
+  ///
+  /// In it, this message translates to:
+  /// **'trovata: {date}'**
+  String releaseFoundOn(String date);
+
+  /// No description provided for @homeResumeQueueLower.
+  ///
+  /// In it, this message translates to:
+  /// **'brano {n} di {m}'**
+  String homeResumeQueueLower(int n, int m);
 }
 
 class _AppLocalizationsDelegate
