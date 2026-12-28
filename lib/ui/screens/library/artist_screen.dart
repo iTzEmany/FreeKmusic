@@ -33,13 +33,15 @@ import '../../theme/tokens.dart';
 import '../../widgets/track_row_selection.dart';
 import '../online/artist_picker_sheet.dart';
 import '../releases/follow_button.dart';
+import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
+import 'artist_tracks_screen.dart';
 import 'album_detail_screen.dart';
 import '../../widgets/action_catalog.dart';
 import '../../../data/repositories/track_kinds.dart' show kStreamKind;
 import '../../widgets/keep_offline_action.dart';
 
 /// An artist: Play / Shuffle over all their tracks, the five most played and
-/// the albums (rows if few, grid if many).
+/// a grid of their albums.
 class ArtistDetailScreen extends ConsumerWidget {
   const ArtistDetailScreen({super.key, required this.artist});
 
@@ -90,11 +92,22 @@ class ArtistDetailScreen extends ConsumerWidget {
         coverKey: coverKey,
         cover: (s) => ArtistAvatar(
           name: artist.name,
-          size: s.clamp(0.0, 160.0),
+          size: s,
           coverKey: coverKey,
         ),
         meta: meta,
-        menu: _ArtistMenu(artist: artist, picked: picked != null, tracks: list),
+        // One Wrap in the menu slot: «Segui» and ⋮ after Play and Shuffle.
+        menu: Wrap(
+          spacing: CcDims.gap4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (artist.name != null) ...[
+              BlockedArtistMark(artist.name!, label: true),
+              if (kEnableYoutube) LibraryFollowButton(name: artist.name!),
+            ],
+            _ArtistMenu(artist: artist, picked: picked != null, tracks: list),
+          ],
+        ),
         downloadTracks: list,
         scrollerCount: top.length + list.length,
         onPlay: list.isEmpty
@@ -122,7 +135,16 @@ class ArtistDetailScreen extends ConsumerWidget {
               ),
             ),
           if (top.isNotEmpty) ...[
-            SliverToBoxAdapter(child: SectionHeader(l.mostPlayed)),
+            SliverToBoxAdapter(
+              child: SectionHeader(
+                l.mostPlayed,
+                actionLabel: list.length > top.length ? l.showAll : null,
+                actionSemantics: l.allTracks,
+                onAction: list.length > top.length
+                    ? () => ShellNav.open<void>(context, ArtistTracksScreen(artist: artist))
+                    : null,
+              ),
+            ),
             if (MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint)
               TrackTable(
                 tracks: top,
@@ -148,10 +170,14 @@ class ArtistDetailScreen extends ConsumerWidget {
           if (albumList.isNotEmpty) ...[
             SliverToBoxAdapter(child: SectionHeader(l.albumsSection)),
             SliverToBoxAdapter(
-              child: AlbumShelf(
-                albums: albumList,
-                onOpen: (a) =>
-                    ShellNav.open<void>(context, AlbumDetailScreen(album: a)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: CcDims.margin - CcDims.gap8),
+                child: AlbumGrid(
+                  albums: albumList,
+                  shrinkWrap: true,
+                  subtitleOf: (a) => [if (a.year != null) '${a.year}', l.tracksCount(a.trackCount)].join(', '),
+                  onOpen: (a) => ShellNav.open<void>(context, AlbumDetailScreen(album: a)),
+                ),
               ),
             ),
           ],
@@ -214,10 +240,10 @@ class _CreditedSection extends ConsumerWidget {
   }
 }
 
-enum _ArtistAction { cover, restoreCover, download }
+enum _ArtistAction { cover, restoreCover, download, youtube }
 
-/// The image of the artist, picked as for albums and playlists (D-566), and the
-/// YouTube Music buttons.
+/// The ⋮ of the artist: the image, picked as for albums and playlists (D-566),
+/// and the page on YouTube Music.
 class _ArtistMenu extends ConsumerWidget {
   const _ArtistMenu({required this.artist, required this.picked, required this.tracks});
 
@@ -230,87 +256,51 @@ class _ArtistMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (kEnableYoutube && artist.name != null) _YtmButtons(name: artist.name!),
-        Builder(
-          builder: (button) {
-            void run(_ArtistAction v) {
-              if (!context.mounted) return;
-              switch (v) {
-                case _ArtistAction.cover:
-                  showCoverPicker(context, save: (ops, bytes, mime) => ops.setArtistCover(artist.key, bytes, mime));
-                case _ArtistAction.restoreCover:
-                  ref.read(coverOpsProvider).restoreArtistCover(artist.key);
-                case _ArtistAction.download:
-                  keepOfflineFlow(context, ref, tracks);
-              }
+    return Builder(
+      builder: (button) {
+        void run(_ArtistAction v) {
+          if (!context.mounted) return;
+          switch (v) {
+            case _ArtistAction.cover:
+              showCoverPicker(context, save: (ops, bytes, mime) => ops.setArtistCover(artist.key, bytes, mime));
+            case _ArtistAction.restoreCover:
+              ref.read(coverOpsProvider).restoreArtistCover(artist.key);
+            case _ArtistAction.download:
+              keepOfflineFlow(context, ref, tracks);
+            case _ArtistAction.youtube:
+              openYtmArtist(context, ref, artist.name!, open: (page) => ShellNav.open<void>(context, page));
+          }
+        }
+
+        final items = [
+          if (tracks.any((t) => t.kind == kStreamKind))
+            (CatalogAction.download.icon, CatalogAction.download.label(l), _ArtistAction.download),
+          (Icons.image_outlined, l.coverChange, _ArtistAction.cover),
+          if (picked) (Icons.restore_rounded, l.artistImageRestore, _ArtistAction.restoreCover),
+          if (kEnableYoutube && artist.name != null) (Icons.smart_display_rounded, l.ytmOnYoutubeMusic, _ArtistAction.youtube),
+        ];
+        return IconButton(
+          key: const ValueKey('artist-more'),
+          tooltip: l.moreActions,
+          icon: Icon(CatalogAction.more.icon),
+          onPressed: () async {
+            if (isDesktop) {
+              final b = button.findRenderObject()! as RenderBox;
+              return showContextMenu(context, b.localToGlobal(Offset(0, b.size.height)), [
+                [for (final (icon, label, v) in items) MenuAction(icon, label, () => run(v))],
+              ]);
             }
-
-            final items = [
-              if (tracks.any((t) => t.kind == kStreamKind))
-                (CatalogAction.download.icon, CatalogAction.download.label(l), _ArtistAction.download),
-              (Icons.image_outlined, l.coverChange, _ArtistAction.cover),
-              if (picked) (Icons.restore_rounded, l.artistImageRestore, _ArtistAction.restoreCover),
-            ];
-            return IconButton(
-              key: const ValueKey('artist-more'),
-              tooltip: l.moreActions,
-              icon: Icon(CatalogAction.more.icon),
-              onPressed: () async {
-                if (isDesktop) {
-                  final b = button.findRenderObject()! as RenderBox;
-                  return showContextMenu(context, b.localToGlobal(Offset(0, b.size.height)), [
-                    [for (final (icon, label, v) in items) MenuAction(icon, label, () => run(v))],
-                  ]);
-                }
-                final v = await showCcActionSheet<_ArtistAction>(
-                  context: context,
-                  title: artist.name ?? l.unknownArtist,
-                  groups: [
-                    [for (final (icon, label, v) in items) CcAction(icon: icon, label: label, value: v)],
-                  ],
-                );
-                if (v != null) run(v);
-              },
+            final v = await showCcActionSheet<_ArtistAction>(
+              context: context,
+              title: artist.name ?? l.unknownArtist,
+              groups: [
+                [for (final (icon, label, v) in items) CcAction(icon: icon, label: label, value: v)],
+              ],
             );
+            if (v != null) run(v);
           },
-        ),
-      ],
-    );
-  }
-}
-
-class _YtmButtons extends ConsumerWidget {
-  const _YtmButtons({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          key: const ValueKey('artist-follow-ytm'),
-          tooltip: l.followOnYtm,
-          onPressed: () => followFromLibrary(context, ref, name),
-          icon: const Icon(Icons.notifications_none_rounded),
-        ),
-        IconButton(
-          key: const ValueKey('artist-on-ytm'),
-          tooltip: l.ytmOnYoutubeMusic,
-          onPressed: () => openYtmArtist(
-            context,
-            ref,
-            name,
-            open: (page) => ShellNav.open<void>(context, page),
-          ),
-          icon: const Icon(Icons.smart_display_rounded),
-        ),
-      ],
+        );
+      },
     );
   }
 }

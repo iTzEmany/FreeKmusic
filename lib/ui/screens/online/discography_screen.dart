@@ -5,12 +5,14 @@ import '../../../core/app_log.dart';
 import '../../../providers/ytm_catalog_providers.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../shell/shell_nav.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/album_grid.dart' show coverGridDelegate;
 import 'artist_page_sections.dart';
 import 'catalog_error_view.dart';
 import 'online_album_screen.dart';
 import 'online_page_frame.dart';
 
-/// Every release behind a carousel's «Tutti»: a list of rows.
+/// Every release behind a carousel's «Tutti»: a grid of covers.
 class DiscographyScreen extends ConsumerWidget {
   const DiscographyScreen({
     super.key,
@@ -44,13 +46,19 @@ class DiscographyScreen extends ConsumerWidget {
         if (data != null && data.stale)
           SliverToBoxAdapter(child: OfflineNotice(fetchedAt: data.fetchedAt)),
         if (data != null)
-          SliverList.builder(
-            itemCount: data.value.length,
-            itemBuilder: (_, i) => ReleaseRow(
-              release: data.value[i],
-              onTap: (r) => ShellNav.open<void>(
-                context,
-                OnlineAlbumScreen(browseId: r.browseId, release: r),
+          SliverPadding(
+            padding: const EdgeInsets.all(CcDims.margin),
+            sliver: SliverLayoutBuilder(
+              builder: (_, c) => SliverGrid.builder(
+                gridDelegate: coverGridDelegate(c.crossAxisExtent),
+                itemCount: data.value.length,
+                itemBuilder: (_, i) => ReleaseCard(
+                  release: data.value[i],
+                  onTap: (r) => ShellNav.open<void>(
+                    context,
+                    OnlineAlbumScreen(browseId: r.browseId, release: r),
+                  ),
+                ),
               ),
             ),
           )

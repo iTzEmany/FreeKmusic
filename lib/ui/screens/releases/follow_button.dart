@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../core/online/ytm_artist.dart';
+import '../../../core/artist_key.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../online/artist_picker_sheet.dart' show lookupYtmArtist;
@@ -25,6 +26,31 @@ Future<void> followFromLibrary(
   await ref.read(followOpsProvider).follow(artist);
   if (!context.mounted) return;
   showMsg(context, l.followedNow(artist.name));
+}
+
+/// «Segui» / «Segui già» on the page of a library artist: followed when a followed artist has the same name.
+class LibraryFollowButton extends ConsumerWidget {
+  const LibraryFollowButton({super.key, required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final want = artistKey(name);
+    // shortcut: by name only; a followed profile spelled differently reads «Segui», store the UC id if it happens.
+    final match = want.isEmpty
+        ? null
+        : ref.watch(followedArtistsProvider).value?.where((a) => artistKey(a.name) == want).firstOrNull;
+    if (match != null) {
+      return FollowButton(artist: YtmArtistRef(id: match.ytmId, name: match.name));
+    }
+    return OutlinedButton.icon(
+      key: const ValueKey('follow-button'),
+      onPressed: () => followFromLibrary(context, ref, name),
+      icon: const Icon(Icons.add_rounded),
+      label: Text(context.l10n.followAction),
+    );
+  }
 }
 
 /// «Segui» / «Segui già» on the page of an artist of YouTube Music; stopping

@@ -1,4 +1,12 @@
+import 'package:codecore/core/constants.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
+import 'package:codecore/data/repositories/follow_repository.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
+import 'package:codecore/ui/screens/library/album_detail_screen.dart';
+import 'package:codecore/ui/screens/library/artist_tracks_screen.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:dio/dio.dart' show CancelToken;
+import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/providers/cover_ops.dart';
 import 'package:codecore/providers/credits_providers.dart';
 import 'package:codecore/providers/library_providers.dart';
@@ -9,6 +17,8 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/fake_ytm.dart';
+import '../support/releases_support.dart';
 import '../support/row_playback.dart';
 
 List<AlbumSummary> _albums(int n) => [
@@ -25,37 +35,113 @@ List<AlbumSummary> _albums(int n) => [
     ),
 ];
 
+class _Found extends FakeCatalog {
+  _Found() : super((q) async => null);
+  @override
+  Future<List<YtmArtistRef>> searchArtists(String query, String hl, {CancelToken? cancel}) async =>
+      const [YtmArtistRef(id: 'UCa', name: 'Artist')];
+}
+
 void main() {
-  for (final (n, rows) in [(4, true), (5, false)]) {
-    testWidgets('$n albums -> ${rows ? 'rows' : 'grid'}', (tester) async {
-      tester.view.physicalSize = const Size(360, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+  for (final n in [1, 5]) {
+    testWidgets('$n albums -> a grid of covers; a tap opens the album', (tester) async {
+      phoneView(tester, const Size(360, 2400));
       final h = await Harness.create(tester);
       await h.pump(
         tester,
-        const ArtistDetailScreen(
-          artist: ArtistSummary(
-            key: 'a',
-            name: 'A',
-            trackCount: 0,
-            albumCount: 0,
-          ),
-        ),
+        const ArtistDetailScreen(artist: ArtistSummary(key: 'a', name: 'A', trackCount: 0, albumCount: 0)),
         extraOverrides: [
-          artistAlbumsProvider('a')
-              .overrideWith((ref) => Stream.value(_albums(n))),
+          artistAlbumsProvider('a').overrideWith((ref) => Stream.value(_albums(n))),
           artistTracksProvider('a').overrideWith((ref) => Stream.value([])),
         ],
       );
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(AlbumRow), rows ? findsNWidgets(n) : findsNothing);
-      expect(find.byType(AlbumCard), rows ? findsNothing : findsWidgets);
-      if (rows) expect(find.text('2000, 5 brani'), findsOneWidget);
+      expect(find.byType(AlbumCard), findsNWidgets(n));
+      expect(find.text('2000, 5 brani'), findsOneWidget);
+      await tester.tap(find.text('Album 0'));
+      await settle(tester);
+      expect(find.byType(AlbumDetailScreen), findsOneWidget);
       await h.dispose(tester);
     });
   }
+
+  Future<Harness> openArtist(WidgetTester tester, {int tracks = 0, Future<void> Function(Harness h)? seed}) async {
+    phoneView(tester, const Size(360, 2400));
+    final h = await Harness.create(tester, tracks: tracks);
+    if (seed != null) await tester.runAsync(() => seed(h));
+    await h.pump(
+      tester,
+      const ArtistDetailScreen(artist: ArtistSummary(key: 'artist', name: 'Artist', trackCount: 4, albumCount: 2)),
+    );
+    await settle(tester);
+    return h;
+  }
+
+  testWidgets('not followed: «Segui» as text, no bell; YouTube Music is in the ⋮', (tester) async {
+    final h = await openArtist(tester);
+    expect(find.widgetWithText(OutlinedButton, 'Segui'), kEnableYoutube ? findsOneWidget : findsNothing);
+    expect(find.byIcon(Icons.notifications_none_rounded), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('artist-more')));
+    await tester.pumpAndSettle();
+    expect(find.text('Su YouTube Music'), kEnableYoutube ? findsOneWidget : findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a followed artist with that name reads «Segui già»', (tester) async {
+    if (!kEnableYoutube) return;
+    final h = await openArtist(
+      tester,
+      seed: (h) => FollowRepository(h.db).follow(const YtmArtistRef(id: 'UCa', name: 'ARTIST')),
+    );
+    expect(find.text('Segui già'), findsOneWidget);
+    expect(find.text('Segui'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Segui» looks the artist up and follows the one found', (tester) async {
+    if (!kEnableYoutube) return;
+    phoneView(tester, const Size(360, 2400));
+    final h = await Harness.create(tester);
+    final checks = FakeChecks(h.db, h.store);
+    await h.pump(
+      tester,
+      const ArtistDetailScreen(artist: ArtistSummary(key: 'artist', name: 'Artist', trackCount: 0, albumCount: 0)),
+      extraOverrides: [checks.override, ytmCatalogProvider.overrideWithValue(_Found())],
+    );
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('follow-button')));
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Segui già'), findsOneWidget);
+    await h.dispose(tester);
+    checks.dispose();
+  });
+
+  testWidgets('«Più ascoltati»: «Tutti» opens every track of the artist', (tester) async {
+    final h = await openArtist(
+      tester,
+      tracks: 7,
+      seed: (h) => h.db.update(h.db.tracks).write(const TracksCompanion(playCount: Value(2))),
+    );
+    expect(shownSongs(), hasLength(5));
+    await tester.tap(find.text('Tutti'));
+    await settle(tester);
+    expect(find.byType(ArtistTracksScreen), findsOneWidget);
+    expect(find.textContaining('7 brani'), findsWidgets);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Più ascoltati»: no «Tutti» when every track is already shown', (tester) async {
+    final h = await openArtist(
+      tester,
+      tracks: 4,
+      seed: (h) => h.db.update(h.db.tracks).write(const TracksCompanion(playCount: Value(2))),
+    );
+    expect(find.text('Più ascoltati'), findsOneWidget);
+    expect(find.text('Tutti'), findsNothing);
+    await h.dispose(tester);
+  });
 
   for (final has in [true, false]) {
     testWidgets('credited tracks ${has ? 'show' : 'hide'} «Compare come»', (

@@ -8,7 +8,6 @@ import '../../l10n/l10n_ext.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/preview_providers.dart';
 import '../../providers/player_providers.dart';
-import '../../providers/player_streams.dart' show currentTrackProvider;
 import '../../core/platform.dart' show isDesktop;
 import '../../data/db/app_database.dart' show Track;
 import '../screens/playlists/playlist_dialogs.dart' show showAddToPlaylistSheet;
@@ -18,7 +17,6 @@ import 'show_msg.dart';
 import 'cover_image.dart';
 import 'focus_ring_button.dart';
 import 'motion.dart';
-import 'progress_frame.dart';
 
 /// Hold a cover: 20 s of the album's first track.
 Future<void> _previewAlbum(WidgetRef ref, String albumKey) async {
@@ -62,162 +60,67 @@ void showAlbumMenu(BuildContext context, WidgetRef ref, AlbumSummary album, Offs
   ]);
 }
 
-class AlbumCard extends ConsumerWidget {
-  const AlbumCard({super.key, required this.album, required this.onTap});
+/// The shape of every record in a grid, local and online: square cover, title and a line under it.
+class CoverCard extends StatelessWidget {
+  const CoverCard({super.key, required this.cover, required this.title, required this.subtitle, required this.onTap, this.onSecondaryTapDown});
 
-  final AlbumSummary album;
+  /// Builds the cover at the given size.
+  final Widget Function(double size) cover;
+  final String title, subtitle;
   final VoidCallback onTap;
-
-  Future<void> _preview(WidgetRef ref) => _previewAlbum(ref, album.albumKey);
+  final GestureTapDownCallback? onSecondaryTapDown;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final artist = album.variousArtists
-        ? context.l10n.variousArtists
-        : (album.artist ?? context.l10n.unknownArtist);
-    return PressScale(
-      child: FocusRing(
-        radius: BorderRadius.circular(CcDims.rGrid),
-        child: InkWell(
+  Widget build(BuildContext context) => PressScale(
+    child: FocusRing(
+      radius: BorderRadius.circular(CcDims.rGrid),
+      child: InkWell(
         onTap: onTap,
-        onSecondaryTapDown: (d) => showAlbumMenu(context, ref, album, d.globalPosition),
+        onSecondaryTapDown: onSecondaryTapDown,
         borderRadius: BorderRadius.circular(CcDims.rGrid),
         child: Padding(
           padding: const EdgeInsets.all(CcDims.gap6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, c) => Semantics(
-                    customSemanticsActions: {
-                      CustomSemanticsAction(
-                        label: context.l10n.previewTrack,
-                      ): () =>
-                          _preview(ref),
-                    },
-                    child: GestureDetector(
-                      // Hold the cover: 20 s of the album's first track.
-                      onLongPressStart: (_) => _preview(ref),
-                      onLongPressEnd: (_) =>
-                          ref.read(previewProvider.notifier).stop(),
-                      onLongPressCancel: ref
-                          .read(previewProvider.notifier)
-                          .stop,
-                      child: CoverImage(
-                        coverKey: album.coverKey,
-                        size: c.biggest.shortestSide,
-                        radius: 8,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              Expanded(child: LayoutBuilder(builder: (context, c) => cover(c.biggest.shortestSide))),
               const SizedBox(height: CcDims.gap6),
-              Text(
-                album.title ?? context.l10n.unknownAlbum,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                artist,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
         ),
       ),
-      ),
-    );
-  }
+    ),
+  );
 }
 
-/// One album as a row: square cover (with the playback frame while one of its
-/// tracks plays), title and «year, N tracks».
-class AlbumRow extends ConsumerWidget {
-  const AlbumRow({super.key, required this.album, required this.onTap});
+class AlbumCard extends ConsumerWidget {
+  const AlbumCard({super.key, required this.album, required this.onTap, this.subtitle});
 
   final AlbumSummary album;
   final VoidCallback onTap;
 
-  static const _inset = 4.0, _box = CcDims.rowCover + 2 * _inset;
+  /// In place of the artist (on the artist's own page).
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    final current = ref.watch(
-      currentTrackProvider.select((t) => t.value?.albumKey == album.albumKey),
-    );
-    final cover = CoverImage(
-      coverKey: album.coverKey,
-      size: _box - 2 * _inset,
-      radius: CcDims.rList,
-    );
-    final meta = [
-      if (album.year != null) '${album.year}',
-      l.tracksCount(album.trackCount),
-    ].join(', ');
-    return PressScale(
-      child: FocusRing(
-        child: InkWell(
-        onTap: onTap,
-        onSecondaryTapDown: (d) => showAlbumMenu(context, ref, album, d.globalPosition),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: CcDims.margin,
-              vertical: CcDims.gap8,
-            ),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onLongPressStart: (_) => _previewAlbum(ref, album.albumKey),
-                  onLongPressEnd: (_) =>
-                      ref.read(previewProvider.notifier).stop(),
-                  onLongPressCancel: ref.read(previewProvider.notifier).stop,
-                  child: SizedBox.square(
-                    dimension: _box,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        if (current) const Positioned.fill(child: LiveProgressFrame()),
-                        cover,
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: CcDims.gap12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        album.title ?? l.unknownAlbum,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.bodyLarge?.copyWith(
-                          color: current ? cc.accentSoft : cc.text,
-                        ),
-                      ),
-                      Text(
-                        meta,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.bodySmall?.copyWith(color: cc.textMuted),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+    void preview() => _previewAlbum(ref, album.albumKey);
+    return CoverCard(
+      title: album.title ?? context.l10n.unknownAlbum,
+      subtitle: subtitle ?? (album.variousArtists ? context.l10n.variousArtists : (album.artist ?? context.l10n.unknownArtist)),
+      onTap: onTap,
+      onSecondaryTapDown: (d) => showAlbumMenu(context, ref, album, d.globalPosition),
+      cover: (size) => Semantics(
+        customSemanticsActions: {CustomSemanticsAction(label: context.l10n.previewTrack): preview},
+        child: GestureDetector(
+          // Hold the cover: 20 s of the album's first track.
+          onLongPressStart: (_) => preview(),
+          onLongPressEnd: (_) => ref.read(previewProvider.notifier).stop(),
+          onLongPressCancel: ref.read(previewProvider.notifier).stop,
+          child: CoverImage(coverKey: album.coverKey, size: size, radius: 8),
         ),
-      ),
       ),
     );
   }
