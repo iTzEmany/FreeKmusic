@@ -14,6 +14,7 @@ import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/widgets/album_card.dart';
+import 'package:codecore/ui/widgets/play_buttons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,7 @@ import '../support/app_harness.dart';
 import '../support/fake_ytm.dart';
 import '../support/releases_support.dart';
 import '../support/row_playback.dart';
+import '../support/wait_until.dart';
 
 List<AlbumSummary> _albums(int n) => [
   for (var i = 0; i < n; i++)
@@ -177,6 +179,26 @@ void main() {
     expect(find.byType(ArtistTracksScreen), findsOneWidget);
     await h.dispose(tester);
   });
+
+  testWidgets('never played: a row plays the whole list from it, not the five shown', (tester) async {
+    final h = await openArtist(tester, tracks: 7);
+    final shown = shownSongs();
+    await tester.runAsync(() async {
+      await tester.tap(find.text(shown[1]));
+      await waitUntil(() => h.handler.currentIndex == 1 && h.handler.queueIds.length == 7, reason: 'all the songs queued');
+    });
+    await tester.pump(const Duration(milliseconds: 100));
+    await h.dispose(tester);
+  });
+
+  testWidgets('header: Play, «Segui» and ⋮ share one centre (desktop density)', (tester) async {
+    if (!kEnableYoutube) return;
+    final h = await openArtist(tester, tracks: 2);
+    final play = tester.getCenter(find.byType(PlayCircleButton)).dy;
+    expect(tester.getCenter(find.byKey(const ValueKey('follow-button'))).dy, play);
+    expect(tester.getCenter(find.byKey(const ValueKey('artist-more'))).dy, play);
+    await h.dispose(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   for (final has in [true, false]) {
     testWidgets('credited tracks ${has ? 'show' : 'hide'} «Compare come»', (

@@ -1,10 +1,9 @@
-import '../../../providers/follow_ops.dart';
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/follow_ops.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../../core/artist_key.dart';
@@ -13,41 +12,59 @@ import '../../widgets/confirm.dart';
 import '../online/artist_picker_sheet.dart' show lookupYtmArtist;
 import '../../widgets/show_msg.dart';
 
-/// «Segui su YouTube Music» from the library: looks the artist up by name and
-/// follows the one found (or the one picked among a few).
-Future<void> followFromLibrary(
-  BuildContext context,
-  WidgetRef ref,
-  String name,
-) async {
-  final l = context.l10n;
-  final artist = await lookupYtmArtist(context, ref, name);
-  if (artist == null) return;
-  await ref.read(followOpsProvider).follow(artist);
-  if (!context.mounted) return;
-  showMsg(context, l.followedNow(artist.name));
-}
-
-/// «Segui» / «Segui già» on the page of a library artist: followed when a followed artist has the same name.
-class LibraryFollowButton extends ConsumerWidget {
+/// «Segui» / «Segui già» on the page of a library artist: followed when a followed artist has the same
+/// name, or is the one picked for that name (ヨアソビ -> YOASOBI).
+class LibraryFollowButton extends ConsumerStatefulWidget {
   const LibraryFollowButton({super.key, required this.name});
 
   final String name;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // The full name: `artistKey` would read «Earth, Wind & Fire» as «Earth».
-    final want = matchKey(name);
-    // shortcut: by name only; a followed profile spelled differently reads «Segui», store the UC id if it happens.
+  ConsumerState<LibraryFollowButton> createState() => _LibraryFollowState();
+}
+
+class _LibraryFollowState extends ConsumerState<LibraryFollowButton> {
+  bool _busy = false;
+
+  /// Looks the artist up by name and follows the one found (or picked among a few).
+  Future<void> _follow(String? lookupKey) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final l = context.l10n;
+    final ops = ref.read(followOpsProvider);
+    try {
+      final artist = await lookupYtmArtist(context, ref, widget.name);
+      if (artist == null) return;
+      await (lookupKey == null ? ops.follow(artist) : ops.followPicked(lookupKey, widget.name, artist));
+      if (mounted) showMsg(context, l.followedNow(artist.name));
+    } on Object catch (e, st) {
+      AppLog.w('follow from the library failed', e, st);
+      if (mounted) showMsg(context, l.loadFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The full name: `artistKey` would read «Earth, Wind & Fire» as «Earth», so such a name has no saved lookup.
+    final want = matchKey(widget.name);
+    final key = want.isNotEmpty && artistKey(widget.name) == want ? want : null;
+    final saved = key == null ? null : ref.watch(artistLookupProvider(key)).value;
+    final savedId = saved != null && matchKey(saved.name) == want ? saved.ytmId : null;
     final match = want.isEmpty
         ? null
-        : ref.watch(followedArtistsProvider).value?.where((a) => matchKey(a.name) == want).firstOrNull;
+        : ref
+              .watch(followedArtistsProvider)
+              .value
+              ?.where((a) => matchKey(a.name) == want || a.ytmId == savedId)
+              .firstOrNull;
     if (match != null) {
       return FollowButton(artist: YtmArtistRef(id: match.ytmId, name: match.name));
     }
     return OutlinedButton.icon(
       key: const ValueKey('follow-button'),
-      onPressed: () => followFromLibrary(context, ref, name),
+      onPressed: _busy ? null : () => _follow(key),
       icon: const Icon(Icons.add_rounded),
       label: Text(context.l10n.followAction),
     );

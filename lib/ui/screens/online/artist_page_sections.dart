@@ -5,12 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../core/online/google_thumb.dart';
 import '../../../core/online/ytm_artist.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/album_card.dart' show CoverCard;
 import '../../widgets/album_grid.dart' show albumGridColumns, coverGridDelegate;
 import '../../widgets/collection_header.dart';
 import '../../widgets/play_buttons.dart' show PlayCircleButton;
-import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
+import '../../widgets/dislike_sheet.dart' show BlockedArtistMark, isArtistBlocked;
 import '../../widgets/motion.dart';
 import '../../widgets/net_thumbnail.dart';
 import '../../widgets/section_header.dart';
@@ -27,7 +28,7 @@ String? thumbAt(BuildContext context, String? url, double size) => url == null
 
 /// Photo, name and monthly audience at the top of an artist page. Built from
 /// the reference the page was opened from, so it is there while the page loads.
-class ArtistHeader extends StatelessWidget {
+class ArtistHeader extends ConsumerWidget {
   const ArtistHeader({
     super.key,
     required this.artist,
@@ -44,7 +45,7 @@ class ArtistHeader extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = audience ?? artist.audience;
     return CollectionHeader(
       cover: (s) => NetThumbnail(
@@ -56,7 +57,8 @@ class ArtistHeader extends StatelessWidget {
       ),
       name: artist.name,
       meta: text == null || text.isEmpty ? null : text,
-      actions: [BlockedArtistMark(artist.name, label: true), ...actions],
+      // Only when blocked: an empty child would still take a gap of the Wrap.
+      actions: [if (isArtistBlocked(ref, artist.name)) BlockedArtistMark(artist.name, label: true), ...actions],
     );
   }
 }

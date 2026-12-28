@@ -68,7 +68,7 @@ class CollectionScaffold extends ConsumerStatefulWidget {
   final Widget? subtitle;
   final String? meta;
 
-  /// Genre… (wide header only, under [meta]).
+  /// Genre…, under [meta].
   final String? extra;
   final Widget? menu;
   final VoidCallback? onPlay;

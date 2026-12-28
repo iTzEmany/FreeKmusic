@@ -12,7 +12,7 @@ import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../theme/tokens.dart';
 import '../../widgets/track_actions.dart' show showOnlineActions;
-import '../../widgets/track_row.dart' show SwipeToQueue, trackNumberWidth, trackRowWide;
+import '../../widgets/track_row.dart' show SwipeToQueue, albumRowLarge, trackNumberWidth, trackRowWide;
 import '../now_playing/now_playing_screen.dart' show playFromSearchAndOpen, playMixedAndOpen;
 import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
 import '../../../core/text/format_utils.dart';
@@ -440,7 +440,7 @@ class _SongText extends StatelessWidget {
       children: [
         Text(
           result.title,
-          maxLines: 1,
+          maxLines: inAlbum && !table && albumRowLarge(context) ? 2 : 1,
           overflow: TextOverflow.ellipsis,
           style: theme.bodyLarge,
         ),

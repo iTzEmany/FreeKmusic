@@ -1,4 +1,9 @@
+import 'dart:async';
+
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/providers/ytm_catalog_providers.dart';
+import 'package:dio/dio.dart' show CancelToken;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/data/repositories/follow_repository.dart';
 import 'package:codecore/core/online/ytm_artist.dart';
 import 'package:codecore/ui/screens/releases/follow_button.dart';
@@ -8,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/fake_ytm.dart';
 import '../support/releases_support.dart';
 
 Future<void> _settle(WidgetTester tester) async {
@@ -21,6 +27,19 @@ Future<void> _settle(WidgetTester tester) async {
 const _queen = YtmArtistRef(id: 'UCq', name: 'Queen');
 const _muse = YtmArtistRef(id: 'UCm', name: 'Muse');
 
+class _Catalog extends FakeCatalog {
+  _Catalog(this.answer) : super((q) async => null);
+  final Future<List<YtmArtistRef>> Function() answer;
+  var searches = 0;
+  @override
+  Future<List<YtmArtistRef>> searchArtists(String query, String hl, {CancelToken? cancel}) {
+    searches++;
+    return answer();
+  }
+}
+
+const _yoasobi = YtmArtistRef(id: 'UCy', name: 'YOASOBI');
+
 // Changed by 270.8: names and texts of the glossary.
 void main() {
   late Harness h;
@@ -30,6 +49,7 @@ void main() {
     WidgetTester tester,
     Widget page, {
     Future<void> Function()? seed,
+    _Catalog? catalog,
   }) async {
     tester.view.physicalSize = const Size(500, 1000);
     tester.view.devicePixelRatio = 1;
@@ -37,7 +57,10 @@ void main() {
     h = await Harness.create(tester);
     checks = FakeChecks(h.db, h.store);
     if (seed != null) await tester.runAsync(seed);
-    await h.pump(tester, page, extraOverrides: [checks.override]);
+    await h.pump(tester, page, extraOverrides: <Override>[
+      checks.override,
+      if (catalog != null) ytmCatalogProvider.overrideWithValue(catalog),
+    ]);
     await _settle(tester);
   }
 
@@ -57,6 +80,85 @@ void main() {
     );
     expect(find.text('Segui'), findsOneWidget);
     expect(find.text('Segui già'), findsNothing);
+    await close(tester);
+  });
+
+  Future<void> tapAndSettle(WidgetTester tester, Finder f) async {
+    await tester.tap(f);
+    await _settle(tester);
+    await _settle(tester);
+  }
+
+  final button = find.byKey(const ValueKey('follow-button'));
+
+  testWidgets('following a differently named profile reads «Segui già», and can be stopped', (tester) async {
+    final catalog = _Catalog(() async => const [_yoasobi]);
+    await open(tester, const Scaffold(body: LibraryFollowButton(name: 'ヨアソビ')), catalog: catalog);
+    await tapAndSettle(tester, button);
+    await tapAndSettle(tester, find.text('YOASOBI'));
+    expect((await rows(tester)).map((r) => r.ytmId), ['UCy']);
+    expect(find.text('Segui già'), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const ValueKey('following-button')));
+    await tapAndSettle(tester, find.widgetWithText(FilledButton, 'Smetti di seguire'));
+    expect(find.text('Segui'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a saved choice older than 30 days still counts', (tester) async {
+    await open(
+      tester,
+      const Scaffold(body: LibraryFollowButton(name: 'ヨアソビ')),
+      seed: () async {
+        final old = FollowRepository(h.db, now: () => 1000);
+        await old.saveLookup('ヨアソビ', 'ヨアソビ', artist: _yoasobi);
+        await old.follow(_yoasobi);
+      },
+    );
+    expect(find.text('Segui già'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('the key of «Earth» is not used for «Earth, Wind & Fire»', (tester) async {
+    const earth = YtmArtistRef(id: 'UCe', name: 'EARTH (band)');
+    final catalog = _Catalog(() async => const [YtmArtistRef(id: 'UCw', name: 'EWF')]);
+    await open(
+      tester,
+      const Scaffold(body: LibraryFollowButton(name: 'Earth, Wind & Fire')),
+      catalog: catalog,
+      seed: () async {
+        await checks.follows.saveLookup('earth', 'Earth', artist: earth);
+        await checks.follows.follow(earth);
+      },
+    );
+    expect(find.text('Segui'), findsOneWidget);
+    await tapAndSettle(tester, button);
+    await tapAndSettle(tester, find.text('EWF'));
+    final lookup = (await tester.runAsync(() => checks.follows.lookups()))!['earth']!;
+    expect(lookup.ytmId, 'UCe');
+    await close(tester);
+  });
+
+  testWidgets('two taps search once; the button works again after an error and a cancel', (tester) async {
+    var pending = Completer<List<YtmArtistRef>>();
+    final catalog = _Catalog(() => pending.future);
+    await open(tester, const Scaffold(body: LibraryFollowButton(name: 'ヨアソビ')), catalog: catalog);
+    await tester.tap(button);
+    await tester.pump();
+    await tester.tap(button);
+    await tester.pump();
+    expect(catalog.searches, 1);
+    pending.completeError(Exception('offline'));
+    await _settle(tester);
+    pending = Completer();
+    await tester.tap(button);
+    await tester.pump();
+    expect(catalog.searches, 2);
+    pending.complete(const [_yoasobi]);
+    await _settle(tester);
+    // The sheet is dismissed: nothing followed, the button works again.
+    await tester.tapAt(const Offset(5, 5));
+    await _settle(tester);
+    expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
     await close(tester);
   });
 

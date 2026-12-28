@@ -13,6 +13,7 @@ extension _TrackRowLeading on _TrackRowState {
                 (widget.albumArtist ?? '').trim().toLowerCase()) {
           parts.add(a);
         }
+        if (albumRowLarge(context)) parts.add(formatDuration(playedDurationMs(t)));
       case _:
         final main = widget.albumAsSubtitle ? t.album : t.artist;
         if (main != null && artist) parts.add(main);

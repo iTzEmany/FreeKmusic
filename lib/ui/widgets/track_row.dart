@@ -189,6 +189,13 @@ class _TrackRowState extends State<TrackRow> {
     final titleStyle = theme.textTheme.bodyLarge?.copyWith(
       color: widget.isCurrent ? cc.accentText : cc.text,
     );
+    final title = MatchText(
+      t.title,
+      widget.highlight,
+      maxLines: widget.variant == TrackRowVariant.album && albumRowLarge(context) ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+      style: titleStyle,
+    );
     return ExcludeSemantics(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -197,15 +204,13 @@ class _TrackRowState extends State<TrackRow> {
           if (saved && !_marked)
             Row(
               children: [
-                Flexible(
-                  child: MatchText(t.title, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
-                ),
+                Flexible(child: title),
                 const SizedBox(width: CcDims.gap4),
                 Icon(Icons.cloud_outlined, size: 14, color: cc.textMuted),
               ],
             )
           else
-            MatchText(t.title, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+            title,
           if (heart)
             Row(
               children: [
@@ -316,7 +321,7 @@ class _TrackRowState extends State<TrackRow> {
         Expanded(child: titleBlock),
         if (widget.times > 1 && !_timeFirst(context)) _timesChip(context),
         _trimMark(context),
-        if (widget.variant == TrackRowVariant.album)
+        if (widget.variant == TrackRowVariant.album && !albumRowLarge(context))
           Padding(
             padding: const EdgeInsetsDirectional.only(start: CcDims.gap8),
             child: Text(

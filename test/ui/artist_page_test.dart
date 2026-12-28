@@ -350,6 +350,17 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('online header, wide: the actions start where the name starts', (tester) async {
+    final h = await open(tester, () async => CatalogResult(_full, DateTime(2026, 10, 22)));
+    tester.view.physicalSize = const Size(1000, 1400);
+    await _settle(tester);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('artist-play'))).dx,
+      tester.getTopLeft(find.byKey(const ValueKey('collection-name'))).dx,
+    );
+    await h.dispose(tester);
+  });
+
   testWidgets('online header: no photo, no audience, long name', (
     tester,
   ) async {

@@ -25,7 +25,6 @@ import '../../../services/online/catalog/artist_link_resolver.dart';
 import '../../../core/online/ytm_artist.dart' show YtmAlbumTrack;
 import '../../../core/share/share_fragment.dart' show SharedKind;
 import '../../shell/shell_nav.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_sheet.dart';
@@ -92,7 +91,7 @@ class AlbumDetailScreen extends ConsumerWidget {
       items.add(t);
     }
     final position = {for (var i = 0; i < list.length; i++) list[i].id: i};
-    final extent = trackRowExtentOf(context, compact);
+    final extent = albumRowExtentOf(context, compact);
     final key = SelectionKey.albumOf(album.albumKey);
     final selection = RowSelection(
       listKey: key,

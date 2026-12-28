@@ -34,7 +34,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/track_row_selection.dart';
 import '../online/artist_picker_sheet.dart';
 import '../releases/follow_button.dart';
-import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
+import '../../widgets/dislike_sheet.dart' show BlockedArtistMark, isArtistBlocked;
 import '../../../data/sort_spec.dart';
 import '../../../providers/list_sort_providers.dart';
 import '../../widgets/async_body.dart';
@@ -76,6 +76,8 @@ class ArtistDetailScreen extends ConsumerWidget {
     // Nothing played yet: the first songs, so «Tutti i brani» stays reachable (F-1900).
     final top = (played.isEmpty ? list : played).take(5).toList();
     final extent = trackRowExtentOf(context, compact);
+    // «Tutti i brani» shows five but plays them all ([top] is its start).
+    final queue = played.isEmpty ? list : top;
     final meta = collectionMeta(
       l,
       albums: albumList.length,
@@ -107,10 +109,12 @@ class ArtistDetailScreen extends ConsumerWidget {
         // One Wrap in the menu slot: «Segui» and ⋮ after Play and Shuffle.
         menu: Wrap(
           spacing: CcDims.gap4,
+          // Desktop buttons are shorter than the 48 dp slot of the menu: keep them centred on Play.
+          runAlignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (artist.name != null) ...[
-              BlockedArtistMark(artist.name!, label: true),
+              if (isArtistBlocked(ref, artist.name!)) BlockedArtistMark(artist.name!, label: true),
               if (kEnableYoutube) LibraryFollowButton(name: artist.name!),
             ],
             _ArtistMenu(artist: artist, picked: picked != null, tracks: list),
@@ -158,7 +162,7 @@ class ArtistDetailScreen extends ConsumerWidget {
                 tracks: top,
                 compact: compact,
                 selection: selection,
-                onPlay: (_, i) => ctrl.playFromList(top, i, context: playCtx),
+                onPlay: (_, i) => ctrl.playFromList(queue, i, context: playCtx),
               )
             else
               SliverList.builder(
@@ -170,7 +174,7 @@ class ArtistDetailScreen extends ConsumerWidget {
                     compact: compact,
                     selection: selection,
                     albumAsSubtitle: true,
-                    onTap: () => ctrl.playFromList(top, i, context: playCtx),
+                    onTap: () => ctrl.playFromList(queue, i, context: playCtx),
                   ),
                 ),
               ),

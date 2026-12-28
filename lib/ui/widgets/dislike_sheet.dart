@@ -168,6 +168,12 @@ class _Choice extends StatelessWidget {
   );
 }
 
+/// Whether [BlockedArtistMark] would show for [name].
+bool isArtistBlocked(WidgetRef ref, String name) {
+  final key = artistKey(name);
+  return ref.watch(blockedArtistKeysProvider.select((v) => v.value?.contains(key) ?? false));
+}
+
 /// Lock mark next to the name of a blocked artist (D-468); nothing otherwise.
 /// With [label] it also says «Artista bloccato» (the artist's page).
 class BlockedArtistMark extends ConsumerWidget {
@@ -178,11 +184,7 @@ class BlockedArtistMark extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final key = artistKey(name);
-    final blocked = ref.watch(
-      blockedArtistKeysProvider.select((v) => v.value?.contains(key) ?? false),
-    );
-    if (!blocked) return const SizedBox.shrink();
+    if (!isArtistBlocked(ref, name)) return const SizedBox.shrink();
     final l = context.l10n;
     final color = Theme.of(context).textTheme.bodySmall?.color;
     return Semantics(
