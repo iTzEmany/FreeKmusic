@@ -8,15 +8,15 @@ enum Mood { energetic, cheerful, calm, relaxing, melancholic, focus }
 
 /// Genre -> moods. Genres are compared by [matchKey] (case, accents, hyphens).
 /// An unknown genre has no mood. Pure: persistence is [toJsonString] /
-/// [MoodTable.fromJsonString] (only what differs from the defaults is saved).
+/// [MoodTable.fromJsonString] (only the entries the user saved are written).
 class MoodTable {
-  MoodTable._(this._entries);
+  MoodTable._(this._entries, this._own);
 
   /// The table as shipped.
   factory MoodTable.defaults() => MoodTable._({
     for (final e in _defaults.entries)
       matchKey(e.key): Set.unmodifiable(e.value),
-  });
+  }, {});
 
   static const _defaults = <String, Set<Mood>>{
     'ambient': {Mood.calm, Mood.relaxing, Mood.focus},
@@ -43,18 +43,17 @@ class MoodTable {
 
   final Map<String, Set<Mood>> _entries;
 
+  /// Keys the user saved: theirs even when equal to the shipped moods.
+  final Set<String> _own;
+
   /// Moods of [genre]; empty when unknown.
   Set<Mood> moodsOf(String genre) => _entries[matchKey(genre)] ?? const {};
 
   /// Whether [genre] has an entry, even an empty one («no mood» on purpose).
   bool knows(String genre) => _entries.containsKey(matchKey(genre));
 
-  /// Whether the entry of [genre] is the user's own, not the shipped one.
-  bool isOwn(String genre) {
-    final key = matchKey(genre);
-    final mine = _entries[key];
-    return mine != null && !_same(mine, MoodTable.defaults()._entries[key]);
-  }
+  /// Whether the user saved the entry of [genre].
+  bool isOwn(String genre) => _own.contains(matchKey(genre));
 
   /// Moods of a genre field that may list several genres.
   Set<Mood> moodsOfAll(Iterable<String> genres) => {
@@ -65,19 +64,28 @@ class MoodTable {
   List<String> get genres => _entries.keys.toList()..sort();
 
   /// A copy where [genre] has [moods] (an empty set means «no mood» on purpose).
-  MoodTable withMoods(String genre, Set<Mood> moods) =>
-      MoodTable._({..._entries, matchKey(genre): Set.unmodifiable(moods)});
+  MoodTable withMoods(String genre, Set<Mood> moods) {
+    final key = matchKey(genre);
+    return MoodTable._({..._entries, key: Set.unmodifiable(moods)}, {..._own, key});
+  }
+
+  /// A copy where [genres] are back as shipped.
+  MoodTable without(Iterable<String> genres) {
+    final base = MoodTable.defaults()._entries;
+    final out = {..._entries};
+    final keys = {for (final g in genres) matchKey(g)};
+    for (final key in keys) {
+      final shipped = base[key];
+      shipped == null ? out.remove(key) : out[key] = shipped;
+    }
+    return MoodTable._(out, _own.difference(keys));
+  }
 
   /// User changes only: `{genre: [mood names]}`.
-  String toJsonString() {
-    final base = MoodTable.defaults()._entries;
-    final diff = {
-      for (final e in _entries.entries)
-        if (!_same(e.value, base[e.key]))
-          e.key: [for (final m in e.value) m.name],
-    };
-    return jsonEncode(diff);
-  }
+  String toJsonString() => jsonEncode({
+    for (final e in _entries.entries)
+      if (_own.contains(e.key)) e.key: [for (final m in e.value) m.name],
+  });
 
   /// Defaults plus the changes in [raw]; unreadable data means the defaults.
   factory MoodTable.fromJsonString(String? raw) {
@@ -97,7 +105,9 @@ class MoodTable {
         if (names.isNotEmpty && moods.isEmpty) {
           continue; // only unknown names: not «no mood»
         }
-        t._entries[matchKey('${e.key}')] = Set.unmodifiable(moods);
+        final key = matchKey('${e.key}');
+        t._entries[key] = Set.unmodifiable(moods);
+        t._own.add(key);
       }
     } on FormatException catch (e) {
       AppLog.w('mood table unreadable, back to the defaults', e);
@@ -105,7 +115,4 @@ class MoodTable {
     }
     return t;
   }
-
-  static bool _same(Set<Mood> a, Set<Mood>? b) =>
-      b != null && a.length == b.length && a.containsAll(b);
 }

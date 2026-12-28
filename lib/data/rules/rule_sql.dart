@@ -8,6 +8,7 @@ import '../repositories/enrich_filter_queries.dart';
 import '../../core/tags/tag_reader.dart' show splitGenres;
 import '../../l10n/genre_names.dart' show genreIdsNamed;
 import 'rule_ast.dart';
+import 'rule_country.dart' show creditedKey;
 
 const _dayMs = 86400000;
 
@@ -175,9 +176,13 @@ String _in(RuleIn e, List<Variable> vars, Map<String, List<String>> ca) {
         'EXISTS (SELECT 1 FROM track_enrich e WHERE e.track_id = tracks.id '
         'AND TRIM(${labelSql()}) COLLATE NOCASE IN $marks)',
       );
+    case RuleField.artist:
+      // The whole credit, or one of the artists in it (resolved by `countryArtistsOf`).
+      final whole = 'TRIM(artist) COLLATE NOCASE IN ${_jsonList(values, vars)}';
+      final spelled = [for (final v in values) ...?ca[creditedKey(v)]];
+      return _leaf('$whole OR artist IN ${_jsonList(spelled, vars)}');
     default:
       final column = switch (e.field) {
-        RuleField.artist => 'artist',
         RuleField.album => 'album',
         RuleField.albumArtist => 'album_artist',
         _ => 'format',

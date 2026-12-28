@@ -7942,5 +7942,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistMoodInherited": "Ereditati da {genre}",
+  "@daylistMoodInherited": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistMoodRestore": "Valori di serie"
 }

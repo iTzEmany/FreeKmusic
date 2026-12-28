@@ -248,6 +248,7 @@ List<({String name, String sep})> splitArtists(String artist) {
   }
 
   for (final m in artistSplit.allMatches(artist)) {
+    if (thousandsComma.matchAsPrefix(artist, m.start) != null) continue;
     add(artist.substring(pos, m.start), m.group(0)!);
     pos = m.end;
   }

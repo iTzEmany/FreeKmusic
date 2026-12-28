@@ -19437,6 +19437,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'«{name}» esiste già. Per metterli insieme usa «Unisci».'**
   String genreRenameTaken(String name);
+
+  /// No description provided for @daylistMoodInherited.
+  ///
+  /// In it, this message translates to:
+  /// **'Ereditati da {genre}'**
+  String daylistMoodInherited(String genre);
+
+  /// No description provided for @daylistMoodRestore.
+  ///
+  /// In it, this message translates to:
+  /// **'Valori di serie'**
+  String get daylistMoodRestore;
 }
 
 class _AppLocalizationsDelegate

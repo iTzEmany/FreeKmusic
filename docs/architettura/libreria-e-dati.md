@@ -168,6 +168,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - Smart playlist: `rules` salvate in forma canonica, `sort`, `limitCount`. La lista si calcola al volo con `watchByRules`. Il linguaggio delle regole è lo stesso della casella di ricerca.
 - «Da Shazam»: `kShazamPlaylistName` in `providers/shazam_providers.dart`; `ShazamInbox.add(ShazamShare)` restituisce `ShazamAdded/Duplicate/NotFound/Retry`; impostazione `shazamPlaylistUuid` (`shazamAutoDownload` è tolta dalla fase 182, in `kRetiredSettingKeys`).
 - Daylist: `daylist_builder` compone per fasce (`daylist_slots`) e salva in `daylist.json` (`daylist_store`). Dalla fase 231 la parte propria è un'estrazione pesata (radice degli ascolti nella fascia) dai primi 150 brani, con penalità decrescente sui brani delle ultime 5 daylist (`recent` in `daylist.json`, mantenuto da `clear(keepRecent: true)` ma tolto da `clear()`), ~15% di «riscoperte» (brani fermi da 60 giorni) e 5 semi estratti fra i primi 20; il seme casuale è derivato dalla fine della fascia finché la daylist non è salvata (D-474). Sovrapposizione fra due daylist consecutive ≤ 30% (`daylist_variety_test`).
+- Daylist e generi (fase 274, D-1440..D-1444): nome, chip, varietà, semi e affini usano il genere mostrato del brano (`daylist_genres.dart`; il tag se il brano non ne ha uno calcolato). `daylist.json` salva nel nome le chiavi `g:<id>` (o il tag com'è), tradotte a schermo con le rinomine; un file vecchio si legge com'è. Preferiti ed evitati restano testo (`daylistChoiceLabel` li legge); gli umori si chiedono a `moodsShown`, lo stile senza umori propri eredita il genere.
 
 ### Segno «+»/spunta (fase 270)
 `ui/widgets/library_mark_actions.dart` è l'unico punto che salva e toglie dal segno. «+» su un brano: come il vecchio «Salva in libreria» (in modalità dispositivo scarica); su un album o una playlist intera salva senza scaricare. La spunta toglie il flag «salvato» e, per un brano in streaming, anche il cuore (`TrackOps.removeStream`: Preferiti elenca solo le righe salvate, i player non devono restare col cuore pieno); playlist e ascolti restano; il file va via solo se l'app l'ha scaricato e passa da `FreeSpaceService` (con conferma): il brano in riproduzione, il file cambiato o una scansione in corso lo trattengono, e il brano resta com'era. «Annulla» rimette il brano in Libreria e il cuore con la sua data, **non** il file cancellato. Un file dell'utente non si tocca: la spunta è solo un segno.
@@ -261,8 +262,8 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 
 Dalle vecchie trappole (archivio `../storico/gotchas.md`):
 
-- `lower()` di SQLite è solo ASCII, quello di Dart no: confrontare con `lower(trim(?))` su entrambi i lati. Anche `trim()` di SQLite toglie solo gli spazi: per le chiavi delle statistiche c'è `_artistKeySql` (i caratteri di `trim()` di Dart).
-- Gli artisti della libreria sono raggruppati per credito completo (`creditedArtists`, D-95).
+- `lower()` di SQLite è solo ASCII, quello di Dart no: confrontare con `lower(trim(?))` su entrambi i lati. Anche `trim()` di SQLite toglie solo gli spazi: per le chiavi degli artisti si usa `creditKey` in Dart.
+- Gli artisti della libreria sono i singoli artisti accreditati (D-1436, D-1437): `tracks.artist` resta il testo com'è; `LibraryCredits` (`core/artist_credits.dart`) lo divide in Dart conoscendo tutti i crediti visibili, e `LibraryQueries` somma le righe per artista. L'ultimo costruito si riusa finché i crediti distinti non cambiano (ogni ascolto riscrive `tracks`). La virgola delle migliaia («10,000 Maniacs») non separa. La chiave è `creditKey` (un solo nome, `lower` ASCII). Chi filtra per artista passa dai crediti che lo nominano (`json_each`), mai da `artist = chiave`. Lo stesso divisore serve ai collegamenti (`creditedArtists`), alle classifiche, a «artista è» e all'elenco del filtro. `artistKey` (primo artista, formato salvato) è un'altra cosa e non cambia.
 - `CoverStore.saveFromBytes` salva sotto `sha1(key)`: non aspettarsi `manual:` nel DB.
 - Mai passare file grandi come `Uint8List` su un MethodChannel: usare `saveFileAt` (canale `codecore/save`).
 - I segreti Jam stanno in `jam_secrets.json` su desktop.
@@ -277,7 +278,7 @@ Link a `../decisioni.md`:
 - D-24: la UI non tocca il DB.
 - D-79 / D-83: lo streaming conta nello storico ma non nei blocchi Home.
 - D-81: cache degli stream e righe ombra.
-- D-95: artisti raggruppati per credito completo.
+- D-1436, D-1437: un artista per voce, i crediti si dividono (superano D-95).
 - D-435 / D-470: `followed` dei podcast.
 - D-524: le playlist accettano righe ombra (kind 2).
 - D-539: rinomina; i nomi interni `codecore` restano.

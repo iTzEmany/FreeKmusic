@@ -12,6 +12,7 @@ import '../../l10n/l10n_ext.dart';
 import '../../providers/settings_providers.dart' show settingsProvider;
 import '../theme/tokens.dart';
 import 'alpha_scroller.dart';
+import 'clip_under_pinned.dart';
 import 'show_msg.dart' show showMsgOn;
 import 'keep_offline_action.dart';
 import 'offline_choice.dart';
@@ -160,18 +161,20 @@ class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
           ),
           actions: widget.barActions,
         ),
-        SliverToBoxAdapter(
-          child: CollectionHeader(
-            cover: widget.cover,
-            name: widget.name,
-            subtitle: widget.subtitle,
-            meta: widget.meta,
-            extra: widget.extra,
-            actions: actions,
+        ...clipUnderPinned([
+          SliverToBoxAdapter(
+            child: CollectionHeader(
+              cover: widget.cover,
+              name: widget.name,
+              subtitle: widget.subtitle,
+              meta: widget.meta,
+              extra: widget.extra,
+              actions: actions,
+            ),
           ),
-        ),
-        ...widget.slivers,
-        SliverToBoxAdapter(child: SizedBox(height: 24 + context.dockInset)),
+          ...widget.slivers,
+          SliverToBoxAdapter(child: SizedBox(height: 24 + context.dockInset)),
+        ]),
       ],
     );
     return Scaffold(

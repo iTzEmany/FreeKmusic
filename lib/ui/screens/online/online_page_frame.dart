@@ -7,6 +7,7 @@ import '../../../providers/ui_providers.dart' show listenReload;
 import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/activity_button.dart';
+import '../../widgets/clip_under_pinned.dart';
 import '../../widgets/page_frame.dart';
 import 'online_selection_scope.dart';
 import 'online_song_row.dart';
@@ -60,8 +61,10 @@ class OnlinePageFrame extends ConsumerWidget {
             const SizedBox(width: CcDims.gap8),
           ],
         ),
-        ...slivers,
-        SliverToBoxAdapter(child: SizedBox(height: 24 + context.dockInset)),
+        ...clipUnderPinned([
+          ...slivers,
+          SliverToBoxAdapter(child: SizedBox(height: 24 + context.dockInset)),
+        ]),
       ],
     );
     final body = PageFrame(

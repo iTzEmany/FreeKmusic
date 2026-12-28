@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/daylist_providers.dart';
+import '../../../providers/genre_list_providers.dart' show genreRulesProvider;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/play_buttons.dart';
@@ -22,7 +23,8 @@ class DaylistCard extends ConsumerWidget {
     final l = context.l10n;
     final cc = context.cc;
     final text = Theme.of(context).textTheme;
-    final name = daylistName(l, d.slotIndex, d.result.genres);
+    final rules = ref.watch(genreRulesProvider).value ?? const {};
+    final name = daylistName(l, d.slotIndex, d.result.genres, rules);
     final time = daylistHour(d.nextChange.hour);
     final count = d.result.items.length;
     final covers = playlistCoverKeys(null, [

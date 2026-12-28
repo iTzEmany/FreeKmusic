@@ -6913,5 +6913,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistMoodInherited": "Heredados de {genre}",
+  "@daylistMoodInherited": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistMoodRestore": "Valores por defecto"
 }

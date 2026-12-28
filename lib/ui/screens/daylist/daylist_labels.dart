@@ -1,6 +1,11 @@
 import '../../../core/artist_key.dart' show matchKey;
+import '../../../core/genres/genre_table.dart';
+import '../../../data/db/app_database.dart' show GenreRule;
 import '../../../l10n/app_localizations.dart';
+import '../../../l10n/genre_names.dart';
 import '../../../core/daylist/mood_table.dart';
+import '../../../services/daylist/daylist_genres.dart' show kGenreKey;
+import '../../../services/daylist/daylist_taste.dart' show genreNames;
 
 /// Name of the slot at [i] (0 early morning ... 7 late night).
 String daylistSlotName(AppLocalizations l, int i) => switch (i) {
@@ -27,10 +32,31 @@ String daylistMoodName(AppLocalizations l, Mood m) => switch (m) {
 String daylistHour(int h) => '${(h % 24).toString().padLeft(2, '0')}:00';
 
 /// The slot name and up to 3 genres, joined by commas (D-440).
-String daylistName(AppLocalizations l, int slotIndex, List<String> genres) => [
+String daylistName(
+  AppLocalizations l,
+  int slotIndex,
+  List<String> genres, [
+  Map<String, GenreRule> rules = const {},
+]) => [
   daylistSlotName(l, slotIndex),
-  ...genres.take(3).map(genreDisplay),
+  ...{for (final g in genres.take(3)) daylistGenreLabel(l, g, rules)},
 ].join(', ');
+
+/// A genre of a daylist: a computed one reads as in Libreria › Generi, a tag as spelled.
+String daylistGenreLabel(AppLocalizations l, String g, [Map<String, GenreRule> rules = const {}]) {
+  if (!g.startsWith(kGenreKey)) return genreDisplay(g);
+  final id = g.substring(kGenreKey.length);
+  return genreLabelOf(l, id, rules[id]?.name);
+}
+
+/// A saved «preferito» or «evitato»: the genre's or style's name when it stands for one, else as written.
+String daylistChoiceLabel(AppLocalizations l, String saved, MoodTable table, Map<String, GenreRule> rules) {
+  final key = matchKey(saved);
+  final id = [...kBigGenres.keys, ...kStyles.keys]
+      .where((id) => id != kOtherGenre && genreNames(id, rules[id]?.name, table).names.contains(key))
+      .firstOrNull;
+  return id == null ? genreDisplay(saved) : genreLabelOf(l, id, rules[id]?.name);
+}
 
 const _genreNames = {
   'bossa nova': 'Bossa nova',

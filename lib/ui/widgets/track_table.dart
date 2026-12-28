@@ -194,21 +194,23 @@ class TrackTable extends StatelessWidget {
                   TrackTableHeader(compact: compact, sort: sort, onSort: onSort),
                 ),
               ),
-            EntranceScope(
-              child: SliverFixedExtentList(
-                itemExtent: extent,
-                delegate: SliverChildBuilderDelegate(
-                  childCount: tracks.length,
-                  (_, i) => EnterOnce(
-                    index: i,
-                    child: LiveTrackRow(
-                      track: tracks[i],
-                      compact: compact,
-                      selection: selection,
-                      index: i + 1,
-                      artistColumn: true,
-                      lead: lead?.call(tracks[i]),
-                      onTap: () => onPlay(tracks[i], i),
+            SliverClipRect(
+              sliver: EntranceScope(
+                child: SliverFixedExtentList(
+                  itemExtent: extent,
+                  delegate: SliverChildBuilderDelegate(
+                    childCount: tracks.length,
+                    (_, i) => EnterOnce(
+                      index: i,
+                      child: LiveTrackRow(
+                        track: tracks[i],
+                        compact: compact,
+                        selection: selection,
+                        index: i + 1,
+                        artistColumn: true,
+                        lead: lead?.call(tracks[i]),
+                        onTap: () => onPlay(tracks[i], i),
+                      ),
                     ),
                   ),
                 ),

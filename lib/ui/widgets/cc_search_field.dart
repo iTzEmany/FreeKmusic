@@ -273,6 +273,7 @@ bool shortViewport(BuildContext context, double height) =>
     height < CcDims.shortViewport * MediaQuery.textScalerOf(context).scale(1);
 
 /// The search of a sliver page: pinned under the title, or scrolling away on a short viewport.
+/// It paints no background: the page wraps the slivers after it in `clipUnderPinned`.
 class PageSearchSliver extends StatefulWidget {
   const PageSearchSliver({super.key, required this.child});
 
@@ -293,7 +294,7 @@ class _PageSearchSliverState extends State<PageSearchSliver> {
       final child = KeyedSubtree(key: _key, child: widget.child);
       return shortViewport(context, constraints.viewportMainAxisExtent)
           ? SliverToBoxAdapter(child: child)
-          : PinnedHeaderSliver(child: ColoredBox(color: Theme.of(context).canvasColor, child: child));
+          : PinnedHeaderSliver(child: child);
     },
   );
 }

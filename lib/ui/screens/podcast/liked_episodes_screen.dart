@@ -18,6 +18,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
+import '../../widgets/clip_under_pinned.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/favorite_actions.dart';
@@ -149,20 +150,22 @@ class _LikedEpisodesScreenState extends ConsumerState<LikedEpisodesScreen> {
                   onQuery: (v) => setState(() => _text = v),
                 ),
               ),
-            ...sliverStates(
-              value: liked,
-              onRetry: () => ref.invalidate(likedEpisodesProvider),
-              isEmpty: (rows) => rows.isEmpty,
-              empty: () => EmptyState(
-                icon: Icons.favorite_border_rounded,
-                message: l.podcastLikedEmpty,
-                help: l.podcastLikedEmptyHelp,
-                actionLabel: l.podcastSearchLens,
-                onAction: () => ShellNav.showSearch(context, ref, section: SearchSection.podcast),
+            ...clipUnderPinned([
+              ...sliverStates(
+                value: liked,
+                onRetry: () => ref.invalidate(likedEpisodesProvider),
+                isEmpty: (rows) => rows.isEmpty,
+                empty: () => EmptyState(
+                  icon: Icons.favorite_border_rounded,
+                  message: l.podcastLikedEmpty,
+                  help: l.podcastLikedEmptyHelp,
+                  actionLabel: l.podcastSearchLens,
+                  onAction: () => ShellNav.showSearch(context, ref, section: SearchSection.podcast),
+                ),
+                data: _list,
               ),
-              data: _list,
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
+              SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
+            ]),
           ],
         ),
       ),

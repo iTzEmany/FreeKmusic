@@ -7123,5 +7123,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistMoodInherited": "Hérités de {genre}",
+  "@daylistMoodInherited": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistMoodRestore": "Valeurs par défaut"
 }

@@ -321,18 +321,60 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Genere e umore'));
       await tester.pumpAndSettle();
-      expect(find.text('20 di 20 generi'), findsOneWidget);
+      expect(find.text('17 di 17 generi'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('daylist-genre-search')),
         'jaz',
       );
       await tester.pumpAndSettle();
-      expect(find.text('1 di 20 generi'), findsOneWidget);
+      expect(find.text('1 di 17 generi'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('daylist-genre-jazz-energetic')),
       );
       await tester.pumpAndSettle();
       expect(h.store.readMoodTable().moodsOf('jazz'), contains(Mood.energetic));
+      await h.dispose(tester);
+    });
+
+    testWidgets('mood table: a style inherits its genre until it has its own moods', (tester) async {
+      await open(tester);
+      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Genere e umore'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('daylist-genre-search')), 'cool jazz');
+      await tester.pumpAndSettle();
+      expect(find.text('Ereditati da Jazz'), findsOneWidget);
+      expect(find.byKey(const ValueKey('daylist-genre-jazz.swing-calm')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('daylist-genre-jazz.cool-calm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ereditati da Jazz'), findsNothing);
+      expect(h.store.readMoodTable().moodsOf('cool jazz'), contains(Mood.calm));
+      expect(h.store.readMoodTable().moodsOf('jazz'), isNot(contains(Mood.calm)));
+      await tester.tap(find.byKey(const ValueKey('daylist-genre-jazz.cool-restore')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ereditati da Jazz'), findsOneWidget);
+      expect(h.store.readMoodTable().knows('cool jazz'), isFalse);
+      await h.dispose(tester);
+    });
+
+    testWidgets('slot editor: the picker opens a big genre on its styles; an old saved choice keeps a name', (tester) async {
+      await open(tester);
+      await tester.tap(find.byKey(const ValueKey('daylist-slot-5')));
+      await tester.pumpAndSettle();
+      // Saved before the update: «lo-fi» reads as the style, «soul» as written.
+      expect(find.byKey(const ValueKey('daylist-prefer-lo-fi')), findsOneWidget);
+      expect(find.text('Lo-fi'), findsOneWidget);
+      expect(find.text('Soul'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('daylist-add-prefer')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Rock'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Rock'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Grunge'), 100, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Grunge'));
+      await tester.pumpAndSettle();
+      expect(h.store.readDaylistConfig().slots[5].prefer, {'lo-fi', 'jazz', 'soul', 'grunge'});
       await h.dispose(tester);
     });
   });

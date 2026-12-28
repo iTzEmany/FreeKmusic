@@ -17,6 +17,7 @@ import '../../widgets/alpha_scroller.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
+import '../../widgets/clip_under_pinned.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
@@ -323,9 +324,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               ),
             ),
           ),
-          SliverToBoxAdapter(child: _belowCalendar(month, today)),
         ],
-        ..._list(blocks, today),
+        ...clipUnderPinned([
+          if (!searching) SliverToBoxAdapter(child: _belowCalendar(month, today)),
+          ..._list(blocks, today),
+        ]),
       ],
     );
   }

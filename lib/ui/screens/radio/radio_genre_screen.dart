@@ -9,6 +9,7 @@ import '../../../providers/radio_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
+import '../../widgets/clip_under_pinned.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/offline_row.dart';
 import '../../widgets/page_frame.dart';
@@ -100,15 +101,17 @@ class _RadioGenreScreenState extends ConsumerState<RadioGenreScreen> {
                     onQuery: (q) => setState(() => _filter = q),
                   ),
                 ),
-                const SliverToBoxAdapter(child: OfflineRow()),
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: CcDims.margin),
-                    child: Align(alignment: AlignmentDirectional.centerStart, child: RadioOnlyCountryChip()),
+                ...clipUnderPinned([
+                  const SliverToBoxAdapter(child: OfflineRow()),
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: CcDims.margin),
+                      child: Align(alignment: AlignmentDirectional.centerStart, child: RadioOnlyCountryChip()),
+                    ),
                   ),
-                ),
-                ..._stations(context, ref.watch(genre), genre, name),
-                SliverToBoxAdapter(child: SizedBox(height: CcDims.gap24 + context.dockInset)),
+                  ..._stations(context, ref.watch(genre), genre, name),
+                  SliverToBoxAdapter(child: SizedBox(height: CcDims.gap24 + context.dockInset)),
+                ]),
               ],
             ),
           ),

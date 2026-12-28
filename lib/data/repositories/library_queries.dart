@@ -1,6 +1,10 @@
 
+import 'dart:convert';
+
 import 'track_trim.dart';
 import 'package:drift/drift.dart';
+
+import '../../core/artist_credits.dart';
 
 import '../db/app_database.dart';
 import 'light_tracks.dart';
@@ -67,7 +71,7 @@ class ArtistSummary {
     this.durationMs = 0,
   });
 
-  final String key; // lowercase trimmed; '' = unknown artist
+  final String key; // creditKey of one artist; '' = unknown artist
   final String? name;
   final int trackCount, albumCount;
 
@@ -142,6 +146,51 @@ final lastPlayPerContextSql =
     "WHERE p.played_at >= ? AND t.missing = 0 AND t.ignored = 0 AND ${libraryRowSql('t')} "
     'GROUP BY p.context';
 
+/// The sums of one artist over the rows of its credits.
+class _ArtistGroup {
+  String? name;
+  int tracks = 0, added = 0, plays = 0, duration = 0;
+  int? lastPlayed;
+  final albums = <String>{};
+  final covers = <String, int>{};
+
+  void add(QueryRow r, String? spelled) {
+    if (spelled != null && (name == null || spelled.compareTo(name!) < 0)) name = spelled;
+    tracks += r.read<int>('n');
+    albums.add(r.read<String>('album_key'));
+    final cover = r.read<String?>('cover_key');
+    if (cover != null) covers[cover] = (covers[cover] ?? 0) + (r.read<int?>('hand') ?? 0);
+    final at = r.read<int?>('last_played');
+    if (at != null && at > (lastPlayed ?? -1)) lastPlayed = at;
+    final when = r.read<int?>('added') ?? 0;
+    if (when > added) added = when;
+    plays += r.read<int?>('plays') ?? 0;
+    duration += r.read<int?>('duration') ?? 0;
+  }
+
+  /// The most present cover, the lowest key on a tie.
+  String? get _cover {
+    String? best;
+    for (final e in covers.entries) {
+      final n = best == null ? -1 : covers[best]!;
+      if (e.value > n || (e.value == n && e.key.compareTo(best!) < 0)) best = e.key;
+    }
+    return best;
+  }
+
+  ArtistSummary summary(String key) => ArtistSummary(
+        key: key,
+        name: name,
+        trackCount: tracks,
+        albumCount: albums.length,
+        coverKey: _cover,
+        lastPlayedAt: lastPlayed,
+        addedAt: added,
+        playCount: plays,
+        durationMs: duration,
+      );
+}
+
 class LibraryQueries {
   LibraryQueries(this._db);
 
@@ -159,107 +208,92 @@ class LibraryQueries {
         .map((rows) => rows.map(_album).toList());
   }
 
+  static final _visibleSql = 'missing = 0 AND ignored = 0 AND ${libraryRowSql()}';
+
+  Selectable<QueryRow> get _creditRows => _db.customSelect(libraryCreditsSql(), readsFrom: {_db.tracks});
+
+  /// Who is who in the credits of the visible library.
+  Future<LibraryCredits> libraryCredits() async =>
+      LibraryCredits([for (final r in await _creditRows.get()) r.read<String>('a')]);
+
+  /// The credits naming the artist [key], as a JSON list (no variable limit). A key that is no
+  /// single artist (an old «A, B» one) finds the credit written so.
+  static String _creditsOf(String key, List<QueryRow> rows) {
+    final all = [for (final r in rows) r.read<String>('a')];
+    final credits = LibraryCredits(all);
+    var found = [for (final c in all) if (credits.namesOf(c).any((n) => creditKey(n) == key)) c];
+    if (found.isEmpty) found = [for (final c in all) if (creditKey(c) == key) c];
+    return jsonEncode(found);
+  }
+
+  static const _byCredits = "COALESCE(artist, '') IN (SELECT value FROM json_each(?))";
+
   Stream<List<AlbumSummary>> watchArtistAlbums(String artistKey) {
-    return _db
-        .customSelect(
-          '$albumSelectSql WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} AND album_key IN ('
-          "SELECT album_key FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} AND lower(trim(COALESCE(artist, ''))) = ?) "
-          'GROUP BY album_key ORDER BY year DESC, album COLLATE NOCASE',
-          variables: [Variable<String>(artistKey)],
-          readsFrom: {_db.tracks},
-        )
-        .watch()
-        .map((rows) => rows.map(_album).toList());
+    return _creditRows.watch().asyncMap((credits) async {
+      final rows = await _db.customSelect(
+        '$albumSelectSql WHERE $_visibleSql AND album_key IN ('
+        'SELECT album_key FROM tracks WHERE $_visibleSql AND $_byCredits) '
+        'GROUP BY album_key ORDER BY year DESC, album COLLATE NOCASE',
+        variables: [Variable<String>(_creditsOf(artistKey, credits))],
+      ).get();
+      return rows.map(_album).toList();
+    });
   }
 
-  /// Artists grouped by lower-cased name. The cover is the one most present
-  /// among the artist's tracks, found in a single pass (a per-artist subquery
-  /// scanned the whole table once per artist: 5 s at 50 000 tracks).
-  Stream<List<ArtistSummary>> watchArtists({LibraryFilter filter = LibraryFilter.all}) {
-    return _db
-        .customSelect(
-          '''
-WITH cov AS (
-  SELECT lower(trim(COALESCE(artist, ''))) AS k, cover_key, SUM(cover_source < 2) AS n
-  FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql(null, filter)} AND cover_key IS NOT NULL GROUP BY k, cover_key
-),
-best AS (
-  SELECT k, cover_key FROM (
-    SELECT k, cover_key,
-      ROW_NUMBER() OVER (PARTITION BY k ORDER BY n DESC, cover_key) AS rn
-    FROM cov
-  ) WHERE rn = 1
-)
-SELECT g.k AS k, g.name AS name, g.track_count AS track_count,
-  g.album_count AS album_count, g.last_played AS last_played,
-  g.added AS added, g.plays AS plays, g.duration AS duration,
-  best.cover_key AS cover_key
-FROM (
-  SELECT lower(trim(COALESCE(artist, ''))) AS k, MIN(artist) AS name,
-    COUNT(*) AS track_count, COUNT(DISTINCT album_key) AS album_count,
-    MAX(last_played_at) AS last_played, MAX(added_at) AS added,
-    SUM(CASE WHEN ${statsIncludedSql()} THEN play_count ELSE 0 END) AS plays, SUM(${playedDurationSql()}) AS duration
-  FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql(null, filter)} GROUP BY k
-) g
-LEFT JOIN best ON best.k = g.k
-ORDER BY g.k COLLATE NOCASE
+  /// One row per raw credit, album and cover: [_artists] splits and merges them.
+  Selectable<QueryRow> _artistRows(LibraryFilter filter) => _db.customSelect(
+        '''
+SELECT artist, album_key, cover_key, SUM(cover_source < 2) AS hand, COUNT(*) AS n,
+  MAX(last_played_at) AS last_played, MAX(added_at) AS added,
+  SUM(CASE WHEN ${statsIncludedSql()} THEN play_count ELSE 0 END) AS plays, SUM(${playedDurationSql()}) AS duration
+FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql(null, filter)}
+GROUP BY artist, album_key, cover_key
 ''',
-          readsFrom: {_db.tracks},
-        )
-        .watch()
-        .map((rows) => [
-              for (final r in rows)
-                ArtistSummary(
-                  key: r.read<String>('k'),
-                  name: r.read<String?>('name'),
-                  trackCount: r.read<int>('track_count'),
-                  albumCount: r.read<int>('album_count'),
-                  coverKey: r.read<String?>('cover_key'),
-                  lastPlayedAt: r.read<int?>('last_played'),
-                  addedAt: r.read<int?>('added') ?? 0,
-                  playCount: r.read<int?>('plays') ?? 0,
-                  durationMs: r.read<int?>('duration') ?? 0,
-                ),
-            ]);
+        readsFrom: {_db.tracks},
+      );
+
+  /// A [filter] hides tracks, not who is in the library: the split reads all the credits.
+  Future<List<ArtistSummary>> _artists(List<QueryRow> rows, LibraryFilter filter) async {
+    final credits = filter == LibraryFilter.all
+        ? LibraryCredits([for (final r in rows) r.read<String?>('artist')])
+        : await libraryCredits();
+    final groups = <String, _ArtistGroup>{};
+    for (final r in rows) {
+      final raw = r.read<String?>('artist');
+      for (final name in credits.namesOf(raw)) {
+        (groups[creditKey(name)] ??= _ArtistGroup()).add(r, raw == null ? null : name);
+      }
+    }
+    return [for (final k in groups.keys.toList()..sort()) groups[k]!.summary(k)];
   }
 
-  /// The library artist called [name] (SQL `lower` on both sides, so the key
-  /// is the one of [watchArtists]); null when no visible library track has it. No cover.
+  /// One entry per credited artist: a duet counts for both. The cover is the
+  /// one most present among the artist's tracks.
+  Stream<List<ArtistSummary>> watchArtists({LibraryFilter filter = LibraryFilter.all}) =>
+      _artistRows(filter).watch().asyncMap((rows) => _artists(rows, filter));
+
+  /// [watchArtists] of the whole library, once.
+  Future<List<ArtistSummary>> artists() async =>
+      _artists(await _artistRows(LibraryFilter.all).get(), LibraryFilter.all);
+
+  /// The library artist called [name]; null when no visible library track credits it.
   Future<ArtistSummary?> artistNamed(String name) async {
-    final r = await _db
-        .customSelect(
-          "SELECT MIN(lower(trim(COALESCE(artist, '')))) AS k, MIN(artist) AS name, "
-          'COUNT(*) AS n, COUNT(DISTINCT album_key) AS albums '
-          'FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} '
-          "AND lower(trim(COALESCE(artist, ''))) = lower(trim(?))",
-          variables: [Variable<String>(name)],
-          readsFrom: {_db.tracks},
-        )
-        .getSingle();
-    final n = r.read<int>('n');
-    if (n == 0) return null;
-    return ArtistSummary(
-      key: r.read<String>('k'),
-      name: r.read<String?>('name'),
-      trackCount: n,
-      albumCount: r.read<int>('albums'),
-    );
+    final key = creditKey(name);
+    return (await artists()).where((a) => a.key == key).firstOrNull;
   }
 
-  /// Every track of an artist (same grouping key as [watchArtists]), by
+  /// Every track crediting the artist (key as in [watchArtists]), by
   /// album, then disc and track number.
   Stream<List<Track>> watchArtistTracks(String artistKey) {
-    return _db
-        .customSelect(
-          'SELECT ${lightTrackColumns(_db)} FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} '
-          "AND lower(trim(COALESCE(artist, ''))) = ? "
-          'ORDER BY album COLLATE NOCASE, disc_number, track_number, '
-          'title COLLATE NOCASE',
-          variables: [Variable<String>(artistKey)],
-          readsFrom: {_db.tracks},
-        )
-        .watch()
-        .map((rows) => [for (final r in rows) _db.tracks.map(r.data)]);
+    return _creditRows.watch().asyncMap((credits) async {
+      final rows = await _db.customSelect(
+        'SELECT ${lightTrackColumns(_db)} FROM tracks WHERE $_visibleSql AND $_byCredits '
+        'ORDER BY album COLLATE NOCASE, disc_number, track_number, '
+        'title COLLATE NOCASE',
+        variables: [Variable<String>(_creditsOf(artistKey, credits))],
+      ).get();
+      return [for (final r in rows) _db.tracks.map(r.data)];
+    });
   }
 
   /// The latest play of each `Plays.context` value of the last 90 days (the
