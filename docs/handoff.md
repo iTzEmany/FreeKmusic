@@ -1,5 +1,5 @@
 # Handoff
-Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. Nessun refactor aperto. Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. **Refactor aperto**: «album-daylist-importa-dispositivi», fasi 276–280 ([`fasi/README.md`](fasi/README.md)). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente
 **Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note pronte in `release-notes/1.12.0.md` (il numero è da confermare).
@@ -47,8 +47,10 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 - Debiti: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md).
 
 ## Prossima sessione
-Scelto dall’utente il 28/12: mockup delle schermate mai ridisegnate (album e artista, Daylist, importazione e pulizia, dispositivi e condivisione). Altri passi, in ordine consigliato: versione con i generi (numero da scegliere, note pronte in `release-notes/1.12.0.md`); i difetti che escono dall'uso vero; i debiti in [`prossimi-lavori.md`](prossimi-lavori.md); le idee in [`ideas.md`](ideas.md). Chat nuova nella cartella del progetto, per esempio:
+Refactor dell'aspetto di album e artista, Daylist, importazione e pulizia, dispositivi e condivisione: piano pronto, codice non toccato. Una chat nuova per fase:
 
 ```
-/kickoff feature <idea>
+/pilot phase 276
 ```
+
+Da sapere: problemi, scelte e test in [`analisi.md`](refactor/album-daylist-importa-dispositivi/analisi.md); aspetto approvato in [`ascolto.html`](mockups/album-daylist-importa-dispositivi/ascolto.html) e [`lavori.html`](mockups/album-daylist-importa-dispositivi/lavori.html); foto di partenza in `mockups/album-daylist-importa-dispositivi/before/`, rifatte con `scripts/shots.sh`. La 1.12.0 (note in `release-notes/1.12.0.md`) esce dopo questo refactor e dopo aver sistemato i test con l'emulatore Android (sopra).

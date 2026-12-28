@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic: dispositivi, importazione, pulizia e Jam</title>
+<link rel="stylesheet" href="../../storico/refactor/libreria-e-ricerca/mockup/base.css">
+<style>
+.top button{min-height:48px;padding:0 18px;border-radius:24px;background:#2A2140;color:#F4F0FA;font-weight:700}
+.top a{color:#D9C8FF;min-height:48px;display:inline-flex;align-items:center}
+.wrap{max-width:none}.flex{gap:28px}figcaption{max-width:360px;font-size:14px}figcaption b{font-size:15px;display:block}figcaption span{font-size:13px}
+figure.wide figcaption{max-width:90ch}
+h2{scroll-margin-top:90px}h3.s{margin:28px 0 8px}
+img.old{width:360px;display:block;border-radius:20px;border:1px solid #2A2140}
+img.oldd{width:640px;display:block;border-radius:10px;border:1px solid #2A2140}
+/* shell */
+.dock{margin:0 8px 8px;border-radius:28px;background:var(--s2);flex:none;overflow:hidden}
+.dock .pbar{background:none}.dock .pbar::before{display:none}.dock .bnav{background:none;border:0}
+.desk .side .lib{display:flex;align-items:center;gap:12px;padding:6px 12px;color:var(--mu);font-size:13px}.desk .side .lib .cover{width:36px;height:36px;border-radius:4px}.desk .side .lib b{display:block;color:var(--tx);font-size:14px}
+.dbar{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:240px 1fr 240px;align-items:center;min-height:80px;background:var(--s1);border-top:1px solid var(--line);padding:0 12px}
+.dbar .mid{display:flex;justify-content:center;align-items:center;gap:6px}.dbar .l{display:flex;gap:10px;align-items:center}.dbar .l .cover{width:44px;height:44px;border-radius:4px}.dbar small{display:block;color:var(--mu)}
+.dbar .r{display:flex;justify-content:flex-end;align-items:center}
+/* state head: sentence + one primary */
+.st{padding:8px 16px 12px;flex:none}.st p{font-weight:800;font-size:calc(19*var(--u));line-height:1.25;letter-spacing:-.01em}
+.st small{display:block;color:var(--mu);font-size:calc(13*var(--u));margin-top:4px}.st .btn{margin-top:12px;width:100%}
+.main .st{padding-left:24px;padding-right:24px}.main .st .btn{width:auto;min-width:240px}
+.foot{flex:none;padding:8px 16px 10px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);background:var(--bg)}
+.foot .btn{width:100%}
+.btn[disabled]{background:var(--s3);color:var(--mu);cursor:default}.btn.s[disabled]{background:none;border-color:var(--line)}
+.btn.sm{padding:6px 16px}
+/* cards */
+.kd{margin:0 16px 12px;border-radius:12px;background:var(--s1);padding:12px;flex:none}
+.sheet .kd{background:var(--s2)}
+.kh{display:flex;align-items:center;gap:12px;min-height:48px;width:100%}
+.kh .av{width:44px;height:44px;border-radius:50%;background:var(--s3);display:grid;place-items:center;flex:none}
+.kh .t,.ln .t{flex:1;min-width:0;overflow-wrap:anywhere}.kh b{display:block;font-weight:700;font-size:calc(16*var(--u))}
+.stt{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:calc(13*var(--u))}
+.stt.on{color:var(--ok)}.stt.bad{color:var(--err)}.stt.ac{color:var(--acs)}
+.stt i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}.stt i.off{background:none;border:2px solid currentColor}
+.stt svg.i{width:16px;height:16px}
+.kd.off{background:none;border:1px dashed var(--fa);color:var(--mu)}.kd.off .kh b{color:var(--mu)}
+.kd>.btn{width:100%;margin-top:10px}
+.acts4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.x2 .acts4{grid-template-columns:1fr}
+.tile{min-height:48px;border-radius:24px;border:1px solid var(--fa);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;padding:4px 10px;text-align:center}
+.ln{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 16px;width:100%;flex:none}.ln+.ln{border-top:1px solid var(--line)}
+.ln b{display:block;font-weight:600;font-size:calc(15*var(--u))}.ln small{display:block;color:var(--mu);font-size:calc(13*var(--u))}
+.ln small.stt{display:flex}.ln small.stt.on{color:var(--ok)}.ln small.stt.bad,.red{color:var(--err)!important}.ln small.stt.ac{color:var(--acs)}
+.ln .cover{width:48px;height:48px;border-radius:4px}.ln>.btn{flex:none}
+.x2 .ln{flex-wrap:wrap}.x2 .ln>.t{min-width:70%}
+.jam2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 4px}.x2 .jam2{grid-template-columns:1fr}
+.sheet.full{max-height:96%;padding-bottom:12px}
+.panel{position:absolute;top:0;right:0;bottom:80px;width:440px;background:var(--s1);z-index:21;overflow:auto;border-left:1px solid var(--line);padding:8px 0}
+.panel .kd{background:var(--s2)}.shade{position:absolute;inset:0;background:#000b;z-index:20}
+.panel h3.t{font-weight:800;font-size:18px;padding:4px 16px}
+/* form */
+.fld{display:block;margin:0 0 10px}.fld span{display:block;font-weight:600;font-size:calc(13*var(--u));margin-bottom:4px}
+.fld input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--fa);background:var(--bg);padding:8px 14px;color:var(--tx);font-size:calc(15*var(--u))}
+.fld small{display:block;color:var(--mu);font-size:calc(12*var(--u));margin-top:4px}
+.kd h2,.sec{font-weight:700;font-size:calc(17*var(--u));margin:0 0 6px;line-height:1.25}
+.sec{padding:12px 16px 2px;margin:0;flex:none}
+.kd>p{color:var(--mu);font-size:calc(13*var(--u));margin-bottom:10px}
+.kd .cand .btn{padding:6px 12px;gap:4px}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--s3);border-top-color:var(--acs);flex:none;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.sw{display:flex;gap:12px;align-items:center;padding:8px 16px;min-height:56px;width:100%}.sw .t{flex:1;font-weight:600}.sw small{display:block;color:var(--mu);font-weight:500;font-size:calc(13*var(--u))}
+.sw i{width:48px;height:28px;border-radius:14px;background:var(--s3);position:relative;flex:none}.sw i::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--mu)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:0 8px;align-items:start}
+/* filters: text only, one line */
+.flt{display:flex;flex-wrap:wrap;gap:0 4px;padding:0 8px;flex:none}
+.flt button{min-height:48px;padding:0 7px;font-weight:600;color:var(--mu);font-size:calc(13.5*var(--u));border-bottom:3px solid transparent}
+.flt button[aria-pressed=true]{color:var(--tx);border-color:var(--ac);font-weight:800}
+.prog{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:var(--ac)}
+/* wanted vs found */
+.want{display:flex;gap:12px;align-items:center}.want .cover{width:48px;height:48px;border-radius:4px}
+.ph0{width:48px;height:48px;border-radius:4px;background:var(--s3);display:grid;place-items:center;flex:none;color:var(--mu)}
+.want b{display:block;font-weight:700;font-size:calc(16*var(--u))}.want small,.cand small{display:block;color:var(--mu);font-size:calc(13*var(--u))}
+.cands{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}.wide2{grid-template-columns:1fr 1fr}
+.cand{display:flex;gap:10px;align-items:center;background:var(--s2);border-radius:8px;padding:8px}
+.cand .cover{width:48px;height:48px;border-radius:4px}.cand .t{flex:1;min-width:0}.cand b{display:block;font-weight:600;font-size:calc(14*var(--u))}
+.cand .btn{flex:none}.x2 .cand{flex-wrap:wrap}
+.diff{color:var(--err)!important;font-weight:700}.same{color:var(--ok)!important;font-weight:700}
+.kf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:4px}
+.big .cover{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}.x2 .pick{grid-template-columns:1fr}
+.pick>div{background:var(--s1);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pick .cover{width:100%;aspect-ratio:1;border-radius:8px}.pick b{font-weight:700;font-size:calc(14*var(--u));line-height:1.25}.pick small{color:var(--mu);font-size:calc(13*var(--u))}
+.pick .btn{margin-top:auto;padding:6px 10px}
+.main .pick{max-width:640px;padding:0 24px}
+.cb{width:48px;height:48px;display:grid;place-items:center;flex:none}.cb i{width:22px;height:22px;border-radius:4px;border:2px solid var(--fa);display:grid;place-items:center}
+.cb[aria-checked=true] i{background:var(--ac);border-color:var(--ac);color:var(--onac)}.cb svg.i{width:18px;height:18px;stroke-width:3}
+.snack{margin:0 8px 8px;background:var(--tx);color:var(--bg);border-radius:8px;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;flex:none;font-weight:600}
+.snack span{flex:1}.snack button{min-height:48px;padding:0 14px;font-weight:800;color:#5B2BBE;text-decoration:underline}
+.qr{width:184px;height:184px;margin:12px auto;display:block;background:#fff;padding:10px}
+.code{text-align:center;font-weight:700;font-size:calc(28*var(--u));letter-spacing:.04em}
+.chipw{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px}.chipw .chip{gap:6px}
+.rng{display:flex;align-items:center;gap:8px;padding:0 16px;min-height:48px}.rng input{flex:1;accent-color:#A06BFF;height:48px}
+body.shot .top{display:none}
+</style></head><body>
+<header class="top"><h1>Dispositivi, importazione, pulizia e Jam</h1><a href="#disp">Dispositivi</a><a href="#sync">Sincronizza</a><a href="#mano">A mano</a><a href="#imp">Importazione</a><a href="#sist">Da sistemare</a><a href="#spot">Da Spotify</a><a href="#pul">Pulizia</a><a href="#jam">Jam</a><button id="tx" aria-pressed="false">Testo al 200% sui telefoni</button></header>
+<main class="wrap" id="m"></main>
+<script src="../../storico/refactor/libreria-e-ricerca/mockup/base.js"></script>
+<script>
+const C=Array.from({length:22},(_,i)=>`../../storico/refactor/desktop-e-coerenza/mockup/covers/c${String(i+1).padStart(2,'0')}.svg`);
+Object.assign(FK.P,{
+ laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',tablet:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>',
+ send:'<path d="M4 12l16-8-5 16-3-6z"/>',sync:'<path d="M19 9a7.5 7.5 0 0 0-13-2M5 15a7.5 7.5 0 0 0 13 2M19 4v5h-5M5 20v-5h5"/>',
+ jam:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 2-5 5-5s5 2 5 5M15 15c3 0 6 1 6 4"/>',
+ qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6"/>',kbd:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.5M11 10h.5M15 10h.5M8 14h8"/>',
+ swap:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',minus:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',addl:'<path d="M4 7h11M4 12h11M4 17h7M18 13v7M14.5 16.5h7"/>',
+ exp:'<path d="M5 14v6h14v-6M12 3v12M7 10l5 5 5-5"/>',shield:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+ vol:'<path d="M4 10h4l5-4v12l-5-4H4zM17 9a4 4 0 0 1 0 6"/>',spk:'<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="15" r="3"/><path d="M12 7v.5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>'});
+/* export = arrow out of a tray (CatalogAction.export, save_alt) */
+FK.P.exp='<path d="M5 11v9h14v-9M12 3v11M8 10l4 4 4-4M9 17h6"/>';
+const {ic,cov,ibt,ph,btn,fig,sheet}=FK;
+const sb=FK.sb;
+const nav=on=>FK.bnav(on);
+const dock=(on=2)=>`<div class="dock"><div class="pbar"><span class="ph0" style="width:40px;height:40px;border-radius:50%">${ic('note','s')}</span><div class="t"><b>Instant Crush</b><small>Daft Punk</small></div>${ibt('play','Riproduci')}</div>${nav(on)}</div>`;
+const phone=({head='',top='',body='',foot='',over='',h=800,on=2,label=''})=>`<div class="scr phone" style="--h:${h}px" ${label?`aria-label="${label}"`:''}>${sb()}${head}${top}<div class="sc">${body}</div>${foot}${dock(on)}${over}</div>`;
+const side=on=>`<aside class="side"><div class="it ${on==0?'on':''}">${ic('home')}Home</div><div class="it">${ic('search')}Cerca</div><div class="it ${on==2?'on':''}">${ic('libr')}La tua libreria</div>${[['Preferiti',3,'6 brani'],['In macchina',0,'12 brani'],['Notte',10,'5 brani']].map(p=>`<div class="lib">${cov(C[p[1]])}<span><b>${p[0]}</b>Playlist di ${p[2]}</span></div>`).join('')}<div style="flex:1"></div><div class="it">${ic('gear')}Impostazioni</div></aside>`;
+const dbar=`<div class="dbar"><div class="l"><span class="ph0">${ic('note','s')}</span><div><b>Instant Crush</b><small>Daft Punk</small></div></div><div class="mid">${ibt('back','Precedente')}${ibt('play','Riproduci')}${ibt('chev','Successivo')}</div><div class="r">${ibt('playlist','Coda')}${ibt('laptop','Dispositivi')}${ibt('vol','Volume')}</div></div>`;
+const desk=({head='',body='',over='',h=720,pw=960,on=2})=>`<div class="scr desk" style="--h:${h}px;--pw:${pw}px">${side(on)}<div class="main"><div class="sc"><div class="page">${head}${body}</div></div></div>${dbar}${over}</div>`;
+const old=(n,d)=>`<figure><img class="${d?'oldd':'old'}" src="before/${d?'desktop':'phone'}_${n}.webp" alt="Schermata di oggi"><figcaption><b>Oggi</b></figcaption></figure>`;
+const f=(h,t,w,wide)=>fig(h,t,w).replace('<figure>',wide?'<figure class="wide">':'<figure>');
+const flex=(...a)=>`<div class="flex">${a.join('')}</div>`;
+const sec=(id,t,...rows)=>`<section aria-labelledby="${id}"><h2 id="${id}">${t}</h2>${rows.join('')}</section>`;
+const st=(p,small='',b='')=>`<div class="st" role="status"><p>${p}</p>${small?`<small>${small}</small>`:''}${b}</div>`;
+const stt=(txt,c='',dot='')=>`<span class="stt ${c}">${dot?`<i class="${dot=='off'?'off':''}"></i>`:''}${txt}</span>`;
+
+/* ---------- 1. devices ---------- */
+const tile=(i,l,a)=>`<button class="tile" aria-label="${a}">${ic(i,'s')}${l}</button>`;
+const kh=(i,n,s,tail='')=>`<div class="kh"><span class="av">${ic(i)}</span><span class="t"><b>${n}</b>${s}</span>${tail}</div>`;
+const acts=(n,other)=>`<div class="acts4">${other?tile('send','Continua là',`Continua su ${n}`):''}${tile('export','Invia',`Invia a ${n}`)}${tile('sync','Sincronizza',`Sincronizza con ${n}`)}${tile('jam','Jam',`Avvia una Jam con ${n}`)}</div>`;
+const card=(i,n,s,playing)=>`<article class="kd" aria-label="${n}">${kh(i,n,s)}${playing?`<button class="btn" aria-label="Continua qui da ${n}">${ic('play','s')}Continua qui</button>`:''}${acts(n,true)}</article>`;
+const anna=card('laptop','Pc di Anna',stt('Sta suonando «Instant Crush»','on','1'),true);
+const marco=card('phone','Telefono di Marco',stt('Acceso, in pausa','on','1'),false);
+const off=`<article class="kd off" aria-label="Tablet di casa, non raggiungibile">${kh('tablet','Tablet di casa',stt('Non raggiungibile','','off'))}<p style="font-size:13px;margin-top:4px">Accendilo o portalo sulla stessa rete Wi-Fi.</p></article>`;
+const marco1=`<article class="kd" aria-label="Telefono di Marco"><button class="kh" aria-expanded="false" aria-label="Apri le azioni di Telefono di Marco"><span class="av">${ic('phone')}</span><span class="t"><b>Telefono di Marco</b>${stt('Acceso, in pausa','on','1')}</span>${ic('chev','s')}</button></article>`;
+const off1=`<article class="kd off"><div class="kh"><span class="av">${ic('tablet')}</span><span class="t"><b>Tablet di casa</b>${stt('Non raggiungibile','','off')}</span></div></article>`;
+const near=`<h4 class="sec">Vicini, non associati</h4>${['192.168.1.24','192.168.1.31'].map(ip=>`<div class="ln">${ic('phone')}<span class="t"><b>Telefono di Giulia</b><small>${ip}</small></span><button class="btn s sm" aria-label="Associa Telefono di Giulia, ${ip}">Associa</button></div>`).join('')}`;
+const rest=`<h4 class="sec">Jam</h4><div class="jam2">${tile('qr','Invita','Invita chi è vicino nella Jam')}${tile('kbd','Entra','Entra in una Jam con un codice')}</div><h4 class="sec">Altro</h4><button class="ln">${ic('swap')}<span class="t"><b>Sposta tutto su un altro dispositivo</b><small>Stessa rete. Questo resta com’è.</small></span></button><button class="ln">${ic('kbd')}<span class="t"><b>Collega a mano</b></span></button>`;
+const dhead=st('2 dispositivi pronti, 1 non raggiungibile');
+const v1=dhead+anna+marco+off+near+rest, v2=dhead+anna+marco1+off1+near+rest;
+const dsheet=(b,h)=>phone({h,on:0,over:`<div class="sheetbg"><div class="sheet full" role="dialog" aria-label="Dispositivi"><div class="grab"></div><h3>Dispositivi</h3>${b}</div></div>`});
+const dpan=b=>desk({h:900,on:0,head:ph('Buonasera'),over:`<div class="shade"></div><div class="panel" role="dialog" aria-label="Dispositivi"><h3 class="t">Dispositivi</h3>${b}</div>`});
+
+/* ---------- 2. sync ---------- */
+const syncB=`${st('1 brano uscirà da «In macchina» su questo dispositivo','1 playlist nuova, 1 aggiornata, 2 brani mancanti')}<div class="ln">${ic('addl')}<span class="t"><b>Viaggio al mare</b><small>Nuova, 3 brani, 2 mancanti</small></span></div><div class="ln">${ic('sync')}<span class="t"><b>In macchina</b><small>Aggiornata, 2 brani</small><small class="red" style="font-weight:700;display:flex;gap:6px;margin-top:4px">${ic('minus','s')}<span>1 brano rimosso: Balla balla ballerino, Lucio Dalla</span></small></span></div><p class="st" style="color:var(--mu);font-size:13px">Le playlist aggiornate sostituiscono quelle di questo dispositivo. 1 playlist è più recente qui e resta com’è.</p><div style="padding:0 16px;display:flex;flex-direction:column;gap:8px"><button class="btn d" style="width:100%">Applica e rimuovi 1</button><button class="btn s" style="width:100%">Chiedi i brani mancanti</button><button class="btn t">Annulla</button></div>`;
+const syncP=phone({on:0,over:sheet('Sincronizza con Pc di Anna',syncB)});
+
+/* ---------- 3. manual link ---------- */
+const fld=(l,v,h,dis)=>`<label class="fld"><span>${l}</span><input value="${v}" ${dis?'disabled':''}>${h?`<small>${h}</small>`:''}</label>`;
+const mTop=st('Serve solo se i dispositivi non si trovano da soli','',`<button class="btn t" style="width:auto;margin:4px 0 0;padding-left:0">Apri Dispositivi</button>`);
+const take=busy=>`<section class="kd"><h2>Prendi da un altro dispositivo</h2><p>Scrivi quello che vedi sull’altro, in «Collega a mano».</p>${fld('Indirizzo',busy?'192.168.1.24:47800':'','',busy)}${fld('PIN',busy?'482 913':'','6 cifre, cambia a ogni richiesta.',busy)}${busy?`<button class="btn" disabled><span class="spin"></span>Mi collego…</button><p role="status" style="margin:8px 0 0">Collegamento a 192.168.1.24 in corso.</p>`:btn('Connetti')}</section>`;
+const give=`<section class="kd"><h2>Fatti prendere</h2><p>Avvia qui, poi scrivi indirizzo e PIN sull’altro dispositivo. Stesso Wi-Fi.</p>${btn('Avvia condivisione','s','radio')}</section>`;
+const sw=`<button class="sw" role="switch" aria-checked="false"><span class="t">Ricevi dalla rete locale<small>Il dispositivo resta visibile e riceve richieste anche in background.</small></span><i></i></button>`;
+
+/* ---------- 4. import detail ---------- */
+const songs=[['Canzone di notte','Negramaro','ok','Scaricato'],['Estate 1998','Subsonica','ok','Scaricato'],['Ritorno a casa','Afterhours','bad','Non trovato'],['Mare dentro','Elisa','ok','Scaricato'],['Luce del mattino','Samuele Bersani','ok','Scaricato'],['Vento d’autunno','Carmen Consoli','ok','Già in libreria'],['Canzone di notte (parte 2)','Negramaro','run','In ricerca'],['Estate 1998 (parte 2)','Subsonica','ok','Già in libreria'],['Mare dentro (parte 2)','Elisa','ok','Scaricato']];
+const sr=([t,a,k,w])=>`<${k=='bad'?'button':'div'} class="ln" ${k=='bad'?`aria-label="Sistema ${t}"`:''}>${k=='run'?'<span class="spin"></span>':`<span class="stt ${k=='bad'?'bad':'on'}">${ic(k=='bad'?'alert':'check')}</span>`}<span class="t"><b>${t}</b><small>${a}, <span class="${k=='bad'?'red':''}">${w.toLowerCase()}</span></small></span>${k=='bad'?ic('chev','s'):''}</${k=='bad'?'button':'div'}>`;
+const impTop=st('7 brani su 9 pronti, 1 in ricerca, 1 da sistemare','',`<div class="prog" role="progressbar" aria-valuenow="8" aria-valuemin="0" aria-valuemax="9" aria-label="Brani controllati"><i style="width:89%"></i></div>${btn('Sistema 1 brano')}`)+`<div class="flt" role="group" aria-label="Filtro">${['Tutti 9','In corso 1','Da sistemare 1','Fatti 7'].map((x,i)=>`<button aria-pressed="${!i}">${x}</button>`).join('')}</div>`;
+
+/* ---------- 5. review + matches ---------- */
+const want=(t,a,d)=>`<div class="want"><span class="ph0">${ic('note','s')}</span><div><small>Cercavi</small><b>${t}</b><small>${a}, ${d}</small></div></div>`;
+const cand=(c,t,a,d,diff,same)=>`<div class="cand">${cov(c)}<div class="t"><b>${t}</b><small>${a}, ${d}</small><small class="${same?'same':'diff'}">${diff}</small></div><button class="btn s sm" aria-label="Scarica ${t}, ${d}">${ic('dl','s')}Scarica</button></div>`;
+const kf=t=>`<div class="kf"><button class="btn t" aria-label="Cerca a mano ${t}">${ic('search','s')}Cerca a mano</button><button class="btn t" aria-label="Salta ${t}">Salta</button></div>`;
+const rk=(t,a,d,cs,wide)=>`<article class="kd" aria-label="${t}">${want(t,a,d)}${cs.length?`<div class="cands ${wide?'wide2':''}">${cs.join('')}</div>`:`<p style="margin-top:10px;color:var(--err);font-weight:700">Nessun risultato</p>`}${kf(t)}</article>`;
+const R=w=>[rk('Ritorno a casa','Afterhours','3:16',[cand(C[0],'Ritorno a casa','Afterhours','3:16','Stessa durata',1),cand(C[1],'Ritorno a casa (Live)','Afterhours','4:09','Versione live, 53 s più lungo')],w),rk('Vento d’autunno','Carmen Consoli','3:20',[cand(C[4],'Vento d’autunno','Carmen Consoli','3:20','Stessa durata',1),cand(C[5],'Vento d’autunno (Live)','Carmen Consoli','4:13','Versione live, 53 s più lungo')],w),rk('Notte (demo)','Negramaro','2:48',[],w)].join('');
+const rHead=ph('Da sistemare',ibt('exp','Esporta l’elenco dei brani da sistemare'));
+const rTop=st('3 brani da sistemare: 2 da scegliere, 1 non trovato','',btn('Riprova tutti','','sync'));
+const pk=(c,t,d,diff,same,prim)=>`<div>${cov(c)}<b>${t}</b><small>Afterhours, ${d}</small><small class="${same?'same':'diff'}">${diff}</small><button class="btn ${prim?'':'s'}" aria-label="Scarica ${t}, ${d}">${prim?'Scarica questo':'Scarica'}</button></div>`;
+const one=`${st('Ritorno a casa, Afterhours','Cercavi un brano di 3:16. 1 di 3.','<div class="prog" role="progressbar" aria-valuenow="1" aria-valuemin="0" aria-valuemax="3" aria-label="Brano 1 di 3"><i style="width:33%"></i></div>')}<div class="pick">${pk(C[0],'Ritorno a casa','3:16','Stessa durata',1,1)}${pk(C[1],'Ritorno a casa (Live)','4:09','Versione live, 53 s più lungo')}</div>`;
+const oneF=`<div class="foot" style="flex-direction:row;justify-content:space-between"><button class="btn t">${ic('search','s')}Cerca a mano</button><button class="btn t">Salta</button></div>`;
+const mk=(t,a,d,c,warn)=>`<article class="kd" aria-label="${t}" style="margin-bottom:8px;padding:8px"><div class="want"><button class="cb" role="checkbox" aria-checked="true" aria-label="Scarica ${t}"><i>${ic('check')}</i></button>${cov(c)}<div style="flex:1;min-width:0"><b>${t}</b><small>${a}, ${d}</small><small class="${warn?'diff':'same'}">${warn||'Coincide'}</small></div>${ibt('chev','Altri risultati per '+t)}</div></article>`;
+const M=[['Ritorno a casa (Live)','Afterhours','4:09',1,'Versione live, 53 s più lungo'],['Canzone di notte','Negramaro','3:00',2],['Estate 1998','Subsonica','3:04',3],['Mare dentro','Elisa','3:08',6],['Luce del mattino','Samuele Bersani','3:12',7],['Vento d’autunno','Carmen Consoli','3:20',8],['Canzone di notte (parte 2)','Negramaro','3:24',9],['Estate 1998 (parte 2)','Subsonica','3:28',11],['Mare dentro (parte 2)','Elisa','3:32',12]];
+const plan=phone({head:ph('Abbinamenti'),top:st('9 brani scelti, 1 da controllare')+`<div style="padding:0 4px;flex:none"><button class="btn t">Deseleziona tutto</button></div>`,body:M.map(m=>mk(m[0],m[1],m[2],C[m[3]],m[4])).join(''),foot:`<div class="foot">${btn('Scarica 9 brani','','dl')}</div>`});
+
+/* ---------- 6. spotify ---------- */
+const pl=(n,s,on)=>`<button class="ln" role="checkbox" aria-checked="${!!on}"><span class="t"><b>${n}</b><small>${s}</small></span><span class="cb" aria-checked="${!!on}"><i>${on?ic('check'):''}</i></span></button>`;
+const sp=(n,d)=>({head:ph('Sincronizza da Spotify'),top:st(n?`${n} playlist scelte su 3 nuove`:'3 playlist nuove da scegliere, 1 già aggiornata')+`<div style="padding:0 4px;flex:none"><button class="btn t">Seleziona tutte</button></div>`,body:pl('In macchina','Nuova, 12 brani',n>0)+pl('Allenamento','Nuova, 24 brani',n>1)+pl('Domenica mattina','Nuova, 18 brani')+`<h4 class="sec">Senza cambiamenti</h4><div class="ln"><span class="t"><b>Notte</b><small>5 brani</small></span></div><p class="st" style="color:var(--mu);font-size:13px">1 file saltato: non è una playlist leggibile.</p>`});
+const spF=n=>n?btn(`Sincronizza ${n} playlist`,'','sync'):`<button class="btn" disabled>Scegli le playlist</button>`;
+const spP=n=>phone({...sp(n),foot:`<div class="foot">${spF(n)}</div>`});
+
+/* ---------- 7. cleanup ---------- */
+const H=[['Balla balla ballerino','Lucio Dalla',2],['Ciao','Lucio Dalla',3],['Harder, Better, Faster, Stronger','Daft Punk',4],['Instant Crush','Daft Punk',7],['Mother','Pink Floyd',17]];
+const hid=(list,snack)=>phone({head:ph('Brani nascosti'),top:st(`${list.length} doppioni nascosti dalla libreria`),body:list.map(h=>`<div class="ln">${cov(C[h[2]])}<span class="t"><b>${h[0]}</b><small>${h[1]}</small></span><button class="btn s sm" aria-label="Ripristina ${h[0]}">Ripristina</button></div>`).join(''),foot:snack?`<div class="snack" role="status"><span>«Ciao» è di nuovo in libreria</span><button>Annulla</button></div>`:''});
+const bk=[['01 Futura.mp3','27/12/2026 18:12, 6,1 MB','Musica/Dalla'],['06 Mother.mp3','24/12/2026 18:12, 7,0 MB','Musica/The Wall'],['01 One More Time.flac','21/12/2026 18:12, 7,8 MB','Musica/Discovery'],['03 Sinnerman.mp3','18/12/2026 18:12, 8,7 MB','Musica/Pastel Blues']];
+const bks=phone({head:ph('Copie dei file'),top:st('4 copie, 29,6 MB','L’originale di ogni file riscritto. Si tengono le ultime 200, fino a 2 GB.'),body:bk.map(b=>`<div class="ln">${ic('csv')}<span class="t"><b>${b[0]}</b><small>${b[1]}</small><small>/home/utente/${b[2]}</small></span>${ibt('more','Altre azioni per '+b[0])}</div>`).join('')});
+const side2=(keep,n,path,q,c)=>`<div>${cov(c)}<small class="${keep?'same':''}" style="font-weight:700">${keep?'Si tiene':'Si nasconde'}</small><b>${n}</b><small>${path}<br>${q}</small>${keep?'':`<button class="btn s" aria-label="Tieni ${n} al posto dell’altro">Tieni questo</button>`}</div>`;
+const dup=(t,a,x,y)=>`<h4 class="sec">${t}, ${a}</h4><div class="pick">${side2(1,...x)}${side2(0,...y)}</div><div class="kf" style="padding:4px 16px"><button class="btn t">Non sono duplicati</button>${btn('Unisci')}</div>`;
+const chk=(i,n,s,v,bad)=>`<div class="ln"><span class="stt ${bad?'bad':''}">${ic(i)}</span><span class="t"><b class="${bad?'red':''}">${n}</b><small>${s}</small></span><b class="${bad?'red':''}">${v}</b></div>`;
+const lib=phone({head:ph('Controllo libreria'),top:st('3 gruppi di doppioni da decidere'),body:chk('alert','Non trovati','File non più sul dispositivo',0)+chk('album','Duplicati','3 gruppi',3)+dup('Futura','Lucio Dalla',['1.mp3','/m/Dalla','320 kbps, 4,8 MB, 2:30',C[13]],['Futura.mp3','/m/Scaricati','128 kbps, 4,8 MB, 2:30',C[13]])+dup('Get Lucky','Daft Punk',['3.mp3','/m/Random Access Memories','320 kbps, 4,8 MB, 3:57',C[7]],['Get Lucky.mp3','/m/Scaricati','128 kbps, 3,8 MB, 3:57',C[7]])});
+
+/* ---------- 8. jam ---------- */
+const chip=(l,on)=>`<button class="chip" aria-pressed="${!!on}">${on?ic('check','s'):''}${l}</button>`;
+const outs=phone({on:0,over:sheet('Uscita audio',st('La Jam suona su Telefono di Anna','Allineo il suono…')+`<div class="chipw" role="group" aria-label="Uscita">${chip('Questo dispositivo')}${chip('Telefono di Anna',1)}${chip('Tablet di Marco')}</div><h4 class="sec">Volume</h4><div class="rng">${ic('vol','s')}<input type="range" value="80" aria-label="Volume di Telefono di Anna"><span>80%</span></div><h4 class="sec">Ritardo audio</h4><div class="rng" style="justify-content:space-between"><button class="ibt" aria-label="Riduci il ritardo audio">−</button><b>0 ms</b>${ibt('plus','Aumenta il ritardo audio')}</div><p class="st" style="color:var(--mu);font-size:13px">Se senti un’eco fra i dispositivi, cambia il ritardo di questa uscita.</p>`)});
+let q='';for(let y=0;y<21;y++)for(let x=0;x<21;x++){const fz=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7;let on;const F=[[0,0],[14,0],[0,14]].find(p=>fz(...p));if(F){const d=Math.max(Math.abs(x-F[0]-3),Math.abs(y-F[1]-3));on=d!=2}else on=(x*7+y*13+x*y)%5<2;if(on)q+=`M${x} ${y}h1v1h-1z`}
+const inv=phone({on:0,over:sheet('Invita chi è vicino',st('Jam attiva: ci sei solo tu','Chi inquadra il QR o scrive il codice entra.')+`<svg class="qr" viewBox="-1 -1 23 23" role="img" aria-label="Codice QR di esempio"><path fill="#000" d="${q}"/></svg><p class="code">ABCD-EFGH</p><p style="text-align:center;color:var(--mu)">Scade tra 24 s</p>`)});
+const join=phone({on:0,over:sheet('Entra con un codice',st('Scrivi il codice che vedi sull’altro dispositivo')+`<div style="padding:0 16px">${fld('Codice','ABCD-EFGH','8 lettere o numeri.')}<button class="btn" style="width:100%">Entra</button></div>`)});
+
+const wcard=`<div class="cols"><div>${take()}</div><div>${give}${sw}</div></div>`;
+document.getElementById('m').innerHTML=
+sec('disp','Dispositivi',
+ flex(old('devices_sheet'),
+  f(dsheet(v1,1400),'V1: tutto aperto (consigliata)','Una scheda per dispositivo, con stato a parole e tutte le azioni. F-1891, F-1931, F-1944, F-1945.'),
+  f(dsheet(v2,1400),'V2: uno aperto, gli altri in una riga','Si tocca la riga per le azioni: foglio più corto, un tocco in più. F-1890, F-1891, F-1931.')),
+ '<h3 class="s">PC: pannello a destra</h3>',
+ flex(old('devices_sheet',1),f(dpan(v1),'V1 su PC','Stesse schede in un pannello, con la pagina dietro. F-1931, F-1945.',1)),
+ flex(f(dpan(v2),'V2 su PC','Il primo dispositivo acceso è aperto, gli altri chiusi. F-1931.',1)))+
+sec('sync','Sincronizza playlist',flex(old('sync_preview'),f(syncP,'Da finestra a foglio','Il nome nel titolo, il brano tolto in rosso e scritto, il conto nel pulsante. F-1932, F-1933.')))+
+sec('mano','Collegamento a mano',
+ flex(old('share_screen'),f(phone({head:ph('Collega a mano'),body:mTop+take()+give+sw,h:1000}),'Due compiti separati','Titolo corto, «Indirizzo», un solo pulsante pieno, «Ricevi» a parte. F-1942, F-1943.'),
+  f(phone({head:ph('Collega a mano'),body:take(1)+give+sw,h:1000}),'Mentre si collega','Rotella nel pulsante e frase letta da TalkBack. F-1883, F-1884.')),
+ flex(old('share_screen',1),f(desk({head:ph('Collega a mano'),body:mTop+wcard,pw:960}),'PC: due colonne','Ogni metà ha il suo titolo, niente campi larghi mezzo schermo. F-1942, F-1948.',1)))+
+sec('imp','Importazione in corso',flex(old('import_detail'),f(phone({head:ph('Indie italiano',ibt('exp','Esporta l’elenco')),top:impTop,body:songs.map(sr).join('')}),'Stato, barra, un’azione','Filtri di solo testo, parola e icona su ogni riga, niente avviso che copre. F-1936, F-1939, F-1940, F-1883.')))+
+sec('sist','Da sistemare e Abbinamenti',
+ flex(old('import_review'),
+  f(phone({head:rHead,top:rTop,body:R(),h:1100}),'V1: elenco di schede (consigliata)','Cercato e trovato nella stessa scheda, solo le differenze utili. F-1934, F-1935, F-1938.'),
+  f(phone({head:ph('Da sistemare'),body:one,foot:oneF}),'V2: un brano alla volta','Confronto grande e avanzamento «1 di 3», poi passa al successivo. F-1935, F-1937, F-1938.')),
+ flex(old('import_review',1),f(desk({head:rHead,body:rTop+R(1),h:900}),'V1 su PC','Candidati affiancati, larghezza limitata. F-1935, F-1948.',1)),
+ flex(f(desk({head:ph('Da sistemare'),body:one+`<div style="max-width:640px">${oneF.replace('class="foot" style="','class="foot" style="border:0;')}</div>`,h:800}),'V2 su PC','Una sola scelta al centro dell’attenzione. F-1935, F-1948.',1)),
+ '<h3 class="s">Abbinamenti, prima di scaricare</h3>',
+ flex(old('import_plan'),f(plan,'Il dubbio in cima','Via canale e percentuale: «Coincide» o cosa non torna. Il pulsante si blocca al primo tocco. F-1882, F-1896, F-1938.')))+
+sec('spot','Sincronizza da Spotify',
+ flex(old('exportify_sync'),f(spP(0),'All’apertura','Niente di scelto, pulsante già visibile e spento. F-1930, F-1940, F-1941.'),f(spP(2),'Con 2 scelte','Il pulsante dice quante. F-1930.')),
+ flex(old('exportify_sync',1),f(desk({head:sp(0).head,body:sp(0).top+sp(0).body+`<div class="st">${spF(0)}</div>`,pw:600}),'PC: colonna da 600','Casella vicina al nome. F-1948.',1)))+
+sec('pul','Pulizia',
+ flex(old('hidden_tracks'),f(hid(H),'«Ripristina» sulla riga','Niente più «⋮» che agisce subito. F-1880, F-1949.'),f(hid(H.filter(h=>h[0]!='Ciao'),1),'Dopo il tocco','Avviso con «Annulla». F-1880.')),
+ flex(old('tag_backups'),f(bks,'Titolo che ci sta','In cima quante copie e quanto pesano. F-1947.')),
+ flex(old('library_check'),f(lib,'Doppioni affiancati','Quale si tiene e quale no; «Non trovati 0» non è rosso. F-1898, F-1950.')))+
+sec('jam','Jam, piccoli cambi',
+ flex(old('jam_outputs'),f(outs,'Uscita audio','«Volume» e «Ritardo audio», con una riga di aiuto. F-1890, F-1892, F-1951.')),
+ flex(old('jam_invite'),f(inv,'Invita','Titolo vero e stato della Jam. F-1890.'),old('jam_join'),f(join,'Entra','Titolo, cosa scrivere, un pulsante. F-1890.')));
+const tx=document.getElementById('tx');
+tx.onclick=()=>{const on=tx.getAttribute('aria-pressed')!='true';tx.setAttribute('aria-pressed',on);document.querySelectorAll('.phone').forEach(e=>e.classList.toggle('x2',on))};
+if(location.search.includes('x2'))tx.onclick();
+</script></body></html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic: album, artista, Daylist</title>
+<link rel="stylesheet" href="../../storico/refactor/libreria-e-ricerca/mockup/base.css">
+<link rel="stylesheet" href="ascolto.css">
+</head><body>
+<header class="top"><h1>Album, artista e Daylist</h1><nav class="dirs" aria-label="Sezioni della pagina"><a href="#album">Album</a><a href="#artista">Artista</a><a href="#daylist">Daylist</a></nav><button id="tx" aria-pressed="false">Testo al 200%</button></header>
+<main class="wrap" id="m"></main>
+<script src="../../storico/refactor/libreria-e-ricerca/mockup/base.js"></script>
+<script>
+const {ic,ibt,P}=FK;
+Object.assign(P,{
+ shuffle:'<path d="M4 7h3l9 10h4M4 17h3l2.5-2.8M13.5 9.8L16 7h4M18 4.5L20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/>',
+ share:'<circle cx="17" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/><path d="M8.3 10.8l6.4-4M8.3 13.2l6.4 4"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ devices:'<rect x="3" y="5" width="13" height="10" rx="1"/><path d="M3 19h9"/><rect x="15" y="9" width="6" height="10" rx="1"/>'});
+const C=n=>`../../storico/refactor/desktop-e-coerenza/mockup/covers/c${String(n).padStart(2,'0')}.svg`;
+const cov=(n,c='')=>`<span class="cover ${c}" style="background-image:url(${C(n)})" aria-hidden="true"></span>`;
+const quad=a=>`<span class="quad" aria-hidden="true">${a.map(n=>`<span style="background-image:url(${C(n)})"></span>`).join('')}</span>`;
+const sec=s=>s.split(':').reduce((a,b)=>a*60+ +b,0);
+const tot=l=>{const m=Math.round(l.reduce((a,x)=>a+sec(x[1]),0)/60);return m<100?m+' min':Math.floor(m/60)+' h '+m%60+' min'};
+const heart=`<svg class="i heart" viewBox="0 0 24 24" role="img" aria-label="Nei preferiti">${P.heart}</svg>`;
+const more=t=>ibt('more','Azioni per '+t);
+
+/* ---------- data ---------- */
+// [title, duration, artist if not the album's, liked]
+const RAM=[['Give Life Back to Music','4:34'],['The Game of Love','5:22'],['Giorgio by Moroder','9:04','',1],['Within','3:48'],['Instant Crush','5:37','Daft Punk, Julian Casablancas'],['Lose Yourself to Dance','5:53','Daft Punk, Pharrell Williams',1],['Touch','8:18','Daft Punk, Paul Williams'],['Get Lucky','6:09','Daft Punk, Pharrell Williams, Nile Rodgers'],['Beyond','4:50'],['Motherboard','5:41'],['Fragments of Time','4:39','Daft Punk, Todd Edwards'],["Doin' It Right",'4:11','Daft Punk, Panda Bear'],['Contact','6:21']];
+// [title, duration, in library]
+const SGT=[["Sgt. Pepper's Lonely Hearts Club Band",'2:02',1],['With a Little Help from My Friends','2:44',1],['Lucy in the Sky with Diamonds','3:28',0],['Getting Better','2:48',0],['Fixing a Hole','2:36',0],["She's Leaving Home",'3:35',0],['Being for the Benefit of Mr. Kite!','2:37',0],['Within You Without You','5:05',0],["When I'm Sixty-Four",'2:37',1],['Lovely Rita','2:42',0],['Good Morning Good Morning','2:41',0],["Sgt. Pepper's (Reprise)",'1:19',0],['A Day in the Life','5:38',1]];
+// [title, duration, album, cover, liked] in "most played" order
+const DP=[['One More Time','5:20','Discovery',3,1],['Get Lucky','6:09','Random Access Memories',1],['Instant Crush','5:37','Random Access Memories',1],['Harder, Better, Faster, Stronger','3:44','Discovery',3],['Around the World','7:09','Homework',5,1],['Digital Love','4:58','Discovery',3],['Lose Yourself to Dance','5:53','Random Access Memories',1,1],['Da Funk','5:28','Homework',5],['Something About Us','3:51','Discovery',3],['Aerodynamic','3:27','Discovery',3],['Robot Rock','4:47','Human After All',8],['Technologic','4:44','Human After All',8],['Derezzed','1:44','TRON: Legacy',11],['Giorgio by Moroder','9:04','Random Access Memories',1],['Veridis Quo','5:44','Discovery',3],['Revolution 909','5:26','Homework',5]];
+const DISC=[['Random Access Memories',2013,1],['TRON: Legacy',2010,11],['Alive 2007',2007,14],['Human After All',2005,8],['Discovery',2001,3],['Homework',1997,5]];
+// [title, duration, artist, cover, liked]
+const DL=[['So What','9:22','Miles Davis',7],['Peace Piece','6:41','Bill Evans',12],["What's Going On",'3:53','Marvin Gaye',2,1],["Ain't No Sunshine",'2:05','Bill Withers',9],['Feather','2:55','Nujabes',15,1],['My Funny Valentine','2:21','Chet Baker',18],["Don't Know Why",'3:06','Norah Jones',6],['By Your Side','4:34','Sade',4],['Feeling Good','2:54','Nina Simone',20],['On & On','3:46','Erykah Badu',10],['Blue in Green','5:37','Miles Davis',7],['Flamingos','3:48','Nujabes',15]];
+
+/* ---------- shell ---------- */
+const mp=()=>`<div class="mp"><span class="cover" style="display:grid;place-items:center">${ic('note','s')}</span><div>Niente in riproduzione<small>Scegli un brano per iniziare</small></div>${ibt('play','Riproduci')}</div>`;
+const dock=on=>`<div class="dock">${mp()}${FK.bnav(on)}</div>`;
+const bar=(t,acts='')=>`<div class="ph">${ibt('back','Indietro')}<h3 class="bt">${t}</h3><div class="acts" style="padding:0">${acts}</div></div>`;
+const phone=({head=bar(''),body,overlay='',on=2,x2='',label=''})=>`<div class="scr phone ${x2}" role="group" aria-label="${label}">${head}<div class="sc">${body}</div>${dock(on)}${overlay}</div>`;
+const side=`<aside class="side"><div class="it">${ic('home')}Home</div><div class="it">${ic('search')}Cerca</div><div class="it on">${ic('libr')}La tua libreria</div>${[['Preferiti',13,'7'],['In macchina',17,'12'],['Notte',19,'5']].map(p=>`<div class="lib">${cov(p[1])}<div><b>${p[0]}</b><small>Playlist di ${p[2]} brani</small></div></div>`).join('')}<div class="sp"></div><div class="it">${ic('gear')}Impostazioni</div></aside>`;
+const player=`<div class="bar">${mp().replace(/<button[\s\S]*<\/button>/,'')}<div class="c">${ibt('shuffle','Casuale')}${ibt('play','Riproduci')}</div><div class="r">${ibt('devices','Dispositivi')}</div></div>`;
+const desk=(body,label,head=bar(''))=>`<figure class="wide"><div class="scr desk" role="group" aria-label="${label}">${side}<div class="main"><div class="sc">${head}${body}</div></div>${player}</div><figcaption><b>${label}</b></figcaption></figure>`;
+const fig=(h,t,c)=>`<figure>${h}<figcaption><b>${t}</b>${c}</figcaption></figure>`;
+const was=(f,c)=>fig(`<img src="before/${f}.webp" alt="Schermata di oggi">`,'Oggi',c);
+
+/* ---------- headers ---------- */
+const play=`<button class="play" aria-label="Riproduci">${ic('play')}</button>${ibt('shuffle','Casuale')}`;
+const albActs=`<div class="acts">${play}${ibt('heart','Aggiungi ai preferiti')}${ibt('share','Condividi')}${ibt('more','Altro')}</div>`;
+const header=({v,art,title,long,lines})=>`<div class="hd ${v==2?'v2':''}"><div class="art">${art}</div><div class="info"><h3 class="name ${long?'long':''}">${title}</h3>${lines}</div></div>`;
+const who=n=>`<a class="lnk" href="#artista" aria-label="Artista: ${n}">${n}${ic('chev','s')}</a>`;
+const ramH=v=>header({v,art:cov(1),title:'Random Access Memories',long:v==1,lines:`${who('Daft Punk')}<p class="meta">2013, 13 brani, ${tot(RAM)}</p><p class="meta">Elettronica, Funk</p>`});
+const sgtH=v=>header({v,art:cov(16)+`<button class="addcov" aria-label="Aggiungi l'album alla libreria">${ic('plus')}</button>`,title:"Sgt. Pepper's Lonely Hearts Club Band",long:1,lines:`${who('The Beatles')}<p class="meta">1967, 13 brani, ${tot(SGT)}</p><p class="meta">Rock, Pop psichedelico</p>`});
+// the one song row: the cover carries the mark and is its own 48 px target
+const mark=inLib=>`<svg class="mk" viewBox="0 0 20 20" aria-hidden="true">${inLib?'<circle class="f" cx="10" cy="10" r="8.5"/><path class="k" d="M6 10.2l2.7 2.7L14 7.6"/>':'<circle class="o" cx="10" cy="10" r="7.6"/><path class="o" d="M10 6.5v7M6.5 10h7"/>'}</svg>`;
+const tr=({n,c,t,sub='',liked,d,lib=1,online=0,small=0})=>`<div class="tr">${n?`<span class="n">${n}</span>`:''}<button class="cv ${small?'s40':''} ${online?'':'quiet'}" aria-label="${lib?t+': nella libreria':'Aggiungi '+t+' alla libreria'}"><span class="box">${cov(c)}<span class="badge">${mark(lib)}</span></span></button><div class="t"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>${liked?heart:''}<span class="d">${d}</span>${more(t)}</div>`;
+// alt A: number + 40 px cover; alt B: 48 px cover, no number
+const ramRows=alt=>RAM.map((x,i)=>tr({n:alt=='A'?i+1:0,small:alt=='A',c:1,t:x[0],sub:x[2],liked:x[3],d:x[1]})).join('');
+const sgtRows=alt=>SGT.map((x,i)=>tr({n:alt=='A'?i+1:0,small:alt=='A',c:16,t:x[0],d:x[1],lib:x[2],online:1})).join('');
+
+const artH=(v,followed)=>header({v,art:cov(21,'round'),title:'Daft Punk',lines:`<p class="meta">${followed?new Set(DP.map(x=>x[2])).size+' album, '+DP.length+' brani in libreria':'25,9 Mln ascoltatori mensili'}</p>`})+`<div class="acts">${play}<button class="follow" aria-pressed="${!!followed}">${ic(followed?'check':'plus','s')}${followed?'Segui già':'Segui'}</button>${ibt('more','Altro')}</div>`;
+const songRow=(x,lib=1,online=0)=>tr({c:x[3],t:x[0],sub:x[2],liked:x[4],d:x[1],lib,online});
+const sh=(t,all)=>`<div class="sh"><h3>${t}</h3>${all?`<a class="all lnk" href="#tutti" style="text-decoration:none" aria-label="Tutti i brani">Tutti</a>`:''}</div>`;
+const grid=`<div class="ag">${DISC.map(a=>`<button>${cov(a[2])}<b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>`;
+const artBody=(v,f)=>artH(v,f)+sh('Più ascoltati',1)+DP.slice(0,5).map((x,i)=>songRow(x,f||![1,2].includes(i),!f)).join('')+sh('Discografia')+grid;
+const allHead=bar('Tutti i brani');
+const allBody=`<div class="sortbar"><span>Daft Punk, ${DP.length} brani, ${tot(DP)}</span><button class="sortbtn" aria-haspopup="dialog">${ic('sort','s')}<span><small>Ordina per</small> Più ascoltati</span></button></div>`+DP.map(x=>songRow(x)).join('');
+
+/* ---------- Daylist ---------- */
+const dlHead=bar('Daylist',ibt('gear','Impostazioni Daylist'));
+const dlH=header({v:2,art:quad([7,12,2,15]),title:'Tarda sera, Lo-Fi, Jazz, Soul',long:1,lines:`<p class="meta">${DL.length} brani, ${tot(DL)}</p><p class="meta">Pochi per questa fascia nella libreria.</p>`})+`<div class="acts">${play}${ibt('more','Altro')}</div><p class="upd">${ic('clock','s')}<span>Si aggiorna alle 00:00 con «Notte»</span></p>`;
+const dlRows=DL.map(x=>songRow(x)).join('');
+const SL=[['05:00','Mattina presto','Folk e country, Cantautori, Jazz, quota 25%',1,'05'],['09:00','Tarda mattinata','Indie rock, Pop, Funk, quota 30%',1,'09'],['13:00','Primo pomeriggio','Rock, Blues, Soul, quota 30%',1,'13'],['16:00','Tardo pomeriggio','Cantautori, Pop, Folk e country, quota 30%',1,'16'],['19:00','Sera','Funk, Soul, Indie rock, quota 30%',1,'19'],['22:00','Tarda sera','Lo-fi, Jazz, Soul, quota 30%',1,'22'],['00:00','Notte','Spenta',0,'00'],['03:00','Tarda notte','Spenta',0,'03']];
+const empty=FK.empty({i:'clock',t:'Nessun brano per «Tarda sera»',h:'Nella libreria non ci sono brani Lo-fi, Jazz o Soul. Cambia i generi di questa fascia.',btns:FK.btn('Impostazioni Daylist','','gear')});
+const home=x2=>phone({x2,on:0,label:'Home con la card Daylist',head:FK.th('Home',ibt('hist','Cronologia')),body:`<div class="hcard">${quad([7,12,2,15])}<div class="t"><i>Daylist, adesso</i><b>Tarda sera, Lo-Fi, Jazz, Soul</b>${DL.length} brani<br>cambia alle 00:00</div><button class="play" aria-label="Riproduci la Daylist">${ic('play')}</button></div>`+FK.sh('Aggiunti da poco','','Tutti')+`<div class="shelf">${[[1,'Random Access Memories'],[16,"Sgt. Pepper's"],[7,'Kind of Blue']].map(a=>`<button class="card">${cov(a[0])}<b>${a[1]}</b></button>`).join('')}</div>`});
+const settings=(x2,label)=>phone({x2,label,head:bar('Daylist'),body:FK.sh('Fasce del giorno')+`<div class="set"><p>Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne generi e umori.</p>${SL.map(s=>`<div class="sl"><span class="h">${s[0]}</span><div class="t"><b>${s[1]}</b><small>${s[2]}</small></div><button class="sw" role="switch" aria-checked="${!!s[3]}" aria-label="${s[1]}"><i></i></button></div>`).join('')}</div>`});
+
+/* ---------- page ---------- */
+const albPhone=(alt,online)=>phone({label:(online?'Album online':'Album')+', righe '+alt,head:bar('',''),body:(online?sgtH(2)+albActs+sgtRows(alt):ramH(2)+albActs+ramRows(alt))}).replace('scr phone ','scr phone tall ');
+const PL=[[0,1],[1,1],[3,0],[5,1],[7,0],[8,1],[12,0]].map(([i,l])=>[DP[i],l]);
+const plBody=header({v:2,art:quad([3,1,5,8]),title:'In macchina',lines:`<p class="meta">${PL.length} brani, ${tot(PL.map(p=>p[0]))}</p>`})+albActs+PL.map(([x,l])=>tr({c:x[3],t:x[0],sub:'Daft Punk',liked:x[4],d:x[1],lib:l,online:!l})).join('');
+const cols=`<div class="thd"><span class="n">#</span><span style="flex:1;padding-left:52px">Titolo</span><span style="margin-right:64px">Durata</span></div>`;
+const dAlb=(h,rows)=>h.replace(/<\/div><\/div>$/,albActs+'</div></div>')+cols+rows;
+const dRow=(x,i,sub)=>tr({n:i+1,small:1,c:x[3],t:x[0],sub,liked:x[4],d:x[1]});
+const dArt=artH(2,1).replace('hd v2','hd').replace(/<\/div><\/div><div class="acts">([\s\S]*)<\/div>$/,'<div class="acts">$1</div></div></div>')+sh('Più ascoltati',1)+DP.slice(0,5).map((x,i)=>dRow(x,i,x[2])).join('')+sh('Discografia')+grid;
+const dDl=dlH.replace('hd v2','hd').replace(/<\/div><\/div><div class="acts">([\s\S]*?)<\/div>(<p class="upd"[\s\S]*<\/p>)$/,'<div class="acts">$1</div>$2</div></div>').replace('class="upd"','class="upd" style="justify-content:flex-start;padding:4px 0"')+cols+DL.map((x,i)=>dRow(x,i,x[2])).join('');
+const TAP='Toccare la copertina, segno compreso, aggiunge il brano, come oggi; il resto della riga lo suona.';
+
+m.innerHTML=`
+<h2 id="album">Album</h2><p class="lead">Testata grande, una copertina su ogni riga con il suo segno. Due modi di disporre la riga: <b>A</b> e <b>B</b>.</p>
+<div class="flex">${was('phone_album_local','La spunta è su ogni brano, staccata da qualunque copertina.')}
+${fig(albPhone('A',0),'A, numero e copertina piccola (scelta)','Numero del brano, poi copertina da 40 con la spunta nell’angolo. F-1902, F-1917')}
+${fig(albPhone('B',0),'B, copertina senza numero (scartata)','Copertina da 48 con la spunta; il titolo guadagna spazio, il numero sparisce. F-1902')}</div>
+<h3 class="s">Album online, con un titolo molto lungo</h3>
+<div class="flex">${was('phone_album_online','Titolo scritto due volte, segni sotto il numero.')}
+${fig(albPhone('A',1),'A online',TAP)}
+${fig(albPhone('B',1),'B online',TAP)}</div>
+<h3 class="s">Playlist</h3><div class="flex">${fig(phone({label:'Playlist',head:bar('',''),body:plBody}),'Stessa testata e stesse righe','Spunta sui brani in libreria, «+» sugli altri. F-1910')}</div>
+<h3 class="s">Computer</h3><div class="flex">${desk(dAlb(ramH(2).replace('hd v2','hd'),ramRows('A')),'Album in libreria: numero, copertina con segno, titolo, durata (F-1903)')}${desk(dAlb(sgtH(2).replace('hd v2','hd'),sgtRows('A')),'Album online: stessa testata, «+» sulla copertina dei brani che mancano (F-1906)')}</div>
+
+<h2 id="artista">Artista</h2><p class="lead">Stessa testata in libreria e online, con «Segui» scritto.</p>
+<div class="flex">${was('phone_artist_online','Pulsanti e ordine diversi dalla pagina in libreria; nome ripetuto su ogni riga.')}
+${fig(phone({label:'Artista online',body:artBody(2,0)}),'Artista online','Foto grande, «Segui», «+» sulla copertina dei brani che mancano. F-1904, F-1908')}
+${fig(phone({label:'Artista seguito, in libreria',body:artBody(2,1)}),'«Segui già»','La stessa testata partendo dalla libreria, con l’artista seguito. F-1904')}</div>
+<h3 class="s" id="tutti">Tutti i brani</h3>
+<div class="flex">${was('phone_artist_local','«Tutti» apre una pagina con i soli 5 brani più ascoltati.')}
+${fig(phone({label:'Tutti i brani',head:allHead,body:allBody}),'«Tutti» apre l’elenco intero',`Tutti i ${DP.length} brani in libreria, con album, durata e ordinamento. F-1900`)}
+${fig(phone({label:'Scelta ordinamento',head:allHead,body:allBody,overlay:FK.sortSheet(['Più ascoltati','Titolo','Album','Aggiunti di recente'],0,1)}),'Ordina per','Lo stesso foglio di ordinamento della Libreria. F-1900')}</div>
+<h3 class="s">Computer</h3><div class="flex">${desk(dArt,'Comandi accanto alla foto, dischi in griglia (F-1905, F-1909)')}</div>
+
+<h2 id="daylist">Daylist</h2><p class="lead">La testata delle altre raccolte, senza etichette dei generi.</p>
+<div class="flex">${was('phone_daylist','Testata diversa, etichette che non fanno nulla, righe senza cuore né durata.')}
+${fig(phone({label:'Daylist',head:dlHead,body:dlH+dlRows}),'Daylist','Durata totale; segno, cuore e durata su ogni riga. F-1901, F-1910, F-1911, F-1914')}
+${fig(phone({label:'Daylist vuota',head:dlHead,body:empty}),'Vuota','Dice perché non c’è nulla e porta alle impostazioni. F-1913')}</div>
+<h3 class="s">Card nella Home</h3>
+<div class="flex">${was('phone_daylist_card','L’ora del cambio è tagliata: «00…».')}
+${fig(home(''),'Card','Brani e ora del cambio su due righe. F-1896, F-1916')}
+${fig(home('x2'),'Card con testo al 200%','L’ora del cambio resta intera, su una riga sua. F-1916')}</div>
+<h3 class="s">Impostazioni Daylist</h3>
+<div class="flex">${was('phone_daylist_settings','La colonna dell’ora è fissa: col testo grande l’ora va a capo.')}
+${fig(settings('','Impostazioni Daylist'),'Come oggi','Stesse fasce e interruttori; la colonna dell’ora cresce col testo. F-1887')}
+${fig(settings('x2','Impostazioni Daylist, testo al 200%'),'Testo al 200%','L’ora resta su una riga. F-1887')}</div>
+<h3 class="s">Computer</h3><div class="flex">${desk(dDl,'Daylist con la testata comune e la durata totale (F-1910, F-1914)',dlHead)}</div>`;
+
+const tx=document.getElementById('tx'),phones=[...document.querySelectorAll('.phone:not(.x2)')];
+tx.onclick=()=>{const on=tx.getAttribute('aria-pressed')!='true';tx.setAttribute('aria-pressed',on);phones.forEach(p=>p.classList.toggle('x2',on))};
+const q=new URLSearchParams(location.search);if(q.has('x2'))tx.click();
+if(q.has('shot'))document.querySelector('.top').style.position='static';
+</script></body></html>
