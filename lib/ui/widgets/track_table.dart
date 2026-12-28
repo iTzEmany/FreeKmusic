@@ -54,11 +54,15 @@ class TrackTableHeader extends StatelessWidget {
   const TrackTableHeader({
     super.key,
     required this.compact,
+    this.inAlbum = false,
     this.sort,
     this.onSort,
   });
 
   final bool compact;
+
+  /// An album page: number, title and duration only.
+  final bool inAlbum;
   final TableSort? sort;
   final ValueChanged<TableColumn>? onSort;
 
@@ -128,13 +132,16 @@ class TrackTableHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
           child: Row(
             children: [
-              SizedBox(width: 40, child: cell(TableColumn.number, align: Alignment.center)),
-              SizedBox(width: (compact ? 40 : 48) + 12),
+              SizedBox(width: trackNumberWidth(context, wide: true), child: cell(TableColumn.number, align: Alignment.center)),
+              // A small cover sits in the same 48 dp slot as a large one.
+              const SizedBox(width: CcDims.gap48 + CcDims.gap12),
               Expanded(flex: 5, child: cell(TableColumn.title)),
-              const SizedBox(width: CcDims.gap12),
-              Expanded(flex: 3, child: cell(TableColumn.artist)),
-              const SizedBox(width: CcDims.gap12),
-              Expanded(flex: 3, child: cell(TableColumn.album)),
+              if (!inAlbum) ...[
+                const SizedBox(width: CcDims.gap12),
+                Expanded(flex: 3, child: cell(TableColumn.artist)),
+                const SizedBox(width: CcDims.gap12),
+                Expanded(flex: 3, child: cell(TableColumn.album)),
+              ],
               SizedBox(width: 56, child: cell(TableColumn.duration, align: Alignment.center)),
               const SizedBox(width: 40),
               const SizedBox(width: CcDims.gap48),
@@ -144,6 +151,25 @@ class TrackTableHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The pinned [TrackTableHeader] as a sliver, over library or online rows; nothing when the list is not wide.
+class TrackTableHeaderSliver extends StatelessWidget {
+  const TrackTableHeaderSliver({super.key, required this.compact, this.inAlbum = false, this.sort, this.onSort});
+
+  final bool compact, inAlbum;
+  final TableSort? sort;
+  final ValueChanged<TableColumn>? onSort;
+
+  @override
+  Widget build(BuildContext context) => SliverLayoutBuilder(
+    builder: (context, c) => trackRowWide(context, c.crossAxisExtent)
+        ? SliverPersistentHeader(
+            pinned: true,
+            delegate: _HeaderDelegate(TrackTableHeader(compact: compact, inAlbum: inAlbum, sort: sort, onSort: onSort)),
+          )
+        : const SliverToBoxAdapter(),
+  );
 }
 
 /// The one list of tracks for a wide window: a pinned header with sortable
@@ -163,7 +189,14 @@ class TrackTable extends StatelessWidget {
     this.sort,
     this.onSort,
     this.lead,
+    this.inAlbum = false,
+    this.albumArtist,
   });
+
+  /// The songs of one album: number, title and duration columns, the artist under the title
+  /// only when it is not [albumArtist].
+  final bool inAlbum;
+  final String? albumArtist;
 
   final List<Track> tracks;
   final bool compact;
@@ -182,43 +215,34 @@ class TrackTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final extent = trackRowExtentOf(context, compact);
-    return SliverLayoutBuilder(
-      builder: (context, c) {
-        final wide = trackRowWide(context, c.crossAxisExtent);
-        return SliverMainAxisGroup(
-          slivers: [
-            if (wide)
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _HeaderDelegate(
-                  TrackTableHeader(compact: compact, sort: sort, onSort: onSort),
-                ),
-              ),
-            SliverClipRect(
-              sliver: EntranceScope(
-                child: SliverFixedExtentList(
-                  itemExtent: extent,
-                  delegate: SliverChildBuilderDelegate(
-                    childCount: tracks.length,
-                    (_, i) => EnterOnce(
-                      index: i,
-                      child: LiveTrackRow(
-                        track: tracks[i],
-                        compact: compact,
-                        selection: selection,
-                        index: i + 1,
-                        artistColumn: true,
-                        lead: lead?.call(tracks[i]),
-                        onTap: () => onPlay(tracks[i], i),
-                      ),
-                    ),
+    return SliverMainAxisGroup(
+      slivers: [
+        TrackTableHeaderSliver(compact: compact, inAlbum: inAlbum, sort: sort, onSort: onSort),
+        SliverClipRect(
+          sliver: EntranceScope(
+            child: SliverFixedExtentList(
+              itemExtent: extent,
+              delegate: SliverChildBuilderDelegate(
+                childCount: tracks.length,
+                (_, i) => EnterOnce(
+                  index: i,
+                  child: LiveTrackRow(
+                    track: tracks[i],
+                    compact: compact,
+                    selection: selection,
+                    index: i + 1,
+                    variant: inAlbum ? TrackRowVariant.album : TrackRowVariant.standard,
+                    albumArtist: albumArtist,
+                    artistColumn: !inAlbum,
+                    lead: lead?.call(tracks[i]),
+                    onTap: () => onPlay(tracks[i], i),
                   ),
                 ),
               ),
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 }

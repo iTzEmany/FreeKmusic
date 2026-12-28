@@ -12,7 +12,7 @@ import '../../../providers/player_providers.dart';
 import '../../../providers/player_streams.dart' show PlayContext;
 import '../../theme/tokens.dart';
 import '../../widgets/track_actions.dart' show showOnlineActions;
-import '../../widgets/track_row.dart' show SwipeToQueue, trackRowWide;
+import '../../widgets/track_row.dart' show SwipeToQueue, trackNumberWidth, trackRowWide;
 import '../now_playing/now_playing_screen.dart' show playFromSearchAndOpen, playMixedAndOpen;
 import '../../widgets/dislike_sheet.dart' show BlockedArtistMark;
 import '../../../core/text/format_utils.dart';
@@ -88,7 +88,14 @@ class OnlineSongTile extends ConsumerWidget {
     this.number,
     this.list,
     this.onTap,
+    this.coverUrl,
+    this.albumArtist,
+    this.albumAsSubtitle = false,
   });
+
+  /// See [OnlineSongRow].
+  final String? coverUrl, albumArtist;
+  final bool albumAsSubtitle;
 
   final YtResult result;
   final int index;
@@ -97,7 +104,7 @@ class OnlineSongTile extends ConsumerWidget {
   /// The library's songs of the artist: a match (a file, another video) is marked.
   final LibraryOverlap? overlap;
 
-  /// Place on the record, shown instead of the picture.
+  /// Place on the record, shown before the picture.
   final int? number;
 
   /// The list the row plays when tapped; null: it plays alone with similar songs.
@@ -120,6 +127,9 @@ class OnlineSongTile extends ConsumerWidget {
       selected: pick.selected,
       position: pick.position,
       number: number,
+      coverUrl: coverUrl,
+      albumArtist: albumArtist,
+      albumAsSubtitle: albumAsSubtitle,
       onTap: pick.onTap,
       onLongPress: pick.onLongPress,
       onQueue: () => queueOnline(context, ref, result),
@@ -149,7 +159,19 @@ class OnlineSongRow extends StatelessWidget {
     this.number,
     this.note,
     this.tagLine,
+    this.coverUrl,
+    this.albumArtist,
+    this.albumAsSubtitle = false,
   });
+
+  /// Picture when the song has none of its own (the album's cover).
+  final String? coverUrl;
+
+  /// The artist of the album shown: the artist line is hidden when it is the same.
+  final String? albumArtist;
+
+  /// The line under the title shows the album instead of the artist.
+  final bool albumAsSubtitle;
 
   final YtResult result;
   final MarkSubject mark;
@@ -174,7 +196,7 @@ class OnlineSongRow extends StatelessWidget {
   /// Makes the artist's name a button that opens the artist.
   final VoidCallback? onArtistTap;
 
-  /// Place on the record, shown in the picture's place.
+  /// Place on the record, shown before a smaller picture.
   final int? number;
 
   /// A line under the artist.
@@ -183,46 +205,47 @@ class OnlineSongRow extends StatelessWidget {
   /// A small line of its own under the artist (where the song comes from).
   final Widget? tagLine;
 
-  Widget _leading(BuildContext context) {
+  /// The number on the record (album rows), then the cover with its mark in a 48 dp target.
+  Widget _leading(BuildContext context, bool table) {
     final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    final picture = number != null && !selecting
-        ? SizedBox.square(
-            dimension: CcDims.gap48,
-            child: Center(
-              child: Text(
-                '$number',
-                textAlign: TextAlign.center,
-                style: theme.bodyMedium?.copyWith(color: cc.textMuted),
-              ),
-            ),
-          )
-        : NetThumbnail(
-            url: result.thumbnailUrl,
-            width: 48,
-            height: 48,
-            icon: Icons.music_note,
-          );
-    if (!selecting) return LibraryMark(subjects: [mark], child: picture);
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        picture,
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: cc.bg.withValues(alpha: 0.45),
-            borderRadius: BorderRadius.circular(
-              CcDims.rList,
+    final size = number == null ? CcDims.gap48 : 40.0;
+    Widget picture = NetThumbnail(url: result.thumbnailUrl ?? coverUrl, width: size, height: size, icon: Icons.music_note);
+    if (selecting) {
+      picture = Stack(
+        alignment: Alignment.center,
+        children: [
+          picture,
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: cc.bg.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(CcDims.rList),
             ),
           ),
+          SelectionBox(selected: selected, position: position, size: 40),
+        ],
+      );
+    }
+    if (number != null) picture = SizedBox.square(dimension: CcDims.gap48, child: Center(child: picture));
+    final cover = selecting
+        ? picture
+        : LibraryMark(subjects: [mark], coverMargin: (CcDims.gap48 - size) / 2, child: picture);
+    if (number == null) return cover;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: trackNumberWidth(context, wide: table),
+          child: Text(
+            '$number',
+            maxLines: 1,
+            softWrap: false,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
         ),
-        SelectionBox(
-          selected: selected,
-          position: position,
-          size: 40,
-        ),
+        cover,
       ],
     );
   }
@@ -230,21 +253,24 @@ class OnlineSongRow extends StatelessWidget {
   List<Widget> _tableCells(BuildContext context) {
     final theme = Theme.of(context).textTheme;
     return [
-      const SizedBox(width: CcDims.gap12),
-      Expanded(
-        flex: 3,
-        child: _ArtistCell(result: result, onArtistTap: onArtistTap),
-      ),
-      const SizedBox(width: CcDims.gap12),
-      Expanded(
-        flex: 3,
-        child: Text(
-          result.album ?? '',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.bodyMedium,
+      // An album page has no artist and album columns: they would repeat the header.
+      if (number == null) ...[
+        const SizedBox(width: CcDims.gap12),
+        Expanded(
+          flex: 3,
+          child: _ArtistCell(result: result, onArtistTap: onArtistTap),
         ),
-      ),
+        const SizedBox(width: CcDims.gap12),
+        Expanded(
+          flex: 3,
+          child: Text(
+            result.album ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.bodyMedium,
+          ),
+        ),
+      ],
       SizedBox(
         width: 56,
         child: Text(
@@ -306,10 +332,11 @@ class OnlineSongRow extends StatelessWidget {
                   builder: (context, box) {
                     // The columns of a `TrackTable` row: title, artist, album, length.
                     final table = trackRowWide(context, box.maxWidth);
+                    final inAlbum = table && number != null;
                     return Row(
                   children: [
                     const SizedBox(width: CcDims.margin),
-                    _leading(context),
+                    _leading(context, table),
                     const SizedBox(width: CcDims.gap12),
                     Expanded(
                       flex: table ? 5 : 1,
@@ -319,11 +346,19 @@ class OnlineSongRow extends StatelessWidget {
                         note: note,
                         tagLine: tagLine,
                         table: table,
+                        inAlbum: number != null,
+                        albumArtist: albumArtist,
+                        albumAsSubtitle: albumAsSubtitle,
                       ),
                     ),
                     if (table) ..._tableCells(context),
-                    ?listen,
-                    _moreButton(context),
+                    // The heart column of a library row, so an album table lines up.
+                    if (inAlbum) SizedBox(width: 40, child: listen) else ?listen,
+                    if (inAlbum && (onMore == null || selecting))
+                      const SizedBox(width: CcDims.gap48)
+                    else
+                      _moreButton(context),
+                    if (inAlbum) const SizedBox(width: CcDims.margin),
                   ],
                     );
                   },
@@ -350,7 +385,13 @@ class _SongText extends StatelessWidget {
     required this.note,
     required this.tagLine,
     required this.table,
+    required this.inAlbum,
+    required this.albumArtist,
+    required this.albumAsSubtitle,
   });
+
+  final bool inAlbum, albumAsSubtitle;
+  final String? albumArtist;
 
   /// Wide table row: the artist and the length have columns of their own.
   final bool table;
@@ -367,8 +408,21 @@ class _SongText extends StatelessWidget {
         ? null
         : formatDuration(result.duration!.inMilliseconds);
     final artist = result.artists.isEmpty ? '' : result.artists.first;
-    final linked = onArtistTap != null && artist.isNotEmpty;
-    final meta = [if (!linked) result.channel, ?length].join(', ');
+    String norm(String s) => s.trim().toLowerCase();
+    final name = artist.isEmpty ? result.channel : artist;
+    final sameArtist = albumArtist != null && norm(name) == norm(albumArtist!);
+    final linked = !albumAsSubtitle && !sameArtist && onArtistTap != null && artist.isNotEmpty;
+    final who = albumAsSubtitle
+        ? result.album
+        : sameArtist
+        ? null
+        : albumArtist != null
+        ? name
+        : result.channel;
+    // A table has its own artist and length columns; an album table only the length.
+    final meta = table
+        ? (sameArtist ? '' : name)
+        : [if (!linked) ?who, ?length].join(', ');
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,11 +433,11 @@ class _SongText extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: theme.bodyLarge,
         ),
-        if (!table)
+        if (!table || (inAlbum && !sameArtist))
         Row(
           children: [
             // The source chip (tagLine) already says where it comes from: one marker per row.
-            if (tagLine == null) ...[
+            if (tagLine == null && !table) ...[
               Icon(
                 Icons.smart_display_rounded,
                 key: ValueKey('from-${result.source.name}'),
@@ -392,7 +446,7 @@ class _SongText extends StatelessWidget {
               ),
               const SizedBox(width: CcDims.gap4),
             ],
-            if (linked)
+            if (linked && !table)
               Flexible(
                 child: InkWell(
                   key: ValueKey('artist-link-${result.id}'),
@@ -409,11 +463,11 @@ class _SongText extends StatelessWidget {
                   ),
                 ),
               ),
-            if (artist.isNotEmpty) BlockedArtistMark(artist),
-            if (meta.isNotEmpty && linked) const SizedBox(width: CcDims.gap8),
+            if (artist.isNotEmpty && !table) BlockedArtistMark(artist),
+            if (meta.isNotEmpty && linked && !table) const SizedBox(width: CcDims.gap8),
             if (meta.isNotEmpty)
               Flexible(
-                fit: linked ? FlexFit.loose : FlexFit.tight,
+                fit: linked && !table ? FlexFit.loose : FlexFit.tight,
                 child: Text(
                   meta,
                   maxLines: 1,

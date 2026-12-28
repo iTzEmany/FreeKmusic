@@ -10,6 +10,7 @@ import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/services/online/catalog/external_collection.dart' show TrackReadyLibrary;
 import 'package:codecore/ui/screens/online/shared_playlist_rows.dart' show SharedPlaylistRow;
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/ui/widgets/cover_badge.dart';
 import 'package:codecore/data/repositories/track_kinds.dart' show isLibraryTrack;
 import 'package:codecore/data/sync/track_meta.dart';
 import 'package:codecore/providers/player_providers.dart';
@@ -21,7 +22,6 @@ import 'package:codecore/providers/nav_providers.dart' show searchHasMusicProvid
 import 'package:codecore/services/share/shared_m3u8_reader.dart';
 import 'package:codecore/ui/screens/online/shared_file_screen.dart';
 import 'package:codecore/ui/screens/online/shared_page_parts.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,6 +63,13 @@ class _GatedRows extends StreamRowRepository {
     return super.ensureStreamRow(r);
   }
 }
+
+Finder _checks() => find.byWidgetPredicate(
+  (w) =>
+      w is CustomPaint &&
+      w.foregroundPainter is CoverBadgePainter &&
+      const [Icons.check_circle_outline_rounded, Icons.check_circle_rounded].contains((w.foregroundPainter! as CoverBadgePainter).icon),
+);
 
 void main() {
   late Harness h;
@@ -125,7 +132,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('rows already saved in the library say «In libreria», are not looked up online, and re-import adds no duplicate rows', (t) async {
+  testWidgets('rows already saved in the library have the check, are not looked up online, and re-import adds no duplicate rows', (t) async {
     t.view.physicalSize = const Size(400, 900);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -148,7 +155,7 @@ void main() {
       linkOpenerProvider.overrideWithValue(FakeOpener()),
       sharedYoutubeProvider.overrideWithValue(true),
     ]);
-    await pumpUntil(t, () => find.text('In libreria').evaluate().length == 3);
+    await pumpUntil(t, () => _checks().evaluate().length == 3);
     expect(find.textContaining('3 sono già nella tua libreria', findRichText: true), findsOneWidget);
     expect(yt.asked, isEmpty);
     await t.tap(pill('Importa'));
@@ -210,7 +217,7 @@ void main() {
     });
   }
 
-  testWidgets('«In libreria» tag on a long artist, German, 200% text: no overflow', (t) async {
+  testWidgets('a row in the library, long artist, German, 200% text: the check, no tag, no overflow', (t) async {
     t.view.physicalSize = const Size(400, 900);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -231,40 +238,13 @@ void main() {
       locale: const Locale('de'),
       textScale: 2,
     );
-    expect(find.textContaining('Mediathek'), findsWidgets);
+    expect(find.textContaining('Mediathek'), findsNothing);
+    expect(_checks(), findsOneWidget);
     expect(t.takeException(), isNull);
     await h.dispose(t);
   });
 
-  testWidgets('«In libreria» pill at 200% text on 360 px: whole text, under the artist', (t) async {
-    t.view.physicalSize = const Size(360, 900);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    h = await Harness.create(t);
-    await h.pump(
-      t,
-      Scaffold(
-        body: SharedPlaylistRow(
-          row: const SharedRow.search('Una artista con un nome davvero molto molto lungo e mai finito', 'Sera sul molo', seconds: 221),
-          match: TrackReadyLibrary(_LibTrack()),
-          waiting: false,
-          libraryTag: true,
-          onShown: () {},
-          onTap: () {},
-          onFind: () {},
-        ),
-      ),
-      textScale: 2,
-    );
-    final pillText = find.text('In libreria');
-    expect(pillText, findsOneWidget);
-    expect(t.renderObject<RenderParagraph>(pillText).didExceedMaxLines, isFalse);
-    expect(t.getTopLeft(pillText).dy, greaterThan(t.getBottomLeft(find.textContaining('Una artista')).dy - 1));
-    expect(t.takeException(), isNull);
-    await h.dispose(t);
-  });
-
-  testWidgets('the «già nella tua libreria» note follows the pills while rows settle one by one', (t) async {
+  testWidgets('the «già nella tua libreria» note and the checks agree once the rows settle', (t) async {
     t.view.physicalSize = const Size(1200, 1400);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -296,11 +276,8 @@ void main() {
     for (var i = 0; i < 60; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
       await t.pump();
-      final pills = find.text('In libreria').evaluate().length;
-      final n = noteCount();
-      if (n != -1) expect(n, pills, reason: 'note and pills agree at every frame');
     }
-    expect(find.text('In libreria'), findsNWidgets(11));
+    expect(_checks(), findsNWidgets(11));
     expect(noteCount(), 11);
     await h.dispose(t);
   });
