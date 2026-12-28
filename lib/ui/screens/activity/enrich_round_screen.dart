@@ -6,6 +6,7 @@ String enrichPartLabel(AppLocalizations l, EnrichPart p) => switch (p) {
   EnrichPart.synced => l.enrichPartSynced,
   EnrichPart.curio => l.enrichPartCurio,
   EnrichPart.credits => l.enrichPartCredits,
+  EnrichPart.genres => l.enrichPartGenres,
 };
 
 /// The songs of a group in the order of the rows, each once (a song can have

@@ -37,6 +37,7 @@ import '../core/paths.dart';
 import 'database_providers.dart';
 import 'playlist_delete_providers.dart';
 import 'smart_playlist_providers.dart';
+import 'genre_list_providers.dart';
 import 'list_sort_providers.dart';
 import 'settings_providers.dart';
 import 'youtube_providers.dart' show downloadIndexProvider;
@@ -397,21 +398,23 @@ final albumTracksOnceProvider = Provider<Future<List<Track>> Function(String)>(
           ref.read(libraryQueriesProvider).watchAlbumTracks(albumKey).first,
 );
 
-final genresProvider = StreamProvider<List<GenreSummary>>(
-  (ref) => ref.watch(libraryQueriesProvider).watchGenres(),
-  retry: shortRetry,
-);
-
-final genreTracksProvider = StreamProvider.autoDispose.family<List<Track>, String>(
-  (ref, genre) {
+final genreTracksProvider = StreamProvider.autoDispose.family<List<Track>, GenreFilter>(
+  (ref, f) {
     ref.cacheFor(kFamilyCache);
     final sort = ref.watch(listSortProvider(ListScreen.genre));
-    return ref.watch(libraryQueriesProvider).watchGenreTracks(genre, sort: sort);
+    final rest = f.style == kRestStyle;
+    final big = rest ? ref.watch(genreListProvider.select((v) => bigStyleIds(v.value, f.genre))) : '';
+    return ref.watch(genrePickRepositoryProvider).watchSongs(
+      f.genre,
+      style: rest ? null : f.style,
+      notStyles: big.isEmpty ? null : big.split('\n'),
+      sort: sort,
+    );
   });
 
 /// The genre's tracks that match the text of its page's field (D-500).
-final genreSearchProvider = FutureProvider.autoDispose.family<List<Track>, ({String genre, String text})>(
-  (ref, q) async => searchTracks(await ref.watch(genreTracksProvider(q.genre).future), q.text),
+final genreSearchProvider = FutureProvider.autoDispose.family<List<Track>, ({GenreFilter filter, String text})>(
+  (ref, q) async => searchTracks(await ref.watch(genreTracksProvider(q.filter).future), q.text),
 );
 
 /// Every visible track, normalised once per change of the
@@ -422,11 +425,13 @@ final _indexTracksProvider = StreamProvider<List<Track>>(
 
 /// Built on another isolate: normalising the whole library takes tens of ms
 /// on a phone. Its own function so the closure sends only this value.
-Future<SearchIndex> _buildIndex(List<Track> tracks) => Isolate.run(() => SearchIndex(tracks));
+Future<SearchIndex> _buildIndex(List<Track> tracks, Map<int, List<String>> genres) =>
+    Isolate.run(() => SearchIndex(tracks, genres));
 
-final searchIndexProvider = FutureProvider<SearchIndex>(
-  (ref) async => _buildIndex(await ref.watch(_indexTracksProvider.future)),
-);
+final searchIndexProvider = FutureProvider<SearchIndex>((ref) async {
+  final genres = ref.watch(genreNamesByTrackProvider.future);
+  return _buildIndex(await ref.watch(_indexTracksProvider.future), await genres);
+});
 
 // autoDispose (here and below): one entry per text typed, and an entry left
 // paused would keep its last result, rows of an older read of the library,

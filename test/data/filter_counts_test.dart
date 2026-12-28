@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/settings/settings_store.dart';
+import 'package:codecore/providers/settings_store_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late AppDatabase db;
@@ -83,7 +86,11 @@ void main() {
   });
 
   test('the list providers load once and the query filters in memory', () async {
-    final c = ProviderContainer(overrides: [databaseProvider.overrideWithValue(db)]);
+    SharedPreferences.setMockInitialValues({});
+    final c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
+    ]);
     addTearDown(c.dispose);
     const p0 = (list: FilterList.genres, query: '');
     const p1 = (list: FilterList.genres, query: 'ro');

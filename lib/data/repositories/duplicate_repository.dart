@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'genre_pick_repository.dart';
 import '../../core/clock.dart';
 import '../library/duplicate_finder.dart';
 import '../db/app_database.dart';
@@ -89,6 +90,7 @@ class DuplicateRepository {
       }
       _step('tracks');
       await _mergeTrackFields(keep, dups);
+      await _mergeGenrePick(keepId, [for (final d in dups) d.id]);
       bool hasLyrics(Track t) => t.lyricsPlain != null || t.lyricsSynced != null;
       final lyricsFrom = hasLyrics(keep) ? null : dups.where(hasLyrics).firstOrNull?.id;
       _step('playlists');
@@ -118,6 +120,15 @@ class DuplicateRepository {
 
   Future<Track> _row(int id) =>
       (_db.select(_db.tracks)..where((t) => t.id.equals(id))).getSingle();
+
+  /// The genre chosen by hand stays with the kept song; else the one of the first dropped copy that has one.
+  Future<void> _mergeGenrePick(int keepId, List<int> dropIds) async {
+    final ids = [keepId, ...dropIds];
+    final rows = await (_db.select(_db.genrePicks)..where((p) => p.trackId.isIn(ids) & p.source.equals(2))).get();
+    if (rows.isEmpty || rows.any((p) => p.trackId == keepId)) return;
+    final from = ids.map((id) => rows.where((p) => p.trackId == id).firstOrNull).nonNulls.first;
+    if (from.genre case final genre?) await GenrePickRepository(_db).setManual([keepId], genre, from.style);
+  }
 
   Future<void> _mergeTrackFields(Track keep, List<Track> dups) async {
     String? firstOf(String? Function(Track) pick) =>

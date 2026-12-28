@@ -1,25 +1,21 @@
 # Handoff
-Aggiornato: 2026-12-27 · Stato: **refactor «libreria-e-ricerca» chiuso** (fasi 259–272, D-1118..D-1149 e D-1294..D-1414; richiesta, analisi con «Esito», misure e mockup in [`storico/refactor/libreria-e-ricerca/`](storico/refactor/libreria-e-ricerca/analisi.md)). **Versione 1.11.0+20 pronta**, schema DB **32** (note in `release-notes/1.11.0.md`, vedi [`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); Flutter 3.50.2 / Dart 3.14. Ultimo rilascio con tag: 1.9.2; anche la 1.10.0 è senza tag. Nessun refactor aperto; segue la fase 273. Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fase 273 «Generi in due livelli» fatta** sul ramo `feat/273-genres`, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. Nessun refactor aperto. Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente
-**1.11.0 (259–272)**
-- Cerca in tre sezioni (Musica, Podcast, Radio): Top 100 di un paese, classifiche dei podcast del mondo, radio vicino a te e le più ascoltate.
-- Libreria fatta di pulsanti, con Playlist, Album e Artisti in grande; la lente cerca in tutto il salvato; «Ordina per» uguale ovunque.
-- Cronologia a calendario con ricerca e «Togli questo ascolto»; Registro che mette in cima ciò che è andato storto, con «Riprova».
-- Podcast e radio salvati in Libreria; player nuovi per radio ed episodi.
-- Gli stessi segni ovunque, anello e tacche nuove, generi con un disegno. **Le Etichette non ci sono più.**
+**Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note pronte in `release-notes/1.12.0.md` (il numero è da confermare).
 
-**1.10.0 (243–258)**: link condivisi, file `.m3u8` con dati e testi, player a quattro pannelli con barre e sfondi a colori, Jam con lo stesso player, Statistiche «Il podio», Impostazioni nella barra in basso con ricerca.
+**1.11.0 (259–272)**: Cerca in tre sezioni, Libreria a pulsanti, Cronologia a calendario, podcast e radio salvati con player nuovi; le Etichette non ci sono più.
 
 ## Tocca a te
-**Rilascio**
-- [ ] Tag della 1.10.0 (commit della PR #411, prima dello schema 32): `git tag v1.10.0 67bcd67d && git push origin v1.10.0`.
-- [ ] Poi tag `v1.11.0` sul commit di unione della PR di chiusura (271).
-- [ ] **Prima di tornare a una versione più vecchia serve un backup fatto prima di aggiornare**: database e backup della 1.11.0 non si aprono con la 1.10.0 o precedenti (i backup vecchi si aprono sempre).
-- [ ] Usare l'app qualche giorno con i tuoi dati: Cerca con podcast e radio, Libreria, Cronologia, un download fallito e «Riprova»; dopo l'aggiornamento controllare che brani, playlist e ascolti ci siano tutti.
+**Generi**
+- [ ] **Prima di aggiornare fai un backup**: database e backup con schema 33 non si aprono con la 1.11.0 o precedenti.
+- [ ] Crea la chiave gratuita su discogs.com e provala ([come](guida/generi.md)): con una chiave vera non è mai stata provata. Non mandarla a nessuno.
+- [ ] Guardare i generi con la libreria vera (elenco, pagina, qualche correzione, un'unione).
+- [ ] Decidere il numero di versione del rilascio con i generi (`pubspec.yaml`, `kAppVersion` e il nome del file delle note).
 
-**Mai provato** (dettaglio in [`misure.md`](storico/refactor/libreria-e-ricerca/misure.md))
-- [ ] Salto a un mese lontano in Cronologia; aggiornamento di una 1.9.2 con dati veri; due dispositivi col tablet (dopo «Svuota cronologia»); «Riprova» di un download; riordino delle radio col dito; S1 e S3 sulla 1.9.2; cuore dopo aver rimosso un brano in streaming, sul telefono; TalkBack e testo al 200 % dal vivo.
+**Mai provato**
+- [ ] Sui generi, sul telefono: riga «Sto cercando generi più precisi», precedenza ai brani nuovi, «Genere» su più brani, rinomina di uno stile, pagina «Senza genere», TalkBack, carattere di sistema al 200 %.
+- [ ] Di prima ([`misure.md`](storico/refactor/libreria-e-ricerca/misure.md)): salto a un mese lontano in Cronologia; aggiornamento di una 1.9.2 con dati veri; due dispositivi col tablet (dopo «Svuota cronologia»); «Riprova» di un download; riordino delle radio col dito; S1 e S3 sulla 1.9.2; cuore dopo aver rimosso un brano in streaming; TalkBack e testo al 200 % dal vivo.
 
 **Rimasti da prima**
 - [ ] Test di YouTube dal PC prima di un rilascio ([`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md), «Test live»).
@@ -29,7 +25,8 @@ Aggiornato: 2026-12-27 · Stato: **refactor «libreria-e-ricerca» chiuso** (fas
 - [ ] Un solo registro per le vecchie stringhe fr e pt, pt-PT o pt-BR; decidere sulle dipendenze di `flutter pub outdated`; APK lite e RSS del desktop mai misurati.
 
 ## Limiti noti
-- **Schema 32**: database e backup nuovi rifiutati dalle versioni precedenti; le Etichette non si recuperano dalle versioni nuove.
+- **Schema 33**: vedi sopra. Dalla 1.11.0 (schema 32) le Etichette non si recuperano.
+- Generi: scelte a mano, rinomine e unioni non passano con la sincronizzazione fra dispositivi; la ricerca online parte dopo il completamento e su librerie grandi dura ore; quando MusicBrainz riposa la pagina non lo dice; un file «Rock; Ambient» finisce in Elettronica.
 - Apertura del lettore con sfondo animato e barre accesi: 2,3 % di fotogrammi lenti contro un limite di 2,0 % (D-1414).
 - La copia su disco delle classifiche dei podcast dura 6 ore.
 - Ritorno alla 1.9.0 sul PC: si ritrovano le impostazioni del giorno dell'aggiornamento.
@@ -43,8 +40,8 @@ Aggiornato: 2026-12-27 · Stato: **refactor «libreria-e-ricerca» chiuso** (fas
 - Debiti: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md).
 
 ## Prossima sessione
-La fase 273 «Generi in due livelli» (chiesta dall'utente) è aperta sul ramo `feat/273-genres`. Il suo mockup `docs/mockups/generi-libreria/index.html` usa `../libreria-e-ricerca/base.css` e `base.js`, che ora stanno in `docs/storico/refactor/libreria-e-ricerca/mockup/`: vanno corretti i due percorsi su quel ramo. Chat nuova nella cartella del progetto:
+Nessuna fase aperta. Possibili passi, in ordine consigliato: versione con i generi (numero da scegliere, note pronte in `release-notes/1.12.0.md`); i difetti che escono dall'uso vero; i debiti in [`prossimi-lavori.md`](prossimi-lavori.md); le idee in [`ideas.md`](ideas.md). Chat nuova nella cartella del progetto, per esempio:
 
 ```
-/pilot phase 273
+/kickoff feature <idea>
 ```

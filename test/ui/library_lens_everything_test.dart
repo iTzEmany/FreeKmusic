@@ -1,6 +1,7 @@
 // Fase 263.6: the lens looks in everything saved, grouped by kind.
 import 'dart:async';
 
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/core/radio/radio_station.dart';
 import 'package:codecore/data/repositories/podcast_repository.dart';
@@ -32,8 +33,12 @@ void main() {
         const PodcastFeed(title: 'Zeta Cast', author: 'A', episodes: []), now: 0);
     await RadioRepository(h.db).save(const RadioStation(id: 'z', name: 'Zeta FM', streamUrl: 'http://radio.test/z'));
     await h.db.into(h.db.tracks).insert(TracksCompanion.insert(
-        path: '/m/z.mp3', title: 'Other', albumKey: 'a|b', format: 'mp3', sizeBytes: 1, mtimeMs: 1,
-        addedAt: 9, genre: const Value('Zetacore')));
+        path: '/m/z.mp3', title: 'Zeta Other', albumKey: 'a|b', format: 'mp3', sizeBytes: 1, mtimeMs: 1,
+        addedAt: 9, genre: const Value('Jazz')));
+    // The lens searches the computed genres: jazz renamed by the user.
+    final picks = GenrePickRepository(h.db);
+    await picks.refresh();
+    await picks.rename('jazz', 'Zetacore');
     return h;
   }
 

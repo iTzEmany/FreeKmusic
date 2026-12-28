@@ -27,6 +27,7 @@ import '../services/stream/stream_preparer.dart' show StreamPhase;
 import '../services/shuffle_plus/shuffle_plus_controller.dart';
 import 'cache_for.dart';
 import 'database_providers.dart';
+import 'genre_list_providers.dart' show GenreFilter;
 import 'library_providers.dart' show genreTracksProvider, libraryIndexProvider;
 import 'jam_providers.dart';
 import 'list_shuffle_providers.dart';
@@ -270,6 +271,7 @@ final shufflePlusProvider = FutureProvider<ShufflePlusController?>((ref) async {
     toolAvailable: () async =>
         (await ref.read(ytDlpStatusProvider.future)).version != null,
     loadTracks: tracks.getByIdsLight,
+    loadGenres: (ids) => ref.read(genrePickRepositoryProvider).shownGenres(ids),
     loadLibrary: () => ref.read(libraryIndexProvider.future),
     hasDownload: downloads.contains,
     prepare: ref.read(shufflePlusPrepareProvider),
@@ -393,7 +395,7 @@ final karaokeSwapProvider = Provider<Future<YtResult?> Function(YtResult)>(
 /// download or a promotion does not restart it. It stays for 5 minutes after
 /// the page is left, so opening the genre again does not repeat the requests.
 final genreMixProvider = StreamProvider.autoDispose
-    .family<GenreMixState, String>((ref, genre) {
+    .family<GenreMixState, GenreFilter>((ref, genre) {
       if (!kEnableYoutube) return const Stream.empty();
       // Listened (not restarting): an unlistened stream provider stays paused.
       ref.listen(genreTracksProvider(genre), (_, _) {});
@@ -464,6 +466,8 @@ Stream<GenreMixState> _mixOf(
     filter: filter,
     gate: gate,
     accept: accept,
+    // Read after awaits, as [library] below.
+    loadGenres: (ids) async => ref.mounted ? ref.read(genrePickRepositoryProvider).shownGenres(ids) : const {},
     offReason: () => radioOffReason(
       jam: jam,
       toolVersion: tool.then((s) => s.version),

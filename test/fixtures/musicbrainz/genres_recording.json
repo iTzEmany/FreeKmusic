@@ -1,0 +1,410 @@
+{
+ "id": "833f00e1-781f-4edd-90e4-e52712618862",
+ "title": "Get Lucky",
+ "genres": [
+  {
+   "name": "dance",
+   "count": 2
+  },
+  {
+   "name": "disco",
+   "count": 6
+  },
+  {
+   "name": "electro",
+   "count": 1
+  },
+  {
+   "name": "electronic",
+   "count": 5
+  },
+  {
+   "name": "electronica",
+   "count": 1
+  },
+  {
+   "name": "french house",
+   "count": 1
+  },
+  {
+   "name": "funk",
+   "count": 6
+  },
+  {
+   "name": "house",
+   "count": 1
+  },
+  {
+   "name": "pop",
+   "count": 3
+  },
+  {
+   "name": "progressive house",
+   "count": 2
+  },
+  {
+   "name": "synth-pop",
+   "count": 2
+  }
+ ],
+ "tags": [
+  {
+   "name": "club/dance",
+   "count": 3
+  },
+  {
+   "name": "dance",
+   "count": 2
+  },
+  {
+   "name": "dance music",
+   "count": 1
+  },
+  {
+   "name": "disco",
+   "count": 6
+  },
+  {
+   "name": "electro",
+   "count": 1
+  },
+  {
+   "name": "electronic",
+   "count": 5
+  },
+  {
+   "name": "electronic music",
+   "count": 1
+  },
+  {
+   "name": "electronica",
+   "count": 1
+  },
+  {
+   "name": "french house",
+   "count": 1
+  },
+  {
+   "name": "funk",
+   "count": 6
+  },
+  {
+   "name": "happy",
+   "count": 1
+  },
+  {
+   "name": "house",
+   "count": 1
+  },
+  {
+   "name": "house music",
+   "count": 1
+  },
+  {
+   "name": "leftfield house",
+   "count": 1
+  },
+  {
+   "name": "nu-disco",
+   "count": 1
+  },
+  {
+   "name": "party",
+   "count": 1
+  },
+  {
+   "name": "pop",
+   "count": 3
+  },
+  {
+   "name": "pop music",
+   "count": 1
+  },
+  {
+   "name": "progressive house",
+   "count": 2
+  },
+  {
+   "name": "synth-pop",
+   "count": 2
+  }
+ ],
+ "releases": [
+  {
+   "release-group": {
+    "title": "Random Access Memories",
+    "primary-type": "Album",
+    "genres": [],
+    "tags": []
+   }
+  },
+  {
+   "release-group": {
+    "title": "Get Lucky",
+    "primary-type": "Single",
+    "genres": [],
+    "tags": []
+   }
+  },
+  {
+   "release-group": {
+    "title": "NRJ Party Hits 2013",
+    "primary-type": "Album",
+    "genres": [],
+    "tags": []
+   }
+  },
+  {
+   "release-group": {
+    "title": "Triple J: Hottest 100 of 2013",
+    "primary-type": "Broadcast",
+    "genres": [],
+    "tags": []
+   }
+  }
+ ],
+ "artist-credit": [
+  {
+   "artist": {
+    "id": "056e4f3e-d505-4dad-8ec1-d04f521cbb56",
+    "name": "Daft Punk",
+    "genres": [
+     {
+      "name": "club",
+      "count": 2
+     },
+     {
+      "name": "dance",
+      "count": 6
+     },
+     {
+      "name": "disco",
+      "count": 4
+     },
+     {
+      "name": "edm",
+      "count": 1
+     },
+     {
+      "name": "electro",
+      "count": 3
+     },
+     {
+      "name": "electro house",
+      "count": 2
+     },
+     {
+      "name": "electroclash",
+      "count": 1
+     },
+     {
+      "name": "electronic",
+      "count": 42
+     },
+     {
+      "name": "electronic rock",
+      "count": 2
+     },
+     {
+      "name": "electronica",
+      "count": 3
+     },
+     {
+      "name": "french electro",
+      "count": 2
+     },
+     {
+      "name": "french house",
+      "count": 20
+     },
+     {
+      "name": "funk",
+      "count": 2
+     },
+     {
+      "name": "house",
+      "count": 22
+     },
+     {
+      "name": "jackin house",
+      "count": 1
+     },
+     {
+      "name": "nu disco",
+      "count": 2
+     },
+     {
+      "name": "organic house",
+      "count": 1
+     },
+     {
+      "name": "pop",
+      "count": 1
+     },
+     {
+      "name": "r&b",
+      "count": 1
+     },
+     {
+      "name": "synth-pop",
+      "count": 2
+     },
+     {
+      "name": "techno",
+      "count": 2
+     },
+     {
+      "name": "trap",
+      "count": 1
+     }
+    ],
+    "tags": [
+     {
+      "name": "club",
+      "count": 2
+     },
+     {
+      "name": "dance",
+      "count": 6
+     },
+     {
+      "name": "dance and electronica",
+      "count": 1
+     },
+     {
+      "name": "dance music",
+      "count": 2
+     },
+     {
+      "name": "disco",
+      "count": 4
+     },
+     {
+      "name": "dj tools / acapellas",
+      "count": 1
+     },
+     {
+      "name": "edm",
+      "count": 1
+     },
+     {
+      "name": "electro",
+      "count": 3
+     },
+     {
+      "name": "electro house",
+      "count": 2
+     },
+     {
+      "name": "electroclash",
+      "count": 1
+     },
+     {
+      "name": "electronic",
+      "count": 42
+     },
+     {
+      "name": "electronic rock",
+      "count": 2
+     },
+     {
+      "name": "electronica",
+      "count": 3
+     },
+     {
+      "name": "european",
+      "count": 1
+     },
+     {
+      "name": "film score",
+      "count": 2
+     },
+     {
+      "name": "french",
+      "count": 8
+     },
+     {
+      "name": "french electro",
+      "count": 2
+     },
+     {
+      "name": "french house",
+      "count": 20
+     },
+     {
+      "name": "french touch",
+      "count": 1
+     },
+     {
+      "name": "funk",
+      "count": 2
+     },
+     {
+      "name": "house",
+      "count": 22
+     },
+     {
+      "name": "house music",
+      "count": 2
+     },
+     {
+      "name": "indie dance",
+      "count": 1
+     },
+     {
+      "name": "jackin house",
+      "count": 1
+     },
+     {
+      "name": "left-field house",
+      "count": 2
+     },
+     {
+      "name": "leftfield house",
+      "count": 2
+     },
+     {
+      "name": "nu disco",
+      "count": 2
+     },
+     {
+      "name": "nu-disco",
+      "count": 1
+     },
+     {
+      "name": "organic house",
+      "count": 1
+     },
+     {
+      "name": "pop",
+      "count": 1
+     },
+     {
+      "name": "r&b",
+      "count": 1
+     },
+     {
+      "name": "synth-pop",
+      "count": 2
+     },
+     {
+      "name": "synthpop",
+      "count": 1
+     },
+     {
+      "name": "techno",
+      "count": 2
+     },
+     {
+      "name": "trap",
+      "count": 1
+     },
+     {
+      "name": "vocoder",
+      "count": 2
+     }
+    ]
+   }
+  }
+ ]
+}

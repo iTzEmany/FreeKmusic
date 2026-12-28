@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:codecore/providers/genre_list_providers.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/providers/releases_providers.dart';
@@ -34,8 +35,8 @@ final _screens = <String, (Widget, Override Function(_Source), String)>{
   ),
   'favorites': (const FavoritesScreen(), (s) => tracksProvider.overrideWith((ref, q) => s<Track>()), 'Nessun preferito, per ora'),
   'followed': (const FollowedArtistsScreen(), (s) => followedArtistsProvider.overrideWith((ref) => s<FollowedArtist>()), 'Cerca'),
-  'genres': (const LibraryGenresScreen(), (s) => genresProvider.overrideWith((ref) => s()), 'Nessun genere'),
-  'genre': (const GenreScreen(genre: 'Rock'), (s) => genreTracksProvider.overrideWith((ref, g) => s<Track>()), 'Indietro'),
+  'genres': (const LibraryGenresScreen(), (s) => genreListProvider.overrideWith((ref) => s()), 'Nessun genere'),
+  'genre': (const GenreScreen(genre: 'rock'), (s) => genreTracksProvider.overrideWith((ref, g) => s<Track>()), 'Indietro'),
 };
 
 Future<void> _settle(WidgetTester tester) async {

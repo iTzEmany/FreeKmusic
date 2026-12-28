@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
 
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
+import '../../data/repositories/genre_pick_repository.dart' show ShownGenre;
 import '../audio/codecore_audio_handler.dart'
     show PlaybackFailure, PlaybackFailureReason;
 import '../audio/online_entries.dart';
@@ -50,6 +51,7 @@ class ShufflePlusController {
     required this.hasDownload,
     this.prepare,
     this.enrichSuggested,
+    this.loadGenres,
     this.enrichTimeout = blockEnrichTimeout,
     SuggestionPool? pool,
     RadioGate? gate,
@@ -97,6 +99,9 @@ class ShufflePlusController {
   final Future<LibraryIndex> Function() loadLibrary;
   final bool Function(String videoId) hasDownload;
 
+  /// The computed genres of the source's songs, for the seeds (phase 273).
+  final Future<Map<int, ShownGenre>> Function(List<int> ids)? loadGenres;
+
   /// Gets the stream address of a suggestion ready (throws when it cannot).
   /// A suggestion enters the queue only after this succeeds, so it never
   /// reaches its turn with a slow or failing address. Null: no preparation.
@@ -138,6 +143,7 @@ class ShufflePlusController {
 
   List<int>? _source;
   List<Track> _sourceTracks = const [];
+  Map<int, ShownGenre> _sourceGenres = const {};
   bool _eligible = false;
   List<RadioSeed> _seeds = [];
   int _suggestedWithSeeds = 0;
@@ -376,6 +382,12 @@ class ShufflePlusController {
     _source = src;
     if (!rebound) { pool.clear(); _seeds = []; _suggestedWithSeeds = 0; _resetBlock(); }
     _sourceTracks = await loadTracks(src);
+    try {
+      _sourceGenres = await loadGenres?.call(src) ?? const {};
+    } on Object catch (e, st) {
+      AppLog.w('shuffle+ genres not read, seeds by tag', e, st);
+      _sourceGenres = const {};
+    }
     _eligible =
         _sourceTracks.where((t) => !t.missing && isLibraryTrack(t)).length + sourceOnline(src, online).length >=
         minSourceSize;

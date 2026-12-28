@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_log.dart';
 import '../core/clock.dart';
+import '../core/fire_and_log.dart';
 import '../core/network_kind.dart';
 import '../core/platform.dart' show isAndroid;
 import '../data/db/app_database.dart';
@@ -33,6 +34,7 @@ class EnrichCompleterState {
     this.waiting = false,
     this.complete = 0,
     this.total = 0,
+    this.genres,
   });
 
   /// A run is going (also while it ends after a pause: the track in hand is aborted).
@@ -46,6 +48,9 @@ class EnrichCompleterState {
 
   /// Tracks with nothing left to ask, and all of them; moves every 10 tracks.
   final int complete, total;
+
+  /// Progress of the genre pass (phase 273.3); null while it does not run.
+  final ({int done, int total})? genres;
 
   /// Shown in the Activity centre.
   bool get visible => running || paused;
@@ -62,6 +67,16 @@ class EnrichCompleterState {
     waiting: waiting ?? this.waiting,
     complete: complete ?? this.complete,
     total: total ?? this.total,
+    genres: genres,
+  );
+
+  EnrichCompleterState withGenres(({int done, int total})? g) => EnrichCompleterState(
+    running: running,
+    paused: paused,
+    waiting: waiting,
+    complete: complete,
+    total: total,
+    genres: g,
   );
 }
 
@@ -128,12 +143,20 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     onWaiting: (w) {
       if (ref.mounted) state = state.copyWith(waiting: w);
     },
+    onGenres: (g) {
+      if (ref.mounted) state = state.withGenres(g);
+    },
   );
+
+  /// How long after a resting source the genre pass is tried again (503 is common on MusicBrainz).
+  static const genreRetryAfter = Duration(minutes: 5);
+  Timer? _genreRetry;
 
   @override
   EnrichCompleterState build() {
     ref.onDispose(() {
       _halt = true;
+      _genreRetry?.cancel();
       _built?.cancel();
     });
     return const EnrichCompleterState();
@@ -217,21 +240,29 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
       // Same rules as the artist countries (D-683): no Jam, no metered network unless the user allows it.
       final net = await ref.read(networkProbeProvider).current();
       if (!ref.mounted || _blocked(net)) return;
-      final c = await ref
-          .read(creditsRepositoryProvider)
-          .enrichCounts(
-            autoParts(ref.read(settingsProvider)),
-            DateTime.fromMillisecondsSinceEpoch(nowMs()),
-          );
+      final repo = ref.read(creditsRepositoryProvider);
+      final parts = autoParts(ref.read(settingsProvider));
+      final at = DateTime.fromMillisecondsSinceEpoch(nowMs());
+      // The line shows the main round; the genre pass has its own count.
+      final c = await repo.enrichCounts(parts.difference(const {EnrichPart.genres}), at);
+      final genresDue = parts.contains(EnrichPart.genres) && (await repo.dueGenreIds(const {}, limit: 1)).isNotEmpty;
       if (_halt || !ref.mounted) return; // stopped while counting
       // A complete library still gets the one-off re-pass (R-176).
-      if (c.complete >= c.total && !_completer.passDue) return;
+      if (c.complete >= c.total && !genresDue && !_completer.passDue) return;
       state = EnrichCompleterState(
         running: true,
         complete: c.complete,
         total: c.total,
       );
+      _genreRetry?.cancel();
       final round = await _completer.run();
+      final genres = _completer.genrePass;
+      if (genres != null && (genres.worked > 0 || genres.failed)) {
+        await _log(genres, stopped: _halt, failed: genres.failed);
+      }
+      if (genres != null && genres.limited && !_halt && ref.mounted) {
+        _genreRetry = Timer(genreRetryAfter, () => fireAndLog(start(), 'genre pass retried'));
+      }
       if (round.worked > 0 || round.failed) {
         await _log(round, stopped: _halt, failed: round.failed);
       }
@@ -248,13 +279,14 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
         AppLog.w('completion failed', e, st);
       }
     } finally {
-      if (ref.mounted) state = state.copyWith(running: false, waiting: false);
+      if (ref.mounted) state = state.copyWith(running: false, waiting: false).withGenres(null);
     }
   }
 
   /// Stops the run until [resume]: the track in hand is aborted and the
   /// bookmark stays before it. The Registro gets the line of the round so far.
   void pause() {
+    _genreRetry?.cancel();
     if (!state.running) return;
     state = state.copyWith(paused: true);
     _halt = true;
@@ -272,6 +304,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
   /// «Interrompi»: the track in hand is aborted; the next start of the app
   /// (or a change of the switches) carries on.
   void cancel() {
+    _genreRetry?.cancel();
     state = state.copyWith(paused: false);
     _halt = true;
     _again = false;

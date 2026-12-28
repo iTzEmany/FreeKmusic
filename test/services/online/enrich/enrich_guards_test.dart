@@ -112,6 +112,7 @@ void main() {
       EnrichPart.synced => e?.syncedNoneAt,
       EnrichPart.curio => e?.curioNoneAt,
       EnrichPart.credits => e?.creditsNoneAt,
+      EnrichPart.genres => null, // no mark of its own
     };
 
     test(

@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
@@ -55,10 +56,16 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     await tester.runAsync(() => h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'))));
-    await h.pump(tester, const GenreScreen(genre: 'Rock'),
+    await tester.runAsync(() => GenrePickRepository(h.db).refresh());
+    await h.pump(tester, const GenreScreen(genre: 'rock'),
         extraOverrides: [genreMixProvider.overrideWith((ref, genre) => const Stream.empty())]);
     await _settle(tester);
-    _expectHeader(tester);
+    // Its own header since phase 273: the title in the bar, then «Riproduci» and «Casuale».
+    expect(find.widgetWithText(AppBar, 'Rock'), findsOneWidget);
+    expect(find.text('Riproduci'), findsOneWidget);
+    expect(find.byIcon(Icons.shuffle_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.download_rounded), findsNothing);
+    expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });
 

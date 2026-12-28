@@ -17,6 +17,7 @@ class CcAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.titleSpacing,
     this.surfaceTintColor,
     this.compactTitle = false,
+    this.implyLeading = true,
   });
 
   /// Plain text title; use [titleWidget] for anything else.
@@ -31,6 +32,9 @@ class CcAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// The theme's smaller title, for the screens whose approved mockup has its
   /// own header (Settings and its pages, Memory, theme editor).
   final bool compactTitle;
+
+  /// False: no back arrow (a page embedded beside its list).
+  final bool implyLeading;
 
   /// AppBar never scales its title past this.
   static const _maxTitleScale = 1.34;
@@ -82,6 +86,7 @@ class CcAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   Widget _bar(BuildContext context, double toolbar) => AppBar(
     toolbarHeight: toolbar,
+    automaticallyImplyLeading: implyLeading,
     title: titleWidget ??
         (title == null
             ? null

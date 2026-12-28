@@ -13,6 +13,9 @@ const jamFriendsKey = 'jamFriends';
 const jamAnnounceKeyKey = 'jamAnnounceKey';
 const jamAlwaysKey = 'jamAlways';
 
+/// The user's Discogs token lives here too: outside the backup, the Android one included, and the sync.
+const discogsTokenKey = 'discogsToken';
+
 /// Minimal key-value store for the Jam secrets. Backed by the async
 /// shared_preferences API (a separate file from the one the backup exports,
 /// and excluded from the Android backup).
@@ -48,7 +51,8 @@ class FileJamSecretStore implements JamSecretStore {
         return _cache = {for (final e in m.entries) '${e.key}': '${e.value}'};
       }
     } on Object catch (e, st) {
-      AppLog.w('jam secrets: unreadable file, starting empty', e, st);
+      // The type only: a FormatException quotes the file, secrets included.
+      AppLog.w('jam secrets: unreadable file, starting empty', e.runtimeType, st);
     }
     return _cache = {};
   }
@@ -70,7 +74,18 @@ class FileJamSecretStore implements JamSecretStore {
     final m = await _load();
     m[key] = value;
     await _file.parent.create(recursive: true);
-    await writeAtomic(_file, utf8.encode(jsonEncode(m)));
+    // Restricted while still under its temp name.
+    await writeAtomic(_file, utf8.encode(jsonEncode(m)), beforeRename: () => _ownerOnly('${_file.path}.tmp'));
+  }
+
+  static Future<void> _ownerOnly(String path) async {
+    if (Platform.isWindows) return;
+    try {
+      final r = await Process.run('chmod', ['600', path]);
+      if (r.exitCode != 0) AppLog.w('jam secrets: chmod failed: ${r.stderr}');
+    } on Object catch (e, st) {
+      AppLog.w('jam secrets: chmod failed', e, st);
+    }
   }
 }
 

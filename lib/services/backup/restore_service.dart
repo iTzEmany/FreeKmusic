@@ -426,9 +426,10 @@ Future<MergeReport> mergeBackup(
     final backup = staged == null ? null : await readBackupDbOffThread(staged);
     // One transaction: user data first (it creates the shadow rows of playlists).
     final report = await db.transaction(() async {
+      final typed = await songsWithTypedGenre(db);
       final r = await mergeUserData(db, data, resolver, coversDir: coversDir, backup: backup);
       if (staged != null) {
-        r.addTables(await mergeBackupTables(db, staged, resolver, coversDir: coversDir, read: backup));
+        r.addTables(await mergeBackupTables(db, staged, resolver, coversDir: coversDir, read: backup, typedGenres: typed));
       }
       return r;
     });

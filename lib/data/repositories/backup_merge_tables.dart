@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 
+import '../../core/genres/genre_table.dart';
 import '../../core/app_log.dart';
 import '../backup/backup_db_reader.dart';
 import '../backup/track_resolver.dart';
@@ -11,6 +12,7 @@ import '../db/app_database.dart';
 import 'backup_merge_helpers.dart';
 import '../db/chunked.dart';
 import '../db/tables.dart' show TombstoneKind;
+import 'genre_pick_repository.dart';
 import 'podcast_repository.dart';
 import './stream_row_repository.dart';
 import 'track_kinds.dart';
@@ -44,6 +46,7 @@ Future<TablesMergeReport> mergeBackupTables(
   TrackResolver resolver, {
   Directory? coversDir,
   BackupDbData? read,
+  Set<int> typedGenres = const {},
 }) async {
   // Synchronous sqlite I/O: off the UI isolate. The data is plain maps and TrackRefs.
   final data = read ?? await readBackupDbOffThread(backupDb);
@@ -53,7 +56,7 @@ Future<TablesMergeReport> mergeBackupTables(
   // «Unisci» asks for the data back: listens removed here come back and lose their mark. Only here: a sync, which
   // goes through [mergeTablesData] too, never drops one.
   return db.transaction(() async {
-    final report = await mergeTablesData(db, data, resolver, covers: covers);
+    final report = await mergeTablesData(db, data, resolver, covers: covers, typedGenres: typedGenres);
     for (final chunk in chunked([for (final at in report.playsHere) '$at'])) {
       await (db.delete(db.syncTombstones)..where((t) => t.kind.equals(TombstoneKind.play) & t.key.isIn(chunk))).go();
     }
@@ -68,6 +71,7 @@ Future<TablesMergeReport> mergeTablesData(
   BackupDbData data,
   TrackResolver resolver, {
   Set<String> covers = const {},
+  Set<int> typedGenres = const {},
 }) async {
   final report = TablesMergeReport()..backupDbUnreadable = data.unreadable;
   final repo = StreamRowRepository(db);
@@ -91,6 +95,7 @@ Future<TablesMergeReport> mergeTablesData(
     await _podcasts(db, data, tracks, report);
     await _episodeHearts(db, data, report);
     await _covers(db, data, tracks, covers, report);
+    await _genres(db, data, tracks, typedGenres);
     return report;
   });
 }
@@ -121,6 +126,44 @@ Future<void> _plays(AppDatabase db, BackupDbData data, Map<int, int> tracks, Tab
   }
   await db.batch((b) => b.insertAll(db.plays, rows));
   report.playsAdded += rows.length;
+}
+
+/// Songs whose genre was typed by hand (a bare «Pop» does not count, as in `pickGenre`). Read before a merge
+/// writes the backup's edits.
+Future<Set<int>> songsWithTypedGenre(AppDatabase db) async => {
+  for (final r in await db
+      .customSelect("SELECT id FROM tracks WHERE user_edited = 1 AND lower(trim(genre)) NOT IN ('', 'pop')")
+      .get())
+    r.read<int>('id'),
+};
+
+/// The genres chosen by hand, the renames and the merges (phase 273), with the user's own styles inside them.
+/// What is chosen here wins; only what the backup has and this library does not is taken.
+Future<void> _genres(AppDatabase db, BackupDbData data, Map<int, int> tracks, Set<int> typed) async {
+  // Ids come from a file: one whose big genre is not in the table would make a tile of its own.
+  bool known(Object? id) => id is String && kBigGenres.containsKey(genreOfStyle(id));
+  final repo = GenrePickRepository(db);
+  final here = {
+    ...typed,
+    for (final p in await (db.select(db.genrePicks)..where((p) => p.source.equals(GenrePickRepository.byHandSource))).get())
+      p.trackId,
+  };
+  final picks = <(String, String?), List<int>>{};
+  for (final r in data.genrePicks) {
+    final id = tracks[r['track_id']], genre = r['genre'], style = r['style'];
+    if (id == null || genre is! String || !known(genre) || (style != null && !known(style)) || r['source'] != GenrePickRepository.byHandSource || here.contains(id)) continue;
+    (picks[(genre, style is String ? style : null)] ??= []).add(id);
+  }
+  for (final e in picks.entries) {
+    await repo.setManual(e.value, e.key.$1, e.key.$2);
+  }
+  final rules = {for (final r in await db.select(db.genreRules).get()) r.id: r};
+  for (final r in data.genreRules) {
+    final id = r['id'], name = r['name'], into = r['merged_into'];
+    if (id is! String || !known(id)) continue;
+    if (name is String && rules[id]?.name == null) await repo.rename(id, name);
+    if (into is String && known(into) && rules[id]?.mergedInto == null) await repo.merge(id, into);
+  }
 }
 
 Future<void> _smartPlaylists(AppDatabase db, BackupDbData data, TablesMergeReport report) async {

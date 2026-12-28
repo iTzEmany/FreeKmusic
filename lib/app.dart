@@ -20,6 +20,7 @@ import 'providers/offline_providers.dart' show offlineStartProvider;
 import 'providers/radio_providers.dart' show radioAiredStoreProvider;
 import 'providers/settings_providers.dart';
 import 'providers/share_hub.dart';
+import 'providers/genre_pick_providers.dart';
 import 'providers/genre_reread_providers.dart';
 import 'providers/artist_country_providers.dart';
 import 'providers/startup_providers.dart'
@@ -116,6 +117,8 @@ class CodecoreApp extends ConsumerWidget {
     ref.watch(offlineStartProvider);
     // Reads the genres of the existing library again, in the background (starts once settled).
     ref.watch(genreRereadStartProvider);
+    // Computes big genre and style of the songs (phase 273, starts once settled).
+    ref.watch(genrePickStartProvider);
     // Looks up where the library's artists come from, only with the enrichment on (starts once settled).
     ref.watch(artistCountryStartProvider);
     // Empties the folder of downloaded updates (starts once settled).

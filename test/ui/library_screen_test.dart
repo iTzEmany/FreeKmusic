@@ -1,3 +1,4 @@
+import 'package:codecore/providers/genre_list_providers.dart';
 import 'package:codecore/providers/list_sort_providers.dart';
 import 'package:codecore/data/sort_spec.dart';
 import 'dart:async';
@@ -9,9 +10,7 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/ui/screens/library/library_screen.dart';
 import 'package:codecore/ui/screens/library/library_genres_screen.dart';
 import 'package:codecore/ui/screens/search/genre_screen.dart';
-import 'package:codecore/data/repositories/library_queries.dart' show GenreSummary;
 import 'package:codecore/ui/widgets/empty_state.dart';
-import 'package:codecore/providers/library_providers.dart' show genresProvider;
 import 'package:codecore/ui/screens/library/library_results.dart' show LibraryResults;
 import 'package:codecore/ui/widgets/sort_bar.dart';
 import 'package:codecore/providers/ui_providers.dart' show librarySearchRequestProvider;
@@ -428,7 +427,7 @@ void main() {
       t,
       const LibraryGenresScreen(),
       extraOverrides: [
-        genresProvider.overrideWith((ref) => Stream.value(const [GenreSummary('Rock', 3)])),
+        genreListProvider.overrideWith((ref) => Stream.value([(id: 'rock', count: 3, coverKey: null, styles: const <({String id, int count})>[])])),
       ],
     );
     await _settle(t);
@@ -444,7 +443,7 @@ void main() {
     await h.pump(
       t,
       const LibraryGenresScreen(),
-      extraOverrides: [genresProvider.overrideWith((ref) => Stream.value(const []))],
+      extraOverrides: [genreListProvider.overrideWith((ref) => Stream.value(const []))],
     );
     await _settle(t);
     expect(find.byType(EmptyState), findsOneWidget);

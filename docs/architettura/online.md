@@ -124,6 +124,8 @@ Filtro `playlistsFilter` (`ytm_catalog.dart`) e parser con la fixture `test/fixt
 - `MusicBrainzUnavailable` (503 o pausa) vale `PartOutcome.limited`: il giro si ferma. Il finder dei paesi si ferma se il client è in pausa. Il completer non parte durante una Jam, senza rete o su rete a consumo, salvo con l'eccezione «Arricchisci i dati» (`mobileData.enrich`, spenta di default) o con «Usa i dati mobili» acceso (`mobileEnrich`, D-863, D-912).
 - Segnali di stato nel backup: `recogPassAfter/Done`, `enrichMarkKey` sono legati al dispositivo.
 
+**Generi (273.3, 273.6).** La parte `genres` dell'arricchimento (`enrich/genre_enricher.dart`) chiede a MusicBrainz il brano con l'id già noto (una richiesta: brano, album e artista) e, se manca l'artista, una ricerca (nomi omonimi: niente), poi ogni 180 giorni; con la chiave, gli stili Discogs dell'album (master, poi release) una volta per album. Stato e cache sono righe con etichetta vuota in `genre_labels`: `t:`+`file` = fatto, 503/429/401 non lo scrivono. Il completer la fa in un giro proprio, prima i brani senza genere o con solo «Pop», e lo riprova dopo 5 minuti se una fonte riposa. La chiave Discogs sta nel file dei segreti locali (`JamSecretStore`), mai in backup, sincronizzazione o registro; senza chiave nessuna richiesta a Discogs, curiosità comprese.
+
 ### Testi
 
 `LyricsChain`: LRCLIB, poi NetEase per i sincronizzati (`romalrc` per la romanizzazione), poi lyrics.ovh (D-111). Romanizzazione in `services/lyrics/` (hangul, pinyin con CC-CEDICT scaricato al primo uso dalla release `data-cedict-2026-11-08`). Traduzione con `google_mlkit_translation`. Brani strumentali (`track_enrich.instrumental`, da LRCLIB `instrumental: true` o dal titolo, D-684): niente ricerca dei testi né separazione karaoke, la vista mostra «Brano strumentale». `handWrittenLyrics` non equivale a `byUser` (D-482).
@@ -245,6 +247,10 @@ Dalle vecchie trappole (archivio `../storico/gotchas.md`):
 - **Aggiornamento, SnackBar con azione**: senza `persist: false` non scade mai (Flutter 3.47); l'avviso all'avvio lo imposta.
 - **Aggiornamento, `late final` di `AppLifecycleListener`**: non lo crea finché nessuno lo legge; va creato esplicitamente (il ritorno dalle impostazioni del permesso dipende da lui).
 - **FK3 e lettori vecchi** (fase 244): app e pagina pubblicata prima di FK3 lo rifiutano come link non valido. FK1 e FK2 si leggono per sempre; un formato nuovo va insieme in `share_fragment.dart` e `docs/site/fragment.js`.
+
+- **Discogs senza chiave**: `masters/{id}` risponde 401; senza chiave non parte nessuna richiesta a Discogs, curiosità comprese.
+- **MusicBrainz risponde spesso 503 o va in timeout** (visto sul Redmi): il giro dei generi si ferma e riprova, il brano non si segna come fatto.
+- **«Earth, Wind & Fire», «AC/DC»**: si cerca prima il credito intero; il primo nome solo se nessun artista si chiama così, altrimenti si prendono i generi di un altro.
 
 ## Decisioni chiave
 

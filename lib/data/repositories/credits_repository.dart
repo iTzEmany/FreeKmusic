@@ -53,7 +53,21 @@ class CreditsRepository {
             Variable<int>(after),
             Variable<int>(upTo ?? 0x7fffffffffffffff),
           ],
-          readsFrom: {_db.tracks, _db.trackEnrich, _db.trackCredits},
+          readsFrom: {_db.tracks, _db.trackEnrich, _db.trackCredits, _db.genreLabels},
+        )
+        .get();
+    return [for (final r in rows) r.read<int>('id')];
+  }
+
+  /// The next tracks of the genre pass (phase 273.3): no genre or a bare «Pop» first, without [tried].
+  Future<List<int>> dueGenreIds(Set<int> tried, {int limit = 20}) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT t.id FROM $eligibleSql ${tried.isEmpty ? '' : 'AND t.id NOT IN (${tried.join(',')}) '}' // ints only
+          'AND ${dueSql(const {EnrichPart.genres}, AskMode.force)} '
+          "ORDER BY (t.genre IS NULL OR lower(trim(t.genre)) = 'pop') DESC, t.id LIMIT ?1",
+          variables: [Variable<int>(limit)],
+          readsFrom: {_db.tracks, _db.genreLabels},
         )
         .get();
     return [for (final r in rows) r.read<int>('id')];
@@ -74,15 +88,15 @@ class CreditsRepository {
     AskMode mode = AskMode.due,
   }) => _counts(parts, now, mode).watchSingle().map(_toCounts);
 
-  Selectable<QueryRow> _counts(Set<EnrichPart> parts, DateTime now, AskMode mode) =>
-      _db.customSelect(
-        'SELECT COUNT(*) AS total, '
-        '${parts.isEmpty ? '0' : 'COALESCE(SUM(${dueSql(parts, mode)}), 0)'} AS due '
-        'FROM $eligibleSql',
-        // ?1 is in the SQL only for a plain run.
-        variables: [if (parts.isNotEmpty && mode == AskMode.due) _retryBefore(now)],
-        readsFrom: {_db.tracks, _db.trackEnrich, _db.trackCredits},
-      );
+  Selectable<QueryRow> _counts(Set<EnrichPart> parts, DateTime now, AskMode mode) {
+    final due = parts.isEmpty ? '0' : 'COALESCE(SUM(${dueSql(parts, mode)}), 0)';
+    return _db.customSelect(
+      'SELECT COUNT(*) AS total, $due AS due FROM $eligibleSql',
+      // ?1 is in the SQL only for a plain run of a part that has «nothing» marks.
+      variables: [if (due.contains('?1')) _retryBefore(now)],
+      readsFrom: {_db.tracks, _db.trackEnrich, _db.trackCredits, _db.genreLabels},
+    );
+  }
 
   static ({int complete, int total}) _toCounts(QueryRow r) {
     final total = r.read<int>('total');

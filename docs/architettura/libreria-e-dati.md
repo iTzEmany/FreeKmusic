@@ -8,13 +8,14 @@ Tutto ciò che sta su disco: database drift/SQLite, scansione delle cartelle, ta
 
 | Cosa | Dove |
 |---|---|
-| Tabelle (29) | `lib/data/db/tables/<area>.dart` (`tables.dart` è un barrel) |
+| Tabelle (32) | `lib/data/db/tables/<area>.dart` (`tables.dart` è un barrel) |
 | DB, `kSchemaVersion`, `onUpgrade` | `lib/data/db/app_database.dart` |
 | Tipi di brano | `lib/data/repositories/track_kinds.dart` (`kMusicKind`, `kEpisodeKind`, `kStreamKind`, `listenKinds`, `isRemoteEpisodePath`, `isHttpAddress`) |
 | Brani | `lib/data/repositories/track_repository.dart` (letture e query: `byPath`, `watchTracks`, `watchByRules`, `getById`...); le scritture stanno in file a parte, ognuno con il suo provider in `database_providers.dart` (D-984): `stream_row_repository.dart` (`StreamRowRepository`: righe ombra `kind = 2`, `upsertStreamRow`, `saveStream`, `ingestStream`, `mergeStreamRow`, `rekeyStream`, `promoteStreamRow`, `demoteToStream`, `deleteUnplayedStreamRows`), `lyrics_repository.dart` (`LyricsRepository`: testi, strumentale, curiosità), `cover_rows_repository.dart` (`CoverRowsRepository`: copertine automatiche e scelte a mano, `settleMovedCover`), `track_write_repository.dart` (`TrackWriteRepository`: `upsertBatch`, `markMissing`, `setFavoriteMany`, `setIgnored`, `deleteTracks`, `applyReceivedMeta`, contatori e lunghezze) |
+| Generi in due livelli (fase 273) | `lib/core/genres/` (unico punto che decide genere e stile) e `genre_pick_repository.dart`: vedi «Generi in due livelli» |
 | Playlist | `playlist_repository.dart` (`watchAll`, `watchTracks`, `addTracks`, `addStreamTracks`, `idByUuid`, `uuidOf`, `nameTaken`), `playlist_sync_repository.dart`, `hidden_playlists.dart` |
 | Smart playlist | `smart_playlist_repository`, regole in `lib/services/library/rules/` (`rule_ast`, `rule_parser`, `rule_sql`, `rule_country`) |
-| Tabelle per area (208.4) | `lib/data/db/tables/`: `library.dart` (Tracks, Folders, Playlists, PlaylistTracks, Plays, SmartPlaylists, TrackCredits, TrackGenres, TrackEnrich, TrackUserMarks, NotDuplicatePairs), `imports.dart` (PlaylistImports, PlaylistImportItems), `podcasts.dart` (Podcasts, PodcastEpisodes, RadioStations), `artists.dart` (ArtistInfos, FollowedArtists, ArtistReleases, ArtistLookups, ArtistCountries, ArtistAliases, FavoriteCollections, ArtistNotSame), `system_data.dart` (tombstone, ActivityLogRows, OfflineFiles, DeviceInventories, DeviceTracks); `tables.dart` le riesporta tutte |
+| Tabelle per area (208.4) | `lib/data/db/tables/`: `library.dart` (Tracks, Folders, Playlists, PlaylistTracks, Plays, SmartPlaylists, TrackCredits, TrackGenres, TrackEnrich, TrackUserMarks, NotDuplicatePairs), `imports.dart` (PlaylistImports, PlaylistImportItems), `podcasts.dart` (Podcasts, PodcastEpisodes, RadioStations), `artists.dart` (ArtistInfos, FollowedArtists, ArtistReleases, ArtistLookups, ArtistCountries, ArtistAliases, FavoriteCollections, ArtistNotSame), `system_data.dart` (tombstone, ActivityLogRows, OfflineFiles, DeviceInventories, DeviceTracks); `tables.dart` le riesporta tutte; `genres.dart` (GenrePicks, GenreLabels, GenreRules, v33) |
 | Parti spostate (208.4) | `podcast_playback.dart` (mixin di `PodcastRepository`: righe in streaming degli episodi), `playlist_sync_texts.dart` (mixin di `PlaylistSyncRepository`: testi, ascolti) |
 | Altri repository | `data/repositories/`: `folder_`, `import_`, `podcast_`, `radio_`, `release_`, `follow_`, `credits_`, `track_genre_`, `play_history_`, `activity_log_`, `duplicate_`, `artist_*`, e le query (`library_queries`, `library_search`, `smart_search`, `stats_queries`, `home_sections`, `filter_counts_`, `review_queries`, `memory_queries`) |
 | Scanner | `lib/services/scanner/library_scanner.dart` |
@@ -28,6 +29,14 @@ Tutto ciò che sta su disco: database drift/SQLite, scansione delle cartelle, ta
 | Provider | `lib/providers/library_providers.dart` (`tagReaderProvider`, `libraryScannerProvider`, `scanStateProvider`, `ScanNotifier`, `tracksProvider`, ...), `database_providers.dart` |
 
 ## Come funziona
+
+### Generi in due livelli (fase 273, schema 33)
+
+- **Cosa non cambia**: `tracks.genre`, `track_genres` e i file. Il genere calcolato sta accanto.
+- **Tabelle** (`tables/genres.dart`): `genre_picks`, una riga per brano (genere e stile prima delle unioni, `shown_genre`/`shown_style` dopo; `source` 0 file, 1 online, 2 a mano; `table_version`; `artist_key`); `genre_labels`, le etichette grezze online per ambito `t:<id>`, `al:<album_key>`, `ar:<artista>` (le righe con etichetta vuota sono i segni «già chiesto», vedi [online](online.md)), così il ricalcolo non usa la rete; `genre_rules`, rinomine e unioni dell'utente per id (`hiphop`, `hiphop.trap`, `u:` per i nuovi stili).
+- **Trigger** (`genre_triggers.dart`): un cambio di `genre`, `artist`, `album`, `album_key`, `user_edited` o di `track_genres` mette `table_version = 0`; cancellando un brano vanno via le sue etichette `t:`. Nessun punto di scrittura deve ricordarsene: `genrePickStartProvider` ricalcola (`refresh`, a blocchi di 200). A ogni modifica di `genre_table.dart` o di `genre_pick.dart` si aumenta `kGenreTableVersion`.
+- **Scelta** (`pickGenre`): la scelta a mano (`source` 2) non si ricalcola mai. Altrimenti, su un brano modificato a mano vince il genere del file; poi le etichette di brano, file e album (online e file insieme, pesate per livello e fonte, lo stile conta di più); poi quelle dell'artista. «Pop» e «Musica italiana» da soli sono vaghi e cedono a qualunque informazione più precisa. Un'etichetta sconosciuta va in «Altri»; nessuna etichetta lascia il brano senza genere.
+- **Scritture a mano**: cambiare titolo, artista o album chiama `forgetSongs` (le etichette `t:` si richiedono online; la scelta a mano resta).
 
 ### «Ultimo per macroarea» (home Riprendi, D-671)
 
@@ -46,12 +55,13 @@ Nessuna colonna si toglie (sarebbe una ricostruzione di tabella): si smette di s
 ### Schema e migrazioni
 
 - `AppDatabase.production()` apre `driftDatabase(name: 'codecore')`. `beforeOpen` imposta `PRAGMA foreign_keys = ON`.
-- Tabelle registrate (29): `Tracks` (con `hidden_by_folder`, v29), `Folders`, `Playlists`, `PlaylistTracks`, `PlaylistImports`, `PlaylistImportItems` (indice `playlist_import_items_track`, v29), `Plays` (con `context_uuid`, v29), `SmartPlaylists`, `Podcasts`, `PodcastEpisodes` (con `link`, v26; indice `podcast_episodes_track`, v29), `ArtistInfos`, `RadioStations`, `FollowedArtists`, `ArtistReleases`, `ArtistLookups`, `TrackCredits`, `TrackEnrich`, `ActivityLogRows`, `TrackGenres`, `ArtistCountries`, `ArtistAliases`, `ArtistNotSame`, `FavoriteCollections`, `SyncTombstones`, `OfflineFiles` (v27), `DeviceInventories` e `DeviceTracks` (v28), `TrackUserMarks` e `NotDuplicatePairs` (v29, fase 189).
-- `kSchemaVersion = 32` (v32: tolte le Etichette, `DROP TABLE IF EXISTS` di `track_tags` e `user_tags`, fase 260; v30: colonne `tracks.exclude_from_stats`, `exclude_from_stats_at`, vedi la tabella; v31: colonne `tracks.trim_start_ms`, `trim_end_ms`, `trim_updated_at`, vedi la tabella; v29: vedi la tabella; v25: colonna nullabile `tracks.video_id`, nessuna riga riempita; v24: tabella `SyncTombstones` con i tipi `playlist`, `favoriteAlbum`, `favoritePlaylist`, `savedStream`, `favoriteStream`, e colonna nullabile `tracks.favorited_at`, nessuna riga esistente riempita). `onUpgrade` ha un `if (from < N)` per ogni salto:
+- Tabelle registrate (32): `Tracks` (con `hidden_by_folder`, v29), `Folders`, `Playlists`, `PlaylistTracks`, `PlaylistImports`, `PlaylistImportItems` (indice `playlist_import_items_track`, v29), `Plays` (con `context_uuid`, v29), `SmartPlaylists`, `Podcasts`, `PodcastEpisodes` (con `link`, v26; indice `podcast_episodes_track`, v29), `ArtistInfos`, `RadioStations`, `FollowedArtists`, `ArtistReleases`, `ArtistLookups`, `TrackCredits`, `TrackEnrich`, `ActivityLogRows`, `TrackGenres`, `ArtistCountries`, `ArtistAliases`, `ArtistNotSame`, `FavoriteCollections`, `SyncTombstones`, `OfflineFiles` (v27), `DeviceInventories` e `DeviceTracks` (v28), `TrackUserMarks` e `NotDuplicatePairs` (v29, fase 189), `GenrePicks`, `GenreLabels` e `GenreRules` (v33).
+- `kSchemaVersion = 33` (v33: tre tabelle dei generi, fase 273, vedi «Generi in due livelli»; v32: tolte le Etichette, `DROP TABLE IF EXISTS` di `track_tags` e `user_tags`, fase 260; v30: colonne `tracks.exclude_from_stats`, `exclude_from_stats_at`, vedi la tabella; v31: colonne `tracks.trim_start_ms`, `trim_end_ms`, `trim_updated_at`, vedi la tabella; v29: vedi la tabella; v25: colonna nullabile `tracks.video_id`, nessuna riga riempita; v24: tabella `SyncTombstones` con i tipi `playlist`, `favoriteAlbum`, `favoritePlaylist`, `savedStream`, `favoriteStream`, e colonna nullabile `tracks.favorited_at`, nessuna riga esistente riempita). `onUpgrade` ha un `if (from < N)` per ogni salto:
 
 | v | Cambio |
 |---|---|
 | 2 | `playlists.coverKey` |
+| 33 | Tabelle `genre_picks`, `genre_labels`, `genre_rules`, indici e trigger di `genre_triggers.dart` (tutto `IF NOT EXISTS`, ripetibile). Nessuna riga esistente cambia; i generi si calcolano al primo avvio. Database e backup a 33 non si aprono con la 1.11.0 o precedenti (D-892) |
 | 3 | `replayGainDb` |
 | 4-5 | tabelle import, `sourceKind`, `folderPath` |
 | 6 | `resumePositionMs` |

@@ -19,12 +19,33 @@ Map<String, String> _entries(String dump) => {
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('a fresh database has exactly the v32 sqlite_master', () async {
+  test('a fresh database has exactly the v33 sqlite_master', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final dump = await dumpSqliteMaster(db);
-    expect(await userVersion(db), 32);
+    expect(await userVersion(db), 33);
     await db.close();
-    expect(dump, File('test/fixtures/db/schema_v32.sql').readAsStringSync());
+    // By entry: a migrated database (the file) lists the new tables after the old indexes, a fresh one before.
+    expect(_entries(dump), _entries(File('test/fixtures/db/schema_v33.sql').readAsStringSync()));
+  });
+
+  test('v32 -> v33: only three tables, their indexes and five triggers are added', () {
+    final v32 = _entries(File('test/fixtures/db/schema_v32.sql').readAsStringSync());
+    final v33 = _entries(File('test/fixtures/db/schema_v33.sql').readAsStringSync());
+    expect(v32.keys.toSet().difference(v33.keys.toSet()), isEmpty);
+    expect({for (final k in v32.keys) if (v32[k] != v33[k]) k}, isEmpty);
+    expect(v33.keys.toSet().difference(v32.keys.toSet()), {
+      '-- table genre_picks (genre_picks)',
+      '-- table genre_labels (genre_labels)',
+      '-- table genre_rules (genre_rules)',
+      '-- index genre_picks_shown (genre_picks)',
+      '-- index genre_picks_artist (genre_picks)',
+      '-- index genre_picks_version (genre_picks)',
+      '-- trigger genre_stale_track (tracks)',
+      '-- trigger genre_follow_album (tracks)',
+      '-- trigger genre_stale_added (track_genres)',
+      '-- trigger genre_stale_removed (track_genres)',
+      '-- trigger genre_labels_gone (tracks)',
+    });
   });
 
   test('v31 -> v32: only the two label tables go (F-1871)', () {

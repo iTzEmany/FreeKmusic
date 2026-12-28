@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants.dart';
 import '../data/repositories/filter_counts_repository.dart';
+import '../l10n/genre_names.dart';
+import '../l10n/l10n_for.dart';
+import 'settings_providers.dart';
 import 'cache_for.dart';
 import 'database_providers.dart';
 
@@ -15,7 +18,10 @@ final filterCountsRepositoryProvider = Provider<FilterCountsRepository>(
 /// while after the last listener so typing in the search does not reload it.
 final filterListProvider = FutureProvider.autoDispose.family<List<KeyedCount>, FilterList>((ref, list) {
   ref.cacheFor(kFamilyCache);
-  return ref.watch(filterCountsRepositoryProvider).load(list);
+  final repo = ref.watch(filterCountsRepositoryProvider);
+  if (list != FilterList.genres) return repo.load(list);
+  final l = l10nFor(ref.watch(settingsProvider.select((s) => s.language)));
+  return repo.load(list, genreName: (id, renamed) => genreLabelOf(l, id, renamed));
 });
 
 /// Values of one editor list with their counts, filtered in memory by a text query.

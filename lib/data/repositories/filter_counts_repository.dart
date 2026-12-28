@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import 'track_kinds.dart';
 import '../../core/text_utils.dart';
+import '../../l10n/genre_names.dart' show genreIdsNamed;
+import '../../core/genres/genre_table.dart';
 import '../db/app_database.dart';
 import 'artist_info_repository.dart';
 import 'enrich_filter_queries.dart';
@@ -52,11 +54,11 @@ class FilterCountsRepository {
   }
 
   /// The whole list, sorted, with the normalised name of each value.
-  Future<List<KeyedCount>> load(FilterList list) async {
+  Future<List<KeyedCount>> load(FilterList list, {String Function(String id, String? renamed)? genreName}) async {
     final all = switch (list) {
       FilterList.artists => await _artists(),
       FilterList.albumArtists => await _albumArtists(),
-      FilterList.genres => await _genres(),
+      FilterList.genres => await _genres(genreName),
       FilterList.countries => await _countries(),
       FilterList.labels => await _labels(),
     };
@@ -87,15 +89,64 @@ class FilterCountsRepository {
         {_db.tracks},
       );
 
-  // `genere:"X"`: any genre of track_genres, or the old tracks.genre column.
-  Future<List<ValueCount>> _genres() => _grouped(
-        "SELECT MIN(trim(g)) AS v, COUNT(DISTINCT x.id) AS n FROM ("
-        "SELECT g.track_id AS id, g.genre AS g FROM track_genres g "
-        "UNION SELECT t.id, t.genre FROM tracks t WHERE t.genre IS NOT NULL) x "
-        "JOIN tracks t ON t.id = x.id WHERE $_visible AND trim(g) <> '' "
-        "GROUP BY trim(g) COLLATE NOCASE",
-        {_db.trackGenres, _db.tracks},
-      );
+  // `genere:"X"`: any genre of track_genres or the old tracks.genre column, and with [genreName] the computed
+  // genre and style (phase 273). Every value counts both sides, as the rule does: the computed genres called so
+  // in any language, renamed so or of a user's own style of that name.
+  Future<List<ValueCount>> _genres(String Function(String id, String? renamed)? genreName) async {
+    // ASCII case only, as the rule's NOCASE.
+    String fold(String s) => s.replaceAllMapped(RegExp('[A-Z]'), (m) => m[0]!.toLowerCase());
+    final byName = <String, ({String name, Set<int> ids})>{};
+    Set<int> value(String name) {
+      final key = fold(name);
+      final entry = byName.putIfAbsent(key, () => (name: name, ids: <int>{}));
+      // The smallest spelling, as MIN() did.
+      if (name.compareTo(entry.name) < 0) byName[key] = (name: name, ids: entry.ids);
+      return entry.ids;
+    }
+
+    final raw = await _db.customSelect(
+      "SELECT x.id AS id, trim(g) AS v FROM ("
+      "SELECT g.track_id AS id, g.genre AS g FROM track_genres g "
+      "UNION SELECT t.id, t.genre FROM tracks t WHERE t.genre IS NOT NULL) x "
+      "JOIN tracks t ON t.id = x.id WHERE $_visible AND trim(g) <> ''",
+    ).get();
+    for (final r in raw) {
+      value(r.read<String>('v')).add(r.read<int>('id'));
+    }
+    final listed = <String>{}, listedIds = <String>{}; // the computed values, by name and id
+    if (genreName != null) {
+      final byId = <String, Set<int>>{}, byOwnName = <String, Set<int>>{};
+      final computed = await _db.customSelect(
+        'SELECT t.id AS id, j.key AS k, j.value AS g, r.name AS n FROM genre_picks p JOIN tracks t ON t.id = p.track_id '
+        'JOIN json_each(json_array(p.genre, p.style, p.shown_genre, p.shown_style)) j '
+        'LEFT JOIN genre_rules r ON r.id = j.value WHERE $_visible AND j.value IS NOT NULL',
+      ).get();
+      for (final r in computed) {
+        final id = r.read<int>('id'), genre = r.read<String>('g'), renamed = r.readNullable<String>('n');
+        (byId[genre] ??= {}).add(id);
+        final own = genre.indexOf('.u:');
+        for (final name in [?renamed, if (own >= 0) genre.substring(own + 3)]) {
+          (byOwnName[fold(name.trim())] ??= {}).add(id);
+        }
+        if (r.read<int>('k') >= 2) {
+          // The shown ones are values.
+          value(genreName(genre, renamed)).add(id);
+          listed.add(fold(genreName(genre, renamed)));
+          listedIds.add(genre);
+        }
+      }
+      for (final MapEntry(:key, value: e) in byName.entries) {
+        e.ids.addAll([for (final id in genreIdsNamed(e.name)) ...?byId[id], ...?byOwnName[key]]);
+      }
+      // Another spelling of a genre or style already listed is not offered; a saved rule with it works as before.
+      byName.removeWhere((key, e) {
+        if (listed.contains(key)) return false;
+        final refs = lookupGenre(e.name);
+        return refs.isNotEmpty && refs.every((r) => listedIds.contains(r.style ?? r.genre));
+      });
+    }
+    return [for (final e in byName.values) ValueCount(e.name, e.ids.length)];
+  }
 
   Future<List<ValueCount>> _labels() => _grouped(
         "SELECT MIN(trim(l)) AS v, COUNT(*) AS n FROM (SELECT ${labelSql()} AS l FROM track_enrich e "

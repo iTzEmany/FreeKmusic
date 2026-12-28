@@ -9,8 +9,9 @@ const recentDays = 30;
 /// One track with its searchable texts normalised once (accents and case
 /// stripped), so a key typed costs a scan of plain string comparisons.
 class SearchEntry {
-  SearchEntry(this.track)
-      : title = normalize(track.title),
+  SearchEntry(this.track, [List<String> genreNames = const []])
+      : names = [for (final n in genreNames) normalize(n)],
+        title = normalize(track.title),
         artist = normalize(track.artist ?? ''),
         album = normalize(track.album ?? ''),
         genre = normalize(track.genre ?? ''),
@@ -18,11 +19,16 @@ class SearchEntry {
 
   final Track track;
   final String title, artist, album, genre, year;
+
+  /// The computed genre and style, as shown (phase 273): matched from the start of a word only, so that «pop»
+  /// finds «Indie pop» but not the «K-pop» style by itself. [genre], the raw text, matches anywhere as before.
+  final List<String> names;
 }
 
 /// The whole visible library, ready for [smartSearch].
 class SearchIndex {
-  SearchIndex(List<Track> tracks) : entries = [for (final t in tracks) SearchEntry(t)];
+  SearchIndex(List<Track> tracks, [Map<int, List<String>> genreNames = const {}])
+      : entries = [for (final t in tracks) SearchEntry(t, genreNames[t.id] ?? const [])];
 
   final List<SearchEntry> entries;
 }
@@ -58,6 +64,9 @@ int _wordScore(SearchEntry e, String word) {
   take(field(e.artist, 10, 7));
   take(field(e.album, 9, 6));
   take(field(e.genre, 5, 5));
+  for (final n in e.names) {
+    take(field(n, 5, 0));
+  }
   if (e.year == word) take(5);
   return best;
 }
@@ -76,7 +85,7 @@ int _score(SearchEntry e, String query, List<String> words) {
   if (e.album == query) return _tierAlbumExact;
   if (e.album.contains(query)) return _tierAlbumContains;
   if (e.title.contains(query)) return _tierTitleContains;
-  if (e.genre.contains(query) || e.year == query) {
+  if (e.genre.contains(query) || e.names.any((n) => ' $n'.contains(' $query')) || e.year == query) {
     return _tierOther;
   }
   return sum > _maxWordsScore ? _maxWordsScore : sum;

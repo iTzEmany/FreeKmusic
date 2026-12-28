@@ -1,6 +1,10 @@
 import 'package:codecore/data/settings/settings_store.dart' show lastSeenVersionKey;
 import 'dart:convert';
 import 'dart:io';
+import 'package:codecore/data/settings/jam_secret_store.dart';
+import 'package:codecore/data/settings/pref_keys.dart';
+import 'package:codecore/data/sync/settings_sync.dart' show syncedSettingKeys;
+import 'package:codecore/services/online/catalog/discogs_key.dart';
 import '../../support/temp_dir.dart';
 
 import 'package:archive/archive_io.dart';
@@ -126,6 +130,21 @@ void main() {
       now: () => DateTime(2026, 10, 19, 12),
     );
   }
+
+  test('the Discogs key never travels (273.6)', () async {
+    // Where the app keeps it: the file of the local secrets on desktop, never the exported preferences.
+    await DiscogsKeyStore(FileJamSecretStore(dir.path)).save('SecretToken123');
+    final out = p.join(dir.path, 'key.zip');
+    await service().createBackup(out);
+    final files = ZipDecoder().decodeBytes(File(out).readAsBytesSync()).files.where((f) => f.isFile);
+    expect(files, isNotEmpty);
+    for (final f in files) {
+      expect(latin1.decode(f.content as List<int>), isNot(contains('SecretToken123')), reason: f.name);
+      expect(f.name, isNot(contains('jam_secrets')));
+    }
+    expect(isDeviceBound(PrefKeys.discogsToken), isTrue);
+    expect(syncedSettingKeys, isNot(contains(PrefKeys.discogsToken)));
+  });
 
   test('the bar analyses never travel', () async {
     final spectra = Directory(p.join(dir.path, 'spectra'))..createSync();

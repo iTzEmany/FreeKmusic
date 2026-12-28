@@ -91,6 +91,29 @@ const _signs = <String, GenreSign>{
 
 GenreSign genreSignOf(String tag) => _signs[tag] ?? kNeutralGenreSign;
 
+/// The sign of a big genre of the library (ids of `genre_table.dart`; null: without genre).
+GenreSign bigGenreSign(String? id) => switch (id) {
+  null => const GenreDrawing(noGenreSign),
+  'pop' => const GenreDrawing(popSign),
+  'hiphop' => const GenreDrawing(boomboxSign),
+  'rock' => const GenreDrawing(guitarSign),
+  'metal' => const GenreDrawing(hornsSign),
+  'electronic' => const GenreGlyph(Icons.graphic_eq_rounded),
+  'rnb' => const GenreDrawing(soulSign),
+  'cantautori' => const GenreDrawing(italySign),
+  'italian' => const GenreDrawing(mandolinSign),
+  'latin' => const GenreDrawing(maracasSign),
+  'reggae' => const GenreDrawing(drumSign),
+  'jazz' => const GenreDrawing(saxSign),
+  'blues' => const GenreDrawing(harmonicaSign),
+  'classical' => const GenreDrawing(clefSign),
+  'soundtrack' => const GenreDrawing(clapperSign),
+  'folk' => const GenreDrawing(hatSign),
+  'religious' => const GenreDrawing(candleSign),
+  'kids' => const GenreDrawing(balloonSign),
+  _ => kNeutralGenreSign,
+};
+
 /// [sign] in a [size] square, in [color]. Decoration: the tile's label says the genre.
 class GenreSignView extends StatelessWidget {
   const GenreSignView(this.sign, {super.key, required this.size, required this.color});

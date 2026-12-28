@@ -30,7 +30,10 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show ApplyInterceptor, QueryInterceptor, Value;
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
+import 'package:codecore/services/online/enrich/genre_enricher.dart';
 import 'delete_dir.dart';
+import 'fake_discogs.dart';
 import 'package:codecore/data/repositories/lyrics_repository.dart';
 import 'package:codecore/data/repositories/cover_rows_repository.dart';
 
@@ -43,6 +46,7 @@ class EnrichWeb implements WebClient {
   bool deezerLimited = false;
   bool musicBrainzLimited = false;
   bool musicBrainz503 = false;
+  bool musicBrainzDown = false; // network error
   bool itunesGenre = true; // false: the iTunes hit has no genre
   bool coverDown = false; // network error
   bool coverMissing = false; // 404
@@ -71,6 +75,7 @@ class EnrichWeb implements WebClient {
       throw const RateLimitedException(429);
     }
     if (musicBrainz503 && url.contains('musicbrainz')) throw WebUnavailableException(url, 503);
+    if (musicBrainzDown && url.contains('musicbrainz')) throw WebUnavailableException(url, 0);
     if (deezerLimited && url.contains('deezer')) {
       throw const RateLimitedException(429);
     }
@@ -315,6 +320,7 @@ class FakeFinder implements CuriosityFinder {
   required RateLimiter limiter,
   TrackRecognizer? recognizer,
   Future<void> Function(Track, Recognition)? onSure,
+  GenreEnricher? genres,
 }) {
   final resolver = MetadataResolver(
     itunes: itunes,
@@ -367,6 +373,7 @@ class FakeFinder implements CuriosityFinder {
       useCredits: useCredits ?? () => false,
       recognizer: recognizer,
       onSure: onSure,
+      genres: genres,
       limiter: limiter,
     ),
     fetcher: fetcher,
@@ -382,6 +389,7 @@ class EnrichRig {
     QueryInterceptor? interceptor,
     TrackRecognizer? recognizer,
     Future<void> Function(Track, Recognition)? onSure,
+    bool genres = false, // the engine as in the app, with the genre part (no Discogs key)
   }) {
     final r = EnrichRig._(Directory.systemTemp.createTempSync('enrich_rig'));
     final executor = NativeDatabase.memory();
@@ -393,13 +401,21 @@ class EnrichRig {
     r.web = EnrichWeb();
     r.chain = FakeChain(r.web);
     r.finder = FakeFinder();
+    final musicBrainz = MusicBrainzClient(r.web, pause: (_) async {});
     final stack = enrichStack(
+      genres: !genres
+          ? null
+          : GenreEnricher(
+              musicBrainz,
+              fakeDiscogs(FakeDiscogsAdapter((_) => (200, <String, Object>{})), token: null).$1,
+              GenrePickRepository(r.db),
+            ),
       db: r.db,
       tracks: r.repo,
       covers: CoverStore(Directory(p.join(r.tmp.path, 'c'))),
       itunes: ItunesClient(r.web),
       gw: FakeGw(),
-      musicBrainz: MusicBrainzClient(r.web, pause: (_) async {}),
+      musicBrainz: musicBrainz,
       deezer: DeezerClient(r.web),
       creditsRepo: r.credits,
       useDeezer: () => r.deezerMeta,

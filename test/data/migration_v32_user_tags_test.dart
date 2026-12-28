@@ -48,7 +48,7 @@ void main() {
 
     final db = AppDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 32, reason: 'from v$from');
+    expect(await userVersion(db), kSchemaVersion, reason: 'from v$from');
     Future<void> unchanged() async {
       final now = await dumpRows(db);
       expect(now.keys, isNot(anyOf(contains('user_tags'), contains('track_tags'))));

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/library_providers.dart';
@@ -43,10 +44,11 @@ Future<Harness> _open(
     for (final e in changes.entries) {
       await (h.db.update(h.db.tracks)..where((t) => t.id.equals(e.key))).write(e.value);
     }
+    await GenrePickRepository(h.db).refresh();
   });
   await h.pump(
     tester,
-    const GenreScreen(genre: 'Rock'),
+    const GenreScreen(genre: 'rock'),
     extraOverrides: [
       genreMixProvider.overrideWith((ref, genre) => mix?.call() ?? const Stream.empty()),
     ],
@@ -71,7 +73,7 @@ void main() {
     final h = await _open(tester, changes: const {1: TracksCompanion(title: Value('Perché no'))});
     final c = ProviderScope.containerOf(tester.element(find.byType(GenreScreen)));
     final found = await tester.runAsync(
-      () async => searchTracks(await c.read(genreTracksProvider('Rock').future), 'perche'),
+      () async => searchTracks(await c.read(genreTracksProvider((genre: 'rock', style: null)).future), 'perche'),
     );
     expect([for (final t in found!) t.title], ['Perché no']);
     await h.dispose(tester);

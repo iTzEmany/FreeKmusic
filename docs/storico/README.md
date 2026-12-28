@@ -302,3 +302,4 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 270 | [Coerenza e nomi](fasi/fase-270-coerenza-e-nomi.md) | Gli stessi segni ovunque, anello e raggi nuovi, tessere dei generi con un disegno, nomi uguali in sei lingue |
 | 271 | [Chiusura libreria-e-ricerca](fasi/fase-271-chiusura.md) | Misure finali sul Redmi, «Esito» di F-1665..F-1874, funzioni, documenti e decisioni allineati, versione 1.11.0 (schema 32); piano e mockup nello storico |
 | 272 | [Player di radio ed episodi](fasi/fase-272-player-radio-podcast.md) | Player nuovi per radio (brano in onda, appena passati, riconnessione) ed episodi (capitoli, salti, descrizione) |
+| 273 | [Generi in due livelli](fasi/fase-273-generi-due-livelli.md) | Pochi generi grandi con gli stili dentro, nomi uniti da una tabella, MusicBrainz e chiave Discogs facoltativa, rinomina, unione e correzione a mano; schema 33 |

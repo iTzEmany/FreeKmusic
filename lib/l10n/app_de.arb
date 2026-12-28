@@ -6715,5 +6715,203 @@
   "radioPickTitle": "Welcher Titel?",
   "radioSongAlready": "Ist schon in deiner Bibliothek",
   "radioSearchFailed": "Die Suche ist fehlgeschlagen: Prüfe die Verbindung.",
-  "radioInfo": "Infos zum Sender"
+  "radioInfo": "Infos zum Sender",
+  "genreBigPop": "Pop",
+  "genreBigHipHop": "Hip-Hop",
+  "genreBigRock": "Rock",
+  "genreBigMetal": "Metal",
+  "genreBigElectronic": "Elektronisch",
+  "genreBigRnb": "R&B und Soul",
+  "genreBigSongwriters": "Liedermacher",
+  "genreBigItalian": "Italienische Musik",
+  "genreBigLatin": "Latin",
+  "genreBigReggae": "Reggae",
+  "genreBigJazz": "Jazz",
+  "genreBigBlues": "Blues",
+  "genreBigClassical": "Klassik",
+  "genreBigSoundtrack": "Filmmusik",
+  "genreBigFolk": "Folk und Country",
+  "genreBigReligious": "Religiöse Musik",
+  "genreBigKids": "Kinder",
+  "genreBigOther": "Sonstige",
+  "genreStyleItalianRap": "Italienischer Rap",
+  "genreStyleChristmas": "Weihnachten",
+  "genreSourcesTitle": "Genre-Quellen",
+  "discogsKeyTitle": "Discogs-Schlüssel, optional",
+  "discogsKeyWhat": "Mit dem Schlüssel sind die Stile genauer, Album für Album, und die Wissenswerte zu Alben kommen zurück. Ohne ihn nutzt die App MusicBrainz und Apple.",
+  "discogsKeyWhere": "Der Schlüssel ist kostenlos: Erstelle ein Konto auf discogs.com, öffne Einstellungen, Entwickler und erzeuge ein Token.",
+  "discogsOpenPage": "Discogs-Seite öffnen",
+  "discogsKeyHint": "Schlüssel hier einfügen",
+  "discogsKeyTest": "Schlüssel testen",
+  "discogsKeyWorks": "Der Schlüssel funktioniert.",
+  "discogsKeyRefused": "Discogs hat den Schlüssel abgelehnt. Prüfe, ob du ihn vollständig kopiert hast.",
+  "discogsKeyUnreachable": "Der Schlüssel kann gerade nicht geprüft werden. Versuche es später erneut.",
+  "discogsRowOff": "MusicBrainz und Apple",
+  "discogsRowOn": "Mit Discogs-Schlüssel",
+  "discogsOpenFailed": "Der Browser lässt sich nicht öffnen. Gehe zu discogs.com.",
+  "settingsKwO24": "discogs schlüssel token genres stile musicbrainz",
+  "enrichPartGenres": "Genres",
+  "genresSearchHint": "In Genres suchen",
+  "genreShareOfLibrary": "{tracks}, {percent} % deiner Bibliothek",
+  "@genreShareOfLibrary": {
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "genreStylesTitle": "Stile",
+  "genreStylesCount": "Stile, {count}",
+  "@genreStylesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreStyleClear": "Filter {style} entfernen",
+  "@genreStyleClear": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "genreStylesShowAll": "Alle Stile anzeigen",
+  "genreStyleRest": "Weitere",
+  "genreStyleBar": "{count, plural, one{{name}, 1 von {total} Titeln} other{{name}, {count} von {total} Titeln}}",
+  "@genreStyleBar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "genreNone": "Ohne Genre",
+  "genreNoneHelp": "Keine Quelle hat sie erkannt: Tippe auf die drei Punkte eines Titels, um ihm ein Genre zu geben.",
+  "genreProgress": "Genauere Genres werden gesucht, {done} von {total}",
+  "@genreProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "genreProgressHelp": "Du kannst weiterhören, die Liste aktualisiert sich selbst.",
+  "genreMergeGenre": "Mit anderem Genre zusammenführen",
+  "genreMergeStyle": "Mit anderem Stil zusammenführen",
+  "genreMergeTitle": "{name} zusammenführen mit",
+  "@genreMergeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreMergeNote": "{count, plural, one{Der Titel wechselt zu {to}, auch künftige. Die Dateien bleiben unverändert.} other{Die {count} Titel wechseln zu {to}, auch künftige. Die Dateien bleiben unverändert.}}",
+  "@genreMergeNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "genreMergeAction": "Zusammenführen",
+  "genreMerged": "{from} mit {to} zusammengeführt",
+  "@genreMerged": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSeparate": "{name} wieder trennen",
+  "@genreSeparate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreRenamed": "Name geändert",
+  "genreOriginalName": "Zum ursprünglichen Namen zurück",
+  "genreStyleGroup": "Stil {name}",
+  "@genreStyleGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSheetTitle": "Genre von „{title}“",
+  "@genreSheetTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSheetMany": "{count, plural, one{Genre von 1 Titel} other{Genre von {count} Titeln}}",
+  "@genreSheetMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreSheetNote": "Die Datei bleibt unverändert; die Wahl gilt in der App und bleibt auch nach Suchen.",
+  "genreSheetStyle": "Stil in {genre}",
+  "@genreSheetStyle": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "genreStyleNone": "Keiner",
+  "genreStyleNew": "Neuer Stil",
+  "genreAuto": "Zurück zur automatischen Wahl",
+  "discogsKeyKept": "Der gespeicherte Schlüssel bleibt und funktioniert weiter.",
+  "genreStylePopItalian": "Italienischer Pop",
+  "genreStyleFrenchRap": "Französischer Rap",
+  "genreStyleItalianRock": "Italienischer Rock",
+  "genreStyleBaroque": "Barock",
+  "genreStyleRomantic": "Romantik",
+  "genreStyleOpera": "Oper",
+  "genreStyleContemporaryClassical": "Zeitgenössische Klassik",
+  "genreStyleClassicalPiano": "Klassisches Klavier",
+  "genreStyleChoral": "Chormusik",
+  "genreStyleGames": "Videospielmusik",
+  "genreStyleCeltic": "Keltisch",
+  "genreStyleLiturgical": "Liturgisch",
+  "genreStyleLullabies": "Schlaflieder",
+  "genreStyleNeapolitan": "Neapolitanisches Lied",
+  "genreStyleItalianFolk": "Italienische Volksmusik",
+  "genreStyleItalianLight": "Italienische Unterhaltungsmusik",
+  "genreRenameTaken": "„{name}“ gibt es schon. Zum Zusammenlegen „Zusammenführen“ nutzen.",
+  "@genreRenameTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

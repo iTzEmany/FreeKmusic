@@ -8,6 +8,7 @@ const _langs = ['en', 'de', 'es', 'fr', 'pt'];
 /// Strings that may read the same as the Italian: names, formats, units and
 /// words that are the same in the other languages.
 const _sameAsItalian = {
+  'discogsRowOff', // «MusicBrainz e Apple» in pt
   'bgPresetLagoon', // «Laguna» in es
   'creditsCopyright', // «Copyright» in every language
   'creditRoleArtist', // «Artista» in es, pt
@@ -158,6 +159,21 @@ const _sameAsItalian = {
   // Only signs and placeholders: «× 3», «14 dic – 20 dic».
   'historyRepeat',
   'historyWeekRange',
+  // Genre names (phase 273): international words.
+  'genreBigBlues',
+  'genreBigFolk',
+  'genreBigHipHop',
+  'genreBigJazz',
+  'genreBigLatin',
+  'genreBigMetal',
+  'genreBigPop',
+  'genreBigReggae',
+  'genreBigRnb',
+  'genreBigRock',
+  'genreStyleItalianRap',
+  'genreStyleItalianRock',
+  'genreStyleOpera',
+  'genreStylePopItalian',
 };
 
 Map<String, dynamic> _arb(String lang) =>

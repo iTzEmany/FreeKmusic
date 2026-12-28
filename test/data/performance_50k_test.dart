@@ -96,10 +96,9 @@ void main() {
       final firstPage = await _ms(() => repo.watchTracks().first);
       final sorted = await _ms(() => repo.watchTracks(sort: SortSpec.artist).first);
       final lite = await _ms(() => repo.liteEntries());
-      final genres = await _ms(() => q.watchGenres().first);
       // ignore: avoid_print
       print('perf50k ms: search=$search accentCold=$accentCold accentWarm=$accentWarm noPlaylist=$noPlaylist count=$noPlaylistCount albums=$albums artists=$artists '
-          'allTracks=$firstPage byArtist=$sorted liteEntries=$lite genres=$genres');
+          'allTracks=$firstPage byArtist=$sorted liteEntries=$lite');
       expect(search, lessThan(80 * margin), reason: 'text search');
       expect(accentWarm, lessThan(80 * margin), reason: 'text search, accents ignored');
       expect(accentCold, lessThan(400 * margin), reason: 'text search, first key, whole path');
@@ -113,7 +112,6 @@ void main() {
       expect(sorted, lessThan(1500 * margin), reason: 'all tracks sorted by artist');
       expect(noPlaylist, lessThan(1500 * margin), reason: 'downloaded without playlist (whole list)');
       expect(lite, lessThan(400 * margin), reason: 'liteEntries (import)');
-      expect(genres, lessThan(150 * margin), reason: 'genres');
     });
   });
 

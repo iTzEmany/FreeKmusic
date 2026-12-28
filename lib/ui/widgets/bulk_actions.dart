@@ -5,7 +5,7 @@ import '../../core/app_log.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
-import '../../data/repositories/track_kinds.dart' show kMusicKind, kStreamKind, TrackQueueId;
+import '../../data/repositories/track_kinds.dart' show kEpisodeKind, kMusicKind, kStreamKind, TrackQueueId;
 import '../../l10n/l10n_ext.dart';
 import '../../providers/jam_providers.dart';
 import '../../providers/player_providers.dart';
@@ -17,6 +17,7 @@ import '../screens/playlists/playlist_dialogs.dart';
 import 'bulk_trim_dialog.dart';
 import 'confirm.dart';
 import 'delete_tracks.dart';
+import 'genre_edit_sheet.dart';
 import 'share_collection.dart';
 import '../screens/playlists/playlist_picker.dart';
 import 'keep_offline_action.dart';
@@ -237,6 +238,10 @@ List<TrackActionGroup> bulkActions(
         },
       ),
       if (tracks.isNotEmpty) ...[
+      if (tracks.any((t) => t.kind != kEpisodeKind))
+        TrackAction(Icons.sell_outlined, l.fieldGenre, () async {
+          if (await showGenreSheet(outer, [for (final t in tracks) if (t.kind != kEpisodeKind) t])) done();
+        }),
       TrackAction(Icons.album_outlined, l.moveToAlbum, () async {
         if (await showMoveToAlbumDialog(outer, ref, tracks)) done();
       }),

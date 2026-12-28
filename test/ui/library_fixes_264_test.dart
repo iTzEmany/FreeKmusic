@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart' show AudioServiceShuffleMode;
+import 'package:codecore/providers/genre_list_providers.dart';
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/core/audio/queue_id.dart';
-import 'package:codecore/data/repositories/library_queries.dart' show GenreSummary;
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/sort_spec.dart';
@@ -51,7 +52,10 @@ Future<Harness> _open(
   _size(tester, size);
   final h = await Harness.create(tester, tracks: tracks, radio: true);
   await tester.runAsync(
-    () => h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'), isFavorite: Value(true))),
+    () async {
+      await h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'), isFavorite: Value(true)));
+      await GenrePickRepository(h.db).refresh();
+    },
   );
   await h.pump(tester, screen, extraOverrides: overrides);
   await _settle(tester);
@@ -64,7 +68,7 @@ Future<Harness> _genre(WidgetTester tester, {GenreMixState mix = _mix, Size size
   _reads = 0;
   return _open(
     tester,
-    const GenreScreen(genre: 'Rock'),
+    const GenreScreen(genre: 'rock'),
     tracks: tracks,
     size: size,
     overrides: [
@@ -79,7 +83,7 @@ Future<Harness> _genre(WidgetTester tester, {GenreMixState mix = _mix, Size size
 ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
 
-ShuffleMode _own(WidgetTester tester) => _container(tester).read(listShuffleProvider(GenreShuffleKey('Rock')));
+ShuffleMode _own(WidgetTester tester) => _container(tester).read(listShuffleProvider(GenreShuffleKey('rock')));
 
 /// The page's pill: off, shuffle, Casuale+.
 Future<void> _tapPill(WidgetTester tester) async {
@@ -112,7 +116,7 @@ void main() {
   testWidgets('genre: Casuale+, Play: button and page agree; shuffle off from the system ends both', (tester) async {
     final h = await _genre(tester);
     await _plus(tester);
-    await _play(tester, h, find.byTooltip('Riproduci'));
+    await _play(tester, h, find.text('Riproduci'));
     expect(_badge, findsOneWidget);
     expect(find.text('Suggerito'), findsOneWidget);
     expect(find.text('Casuale+ attivo'), findsOneWidget);
@@ -149,12 +153,14 @@ void main() {
   testWidgets('genre: searching narrows the rows and the tapped queue, not what Play queues', (tester) async {
     final h = await _genre(tester);
     await _plus(tester);
+    await tester.tap(find.byKey(const ValueKey('genre-search')));
+    await _settle(tester);
     await _type(tester, 'song 1');
     expect(find.text('Song 1'), findsOneWidget);
     expect(find.text('Song 0'), findsNothing);
     expect(find.text('Suggerito'), findsNothing);
     expect(find.text('Casuale+ attivo'), findsNothing);
-    await _play(tester, h, find.byTooltip('Riproduci'));
+    await _play(tester, h, find.text('Riproduci'));
     expect(_queue(h).where((id) => QueueId(id).isOnline), hasLength(1));
     expect(_queue(h), hasLength(7));
     await tester.tap(find.text('Song 1'));
@@ -196,17 +202,22 @@ void main() {
   });
 
   for (final (name, screen) in <(String, Widget)>[
-    ('genre', const GenreScreen(genre: 'Rock')),
+    ('genre', const GenreScreen(genre: 'rock')),
     ('favorites', const FavoritesScreen()),
   ]) {
     testWidgets('$name: the search field stays under the title while the rows scroll', (tester) async {
       final h = await _open(tester, screen, tracks: 30, size: const Size(400, 700), overrides: [
         genreMixProvider.overrideWith((ref, genre) => const Stream.empty()),
       ]);
+      // The genre page keeps its field behind the lens of the app bar.
+      if (name == 'genre') {
+        await tester.tap(find.byKey(const ValueKey('genre-search')));
+        await _settle(tester);
+      }
       // Not a drag: a row is draggable on the desktop the tests run on.
       tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(900);
       await _settle(tester);
-      expect(find.byKey(const ValueKey('collection-name')).hitTestable(), findsNothing);
+      if (name == 'favorites') expect(find.byKey(const ValueKey('collection-name')).hitTestable(), findsNothing);
       expect(find.byType(TextField).hitTestable(), findsOneWidget);
       await h.dispose(tester);
     });
@@ -242,18 +253,19 @@ void main() {
 
   testWidgets('genres: search ignores accents; both orders, ties by name', (tester) async {
     final h = await _open(tester, const LibraryGenresScreen(), overrides: [
-      genresProvider.overrideWith((ref) => Stream.value(const [
-            GenreSummary('Zouk', 2, null),
-            GenreSummary('Électro', 2, null),
-            GenreSummary('Blues', 5, null),
-          ])),
+      genreListProvider.overrideWith((ref) => Stream.value([(id: 'reggae', count: 2, coverKey: null, styles: const <({String id, int count})>[]), (id: 'electronic', count: 2, coverKey: null, styles: const <({String id, int count})>[]), (id: 'blues', count: 5, coverKey: null, styles: const <({String id, int count})>[])])),
+      genreRulesProvider.overrideWith((ref) => Stream.value(const {
+            'reggae': GenreRule(id: 'reggae', name: 'Zouk'),
+            'electronic': GenreRule(id: 'electronic', name: 'Électro'),
+          })),
     ]);
     List<String> names() {
       final found = [
         for (final n in ['Blues', 'Électro', 'Zouk'])
           if (find.text(n).evaluate().isNotEmpty) n,
       ];
-      return found..sort((a, b) => tester.getTopLeft(find.text(a)).dy.compareTo(tester.getTopLeft(find.text(b)).dy));
+      Offset at(String n) => tester.getTopLeft(find.text(n));
+      return found..sort((a, b) => at(a).dy == at(b).dy ? at(a).dx.compareTo(at(b).dx) : at(a).dy.compareTo(at(b).dy));
     }
 
     expect(names(), ['Blues', 'Électro', 'Zouk']);

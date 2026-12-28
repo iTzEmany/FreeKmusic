@@ -12315,4 +12315,308 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get radioInfo => 'Infos zum Sender';
+
+  @override
+  String get genreBigPop => 'Pop';
+
+  @override
+  String get genreBigHipHop => 'Hip-Hop';
+
+  @override
+  String get genreBigRock => 'Rock';
+
+  @override
+  String get genreBigMetal => 'Metal';
+
+  @override
+  String get genreBigElectronic => 'Elektronisch';
+
+  @override
+  String get genreBigRnb => 'R&B und Soul';
+
+  @override
+  String get genreBigSongwriters => 'Liedermacher';
+
+  @override
+  String get genreBigItalian => 'Italienische Musik';
+
+  @override
+  String get genreBigLatin => 'Latin';
+
+  @override
+  String get genreBigReggae => 'Reggae';
+
+  @override
+  String get genreBigJazz => 'Jazz';
+
+  @override
+  String get genreBigBlues => 'Blues';
+
+  @override
+  String get genreBigClassical => 'Klassik';
+
+  @override
+  String get genreBigSoundtrack => 'Filmmusik';
+
+  @override
+  String get genreBigFolk => 'Folk und Country';
+
+  @override
+  String get genreBigReligious => 'Religiöse Musik';
+
+  @override
+  String get genreBigKids => 'Kinder';
+
+  @override
+  String get genreBigOther => 'Sonstige';
+
+  @override
+  String get genreStyleItalianRap => 'Italienischer Rap';
+
+  @override
+  String get genreStyleChristmas => 'Weihnachten';
+
+  @override
+  String get genreSourcesTitle => 'Genre-Quellen';
+
+  @override
+  String get discogsKeyTitle => 'Discogs-Schlüssel, optional';
+
+  @override
+  String get discogsKeyWhat =>
+      'Mit dem Schlüssel sind die Stile genauer, Album für Album, und die Wissenswerte zu Alben kommen zurück. Ohne ihn nutzt die App MusicBrainz und Apple.';
+
+  @override
+  String get discogsKeyWhere =>
+      'Der Schlüssel ist kostenlos: Erstelle ein Konto auf discogs.com, öffne Einstellungen, Entwickler und erzeuge ein Token.';
+
+  @override
+  String get discogsOpenPage => 'Discogs-Seite öffnen';
+
+  @override
+  String get discogsKeyHint => 'Schlüssel hier einfügen';
+
+  @override
+  String get discogsKeyTest => 'Schlüssel testen';
+
+  @override
+  String get discogsKeyWorks => 'Der Schlüssel funktioniert.';
+
+  @override
+  String get discogsKeyRefused =>
+      'Discogs hat den Schlüssel abgelehnt. Prüfe, ob du ihn vollständig kopiert hast.';
+
+  @override
+  String get discogsKeyUnreachable =>
+      'Der Schlüssel kann gerade nicht geprüft werden. Versuche es später erneut.';
+
+  @override
+  String get discogsRowOff => 'MusicBrainz und Apple';
+
+  @override
+  String get discogsRowOn => 'Mit Discogs-Schlüssel';
+
+  @override
+  String get discogsOpenFailed =>
+      'Der Browser lässt sich nicht öffnen. Gehe zu discogs.com.';
+
+  @override
+  String get settingsKwO24 =>
+      'discogs schlüssel token genres stile musicbrainz';
+
+  @override
+  String get enrichPartGenres => 'Genres';
+
+  @override
+  String get genresSearchHint => 'In Genres suchen';
+
+  @override
+  String genreShareOfLibrary(String tracks, int percent) {
+    return '$tracks, $percent % deiner Bibliothek';
+  }
+
+  @override
+  String get genreStylesTitle => 'Stile';
+
+  @override
+  String genreStylesCount(int count) {
+    return 'Stile, $count';
+  }
+
+  @override
+  String genreStyleClear(String style) {
+    return 'Filter $style entfernen';
+  }
+
+  @override
+  String get genreStylesShowAll => 'Alle Stile anzeigen';
+
+  @override
+  String get genreStyleRest => 'Weitere';
+
+  @override
+  String genreStyleBar(String name, int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name, $count von $total Titeln',
+      one: '$name, 1 von $total Titeln',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get genreNone => 'Ohne Genre';
+
+  @override
+  String get genreNoneHelp =>
+      'Keine Quelle hat sie erkannt: Tippe auf die drei Punkte eines Titels, um ihm ein Genre zu geben.';
+
+  @override
+  String genreProgress(int done, int total) {
+    return 'Genauere Genres werden gesucht, $done von $total';
+  }
+
+  @override
+  String get genreProgressHelp =>
+      'Du kannst weiterhören, die Liste aktualisiert sich selbst.';
+
+  @override
+  String get genreMergeGenre => 'Mit anderem Genre zusammenführen';
+
+  @override
+  String get genreMergeStyle => 'Mit anderem Stil zusammenführen';
+
+  @override
+  String genreMergeTitle(String name) {
+    return '$name zusammenführen mit';
+  }
+
+  @override
+  String genreMergeNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Die $count Titel wechseln zu $to, auch künftige. Die Dateien bleiben unverändert.',
+      one:
+          'Der Titel wechselt zu $to, auch künftige. Die Dateien bleiben unverändert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get genreMergeAction => 'Zusammenführen';
+
+  @override
+  String genreMerged(String from, String to) {
+    return '$from mit $to zusammengeführt';
+  }
+
+  @override
+  String genreSeparate(String name) {
+    return '$name wieder trennen';
+  }
+
+  @override
+  String get genreRenamed => 'Name geändert';
+
+  @override
+  String get genreOriginalName => 'Zum ursprünglichen Namen zurück';
+
+  @override
+  String genreStyleGroup(String name) {
+    return 'Stil $name';
+  }
+
+  @override
+  String genreSheetTitle(String title) {
+    return 'Genre von „$title“';
+  }
+
+  @override
+  String genreSheetMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Genre von $count Titeln',
+      one: 'Genre von 1 Titel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get genreSheetNote =>
+      'Die Datei bleibt unverändert; die Wahl gilt in der App und bleibt auch nach Suchen.';
+
+  @override
+  String genreSheetStyle(String genre) {
+    return 'Stil in $genre';
+  }
+
+  @override
+  String get genreStyleNone => 'Keiner';
+
+  @override
+  String get genreStyleNew => 'Neuer Stil';
+
+  @override
+  String get genreAuto => 'Zurück zur automatischen Wahl';
+
+  @override
+  String get discogsKeyKept =>
+      'Der gespeicherte Schlüssel bleibt und funktioniert weiter.';
+
+  @override
+  String get genreStylePopItalian => 'Italienischer Pop';
+
+  @override
+  String get genreStyleFrenchRap => 'Französischer Rap';
+
+  @override
+  String get genreStyleItalianRock => 'Italienischer Rock';
+
+  @override
+  String get genreStyleBaroque => 'Barock';
+
+  @override
+  String get genreStyleRomantic => 'Romantik';
+
+  @override
+  String get genreStyleOpera => 'Oper';
+
+  @override
+  String get genreStyleContemporaryClassical => 'Zeitgenössische Klassik';
+
+  @override
+  String get genreStyleClassicalPiano => 'Klassisches Klavier';
+
+  @override
+  String get genreStyleChoral => 'Chormusik';
+
+  @override
+  String get genreStyleGames => 'Videospielmusik';
+
+  @override
+  String get genreStyleCeltic => 'Keltisch';
+
+  @override
+  String get genreStyleLiturgical => 'Liturgisch';
+
+  @override
+  String get genreStyleLullabies => 'Schlaflieder';
+
+  @override
+  String get genreStyleNeapolitan => 'Neapolitanisches Lied';
+
+  @override
+  String get genreStyleItalianFolk => 'Italienische Volksmusik';
+
+  @override
+  String get genreStyleItalianLight => 'Italienische Unterhaltungsmusik';
+
+  @override
+  String genreRenameTaken(String name) {
+    return '„$name“ gibt es schon. Zum Zusammenlegen „Zusammenführen“ nutzen.';
+  }
 }

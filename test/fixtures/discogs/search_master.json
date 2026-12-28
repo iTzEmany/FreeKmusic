@@ -1,0 +1,7 @@
+{
+ "pagination": {"page": 1, "items": 2},
+ "results": [
+  {"type": "master", "id": 1, "title": "Daft Punk (2) - Homework", "genre": ["Electronic"], "style": ["House"]},
+  {"type": "master", "id": 2, "title": "Daft Punk - Random Access Memories", "genre": ["Electronic", "Pop"], "style": ["Disco", "Synth-pop"]}
+ ]
+}

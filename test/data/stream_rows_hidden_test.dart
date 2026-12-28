@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/backup_queries.dart';
 import 'package:codecore/data/repositories/duplicate_repository.dart';
@@ -39,6 +40,12 @@ Future<void> _play(AppDatabase d, TrackRepository t) async => d.into(d.plays).in
 );
 
 final _refProvider = Provider<Ref>((ref) => ref);
+
+Future<Object?> _genreSongs(AppDatabase d) async {
+  final picks = GenrePickRepository(d);
+  await picks.refresh();
+  return picks.watchSongs('pop').first;
+}
 
 void main() {
   late AppDatabase db;
@@ -238,8 +245,8 @@ void main() {
         LibraryQueries(d).watchArtistAlbums('shadow artist').first,
     'artist tracks': (d, _) =>
         LibraryQueries(d).watchArtistTracks('shadow artist').first,
-    'genres': (d, _) => LibraryQueries(d).watchGenres().first,
-    'genre tracks': (d, _) => LibraryQueries(d).watchGenreTracks('Pop').first,
+    'genres': (d, _) => GenrePickRepository(d).watchGenres().first,
+    'genre tracks': (d, _) => _genreSongs(d),
     'album tracks': (d, _) =>
         LibraryQueries(d).watchAlbumTracks('stream|youtube:abc').first,
     'Home top tracks': (d, _) => LibraryQueries(d).watchTopTracks().first,
@@ -272,8 +279,8 @@ void main() {
     'artist albums': (d, _) => LibraryQueries(d).watchArtistAlbums('shadow artist').first,
     'artist tracks': (d, _) => LibraryQueries(d).watchArtistTracks('shadow artist').first,
     'tracksOfArtist': (_, t) => t.tracksOfArtist('Shadow Artist'),
-    'genres': (d, _) => LibraryQueries(d).watchGenres().first,
-    'genre tracks': (d, _) => LibraryQueries(d).watchGenreTracks('Pop').first,
+    'genres': (d, _) => GenrePickRepository(d).watchGenres().first,
+    'genre tracks': (d, _) => _genreSongs(d),
     'album tracks': (d, _) => LibraryQueries(d).watchAlbumTracks('stream|youtube:abc').first,
     'genreCounts': (d, t) async => LibraryQueries(d).genreCounts([(await StreamRowRepository(d).streamRow('youtube:abc'))!.id]),
     'Home top tracks': (d, _) => LibraryQueries(d).watchTopTracks().first,

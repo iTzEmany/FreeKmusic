@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
@@ -60,7 +61,9 @@ void main() {
     light(await tracks.watchByRules(parseRules('genere:rock').expr).first, 'rules');
     light(await q.watchAlbumTracks('band|disc').first, 'album');
     light(await q.watchArtistTracks('band').first, 'artist');
-    light(await q.watchGenreTracks('Rock').first, 'genre');
+    final picks = GenrePickRepository(db);
+    await picks.refresh();
+    light(await picks.watchSongs('rock').first, 'genre');
     light(await q.watchTopTracks().first, 'top');
     light(await playlists.watchTracks(pl).first, 'playlist');
     light(await tracks.getByIdsLight([rich, bare]), 'queue');

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
+import '../data/repositories/genre_pick_repository.dart';
 import '../data/repositories/activity_log_repository.dart';
 import '../data/repositories/artist_alias_repository.dart';
 import '../data/repositories/artist_country_repository.dart';
@@ -97,6 +98,10 @@ final schemaVersionProvider = Provider<int>((ref) => ref.watch(databaseProvider)
 
 final activityLogRepositoryProvider = Provider<ActivityLogRepository>(
   (ref) => ActivityLogRepository(ref.watch(databaseProvider)),
+);
+
+final genrePickRepositoryProvider = Provider<GenrePickRepository>(
+  (ref) => GenrePickRepository(ref.watch(databaseProvider)),
 );
 
 final trackGenreRepositoryProvider = Provider<TrackGenreRepository>(

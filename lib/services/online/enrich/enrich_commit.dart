@@ -5,6 +5,8 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/credits_repository.dart'
     show CreditsRepository, decodeRec, mergeDetails;
 import '../../../data/repositories/track_identity.dart';
+import '../../../core/genres/genre_pick.dart';
+import '../../../data/repositories/genre_pick_repository.dart';
 import '../../../data/repositories/track_repository.dart';
 import '../../../data/repositories/track_kinds.dart';
 import '../../covers/cover_store.dart';
@@ -14,6 +16,7 @@ import '../catalog/curiosity_service.dart';
 import 'enrich_gather.dart';
 import '../../../data/repositories/enrich_parts.dart';
 import 'enrich_writer.dart';
+import 'genre_enricher.dart';
 import 'enrichment_proposal.dart';
 import '../catalog/lrclib_client.dart' show LyricsResult;
 import '../search/query_cleaner.dart' show isGenericArtist;
@@ -65,11 +68,13 @@ class EnrichCommitter {
     this.credits,
     this.curiosities,
     this.onSure,
-  }) : coverRows = CoverRowsRepository(db);
+  }) : coverRows = CoverRowsRepository(db),
+       genreRepo = GenrePickRepository(db);
 
   final AppDatabase db;
   final TrackRepository tracks;
   final CoverRowsRepository coverRows;
+  final GenrePickRepository genreRepo;
   final EnrichWriter _writer;
   final CreditsEnricher? credits;
   final CuriosityService? curiosities;
@@ -103,6 +108,7 @@ class EnrichCommitter {
     if (f == null) {
       g.out.updateAll((_, _) => PartOutcome.skipped); // nothing was saved
       g.rec = null; // and no recognition counts
+      g.meta = null;
       return null;
     }
     final enrichRow = await (db.select(
@@ -116,6 +122,7 @@ class EnrichCommitter {
     await _commitCredits(c);
     await _commitCurio(c);
     await _writeMarks(c);
+    await _commitGenres(c);
     final status = statusAfter(EnrichStatus.fromCode(f.enrichStatus), g.out);
     if (status != null && status.code != f.enrichStatus) {
       await _writer.writeStatus(trackId, status);
@@ -210,6 +217,38 @@ class EnrichCommitter {
         g.out[EnrichPart.meta] = saved ? PartOutcome.found : PartOutcome.failed;
       }
       if (saved) marks[EnrichPart.meta] = null;
+    }
+  }
+
+  Future<void> _commitGenres(_Commit c) async {
+    for (final s in c.g.genres?.saves ?? const <GenreSave>[]) {
+      await genreRepo.saveLabels(s.scope, s.source, s.labels);
+    }
+  }
+
+  /// What Apple and Deezer said on the way (no request of their own). Called after [runCorrections]: a new
+  /// title or artist forgets the song's labels, and these are the right match's.
+  Future<void> saveShopLabels(Iterable<EnrichGather> done) async {
+    for (final g in done) {
+      final meta = g.meta;
+      if (meta == null) continue;
+      try {
+        await db.transaction(() async {
+          final song = GenrePickRepository.trackScope(g.trackId);
+          final apple = meta.appleGenre;
+          if (apple != null) await genreRepo.saveLabels(song, GenreSource.itunes, {apple: 1});
+          if (meta.deezerGenres.isNotEmpty) {
+            final row = (await tracks.getById(g.trackId))!; // as the corrections left it
+            await genreRepo.saveLabels(
+              (row.album ?? '').isEmpty ? song : GenrePickRepository.albumScope(row.albumKey),
+              GenreSource.deezer,
+              {for (final g in meta.deezerGenres) g: 1},
+            );
+          }
+        });
+      } on Object catch (e, st) {
+        AppLog.w('genres: labels of track ${g.trackId} not kept', e, st);
+      }
     }
   }
 

@@ -1,0 +1,155 @@
+import 'dart:io';
+
+import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/duplicate_repository.dart';
+import 'package:codecore/core/genres/genre_pick.dart';
+import 'package:codecore/core/genres/genre_table.dart';
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
+import 'package:codecore/data/repositories/stream_row_repository.dart';
+import 'package:codecore/services/library/track_editor.dart';
+import 'package:codecore/core/tags/tag_reader.dart';
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/temp_dir.dart';
+
+class _Tags implements TagReader {
+  _Tags([this.info = const TagInfo(failed: true)]);
+
+  final TagInfo info;
+
+  @override
+  Future<TagInfo> read(String path, {bool withCover = true}) async => info;
+}
+
+// Phase 273.5: the genre typed by hand, and the choice by hand through a merge of duplicates.
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late AppDatabase db;
+  late GenrePickRepository picks;
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    picks = GenrePickRepository(db);
+    for (var i = 1; i <= 3; i++) {
+      await db.into(db.tracks).insert(TracksCompanion.insert(
+            path: '/m/$i.mp3', title: 'S$i', albumKey: 'a|b', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: i,
+            genre: const Value('Pop'),
+          ));
+    }
+    await picks.refresh();
+  });
+  tearDown(() => db.close());
+
+  test('the genre text changed in «Modifica i dati del brano» is the choice by hand; emptied, it is given back', () async {
+    final editor = TrackEditor(db, _Tags());
+    Future<Track> row() => (db.select(db.tracks)..where((t) => t.id.equals(1))).getSingle();
+    await editor.save(await row(), const TrackEdit(title: 'S1 new', genre: 'Pop'));
+    expect((await picks.pickOf(1))!.byHand, isFalse);
+    await editor.save(await row(), const TrackEdit(title: 'S1', genre: 'Trap'));
+    expect(await picks.pickOf(1), (genre: 'hiphop', style: 'hiphop.trap', byHand: true));
+    await editor.save(await row(), const TrackEdit(title: 'S1', genre: 'Zeuhl'));
+    expect(await picks.pickOf(1), (genre: 'other', style: 'other.u:Zeuhl', byHand: true));
+    await editor.save(await row(), const TrackEdit(title: 'S1'));
+    expect(await picks.pickOf(1), (genre: null, style: null, byHand: false));
+  });
+
+  test('duplicates: the kept song keeps its own choice, else takes the other one', () async {
+    await picks.setManual([2], 'rock', 'rock.grunge');
+    await DuplicateRepository(db).merge(1, [2]);
+    await picks.refresh();
+    expect(await picks.pickOf(1), (genre: 'rock', style: 'rock.grunge', byHand: true));
+    await picks.setManual([3], 'jazz');
+    await DuplicateRepository(db).merge(1, [3]);
+    expect((await picks.pickOf(1))!.genre, 'rock');
+  });
+
+  Future<Track> row(int id) => (db.select(db.tracks)..where((t) => t.id.equals(id))).getSingle();
+
+  test('duplicates with two choices by hand: the kept song\'s wins', () async {
+    await picks.setManual([1], 'rock');
+    await picks.setManual([2], 'jazz');
+    await DuplicateRepository(db).merge(1, [2]);
+    expect((await picks.pickOf(1))!.genre, 'rock');
+  });
+
+  test('an automatic correction is not a choice by hand', () async {
+    await TrackEditor(db, _Tags()).save(await row(1), const TrackEdit(title: 'S1', genre: 'Trap'), markEdited: false);
+    await picks.refresh();
+    expect((await picks.pickOf(1))!.byHand, isFalse);
+  });
+
+  test('restoring the file tags gives back the automatic genre and asks again', () async {
+    final editor = TrackEditor(db, _Tags(const TagInfo(title: 'S1', genre: 'Pop', genres: ['Pop'])));
+    await editor.save(await row(1), const TrackEdit(title: 'S1 wrong', genre: 'Metal'));
+    await picks.saveLabels('t:1', GenreSource.file, {'': -1});
+    await editor.restoreFromFile(await row(1));
+    await picks.refresh();
+    expect(await picks.pickOf(1), (genre: 'pop', style: null, byHand: false));
+    expect(await picks.askedDay('t:1', GenreSource.file), isNull, reason: 'the title changed back');
+  });
+
+  /// An album with styles from Discogs, its songs through the genre part.
+  Future<void> albumStyles(String key) async {
+    await db.customStatement("UPDATE tracks SET album = 'b', artist = 'a', album_key = '$key'");
+    await picks.saveLabels('al:$key', GenreSource.discogs, {'Electronic': 1, 'Disco': 2, '': -1});
+    for (var i = 1; i <= 3; i++) {
+      await picks.saveLabels('t:$i', GenreSource.file, {'': -1});
+    }
+    await picks.refresh();
+    expect(await picks.pickOf(1), (genre: 'electronic', style: 'electronic.disco', byHand: false));
+  }
+
+  Future<void> kept() async {
+    await picks.refresh();
+    expect(await picks.pickOf(1), (genre: 'electronic', style: 'electronic.disco', byHand: false));
+    expect(await picks.askedDay('t:1', GenreSource.file), isNull, reason: 'the new key goes through the part again');
+  }
+
+  test('a new album artist keeps the album styles, one song or the whole album', () async {
+    await albumStyles('a|b');
+    await TrackEditor(db, _Tags()).saveMany([await row(1)], album: 'b', albumArtist: 'Other');
+    expect((await row(1)).albumKey, isNot('a|b'));
+    await kept();
+    final one = await row(2);
+    await TrackEditor(db, _Tags()).save(one, TrackEdit(title: one.title, artist: 'a', album: 'b', albumArtist: 'Third', genre: 'Pop'));
+    await picks.refresh();
+    expect((await picks.pickOf(2))!.style, 'electronic.disco');
+  });
+
+  test('another album name asks again, and takes nothing of the old one', () async {
+    await albumStyles('a|b');
+    await TrackEditor(db, _Tags()).saveMany([await row(1)], album: 'c', albumArtist: '');
+    await picks.refresh();
+    expect((await picks.pickOf(1))!.genre, 'pop');
+    expect(await picks.askedDay('t:1', GenreSource.file), isNull);
+  });
+
+  test('a downloaded stream keeps its album styles, and so does «Libera spazio»', () async {
+    final tmp = tempDir('genre_dl');
+    final folder = await db.into(db.folders).insert(FoldersCompanion.insert(path: tmp.path, addedAt: 1));
+    await db.customStatement('DELETE FROM tracks WHERE id > 1');
+    await albumStyles('stream|a|b');
+    await db.customStatement("UPDATE tracks SET kind = 2, path = 'stream:youtube:abcdefghijk' WHERE id = 1");
+    final file = File('${tmp.path}/s.m4a')..writeAsStringSync('x');
+    final streams = StreamRowRepository(db);
+    await streams.promoteStreamRow('youtube:abcdefghijk', file.path, folder, file);
+    expect((await row(1)).albumKey, 'a|b');
+    await kept();
+    await picks.saveLabels('t:1', GenreSource.file, {'': -1});
+    await db.customStatement("DELETE FROM genre_labels WHERE scope_key = 'al:stream|a|b'");
+    await streams.demoteToStream(1, 'youtube:abcdefghijk');
+    expect((await row(1)).albumKey, 'stream|a|b');
+    await kept();
+  });
+
+  test('a style typed by hand with other case or spaces is the same style', () async {
+    await picks.setManual([1], 'pop', customStyleId('pop', 'Mio genere'));
+    await picks.setManual([2], 'pop', customStyleId('pop', ' mio  GENERE '));
+    await TrackEditor(db, _Tags()).save(await row(3), const TrackEdit(title: 'S3', genre: 'Zeuhl'));
+    await TrackEditor(db, _Tags()).save(await row(1), const TrackEdit(title: 'S1', genre: 'ZEUHL'));
+    expect((await picks.pickOf(2))!.style, 'pop.u:Mio genere');
+    expect((await picks.pickOf(1))!.style, 'other.u:Zeuhl');
+  });
+}

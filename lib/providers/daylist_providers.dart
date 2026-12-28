@@ -265,6 +265,7 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
     final library = await tracks.musicLight();
     final plays = await stats.listensSince(now.subtract(daylistHistory));
     final genres = await r.read(trackGenreRepositoryProvider).musicGenres();
+    final picks = await r.read(genrePickRepositoryProvider).shownGenres();
     final plan = await DaylistBuilder.planInIsolate(
       config: config,
       moods: moods,
@@ -277,6 +278,7 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
       library: library,
       plays: plays,
       genresOf: genres,
+      picks: picks,
       recent: recent,
     );
     DaylistSuggest? suggest;

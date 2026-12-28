@@ -46,6 +46,16 @@ class MoodTable {
   /// Moods of [genre]; empty when unknown.
   Set<Mood> moodsOf(String genre) => _entries[matchKey(genre)] ?? const {};
 
+  /// Whether [genre] has an entry, even an empty one («no mood» on purpose).
+  bool knows(String genre) => _entries.containsKey(matchKey(genre));
+
+  /// Whether the entry of [genre] is the user's own, not the shipped one.
+  bool isOwn(String genre) {
+    final key = matchKey(genre);
+    final mine = _entries[key];
+    return mine != null && !_same(mine, MoodTable.defaults()._entries[key]);
+  }
+
   /// Moods of a genre field that may list several genres.
   Set<Mood> moodsOfAll(Iterable<String> genres) => {
     for (final g in genres) ...moodsOf(g),

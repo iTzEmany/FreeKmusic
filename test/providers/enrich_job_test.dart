@@ -21,7 +21,7 @@ void main() {
   late ProviderContainer c;
 
   setUp(() {
-    r = EnrichRig();
+    r = EnrichRig(genres: true);
     c = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(r.db),
@@ -76,6 +76,7 @@ void main() {
 
   test('offline: 2 tracks end failed, and the second opinion (onFinished) is not started', () async {
     r.web.itunes = ItunesMode.down;
+    r.web.musicBrainzDown = true;
     r.chain.failed = true;
     r.finder.error = StateError('offline');
     var calls = 0;
@@ -87,6 +88,7 @@ void main() {
 
   test('one offline track ends failed, with no second opinion', () async {
     r.web.itunes = ItunesMode.down;
+    r.web.musicBrainzDown = true;
     r.chain.failed = true;
     r.finder.error = StateError('offline');
     var calls = 0;
@@ -97,6 +99,7 @@ void main() {
 
   test('one track while the only asked sources rest: rate limited, not failed', () async {
     r.web.itunes = ItunesMode.limited;
+    r.web.musicBrainzLimited = true;
     r.chain.limited = true;
     r.finder.error = StateError('offline');
     c.read(enrichJobProvider.notifier).start([await r.add()]);
@@ -117,6 +120,7 @@ void main() {
   test('some tracks answer, then silence: the job is not failed', () async {
     final res = await afterFirst(() {
       r.web.itunes = ItunesMode.down;
+      r.web.musicBrainzDown = true;
       r.chain.failed = true;
       r.finder.error = StateError('offline');
     });
@@ -126,6 +130,7 @@ void main() {
   test('rate limited after some work: the job is not rateLimited', () async {
     final res = await afterFirst(() {
       r.web.itunes = ItunesMode.limited;
+      r.web.musicBrainzLimited = true;
       r.chain.limited = true;
     });
     expect([res.rateLimited, res.failed], [false, false]);

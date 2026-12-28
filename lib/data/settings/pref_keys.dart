@@ -26,6 +26,7 @@ abstract final class PrefKeys {
   static const deezerMeta = 'deezerMeta';
   static const deviceId = 'deviceId';
   static const deviceName = 'deviceName';
+  static const discogsToken = 'discogsToken';
   static const downloadFormat = 'downloadFormat';
   static const downloadLocation = 'downloadLocation';
   static const downloadOriginal = 'downloadOriginal';
@@ -47,6 +48,7 @@ abstract final class PrefKeys {
   static const fontScale = 'fontScale';
   static const genreRereadAfter = 'genreRereadAfter';
   static const genreRereadDone = 'genreRereadDone';
+  static const genreStylesOpen = 'genreStylesOpen';
   static const handWrittenLyrics = 'handWrittenLyrics';
   static const iconFollow = 'iconFollow';
   static const idPrefsImported = 'idPrefsImported';
@@ -200,6 +202,7 @@ const kDeviceBoundKeys = {
   PrefKeys.jamSuspended,
   PrefKeys.jamFriends,
   PrefKeys.jamAnnounceKey,
+  PrefKeys.discogsToken, // the user's own key: never leaves this device
   PrefKeys.enrichMark,
   PrefKeys.flatpakNoticeShown,
   PrefKeys.moveOfferSeen,
@@ -207,6 +210,7 @@ const kDeviceBoundKeys = {
   PrefKeys.recogPassDone,
   PrefKeys.genreRereadAfter,
   PrefKeys.genreRereadDone,
+  PrefKeys.genreStylesOpen,
   PrefKeys.storageModeD665,
   PrefKeys.lastSeenVersion,
   PrefKeys.closeToTray,

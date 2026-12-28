@@ -18945,6 +18945,498 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Informazioni sulla radio'**
   String get radioInfo;
+
+  /// No description provided for @genreBigPop.
+  ///
+  /// In it, this message translates to:
+  /// **'Pop'**
+  String get genreBigPop;
+
+  /// No description provided for @genreBigHipHop.
+  ///
+  /// In it, this message translates to:
+  /// **'Hip hop'**
+  String get genreBigHipHop;
+
+  /// No description provided for @genreBigRock.
+  ///
+  /// In it, this message translates to:
+  /// **'Rock'**
+  String get genreBigRock;
+
+  /// No description provided for @genreBigMetal.
+  ///
+  /// In it, this message translates to:
+  /// **'Metal'**
+  String get genreBigMetal;
+
+  /// No description provided for @genreBigElectronic.
+  ///
+  /// In it, this message translates to:
+  /// **'Elettronica'**
+  String get genreBigElectronic;
+
+  /// No description provided for @genreBigRnb.
+  ///
+  /// In it, this message translates to:
+  /// **'R&B e soul'**
+  String get genreBigRnb;
+
+  /// No description provided for @genreBigSongwriters.
+  ///
+  /// In it, this message translates to:
+  /// **'Cantautori'**
+  String get genreBigSongwriters;
+
+  /// No description provided for @genreBigItalian.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica italiana'**
+  String get genreBigItalian;
+
+  /// No description provided for @genreBigLatin.
+  ///
+  /// In it, this message translates to:
+  /// **'Latina'**
+  String get genreBigLatin;
+
+  /// No description provided for @genreBigReggae.
+  ///
+  /// In it, this message translates to:
+  /// **'Reggae'**
+  String get genreBigReggae;
+
+  /// No description provided for @genreBigJazz.
+  ///
+  /// In it, this message translates to:
+  /// **'Jazz'**
+  String get genreBigJazz;
+
+  /// No description provided for @genreBigBlues.
+  ///
+  /// In it, this message translates to:
+  /// **'Blues'**
+  String get genreBigBlues;
+
+  /// No description provided for @genreBigClassical.
+  ///
+  /// In it, this message translates to:
+  /// **'Classica'**
+  String get genreBigClassical;
+
+  /// No description provided for @genreBigSoundtrack.
+  ///
+  /// In it, this message translates to:
+  /// **'Colonne sonore'**
+  String get genreBigSoundtrack;
+
+  /// No description provided for @genreBigFolk.
+  ///
+  /// In it, this message translates to:
+  /// **'Folk e country'**
+  String get genreBigFolk;
+
+  /// No description provided for @genreBigReligious.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica religiosa'**
+  String get genreBigReligious;
+
+  /// No description provided for @genreBigKids.
+  ///
+  /// In it, this message translates to:
+  /// **'Bambini'**
+  String get genreBigKids;
+
+  /// No description provided for @genreBigOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri'**
+  String get genreBigOther;
+
+  /// No description provided for @genreStyleItalianRap.
+  ///
+  /// In it, this message translates to:
+  /// **'Rap italiano'**
+  String get genreStyleItalianRap;
+
+  /// No description provided for @genreStyleChristmas.
+  ///
+  /// In it, this message translates to:
+  /// **'Natale'**
+  String get genreStyleChristmas;
+
+  /// No description provided for @genreSourcesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Fonti dei generi'**
+  String get genreSourcesTitle;
+
+  /// No description provided for @discogsKeyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiave Discogs, facoltativa'**
+  String get discogsKeyTitle;
+
+  /// No description provided for @discogsKeyWhat.
+  ///
+  /// In it, this message translates to:
+  /// **'Con la chiave gli stili sono più precisi, album per album, e tornano le curiosità sugli album. Senza, l’app usa MusicBrainz e Apple.'**
+  String get discogsKeyWhat;
+
+  /// No description provided for @discogsKeyWhere.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave è gratuita: crea un account su discogs.com, apri Impostazioni, Sviluppatori e genera un token.'**
+  String get discogsKeyWhere;
+
+  /// No description provided for @discogsOpenPage.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la pagina di Discogs'**
+  String get discogsOpenPage;
+
+  /// No description provided for @discogsKeyHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla qui la chiave'**
+  String get discogsKeyHint;
+
+  /// No description provided for @discogsKeyTest.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova la chiave'**
+  String get discogsKeyTest;
+
+  /// No description provided for @discogsKeyWorks.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave funziona.'**
+  String get discogsKeyWorks;
+
+  /// No description provided for @discogsKeyRefused.
+  ///
+  /// In it, this message translates to:
+  /// **'Discogs ha rifiutato la chiave. Controlla di averla copiata tutta.'**
+  String get discogsKeyRefused;
+
+  /// No description provided for @discogsKeyUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora non si riesce a controllare la chiave. Riprova più tardi.'**
+  String get discogsKeyUnreachable;
+
+  /// No description provided for @discogsRowOff.
+  ///
+  /// In it, this message translates to:
+  /// **'MusicBrainz e Apple'**
+  String get discogsRowOff;
+
+  /// No description provided for @discogsRowOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Con la chiave Discogs'**
+  String get discogsRowOn;
+
+  /// No description provided for @discogsOpenFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non si riesce ad aprire il browser. Vai su discogs.com.'**
+  String get discogsOpenFailed;
+
+  /// No description provided for @settingsKwO24.
+  ///
+  /// In it, this message translates to:
+  /// **'discogs chiave token generi stili musicbrainz'**
+  String get settingsKwO24;
+
+  /// No description provided for @enrichPartGenres.
+  ///
+  /// In it, this message translates to:
+  /// **'Generi'**
+  String get enrichPartGenres;
+
+  /// No description provided for @genresSearchHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca nei generi'**
+  String get genresSearchHint;
+
+  /// No description provided for @genreShareOfLibrary.
+  ///
+  /// In it, this message translates to:
+  /// **'{tracks}, {percent}% della Libreria'**
+  String genreShareOfLibrary(String tracks, int percent);
+
+  /// No description provided for @genreStylesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Stili'**
+  String get genreStylesTitle;
+
+  /// No description provided for @genreStylesCount.
+  ///
+  /// In it, this message translates to:
+  /// **'Stili, {count}'**
+  String genreStylesCount(int count);
+
+  /// No description provided for @genreStyleClear.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi il filtro {style}'**
+  String genreStyleClear(String style);
+
+  /// No description provided for @genreStylesShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti gli stili'**
+  String get genreStylesShowAll;
+
+  /// No description provided for @genreStyleRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get genreStyleRest;
+
+  /// No description provided for @genreStyleBar.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{{name}, 1 brano su {total}} other{{name}, {count} brani su {total}}}'**
+  String genreStyleBar(String name, int count, int total);
+
+  /// No description provided for @genreNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza genere'**
+  String get genreNone;
+
+  /// No description provided for @genreNoneHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna fonte li ha riconosciuti: tocca i tre puntini di un brano per dargli un genere.'**
+  String get genreNoneHelp;
+
+  /// No description provided for @genreProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'Sto cercando generi più precisi, {done} di {total}'**
+  String genreProgress(int done, int total);
+
+  /// No description provided for @genreProgressHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi continuare ad ascoltare, l’elenco si aggiorna da solo.'**
+  String get genreProgressHelp;
+
+  /// No description provided for @genreMergeGenre.
+  ///
+  /// In it, this message translates to:
+  /// **'Unisci a un altro genere'**
+  String get genreMergeGenre;
+
+  /// No description provided for @genreMergeStyle.
+  ///
+  /// In it, this message translates to:
+  /// **'Unisci a un altro stile'**
+  String get genreMergeStyle;
+
+  /// No description provided for @genreMergeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Unisci {name} a'**
+  String genreMergeTitle(String name);
+
+  /// No description provided for @genreMergeNote.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Il brano passa in {to}, anche quelli che arriveranno. I file non cambiano.} other{I {count} brani passano in {to}, anche quelli che arriveranno. I file non cambiano.}}'**
+  String genreMergeNote(int count, String to);
+
+  /// No description provided for @genreMergeAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Unisci'**
+  String get genreMergeAction;
+
+  /// No description provided for @genreMerged.
+  ///
+  /// In it, this message translates to:
+  /// **'{from} unito a {to}'**
+  String genreMerged(String from, String to);
+
+  /// No description provided for @genreSeparate.
+  ///
+  /// In it, this message translates to:
+  /// **'Separa {name}'**
+  String genreSeparate(String name);
+
+  /// No description provided for @genreRenamed.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome cambiato'**
+  String get genreRenamed;
+
+  /// No description provided for @genreOriginalName.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna al nome originale'**
+  String get genreOriginalName;
+
+  /// No description provided for @genreStyleGroup.
+  ///
+  /// In it, this message translates to:
+  /// **'Stile {name}'**
+  String genreStyleGroup(String name);
+
+  /// No description provided for @genreSheetTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Genere di «{title}»'**
+  String genreSheetTitle(String title);
+
+  /// No description provided for @genreSheetMany.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{Genere di 1 brano} other{Genere di {count} brani}}'**
+  String genreSheetMany(int count);
+
+  /// No description provided for @genreSheetNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file non cambia, la scelta vale nell’app e resta anche dopo le ricerche.'**
+  String get genreSheetNote;
+
+  /// No description provided for @genreSheetStyle.
+  ///
+  /// In it, this message translates to:
+  /// **'Stile in {genre}'**
+  String genreSheetStyle(String genre);
+
+  /// No description provided for @genreStyleNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno'**
+  String get genreStyleNone;
+
+  /// No description provided for @genreStyleNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo stile'**
+  String get genreStyleNew;
+
+  /// No description provided for @genreAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna alla scelta automatica'**
+  String get genreAuto;
+
+  /// No description provided for @discogsKeyKept.
+  ///
+  /// In it, this message translates to:
+  /// **'La chiave salvata resta e funziona.'**
+  String get discogsKeyKept;
+
+  /// No description provided for @genreStylePopItalian.
+  ///
+  /// In it, this message translates to:
+  /// **'Pop italiano'**
+  String get genreStylePopItalian;
+
+  /// No description provided for @genreStyleFrenchRap.
+  ///
+  /// In it, this message translates to:
+  /// **'Rap francese'**
+  String get genreStyleFrenchRap;
+
+  /// No description provided for @genreStyleItalianRock.
+  ///
+  /// In it, this message translates to:
+  /// **'Rock italiano'**
+  String get genreStyleItalianRock;
+
+  /// No description provided for @genreStyleBaroque.
+  ///
+  /// In it, this message translates to:
+  /// **'Barocca'**
+  String get genreStyleBaroque;
+
+  /// No description provided for @genreStyleRomantic.
+  ///
+  /// In it, this message translates to:
+  /// **'Romantica'**
+  String get genreStyleRomantic;
+
+  /// No description provided for @genreStyleOpera.
+  ///
+  /// In it, this message translates to:
+  /// **'Opera'**
+  String get genreStyleOpera;
+
+  /// No description provided for @genreStyleContemporaryClassical.
+  ///
+  /// In it, this message translates to:
+  /// **'Classica contemporanea'**
+  String get genreStyleContemporaryClassical;
+
+  /// No description provided for @genreStyleClassicalPiano.
+  ///
+  /// In it, this message translates to:
+  /// **'Piano classico'**
+  String get genreStyleClassicalPiano;
+
+  /// No description provided for @genreStyleChoral.
+  ///
+  /// In it, this message translates to:
+  /// **'Corale'**
+  String get genreStyleChoral;
+
+  /// No description provided for @genreStyleGames.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica per videogiochi'**
+  String get genreStyleGames;
+
+  /// No description provided for @genreStyleCeltic.
+  ///
+  /// In it, this message translates to:
+  /// **'Celtica'**
+  String get genreStyleCeltic;
+
+  /// No description provided for @genreStyleLiturgical.
+  ///
+  /// In it, this message translates to:
+  /// **'Liturgica'**
+  String get genreStyleLiturgical;
+
+  /// No description provided for @genreStyleLullabies.
+  ///
+  /// In it, this message translates to:
+  /// **'Ninne nanne'**
+  String get genreStyleLullabies;
+
+  /// No description provided for @genreStyleNeapolitan.
+  ///
+  /// In it, this message translates to:
+  /// **'Canzone napoletana'**
+  String get genreStyleNeapolitan;
+
+  /// No description provided for @genreStyleItalianFolk.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica popolare italiana'**
+  String get genreStyleItalianFolk;
+
+  /// No description provided for @genreStyleItalianLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Musica leggera'**
+  String get genreStyleItalianLight;
+
+  /// No description provided for @genreRenameTaken.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}» esiste già. Per metterli insieme usa «Unisci».'**
+  String genreRenameTaken(String name);
 }
 
 class _AppLocalizationsDelegate

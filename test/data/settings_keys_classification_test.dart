@@ -23,9 +23,9 @@ const _synced = {
 
 /// Belongs to this device: never in a backup or a sync (= `kDeviceBoundKeys` and the families of `kDeviceBoundPrefixes`).
 const _deviceBound = {
-  'deviceId', 'deviceName', 'trustedDevices', 'jamBlocked', 'jamSuspended', 'jamAlways', 'jamFriends', 'jamAnnounceKey',
+  'deviceId', 'deviceName', 'trustedDevices', 'jamBlocked', 'jamSuspended', 'jamAlways', 'jamFriends', 'jamAnnounceKey', 'discogsToken',
   'enrichMark', 'flatpakNoticeShown', 'moveOfferSeen', 'recogPassAfter', 'recogPassDone', 'genreRereadAfter',
-  'genreRereadDone', 'storageModeD665', 'lastSeenVersion', 'closeToTray', 'windowBounds', 'jamBlePermAsked',
+  'genreRereadDone', 'genreStylesOpen', 'storageModeD665', 'lastSeenVersion', 'closeToTray', 'windowBounds', 'jamBlePermAsked',
   'lastUpdateCheckDay', 'releasesRetryAt', 'releasesLastNotifiedAt', 'podcastsBackground', 'autoBackup', 'backupFolder', 'backupLastAt',
   'streamCacheVolume', 'libraryGrid', 'libraryGridChosen', 'libraryDensity', 'sidePanel', 'resumeDevices',
   'idPrefsImported', // 189.2: per-track preferences copied into this database (F-306)
@@ -167,14 +167,14 @@ void main() {
   test('the class sizes are frozen', () {
     expect({for (final c in _classes.entries) c.key: c.value.length}, {
       'synced': 30,
-      'device-bound': 47,
+      'device-bound': 49,
       'id-bound': 18,
       'skipped-in-merge': 4,
       'volatile': 7,
       'backup-only': 53,
       'removed': 8,
     });
-    expect(_known.length, 167);
+    expect(_known.length, 169);
   });
 
   test('a key read or written anywhere in lib/ that is not classified fails here', () {
@@ -226,7 +226,7 @@ void main() {
     final dynamicInFixture = fixture.where(_isDynamic).toSet();
     expect(dynamicInFixture.length, 2);
     // `downloadOriginal` is only ever removed, so a written fixture cannot hold it.
-    // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it), `podcastsBackground` (F-609), `idPrefsImported` (F-306) `jamAlways` (252) `listSorts` (261) and `podcastChartCountry` (266).
-    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'recentLibrarySearches', 'podcastsBackground', 'idPrefsImported', 'playbackSession', 'playerBars', 'jamAlways', 'listSorts', 'podcastChartCountry'}));
+    // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it), `podcastsBackground` (F-609), `idPrefsImported` (F-306) `jamAlways` (252) `listSorts` (261) and `podcastChartCountry` (266) `discogsToken` (273.6, the file of the local secrets) `genreStylesOpen` (273.4).
+    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'recentLibrarySearches', 'podcastsBackground', 'idPrefsImported', 'playbackSession', 'playerBars', 'jamAlways', 'listSorts', 'podcastChartCountry', 'discogsToken', 'genreStylesOpen'}));
   });
 }

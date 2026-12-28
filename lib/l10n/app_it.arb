@@ -7744,5 +7744,203 @@
   "radioPickTitle": "Quale brano?",
   "radioSongAlready": "È già nella tua libreria",
   "radioSearchFailed": "La ricerca non è riuscita: controlla la connessione.",
-  "radioInfo": "Informazioni sulla radio"
+  "radioInfo": "Informazioni sulla radio",
+  "genreBigPop": "Pop",
+  "genreBigHipHop": "Hip hop",
+  "genreBigRock": "Rock",
+  "genreBigMetal": "Metal",
+  "genreBigElectronic": "Elettronica",
+  "genreBigRnb": "R&B e soul",
+  "genreBigSongwriters": "Cantautori",
+  "genreBigItalian": "Musica italiana",
+  "genreBigLatin": "Latina",
+  "genreBigReggae": "Reggae",
+  "genreBigJazz": "Jazz",
+  "genreBigBlues": "Blues",
+  "genreBigClassical": "Classica",
+  "genreBigSoundtrack": "Colonne sonore",
+  "genreBigFolk": "Folk e country",
+  "genreBigReligious": "Musica religiosa",
+  "genreBigKids": "Bambini",
+  "genreBigOther": "Altri",
+  "genreStyleItalianRap": "Rap italiano",
+  "genreStyleChristmas": "Natale",
+  "genreSourcesTitle": "Fonti dei generi",
+  "discogsKeyTitle": "Chiave Discogs, facoltativa",
+  "discogsKeyWhat": "Con la chiave gli stili sono più precisi, album per album, e tornano le curiosità sugli album. Senza, l’app usa MusicBrainz e Apple.",
+  "discogsKeyWhere": "La chiave è gratuita: crea un account su discogs.com, apri Impostazioni, Sviluppatori e genera un token.",
+  "discogsOpenPage": "Apri la pagina di Discogs",
+  "discogsKeyHint": "Incolla qui la chiave",
+  "discogsKeyTest": "Prova la chiave",
+  "discogsKeyWorks": "La chiave funziona.",
+  "discogsKeyRefused": "Discogs ha rifiutato la chiave. Controlla di averla copiata tutta.",
+  "discogsKeyUnreachable": "Ora non si riesce a controllare la chiave. Riprova più tardi.",
+  "discogsRowOff": "MusicBrainz e Apple",
+  "discogsRowOn": "Con la chiave Discogs",
+  "discogsOpenFailed": "Non si riesce ad aprire il browser. Vai su discogs.com.",
+  "settingsKwO24": "discogs chiave token generi stili musicbrainz",
+  "enrichPartGenres": "Generi",
+  "genresSearchHint": "Cerca nei generi",
+  "genreShareOfLibrary": "{tracks}, {percent}% della Libreria",
+  "@genreShareOfLibrary": {
+    "placeholders": {
+      "tracks": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "genreStylesTitle": "Stili",
+  "genreStylesCount": "Stili, {count}",
+  "@genreStylesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreStyleClear": "Rimuovi il filtro {style}",
+  "@genreStyleClear": {
+    "placeholders": {
+      "style": {
+        "type": "String"
+      }
+    }
+  },
+  "genreStylesShowAll": "Mostra tutti gli stili",
+  "genreStyleRest": "Altro",
+  "genreStyleBar": "{count, plural, one{{name}, 1 brano su {total}} other{{name}, {count} brani su {total}}}",
+  "@genreStyleBar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "genreNone": "Senza genere",
+  "genreNoneHelp": "Nessuna fonte li ha riconosciuti: tocca i tre puntini di un brano per dargli un genere.",
+  "genreProgress": "Sto cercando generi più precisi, {done} di {total}",
+  "@genreProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "genreProgressHelp": "Puoi continuare ad ascoltare, l’elenco si aggiorna da solo.",
+  "genreMergeGenre": "Unisci a un altro genere",
+  "genreMergeStyle": "Unisci a un altro stile",
+  "genreMergeTitle": "Unisci {name} a",
+  "@genreMergeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreMergeNote": "{count, plural, one{Il brano passa in {to}, anche quelli che arriveranno. I file non cambiano.} other{I {count} brani passano in {to}, anche quelli che arriveranno. I file non cambiano.}}",
+  "@genreMergeNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "genreMergeAction": "Unisci",
+  "genreMerged": "{from} unito a {to}",
+  "@genreMerged": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSeparate": "Separa {name}",
+  "@genreSeparate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreRenamed": "Nome cambiato",
+  "genreOriginalName": "Torna al nome originale",
+  "genreStyleGroup": "Stile {name}",
+  "@genreStyleGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSheetTitle": "Genere di «{title}»",
+  "@genreSheetTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "genreSheetMany": "{count, plural, one{Genere di 1 brano} other{Genere di {count} brani}}",
+  "@genreSheetMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreSheetNote": "Il file non cambia, la scelta vale nell’app e resta anche dopo le ricerche.",
+  "genreSheetStyle": "Stile in {genre}",
+  "@genreSheetStyle": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "genreStyleNone": "Nessuno",
+  "genreStyleNew": "Nuovo stile",
+  "genreAuto": "Torna alla scelta automatica",
+  "discogsKeyKept": "La chiave salvata resta e funziona.",
+  "genreStylePopItalian": "Pop italiano",
+  "genreStyleFrenchRap": "Rap francese",
+  "genreStyleItalianRock": "Rock italiano",
+  "genreStyleBaroque": "Barocca",
+  "genreStyleRomantic": "Romantica",
+  "genreStyleOpera": "Opera",
+  "genreStyleContemporaryClassical": "Classica contemporanea",
+  "genreStyleClassicalPiano": "Piano classico",
+  "genreStyleChoral": "Corale",
+  "genreStyleGames": "Musica per videogiochi",
+  "genreStyleCeltic": "Celtica",
+  "genreStyleLiturgical": "Liturgica",
+  "genreStyleLullabies": "Ninne nanne",
+  "genreStyleNeapolitan": "Canzone napoletana",
+  "genreStyleItalianFolk": "Musica popolare italiana",
+  "genreStyleItalianLight": "Musica leggera",
+  "genreRenameTaken": "«{name}» esiste già. Per metterli insieme usa «Unisci».",
+  "@genreRenameTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

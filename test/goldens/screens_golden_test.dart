@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/core/clock.dart';
 import 'package:codecore/core/theme/palette.dart';
@@ -266,7 +267,8 @@ void main() {
             }));
 
           testWidgets('genre', (tester) => withGoldenShot(tester, size, (s) async {
-                await s.show(const GenreScreen(genre: 'Pop'), textScale: scale, extra: [
+                await tester.runAsync(() => GenrePickRepository(s.h.db).refresh());
+                await s.show(const GenreScreen(genre: 'pop'), textScale: scale, extra: [
                   genreMixProvider.overrideWith((ref, genre) => Stream.value(GenreMixState(
                       suggested: [
                         for (final (i, t) in ['Come Away With Me', 'Il cielo in una stanza'].indexed)
@@ -279,7 +281,7 @@ void main() {
                 ]);
                 // The suggestions show only with Casuale+ on (D-1130).
                 final c = ProviderScope.containerOf(tester.element(find.byType(GenreScreen)));
-                c.read(listShuffleProvider(GenreShuffleKey('Pop')).notifier).set(ShuffleMode.plus);
+                c.read(listShuffleProvider(GenreShuffleKey('pop')).notifier).set(ShuffleMode.plus);
                 await s.settle();
                 await s.expectGolden('${tag}_genre.png');
               }));

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants.dart';
+import '../../../core/genres/genre_table.dart' show genreOfStyle;
 import '../../../data/repositories/library_search.dart';
 import '../../../data/repositories/radio_repository.dart' show SavedRadioStation;
 import '../../../l10n/l10n_ext.dart';
@@ -121,7 +122,10 @@ List<_Hit> _hits(BuildContext context, SearchSectionKind kind, LibrarySearchResu
           (s) => SizedBox.square(dimension: s, child: const Icon(Icons.music_note_rounded)),
           g.name,
           l.tracksCount(g.trackCount),
-          () => GenreScreen(genre: g.name),
+          () {
+            final id = g.id!;
+            return id.contains('.') ? GenreScreen(genre: genreOfStyle(id), style: id) : GenreScreen(genre: id);
+          },
         ),
     ],
     SearchSectionKind.podcasts => [

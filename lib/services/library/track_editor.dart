@@ -6,6 +6,9 @@ import '../../core/app_log.dart';
 import '../../core/text_utils.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/favorite_collections_repository.dart';
+import '../../core/genres/genre_pick.dart';
+import '../../core/genres/genre_table.dart';
+import '../../data/repositories/genre_pick_repository.dart';
 import '../../data/repositories/track_genre_repository.dart';
 import '../../core/tags/tag_reader.dart';
 import '../tags/tag_writer.dart';
@@ -137,8 +140,26 @@ class TrackEditor {
       }
       await FavoriteCollectionsRepository(_db)
           .followAlbumKey(track.albumKey, key);
+      if (markEdited && genre != null && genre != track.genre) await _pickByHand(track.id, genre);
+      if (e.title.trim() != track.title || artist != track.artist || album != track.album) {
+        await GenrePickRepository(_db).forgetSongs([track.id]);
+      }
     });
+    // The genre text emptied by hand: the automatic choice again.
+    if (markEdited && genre == null && track.genre != null) await GenrePickRepository(_db).clearManual([track.id]);
     await CoverRowsRepository(_db).settleMovedCover(track, key);
+  }
+
+  /// The genre typed by hand is the song's choice (phase 273): it wins over every source. A name the table
+  /// does not know stays visible, as a style of «Altri»; a word that is no genre at all changes nothing.
+  Future<void> _pickByHand(int trackId, String text) async {
+    final pick = pickGenre([
+      for (final name in splitGenres([text])) GenreLabel(name, GenreSource.file, GenreLevel.file),
+    ]);
+    final genre = pick.genre;
+    if (genre == null) return;
+    final style = pick.style ?? (genre == kOtherGenre ? customStyleId(genre, text) : null);
+    await GenrePickRepository(_db).setManual([trackId], genre, style);
   }
 
   /// Puts [tracks] in the album [album] by [albumArtist] (merging with it if
@@ -157,6 +178,7 @@ class TrackEditor {
     final repo = CoverRowsRepository(_db);
     final favs = FavoriteCollectionsRepository(_db);
     await _db.transaction(() async {
+      await GenrePickRepository(_db).forgetSongs([for (final t in tracks) if (t.album != al) t.id]);
       // A hand-picked album cover travels with [cover]; a hand-picked track one never changes.
       final pick = cover?.coverKey;
       final source = pick != null && await _isAlbumPick(pick) ? 1 : 0;
@@ -232,7 +254,12 @@ class TrackEditor {
       );
       await TrackGenreRepository(_db).replace(track.id, t.genres);
       await FavoriteCollectionsRepository(_db).followAlbumKey(track.albumKey, key);
+      if ((t.title ?? p.basenameWithoutExtension(track.path)) != track.title || t.artist != track.artist || t.album != track.album) {
+        await GenrePickRepository(_db).forgetSongs([track.id]);
+      }
     });
+    // The genre is the file's again: the automatic choice too.
+    await GenrePickRepository(_db).clearManual([track.id]);
     await CoverRowsRepository(_db).settleMovedCover(track, key);
   }
 }

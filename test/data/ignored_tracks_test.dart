@@ -1,3 +1,4 @@
+import 'package:codecore/data/repositories/genre_pick_repository.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/history_queries.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
@@ -89,13 +90,10 @@ void main() {
     expect((await queries.watchArtistTracks('queen').first).map((t) => t.id), [
       keepId,
     ]);
-    expect(
-      (await queries.watchGenres().first)
-          .firstWhere((g) => g.name == 'Rock')
-          .trackCount,
-      1,
-    );
-    expect((await queries.watchGenreTracks('Rock').first).map((t) => t.id), [
+    final picks = GenrePickRepository(db);
+    await picks.refresh();
+    expect((await picks.watchGenres().first).firstWhere((g) => g.id == 'rock').count, 1);
+    expect((await picks.watchSongs('rock').first).map((t) => t.id), [
       keepId,
     ]);
     expect(

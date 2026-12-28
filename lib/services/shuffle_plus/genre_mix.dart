@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
+import '../../data/repositories/genre_pick_repository.dart' show ShownGenre;
 import '../../data/library/track_matcher.dart' show LibraryIndex;
 import '../online/ytdlp/download_index.dart';
 import '../../core/online/yt_types.dart';
@@ -85,6 +86,7 @@ Stream<GenreMixState> genreMix({
   bool Function(SuggestionCandidate c)? accept,
   Random? random,
   SuggestionPool? pool,
+  Future<Map<int, ShownGenre>> Function(List<int> ids)? loadGenres,
 }) async* {
   final want = min(genreMixMax, tracks.length ~/ genreMixEvery);
   if (want == 0) {
@@ -110,9 +112,15 @@ Stream<GenreMixState> genreMix({
   try {
     await log.load();
     await filter.load();
+    var genres = const <int, ShownGenre>{};
+    try {
+      genres = await loadGenres?.call([for (final t in tracks) t.id]) ?? const {};
+    } on Object catch (e, st) {
+      AppLog.w('genre mix genres not read, seeds by tag', e, st);
+    }
     final fill = RadioFill(
       seeds: [
-        for (final t in chooseSeeds(tracks, random: random)) RadioSeed(t),
+        for (final t in chooseSeeds(tracks, random: random, genres: genres)) RadioSeed(t),
       ],
       resolver: resolver,
       radioPage: (id, {continuation}) {
@@ -176,6 +184,7 @@ Stream<GenreMixState> genreMixOf({
   required bool Function() cancelled,
   Future<void>? Function()? unwatched,
   bool Function(SuggestionCandidate c)? accept,
+  Future<Map<int, ShownGenre>> Function(List<int> ids)? loadGenres,
 }) async* {
   final List<Track> list;
   final DownloadIndex index;
@@ -204,6 +213,7 @@ Stream<GenreMixState> genreMixOf({
     cancelled: cancelled,
     unwatched: unwatched,
     accept: accept,
+    loadGenres: loadGenres,
     offReason: offReason,
     loadInLibrary: () async =>
         inLibraryTest(hasDownload: index.contains, library: await library()),

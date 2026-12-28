@@ -7,6 +7,7 @@ import '../chart_country_tile.dart';
 import '../download_location_tile.dart';
 import '../download_settings_tiles.dart';
 import '../enrich_library_tile.dart';
+import '../genre_sources_screen.dart';
 import '../models_screen.dart';
 import '../online_switch_tiles.dart';
 import '../podcast_background_tile.dart';
@@ -34,6 +35,13 @@ final onlineEntries = [
     section: SettingsSection.songData,
     title: (l) => l.autoLyrics,
     builder: (_) => const OnlineSwitchTile(OnlineSwitch.autoLyrics),
+  ),
+  SettingsEntry(
+    id: 'O24',
+    page: SettingsPage.online,
+    section: SettingsSection.songData,
+    title: (l) => l.genreSourcesTitle,
+    builder: (_) => const GenreSourcesTile(),
   ),
   SettingsEntry(
     id: 'O2',

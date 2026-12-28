@@ -117,14 +117,14 @@ void main() {
       if (jam) jamProvider.overrideWith(_ActiveJam.new),
     ]);
     addTearDown(container.dispose);
-    final sub = listening = container.listen(genreMixProvider('Rock'), (_, _) {});
+    final sub = listening = container.listen(genreMixProvider((genre: 'rock', style: null)), (_, _) {});
     addTearDown(sub.close);
   }
 
   Future<GenreMixState?> until(bool Function(GenreMixState v) done) async {
     final end = DateTime.now().add(const Duration(seconds: 20));
     while (DateTime.now().isBefore(end)) {
-      final v = container.read(genreMixProvider('Rock')).value;
+      final v = container.read(genreMixProvider((genre: 'rock', style: null))).value;
       if (v != null && done(v)) return v;
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
@@ -142,7 +142,7 @@ void main() {
     container.invalidate(downloadIndexProvider);
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(radio.calls, calls, reason: 'no new requests');
-    expect(container.read(genreMixProvider('Rock')).value?.suggested, first.suggested);
+    expect(container.read(genreMixProvider((genre: 'rock', style: null))).value?.suggested, first.suggested);
   });
 
   test('no listener (Casuale+ off): no request; listened again it goes on', () async {
@@ -150,7 +150,7 @@ void main() {
     listening.close();
     await Future<void>.delayed(const Duration(milliseconds: 300)); // negative wait
     expect(radio.calls, 0);
-    final again = container.listen(genreMixProvider('Rock'), (_, _) {});
+    final again = container.listen(genreMixProvider((genre: 'rock', style: null)), (_, _) {});
     addTearDown(again.close);
     expect((await settled())?.suggested, hasLength(3));
   });

@@ -282,6 +282,10 @@ class SettingsStore {
   Future<void> writeGenreRereadDone(int v) =>
       _prefs.setInt(genreRereadDoneKey, v);
 
+  /// Whether the styles block of a genre page is open (phase 273).
+  bool get genreStylesOpen => _get<bool>(PrefKeys.genreStylesOpen) ?? true;
+  Future<void> writeGenreStylesOpen(bool open) => _prefs.setBool(PrefKeys.genreStylesOpen, open);
+
   // New releases of followed artists (phase 34).
 
   /// «Più ascoltati»: follow the most listened artists automatically (off).
