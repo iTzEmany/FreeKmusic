@@ -248,6 +248,10 @@ Dalle vecchie trappole (archivio `../storico/gotchas.md`):
 - **Aggiornamento, `late final` di `AppLifecycleListener`**: non lo crea finché nessuno lo legge; va creato esplicitamente (il ritorno dalle impostazioni del permesso dipende da lui).
 - **FK3 e lettori vecchi** (fase 244): app e pagina pubblicata prima di FK3 lo rifiutano come link non valido. FK1 e FK2 si leggono per sempre; un formato nuovo va insieme in `share_fragment.dart` e `docs/site/fragment.js`.
 
+- **Discogs senza chiave**: `masters/{id}` risponde 401; senza chiave non parte nessuna richiesta a Discogs, curiosità comprese.
+- **MusicBrainz risponde spesso 503 o va in timeout** (visto sul Redmi): il giro dei generi si ferma e riprova, il brano non si segna come fatto.
+- **«Earth, Wind & Fire», «AC/DC»**: si cerca prima il credito intero; il primo nome solo se nessun artista si chiama così, altrimenti si prendono i generi di un altro.
+
 ## Decisioni chiave
 
 Link a `../decisioni.md`:

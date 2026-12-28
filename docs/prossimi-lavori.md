@@ -251,5 +251,10 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - Foglio del player su «Coda»: 60 fotogrammi al secondo anche a barre spente; causa probabile l'icona animata della riga in riproduzione (`EqualizerBars`), non provata.
 - Fotogrammi lenti durante l'analisi delle barre (7 su 618): da confrontare con l'analisi spenta.
 
+## Dai generi in due livelli (fase 273)
+- La sincronizzazione fra dispositivi non porta scelte a mano, rinomine e unioni dei generi: le scelte non hanno una data, quindi «torna automatica» non si potrebbe propagare.
+- Mentre una fonte riposa (MusicBrainz occupato) la pagina Generi non dice niente.
+- 22 test deboli trovati dalla prova ostile: conflitti fra scelte nella pulizia duplicati e in «Unisci» (scelta a mano contro automatica, rinomine e unioni da entrambe le parti), salvataggi e riscansione che non devono toccare scelte ed etichette, riprova dopo 5 minuti e giro dei generi a libreria completa, richieste di troppo (riconoscimento, artisti vari, segni «già chiesto» ignorati, etichette salvate sotto l'album o l'artista sbagliato), pesi della regola di scelta, ricalcolo dopo una tabella nuova, conteggi senza brani nascosti, ricerca dei nomi a metà parola.
+
 ## Da libreria-e-ricerca (27/12)
 - Script di misura: con 3000 brani già nel database l'evento «scan» non è arrivato in 8 minuti (`wait_for("scan")`), causa non nota.

@@ -12,6 +12,9 @@ Tutta la musica delle cartelle che scegli, più ciò che hai salvato: playlist, 
 7. **Controllo libreria**: da Impostazioni → Libreria o da Memoria. Una sola schermata con una sezione per ogni problema: nessun risultato online, senza copertina, senza testo, dati mancanti, brani mancanti, duplicati, file rotti, qualità bassa e non disponibili online (questa parte solo dopo «Controlla ora»). Ogni sezione dice il numero dei brani e, aprendola, offre l'azione giusta: «Cerca» (o «Cerca tutti»), «Modifica dati», «Riprova», «Va bene così» (il brano esce dall'elenco, utile per i brani strumentali), «Nascondi», «Rimuovi dalla libreria» (solo per brani spariti dal disco o in streaming) e, per i duplicati, «Unisci» o «Non sono duplicati» (il gruppo non torna più).
 8. **Arricchire la libreria**: Impostazioni → Online e download ha un solo comando, «Completa i dati di tutti i brani». Cerca online ciò che manca ai brani (info, testi, curiosità e, se hai acceso «Autori e produttori dei brani», anche i crediti). Il sottotitolo dice quanti brani restano e quanto ci vorrà, per esempio «12 brani da completare, circa 4 minuti»; se non c'è niente da fare dice «Libreria completa» e il comando è spento. Mentre lavora compare «Interrompi»: puoi fermarlo quando vuoi e riprendere un'altra volta. Il conteggio comprende anche i brani per cui una volta non si era trovato niente, che il comando riprova. Da solo, in secondo piano, lavora anche il completamento automatico: se vedi «Completamento: in attesa», sta aspettando che tu smetta di usare l'app e ripartirà da solo.
 
+## Generi
+I generi grandi con dentro gli stili, da correggere, rinominare e unire: vedi [Generi](generi.md).
+
 ## I segni sui brani
 Gli stessi in tutti gli elenchi e nel player:
 - **«+» sulla copertina**: il brano è online e non è in Libreria. Toccalo per salvarlo (compare «Annulla»).
