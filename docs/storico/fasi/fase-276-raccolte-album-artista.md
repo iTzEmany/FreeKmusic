@@ -4,7 +4,7 @@
 Una sola testata, con copertina grande sul telefono, per album, artista, playlist, Preferiti, smart e podcast; ogni brano con la sua copertina e il segno sopra; tutti i brani di un artista raggiungibili. Fuori: Daylist (277), dati salvati.
 
 ## Riferimenti
-Analisi e scelte: [`analisi.md`](../refactor/album-daylist-importa-dispositivi/analisi.md). Aspetto: [`ascolto.html`](../mockups/album-daylist-importa-dispositivi/ascolto.html). Area: `../architettura/ui-e-design.md`.
+Analisi e scelte: [`analisi.md`](../../refactor/album-daylist-importa-dispositivi/analisi.md). Aspetto: [`ascolto.html`](../../mockups/album-daylist-importa-dispositivi/ascolto.html). Area: `../../architettura/ui-e-design.md`.
 
 ## Task
 - [x] 276.1 Rete: test «prima» della riga Raccolte, verdi sul codice di oggi.
