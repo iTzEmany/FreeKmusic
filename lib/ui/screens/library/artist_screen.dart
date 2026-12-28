@@ -24,6 +24,7 @@ import '../../widgets/cc_sheet.dart';
 import '../../widgets/cover_picker_sheet.dart';
 import '../../widgets/artist_avatar.dart';
 import '../../widgets/collection_header.dart';
+import '../../widgets/collection_meta.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/selection_bar.dart';
@@ -33,13 +34,22 @@ import '../../theme/tokens.dart';
 import '../../widgets/track_row_selection.dart';
 import '../online/artist_picker_sheet.dart';
 import '../releases/follow_button.dart';
+import '../../widgets/dislike_sheet.dart' show BlockedArtistMark, isArtistBlocked;
+import '../../../data/sort_spec.dart';
+import '../../../providers/list_sort_providers.dart';
+import '../../widgets/async_body.dart';
+import '../../widgets/cc_app_bar.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/page_frame.dart';
+import '../../widgets/sort_bar.dart';
+import '../playlists/playlist_order.dart';
 import 'album_detail_screen.dart';
 import '../../widgets/action_catalog.dart';
 import '../../../data/repositories/track_kinds.dart' show kStreamKind;
 import '../../widgets/keep_offline_action.dart';
 
-/// An artist: Play / Shuffle over all their tracks, the five most played and
-/// the albums (rows if few, grid if many).
+/// An artist: Play / Shuffle over all their tracks, the five most played (else the first five) and
+/// a grid of their albums.
 class ArtistDetailScreen extends ConsumerWidget {
   const ArtistDetailScreen({super.key, required this.artist});
 
@@ -62,17 +72,19 @@ class ArtistDetailScreen extends ConsumerWidget {
         picked ??
         artist.coverKey ??
         albumList.map((a) => a.coverKey).whereType<String>().firstOrNull;
-    final top = ([
-      ...list.where((t) => t.playCount > 0),
-    ]..sort((a, b) => b.playCount.compareTo(a.playCount))).take(5).toList();
+    final played = [...list.where((t) => t.playCount > 0)]..sort((a, b) => b.playCount.compareTo(a.playCount));
+    // Nothing played yet: the first songs, so «Tutti i brani» stays reachable (F-1900).
+    final top = (played.isEmpty ? list : played).take(5).toList();
     final extent = trackRowExtentOf(context, compact);
+    // «Tutti i brani» shows five but plays them all ([top] is its start).
+    final queue = played.isEmpty ? list : top;
     final meta = collectionMeta(
       l,
       albums: albumList.length,
       tracks: list.length,
       durationMs: list.fold<int>(0, (sum, t) => sum + playedDurationMs(t)),
     );
-    // The rows shown here are the most played ones.
+    // The rows shown here are the ones in [top].
     final key = SelectionKey.artistOf(artist.key);
     final selection = RowSelection(
       listKey: key,
@@ -90,11 +102,24 @@ class ArtistDetailScreen extends ConsumerWidget {
         coverKey: coverKey,
         cover: (s) => ArtistAvatar(
           name: artist.name,
-          size: s.clamp(0.0, 160.0),
+          size: s,
           coverKey: coverKey,
         ),
         meta: meta,
-        menu: _ArtistMenu(artist: artist, picked: picked != null, tracks: list),
+        // One Wrap in the menu slot: «Segui» and ⋮ after Play and Shuffle.
+        menu: Wrap(
+          spacing: CcDims.gap4,
+          // Desktop buttons are shorter than the 48 dp slot of the menu: keep them centred on Play.
+          runAlignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (artist.name != null) ...[
+              if (isArtistBlocked(ref, artist.name!)) BlockedArtistMark(artist.name!, label: true),
+              if (kEnableYoutube) LibraryFollowButton(name: artist.name!),
+            ],
+            _ArtistMenu(artist: artist, picked: picked != null, tracks: list),
+          ],
+        ),
         downloadTracks: list,
         scrollerCount: top.length + list.length,
         onPlay: list.isEmpty
@@ -122,13 +147,22 @@ class ArtistDetailScreen extends ConsumerWidget {
               ),
             ),
           if (top.isNotEmpty) ...[
-            SliverToBoxAdapter(child: SectionHeader(l.mostPlayed)),
+            SliverToBoxAdapter(
+              child: SectionHeader(
+                played.isEmpty ? l.allTracks : l.mostPlayed,
+                actionLabel: list.length > top.length ? l.showAll : null,
+                actionSemantics: l.allTracks,
+                onAction: list.length > top.length
+                    ? () => ShellNav.open<void>(context, ArtistTracksScreen(artist: artist))
+                    : null,
+              ),
+            ),
             if (MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint)
               TrackTable(
                 tracks: top,
                 compact: compact,
                 selection: selection,
-                onPlay: (_, i) => ctrl.playFromList(top, i, context: playCtx),
+                onPlay: (_, i) => ctrl.playFromList(queue, i, context: playCtx),
               )
             else
               SliverList.builder(
@@ -140,7 +174,7 @@ class ArtistDetailScreen extends ConsumerWidget {
                     compact: compact,
                     selection: selection,
                     albumAsSubtitle: true,
-                    onTap: () => ctrl.playFromList(top, i, context: playCtx),
+                    onTap: () => ctrl.playFromList(queue, i, context: playCtx),
                   ),
                 ),
               ),
@@ -148,10 +182,14 @@ class ArtistDetailScreen extends ConsumerWidget {
           if (albumList.isNotEmpty) ...[
             SliverToBoxAdapter(child: SectionHeader(l.albumsSection)),
             SliverToBoxAdapter(
-              child: AlbumShelf(
-                albums: albumList,
-                onOpen: (a) =>
-                    ShellNav.open<void>(context, AlbumDetailScreen(album: a)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: CcDims.margin - CcDims.gap8),
+                child: AlbumGrid(
+                  albums: albumList,
+                  shrinkWrap: true,
+                  subtitleOf: (a) => [if (a.year != null) '${a.year}', l.tracksCount(a.trackCount)].join(', '),
+                  onOpen: (a) => ShellNav.open<void>(context, AlbumDetailScreen(album: a)),
+                ),
               ),
             ),
           ],
@@ -203,7 +241,8 @@ class _CreditedSection extends ConsumerWidget {
               child: LiveTrackRow(
                 track: e.value[i],
                 compact: compact,
-                albumAsSubtitle: true,
+                // Wide rows have an album column: the artist stays under the title.
+                albumAsSubtitle: MediaQuery.sizeOf(context).width < CcDims.wideBreakpoint,
                 onTap: () => ctrl.playFromList(e.value, i, context: playCtx),
               ),
             ),
@@ -214,10 +253,10 @@ class _CreditedSection extends ConsumerWidget {
   }
 }
 
-enum _ArtistAction { cover, restoreCover, download }
+enum _ArtistAction { cover, restoreCover, download, youtube }
 
-/// The image of the artist, picked as for albums and playlists (D-566), and the
-/// YouTube Music buttons.
+/// The ⋮ of the artist: the image, picked as for albums and playlists (D-566),
+/// and the page on YouTube Music.
 class _ArtistMenu extends ConsumerWidget {
   const _ArtistMenu({required this.artist, required this.picked, required this.tracks});
 
@@ -230,87 +269,140 @@ class _ArtistMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (kEnableYoutube && artist.name != null) _YtmButtons(name: artist.name!),
-        Builder(
-          builder: (button) {
-            void run(_ArtistAction v) {
-              if (!context.mounted) return;
-              switch (v) {
-                case _ArtistAction.cover:
-                  showCoverPicker(context, save: (ops, bytes, mime) => ops.setArtistCover(artist.key, bytes, mime));
-                case _ArtistAction.restoreCover:
-                  ref.read(coverOpsProvider).restoreArtistCover(artist.key);
-                case _ArtistAction.download:
-                  keepOfflineFlow(context, ref, tracks);
-              }
-            }
+    return Builder(
+      builder: (button) {
+        void run(_ArtistAction v) {
+          if (!context.mounted) return;
+          switch (v) {
+            case _ArtistAction.cover:
+              showCoverPicker(context, save: (ops, bytes, mime) => ops.setArtistCover(artist.key, bytes, mime));
+            case _ArtistAction.restoreCover:
+              ref.read(coverOpsProvider).restoreArtistCover(artist.key);
+            case _ArtistAction.download:
+              keepOfflineFlow(context, ref, tracks);
+            case _ArtistAction.youtube:
+              openYtmArtist(context, ref, artist.name!, open: (page) => ShellNav.open<void>(context, page));
+          }
+        }
 
-            final items = [
-              if (tracks.any((t) => t.kind == kStreamKind))
-                (CatalogAction.download.icon, CatalogAction.download.label(l), _ArtistAction.download),
-              (Icons.image_outlined, l.coverChange, _ArtistAction.cover),
-              if (picked) (Icons.restore_rounded, l.artistImageRestore, _ArtistAction.restoreCover),
-            ];
-            return IconButton(
-              key: const ValueKey('artist-more'),
-              tooltip: l.moreActions,
-              icon: Icon(CatalogAction.more.icon),
-              onPressed: () async {
-                if (isDesktop) {
-                  final b = button.findRenderObject()! as RenderBox;
-                  return showContextMenu(context, b.localToGlobal(Offset(0, b.size.height)), [
-                    [for (final (icon, label, v) in items) MenuAction(icon, label, () => run(v))],
-                  ]);
-                }
-                final v = await showCcActionSheet<_ArtistAction>(
-                  context: context,
-                  title: artist.name ?? l.unknownArtist,
-                  groups: [
-                    [for (final (icon, label, v) in items) CcAction(icon: icon, label: label, value: v)],
-                  ],
-                );
-                if (v != null) run(v);
-              },
+        final items = [
+          if (tracks.any((t) => t.kind == kStreamKind))
+            (CatalogAction.download.icon, CatalogAction.download.label(l), _ArtistAction.download),
+          (Icons.image_outlined, l.coverChange, _ArtistAction.cover),
+          if (picked) (Icons.restore_rounded, l.artistImageRestore, _ArtistAction.restoreCover),
+          if (kEnableYoutube && artist.name != null) (Icons.smart_display_rounded, l.ytmOnYoutubeMusic, _ArtistAction.youtube),
+        ];
+        return IconButton(
+          key: const ValueKey('artist-more'),
+          tooltip: l.moreActions,
+          icon: Icon(CatalogAction.more.icon),
+          onPressed: () async {
+            if (isDesktop) {
+              final b = button.findRenderObject()! as RenderBox;
+              return showContextMenu(context, b.localToGlobal(Offset(0, b.size.height)), [
+                [for (final (icon, label, v) in items) MenuAction(icon, label, () => run(v))],
+              ]);
+            }
+            final v = await showCcActionSheet<_ArtistAction>(
+              context: context,
+              title: artist.name ?? l.unknownArtist,
+              groups: [
+                [for (final (icon, label, v) in items) CcAction(icon: icon, label: label, value: v)],
+              ],
             );
+            if (v != null) run(v);
           },
-        ),
-      ],
+        );
+      },
     );
   }
 }
 
-class _YtmButtons extends ConsumerWidget {
-  const _YtmButtons({required this.name});
+/// The library songs on the online artist page: the table of the local page when wide, or the album would be
+/// written twice.
+class ArtistLibraryRows extends StatelessWidget {
+  const ArtistLibraryRows({super.key, required this.tracks, required this.onPlay});
 
-  final String name;
+  final List<Track> tracks;
+  final void Function(int index) onPlay;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint
+      ? TrackTable(tracks: tracks, compact: false, onPlay: (_, i) => onPlay(i))
+      : SliverList.builder(
+          itemCount: tracks.length,
+          itemBuilder: (_, i) => SizedBox(
+            height: trackRowExtentOf(context, false),
+            child: LiveTrackRow(track: tracks[i], albumAsSubtitle: true, onTap: () => onPlay(i)),
+          ),
+        );
+}
+
+/// «Tutti i brani» of an artist: every library track of theirs, most played first.
+class ArtistTracksScreen extends ConsumerWidget {
+  const ArtistTracksScreen({super.key, required this.artist});
+
+  final ArtistSummary artist;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          key: const ValueKey('artist-follow-ytm'),
-          tooltip: l.followOnYtm,
-          onPressed: () => followFromLibrary(context, ref, name),
-          icon: const Icon(Icons.notifications_none_rounded),
-        ),
-        IconButton(
-          key: const ValueKey('artist-on-ytm'),
-          tooltip: l.ytmOnYoutubeMusic,
-          onPressed: () => openYtmArtist(
-            context,
-            ref,
-            name,
-            open: (page) => ShellNav.open<void>(context, page),
+    final tracks = ref.watch(artistTracksProvider(artist.key));
+    final sort = ref.watch(listSortProvider(ListScreen.artistTracks));
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
+    final ctrl = ref.read(playerControllerProvider);
+    final name = artist.name ?? l.unknownArtist;
+    final playCtx = PlayContext(PlayContextKind.artist, name);
+    // Sorted by title first: the sort is stable, so equal values keep it.
+    final shown = sort.apply(SortSpec.title.apply(tracks.value ?? const <Track>[]));
+    // Not the key of the artist page under this one: its selection is its own.
+    final key = '${SelectionKey.artistOf(artist.key)}:all';
+    final selection = RowSelection(listKey: key, visibleIds: [for (final t in shown) t.id]);
+    final extent = trackRowExtentOf(context, compact);
+    void play(int i) => ctrl.playFromList(shown, i, context: playCtx);
+    return SelectionScope(
+      listKey: key,
+      visibleIds: selection.visibleIds,
+      child: Scaffold(
+        appBar: SelectableAppBar(listKey: key, tracks: shown, normal: CcAppBar(title: l.allTracks)),
+        body: PageFrame.list(
+          child: AsyncBody(
+            value: tracks,
+            onRetry: () => ref.invalidate(artistTracksProvider(artist.key)),
+            isEmpty: (t) => t.isEmpty,
+            empty: EmptyState(icon: Icons.music_note_rounded, message: l.collectionNoTracks),
+            rowHeight: extent,
+            data: (_) => CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: SortBar(
+                    countLabel:
+                        '$name, ${collectionMeta(l, tracks: shown.length, durationMs: shown.fold<int>(0, (sum, t) => sum + playedDurationMs(t)))}',
+                    screen: ListScreen.artistTracks,
+                    sort: sort,
+                    onChanged: ref.read(listSortProvider(ListScreen.artistTracks).notifier).set,
+                  ),
+                ),
+                if (MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint)
+                  TrackTable(tracks: shown, compact: compact, selection: selection, onPlay: (_, i) => play(i))
+                else
+                  SliverFixedExtentList.builder(
+                    itemCount: shown.length,
+                    itemExtent: extent,
+                    itemBuilder: (_, i) => LiveTrackRow(
+                      track: shown[i],
+                      compact: compact,
+                      selection: selection,
+                      albumAsSubtitle: true,
+                      onTap: () => play(i),
+                    ),
+                  ),
+                SliverToBoxAdapter(child: SizedBox(height: CcDims.gap24 + context.dockInset)),
+              ],
+            ),
           ),
-          icon: const Icon(Icons.smart_display_rounded),
         ),
-      ],
+      ),
     );
   }
 }

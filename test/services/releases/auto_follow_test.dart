@@ -152,6 +152,18 @@ void main() {
       expect(plan.toConfirm, isEmpty);
     });
 
+    test('a stale pick of a followed artist is kept, not asked again (the library button reads it)', () async {
+      await listened('Solo', 400);
+      final old = FollowRepository(db, now: () => 1000);
+      await old.saveLookup('solo', 'Solo', artist: ref('UCx', 'S0L0'));
+      await old.follow(ref('UCx', 'S0L0'));
+      catalog = {'Solo': [ref('UC2', 'Solo'), ref('UC3', 'Solo')]};
+      final plan = await service().run();
+      expect(searched, isEmpty);
+      expect(plan.toConfirm, isEmpty);
+      expect((await follows.lookups())['solo']!.ytmId, 'UCx');
+    });
+
     test('a stopped search leaves the rest for the next round', () async {
       await listened('Solo', 400);
       final s = AutoFollowService(

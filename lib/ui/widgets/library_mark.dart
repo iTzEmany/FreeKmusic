@@ -35,6 +35,7 @@ class LibraryMark extends ConsumerWidget {
     this.quiet = false,
     this.readOnly = false,
     this.matching,
+    this.coverMargin = 0,
   });
 
   final List<MarkSubject> subjects;
@@ -45,6 +46,9 @@ class LibraryMark extends ConsumerWidget {
 
   /// The cover under the badge.
   final Widget? child;
+
+  /// [MarkLook.cover]: the space between [child]'s edge and the picture in it; the badge sits on the picture.
+  final double coverMargin;
   final MarkLook look;
 
   /// Library lists, where every row is saved: a smaller, muted check.
@@ -148,6 +152,7 @@ class LibraryMark extends ConsumerWidget {
                 size: size,
                 box: box,
                 direction: Directionality.of(context),
+                margin: coverMargin,
               );
         final stack = Stack(
           clipBehavior: Clip.none,
@@ -156,8 +161,8 @@ class LibraryMark extends ConsumerWidget {
             CustomPaint(foregroundPainter: painter, child: cover ?? const SizedBox.expand()),
             if (!still)
               PositionedDirectional(
-                end: -CcDims.gap4,
-                bottom: -CcDims.gap4,
+                end: coverMargin - CcDims.gap4,
+                bottom: coverMargin - CcDims.gap4,
                 child: IgnorePointer(
                   child: Container(
                     width: box,
@@ -216,6 +221,7 @@ class TrackMark extends ConsumerWidget {
     this.quiet = false,
     this.readOnly = false,
     this.add,
+    this.coverMargin = 0,
   });
 
   final Track track;
@@ -223,6 +229,7 @@ class TrackMark extends ConsumerWidget {
   final MarkLook look;
   final bool quiet, readOnly;
   final Future<bool?> Function()? add;
+  final double coverMargin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -231,7 +238,7 @@ class TrackMark extends ConsumerWidget {
         : null;
     final subject = MarkSubject.of(track, entry: entry, add: add);
     if (subject == null) return child ?? const SizedBox.shrink();
-    return LibraryMark(subjects: [subject], look: look, quiet: quiet, readOnly: readOnly, child: child);
+    return LibraryMark(subjects: [subject], look: look, quiet: quiet, readOnly: readOnly, coverMargin: coverMargin, child: child);
   }
 }
 

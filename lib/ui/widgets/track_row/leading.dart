@@ -1,6 +1,6 @@
 part of '../track_row.dart';
 
-/// Subtitle and leading slot (cover, number or tick box) of [TrackRow].
+/// Subtitle and leading slot (cover or tick box) of [TrackRow].
 extension _TrackRowLeading on _TrackRowState {
   String _subtitle(BuildContext context, {bool artist = true}) {
     final t = widget.track;
@@ -13,6 +13,7 @@ extension _TrackRowLeading on _TrackRowState {
                 (widget.albumArtist ?? '').trim().toLowerCase()) {
           parts.add(a);
         }
+        if (albumRowLarge(context)) parts.add(formatDuration(playedDurationMs(t)));
       case _:
         final main = widget.albumAsSubtitle ? t.album : t.artist;
         if (main != null && artist) parts.add(main);
@@ -47,57 +48,21 @@ extension _TrackRowLeading on _TrackRowState {
   Widget _leading(BuildContext context, double cover, {bool dot = true}) {
     final t = widget.track;
     if (widget.selectionMode) {
-      final album = widget.variant == TrackRowVariant.album;
-      final box = SelectionBox(
-        selected: widget.selected,
-        position: widget.selectedPosition,
-        size: album ? 32 : cover,
-      );
-      if (album) return box;
+      final box = SelectionBox(selected: widget.selected, position: widget.selectedPosition, size: cover);
       final picked = _coverWithBox(context, cover, box);
-      // The compact cover keeps the 48 dp box of its mark, so the title does not move.
+      // A small cover keeps the 48 dp box of its mark, so the title does not move.
       return cover < CcDims.gap48 ? SizedBox.square(dimension: CcDims.gap48, child: Center(child: picked)) : picked;
-    }
-    if (widget.variant == TrackRowVariant.album) {
-      final n = t.trackNumber;
-      // The mark takes the number's corner; its 48 dp box is the target.
-      return TrackMark(
-        track: t,
-        quiet: true,
-        child: SizedBox.square(
-        dimension: CcDims.gap48,
-        child: Center(
-          // 2 dp ring around the number of the playing track.
-          child: DecoratedBox(
-            decoration: widget.isCurrent
-                ? BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: context.cc.accent, width: 2),
-                  )
-                : const BoxDecoration(),
-            child: SizedBox.square(
-              dimension: 28,
-              child: Center(
-                child: Text(
-                  n == null ? '' : '$n',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ),
-            ),
-          ),
-        ),
-        ),
-      );
     }
     final plain = CoverImage(coverKey: t.coverKey, size: cover);
     // Hold the cover for a 20 s preview (not in selection lists).
     if (widget.variant == TrackRowVariant.pick) return _playing(context, plain, dot);
     final image = PreviewCover(track: t, size: cover, child: plain);
     final shown = _playing(context, image, dot);
-    // The compact cover is 40 dp; the mark on it keeps its 48 dp target.
+    // A 40 dp cover keeps the 48 dp target of its mark, with the badge on the cover's own corner.
     return TrackMark(
       track: t,
       quiet: true,
+      coverMargin: cover < CcDims.gap48 ? (CcDims.gap48 - cover) / 2 : 0,
       child: cover < CcDims.gap48 ? SizedBox.square(dimension: CcDims.gap48, child: Center(child: shown)) : shown,
     );
   }

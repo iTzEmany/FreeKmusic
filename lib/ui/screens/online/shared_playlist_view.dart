@@ -254,7 +254,6 @@ class _SharedPlaylistViewState extends ConsumerState<SharedPlaylistView> {
             },
             onTap: lite || off ? null : () => fireAndLog(_play(row: i), 'shared row play'),
             onFind: ref.watch(searchHasMusicProvider) ? () => _searchByHand(f.rows[i]) : null,
-            libraryTag: _file != null,
           ),
         ),
       ],

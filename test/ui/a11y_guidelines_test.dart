@@ -15,11 +15,23 @@ import 'package:codecore/ui/screens/playlists/playlists_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
+import 'package:codecore/ui/widgets/shuffle_button.dart' show ShufflePill;
 import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:codecore/core/clock.dart';
+import 'package:codecore/core/online/ytm_artist.dart';
+import 'package:codecore/data/repositories/library_queries.dart';
+import 'package:codecore/data/repositories/playlist_repository.dart';
+import 'package:codecore/providers/ytm_catalog_providers.dart';
+import 'package:codecore/services/online/catalog/ytm_catalog.dart';
+import 'package:codecore/ui/screens/library/album_detail_screen.dart';
+import 'package:codecore/ui/screens/library/artist_screen.dart';
+import 'package:codecore/ui/screens/library/favorites_screen.dart';
+import 'package:codecore/ui/screens/online/artist_page_screen.dart';
+import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
+import '../support/fake_ytm.dart';
 import 'package:codecore/ui/screens/history/history_screen.dart';
 import '../support/history_shot_data.dart';
 import '../support/app_harness.dart';
@@ -58,7 +70,31 @@ const _known = <(String, String), Map<String, int>>{
   // Empty since 222.3: the speed chip (the last one) got its 48 dp hit area.
 };
 
+const _onlineArtist = YtmArtistRef(id: 'UCa', name: 'Artist');
+
+/// Stands for the playlist page: the playlist is created in the body, its row does not exist before.
+class _PlaylistPage extends StatelessWidget {
+  const _PlaylistPage();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 void main() {
+  const album = AlbumDetailScreen(
+    album: AlbumSummary(
+      albumKey: 'artist|album 0', title: 'Album 0', artist: 'Artist', variousArtists: false,
+      trackCount: 2, durationMs: 370000, year: 2019, coverKey: null,
+    ),
+  );
+  const artist = ArtistDetailScreen(artist: ArtistSummary(key: 'artist', name: 'Artist', trackCount: 3, albumCount: 2));
+  const collections = <String, Widget>{
+    'album': album,
+    'artist': artist,
+    'artist online': ArtistPageScreen(artist: _onlineArtist),
+    'favourites': FavoritesScreen(),
+    'playlist': _PlaylistPage(),
+  };
   final screens = <String, Widget>{
     'shell (home, mini player, dock)': const AppShell(),
     'now playing': const NowPlayingScreen(),
@@ -72,6 +108,7 @@ void main() {
     'library podcasts': const PodcastsScreen(),
     'library radio': const RadioScreen(),
     'history': const HistoryScreen(),
+    ...collections,
   };
   final guidelines = <String, AccessibilityGuideline>{
     'androidTapTarget': androidTapTargetGuideline,
@@ -96,6 +133,7 @@ void main() {
     'desktop now playing': const NowPlayingScreen(),
     'desktop search podcasts': const Scaffold(body: PodcastChartView()),
     'desktop history': const HistoryScreen(),
+    for (final c in collections.entries) 'desktop ${c.key}': c.value,
   };
   final all = [
     for (final s in screens.entries) (s.key, s.value, false),
@@ -123,18 +161,45 @@ void main() {
             addTearDown(() => nowMsOverride = null);
             await tester.runAsync(() => seedHistory(h.db, ids));
           }
+          var page = screen;
+          if (collections.containsValue(screen)) {
+            await tester.runAsync(() => h.db.customStatement('UPDATE tracks SET is_favorite = 1'));
+          }
+          if (screen is _PlaylistPage) {
+            final list = (await tester.runAsync(() async {
+              final repo = PlaylistRepository(h.db);
+              final id = await repo.create('Notte');
+              await repo.addTracks(id, ids);
+              return (h.db.select(h.db.playlists)..where((p) => p.id.equals(id))).getSingle();
+            }))!;
+            page = PlaylistDetailScreen(playlist: list);
+          }
           await h.pump(
             tester,
-            screen,
+            page,
             extraOverrides: [
               clockProvider.overrideWithValue(() => DateTime(2026, 1, 1, 14)),
               ...podcastChartOverrides(),
+              artistPageProvider.overrideWith(
+                (ref, id) async => CatalogResult(
+                  YtmArtistPage(
+                    ref: _onlineArtist,
+                    shelves: [
+                      YtmSongShelf('Brani', [ytmSong('o1', 'Online song', artist: 'Artist')]),
+                      YtmReleaseShelf('Album', const [YtmRelease(browseId: 'MPREb_1', title: 'Record', subtitle: '2001')]),
+                    ],
+                  ),
+                  DateTime(2026, 1, 1),
+                ),
+              ),
             ],
           );
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 100)),
           );
           await tester.pump(const Duration(milliseconds: 500));
+          // The page is loaded, not its skeleton.
+          if (collections.containsValue(screen)) expect(find.byType(ShufflePill), findsWidgets);
           final e = await g.value.evaluate(tester);
           final found = _failures(e);
           expect(

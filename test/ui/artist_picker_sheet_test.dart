@@ -189,4 +189,23 @@ void main() {
       expect(cat.calls, 0);
     },
   );
+
+  testWidgets('«Unisci con…»: the title is a heading, the status sentence a live region', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildThemeFromColors(CcColors.notte, false),
+        home: Scaffold(
+          body: MergePickerSheet(name: 'A', exclude: const [], search: (_) async => const []),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(find.text('Con quale profilo?')), isSemantics(isHeader: true));
+    expect(tester.getSemantics(find.byKey(const ValueKey('merge-message'))), isSemantics(isLiveRegion: true));
+    handle.dispose();
+  });
 }

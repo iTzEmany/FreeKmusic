@@ -123,7 +123,8 @@ void main() {
   /// because a write while a stream is listening waits for timers that only
   /// `pump` fires.
   Future<void> setup(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(420, 900);
+    // Tall: the 200 dp cover header leaves room for the three episodes.
+    tester.view.physicalSize = const Size(420, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     h = await Harness.create(tester, tracks: 2);

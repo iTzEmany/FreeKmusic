@@ -12,6 +12,7 @@ class CoverBadgePainter extends CustomPainter {
     required this.size,
     required this.box,
     required this.direction,
+    this.margin = 0,
   });
 
   final IconData icon;
@@ -19,6 +20,9 @@ class CoverBadgePainter extends CustomPainter {
 
   /// Glyph and circle.
   final double size, box;
+
+  /// Empty space around the picture inside the painted bounds (a 40 dp cover in its 48 dp target).
+  final double margin;
   final TextDirection direction;
 
   // A handful of glyphs, sizes and theme colours.
@@ -42,7 +46,7 @@ class CoverBadgePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size cover) {
-    final inset = box / 2 - CcDims.gap4;
+    final inset = margin + box / 2 - CcDims.gap4;
     final c = Offset(direction == TextDirection.rtl ? inset : cover.width - inset, cover.height - inset);
     canvas.drawCircle(c, box / 2, Paint()..color = fill);
     final glyph = _glyph;
@@ -51,7 +55,7 @@ class CoverBadgePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CoverBadgePainter old) =>
-      old.icon != icon || old.color != color || old.fill != fill || old.size != size || old.box != box || old.direction != direction;
+      old.icon != icon || old.color != color || old.fill != fill || old.size != size || old.box != box || old.direction != direction || old.margin != margin;
 }
 
 /// The 48 dp badge of a big cover (album and playlist «+», podcast heart).

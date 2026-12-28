@@ -42,8 +42,6 @@ void main() {
     'lib/ui/screens/now_playing/stream_cards_wait.dart|SizedBox(height: 96)': (1, 'one-off'),
     'lib/ui/screens/online/shared_page_parts.dart|EdgeInsets.only(top: 1)': (1, 'one-off'), // optical nudge of the mockup
     'lib/ui/screens/online/shared_playlist_rows.dart|BorderRadius.circular(14)': (1, 'shape'), // mockup mosaic cover
-    'lib/ui/screens/online/shared_playlist_rows.dart|BorderRadius.circular(10)': (1, 'shape'), // mockup «In libreria» badge
-    'lib/ui/screens/online/shared_playlist_rows.dart|EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2)': (1, 'one-off'), // mockup badge padding
     'lib/ui/screens/online/shared_page_parts.dart|BorderRadius.circular(14)': (1, 'shape'), // mockup file chip
     'lib/ui/screens/online/shared_playlist_rows.dart|Duration(milliseconds: 900)': (1, 'shimmer'), // mockup loading pulse
     'lib/ui/screens/online/shared_track_screen.dart|BorderRadius.circular(11)': (1, 'shape'), // mockup cover radius
@@ -64,7 +62,7 @@ void main() {
     'lib/ui/widgets/smooth_position.dart|Duration(milliseconds: 100)': (1, 'interval'),
     'lib/ui/widgets/track_actions/menu.dart|Duration(milliseconds: 500)': (1, 'timeout'),
     'lib/ui/widgets/track_row/swipe.dart|Duration(milliseconds: 150)': (1, 'swipe'),
-    'lib/ui/widgets/track_table.dart|SizedBox(width: 40)': (1, 'one-off'),
+    'lib/ui/widgets/track_table_header.dart|SizedBox(width: 40)': (1, 'one-off'),
   };
 
   final spacing = RegExp(

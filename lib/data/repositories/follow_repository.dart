@@ -205,6 +205,10 @@ class FollowRepository {
     };
   }
 
+  /// The lookup saved for [key], however old.
+  Stream<ArtistLookup?> watchLookup(String key) =>
+      (_db.select(_db.artistLookups)..where((l) => l.artistKey.equals(key))).watchSingleOrNull();
+
   /// Most listened names that matched more than one artist, saved less than
   /// [maxAge] ago: the user still has to pick one («Da confermare»).
   Future<List<ArtistLookup>> pendingLookups({Duration maxAge = const Duration(days: 30)}) async {

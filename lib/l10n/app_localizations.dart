@@ -379,24 +379,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 artista} other{{count} artisti}}'**
   String artistsCount(int count);
 
-  /// No description provided for @minutesWords.
-  ///
-  /// In it, this message translates to:
-  /// **'{n, plural, one{1 minuto} other{{n} minuti}}'**
-  String minutesWords(int n);
-
-  /// No description provided for @hoursWords.
-  ///
-  /// In it, this message translates to:
-  /// **'{n, plural, one{1 ora} other{{n} ore}}'**
-  String hoursWords(int n);
-
-  /// No description provided for @hoursAndMinutes.
-  ///
-  /// In it, this message translates to:
-  /// **'{hours} e {minutes}'**
-  String hoursAndMinutes(String hours, String minutes);
-
   /// No description provided for @collectionNoTracks.
   ///
   /// In it, this message translates to:
@@ -7305,7 +7287,7 @@ abstract class AppLocalizations {
   /// No description provided for @followingAction.
   ///
   /// In it, this message translates to:
-  /// **'Già seguito'**
+  /// **'Segui già'**
   String get followingAction;
 
   /// No description provided for @followStopTitle.
@@ -7319,12 +7301,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non riceverai più le sue nuove uscite.'**
   String get followStopBody;
-
-  /// No description provided for @followOnYtm.
-  ///
-  /// In it, this message translates to:
-  /// **'Segui su YouTube Music'**
-  String get followOnYtm;
 
   /// No description provided for @followStop.
   ///
@@ -19461,6 +19437,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'brano {n} di {m}'**
   String homeResumeQueueLower(int n, int m);
+
+  /// No description provided for @syncSortArtistTracks.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani di un artista'**
+  String get syncSortArtistTracks;
 }
 
 class _AppLocalizationsDelegate

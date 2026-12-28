@@ -77,33 +77,6 @@
       }
     }
   },
-  "minutesWords": "{n, plural, one{1 minuto} other{{n} minuti}}",
-  "@minutesWords": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "hoursWords": "{n, plural, one{1 ora} other{{n} ore}}",
-  "@hoursWords": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "hoursAndMinutes": "{hours} e {minutes}",
-  "@hoursAndMinutes": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      },
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "collectionNoTracks": "Nessun brano",
   "addedToFavorites": "Aggiunto ai preferiti",
   "removedFromFavorites": "Rimosso dai preferiti",
@@ -2943,7 +2916,7 @@
   "releasesFollowedLibrary": "Artisti seguiti",
   "followedEmpty": "Non segui ancora nessun artista. Apri la pagina di un artista e tocca «Segui».",
   "followAction": "Segui",
-  "followingAction": "Già seguito",
+  "followingAction": "Segui già",
   "followStopTitle": "Smettere di seguire {name}?",
   "@followStopTitle": {
     "placeholders": {
@@ -2953,7 +2926,6 @@
     }
   },
   "followStopBody": "Non riceverai più le sue nuove uscite.",
-  "followOnYtm": "Segui su YouTube Music",
   "followStop": "Smetti di seguire",
   "followedNow": "Ora segui {name}",
   "@followedNow": {
@@ -7942,5 +7914,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "syncSortArtistTracks": "Brani di un artista"
 }

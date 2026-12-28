@@ -207,7 +207,6 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
     this.onFind,
     this.failed = false,
     this.onRetry,
-    this.libraryTag = false,
   });
 
   final SharedRow row;
@@ -224,9 +223,6 @@ class SharedPlaylistRow extends ConsumerStatefulWidget {
   final VoidCallback? onFind;
   final VoidCallback? onRetry;
   final VoidCallback? onTap;
-
-  /// A received file's page: a row already in the library says «In libreria».
-  final bool libraryTag;
 
   @override
   ConsumerState<SharedPlaylistRow> createState() => _SharedPlaylistRowState();
@@ -265,8 +261,7 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
     final dur = ms == null ? '' : formatDuration(ms);
     if (m is TrackNotFound) return _notFound(context, title, artist);
     if (widget.failed && m is TrackPending) return _unchecked(context, title, artist);
-    final inLib = widget.libraryTag && m is TrackReadyLibrary;
-    final label = [title, if (artist.isNotEmpty) artist, if (inLib) l.sharedInLibrary, if (dur.isNotEmpty) dur].join(', ');
+    final label = [title, if (artist.isNotEmpty) artist, if (dur.isNotEmpty) dur].join(', ');
     final waiting = m is TrackPending && widget.waiting;
     final key = switch (m) {
       TrackReadyOnline(:final result) => result.indexKey,
@@ -301,7 +296,7 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
                   ),
                 ),
                 const SizedBox(width: CcDims.gap12),
-                Expanded(child: ExcludeSemantics(child: _texts(context, title, artist, now ? (cc.isLight ? cc.accent : cc.accentSoft) : cc.text, cc.npSecondary, tag: inLib ? l.sharedInLibrary : null))),
+                Expanded(child: ExcludeSemantics(child: _texts(context, title, artist, now ? (cc.isLight ? cc.accent : cc.accentSoft) : cc.text, cc.npSecondary))),
                 const SizedBox(width: CcDims.gap12),
                 if (waiting)
                   const _RowSpinner()
@@ -325,32 +320,13 @@ class _SharedPlaylistRowState extends ConsumerState<SharedPlaylistRow> {
     _ => cover,
   };
 
-  Widget _texts(BuildContext context, String title, String artist, Color titleColor, Color artistColor, {String? tail, String? tag}) {
+  Widget _texts(BuildContext context, String title, String artist, Color titleColor, Color artistColor, {String? tail}) {
     final sub = [if (artist.isNotEmpty) artist, ?tail].join(', ');
-    final cc = context.cc;
-    // At large text the status pill goes under the artist: it must never be cut («In libr…»).
-    final stack = MediaQuery.textScalerOf(context).scale(13) > 18;
-    final subText = Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 13, 400, color: artistColor, height: 1.4));
-    Widget pill(double left) => Container(
-      margin: EdgeInsets.only(left: left),
-      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8, vertical: 2),
-      decoration: BoxDecoration(color: cc.accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
-      child: Text(tag!, maxLines: stack ? null : 1, overflow: stack ? null : TextOverflow.ellipsis, style: sharedText(context, 11, 700, color: cc.isLight ? cc.accentText : cc.accentSoft)),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 14, 600, color: titleColor, height: 1.4)),
-        if (sub.isNotEmpty && (tag == null || !stack))
-          Row(
-            children: [
-              Flexible(child: subText),
-              if (tag != null) Flexible(child: pill(CcDims.gap6)),
-            ],
-          )
-        else if (sub.isNotEmpty)
-          subText,
-        if (tag != null && (sub.isEmpty || stack)) Align(alignment: Alignment.centerLeft, child: pill(0)),
+        if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: sharedText(context, 13, 400, color: artistColor, height: 1.4)),
       ],
     );
   }

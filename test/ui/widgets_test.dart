@@ -15,6 +15,7 @@ import 'package:codecore/ui/widgets/quality_tag.dart';
 import 'package:codecore/ui/widgets/segmented_blocks.dart';
 import 'package:codecore/ui/widgets/ring_progress.dart';
 import 'package:codecore/ui/widgets/progress_frame.dart';
+import 'package:codecore/ui/widgets/cover_image.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -161,7 +162,7 @@ void main() {
   });
 
   testWidgets(
-    'TrackRow album variant: number instead of cover, artist hidden',
+    'TrackRow album variant: number and cover, artist hidden',
     (tester) async {
       await _pump(
         tester,
@@ -174,7 +175,7 @@ void main() {
       );
       expect(find.text('7'), findsOneWidget);
       expect(find.text('Lucio Dalla'), findsNothing);
-      expect(find.byIcon(Icons.music_note_rounded), findsNothing);
+      expect(find.byType(CoverImage), findsOneWidget);
     },
   );
 

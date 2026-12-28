@@ -424,7 +424,10 @@ void main() {
   testWidgets(
     'podcast page «podcast-menu» and the episode menus: unsubscribe; the full episode menu, download or delete file',
     (tester) async {
-      _phone(tester);
+      // Tall: the 200 dp cover header must leave both episodes on screen.
+      tester.view.physicalSize = const Size(400, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final h = await Harness.create(tester, tracks: 1);
       final dir = tempDir();
       final base = p.join(dir.path, 'podcasts');

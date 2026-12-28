@@ -21,7 +21,6 @@ import '../../../core/online/yt_types.dart';
 import '../../../core/online/ytm_artist.dart';
 import '../../shell/shell_nav.dart';
 import '../../widgets/section_header.dart';
-import '../../widgets/track_row.dart';
 import '../library/artist_screen.dart';
 import '../releases/follow_button.dart';
 import '../youtube/online_results.dart';
@@ -38,7 +37,6 @@ import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/action_catalog.dart';
-import '../../theme/app_theme.dart' show trackRowExtentOf;
 
 /// The page of an artist on YouTube Music: the songs of the library first,
 /// then top songs, releases, similar artists and the biography. [artist] is
@@ -118,6 +116,7 @@ class ArtistPageScreen extends ConsumerWidget {
     if (ids == null) {
       return OnlinePageFrame(
         title: artist.name,
+        titleOnScroll: true,
         slivers: [
           SliverToBoxAdapter(child: ArtistHeader(artist: artist)),
           const SliverToBoxAdapter(child: PageSkeleton()),
@@ -147,28 +146,7 @@ class ArtistPageScreen extends ConsumerWidget {
     final data = main;
     final songs = <YtResult>[];
     final slivers = <Widget>[
-      SliverToBoxAdapter(
-        child: ArtistHeader(
-          artist: head,
-          audience: data?.value.ref.audience,
-          // The follow row is the main profile's: not the photo of the alias the page was opened from.
-          action: kEnableYoutube
-              ? FollowButton(
-                  artist: head.id == artist.id
-                      ? head
-                      : YtmArtistRef(id: head.id, name: head.name),
-                )
-              : null,
-        ),
-      ),
-      SliverToBoxAdapter(
-        child: _playRow(
-          ref,
-          head,
-          ids,
-          loading: data == null && !page.hasError,
-        ),
-      ),
+      ..._header(context, ref, head, ids, audience: data?.value.ref.audience, loading: data == null && !page.hasError),
       if (ids.length > 1)
         SliverToBoxAdapter(
           child: MergedProfilesNote(
@@ -237,7 +215,7 @@ class ArtistPageScreen extends ConsumerWidget {
       selectionKey: SelectionKey.ytmArtistOf(head.id),
       pickable: songs,
       onRefresh: () => _refresh(ref, ids),
-      actions: [_menu(context, ref, head, ids)],
+      titleOnScroll: true,
       slivers: slivers,
     );
   }
@@ -286,12 +264,14 @@ class ArtistPageScreen extends ConsumerWidget {
     );
   }
 
-  /// Play / Shuffle of the top songs plus the downloaded ones (no player
-  /// opens, as on the genre page: the mini player shows it).
-  Widget _playRow(
+  /// The header with its actions (Play, Shuffle, «Segui», ⋮) and the line about the songs. Play and
+  /// Shuffle go over the top songs plus the downloaded ones (no player opens, the mini player shows it).
+  List<Widget> _header(
+    BuildContext context,
     WidgetRef ref,
     YtmArtistRef head,
     List<String> ids, {
+    required String? audience,
     required bool loading,
   }) {
     final all = ref.watch(
@@ -303,17 +283,36 @@ class ArtistPageScreen extends ConsumerWidget {
     final data = all.value;
     final ctx = PlayContext(PlayContextKind.artist, head.name);
     final key = 'artist:${head.name}';
-    Future<void> play() => ref
-        .read(playerControllerProvider)
-        .playMixed(data!.items, context: ctx, listKey: key);
-
-    return ArtistPlayRow(
-      busy: all.isLoading || loading,
-      canPlay: data != null && data.items.isNotEmpty,
-      topMissing: data?.topMissing ?? false,
-      onPlay: play,
-      listKey: key,
-    );
+    final busy = all.isLoading || loading;
+    return [
+      SliverToBoxAdapter(
+        child: ArtistHeader(
+          artist: head,
+          audience: audience,
+          actions: [
+            ArtistPlayRow(
+              busy: busy,
+              canPlay: data != null && data.items.isNotEmpty,
+              onPlay: () => ref
+                  .read(playerControllerProvider)
+                  .playMixed(data!.items, context: ctx, listKey: key),
+              listKey: key,
+            ),
+            // The follow button is the main profile's: not the photo of the alias the page was opened from.
+            if (kEnableYoutube)
+              FollowButton(
+                artist: head.id == artist.id
+                    ? head
+                    : YtmArtistRef(id: head.id, name: head.name),
+              ),
+            _menu(context, ref, head, ids),
+          ],
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: ArtistPlayNote(busy: busy, topMissing: !busy && (data?.topMissing ?? false)),
+      ),
+    ];
   }
 
   /// «Nella tua libreria»: up to five of the artist's songs you already have.
@@ -332,20 +331,12 @@ class ArtistPageScreen extends ConsumerWidget {
         child: SectionHeader(
           l.ytmInYourLibrary,
           actionLabel: l.showAll,
+          actionSemantics: l.allTracks,
           onAction: () =>
-              ShellNav.open<void>(context, ArtistDetailScreen(artist: local)),
+              ShellNav.open<void>(context, ArtistTracksScreen(artist: local)),
         ),
       ),
-      SliverList.builder(
-        itemCount: shown.length,
-        itemBuilder: (_, i) => SizedBox(
-          height: trackRowExtentOf(context, false),
-          child: LiveTrackRow(
-            track: shown[i],
-            onTap: () => ctrl.playFromList(tracks, i, context: ctx),
-          ),
-        ),
-      ),
+      ArtistLibraryRows(tracks: shown, onPlay: (i) => ctrl.playFromList(tracks, i, context: ctx)),
     ];
   }
 
@@ -383,6 +374,7 @@ class ArtistPageScreen extends ConsumerWidget {
           index: start + i,
           selectionKey: SelectionKey.ytmArtistOf(artist.id),
           overlap: overlap,
+          albumAsSubtitle: true,
           list: (
             songs: allSongs,
             context: PlayContext(PlayContextKind.artist, artist.name),

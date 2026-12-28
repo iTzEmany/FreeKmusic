@@ -111,6 +111,8 @@ enum ListScreen {
   tracks(_trackKeys),
   downloaded(_trackKeys),
   genre(_trackKeys),
+  /// «Tutti i brani» of one artist: one choice for every artist.
+  artistTracks([SortKey.plays, SortKey.title, SortKey.album, SortKey.added]),
   favorites([..._trackKeys, SortKey.favorited]),
   followed([SortKey.title, SortKey.followed]),
   genres([SortKey.title, SortKey.trackCount]),

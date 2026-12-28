@@ -1,4 +1,5 @@
 import '../../core/app_log.dart';
+import '../../core/artist_key.dart' show matchKey;
 import '../../data/db/app_database.dart' show FollowedArtist, ArtistLookup;
 import '../../data/repositories/artist_alias_repository.dart' show ArtistAliasRepository;
 import '../../data/repositories/follow_repository.dart';
@@ -47,6 +48,7 @@ class AutoFollowService {
         now.subtract(const Duration(days: 90)), limit: kAutoFollowCount);
     if (top.isEmpty) return const AutoFollowPlan();
     final names = {for (final t in top) t.key: t.name};
+    await _keepFollowedPicks(top);
     final lookups = await follows.lookups();
 
     var plan = _plan(top, await follows.all(), lookups);
@@ -81,6 +83,21 @@ class AutoFollowService {
       await follows.removeAuto(id);
     }
     return plan;
+  }
+
+  /// An expired lookup whose artist is followed is renewed, not asked again: another answer would undo
+  /// what the user picked (the library button reads it).
+  Future<void> _keepFollowedPicks(List<ListenedArtist> top) async {
+    final fresh = await follows.lookups();
+    final old = await follows.lookups(maxAge: const Duration(days: 36500));
+    final followed = {for (final r in await follows.all()) if (!r.excluded) r.ytmId};
+    for (final t in top) {
+      final l = old[t.key];
+      if (l == null || fresh.containsKey(t.key) || !followed.contains(l.ytmId)) continue;
+      if (matchKey(l.name) != matchKey(t.name)) continue;
+      await follows.saveLookup(t.key, l.name,
+          artist: YtmArtistRef(id: l.ytmId!, name: l.ytmName ?? l.name, thumbnailUrl: l.thumbUrl));
+    }
   }
 
   AutoFollowPlan _plan(List<ListenedArtist> top, List<FollowedArtist> rows,

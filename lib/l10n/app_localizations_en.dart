@@ -194,33 +194,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String minutesWords(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n minutes',
-      one: '1 minute',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String hoursWords(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n hours',
-      one: '1 hour',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String hoursAndMinutes(String hours, String minutes) {
-    return '$hours $minutes';
-  }
-
-  @override
   String get collectionNoTracks => 'No tracks';
 
   @override
@@ -4656,9 +4629,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get followStopBody => 'You won’t get its new releases any more.';
-
-  @override
-  String get followOnYtm => 'Follow on YouTube Music';
 
   @override
   String get followStop => 'Stop following';
@@ -12513,4 +12483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeResumeQueueLower(int n, int m) {
     return 'track $n of $m';
   }
+
+  @override
+  String get syncSortArtistTracks => 'Tracks of an artist';
 }

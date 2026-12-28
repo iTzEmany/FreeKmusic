@@ -21,10 +21,12 @@ import 'shuffle_button.dart';
 import 'action_catalog.dart';
 import 'cover_badge.dart';
 import 'cc_sheet.dart';
+import 'collection_page_header.dart';
+
+export 'collection_page_header.dart';
 
 /// Page of one collection (album, artist, playlist, favourites): a pinned bar
-/// whose title appears while scrolling, the cover at the left of name and meta
-/// (above them when the text is large), then the actions and the page's slivers.
+/// whose title appears while scrolling, the [CollectionHeader], then the page's slivers.
 class CollectionScaffold extends ConsumerStatefulWidget {
   const CollectionScaffold({
     super.key,
@@ -66,7 +68,7 @@ class CollectionScaffold extends ConsumerStatefulWidget {
   final Widget? subtitle;
   final String? meta;
 
-  /// Genre… (wide header only, under [meta]).
+  /// Genre…, under [meta].
   final String? extra;
   final Widget? menu;
   final VoidCallback? onPlay;
@@ -109,24 +111,6 @@ class CollectionScaffold extends ConsumerStatefulWidget {
 }
 
 class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
-  final _scroll = ScrollController();
-  bool _showTitle = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(() {
-      final show = _scroll.offset > 220;
-      if (show != _showTitle) setState(() => _showTitle = show);
-    });
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final actions = collectionActions(
@@ -143,22 +127,15 @@ class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
       onShare: widget.onShare,
       menu: widget.menu,
     );
-    final scroll = CustomScrollView(
-      controller: _scroll,
+    Widget page(ScrollController scrolling, Widget title) {
+      final scroll = CustomScrollView(
+      controller: scrolling,
       slivers: [
         SliverAppBar(
           pinned: true,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          title: AnimatedOpacity(
-            duration: ccDuration(context, CcMotion.press),
-            opacity: _showTitle ? 1 : 0,
-            child: Text(
-              widget.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+          title: title,
           actions: widget.barActions,
         ),
         ...clipUnderPinned([
@@ -177,13 +154,13 @@ class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
         ]),
       ],
     );
-    return Scaffold(
+      return Scaffold(
       body: Stack(
         children: [
           Positioned.fill(
             // Always wrapped: a changing tree would remount the scroll view.
             child: AlphaScroller(
-              controller: _scroll,
+              controller: scrolling,
               itemCount: widget.scrollerCount ?? 0,
               topInset: () =>
                   MediaQuery.paddingOf(context).top + kToolbarHeight,
@@ -195,6 +172,9 @@ class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
         ],
       ),
     );
+    }
+
+    return TitleOnScroll(title: widget.title, builder: (c, title) => page(c!, title));
   }
 }
 
@@ -336,161 +316,6 @@ class _FavoriteState extends ConsumerState<FavoriteButton> {
       color: widget.badge && fav ? context.cc.accent : null,
     );
     return widget.badge ? HeaderBadge(child: button) : SizedBox.square(dimension: 48, child: button);
-  }
-}
-
-/// Cover at the left of name and meta (above them when the text is large),
-/// then the actions in a wrapping row. Shared by the local and online pages.
-class CollectionHeader extends StatelessWidget {
-  const CollectionHeader({
-    super.key,
-    this.cover,
-    required this.name,
-    this.subtitle,
-    this.meta,
-    this.extra,
-    this.actions = const [],
-  });
-
-  /// Builds the cover at the given size; null lays out the text only.
-  final Widget Function(double size)? cover;
-  final String name;
-
-  /// A line under the name (e.g. the artist link).
-  final Widget? subtitle;
-  final String? meta;
-
-  /// Genre…: shown on the wide header only.
-  final String? extra;
-  final List<Widget> actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    final scale = MediaQuery.textScalerOf(context).scale(1);
-    final width = MediaQuery.sizeOf(context).width;
-    final wide = width >= CcDims.wideBreakpoint;
-    final stacked = !wide && (width / scale < 300 || width < 360);
-    final coverSize = wide ? 200.0 : 128.0;
-    final coverBox = cover == null
-        ? null
-        : KeyedSubtree(
-            key: const ValueKey('collection-cover'),
-            child: cover!(coverSize),
-          );
-    final actionRow = Wrap(
-      // 4 dp on the phone: Play, Casuale, Scarica, cuore, Condividi and ⋮ fit one row at 360 dp.
-      spacing: wide ? 8 : 4,
-      runSpacing: CcDims.gap8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: actions,
-    );
-    final info = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _FittedName(name, wide ? theme.displaySmall! : theme.headlineSmall!),
-        if (subtitle != null) ...[
-          const SizedBox(height: CcDims.gap6),
-          DefaultTextStyle.merge(
-            style: theme.bodyLarge?.copyWith(color: cc.textMuted),
-            child: subtitle!,
-          ),
-        ],
-        if (meta != null) ...[
-          const SizedBox(height: CcDims.gap4),
-          Text(meta!, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
-        ],
-        if (wide && extra != null) ...[
-          const SizedBox(height: CcDims.gap4),
-          Text(extra!, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
-        ],
-        // D-721: on the wide window the actions sit beside the cover, under the text.
-        if (wide && coverBox != null && actions.isNotEmpty) ...[
-          const SizedBox(height: CcDims.gap16),
-          actionRow,
-        ],
-      ],
-    );
-    return Align(
-      alignment: Alignment.topLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: wide ? CcDims.listWidth : double.infinity),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            CcDims.margin,
-            CcDims.gap8,
-            CcDims.margin,
-            CcDims.gap12,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (coverBox == null)
-                info
-              else if (stacked) ...[
-                coverBox,
-                const SizedBox(height: CcDims.gap16),
-                info,
-              ] else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    coverBox,
-                    SizedBox(width: wide ? 24 : 16),
-                    Expanded(child: info),
-                  ],
-                ),
-              if (actions.isNotEmpty && !(wide && coverBox != null)) ...[
-                const SizedBox(height: CcDims.gap16),
-                actionRow,
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The collection name: when its longest word does not fit the width, the font
-/// shrinks (down to half) so no word is broken in two; past that, it wraps.
-class _FittedName extends StatelessWidget {
-  const _FittedName(this.name, this.style);
-
-  final String name;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    final dir = Directionality.of(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        var longest = 0.0;
-        for (final word in name.split(RegExp(r'\s+'))) {
-          if (word.isEmpty) continue;
-          final p = TextPainter(
-            text: TextSpan(text: word, style: style),
-            textDirection: dir,
-            textScaler: scaler,
-          )..layout();
-          if (p.width > longest) longest = p.width;
-          p.dispose();
-        }
-        final k = longest > box.maxWidth && longest > 0
-            ? (box.maxWidth / longest).clamp(0.5, 1.0)
-            : 1.0;
-        return Text(
-          name,
-          key: const ValueKey('collection-name'),
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: k < 1 ? style.sized(style.fontSize! * k) : style,
-        );
-      },
-    );
   }
 }
 

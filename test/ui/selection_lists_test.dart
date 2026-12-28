@@ -116,7 +116,7 @@ void main() {
       Theme.of(tester.element(title)).textTheme.headlineSmall,
     );
     expect(find.text('4 brani'), findsOneWidget);
-    final meta = find.text('13 minuti');
+    final meta = find.text('13 min');
     expect(meta, findsOneWidget);
     expect(tester.getTopLeft(meta).dx, tester.getTopLeft(title).dx);
     expect(find.byTooltip('Riproduci'), findsOneWidget);

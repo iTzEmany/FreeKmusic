@@ -8,6 +8,7 @@ import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/activity_button.dart';
 import '../../widgets/clip_under_pinned.dart';
+import '../../widgets/collection_page_header.dart' show TitleOnScroll;
 import '../../widgets/page_frame.dart';
 import 'online_selection_scope.dart';
 import 'online_song_row.dart';
@@ -26,6 +27,7 @@ class OnlinePageFrame extends ConsumerWidget {
     this.pickable = const [],
     this.onRefresh,
     this.actions = const [],
+    this.titleOnScroll = false,
   });
 
   /// Shown in the pinned bar.
@@ -43,18 +45,22 @@ class OnlinePageFrame extends ConsumerWidget {
   /// Extra buttons of the bar, before the activity button.
   final List<Widget> actions;
 
+  /// The page starts with a `CollectionHeader`: the bar's title shows only once its name has scrolled away.
+  final bool titleOnScroll;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final key = selectionKey;
     listenReload(context, ref, onRefresh); // F5
-    final scroll = CustomScrollView(
+    Widget view(ScrollController? controller, Widget barTitle) => CustomScrollView(
+      controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverAppBar(
           pinned: true,
           surfaceTintColor: Colors.transparent,
-          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: barTitle,
           actions: [
             ...actions,
             const ActivityButton(),
@@ -67,6 +73,7 @@ class OnlinePageFrame extends ConsumerWidget {
         ]),
       ],
     );
+    final scroll = TitleOnScroll(enabled: titleOnScroll, title: title, builder: view);
     final body = PageFrame(
       child: onRefresh == null
           ? scroll

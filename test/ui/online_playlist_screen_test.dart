@@ -161,6 +161,23 @@ void externalTests() {
   ProviderContainer container(WidgetTester tester) =>
       ProviderScope.containerOf(tester.element(find.byType(OnlinePlaylistScreen)));
 
+  for (final (label, last, meta) in [('every song has one', 120000, '3 brani, 6 min'), ('one has none', null, '3 brani')]) {
+    testWidgets('the header gives a duration only when $label', (tester) async {
+      await showExt(tester, ExternalCollection(
+        title: 'Mix',
+        kind: CollectionKind.playlist,
+        sourceUrl: 'https://www.deezer.com/playlist/1',
+        truncated: false,
+        tracks: [
+          for (final (i, ms) in [120000, 120000, last].indexed)
+            ExternalTrack(title: 'T$i', artists: const ['Band'], key: 'T$i', durationMs: ms),
+        ],
+      ));
+      expect(find.text(meta), findsOneWidget);
+      await h.dispose(tester);
+    });
+  }
+
   testWidgets('one tap on the header «+» waits for the rest, then saves all with one «Annulla»', (tester) async {
     await showExt(tester, _ext());
     await emit(tester, 0, TrackReady.online(ytmSong('y0', 'One found')));

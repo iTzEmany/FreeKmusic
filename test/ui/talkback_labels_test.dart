@@ -337,7 +337,10 @@ void main() {
   testWidgets(
     'podcast page: named search, filters, order, episode menu, selection bar and result count',
     (tester) async {
-      phone(tester);
+      // Tall: the 200 dp cover header must leave the episodes on screen.
+      tester.view.physicalSize = const Size(400, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final h = await Harness.create(tester, tracks: 1);
       final pid = await PodcastRepository(h.db).subscribe(
         'https://x/feed',

@@ -15,9 +15,12 @@ import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/screens/online/artist_page_sections.dart';
 import 'package:codecore/ui/screens/releases/follow_button.dart';
-import 'package:codecore/core/online/yt_types.dart' show YtErrorKind, YtException;
+import 'package:codecore/core/online/yt_types.dart' show YtErrorKind, YtException, YtResult;
+import 'package:codecore/ui/screens/online/online_album_screen.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/ui/widgets/net_thumbnail.dart';
+import 'package:codecore/ui/widgets/play_buttons.dart';
+import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -240,6 +243,57 @@ void main() {
     },
   );
 
+  testWidgets('top songs show the album under the title, not the artist', (tester) async {
+    final page = YtmArtistPage(
+      ref: _ref,
+      shelves: const [
+        YtmSongShelf('Brani più ascoltati', [
+          YtResult(id: 's1', title: 'Time', channel: 'Pink Floyd', artists: ['Pink Floyd'], album: 'The Dark Side', duration: Duration(seconds: 100)),
+        ]),
+      ],
+    );
+    final h = await open(tester, () async => CatalogResult(page, DateTime(2026, 10, 22)));
+    final row = find.byType(OnlineSongTile);
+    expect(find.descendant(of: row, matching: find.textContaining('The Dark Side')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.textContaining('Pink Floyd')), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('releases: a grid of six covers, then «Tutti»; a tap opens the album', (tester) async {
+    final page = YtmArtistPage(
+      ref: _ref,
+      shelves: [
+        YtmReleaseShelf('Album', [
+          for (var i = 0; i < 9; i++) YtmRelease(browseId: 'MPREb_$i', title: 'Disco $i', subtitle: '1979'),
+        ], more: const YtmBrowseLink('MPAD', 'p')),
+      ],
+    );
+    final h = await open(tester, () async => CatalogResult(page, DateTime(2026, 10, 22)));
+    expect(find.byType(ReleaseCard), findsNWidgets(6));
+    final a = tester.getTopLeft(find.byKey(const ValueKey('release-MPREb_0')));
+    final b = tester.getTopLeft(find.byKey(const ValueKey('release-MPREb_1')));
+    expect(a.dy, b.dy, reason: 'side by side');
+    expect(find.text('Tutti'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('release-MPREb_0')));
+    await _settle(tester);
+    expect(find.byType(OnlineAlbumScreen), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Nella tua libreria»: «Tutti» opens every track of the artist', (tester) async {
+    final h = await open(
+      tester,
+      () async => CatalogResult(YtmArtistPage(ref: _ref, shelves: const []), DateTime(2026, 10, 22)),
+      artist: const YtmArtistRef(id: 'UCpf', name: 'Artist'),
+      libraryTracks: 7,
+    );
+    await tester.tap(find.text('Tutti'));
+    await _settle(tester);
+    expect(find.byType(ArtistTracksScreen), findsOneWidget);
+    expect(find.textContaining('7 brani'), findsWidgets);
+    await h.dispose(tester);
+  });
+
   testWidgets('a top song you already have (found by title) says so', (
     tester,
   ) async {
@@ -269,7 +323,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('online header: photo left, follow outlined', (tester) async {
+  testWidgets('online header: photo above the name, then Play, Shuffle, Follow and ⋮', (tester) async {
     final h = await open(
       tester,
       () async => CatalogResult(_full, DateTime(2026, 10, 22)),
@@ -278,7 +332,10 @@ void main() {
       find.byKey(const ValueKey('collection-cover')),
     );
     final name = tester.getRect(find.byKey(const ValueKey('collection-name')));
-    expect(photo.right, lessThanOrEqualTo(name.left));
+    expect(photo.bottom, lessThanOrEqualTo(name.top));
+    for (final k in ['artist-play', 'artist-shuffle', 'artist-menu']) {
+      expect(find.descendant(of: find.byType(ArtistHeader), matching: find.byKey(ValueKey(k))), findsOneWidget, reason: k);
+    }
     expect(find.text('25.9M ascoltatori mensili'), findsOneWidget);
     if (kEnableYoutube) {
       expect(find.byKey(const ValueKey('follow-button')), findsOneWidget);
@@ -290,6 +347,17 @@ void main() {
         findsNothing,
       );
     }
+    await h.dispose(tester);
+  });
+
+  testWidgets('online header, wide: the actions start where the name starts', (tester) async {
+    final h = await open(tester, () async => CatalogResult(_full, DateTime(2026, 10, 22)));
+    tester.view.physicalSize = const Size(1000, 1400);
+    await _settle(tester);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('artist-play'))).dx,
+      tester.getTopLeft(find.byKey(const ValueKey('collection-name'))).dx,
+    );
     await h.dispose(tester);
   });
 
@@ -813,6 +881,24 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('the top songs could not be read: the page says so under the header', (tester) async {
+    tester.view.physicalSize = const Size(600, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(
+      tester,
+      const ArtistPageScreen(artist: _ref),
+      extraOverrides: [
+        artistPageProvider.overrideWith((ref, id) async => CatalogResult(_full, DateTime(2026, 10, 22))),
+        artistAllSongsProvider.overrideWith((ref, key) async => (items: <MixItem>[], topMissing: true)),
+      ],
+    );
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('artist-top-missing')), findsOneWidget);
+    await h.dispose(tester);
+  });
+
   testWidgets('a top song tapped plays the page\'s top songs from it, with the artist context', (tester) async {
     final ctrl = _Ctrl();
     tester.view.physicalSize = const Size(600, 2600);
@@ -853,7 +939,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(
       tester
-          .widget<FilledButton>(find.byKey(const ValueKey('artist-play')))
+          .widget<PlayCircleButton>(find.byKey(const ValueKey('artist-play')))
           .onPressed,
       isNull,
     );

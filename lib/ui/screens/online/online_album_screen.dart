@@ -12,6 +12,14 @@ import '../../../providers/import_providers.dart';
 import '../../../data/play_context_kind.dart';
 import '../../../providers/library_overlap_providers.dart';
 import '../../../providers/library_add_providers.dart';
+import '../../../core/text/song_key.dart';
+import '../../../services/online/catalog/library_overlap.dart' show localArtistFor;
+import '../../../data/db/app_database.dart' show Track;
+import '../../../providers/genre_list_providers.dart' show genreNamesByTrackProvider;
+import '../../../providers/library_providers.dart';
+import '../../../providers/settings_providers.dart' show settingsProvider;
+import '../../widgets/collection_meta.dart';
+import '../../widgets/track_table_header.dart';
 import '../../../providers/track_state_providers.dart' show TrackState, trackStateProvider;
 import '../../../providers/ytm_catalog_providers.dart';
 import '../../../services/import/import_options.dart';
@@ -23,7 +31,7 @@ import '../../shell/shell_nav.dart';
 import '../playlists/playlist_picker.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
-import '../../widgets/collection_header.dart' show CollectionHeader, collectionActions;
+import '../../widgets/collection_header.dart' show ArtistPageLink, CollectionHeader, collectionActions;
 import '../../widgets/confirm.dart';
 import '../../../core/text/format_utils.dart';
 import '../../widgets/net_thumbnail.dart';
@@ -56,7 +64,7 @@ class OnlineAlbumScreen extends ConsumerWidget {
         album, (r) => ref.read(trackStateProvider(r.indexKey)) == TrackState.downloaded);
     if (plan.tracks.isEmpty) return;
     final body = [
-      l.ytmAlbumConfirmBody(plan.tracks.length, l.durationMinutes(plan.duration.inMinutes),
+      l.ytmAlbumConfirmBody(plan.tracks.length, durationWords(l, plan.duration.inMilliseconds),
           formatBytes(plan.estimatedBytes, Localizations.localeOf(context).toString())),
       if (plan.owned > 0) l.ytmAlbumConfirmOwned(plan.owned),
     ].join('\n');
@@ -169,23 +177,36 @@ class OnlineAlbumScreen extends ConsumerWidget {
     );
   }
 
+  /// Genres of the album's songs already in the library (no network); empty when unknown.
+  List<String> _genres(WidgetRef ref, YtmArtistRef? artist, List<YtResult> songs) {
+    final local = localArtistFor(artist?.name ?? '', ref.watch(artistsProvider).value ?? const []);
+    if (local == null) return const [];
+    final names = ref.watch(genreNamesByTrackProvider).value;
+    final titles = {for (final r in songs) songKey(r.title, edition: true)};
+    return {
+      for (final t in ref.watch(artistTracksProvider(local.key)).value ?? const <Track>[])
+        if (titles.contains(songKey(t.title, edition: true))) ?(names?[t.id]?.firstOrNull ?? t.genre),
+    }.take(2).toList();
+  }
+
   Widget _header(BuildContext context, WidgetRef ref, YtmAlbum? a, List<YtResult> songs) {
     final l = context.l10n;
-    final cc = context.cc;
     final title = a?.title ?? release?.title ?? '';
-    final kind = a == null
-        ? release?.subtitle ?? ''
-        : [a.kindLabel, a.year].whereType<String>().where((s) => s.isNotEmpty).join(', ');
     var total = Duration.zero;
     for (final t in a?.tracks ?? const <YtmAlbumTrack>[]) {
       total += t.result.duration ?? Duration.zero;
     }
-    final stats = a == null || a.tracks.isEmpty
-        ? ''
+    // «EP», «Single»: a plain album says nothing.
+    final kind = a?.kindLabel;
+    final meta = a == null
+        ? release?.subtitle ?? ''
         : [
-            l.tracksCount(a.tracks.length),
-            if (total > Duration.zero) l.durationMinutes(total.inMinutes),
+            if (kind != null && kind.isNotEmpty && !const ['album', 'álbum'].contains(kind.toLowerCase())) kind,
+            if (a.year?.isNotEmpty ?? false) a.year!,
+            if (a.tracks.isNotEmpty) l.tracksCount(a.tracks.length),
+            if (total > Duration.zero) durationWords(l, total.inMilliseconds),
           ].join(', ');
+    final genres = _genres(ref, a?.artist, songs);
     final artist = a?.artist;
     final savedKey = songs.isEmpty ? null : ref.watch(savedOnlineAlbumKeyProvider(songs.first.indexKey)).value;
     final fav = savedKey != null &&
@@ -207,18 +228,13 @@ class OnlineAlbumScreen extends ConsumerWidget {
       name: title,
       subtitle: artist == null || artist.name.isEmpty
           ? null
-          : InkWell(
+          : ArtistPageLink(
               key: const ValueKey('album-artist'),
+              name: artist.name,
               onTap: artist.id.isEmpty ? null : () => ShellNav.open<void>(context, ArtistPageScreen(artist: artist)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
-                child: Text(artist.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: artist.id.isEmpty ? null : cc.accentSoft)),
-              ),
             ),
-      meta: [kind, stats].where((s) => s.isNotEmpty).join('\n'),
+      meta: meta,
+      extra: genres.isEmpty ? null : genres.join(', '),
       actions: collectionActions(
         context,
         ref,
@@ -245,6 +261,7 @@ class OnlineAlbumScreen extends ConsumerWidget {
     final page = ref.watch(onlineAlbumProvider(browseId));
     final data = page.value;
     final album = data?.value;
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
     final overlap = ref.watch(localOverlapProvider(album?.artist?.name ?? ''));
     final songs = [for (final t in album?.tracks ?? const <YtmAlbumTrack>[]) t.result];
     final listOf = (
@@ -254,6 +271,7 @@ class OnlineAlbumScreen extends ConsumerWidget {
     );
     return OnlinePageFrame(
       title: album?.title ?? release?.title ?? '',
+      titleOnScroll: true,
       selectionKey: _listKey,
       pickable: songs,
       onRefresh: () async {
@@ -270,7 +288,8 @@ class OnlineAlbumScreen extends ConsumerWidget {
         SliverToBoxAdapter(child: _header(context, ref, album, songs)),
         if (data != null && data.stale)
           SliverToBoxAdapter(child: OfflineNotice(fetchedAt: data.fetchedAt)),
-        if (album != null)
+        if (album != null) ...[
+          TrackTableHeaderSliver(compact: compact, inAlbum: true),
           SliverList.builder(
             itemCount: album.tracks.length,
             itemBuilder: (_, i) => OnlineSongTile(
@@ -280,8 +299,11 @@ class OnlineAlbumScreen extends ConsumerWidget {
               selectionKey: _listKey,
               list: listOf,
               overlap: overlap,
+              albumArtist: album.artist?.name,
+              coverUrl: album.coverUrl,
             ),
-          )
+          ),
+        ]
         else if (page.hasError)
           SliverToBoxAdapter(
             child: CatalogErrorView(

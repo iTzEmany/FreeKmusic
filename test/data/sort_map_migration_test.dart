@@ -50,6 +50,7 @@ void main() {
         ListScreen.tracks: 'personal:asc',
         ListScreen.downloaded: 'personal:asc',
         ListScreen.genre: 'personal:asc',
+        ListScreen.artistTracks: 'plays:desc',
         // 264.3: nothing saved means last hearted first.
         ListScreen.favorites: 'favorited:desc',
         ListScreen.followed: 'title:asc',

@@ -8,7 +8,6 @@ import '../../../core/constants.dart' show kEnableYoutube;
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/favorite_collections_repository.dart' show favoriteAlbumKey;
 import '../../../data/repositories/library_queries.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/cover_ops.dart';
 import '../../../providers/favorite_collections_providers.dart';
@@ -26,10 +25,10 @@ import '../../../services/online/catalog/artist_link_resolver.dart';
 import '../../../core/online/ytm_artist.dart' show YtmAlbumTrack;
 import '../../../core/share/share_fragment.dart' show SharedKind;
 import '../../shell/shell_nav.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_sheet.dart';
+import '../../widgets/collection_meta.dart';
 import '../../widgets/collection_header.dart';
 import '../../widgets/cover_image.dart';
 import '../../widgets/cover_picker_sheet.dart';
@@ -48,32 +47,6 @@ import '../online/online_song_row.dart';
 import '../playlists/playlist_dialogs.dart';
 import 'artist_screen.dart';
 import '../../widgets/action_catalog.dart';
-
-/// «1 ora e 52 minuti»; never «0 minuti» (under a minute rounds up).
-String durationWords(AppLocalizations l, int ms) {
-  final minutes = ms > 0 ? (ms / 60000).ceil() : 0;
-  if (minutes < 60) return l.minutesWords(minutes);
-  final h = minutes ~/ 60, m = minutes % 60;
-  return m == 0
-      ? l.hoursWords(h)
-      : l.hoursAndMinutes(l.hoursWords(h), l.minutesWords(m));
-}
-
-/// «2004, 12 brani, 48 minuti».
-String collectionMeta(
-  AppLocalizations l, {
-  int? year,
-  required int tracks,
-  required int durationMs,
-  int? albums,
-}) => tracks == 0
-    ? l.collectionNoTracks
-    : [
-        if (albums != null) l.albumsCount(albums),
-        if (year != null) '$year',
-        l.tracksCount(tracks),
-        durationWords(l, durationMs),
-      ].join(', ');
 
 class AlbumDetailScreen extends ConsumerWidget {
   const AlbumDetailScreen({super.key, required this.album});
@@ -118,7 +91,7 @@ class AlbumDetailScreen extends ConsumerWidget {
       items.add(t);
     }
     final position = {for (var i = 0; i < list.length; i++) list[i].id: i};
-    final extent = trackRowExtentOf(context, compact);
+    final extent = albumRowExtentOf(context, compact);
     final key = SelectionKey.albumOf(album.albumKey);
     final selection = RowSelection(
       listKey: key,
@@ -131,6 +104,8 @@ class AlbumDetailScreen extends ConsumerWidget {
         ? TrackTable(
             tracks: list,
             compact: compact,
+            inAlbum: true,
+            albumArtist: album.artist,
             selection: selection,
             onPlay: (_, i) => ctrl.playFromList(list, i, context: playCtx),
           )
@@ -171,6 +146,7 @@ class AlbumDetailScreen extends ConsumerWidget {
 
     return _AlbumMissing(
       albumKey: album.albumKey,
+      albumArtist: album.artist,
       builder: (section) => SelectionScope(
       listKey: key,
       visibleIds: selection.visibleIds,
@@ -224,9 +200,10 @@ class AlbumDetailScreen extends ConsumerWidget {
 /// like any online row. In streaming mode they load by themselves; in device mode a row asks first (no
 /// network without a tap); in the lite flavour there is nothing. [builder] gets the sliver to show.
 class _AlbumMissing extends ConsumerStatefulWidget {
-  const _AlbumMissing({required this.albumKey, required this.builder});
+  const _AlbumMissing({required this.albumKey, this.albumArtist, required this.builder});
 
   final String albumKey;
+  final String? albumArtist;
   final Widget Function(Widget section) builder;
 
   @override
@@ -255,6 +232,8 @@ class _AlbumMissingState extends ConsumerState<_AlbumMissing> {
               index: i,
               selectionKey: selectionKey,
               number: songs[i].number,
+              inAlbum: true,
+              albumArtist: widget.albumArtist,
             ),
           ),
         ],
@@ -302,12 +281,11 @@ class _AlbumSubtitle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final cc = context.cc;
     final artistName = album.variousArtists
         ? l.variousArtists
         : (album.artist ?? l.unknownArtist);
     if (album.variousArtists || album.artist == null) {
-      return Text(artistName, style: Theme.of(context).textTheme.bodyLarge);
+      return ArtistPageLink(name: artistName);
     }
     // A shared album opens its first artist: there is no page for «A, B».
     final first = creditedArtists(album.artist!,
@@ -315,36 +293,15 @@ class _AlbumSubtitle extends ConsumerWidget {
             .firstOrNull
             ?.name ??
         album.artist!;
-    return Semantics(
-                link: true,
-                child: InkWell(
-                onTap: () => ShellNav.open<void>(
-                  context,
-                  ArtistDetailScreen(
-                    artist: ArtistSummary(
-                      key: creditKey(first),
-                      name: first,
-                      trackCount: 0,
-                      albumCount: 0,
-                    ),
-                  ),
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: 1,
-                    child: Text(
-                      artistName,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: cc.text,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              );
+    return ArtistPageLink(
+      name: artistName,
+      onTap: () => ShellNav.open<void>(
+        context,
+        ArtistDetailScreen(
+          artist: ArtistSummary(key: creditKey(first), name: first, trackCount: 0, albumCount: 0),
+        ),
+      ),
+    );
   }
 }
 

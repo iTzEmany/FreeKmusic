@@ -26,7 +26,7 @@ import '../../widgets/selection_bar.dart';
 import '../../widgets/track_row.dart' show trackRowWide;
 import '../../widgets/track_table.dart';
 import '../../widgets/track_row_selection.dart';
-import 'album_detail_screen.dart' show durationWords;
+import '../../widgets/collection_meta.dart';
 import 'scan_status.dart';
 import '../../widgets/shrinking_header.dart';
 import '../../widgets/cc_app_bar.dart';

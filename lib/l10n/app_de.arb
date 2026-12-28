@@ -70,33 +70,6 @@
       }
     }
   },
-  "minutesWords": "{n, plural, one{1 Minute} other{{n} Minuten}}",
-  "@minutesWords": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "hoursWords": "{n, plural, one{1 Stunde} other{{n} Stunden}}",
-  "@hoursWords": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "hoursAndMinutes": "{hours} und {minutes}",
-  "@hoursAndMinutes": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      },
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "collectionNoTracks": "Keine Titel",
   "addedToFavorites": "Zu Favoriten hinzugefügt",
   "removedFromFavorites": "Aus Favoriten entfernt",
@@ -2448,7 +2421,6 @@
     }
   },
   "followStopBody": "Neuerscheinungen werden nicht mehr gemeldet.",
-  "followOnYtm": "Auf YouTube Music folgen",
   "followStop": "Nicht mehr folgen",
   "followedNow": "Du folgst jetzt {name}",
   "@followedNow": {
@@ -6920,5 +6892,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "syncSortArtistTracks": "Titel eines Künstlers"
 }

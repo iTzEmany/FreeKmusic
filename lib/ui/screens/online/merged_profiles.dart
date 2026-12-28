@@ -8,6 +8,7 @@ import '../../../providers/ytm_catalog_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/net_thumbnail.dart';
+import '../../widgets/section_header.dart';
 import '../../widgets/show_msg.dart';
 import 'artist_page_sections.dart' show thumbAt;
 
@@ -61,10 +62,7 @@ class MergedProfilesSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap8),
-              child: Semantics(header: true, child: Text(l.mergedSheetTitle, style: Theme.of(context).textTheme.titleMedium)),
-            ),
+            SectionHeader(l.mergedSheetTitle),
             for (final id in ids) _ProfileRow(id: id, isMain: id == ids.first, alone: ids.length < 2),
           ],
         ),
@@ -84,8 +82,13 @@ class _ProfileRow extends ConsumerWidget {
     final l = context.l10n;
     // The pages of the group are already loaded by the artist page.
     final ref0 = ref.watch(artistPageProvider(id)).value?.value.ref;
-    final name = ref0?.name ?? id;
+    final name = ref0?.name ?? l.artistUnknownProfile;
     final audience = ref0?.audience;
+    void separate() {
+      Navigator.of(context).pop();
+      separateProfile(context, ref, id);
+    }
+
     final sub = [
       if (isMain) l.artistMainProfile,
       if (audience != null && audience.isNotEmpty) audience,
@@ -107,14 +110,13 @@ class _ProfileRow extends ConsumerWidget {
           : Semantics(
               button: true,
               label: '${l.artistSeparate}: $name',
+              // The button's own action is excluded with it.
+              onTap: separate,
               excludeSemantics: true,
               child: TextButton(
                 key: ValueKey('separate-$id'),
                 style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  separateProfile(context, ref, id);
-                },
+                onPressed: separate,
                 child: Text(l.artistSeparate),
               ),
             ),

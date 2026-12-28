@@ -12,6 +12,8 @@ import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:codecore/ui/screens/online/artist_page_screen.dart';
 import 'package:codecore/ui/screens/online/artist_songs_screen.dart';
+import 'package:codecore/ui/screens/library/artist_screen.dart';
+import 'package:codecore/data/repositories/library_queries.dart' show ArtistSummary;
 import 'package:codecore/ui/screens/releases/new_releases_screen.dart';
 import 'package:codecore/core/podcast/podcast_models.dart';
 import 'package:codecore/core/radio/radio_station.dart';
@@ -52,6 +54,12 @@ import 'package:codecore/ui/screens/playlists/add_tracks_screen.dart';
 import 'package:codecore/ui/screens/search/search_screen.dart';
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/ui/screens/share/track_picker_screen.dart';
+import 'package:codecore/data/repositories/library_queries.dart' show AlbumSummary;
+import 'package:codecore/ui/screens/library/album_detail_screen.dart';
+import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
+import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
+import 'package:codecore/data/repositories/smart_playlist_repository.dart';
+import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -169,6 +177,7 @@ void main() {
     final episode = await h.db.select(h.db.podcastEpisodes).getSingle();
     final liked = await PodcastRepository(h.db).playableTrack(episode.id);
     await (h.db.update(h.db.tracks)..where((t) => t.id.equals(liked!.id))).write(const TracksCompanion(isFavorite: Value(true)));
+    await SmartPlaylistRepository(h.db, TrackRepository(h.db)).create(name: 'Il mio rock preferito', rules: 'genre:"Rock"');
     // A listen today, so the History shows its calendar and a row.
     await PlayHistoryRepository(h.db).start(liked!.id, nowMs());
     final import = await ImportRepository(h.db).create(playlistId: pl, sourceName: 'Mood', rows: const [
@@ -194,6 +203,19 @@ void main() {
     'podcasts': (_) => const PodcastsScreen(),
     'liked episodes': (_) => const LikedEpisodesScreen(onMenu: showEpisodeActions),
     'podcast detail': (_) => const PodcastDetailScreen(podcastId: 1),
+    'album': (_) => const AlbumDetailScreen(
+          album: AlbumSummary(
+              albumKey: 'artist|album 0',
+              title: 'Un album dal titolo davvero molto lungo',
+              artist: 'Artist',
+              variousArtists: false,
+              trackCount: 2,
+              durationMs: 370000,
+              year: 2019,
+              coverKey: null),
+        ),
+    'playlist': (_) => const PlaylistDetailScreen(playlist: Playlist(id: 1, name: 'Viaggio in macchina', createdAt: 0, updatedAt: 0)),
+    'smart playlist': (_) => const SmartPlaylistScreen(id: 1),
     'radio and search rows': (_) => Scaffold(
           body: ListView(children: [
             RadioStationRow(
@@ -253,6 +275,8 @@ void main() {
   final online = <String, Widget>{
     'new releases': const NewReleasesScreen(),
     'artist page': const ArtistPageScreen(artist: artist),
+    'library artist page': const ArtistDetailScreen(
+        artist: ArtistSummary(key: 'artist', name: 'Artist', trackCount: 2, albumCount: 2)),
     'artist songs': const ArtistSongsScreen(artist: artist, title: 'Brani più ascoltati', link: YtmBrowseLink('VL1', null)),
   };
   for (final e in online.entries) {

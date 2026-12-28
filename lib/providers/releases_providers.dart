@@ -40,6 +40,12 @@ final isFollowedProvider = StreamProvider.autoDispose.family<bool, String>(
   (ref, id) => ref.watch(followRepositoryProvider).watchIsFollowed(id),
 );
 
+/// The lookup saved for an artist key, however old.
+final artistLookupProvider = StreamProvider.autoDispose.family<ArtistLookup?, String>(
+  (ref, key) => ref.watch(followRepositoryProvider).watchLookup(key),
+  retry: shortRetry,
+);
+
 /// Releases flagged new in the last 30 days (Home); 90 for the full page.
 final recentReleasesProvider = StreamProvider.autoDispose
     .family<List<RecentRelease>, int>(

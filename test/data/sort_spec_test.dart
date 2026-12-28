@@ -29,6 +29,7 @@ void main() {
       'tracks': tracks,
       'downloaded': tracks,
       'genre': tracks,
+      'artistTracks': 'plays title album added',
       'favorites': '$tracks favorited',
       'followed': 'title followed',
       'genres': 'title trackCount',

@@ -29,11 +29,14 @@ import 'preview_cover.dart';
 import 'track_actions.dart';
 import 'track_drag.dart';
 import 'track_row_selection.dart';
+import 'track_columns.dart';
 import 'motion.dart';
 import 'show_msg.dart';
 import 'action_catalog.dart';
 import 'library_mark.dart';
 import 'context_menu.dart';
+
+export 'track_columns.dart';
 part 'track_row/leading.dart';
 part 'track_row/tail.dart';
 part 'track_row/live.dart';
@@ -44,7 +47,7 @@ enum TrackRowVariant {
   /// Cover, title, «artist · album».
   standard,
 
-  /// Track number instead of the cover; artist only when it differs.
+  /// Track number, then a small cover; artist only when it differs.
   album,
 
   /// Drag handle on the right (needs [TrackRow.reorderIndex]).
@@ -54,9 +57,13 @@ enum TrackRowVariant {
   pick,
 }
 
-/// Whether a row [maxWidth] wide shows its columns (the table layout).
-bool trackRowWide(BuildContext context, double maxWidth) =>
-    MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint && maxWidth >= 520;
+Widget _trackNumber(BuildContext context, int? n) => Text(
+  n == null ? '' : '$n',
+  maxLines: 1,
+  softWrap: false,
+  textAlign: TextAlign.center,
+  style: Theme.of(context).textTheme.labelSmall,
+);
 
 /// The only track row of the app. Fixed height: pair it with `itemExtent`
 /// from `trackRowExtentOf`.
@@ -182,6 +189,13 @@ class _TrackRowState extends State<TrackRow> {
     final titleStyle = theme.textTheme.bodyLarge?.copyWith(
       color: widget.isCurrent ? cc.accentText : cc.text,
     );
+    final title = MatchText(
+      t.title,
+      widget.highlight,
+      maxLines: widget.variant == TrackRowVariant.album && albumRowLarge(context) ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+      style: titleStyle,
+    );
     return ExcludeSemantics(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -190,15 +204,13 @@ class _TrackRowState extends State<TrackRow> {
           if (saved && !_marked)
             Row(
               children: [
-                Flexible(
-                  child: MatchText(t.title, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
-                ),
+                Flexible(child: title),
                 const SizedBox(width: CcDims.gap4),
                 Icon(Icons.cloud_outlined, size: 14, color: cc.textMuted),
               ],
             )
           else
-            MatchText(t.title, widget.highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+            title,
           if (heart)
             Row(
               children: [
@@ -247,30 +259,15 @@ class _TrackRowState extends State<TrackRow> {
     return Row(
       children: [
         SizedBox(
-          width: 40,
-          child:
-              widget.selectionMode && widget.variant == TrackRowVariant.album
-              ? SelectionBox(
-                  selected: widget.selected,
-                  position: widget.selectedPosition,
-                  size: 40,
-                )
-              // With the bars on the cover, the number stays.
-              : widget.isCurrent && !(widget.equalizer && widget.variant != TrackRowVariant.album)
-              ? Center(child: const NowPlayingDot())
-              : Center(
-                  child: Text(
-                    num == null ? '' : '$num',
-                    style: theme.textTheme.labelSmall,
-                  ),
-                ),
+          width: trackNumberWidth(context, wide: true),
+          // With the bars on the cover, the number stays.
+          child: widget.isCurrent && !widget.equalizer
+              ? const Center(child: NowPlayingDot())
+              : _trackNumber(context, num),
         ),
-        if (widget.variant != TrackRowVariant.album) ...[
-          // Without the bars the dot already sits in the number column.
-          _leading(context, cover, dot: widget.equalizer),
-          const SizedBox(width: CcDims.gap12),
-        ] else if (!widget.selectionMode)
-          TrackMark(track: t, quiet: true, child: const SizedBox.square(dimension: CcDims.gap48)),
+        // Without the bars the dot already sits in the number column.
+        _leading(context, cover, dot: widget.equalizer),
+        const SizedBox(width: CcDims.gap12),
         // The chip sits inside the title column, so the columns of the other rows stay aligned.
         Expanded(
           flex: 5,
@@ -316,13 +313,15 @@ class _TrackRowState extends State<TrackRow> {
     final t = widget.track;
     return Row(
       children: [
+        if (widget.variant == TrackRowVariant.album)
+          SizedBox(width: trackNumberWidth(context, wide: false), child: _trackNumber(context, t.trackNumber)),
         _leading(context, cover),
         const SizedBox(width: CcDims.gap12),
         if (widget.variant == TrackRowVariant.queue && widget.index != null) QueueNumber(widget.index!),
         Expanded(child: titleBlock),
         if (widget.times > 1 && !_timeFirst(context)) _timesChip(context),
         _trimMark(context),
-        if (widget.variant == TrackRowVariant.album)
+        if (widget.variant == TrackRowVariant.album && !albumRowLarge(context))
           Padding(
             padding: const EdgeInsetsDirectional.only(start: CcDims.gap8),
             child: Text(
@@ -343,7 +342,7 @@ class _TrackRowState extends State<TrackRow> {
     final subtitle = _subtitle(context);
     final asColumn = wide && widget.artistColumn && widget.variant == TrackRowVariant.standard;
     final titleSub = asColumn ? _subtitle(context, artist: false) : subtitle;
-    final cover = widget.compact ? 40.0 : 48.0;
+    final cover = widget.compact || widget.variant == TrackRowVariant.album ? 40.0 : 48.0;
     // A saved stream (D-607): the cloud, and its words for the screen reader.
     final saved = t.kind == kStreamKind && t.saved;
     final titleBlock = _titleBlock(context, titleSub, saved, _subtitleHeart(wide && widget.variant != TrackRowVariant.pick));
@@ -410,6 +409,12 @@ class _TrackRowState extends State<TrackRow> {
     );
   }
 
+  /// Where the title of a narrow row starts, after the number and the cover.
+  double _textStart(BuildContext context, double cover) =>
+      (widget.variant == TrackRowVariant.album ? trackNumberWidth(context, wide: false) : 0) +
+      (widget.variant == TrackRowVariant.pick ? cover : math.max(cover, CcDims.gap48)) +
+      CcDims.gap12;
+
   /// [row] under its InkWell. A queue row's grip is outside: the row's long press would take the finger
   /// that waits before dragging.
   Widget _tappable(BuildContext context, bool wide, double cover, Widget row) {
@@ -424,9 +429,9 @@ class _TrackRowState extends State<TrackRow> {
         children: [
           // «Quaderno» row: 1 dp hairline in surface2 from the text on; none in the queue.
           if (widget.variant != TrackRowVariant.queue && !widget.equalizer)
-            Positioned(
-              left: CcDims.margin + (wide || widget.variant == TrackRowVariant.album ? 0 : cover + 12),
-              right: CcDims.margin,
+            PositionedDirectional(
+              start: CcDims.margin + (wide ? 0 : _textStart(context, cover)),
+              end: CcDims.margin,
               bottom: 0,
               height: 1,
               child: ColoredBox(color: cc.separator),
