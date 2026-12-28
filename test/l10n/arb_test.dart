@@ -61,7 +61,6 @@ const _sameAsItalian = {
   'accentVerde',
   'activityDownload',
   'appName',
-  'hoursAndMinutes',
   'ytmArtistWithAudience',
   'csvImportPause',
   'csvOutHeaderAlbum',

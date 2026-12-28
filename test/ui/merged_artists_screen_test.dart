@@ -5,6 +5,8 @@
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/follow_repository.dart';
 import 'package:codecore/providers/artist_merge_providers.dart';
+import 'package:codecore/providers/ytm_catalog_providers.dart';
+import 'package:codecore/ui/screens/online/merged_profiles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/native.dart';
 import 'package:codecore/data/repositories/artist_alias_repository.dart';
@@ -157,5 +159,24 @@ void main() {
       await repo.merge('UCa', 'UCc', createdAt: 2000);
       expect(await repo.watchMergedAt().first, {'UCb': 1000, 'UCc': 2000});
     });
+  });
+
+  testWidgets('the profiles sheet: heading, «Profilo sconosciuto» instead of the id, «Separa» by semantics', (tester) async {
+    final handle = tester.ensureSemantics();
+    final h = await Harness.create(tester);
+    final repo = ArtistAliasRepository(h.db);
+    await tester.runAsync(() => repo.merge('UCa', 'UCb'));
+    await h.pump(tester, const Scaffold(body: MergedProfilesSheet(head: 'UCa')), extraOverrides: [
+      artistPageProvider.overrideWith((ref, id) => throw StateError('not loaded')),
+    ]);
+    await _settle(tester);
+    expect(find.textContaining('UC'), findsNothing);
+    expect(find.text('Profilo sconosciuto'), findsNWidgets(2));
+    expect(tester.getSemantics(find.text('Profili uniti')), isSemantics(isHeader: true));
+    tester.semantics.tap(find.semantics.byLabel(RegExp('Separa: Profilo sconosciuto')).last);
+    await _settle(tester);
+    expect(await tester.runAsync(() => repo.groupOf('UCa')), ['UCa']);
+    handle.dispose();
+    await h.dispose(tester);
   });
 }

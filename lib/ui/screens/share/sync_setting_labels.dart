@@ -62,6 +62,7 @@ String syncListSortsValue(AppLocalizations l, Object? local, Object remote) => [
       ListScreen.tracks => l.tracks,
       ListScreen.downloaded => l.downloadedNoPlaylist,
       ListScreen.genre => l.fieldGenre,
+      ListScreen.artistTracks => l.syncSortArtistTracks,
       ListScreen.favorites => l.navFavorites,
       ListScreen.followed => l.releasesFollowedLibrary,
       ListScreen.genres => l.genresTitle,

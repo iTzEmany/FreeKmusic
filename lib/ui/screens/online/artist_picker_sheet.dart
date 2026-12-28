@@ -16,6 +16,7 @@ import '../../../core/online/ytm_artist.dart';
 import '../../../services/online/catalog/ytm_artist_resolver.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/net_thumbnail.dart';
+import '../../widgets/section_header.dart';
 import '../youtube/online_results.dart' show ytErrorText;
 import 'artist_page_screen.dart';
 import 'artist_page_sections.dart' show thumbAt;
@@ -185,21 +186,7 @@ class _MergePickerSheetState extends State<MergePickerSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  CcDims.margin,
-                  0,
-                  CcDims.margin,
-                  CcDims.gap8,
-                ),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    l.artistMergePick,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-              ),
+              SectionHeader(l.artistMergePick),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   CcDims.margin,
@@ -222,9 +209,13 @@ class _MergePickerSheetState extends State<MergePickerSheet> {
                   future: _found,
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
-                      return const Padding(
-                        padding: EdgeInsets.all(CcDims.gap16),
-                        child: CircularProgressIndicator(),
+                      return Padding(
+                        padding: const EdgeInsets.all(CcDims.gap16),
+                        child: Semantics(
+                          liveRegion: true,
+                          label: l.ytmSearchingArtist,
+                          child: const CircularProgressIndicator(),
+                        ),
                       );
                     }
                     final text = snap.hasError
@@ -235,10 +226,14 @@ class _MergePickerSheetState extends State<MergePickerSheet> {
                     if (text != null) {
                       return Padding(
                         padding: const EdgeInsets.all(CcDims.margin),
-                        child: Text(
-                          text,
-                          key: const ValueKey('merge-message'),
-                          style: TextStyle(color: cc.textMuted),
+                        child: Semantics(
+                          liveRegion: true,
+                          container: true,
+                          child: Text(
+                            text,
+                            key: const ValueKey('merge-message'),
+                            style: TextStyle(color: cc.textMuted),
+                          ),
                         ),
                       );
                     }
@@ -294,21 +289,7 @@ class ArtistPickerSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                CcDims.margin,
-                0,
-                CcDims.margin,
-                CcDims.gap8,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  title ?? l.ytmPickArtist,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ),
+            SectionHeader(title ?? l.ytmPickArtist),
             Flexible(
               child: ListView.builder(
                 // Many entries already exceed the max height, so lazy changes nothing visible.

@@ -87,7 +87,7 @@ class SortBar extends StatelessWidget {
                 // Inside the 48 dp of one line; on two, the air under what is above.
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
-                  child: Text(countLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.bodyMedium),
+                  child: Text(countLabel, style: theme.bodyMedium),
                 ),
                 button,
               ],
