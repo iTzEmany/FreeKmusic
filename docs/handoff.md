@@ -21,6 +21,9 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 
 - [ ] Fasi 274 e 275 sul telefono: scorrimento del carosello, Cronologia con uno sfondo, artisti dei duetti con la libreria vera, «Nuove uscite» con uscite vere, importa un CSV.
 
+**Dopo il refactor dell'interfaccia, prima di pubblicare la 1.12.0** (deciso dall'utente il 28/12)
+- [ ] Capire perché falliscono i test con l'emulatore Android (`integration-android.yml`): ultimo verde il 26/12 mattina (`d1059ab6`), poi rossi il 26 sera (`dbc146e1`), il 27 (`f6fac58d`) e il 28 (`0511bf0c`, fase 273). Causa non cercata; mai eseguiti sulle fasi 274 e 275. Per lanciarli: `gh workflow run integration-android.yml --ref master`.
+
 **Rimasti da prima**
 - [ ] Test di YouTube dal PC prima di un rilascio ([`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md), «Test live»).
 - [ ] Cancellare i 9 download di prova del 16/12 in `~/Music/FreeKmusic`: `ls -l --time-style=+%F ~/Music/FreeKmusic | grep 2026-12-16`.
