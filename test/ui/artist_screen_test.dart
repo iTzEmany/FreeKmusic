@@ -9,6 +9,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/row_playback.dart';
 
 List<AlbumSummary> _albums(int n) => [
   for (var i = 0; i < n; i++)
@@ -137,6 +138,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Cambia copertina'), findsOneWidget);
     expect(find.text('Ripristina immagine automatica'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Più ascoltati»: a row plays the most played from it, in that order', (tester) async {
+    phoneView(tester, const Size(360, 2400));
+    final h = await Harness.create(tester, tracks: 4);
+    await tester.runAsync(() async {
+      const plays = {'Song 0': 1, 'Song 1': 3, 'Song 2': 5}; // Song 3 never played
+      for (final t in await h.db.select(h.db.tracks).get()) {
+        await h.db.update(h.db.tracks).replace(t.copyWith(playCount: plays[t.title] ?? 0));
+      }
+    });
+    await h.pump(
+      tester,
+      const ArtistDetailScreen(
+        artist: ArtistSummary(key: 'artist', name: 'Artist', trackCount: 4, albumCount: 2),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('Più ascoltati'), findsOneWidget);
+    const top = ['Song 2', 'Song 1', 'Song 0'];
+    expect(shownSongs(), top);
+    for (final i in [1, 2]) {
+      await tapAndExpect(tester, h, top, i);
+    }
     await h.dispose(tester);
   });
 }
