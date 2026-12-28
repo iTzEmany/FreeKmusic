@@ -34,6 +34,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/resume_card.dart';
 import '../support/app_harness.dart';
 
 Future<void> _settle(WidgetTester tester) async {
@@ -88,7 +89,7 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('a long Riprendi title wraps under the wheel: no marquee, no ticker', (tester) async {
+  testWidgets('a long Riprendi title wraps under its cover: no marquee, no ticker', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -364,7 +365,7 @@ void main() {
       expect(find.text('Riprendi'), findsWidgets);
       expect(find.text('Song 2'), findsOneWidget);
       // 185 s long, 60 s in: 125 s left rounds up to 3 minutes.
-      expect(find.text('Mancano 3 minuti'), findsOneWidget);
+      expect(find.text('Brano, mancano 3 min'), findsOneWidget);
       await h.dispose(tester);
     },
   );
@@ -375,9 +376,9 @@ void main() {
     final h = await openHome(tester);
     await tester.tap(find.byIcon(Icons.play_arrow_rounded));
     await _settle(tester);
-    final row = find.byKey(const ValueKey('resume-track'));
+    final row = resumeCard('resume-track');
     expect(row, findsOneWidget);
-    // The playing item is the big one in the middle: its subtitle is under the ring.
+    // The playing item leads: its state line is under the cover.
     expect(find.textContaining(RegExp(r'rano \d di 4')), findsOneWidget);
     await h.dispose(tester);
   });
@@ -440,7 +441,7 @@ void main() {
   testWidgets('the blocks have no dividers and merge each row', (tester) async {
     final handle = tester.ensureSemantics();
     final h = await openRanked(tester);
-    expect(find.byType(HomeBlock), findsNWidgets(6)); // month, ranking, artists, rediscover + 2
+    expect(find.byType(HomeBlock), findsNWidgets(5)); // month, ranking, artists, rediscover + 1
     expect(find.byType(Divider), findsNothing);
     expect(
       find.descendant(
@@ -495,10 +496,10 @@ void main() {
     final h = await openRanked(tester);
     await tester.tap(find.byIcon(Icons.play_arrow_rounded));
     await _settle(tester);
-    expect(find.byKey(const ValueKey('resume-track')), findsOneWidget);
-    expect(find.byKey(const ValueKey('resume-album')), findsOneWidget);
-    expect(find.byKey(const ValueKey('resume-podcast')), findsNothing);
-    expect(find.byKey(const ValueKey('resume-radio')), findsNothing);
+    expect(resumeCard('resume-track'), findsOneWidget);
+    expect(resumeCard('resume-album'), findsOneWidget);
+    expect(resumeCard('resume-podcast'), findsNothing);
+    expect(resumeCard('resume-radio'), findsNothing);
     await h.dispose(tester);
   });
 

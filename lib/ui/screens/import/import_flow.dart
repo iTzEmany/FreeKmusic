@@ -13,13 +13,13 @@ import '../../../services/import/imported_playlist.dart';
 import '../../../services/import/read_import_file.dart';
 import '../../../data/library/track_matcher.dart';
 import 'exportify_sync_screen.dart';
-import 'import_intro_sheet.dart';
+import 'import_intro_page.dart';
 import 'import_preview_dialog.dart';
 import '../../widgets/show_msg.dart';
 
 /// «Importa da Exportify (CSV)»: instructions + file → preview → start.
 Future<void> startCsvImport(BuildContext context, WidgetRef ref) async {
-  final picked = await ImportIntroSheet.show(context);
+  final picked = await ImportIntroPage.show(context, ref);
   if (picked == null || !context.mounted) return;
   await continueImport(context, ref, picked);
 }

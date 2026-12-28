@@ -7,7 +7,11 @@ import '../theme/tokens.dart';
 /// hide at the ends, the wheel scrolling sideways over the shelf, and dragging
 /// with the mouse. The list must use the [controller] it is given.
 class ShelfScroller extends StatefulWidget {
-  const ShelfScroller({super.key, required this.builder});
+  const ShelfScroller({super.key, required this.builder, this.arrowsHeight});
+
+  /// The arrows are centred on this much from the top (covers with text under them);
+  /// null: on the whole shelf.
+  final double? arrowsHeight;
 
   final Widget Function(BuildContext context, ScrollController controller)
   builder;
@@ -51,14 +55,14 @@ class _ShelfScrollerState extends State<ShelfScroller> {
 
   void _step(int dir) {
     final p = _controller.position;
-    _controller.animateTo(
-      (p.pixels + dir * p.viewportDimension * 0.8).clamp(
-        p.minScrollExtent,
-        p.maxScrollExtent,
-      ),
-      duration: ccDuration(context, CcMotion.sheet),
-      curve: Curves.easeOut,
+    final to = (p.pixels + dir * p.viewportDimension * 0.8).clamp(
+      p.minScrollExtent,
+      p.maxScrollExtent,
     );
+    final d = ccDuration(context, CcMotion.sheet);
+    // animateTo refuses a zero duration (reduced motion).
+    if (d == Duration.zero) return _controller.jumpTo(to);
+    _controller.animateTo(to, duration: d, curve: Curves.easeOut);
   }
 
   // A plain (vertical) wheel moves the shelf, but only while it can move that
@@ -77,6 +81,15 @@ class _ShelfScrollerState extends State<ShelfScroller> {
       (_) => _controller.jumpTo(target),
     );
   }
+
+  Widget _edge(BuildContext context, {required bool forward}) => Positioned(
+    left: 0,
+    right: 0,
+    top: 0,
+    height: widget.arrowsHeight,
+    bottom: widget.arrowsHeight == null ? 0 : null,
+    child: _arrow(context, forward: forward),
+  );
 
   Widget _arrow(BuildContext context, {required bool forward}) {
     final cc = context.cc;
@@ -118,8 +131,8 @@ class _ShelfScrollerState extends State<ShelfScroller> {
               ),
               child: widget.builder(context, _controller),
             ),
-            if (wide && _canBack) Positioned.fill(child: _arrow(context, forward: false)),
-            if (wide && _canForward) Positioned.fill(child: _arrow(context, forward: true)),
+            if (wide && _canBack) _edge(context, forward: false),
+            if (wide && _canForward) _edge(context, forward: true),
           ],
         ),
       ),

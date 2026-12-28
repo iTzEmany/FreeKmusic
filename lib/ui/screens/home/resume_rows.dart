@@ -1,7 +1,4 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 
@@ -19,7 +16,6 @@ import '../../../providers/resume_providers.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cover_image.dart';
-import '../../widgets/motion.dart' show SpinWhilePlaying;
 import '../../../core/text/format_utils.dart';
 import '../../widgets/playlist_cover.dart';
 import '../../widgets/radio_art.dart';
@@ -27,137 +23,48 @@ import '../../widgets/section_header.dart';
 import '../library/album_detail_screen.dart';
 import '../now_playing/now_playing_screen.dart' show playContextName;
 import '../playlists/playlist_detail_screen.dart';
-import 'home_row.dart';
-import 'resume_ring_progress.dart';
-import 'resume_wheel.dart';
+import 'resume_carousel.dart';
 
-/// «Riprendi»: the latest thing played big in the middle, the others on an open arc
-/// around it (D-725, F-21). Hidden when empty; with few items the arc has fewer slots.
+/// «Riprendi»: the latest things played, newest first, as a carousel (D-725, D-1446).
+/// Hidden when empty.
 class ResumeList extends ConsumerWidget {
-  const ResumeList({super.key, this.wide = false});
-
-  /// Desktop: the full list of the items sits right of the wheel.
-  final bool wide;
+  const ResumeList({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(resumeItemsProvider);
     if (items.isEmpty) return const SizedBox.shrink();
     final seen = <ResumeArea, int>{};
-    final slots = [
-      for (final r in items)
-        _slot(
-          context,
-          ref,
-          r,
-          'resume-${r.area.name}${seen.update(r.area, (n) => n + 1, ifAbsent: () => 0) == 0 ? '' : '-${seen[r.area]}'}',
-        ),
-    ];
-    return _ringBlock(context, slots);
-  }
-
-  Widget _ringBlock(BuildContext context, List<_Slot> slots) {
-    final l = context.l10n;
-    return HomeBlock(
-      header: SectionHeader(l.homeResume),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            CcDims.gap12,
-            0,
-            CcDims.gap12,
-            CcDims.gap12,
-          ),
-          child: ResumeWheel(
-            list: wide
-                ? (c, goTo) => _fullList(context, slots, c, goTo)
-                : null,
-            ids: [for (final s in slots) s.id],
-            titles: [for (final s in slots) s.title],
-            subtitles: [for (final s in slots) s.subtitle],
-            tile: (i, size, t, toCenter, angle) =>
-                _tile(context, slots[i], i, size, t, toCenter, angle),
-            // The middle cover already speaks for it: the button is for the eyes.
-            action: (c) => ExcludeSemantics(
-              child: FilledButton.icon(
-                onPressed: slots[c].onTap,
-                icon: const Icon(Icons.play_circle_outline_rounded),
-                label: Text(l.homeResume),
-              ),
+    // No surface around it: the covers start at the page margin, like the header.
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: CcDims.blockPad),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            SectionHeader(context.l10n.homeResume),
+            ResumeCarousel(
+              slots: [
+                for (final r in items)
+                  _slot(
+                    context,
+                    ref,
+                    r,
+                    'resume-${r.area.name}${seen.update(r.area, (n) => n + 1, ifAbsent: () => 0) == 0 ? '' : '-${seen[r.area]}'}',
+                  ),
+              ],
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
-  /// Desktop: every item as a row (the mockup's list), the middle one marked.
-  Widget _fullList(
-    BuildContext context,
-    List<_Slot> slots,
-    int center,
-    ValueChanged<int> goTo,
-  ) {
-    final cc = context.cc;
-    return Column(
-      children: [
-        for (var i = 0; i < slots.length; i++)
-          Material(
-            color: i == center ? cc.surface2 : Colors.transparent,
-            borderRadius: BorderRadius.circular(CcDims.rCard),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(CcDims.rCard),
-              // A wheel that does not turn (1-2 items) has nothing to bring over: the row acts.
-              onTap: i == center || slots.length <= 2
-                  ? slots[i].onTap
-                  : () => goTo(i),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CcDims.gap12,
-                    vertical: CcDims.gap4,
-                  ),
-                  child: Row(
-                    children: [
-                      ClipOval(child: slots[i].cover(36, 18)),
-                      const SizedBox(width: CcDims.gap12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              slots[i].title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                            Text(
-                              '${slots[i].areaLabel}, ${slots[i].subtitle}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: cc.textMuted),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  _Slot _slot(BuildContext context, WidgetRef ref, ResumeItem r, String key) {
+  ResumeSlot _slot(BuildContext context, WidgetRef ref, ResumeItem r, String key) {
       final l = context.l10n;
       final source = ref.watch(playContextProvider);
       final ctrl = ref.read(playerControllerProvider);
-      // What the queue plays now: a tap pauses/resumes it, never restarts it. The ring does
-      // not watch the play state (it would rebuild at every play/pause).
+      // What the queue plays now: a tap pauses/resumes it, never restarts it.
       final nowTap = ctrl.togglePlayPause;
       final t = r.track, e = r.entry;
       final album = e is AlbumEntry ? e : null;
@@ -187,41 +94,50 @@ class ResumeList extends ConsumerWidget {
         ResumeArea.playlist => l.tracksCount(e!.count),
         ResumeArea.radio || ResumeArea.daylist => areaLabel,
       };
-      return _Slot(
+      // The radio and the daylist say their type only once, so does a track of a queue.
+      final meta = subtitle == areaLabel
+          ? areaLabel
+          : r.area == ResumeArea.track && r.queueIndex != null && source == null
+          ? subtitle
+          : '$areaLabel, $subtitle';
+      // A small card has one line: where it was left, else what it is.
+      final short = switch (r.area) {
+        _ when r.queueIndex != null => l.homeResumeQueue(r.queueIndex! + 1, r.queueLength!),
+        ResumeArea.track || ResumeArea.podcast when t!.resumePositionMs != null =>
+          l.durationMinutes(_minutesLeft(t)),
+        ResumeArea.playlist => subtitle,
+        _ => areaLabel,
+      };
+      return ResumeSlot(
         key: key,
         id: '${r.area.name}:${r.track?.id ?? r.entry?.id ?? r.radio?.stationId}',
-        radio: r.area == ResumeArea.radio,
-        areaLabel: areaLabel,
-        playing: r.queueIndex != null,
         title: title,
-        subtitle: subtitle,
-        cover: (size, radius) => switch (r.area) {
+        meta: meta,
+        short: short,
+        label: [areaLabel, title, if (subtitle != areaLabel) subtitle].join(', '),
+        cover: switch (r.area) {
           ResumeArea.track || ResumeArea.podcast => CoverImage(
             coverKey: t!.coverKey,
-            size: size,
-            radius: radius,
+            size: kResumeLead,
+            radius: CcDims.rGrid,
           ),
           ResumeArea.album => CoverImage(
             coverKey: e!.coverKey,
-            size: size,
-            radius: radius,
+            size: kResumeLead,
+            radius: CcDims.rGrid,
           ),
           ResumeArea.playlist => PlaylistCover(
-            size: size,
-            radius: radius,
+            size: kResumeLead,
+            radius: CcDims.rGrid,
             coverKeys: playlistCoverKeys(
               e is PlaylistEntry ? e.playlist.playlist.coverKey : null, const []),
           ),
           ResumeArea.radio => RadioArt(
             station: r.radio!.toStation(),
-            size: size,
-            circle: true,
+            size: kResumeLead,
+            radius: CcDims.rGrid,
           ),
-          ResumeArea.daylist => _IconCover(
-            icon: icon,
-            size: size,
-            radius: radius,
-          ),
+          ResumeArea.daylist => _IconCover(icon: icon),
         },
         progress: r.progress,
         live: r.queueIndex == null ? null : (r.queueIndex!, r.queueLength!),
@@ -252,52 +168,6 @@ class ResumeList extends ConsumerWidget {
       );
     }
 
-  /// One tile of the wheel: the middle one resumes and wears the progress ring, a side
-  /// one comes to the middle (or resumes when the wheel does not turn).
-  Widget _tile(
-    BuildContext context,
-    _Slot s,
-    int i,
-    double size,
-    double t,
-    VoidCallback? toCenter,
-    double angle,
-  ) {
-    final core = t < .5;
-    final p = s.progress;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned.fill(
-          child: _SlotButton(
-            slot: s,
-            size: size,
-            radius: size / 2,
-            index: i,
-            lead: core ? context.l10n.homeResume : null,
-            spin: core && s.playing,
-            onTap: core ? s.onTap : toCenter ?? s.onTap,
-          ),
-        ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: ExcludeSemantics(
-              // The ring fills as the item is played; the text keeps the figure.
-              child: ResumeRingProgress(
-                base: core ? (p ?? 0) : 0,
-                live: core ? s.live : null,
-                color: core ? context.cc.accent : context.cc.textFaint,
-                track: core ? context.cc.surface3 : context.cc.textFaint,
-                // The break follows the tile round the wheel.
-                rotation: (angle + 180) * math.pi / 180,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   /// A blank title (empty tag or name) reads as the fallback too, not only null.
   String _orElse(String? title, String fallback) =>
       title == null || title.trim().isEmpty ? fallback : title;
@@ -310,15 +180,15 @@ class ResumeList extends ConsumerWidget {
     final l = context.l10n;
     final from = playContextName(l, source);
     final n = r.queueIndex! + 1, m = r.queueLength!;
-    return from == null
-        ? l.homeResumeQueue(n, m)
-        : l.homeResumeQueueFrom(from, n, m);
+    if (from != null) return l.homeResumeQueueFrom(from, n, m);
+    // Alone it starts the line, after the type it does not.
+    return r.area == ResumeArea.track ? l.homeResumeQueue(n, m) : l.homeResumeQueueLower(n, m);
   }
 
   /// An episode names its podcast (the artist column) and where it was left.
   String _trackSubtitle(BuildContext context, Track t) {
     final l = context.l10n;
-    if (t.kind != kEpisodeKind) return l.homeMinutesLeft(_minutesLeft(t));
+    if (t.kind != kEpisodeKind) return l.homeEpisodeLeft(_minutesLeft(t));
     return [
       if (t.artist != null) t.artist!,
       l.resumeFrom(formatDuration(resumeInPartMs(t))),
@@ -332,103 +202,11 @@ class ResumeList extends ConsumerWidget {
   }
 }
 
-/// What one item of the ring needs: its texts, cover and tap.
-class _Slot {
-  const _Slot({
-    required this.key,
-    required this.id,
-    required this.areaLabel,
-    required this.title,
-    required this.subtitle,
-    required this.cover,
-    required this.onTap,
-    this.playing = false,
-    this.progress,
-    this.live,
-    this.radio = false,
-  });
-
-  final bool radio, playing;
-  final String key, id, areaLabel, title, subtitle;
-  final Widget Function(double size, double radius) cover;
-  final VoidCallback? onTap;
-  final double? progress;
-
-  /// (queue index, queue length) when the queue plays this item: the ring follows the position.
-  final (int, int)? live;
-}
-
-/// A cover that taps: at least 48 dp, read by screen readers as «lead, area, title, detail».
-class _SlotButton extends StatelessWidget {
-  const _SlotButton({
-    required this.slot,
-    required this.size,
-    required this.radius,
-    required this.index,
-    required this.onTap,
-    this.lead,
-    this.spin = false,
-  });
-
-  final _Slot slot;
-  final double size, radius;
-  final int index;
-  final String? lead;
-  final bool spin;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // The cover sits inside the ring: 5 dp in from the edge.
-    const inset = 5.0;
-    // Built once at the big size, scaled to the tile (no new image decode per frame).
-    const base = resumeWheelCoreSize - 2 * inset;
-    final cover = FittedBox(
-      child: SizedBox.square(
-        dimension: base,
-        child: slot.cover(base, base / 2),
-      ),
-    );
-    return Semantics(
-      key: ValueKey(slot.key),
-      container: true,
-      button: onTap != null,
-      sortKey: OrdinalSortKey(index.toDouble()),
-      label:
-          '${lead == null ? '' : '$lead, '}${slot.areaLabel}, ${slot.title}, ${slot.subtitle}',
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(inset),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(radius),
-            onTap: onTap,
-            child: spin
-                // Only the middle one, and only the queue that plays (D-11, F-1504).
-                ? SpinWhilePlaying(
-                    trackKey: slot.key,
-                    child: cover,
-                  )
-                : cover,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The daylist has no cover of its own: its icon on a plain tile.
 class _IconCover extends StatelessWidget {
-  const _IconCover({
-    required this.icon,
-    required this.size,
-    required this.radius,
-  });
+  const _IconCover({required this.icon});
 
   final IconData icon;
-  final double size, radius;
 
   @override
   Widget build(BuildContext context) {
@@ -436,9 +214,12 @@ class _IconCover extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cc.surface2,
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(CcDims.rGrid),
       ),
-      child: Icon(icon, color: cc.accentSoft, size: size / 2),
+      child: SizedBox.square(
+        dimension: kResumeLead,
+        child: Icon(icon, color: cc.accentSoft, size: kResumeLead / 2),
+      ),
     );
   }
 }

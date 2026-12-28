@@ -2,6 +2,7 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/settings_store_provider.dart';
 import 'package:codecore/data/repositories/library_entries.dart';
+import '../support/resume_card.dart';
 import '../support/library_entry_fakes.dart';
 import 'package:codecore/data/repositories/library_queries.dart' show LastPlay;
 import 'package:codecore/data/repositories/release_repository.dart' show RecentRelease;
@@ -16,6 +17,7 @@ import 'package:codecore/providers/releases_providers.dart';
 import 'package:codecore/ui/screens/home/home_blocks.dart'
     show NewReleasesBlock;
 import 'package:codecore/providers/resume_providers.dart';
+import 'package:codecore/ui/screens/home/resume_carousel.dart';
 import 'package:codecore/ui/screens/home/resume_rows.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -131,7 +133,7 @@ void main() {
     (PlayContextKind.radio, 'radio', 'Radio X'),
   ]) {
     testWidgets(
-      'a queue playing from $kind: no error, the tile of the area shows its own $title',
+      'a queue playing from $kind: no error, the item of the area shows its own $title',
       (tester) async {
         final semantics = tester.ensureSemantics();
         await _pumpResume(
@@ -165,7 +167,7 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         expect(
-          tester.getSemantics(find.byKey(ValueKey('resume-$key'))).label,
+          tester.getSemantics(resumeCard('resume-$key')).label,
           contains(title),
         );
         semantics.dispose();
@@ -174,7 +176,7 @@ void main() {
   }
 
   testWidgets(
-    'the tile of what plays pauses/resumes it on tap, one semantics node each tile',
+    'the item that plays pauses/resumes on tap, one semantics node each',
     (tester) async {
       final semantics = tester.ensureSemantics();
       final spy = _Spy();
@@ -186,10 +188,10 @@ void main() {
         queue: [_song(1)],
         plays: [LastPlay(8, _song(2), 5)],
       );
-      final now = find.byKey(const ValueKey('resume-track'));
+      final now = resumeCard('resume-track');
       expect(tester.getSemantics(now).label, contains('T1'));
       expect(
-        tester.getSemantics(find.byKey(const ValueKey('resume-daylist'))).label,
+        tester.getSemantics(resumeCard('resume-daylist')).label,
         contains('Daylist'),
       );
       await tester.tap(now);
@@ -216,7 +218,7 @@ void main() {
     );
     final l = AppLocalizations.of(tester.element(find.byType(ResumeList)));
     expect(
-      tester.getSemantics(find.byKey(const ValueKey('resume-album'))).label,
+      tester.getSemantics(resumeCard('resume-album')).label,
       contains(l.unknownAlbum),
     );
     semantics.dispose();
@@ -227,7 +229,7 @@ void main() {
       tester,
       plays: [LastPlay(8, _song(1), 5)],
     );
-    await tester.tap(find.byKey(const ValueKey('resume-daylist')));
+    await tester.tap(resumeCard('resume-daylist'));
     expect(daylist.plays, 1);
   });
 
@@ -240,14 +242,14 @@ void main() {
       current: _song(1),
       queue: [_song(1)],
     );
-    expect(find.byKey(const ValueKey('resume-daylist')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('resume-daylist')));
+    expect(resumeCard('resume-daylist'), findsOneWidget);
+    await tester.tap(resumeCard('resume-daylist'));
     expect(daylist.plays, 0);
   });
 
   for (final n in [0, 1, 3, 8]) {
     testWidgets(
-      '$n listens: the ring has the middle and ${n < 2 ? 0 : n - 1} on the arc, no gaps',
+      '$n listens: $n items, newest leading, one tap resumes any',
       (tester) async {
         final semantics = tester.ensureSemantics();
         final spy = _Spy();
@@ -259,16 +261,13 @@ void main() {
           ],
         );
         final slots = find.byWidgetPredicate(
-          (w) =>
-              w.key is ValueKey<String> &&
-              (w.key! as ValueKey<String>).value.startsWith('resume-'),
+          (w) => w is ResumeCard && w.slot.key.startsWith('resume-'),
         );
         expect(slots, findsNWidgets(n));
         if (n == 0) {
           semantics.dispose();
           return;
         }
-        expect(find.byIcon(Icons.play_circle_outline_rounded), findsOneWidget);
         for (final e in slots.evaluate()) {
           final r = tester.getRect(find.byElementPredicate((x) => x == e));
           expect(r.width, greaterThanOrEqualTo(48));
@@ -278,16 +277,9 @@ void main() {
             isNotEmpty,
           );
         }
-        // The most recent is in the middle; a tap on the last one resumes that listen.
-        final core = tester.getCenter(
-          find.byKey(const ValueKey('resume-track')),
-        );
         if (n > 1) {
-          final end = find.byKey(ValueKey('resume-track-${n - 1}'));
-          expect(tester.getCenter(end).dy, isNot(core.dy));
-          // The first tap brings the side tile to the middle, the second resumes it.
-          await tester.tap(end);
-          await tester.pump(const Duration(milliseconds: 300));
+          final end = resumeCard('resume-track-${n - 1}');
+          await tester.ensureVisible(end);
           await tester.pump(const Duration(milliseconds: 300));
           await tester.tap(end);
           expect(spy.played.last, [n]);
@@ -352,11 +344,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(const Duration(milliseconds: 50));
       expect(
-        find.text('Tienimi Bordone, riprendi da 23:41, mancano 19 min'),
+        find.text('Podcast, Tienimi Bordone, riprendi da 23:41, mancano 19 min'),
         findsOneWidget,
       );
       expect(
-        tester.getSemantics(find.byKey(const ValueKey('resume-podcast'))).label,
+        tester.getSemantics(resumeCard('resume-podcast')).label,
         allOf(
           contains('Seconda parte'),
           contains('riprendi da 23:41'),
@@ -364,7 +356,7 @@ void main() {
         ),
         reason: 'TalkBack reads where it was left and what is left',
       );
-      await tester.tap(find.byKey(const ValueKey('resume-podcast')));
+      await tester.tap(resumeCard('resume-podcast'));
       expect(spy.played, [
         [7],
       ]);
@@ -425,7 +417,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('Lunga suite'), findsOneWidget);
       expect(
-        find.text('Mancano 40 minuti'),
+        find.text('Brano, mancano 40 min'),
         findsOneWidget,
         reason: 'only what is left, no artist, no place',
       );

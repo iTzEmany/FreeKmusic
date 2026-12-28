@@ -1,10 +1,12 @@
 # Handoff
-Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fase 273 «Generi in due livelli» fatta** sul ramo `feat/273-genres`, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. Nessun refactor aperto. Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. Nessun refactor aperto. Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente
 **Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note pronte in `release-notes/1.12.0.md` (il numero è da confermare).
 
 **1.11.0 (259–272)**: Cerca in tre sezioni, Libreria a pulsanti, Cronologia a calendario, podcast e radio salvati con player nuovi; le Etichette non ci sono più.
+
+**Con le fasi 274 e 275**: un artista per voce anche nei duetti, Daylist con i generi nuovi, Cronologia leggibile sopra gli sfondi, «Riprendi» a carosello, «Nuove uscite» rifatta, importa ed esporta ridisegnati.
 
 ## Tocca a te
 **Generi**
@@ -16,6 +18,8 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 **Mai provato**
 - [ ] Sui generi, sul telefono: riga «Sto cercando generi più precisi», precedenza ai brani nuovi, «Genere» su più brani, rinomina di uno stile, pagina «Senza genere», TalkBack, carattere di sistema al 200 %.
 - [ ] Di prima ([`misure.md`](storico/refactor/libreria-e-ricerca/misure.md)): salto a un mese lontano in Cronologia; aggiornamento di una 1.9.2 con dati veri; due dispositivi col tablet (dopo «Svuota cronologia»); «Riprova» di un download; riordino delle radio col dito; S1 e S3 sulla 1.9.2; cuore dopo aver rimosso un brano in streaming; TalkBack e testo al 200 % dal vivo.
+
+- [ ] Fasi 274 e 275 sul telefono: scorrimento del carosello, Cronologia con uno sfondo, artisti dei duetti con la libreria vera, «Nuove uscite» con uscite vere, importa un CSV.
 
 **Rimasti da prima**
 - [ ] Test di YouTube dal PC prima di un rilascio ([`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md), «Test live»).
@@ -40,7 +44,7 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 - Debiti: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md).
 
 ## Prossima sessione
-Nessuna fase aperta. Possibili passi, in ordine consigliato: versione con i generi (numero da scegliere, note pronte in `release-notes/1.12.0.md`); i difetti che escono dall'uso vero; i debiti in [`prossimi-lavori.md`](prossimi-lavori.md); le idee in [`ideas.md`](ideas.md). Chat nuova nella cartella del progetto, per esempio:
+Scelto dall’utente il 28/12: mockup delle schermate mai ridisegnate (album e artista, Daylist, importazione e pulizia, dispositivi e condivisione). Altri passi, in ordine consigliato: versione con i generi (numero da scegliere, note pronte in `release-notes/1.12.0.md`); i difetti che escono dall'uso vero; i debiti in [`prossimi-lavori.md`](prossimi-lavori.md); le idee in [`ideas.md`](ideas.md). Chat nuova nella cartella del progetto, per esempio:
 
 ```
 /kickoff feature <idea>

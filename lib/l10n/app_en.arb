@@ -500,7 +500,6 @@
   "homeAddedLately": "Just added",
   "homeResumeQueue": "Track {n} of {m}",
   "homeResumeQueueFrom": "{source}: track {n} of {m}",
-  "homeMinutesLeft": "{count, plural, one{1 minute left} other{{count} minutes left}}",
   "homeEpisodeLeft": "{count, plural, one{1 min left} other{{count} min left}}",
   "homeFanOpen": "Show recently added tracks",
   "showAll": "All",
@@ -603,9 +602,7 @@
   "removeAll": "Remove all",
   "csvImportMenu": "Import from Exportify (CSV)",
   "csvImportIntroTitle": "Import a playlist",
-  "csvImportIntroSource": "The CSV file is created for free on the Exportify website — exportify.net (no app needed).",
   "csvImportStep2": "Tap “Get Started” and sign in with your Spotify account.",
-  "csvImportStep3": "Next to the playlist you want, tap “Export”: a .csv file named after the playlist is downloaded.",
   "csvImportNote": "FreeKmusic looks for the tracks in your library and downloads the others from YouTube Music.",
   "csvImportNoteOffline": "Only tracks already in your library will be linked.",
   "csvImportCopy": "Copy address",
@@ -764,9 +761,6 @@
   "exportLogFailed": "Couldn’t save the diagnostics",
   "exportPlaylist": "Export…",
   "exportPlaylistTitle": "Export playlist",
-  "exportFormatM3u8": "M3U8, for other players",
-  "exportFormatCsv": "CSV, like Exportify",
-  "exportFormatJson": "JSON, FreeKmusic format",
   "exportRelativePaths": "Relative paths",
   "exportRelativeHint": "Relative to the folder shared by all tracks: save the file there",
   "exportAction": "Export",
@@ -855,7 +849,6 @@
     }
   },
   "csvImportTooBig": "The file is too big to be a playlist (5 MB and 10,000 tracks at most)",
-  "csvImportAlsoAccepts": "Also accepted: TuneMyMusic, Soundiiz, Last.fm (CSV), M3U/M3U8, XSPF.",
   "csvImportPlanned": "Matches ready: check them and download",
   "csvImportLinkOnly": "Link only (no downloads)",
   "csvImportLinkOnlyHint": "Builds the playlist from what you already have, nothing more",
@@ -2442,14 +2435,6 @@
   "releasesChanged": "YouTube Music changed its format: trying again next round.",
   "releasesEmpty": "No new releases in the last 90 days. Open an artist page and tap “Follow”.",
   "releasesAllArtists": "All",
-  "releasesFollowedTitle": "Followed artists ({count})",
-  "@releasesFollowedTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "releasesFollowedLibrary": "Followed artists",
   "followedEmpty": "You don’t follow any artist yet. Open an artist page and tap “Follow”.",
   "followAction": "Follow",
@@ -2479,22 +2464,6 @@
   "followedToConfirm": "To confirm",
   "followedNotFound": "Not found",
   "followedRetry": "Retry",
-  "releaseAlbumYear": "Album, {year}",
-  "@releaseAlbumYear": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
-  "releaseSingleYear": "Single, {year}",
-  "@releaseSingleYear": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "releaseAlbumPlain": "Album",
   "releaseSinglePlain": "Single",
   "releaseVariants": "{count, plural, one{and 1 other version} other{and {count} other versions}}",
@@ -2505,7 +2474,6 @@
       }
     }
   },
-  "releaseNewBadge": "New",
   "activityReleases": "Checking new releases",
   "releaseNotifyOne": "New release: {title} by {artist}",
   "@releaseNotifyOne": {
@@ -2627,7 +2595,6 @@
   "exportifySyncPickTitle": "Choose the playlist",
   "csvImportOpenExportify": "Open exportify.net",
   "csvImportOpenFailed": "Cannot open the browser",
-  "csvImportZipHint": "With «Export All» you get a ZIP with all your playlists: pick it here and sync them together.",
   "exportifySyncFailed": "Sync failed. Check the ZIP and try again.",
   "exportifySyncEntryFailed": "Cannot read this playlist",
   "exportifySyncLoadFailed": "Cannot read the playlists in the ZIP",
@@ -5174,16 +5141,6 @@
   "smartPreviewEmpty": "No tracks match the rules.",
   "smartPreviewError": "Preview unavailable. Check the rules.",
   "smartPreviewLoading": "Loading the preview",
-  "resumePrev": "Previous item",
-  "resumeNext": "Next item",
-  "resumeWheelLabel": "{count, plural, one{1 item} other{{count} items}}, left and right arrows to turn",
-  "@resumeWheelLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trimSection": "Trim",
   "trimStart": "Start",
   "trimEnd": "End",
@@ -6925,5 +6882,46 @@
       }
     }
   },
-  "daylistMoodRestore": "Default values"
+  "daylistMoodRestore": "Default values",
+  "importHaveFile": "Already have the file?",
+  "importFormats": "CSV from Exportify, TuneMyMusic, Soundiiz or Last.fm, M3U, M3U8 or XSPF playlists, or the ZIP with all your playlists.",
+  "importReading": "Reading the file…",
+  "importFromSpotify": "From Spotify, with Exportify",
+  "csvImportStep1": "Open exportify.net: it is free and no app is needed.",
+  "csvImportStepExport": "Tap «Export» next to the playlist, or «Export All» to get them all in one ZIP.",
+  "exportM3u8Hint": "To open it in other music players",
+  "exportCsvHint": "Like Exportify, to move it to other services",
+  "exportJsonHint": "FreeKmusic format: title, artist, length and location of each track",
+  "exportAllHint": "One file per playlist, favourites included, all in one ZIP",
+  "releasesToListen": "To listen to",
+  "releasesSeen": "Already seen",
+  "releaseFoundToday": "found today",
+  "releaseFoundYesterday": "found yesterday",
+  "releaseFoundDaysAgo": "found {count} days ago",
+  "@releaseFoundDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseFoundOn": "found: {date}",
+  "@releaseFoundOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeResumeQueueLower": "track {n} of {m}",
+  "@homeResumeQueueLower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  }
 }

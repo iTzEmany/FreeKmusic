@@ -1228,17 +1228,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeMinutesLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count minutes left',
-      one: '1 minute left',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String homeEpisodeLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1479,16 +1468,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get csvImportIntroTitle => 'Import a playlist';
 
   @override
-  String get csvImportIntroSource =>
-      'The CSV file is created for free on the Exportify website — exportify.net (no app needed).';
-
-  @override
   String get csvImportStep2 =>
       'Tap “Get Started” and sign in with your Spotify account.';
-
-  @override
-  String get csvImportStep3 =>
-      'Next to the playlist you want, tap “Export”: a .csv file named after the playlist is downloaded.';
 
   @override
   String get csvImportNote =>
@@ -1657,15 +1638,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportPlaylistTitle => 'Export playlist';
 
   @override
-  String get exportFormatM3u8 => 'M3U8, for other players';
-
-  @override
-  String get exportFormatCsv => 'CSV, like Exportify';
-
-  @override
-  String get exportFormatJson => 'JSON, FreeKmusic format';
-
-  @override
   String get exportRelativePaths => 'Relative paths';
 
   @override
@@ -1779,10 +1751,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get csvImportTooBig =>
       'The file is too big to be a playlist (5 MB and 10,000 tracks at most)';
-
-  @override
-  String get csvImportAlsoAccepts =>
-      'Also accepted: TuneMyMusic, Soundiiz, Last.fm (CSV), M3U/M3U8, XSPF.';
 
   @override
   String get csvImportPlanned => 'Matches ready: check them and download';
@@ -4669,11 +4637,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get releasesAllArtists => 'All';
 
   @override
-  String releasesFollowedTitle(int count) {
-    return 'Followed artists ($count)';
-  }
-
-  @override
   String get releasesFollowedLibrary => 'Followed artists';
 
   @override
@@ -4724,16 +4687,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followedRetry => 'Retry';
 
   @override
-  String releaseAlbumYear(String year) {
-    return 'Album, $year';
-  }
-
-  @override
-  String releaseSingleYear(String year) {
-    return 'Single, $year';
-  }
-
-  @override
   String get releaseAlbumPlain => 'Album';
 
   @override
@@ -4749,9 +4702,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get releaseNewBadge => 'New';
 
   @override
   String get activityReleases => 'Checking new releases';
@@ -4937,10 +4887,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvImportOpenFailed => 'Cannot open the browser';
-
-  @override
-  String get csvImportZipHint =>
-      'With «Export All» you get a ZIP with all your playlists: pick it here and sync them together.';
 
   @override
   String get exportifySyncFailed => 'Sync failed. Check the ZIP and try again.';
@@ -9717,23 +9663,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartPreviewLoading => 'Loading the preview';
 
   @override
-  String get resumePrev => 'Previous item';
-
-  @override
-  String get resumeNext => 'Next item';
-
-  @override
-  String resumeWheelLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '1 item',
-    );
-    return '$_temp0, left and right arrows to turn';
-  }
-
-  @override
   String get trimSection => 'Trim';
 
   @override
@@ -12522,4 +12451,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daylistMoodRestore => 'Default values';
+
+  @override
+  String get importHaveFile => 'Already have the file?';
+
+  @override
+  String get importFormats =>
+      'CSV from Exportify, TuneMyMusic, Soundiiz or Last.fm, M3U, M3U8 or XSPF playlists, or the ZIP with all your playlists.';
+
+  @override
+  String get importReading => 'Reading the file…';
+
+  @override
+  String get importFromSpotify => 'From Spotify, with Exportify';
+
+  @override
+  String get csvImportStep1 =>
+      'Open exportify.net: it is free and no app is needed.';
+
+  @override
+  String get csvImportStepExport =>
+      'Tap «Export» next to the playlist, or «Export All» to get them all in one ZIP.';
+
+  @override
+  String get exportM3u8Hint => 'To open it in other music players';
+
+  @override
+  String get exportCsvHint => 'Like Exportify, to move it to other services';
+
+  @override
+  String get exportJsonHint =>
+      'FreeKmusic format: title, artist, length and location of each track';
+
+  @override
+  String get exportAllHint =>
+      'One file per playlist, favourites included, all in one ZIP';
+
+  @override
+  String get releasesToListen => 'To listen to';
+
+  @override
+  String get releasesSeen => 'Already seen';
+
+  @override
+  String get releaseFoundToday => 'found today';
+
+  @override
+  String get releaseFoundYesterday => 'found yesterday';
+
+  @override
+  String releaseFoundDaysAgo(int count) {
+    return 'found $count days ago';
+  }
+
+  @override
+  String releaseFoundOn(String date) {
+    return 'found: $date';
+  }
+
+  @override
+  String homeResumeQueueLower(int n, int m) {
+    return 'track $n of $m';
+  }
 }

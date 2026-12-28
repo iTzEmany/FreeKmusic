@@ -175,7 +175,7 @@ void main() {
     expect(find.text('Importa playlist'), findsOneWidget);
     await tester.tap(find.text('Esporta playlist'));
     await tester.pumpAndSettle();
-    expect(find.byType(ExportDialog), findsOneWidget);
+    expect(find.byType(ExportSheet), findsOneWidget);
     await h.dispose(tester);
   });
 

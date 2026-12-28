@@ -2,29 +2,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../data/db/app_database.dart' show FollowedArtist;
 import '../../../data/repositories/release_repository.dart';
 import '../../../providers/ui_providers.dart' show listenReload;
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/clock_provider.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../providers/settings_providers.dart';
-import '../../../services/releases/release_check_controller.dart'
-    show ReleaseCheckController;
 import '../../../services/releases/release_checker.dart' show CheckStop;
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/net_thumbnail.dart';
-import '../online/artist_page_sections.dart' show thumbAt;
 import 'followed_artists_screen.dart';
-import 'release_labels.dart';
+import 'release_tiles.dart';
 import '../../widgets/show_msg.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
+import '../../widgets/section_header.dart';
 
-/// «Nuove uscite»: the last 90 days, filtered by artist, with «Controlla ora»,
-/// the time of the last check and the list of followed artists.
+/// «Nuove uscite»: the last 90 days, filtered by artist. The newest new one
+/// large, the other new ones as a grid, the opened ones as rows.
 class NewReleasesScreen extends ConsumerStatefulWidget {
   const NewReleasesScreen({super.key});
 
@@ -33,13 +32,6 @@ class NewReleasesScreen extends ConsumerStatefulWidget {
 }
 
 class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
-  static const _maxArtistChips = 8;
-  bool _allArtists = false;
-
-  Iterable<MapEntry<String, String>> _artistsShown(
-    Map<String, String> artists,
-  ) => _allArtists ? artists.entries : artists.entries.take(_maxArtistChips);
-
   String? _artistId;
 
   String _time(DateTime t) =>
@@ -51,7 +43,7 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
     final ms = ref.read(settingsStoreProvider).releasesRetryAt;
     if (ms == null) return null;
     final at = DateTime.fromMillisecondsSinceEpoch(ms);
-    return at.isAfter(DateTime.now()) ? l.releasesPaused(_time(at)) : null;
+    return at.isAfter(ref.read(clockProvider)()) ? l.releasesPaused(_time(at)) : null;
   }
 
   Future<void> _checkNow() async {
@@ -75,81 +67,39 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
     showMsg(context, text);
   }
 
-  Widget _checkHeader(ReleaseCheckController controller) {
+  Widget _checkButton(bool running) {
     final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    return ValueListenableBuilder<bool>(
-      valueListenable: controller.running,
-      builder: (_, running, _) {
-        final last = ref.read(settingsStoreProvider).releasesLastRunAt;
-        final lastText = last == null
-            ? l.releasesNeverChecked
-            : l.releasesLastCheck(
-                DateFormat.yMd(Localizations.localeOf(context).toLanguageTag())
-                    .add_Hm()
-                    .format(DateTime.fromMillisecondsSinceEpoch(last)),
-              );
-        final pause = _pause(l);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FilledButton.tonalIcon(
-              key: const ValueKey('check-now'),
-              onPressed: running ? null : _checkNow,
-              icon: running
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.refresh_rounded),
-              label: Text(
-                running ? l.releasesChecking : l.releasesCheckNow,
-              ),
-            ),
-            const SizedBox(height: CcDims.gap8),
-            Text(
-              lastText,
-              key: const ValueKey('last-check'),
-              style: theme.bodyMedium?.copyWith(color: cc.textMuted),
-            ),
-            if (pause != null)
-              Text(
-                pause,
-                key: const ValueKey('check-pause'),
-                style: theme.bodyMedium?.copyWith(color: cc.error),
-              ),
-          ],
-        );
-      },
+    return IconButton(
+      key: const ValueKey('check-now'),
+      tooltip: running ? l.releasesChecking : l.releasesCheckNow,
+      onPressed: running ? null : _checkNow,
+      icon: running
+          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          : const Icon(Icons.refresh_rounded),
     );
   }
 
-  Widget _artistChips(Map<String, String> artists) {
+  Widget _line(Key key, String text, Color color) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap8),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: Text(text, key: key, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color)),
+    ),
+  );
+
+  Widget _lastCheck() {
     final l = context.l10n;
-    return Wrap(
-      spacing: CcDims.gap8,
-      runSpacing: CcDims.gap8,
-      children: [
-        _chip(
-          l.releasesAllArtists,
-          _artistId == null,
-          () => setState(() => _artistId = null),
-        ),
-        for (final e in _artistsShown(artists))
-          _chip(
-            e.value,
-            _artistId == e.key,
-            () => setState(() => _artistId = _artistId == e.key ? null : e.key),
-          ),
-        if (!_allArtists && artists.length > _maxArtistChips)
-          ActionChip(
-            key: const ValueKey('artist-chips-more'),
-            label: Text(l.showMore),
-            onPressed: () => setState(() => _allArtists = true),
-          ),
-      ],
+    final last = ref.read(settingsStoreProvider).releasesLastRunAt;
+    return _line(
+      const ValueKey('last-check'),
+      last == null
+          ? l.releasesNeverChecked
+          : l.releasesLastCheck(
+              DateFormat.yMd(Localizations.localeOf(context).toLanguageTag())
+                  .add_Hm()
+                  .format(DateTime.fromMillisecondsSinceEpoch(last)),
+            ),
+      context.cc.textMuted,
     );
   }
 
@@ -158,132 +108,103 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
     listenReload(context, ref, _checkNow); // F5
     final l = context.l10n;
     final releases = ref.watch(recentReleasesProvider(90));
-    final followedCount = ref.watch(
-      followedArtistsProvider.select((v) => v.value?.length ?? 0),
-    );
+    final photos = {
+      for (final a in ref.watch(followedArtistsProvider).value ?? const <FollowedArtist>[])
+        a.ytmId: a.thumbUrl,
+    };
     final controller = ref.watch(releaseCheckControllerProvider);
-    return Scaffold(
-      appBar: CcAppBar(title: l.newReleasesTitle),
-      body: PageFrame.list(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  CcDims.margin,
-                  CcDims.gap8,
-                  CcDims.margin,
-                  0,
-                ),
-                child: _checkHeader(controller),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: ListTile(
+    return ValueListenableBuilder<bool>(
+      valueListenable: controller.running,
+      builder: (context, running, _) {
+        final pause = _pause(l);
+        return Scaffold(
+          appBar: CcAppBar(
+            title: l.newReleasesTitle,
+            actions: [
+              IconButton(
                 key: const ValueKey('followed-artists-link'),
-                leading: const Icon(Icons.people_outline_rounded),
-                title: Text(l.releasesFollowedTitle(followedCount)),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () =>
-                    ShellNav.open<void>(context, const FollowedArtistsScreen()),
+                tooltip: l.releasesFollowedLibrary,
+                onPressed: () => ShellNav.open<void>(context, const FollowedArtistsScreen()),
+                icon: const Icon(Icons.people_outline_rounded),
               ),
+              _checkButton(running),
+            ],
+          ),
+          body: PageFrame.list(
+            child: CustomScrollView(
+              slivers: [
+                if (pause != null)
+                  SliverToBoxAdapter(
+                    child: _line(const ValueKey('check-pause'), pause, context.cc.error),
+                  ),
+                ...sliverStates(
+                  value: releases,
+                  onRetry: () => ref.invalidate(recentReleasesProvider(90)),
+                  isEmpty: (all) => all.isEmpty,
+                  // Fills the page, so the line of the last check sits at the bottom.
+                  empty: () => Column(
+                    children: [
+                      Expanded(
+                        child: EmptyState(icon: Icons.album_outlined, message: l.releasesEmpty),
+                      ),
+                      _lastCheck(),
+                    ],
+                  ),
+                  data: (all) => [..._releases(all, photos), SliverToBoxAdapter(child: _lastCheck())],
+                ),
+                SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
+              ],
             ),
-            ...sliverStates(
-              value: releases,
-              onRetry: () => ref.invalidate(recentReleasesProvider(90)),
-              isEmpty: (all) => all.isEmpty,
-              empty: _noReleases,
-              data: _releases,
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _noReleases() => EmptyState(icon: Icons.album_outlined, message: context.l10n.releasesEmpty);
-
-  /// The artist chips and the rows (lazy) of the loaded releases.
-  List<Widget> _releases(List<RecentRelease> all) {
+  /// Filter, the large one, the other new ones and the opened ones (lazy).
+  List<Widget> _releases(List<RecentRelease> all, Map<String, String?> photos) {
+    final l = context.l10n;
     final artists = <String, String>{
       for (final r in all) r.release.artistId: r.artistName,
     };
+    // The chosen artist's releases may have just expired: back to all.
+    final selected = artists.containsKey(_artistId) ? _artistId : null;
     final shown = [
       for (final r in all)
-        if (_artistId == null || r.release.artistId == _artistId) r,
+        if (selected == null || r.release.artistId == selected) r,
     ];
+    // Newest first already (year, then when found).
+    final fresh = [for (final r in shown) if (r.release.isNew) r];
+    final seen = [for (final r in shown) if (!r.release.isNew) r];
+    final rest = fresh.skip(1).toList();
     return [
       if (artists.length > 1)
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              CcDims.margin,
-              CcDims.gap4,
-              CcDims.margin,
-              CcDims.gap8,
-            ),
-            child: _artistChips(artists),
+          child: ArtistFilterRow(
+            artists: artists,
+            photos: photos,
+            selected: selected,
+            onSelected: (id) => setState(() => _artistId = id),
           ),
         ),
-      // The chosen artist's releases may have just expired.
-      if (shown.isEmpty) SliverToBoxAdapter(child: _noReleases()),
-      SliverList.builder(
-        itemCount: shown.length,
-        itemBuilder: (_, i) => _ReleaseRow(release: shown[i]),
-      ),
+      if (fresh.isNotEmpty)
+        SliverToBoxAdapter(
+          child: ReleaseHero(
+            key: ValueKey('release-hero-${fresh.first.release.browseId}'),
+            release: fresh.first,
+          ),
+        ),
+      if (rest.isNotEmpty) ...[
+        SliverToBoxAdapter(child: SectionHeader(l.releasesToListen, count: '${rest.length}')),
+        ReleaseGrid(releases: rest),
+      ],
+      if (seen.isNotEmpty) ...[
+        SliverToBoxAdapter(child: SectionHeader(l.releasesSeen, count: '${seen.length}')),
+        SliverList.builder(
+          itemCount: seen.length,
+          itemBuilder: (_, i) => ReleaseRow(release: seen[i]),
+        ),
+      ],
     ];
-  }
-
-  Widget _chip(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-    label: Text(label),
-    selected: selected,
-    onSelected: (_) => onTap(),
-  );
-}
-
-class _ReleaseRow extends ConsumerWidget {
-  const _ReleaseRow({required this.release});
-
-  final RecentRelease release;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final r = release.release;
-    final more = release.variants > 0
-        ? ', ${l.releaseVariants(release.variants)}'
-        : '';
-    return ListTile(
-      key: ValueKey('release-row-${r.browseId}'),
-      leading: NetThumbnail(
-        url: thumbAt(context, r.thumbUrl, CcDims.rowCover),
-        width: CcDims.rowCover,
-        height: CcDims.rowCover,
-        icon: Icons.album_rounded,
-      ),
-      title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        '${release.artistName}, ${releaseKindLabel(l, r)}$more',
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: r.isNew
-          ? Semantics(
-              label: l.releaseNewBadge,
-              child: Container(
-                key: ValueKey('row-dot-${r.browseId}'),
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: cc.accent,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            )
-          : null,
-      onTap: () => openRelease(context, ref, release),
-    );
   }
 }

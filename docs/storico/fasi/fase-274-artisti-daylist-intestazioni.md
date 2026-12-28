@@ -4,7 +4,7 @@
 Un brano di più artisti conta per ciascuno di loro; la Daylist ragiona, si chiama e si regola con generi e stili della fase 273; ciò che scorre non si legge più sotto calendario, giorni e barre di ricerca. Fuori: i ridisegni di «Riprendi», «Nuove uscite», importa ed esporta (fase 275, dopo la scelta dei mockup).
 
 ## Riferimenti
-D-1429, D-1434 (generi), D-439, D-440 (Daylist); `../architettura/libreria-e-dati.md`, `../architettura/ui-e-design.md`.
+D-1429, D-1434 (generi), D-439, D-440 (Daylist); `../../architettura/libreria-e-dati.md`, `../../architettura/ui-e-design.md`.
 
 ## Task
 - [x] 274.1 Artisti separati in Libreria, pagina artista, ricerca, statistiche e filtri. Nessun cambio di schema.

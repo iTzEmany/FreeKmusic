@@ -701,14 +701,6 @@
       }
     }
   },
-  "homeMinutesLeft": "{count, plural, one{Manca 1 minuto} other{Mancano {count} minuti}}",
-  "@homeMinutesLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "homeEpisodeLeft": "{count, plural, one{manca 1 min} other{mancano {count} min}}",
   "@homeEpisodeLeft": {
     "placeholders": {
@@ -901,9 +893,7 @@
   "removeAll": "Rimuovi tutti",
   "csvImportMenu": "Importa da Exportify (CSV)",
   "csvImportIntroTitle": "Importa una playlist",
-  "csvImportIntroSource": "Il file CSV si crea gratis dal sito Exportify — exportify.net (non serve nessuna app).",
   "csvImportStep2": "Tocca «Get Started» e accedi con il tuo account Spotify.",
-  "csvImportStep3": "Accanto alla playlist che vuoi tocca «Export»: si scarica un file .csv col nome della playlist.",
   "csvImportNote": "FreeKmusic cerca i brani nella tua libreria e scarica gli altri da YouTube Music.",
   "csvImportNoteOffline": "Verranno collegati solo i brani già presenti nella tua libreria.",
   "csvImportCopy": "Copia indirizzo",
@@ -1062,9 +1052,6 @@
   "exportLogFailed": "Impossibile salvare la diagnostica",
   "exportPlaylist": "Esporta…",
   "exportPlaylistTitle": "Esporta playlist",
-  "exportFormatM3u8": "M3U8, per altri lettori",
-  "exportFormatCsv": "CSV, come Exportify",
-  "exportFormatJson": "JSON, formato FreeKmusic",
   "exportRelativePaths": "Percorsi relativi",
   "exportRelativeHint": "Rispetto alla cartella comune dei brani: salva il file lì",
   "exportAction": "Esporta",
@@ -1153,7 +1140,6 @@
     }
   },
   "csvImportTooBig": "Il file è troppo grande per essere una playlist (massimo 5 MB e 10.000 brani)",
-  "csvImportAlsoAccepts": "Accetta anche: TuneMyMusic, Soundiiz, Last.fm (CSV), M3U/M3U8, XSPF.",
   "csvImportPlanned": "Abbinamenti pronti: controllali e scarica",
   "csvImportLinkOnly": "Solo collega (nessun download)",
   "csvImportLinkOnlyHint": "Crea la playlist con quello che hai già e basta",
@@ -2954,14 +2940,6 @@
   "releasesChanged": "YouTube Music ha cambiato formato: riprovo al prossimo giro.",
   "releasesEmpty": "Nessuna nuova uscita negli ultimi 90 giorni. Apri la pagina di un artista e tocca «Segui».",
   "releasesAllArtists": "Tutti",
-  "releasesFollowedTitle": "Artisti seguiti ({count})",
-  "@releasesFollowedTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "releasesFollowedLibrary": "Artisti seguiti",
   "followedEmpty": "Non segui ancora nessun artista. Apri la pagina di un artista e tocca «Segui».",
   "followAction": "Segui",
@@ -2991,22 +2969,6 @@
   "followedToConfirm": "Da confermare",
   "followedNotFound": "Non trovato",
   "followedRetry": "Riprova",
-  "releaseAlbumYear": "Album, {year}",
-  "@releaseAlbumYear": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
-  "releaseSingleYear": "Singolo, {year}",
-  "@releaseSingleYear": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      }
-    }
-  },
   "releaseAlbumPlain": "Album",
   "releaseSinglePlain": "Singolo",
   "releaseVariants": "{count, plural, one{e un’altra versione} other{e altre {count} versioni}}",
@@ -3017,7 +2979,6 @@
       }
     }
   },
-  "releaseNewBadge": "Nuovo",
   "activityReleases": "Controllo nuove uscite",
   "releaseNotifyOne": "Nuova uscita: {title} di {artist}",
   "@releaseNotifyOne": {
@@ -3170,7 +3131,6 @@
   "exportifySyncPickTitle": "Scegli la playlist",
   "csvImportOpenExportify": "Apri exportify.net",
   "csvImportOpenFailed": "Non riesco ad aprire il browser",
-  "csvImportZipHint": "Con «Export All» ottieni uno ZIP con tutte le playlist: scegli quello e le sincronizzi insieme.",
   "exportifySyncFailed": "Sincronizzazione non riuscita. Controlla lo ZIP e riprova.",
   "exportifySyncEntryFailed": "Non riesco a leggere questa playlist",
   "exportifySyncLoadFailed": "Non riesco a leggere le playlist dello ZIP",
@@ -6200,16 +6160,6 @@
   "smartPreviewEmpty": "Nessun brano corrisponde alle regole.",
   "smartPreviewError": "Anteprima non disponibile. Controlla le regole.",
   "smartPreviewLoading": "Caricamento dell’anteprima",
-  "resumePrev": "Voce precedente",
-  "resumeNext": "Voce successiva",
-  "resumeWheelLabel": "{count, plural, one{1 voce} other{{count} voci}}, frecce sinistra e destra per girare",
-  "@resumeWheelLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trimSection": "Taglio",
   "trimStart": "Inizio",
   "trimEnd": "Fine",
@@ -7951,5 +7901,46 @@
       }
     }
   },
-  "daylistMoodRestore": "Valori di serie"
+  "daylistMoodRestore": "Valori di serie",
+  "importHaveFile": "Hai già il file?",
+  "importFormats": "CSV di Exportify, TuneMyMusic, Soundiiz o Last.fm, playlist M3U, M3U8 o XSPF, oppure lo ZIP con tutte le playlist.",
+  "importReading": "Leggo il file…",
+  "importFromSpotify": "Da Spotify, con Exportify",
+  "csvImportStep1": "Apri exportify.net: è gratis e non serve nessuna app.",
+  "csvImportStepExport": "Tocca «Export» accanto alla playlist, oppure «Export All» per averle tutte in uno ZIP.",
+  "exportM3u8Hint": "Per aprirla in altri lettori musicali",
+  "exportCsvHint": "Come Exportify, per portarla su altri servizi",
+  "exportJsonHint": "Formato FreeKmusic: titolo, artista, durata e posizione di ogni brano",
+  "exportAllHint": "Un file per playlist, preferiti compresi, tutti in uno ZIP",
+  "releasesToListen": "Da ascoltare",
+  "releasesSeen": "Già viste",
+  "releaseFoundToday": "trovata oggi",
+  "releaseFoundYesterday": "trovata ieri",
+  "releaseFoundDaysAgo": "trovata {count} giorni fa",
+  "@releaseFoundDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseFoundOn": "trovata: {date}",
+  "@releaseFoundOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeResumeQueueLower": "brano {n} di {m}",
+  "@homeResumeQueueLower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  }
 }

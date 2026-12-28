@@ -9,7 +9,7 @@ import 'package:codecore/services/online/catalog/collection_matcher.dart';
 import 'package:codecore/services/online/catalog/deezer_client.dart' show DeezerNetworkException;
 import 'package:codecore/services/online/catalog/external_collection.dart';
 import 'package:codecore/services/online/catalog/external_links.dart';
-import 'package:codecore/ui/screens/import/import_intro_sheet.dart';
+import 'package:codecore/ui/screens/import/import_intro_page.dart';
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/providers/youtube_providers.dart';
@@ -386,7 +386,7 @@ void externalTests() {
     await tester.ensureVisible(find.byKey(const ValueKey('playlist-exportify')));
     await tester.tap(find.byKey(const ValueKey('playlist-exportify')));
     await settle(tester);
-    expect(find.byType(ImportIntroSheet), findsOneWidget);
+    expect(find.byType(ImportIntroPage), findsOneWidget);
     await h.dispose(tester);
   });
 

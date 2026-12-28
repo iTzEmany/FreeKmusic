@@ -13,6 +13,8 @@ import '../../../providers/radio_providers.dart';
 import '../../../providers/releases_providers.dart';
 import '../../../core/constants.dart';
 import '../releases/new_releases_screen.dart';
+import '../releases/release_labels.dart';
+import '../../../providers/clock_provider.dart';
 import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/net_thumbnail.dart';
@@ -192,7 +194,7 @@ class NewReleasesBlock extends ConsumerWidget {
       ),
       children: [
         SizedBox(
-          height: _shelfHeight,
+          height: _releaseShelfHeight(MediaQuery.textScalerOf(context)),
           child: _scroller(
             (controller) => ListView.separated(
               controller: controller,
@@ -220,19 +222,28 @@ class NewReleasesBlock extends ConsumerWidget {
 const _shelfMax = 8;
 const _shelfCover = 96.0;
 const _shelfHeight = _shelfCover + 56;
+const _releaseCover = 148.0;
 
-class _ReleaseTile extends StatelessWidget {
+/// Cover, title, artist and two lines of «kind, when», at any text size.
+double _releaseShelfHeight(TextScaler scaler) =>
+    _releaseCover + CcDims.gap4 + CcDims.gap12 + 4 * scaler.scale(14) * 1.5;
+
+class _ReleaseTile extends ConsumerWidget {
   const _ReleaseTile(this.release);
 
   final RecentRelease release;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final theme = Theme.of(context).textTheme;
     final r = release.release;
+    final found = releaseFoundLabel(l, Localizations.localeOf(context).toLanguageTag(),
+        r.firstSeenAt, ref.watch(clockProvider)());
+    final meta = '${releaseKindName(l, r)}, $found';
     return Semantics(
       button: true,
-      label: '${r.title}, ${release.artistName}',
+      label: '${r.title}, ${release.artistName}, $meta',
       excludeSemantics: true,
       onTap: () => ShellNav.open<void>(context, const NewReleasesScreen()),
       // A cover opens the full list, like «Tutti» (no page per release here).
@@ -240,16 +251,16 @@ class _ReleaseTile extends StatelessWidget {
         key: ValueKey('shelf-release-${r.browseId}'),
         onTap: () => ShellNav.open<void>(context, const NewReleasesScreen()),
         child: SizedBox(
-          width: _shelfCover,
+          width: _releaseCover,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(CcDims.rList),
                 child: NetThumbnail(
-                  url: thumbAt(context, r.thumbUrl, _shelfCover),
-                  width: _shelfCover,
-                  height: _shelfCover,
+                  url: thumbAt(context, r.thumbUrl, _releaseCover),
+                  width: _releaseCover,
+                  height: _releaseCover,
                   icon: Icons.album_rounded,
                 ),
               ),
@@ -265,6 +276,12 @@ class _ReleaseTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.bodySmall,
+              ),
+              Text(
+                meta,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.bodySmall?.copyWith(color: r.isNew ? context.cc.accentSoft : null),
               ),
             ],
           ),

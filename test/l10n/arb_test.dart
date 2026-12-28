@@ -49,7 +49,6 @@ const _sameAsItalian = {
   'podcastGenreGovernment',
   'speakerNo',
   'recogSrcVideo',
-  'releaseAlbumYear',
   'releaseAlbumPlain',
   'settingsPageBackup',
   'settingsSearchTry1', // «tema» in es, pt
@@ -74,7 +73,6 @@ const _sameAsItalian = {
   'downloadRateKb',
   'downloadRateMb',
   'durationMinutes',
-  'exportFormatJson',
   'fieldAlbum',
   'fieldArtist',
   'jamHostTag',
