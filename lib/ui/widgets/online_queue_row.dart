@@ -28,10 +28,15 @@ class SuggestedMarker extends StatelessWidget {
       children: [
         Icon(Icons.cloud_outlined, size: 14, color: cc.accentText),
         const SizedBox(width: CcDims.gap4),
-        Text(
-          context.l10n.suggestedBadge,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: cc.accentText),
+        // Loose in a min Row: also safe where the marker has no width limit (the queue).
+        Flexible(
+          child: Text(
+            context.l10n.suggestedBadge,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: cc.accentText),
+          ),
         ),
       ],
     );

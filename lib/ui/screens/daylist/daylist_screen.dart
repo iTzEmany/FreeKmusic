@@ -59,11 +59,20 @@ Widget _settingsButton(BuildContext context) => IconButton(
 
 /// The daylist of the current slot: the collection header, when it changes next
 /// and the songs (suggested ones marked as elsewhere); else why there is none.
-class DaylistScreen extends ConsumerWidget {
+class DaylistScreen extends ConsumerStatefulWidget {
   const DaylistScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DaylistScreen> createState() => _DaylistScreenState();
+}
+
+class _DaylistScreenState extends ConsumerState<DaylistScreen> {
+  /// The error «Riprova» was tapped on: while it is still loading, the skeleton shows.
+  /// An automatic retry brings another error, so it never flickers.
+  Object? _retried;
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final async = ref.watch(daylistProvider);
     final d = ref.watch(daylistVisibleProvider);
@@ -73,15 +82,21 @@ class DaylistScreen extends ConsumerWidget {
         AppLog.w('daylist: reload failed', next.error, next.stackTrace);
       }
     });
-    if (d != null && !d.result.tooFew && d.result.items.isNotEmpty) return _DaylistPage(d);
+    if (d != null && !d.result.tooFew && d.result.items.isNotEmpty) {
+      // The menu runs on this context and ref: the page may be gone when an entry is tapped.
+      return _DaylistPage(d, onMenu: () => _menu(context, ref, d));
+    }
     final Widget body;
     if (d != null) {
       body = _empty(context, l.daylistFewTitle(daylistSlotName(l, d.slotIndex)), l.daylistFewHelp(kDaylistMinTracks));
-    } else if (async.hasError) {
+    } else if (async.hasError && !(async.isLoading && identical(async.error, _retried))) {
       body = LoadError(
         async.error!,
         async.stackTrace!,
-        onRetry: () => ref.invalidate(daylistProvider),
+        onRetry: () {
+          setState(() => _retried = async.error);
+          ref.invalidate(daylistProvider);
+        },
         secondaryLabel: l.daylistSettingsOpen,
         onSecondary: () => _openSettings(context),
       );
@@ -106,94 +121,6 @@ class DaylistScreen extends ConsumerWidget {
     actionLabel: context.l10n.daylistSettingsOpen,
     onAction: () => _openSettings(context),
   );
-}
-
-class _DaylistPage extends ConsumerWidget {
-  const _DaylistPage(this.d);
-
-  final DaylistState d;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final r = d.result;
-    final rules = ref.watch(genreRulesProvider).value ?? const {};
-    final actions = ref.read(daylistActionsProvider);
-    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
-    final picking = ref.watch(selectionProvider(_selectionKey).select((s) => s.active));
-    final own = <Track>[for (final i in r.items) ?i.track];
-    final selection = RowSelection(listKey: _selectionKey, visibleIds: [for (final t in own) t.id]);
-    final suggested = r.items.length - own.length;
-    // Unknown lengths add nothing.
-    final durationMs = r.items.fold<int>(
-      0,
-      (a, i) => a + (i.track != null ? playedDurationMs(i.track!) : i.suggestion!.result.duration?.inMilliseconds ?? 0),
-    );
-    final extra = [
-      if (suggested > 0) l.daylistSuggestedCount(suggested),
-      // D-473: fewer than 50 songs says so under the title.
-      if (r.isShort) l.daylistShortNote(r.items.length),
-    ].join('\n');
-    final coverKeys = playlistCoverKeys(null, [for (final t in own) t.coverKey]);
-    final extent = trackRowExtentOf(context, compact);
-
-    return SelectionScope(
-      listKey: _selectionKey,
-      visibleIds: selection.visibleIds,
-      child: CollectionScaffold(
-        selectionBar: SelectionBarSlot(listKey: _selectionKey, tracks: own),
-        title: l.daylistTitle,
-        pinnedTitle: true,
-        name: daylistName(l, d.slotIndex, r.genres, rules),
-        cover: (s) => PlaylistCover(size: s, coverKeys: coverKeys, radius: CcDims.rGrid),
-        meta: collectionMeta(l, tracks: r.items.length, durationMs: durationMs),
-        extra: extra.isEmpty ? null : extra,
-        onPlay: () => actions.play(),
-        shuffleIds: [for (final t in own) t.id],
-        shuffleKey: daylistListKey,
-        shufflePlus: false,
-        scrollerCount: r.items.length,
-        menu: IconButton(
-          key: const ValueKey('daylist-more'),
-          tooltip: CatalogAction.more.label(l),
-          icon: Icon(CatalogAction.more.icon),
-          onPressed: () => _menu(context, ref, d),
-        ),
-        barActions: [_settingsButton(context)],
-        slivers: [
-          SliverToBoxAdapter(child: _NextChange(d.slotIndex)),
-          TrackTableHeaderSliver(compact: compact),
-          SliverList.builder(
-            itemCount: r.items.length,
-            itemBuilder: (_, i) {
-              final item = r.items[i];
-              final track = item.track;
-              void play() => actions.play(startIndex: i);
-              if (track == null) {
-                return _SuggestedRow(item.suggestion!.result, number: i + 1, picking: picking, onPlay: play);
-              }
-              return SizedBox(
-                height: extent,
-                child: LayoutBuilder(
-                  builder: (context, box) => LiveTrackRow(
-                    track: track,
-                    compact: compact,
-                    selection: selection,
-                    index: i + 1,
-                    artistColumn: true,
-                    // The wide table has a column for the length; a narrow row says it after the artist.
-                    subtitleSuffix: trackRowWide(context, box.maxWidth) ? null : formatDuration(playedDurationMs(track)),
-                    keepSuffix: true,
-                    onTap: play,
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _menu(BuildContext context, WidgetRef ref, DaylistState d) =>
       showCcActionSheet<String>(
@@ -255,6 +182,95 @@ class _DaylistPage extends ConsumerWidget {
         onPressed: () => nav.push(
           MaterialPageRoute<void>(builder: (_) => PlaylistDetailScreen(playlist: playlist)),
         ),
+      ),
+    );
+  }
+}
+
+class _DaylistPage extends ConsumerWidget {
+  const _DaylistPage(this.d, {required this.onMenu});
+
+  final DaylistState d;
+  final VoidCallback onMenu;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final r = d.result;
+    final rules = ref.watch(genreRulesProvider).value ?? const {};
+    final actions = ref.read(daylistActionsProvider);
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
+    final picking = ref.watch(selectionProvider(_selectionKey).select((s) => s.active));
+    final own = <Track>[for (final i in r.items) ?i.track];
+    final selection = RowSelection(listKey: _selectionKey, visibleIds: [for (final t in own) t.id]);
+    final suggested = r.items.length - own.length;
+    // Unknown lengths add nothing.
+    final durationMs = r.items.fold<int>(
+      0,
+      (a, i) => a + (i.track != null ? playedDurationMs(i.track!) : i.suggestion!.result.duration?.inMilliseconds ?? 0),
+    );
+    final extra = [
+      if (suggested > 0) l.daylistSuggestedCount(suggested),
+      // D-473: fewer than 50 songs says so under the title.
+      if (r.isShort) l.daylistShortNote(r.items.length),
+    ].join('\n');
+    final coverKeys = playlistCoverKeys(null, [for (final t in own) t.coverKey]);
+    final extent = trackRowExtentOf(context, compact);
+
+    return SelectionScope(
+      listKey: _selectionKey,
+      visibleIds: selection.visibleIds,
+      child: CollectionScaffold(
+        selectionBar: SelectionBarSlot(listKey: _selectionKey, tracks: own),
+        title: l.daylistTitle,
+        pinnedTitle: true,
+        name: daylistName(l, d.slotIndex, r.genres, rules),
+        cover: (s) => PlaylistCover(size: s, coverKeys: coverKeys, radius: CcDims.rGrid),
+        meta: collectionMeta(l, tracks: r.items.length, durationMs: durationMs),
+        extra: extra.isEmpty ? null : extra,
+        onPlay: () => actions.play(),
+        shuffleIds: [for (final t in own) t.id],
+        shuffleKey: daylistListKey,
+        shufflePlus: false,
+        scrollerCount: r.items.length,
+        menu: IconButton(
+          key: const ValueKey('daylist-more'),
+          tooltip: CatalogAction.more.label(l),
+          icon: Icon(CatalogAction.more.icon),
+          onPressed: onMenu,
+        ),
+        barActions: [_settingsButton(context)],
+        slivers: [
+          SliverToBoxAdapter(child: _NextChange(d.slotIndex)),
+          TrackTableHeaderSliver(compact: compact),
+          SliverList.builder(
+            itemCount: r.items.length,
+            itemBuilder: (_, i) {
+              final item = r.items[i];
+              final track = item.track;
+              void play() => actions.play(startIndex: i);
+              if (track == null) {
+                return _SuggestedRow(item.suggestion!.result, number: i + 1, picking: picking, onPlay: play);
+              }
+              return SizedBox(
+                height: extent,
+                child: LayoutBuilder(
+                  builder: (context, box) => LiveTrackRow(
+                    track: track,
+                    compact: compact,
+                    selection: selection,
+                    index: i + 1,
+                    artistColumn: true,
+                    // The wide table has a column for the length; a narrow row says it after the artist.
+                    subtitleSuffix: trackRowWide(context, box.maxWidth) ? null : formatDuration(playedDurationMs(track)),
+                    keepSuffix: true,
+                    onTap: play,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
