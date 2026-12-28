@@ -3,22 +3,17 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
-import 'library_queries.dart' show albumCoverSql;
+import 'library_queries.dart' show LibraryQueries, albumCoverSql;
 import 'stats_models.dart';
 import 'track_kinds.dart';
 import '../../core/app_log.dart';
+import '../../core/artist_credits.dart';
 import '../../core/artist_key.dart';
 import '../../core/clock.dart';
 
 export 'stats_models.dart';
 
 final _listenKinds = listenKinds.join(',');
-
-/// The artist key in SQL. The characters are those of Dart's `trim()`
-/// ([_artistKey]); SQLite's own takes spaces only.
-const _artistKeySql =
-    'lower(trim(artist, char(9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,'
-    '8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)))';
 
 /// [StatsQueries.listensSince]. `CROSS JOIN` fixes the order: the period first
 /// through `plays_at`; left to itself the planner starts from `tracks`.
@@ -28,7 +23,7 @@ final listensSinceSql =
     'WHERE p.played_at >= ? AND ${libraryRowSql('t')} AND t.missing = 0 AND t.ignored = 0';
 
 /// Aggregates over the listening history (`plays`), all in SQL. Artists and
-/// albums are grouped as the library does: by the lower-cased trimmed artist
+/// albums are grouped as the library does: by each credited artist
 /// and by `albumKey`, not by the raw tag text.
 class StatsQueries {
   StatsQueries(this._db);
@@ -96,13 +91,16 @@ class StatsQueries {
   }
 
   /// The artist keys of the whole library, as the rankings write them.
-  Future<Set<String>> artistKeys() async => {
-    for (final r in await _q(
-      'SELECT DISTINCT $_artistKeySql AS k FROM tracks WHERE artist IS NOT NULL',
-      const [],
-    ))
-      r.read<String>('k'),
-  };
+  Future<Set<String>> artistKeys() async {
+    final rows = await _q('SELECT DISTINCT artist FROM tracks WHERE artist IS NOT NULL', const []);
+    final all = [for (final r in rows) r.read<String>('artist')];
+    final credits = await LibraryQueries(_db).libraryCredits();
+    return {
+      for (final a in all)
+        for (final name in credits.namesOf(a))
+          if (name.isNotEmpty) creditKey(name),
+    };
+  }
 
   Future<PeriodStats> period(StatsPeriod p, {int top = 10}) async {
     final range = [Variable.withInt(p.startMs), Variable.withInt(p.endMs)];
@@ -134,6 +132,7 @@ class StatsQueries {
       return m != 0 ? m : a.id.compareTo(b.id);
     }
 
+    final credits = await LibraryQueries(_db).libraryCredits();
     final artistGroups = <String, ({int n, int ms, int tracks, String? name})>{};
     final albumGroups =
         <String, ({int n, int ms, int tracks, String? name, String? artist})>{};
@@ -153,14 +152,16 @@ class StatsQueries {
         if (best.length > top) best.removeLast();
       }
       final artist = d['artist'] as String?;
-      final key = _artistKey(artist);
-      if (key.isNotEmpty) {
+      // A duet is a listen of each.
+      for (final name in artist == null ? const <String>[] : credits.namesOf(artist)) {
+        final key = creditKey(name);
+        if (key.isEmpty) continue;
         final cur = artistGroups[key];
         artistGroups[key] = (
           n: (cur?.n ?? 0) + n,
           ms: (cur?.ms ?? 0) + ms,
           tracks: (cur?.tracks ?? 0) + 1,
-          name: _minText(cur?.name, artist),
+          name: _minText(cur?.name, name),
         );
       }
       final album = d['album'] as String?;
@@ -230,21 +231,10 @@ class StatsQueries {
             .toList();
     // The artist's cover is the library's: the one most present among the
     // artist's tracks (ties by key).
-    final artistCover = <String, ({String cover, int n})>{};
-    if (artistEntries.isNotEmpty) {
-      for (final r in await _q(
-        'SELECT $_artistKeySql AS k, cover_key, SUM(cover_source < 2) AS n FROM tracks '
-        'WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()} AND cover_key IS NOT NULL '
-        'AND $_artistKeySql IN (${List.filled(artistEntries.length, '?').join(',')}) '
-        'GROUP BY k, cover_key ORDER BY k, n DESC, cover_key',
-        [for (final e in artistEntries) Variable.withString(e.key)],
-      )) {
-        artistCover.putIfAbsent(
-          r.read<String>('k'),
-          () => (cover: r.read<String>('cover_key'), n: r.read<int>('n')),
-        );
-      }
-    }
+    final artistCover = {
+      if (artistEntries.isNotEmpty)
+        for (final a in await LibraryQueries(_db).artists()) a.key: a.coverKey,
+    };
     final topArtists = [
       for (final e in artistEntries)
         RankedItem(
@@ -252,7 +242,7 @@ class StatsQueries {
           name: e.value.name,
           plays: e.value.n,
           playedMs: e.value.ms,
-          coverKey: artistCover[e.key]?.cover,
+          coverKey: artistCover[e.key],
           distinctTracks: e.value.tracks,
         ),
     ];
@@ -406,8 +396,8 @@ class StatsQueries {
     ];
   }
 
-  /// The [limit] artists listened to most since [from], by main artist
-  /// (`artistKey`, as the library names them). The
+  /// The [limit] artists listened to most since [from], each credited artist
+  /// (as the library splits them) keyed by `artistKey`. The
   /// measure is the time really played (listens break ties); a history that
   /// has no listens at all falls back to the sum of `play_count`.
   Future<List<ListenedArtist>> topArtistsSince(
@@ -432,22 +422,24 @@ class StatsQueries {
             'AND ${statsIncludedSql()} GROUP BY artist',
             const [],
           );
+    final credits = await LibraryQueries(_db).libraryCredits();
     final groups = <String, ({String name, int n, int ms, int best})>{};
     for (final r in rows) {
-      final artist = (r.data['artist']! as String).trim();
-      final main = extractPrimaryArtist(artist);
-      final key = artistKey(artist);
-      if (key.isEmpty) continue;
       final n = (r.data['n'] as int?) ?? 0, ms = (r.data['ms'] as int?) ?? 0;
-      final cur = groups[key];
-      // The spelling shown is the one most listened to.
-      final better = cur == null || n > cur.best;
-      groups[key] = (
-        name: better ? main : cur.name,
-        n: (cur?.n ?? 0) + n,
-        ms: (cur?.ms ?? 0) + ms,
-        best: better ? n : cur.best,
-      );
+      // Each credited artist once, also when two share a main name.
+      final named = {for (final name in credits.namesOf(r.data['artist']! as String)) artistKey(name): name};
+      for (final MapEntry(:key, value: name) in named.entries) {
+        if (key.isEmpty) continue;
+        final cur = groups[key];
+        // The spelling shown is the one most listened to.
+        final better = cur == null || n > cur.best;
+        groups[key] = (
+          name: better ? name : cur.name,
+          n: (cur?.n ?? 0) + n,
+          ms: (cur?.ms ?? 0) + ms,
+          best: better ? n : cur.best,
+        );
+      }
     }
     final out =
         [
@@ -470,17 +462,6 @@ class ListenedArtist {
   /// `matchKey` of the main artist's name.
   final String key, name;
   final int plays, playedMs;
-}
-
-/// The artist key of the library: lower-cased (ASCII only, as SQLite's
-/// `lower()`) and trimmed; empty for no artist.
-String _artistKey(String? artist) {
-  final t = (artist ?? '').trim();
-  final b = StringBuffer();
-  for (final c in t.codeUnits) {
-    b.writeCharCode(c >= 65 && c <= 90 ? c + 32 : c);
-  }
-  return b.toString();
 }
 
 /// The smaller of two texts (SQLite's `MIN()`, which the old query used), null

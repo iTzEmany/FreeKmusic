@@ -135,41 +135,44 @@ List<Widget> historyDaySlivers(
                   ),
           ),
         ),
-        SliverFixedExtentList.builder(
-          itemExtent: extent,
-          itemCount: runs.length,
-          itemBuilder: (context, i) {
-            final run = runs[i];
-            final ids = [for (final e in run) e.play.id];
-            TrackAction action(String label, String note, List<int> ids) =>
-                TrackAction(Icons.delete_outline_rounded, label, () async => onRemove(ids), note: note);
-            return MetaData(
-              metaData: day,
-              child: LiveTrackRow(
-                track: run.first.track,
-                compact: compact,
-                highlight: query.isEmpty ? null : query,
-                subtitleSuffix: time.format(run.first.at),
-                keepSuffix: true,
-                times: run.length,
-                extra: run.length == 1
-                    ? [action(l.historyRemove, l.historyRemoveNote, ids)]
-                    : [
-                        action(l.historyRemoveOne, l.historyRemoveNote, [ids.first]),
-                        action(l.historyRemoveAll(run.length), l.historyRemoveAllNote, ids),
-                      ],
-                onTap: () async {
-                  try {
-                    await ref.read(playerControllerProvider).playFromList(
-                        queue, from + i, context: const PlayContext(PlayContextKind.library));
-                  } on Object catch (e, st) {
-                    AppLog.e('history: play failed', e, st);
-                    if (context.mounted) showMsg(context, l.historyActionFailed);
-                  }
-                },
-              ),
-            );
-          },
+        // Under the day's title, and the calendar above it.
+        SliverClipRect(
+          sliver: SliverFixedExtentList.builder(
+            itemExtent: extent,
+            itemCount: runs.length,
+            itemBuilder: (context, i) {
+              final run = runs[i];
+              final ids = [for (final e in run) e.play.id];
+              TrackAction action(String label, String note, List<int> ids) =>
+                  TrackAction(Icons.delete_outline_rounded, label, () async => onRemove(ids), note: note);
+              return MetaData(
+                metaData: day,
+                child: LiveTrackRow(
+                  track: run.first.track,
+                  compact: compact,
+                  highlight: query.isEmpty ? null : query,
+                  subtitleSuffix: time.format(run.first.at),
+                  keepSuffix: true,
+                  times: run.length,
+                  extra: run.length == 1
+                      ? [action(l.historyRemove, l.historyRemoveNote, ids)]
+                      : [
+                          action(l.historyRemoveOne, l.historyRemoveNote, [ids.first]),
+                          action(l.historyRemoveAll(run.length), l.historyRemoveAllNote, ids),
+                        ],
+                  onTap: () async {
+                    try {
+                      await ref.read(playerControllerProvider).playFromList(
+                          queue, from + i, context: const PlayContext(PlayContextKind.library));
+                    } on Object catch (e, st) {
+                      AppLog.e('history: play failed', e, st);
+                      if (context.mounted) showMsg(context, l.historyActionFailed);
+                    }
+                  },
+                ),
+              );
+            },
+          ),
         ),
       ],
     ));

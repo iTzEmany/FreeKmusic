@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'track_kinds.dart';
+import '../../core/artist_credits.dart';
 import '../../core/text_utils.dart';
 import '../../l10n/genre_names.dart' show genreIdsNamed;
 import '../../core/genres/genre_table.dart';
@@ -75,12 +76,26 @@ class FilterCountsRepository {
     return [for (final r in rows) ValueCount(r.read<String>('v'), r.read<int>('n'))];
   }
 
-  // `artista:"X"` is TRIM(artist) COLLATE NOCASE = X.
-  Future<List<ValueCount>> _artists() => _grouped(
-        "SELECT MIN(trim(t.artist)) AS v, COUNT(*) AS n FROM tracks t WHERE $_visible "
-        "AND trim(COALESCE(t.artist, '')) <> '' GROUP BY trim(t.artist) COLLATE NOCASE",
-        {_db.tracks},
-      );
+  // `artista:"X"` takes the tracks crediting X, alone or with others.
+  Future<List<ValueCount>> _artists() async {
+    final rows = await _grouped(
+      "SELECT t.artist AS v, COUNT(*) AS n FROM tracks t WHERE $_visible "
+      "AND trim(COALESCE(t.artist, '')) <> '' GROUP BY t.artist",
+      {_db.tracks},
+    );
+    final credits = LibraryCredits([for (final r in rows) r.value]);
+    final byKey = <String, ValueCount>{};
+    for (final r in rows) {
+      for (final name in credits.namesOf(r.value)) {
+        final cur = byKey[creditKey(name)];
+        byKey[creditKey(name)] = ValueCount(
+          cur != null && cur.value.compareTo(name) < 0 ? cur.value : name,
+          (cur?.count ?? 0) + r.count,
+        );
+      }
+    }
+    return byKey.values.toList();
+  }
 
   // `artistaalbum:"X"` is TRIM(album_artist) COLLATE NOCASE = X.
   Future<List<ValueCount>> _albumArtists() => _grouped(

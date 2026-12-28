@@ -7,6 +7,7 @@ import '../../../data/repositories/track_kinds.dart' show kStreamKind;
 import '../../../l10n/genre_names.dart';
 import '../../../providers/genre_list_providers.dart';
 import '../../widgets/action_catalog.dart';
+import '../../widgets/clip_under_pinned.dart';
 import '../../widgets/play_buttons.dart';
 import '../../widgets/shuffle_button.dart';
 import 'genre_manage.dart';
@@ -319,78 +320,73 @@ class _GenreScreenState extends ConsumerState<GenreScreen> {
           normal: _bar(title, genre, style, streams),
         ),
         body: PageFrame.list(
-          child: Stack(
-            children: [
-              CustomScrollView(
-                controller: _scroll,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: _Head(
-                      meta: genre == null
-                          ? '${l.tracksCount(count)}. ${l.genreNoneHelp}'
-                          : total == 0
-                          ? l.tracksCount(count)
-                          : l.genreShareOfLibrary(l.tracksCount(count), (count * 100 / total).round().clamp(1, 100)),
-                      // The filtered list, plus the suggested songs that have arrived: the search only narrows the rows.
-                      onPlay: () => ctrl.playMixed(itemsOf(tracks, arrived), context: ctx, listKey: shuffleKey),
-                      shuffle: ShufflePill(ids: shuffleIds, listKey: shuffleKey),
-                    ),
-                  ),
-                  // Keyed and always three: a sliver that comes and goes would remount the rows below.
-                  rows.isNotEmpty && !open ? _mark() : const SliverToBoxAdapter(child: SizedBox.shrink()),
-                  SliverToBoxAdapter(child: rows.isEmpty ? const SizedBox.shrink() : styles(open, _toggle)),
-                  rows.isNotEmpty && open ? _mark() : const SliverToBoxAdapter(child: SizedBox.shrink()),
-                  if (_searching)
-                    PageSearchSliver(
-                      child: PageSearchBar(controller: _search, name: title, onQuery: (v) => setState(() => _text = v)),
-                    )
-                  else
-                    const SliverToBoxAdapter(child: SizedBox.shrink()),
-                  SliverToBoxAdapter(
-                    child: SortBar(
-                      countLabel: l.tracksCount(shown.length),
-                      screen: ListScreen.genre,
-                      sort: ref.watch(listSortProvider(ListScreen.genre)),
-                      onChanged: ref.read(listSortProvider(ListScreen.genre).notifier).set,
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: plus && !searching && mix.off == null && !nothingFound ? const _MixOnNotice() : const SizedBox.shrink(),
-                  ),
-                  if (searching && shown.isEmpty)
-                    SliverToBoxAdapter(
-                      child: NoResultsState(
-                        query: _text,
-                        onClear: () {
-                          _search.clear();
-                          setState(() => _text = '');
-                        },
-                      ),
-                    ),
-                  SliverFixedExtentList.builder(
-                    itemCount: shown.length,
-                    itemExtent: trackRowExtentOf(context, compact),
-                    itemBuilder: (_, i) => LiveTrackRow(
-                      track: shown[i],
-                      compact: compact,
-                      selection: selection,
-                      onTap: () => ctrl.playMixed(rowItems, index: i, context: ctx, listKey: shuffleKey),
-                    ),
-                  ),
-                  if (!searching) ..._suggested(suggestions, mix, compact, nothingFound),
-                  SliverToBoxAdapter(child: SizedBox(height: CcDims.gap24 + context.dockInset)),
-                ],
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
+          child: CustomScrollView(
+            controller: _scroll,
+            slivers: [
+              PinnedOverlaySliver(
                 child: _pinned(hidden: _searching || rows.isEmpty || (open && style == null), () {
                   // The block opens where it lives: at the top.
                   if (!open) _toggle();
                   _scroll.jumpTo(0);
                 }, styles),
               ),
+              ...clipUnderPinned([
+                SliverToBoxAdapter(
+                  child: _Head(
+                    meta: genre == null
+                        ? '${l.tracksCount(count)}. ${l.genreNoneHelp}'
+                        : total == 0
+                        ? l.tracksCount(count)
+                        : l.genreShareOfLibrary(l.tracksCount(count), (count * 100 / total).round().clamp(1, 100)),
+                    // The filtered list, plus the suggested songs that have arrived: the search only narrows the rows.
+                    onPlay: () => ctrl.playMixed(itemsOf(tracks, arrived), context: ctx, listKey: shuffleKey),
+                    shuffle: ShufflePill(ids: shuffleIds, listKey: shuffleKey),
+                  ),
+                ),
+                // Keyed and always three: a sliver that comes and goes would remount the rows below.
+                rows.isNotEmpty && !open ? _mark() : const SliverToBoxAdapter(child: SizedBox.shrink()),
+                SliverToBoxAdapter(child: rows.isEmpty ? const SizedBox.shrink() : styles(open, _toggle)),
+                rows.isNotEmpty && open ? _mark() : const SliverToBoxAdapter(child: SizedBox.shrink()),
+                if (_searching)
+                  PageSearchSliver(
+                    child: PageSearchBar(controller: _search, name: title, onQuery: (v) => setState(() => _text = v)),
+                  )
+                else
+                  const SliverToBoxAdapter(child: SizedBox.shrink()),
+                SliverToBoxAdapter(
+                  child: SortBar(
+                    countLabel: l.tracksCount(shown.length),
+                    screen: ListScreen.genre,
+                    sort: ref.watch(listSortProvider(ListScreen.genre)),
+                    onChanged: ref.read(listSortProvider(ListScreen.genre).notifier).set,
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: plus && !searching && mix.off == null && !nothingFound ? const _MixOnNotice() : const SizedBox.shrink(),
+                ),
+                if (searching && shown.isEmpty)
+                  SliverToBoxAdapter(
+                    child: NoResultsState(
+                      query: _text,
+                      onClear: () {
+                        _search.clear();
+                        setState(() => _text = '');
+                      },
+                    ),
+                  ),
+                SliverFixedExtentList.builder(
+                  itemCount: shown.length,
+                  itemExtent: trackRowExtentOf(context, compact),
+                  itemBuilder: (_, i) => LiveTrackRow(
+                    track: shown[i],
+                    compact: compact,
+                    selection: selection,
+                    onTap: () => ctrl.playMixed(rowItems, index: i, context: ctx, listKey: shuffleKey),
+                  ),
+                ),
+                if (!searching) ..._suggested(suggestions, mix, compact, nothingFound),
+                SliverToBoxAdapter(child: SizedBox(height: CcDims.gap24 + context.dockInset)),
+              ]),
             ],
           ),
         ),

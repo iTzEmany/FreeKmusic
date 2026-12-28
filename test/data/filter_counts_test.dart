@@ -44,7 +44,8 @@ void main() {
 
   test('artists: exact spelling (case folded), hidden out; every count is what the rule selects', () async {
     final artists = await repo.counts(FilterList.artists);
-    expect(artists, [const ValueCount('Édith', 1), const ValueCount('Queen', 1), const ValueCount('queen feat. Bowie', 1)]);
+    // The duet counts for both.
+    expect(artists, [const ValueCount('Queen', 2), const ValueCount('Bowie', 1), const ValueCount('Édith', 1)]);
     final tracks = TrackRepository(db);
     for (final v in artists) {
       final n = await tracks.countByRules(parseRules('artista:"${v.value}",').expr);

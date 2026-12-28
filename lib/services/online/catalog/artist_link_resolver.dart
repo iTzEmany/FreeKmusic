@@ -1,3 +1,4 @@
+import '../../../core/artist_credits.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/library_queries.dart';
 import '../../../data/repositories/track_kinds.dart';
@@ -22,18 +23,13 @@ bool Function(String) isLibraryArtistIn(List<ArtistSummary> artists) {
   return (name) => keys.contains(name.trim().toLowerCase());
 }
 
-/// The artists of a credit line, with their original separators. A credit that
-/// is itself a library artist stays one name only when it has no comma and no
-/// feat./ft. («AC/DC», «Simon & Garfunkel») and not every piece is a library artist.
+/// The artists of a credit line, with their original separators: split as the
+/// library list splits them; with no library to ask, at every separator.
 List<ArtistName> creditedArtists(String credit,
     {bool Function(String name)? isLibraryArtist}) {
-  final parts = splitArtists(credit);
-  if (isLibraryArtist != null &&
-      isLibraryArtist(credit) &&
-      !RegExp(r',|\b(feat|ft)\b', caseSensitive: false).hasMatch(credit) &&
-      !parts.every((p) => isLibraryArtist(p.name))) {
-    return [ArtistName(credit.trim())];
-  }
+  final parts = isLibraryArtist == null
+      ? splitArtists(credit)
+      : splitCredit(credit, isArtist: isLibraryArtist, wholeWhenUnknown: false);
   return [for (final a in parts) ArtistName(a.name, sep: a.sep)];
 }
 

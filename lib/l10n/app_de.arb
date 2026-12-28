@@ -6913,5 +6913,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistMoodInherited": "Von {genre} übernommen",
+  "@daylistMoodInherited": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistMoodRestore": "Standardwerte"
 }

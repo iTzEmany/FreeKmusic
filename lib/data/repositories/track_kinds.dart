@@ -56,6 +56,10 @@ String libraryRowSql([String? alias, LibraryFilter filter = LibraryFilter.all]) 
   };
 }
 
+/// Every distinct artist credit of the visible library, as column `a` (what `LibraryCredits` is built from).
+String libraryCreditsSql() =>
+    "SELECT DISTINCT COALESCE(artist, '') AS a FROM tracks WHERE missing = 0 AND ignored = 0 AND ${libraryRowSql()}";
+
 /// The filter on top of Brani, Album and Artisti (D-596): every library row, only the files, only the saved streams.
 enum LibraryFilter { all, device, stream }
 

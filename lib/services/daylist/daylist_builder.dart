@@ -16,92 +16,13 @@ import '../shuffle_plus/suggestion_pool.dart'
     show SuggestionCandidate, suggestionArtistKey;
 import '../../core/tags/tag_reader.dart' show splitGenres;
 import '../../data/repositories/genre_pick_repository.dart' show ShownGenre;
+import 'daylist_genres.dart';
+import 'daylist_models.dart';
 import 'daylist_taste.dart';
 import '../../core/daylist/daylist_slots.dart';
 import '../../core/daylist/mood_table.dart';
 
-typedef DaylistPlay = ({int trackId, DateTime playedAt});
-
-/// Suggestions of the radios of [seeds]: at most [want], each only if
-/// [accept] says so (it is applied before a row counts, see RadioFill.take).
-typedef DaylistSuggest = Stream<SuggestionCandidate> Function(
-  List<Track> seeds,
-  int want,
-  bool Function(SuggestionCandidate c) accept,
-  bool Function(String videoId) inQueue,
-);
-
-class DaylistInputs {
-  DaylistInputs({
-    required this.config,
-    required this.moods,
-    required this.now,
-    required this.random,
-    required this.library,
-    required this.plays,
-    this.suggest,
-    this.genresOfSuggestion,
-    this.genresOf,
-    this.picks = const {},
-    this.recent = const [],
-  });
-
-  final DaylistConfig config;
-  final MoodTable moods;
-  final DateTime Function() now;
-  final Random random;
-  final List<Track> library;
-  final List<DaylistPlay> plays;
-  final DaylistSuggest? suggest;
-
-  /// Genres of a suggested song when the caller knows them; by default those
-  /// of the library songs by the same artist (none if the artist is unknown).
-  final Iterable<String> Function(SuggestionCandidate c)? genresOfSuggestion;
-
-  /// Genres per library track id (track_genres); a track missing here or with
-  /// an empty list uses its `genre` tag.
-  final Map<int, List<String>>? genresOf;
-
-  /// The computed genre and style by track id (phase 273), read with the tags.
-  final Map<int, ShownGenre> picks;
-
-  /// Own track ids of the last daylists, newest first (DaylistStore.recent).
-  final List<Set<int>> recent;
-}
-
-/// One row of the daylist: a library track or a suggested song.
-class DaylistItem {
-  const DaylistItem.own(Track this.track) : suggestion = null;
-  const DaylistItem.suggested(SuggestionCandidate this.suggestion)
-    : track = null;
-
-  final Track? track;
-  final SuggestionCandidate? suggestion;
-}
-
-/// The daylist of a slot. [genres] (at most 3, most present first) and
-/// [slotIndex] make the name: the UI joins the slot name and the genres.
-/// [tooFew] (D-473): fewer than [DaylistBuilder.minTracks] songs, no daylist
-/// ([items] is empty). [isShort]: created, but with fewer than 50 songs.
-class DaylistResult {
-  const DaylistResult({
-    required this.slotIndex,
-    required this.items,
-    required this.genres,
-    required this.tooFew,
-    this.off = false,
-  });
-
-  final int slotIndex;
-  final List<DaylistItem> items;
-  final List<String> genres;
-  final bool tooFew;
-
-  /// The slot is switched off: nothing was built ([tooFew] is true too).
-  final bool off;
-
-  bool get isShort => !tooFew && items.length < DaylistBuilder.size;
-}
+export 'daylist_models.dart';
 
 /// What the pure part of the builder works out (ranking, seeds, candidates):
 /// plain data, so it can be made in an isolate (see [DaylistBuilder.planInIsolate])
@@ -116,6 +37,8 @@ class DaylistPlan {
     this.candidates = const [],
     this.extra = const [],
     this.genreOf = const {},
+    this.shownOf = const {},
+    this.artistShown = const {},
     this.artistGenres = const {},
     this.libraryKeys = const {},
     this.spelled = const {},
@@ -126,7 +49,10 @@ class DaylistPlan {
   final MoodTable moods;
   final bool off;
   final List<Track> seeds, candidates, extra;
+  /// Tags by track, for suggestions; [shownOf] is what each song shows.
   final Map<int, List<String>> genreOf;
+  final Map<int, List<GenreShown>> shownOf;
+  final Map<String, Set<GenreShown>> artistShown;
   final Map<String, Set<String>> artistGenres;
   final Set<String> libraryKeys;
   final Map<String, String> spelled;
@@ -146,8 +72,8 @@ class DaylistPlan {
 }
 
 class DaylistBuilder {
-  static const size = 50;
-  static const minTracks = 15;
+  static const size = kDaylistSize;
+  static const minTracks = kDaylistMinTracks;
   static const _seedCount = 5;
 
   /// Seeds are drawn among this many top songs, so the radio is not always
@@ -171,7 +97,6 @@ class DaylistBuilder {
   /// reuses little more than it must.
   static const _recentPenalty = [0.002, 0.1, 0.3, 0.55, 0.8];
   static const _minGenres = 3;
-  static const _maxNameGenres = 3;
 
   /// Genres of a tag value like «Rock; Pop»: normalized with [matchKey].
   static List<String> genresOf(String? tag) => [
@@ -261,6 +186,11 @@ class DaylistBuilder {
         },
     };
     final taste = {for (final t in library) t.id: tasteOf(genreOf[t.id]!, picks[t.id], moods)};
+    final canonical = canonicalGenreKeys(picks.values);
+    final shownOf = {
+      for (final t in library) t.id: shownGenresOf(picks[t.id], genreOf[t.id]!, canonical),
+    };
+    final artistShown = <String, Set<GenreShown>>{};
     final artistGenres = <String, Set<String>>{};
     final libraryKeys = <String>{};
     final spelled = <String, String>{};
@@ -268,6 +198,7 @@ class DaylistBuilder {
       artistGenres
           .putIfAbsent(artistKey(t.artist), () => {})
           .addAll(taste[t.id]!.genres);
+      artistShown.putIfAbsent(artistKey(t.artist), () => {}).addAll(shownOf[t.id]!);
       libraryKeys.add(_key(t.title, artistKey(t.artist)));
       for (final g in splitGenres([t.genre])) {
         spelled.putIfAbsent(matchKey(g), () => g);
@@ -313,13 +244,13 @@ class DaylistBuilder {
     // Own songs: played here, then the seeds' artists and genres; without
     // history, everything the slot's taste allows.
     final seedArtists = {for (final s in seeds) artistKey(s.artist)};
-    final seedGenres = {for (final s in seeds) ...genreOf[s.id]!};
+    final seedGenres = {for (final s in seeds) for (final g in shownOf[s.id]!) g.genre};
     final playedIds = {for (final t in played) t.id};
     final related = [
       for (final t in overall)
         if (!playedIds.contains(t.id) &&
             (seedArtists.contains(artistKey(t.artist)) ||
-                genreOf[t.id]!.any(seedGenres.contains)))
+                shownOf[t.id]!.any((g) => seedGenres.contains(g.genre))))
           t,
     ];
 
@@ -372,6 +303,8 @@ class DaylistBuilder {
       candidates: candidates,
       extra: _distinct(draw(overall, weight)),
       genreOf: genreOf,
+      shownOf: shownOf,
+      artistShown: artistShown,
       artistGenres: artistGenres,
       libraryKeys: libraryKeys,
       spelled: spelled,
@@ -419,7 +352,7 @@ class DaylistBuilder {
     final own = _pickOwn(
       pl.candidates,
       pl.extra,
-      pl.genreOf,
+      pl.shownOf,
       size - suggested.length,
     );
     final items = _spread(own, suggested);
@@ -434,14 +367,13 @@ class DaylistBuilder {
     return DaylistResult(
       slotIndex: pl.slotIndex,
       items: items,
-      genres: _topGenres([
-        for (final t in own) ...pl.genreOf[t.id]!,
-        for (final c in suggested)
-          // An artist's computed genres filter, but name no daylist: only the tags do.
-          ..._suggestionGenres(pl, genresOfSuggestion, c)
-              .genres
-              .where((g) => genresOfSuggestion != null || pl.spelled.containsKey(g)),
-      ], pl.spelled),
+      genres: [
+        for (final g in daylistNameGenres([
+          for (final t in own) pl.shownOf[t.id]!,
+          for (final c in suggested) _shownOfSuggestion(pl, genresOfSuggestion, c),
+        ]))
+          pl.spelled[g] ?? g,
+      ],
       tooFew: false,
     );
   }
@@ -475,6 +407,20 @@ class DaylistBuilder {
       ],
       inherited: true,
     );
+  }
+
+  /// What a suggestion shows, for the name: like [_suggestionGenres], from the shown genres.
+  Iterable<GenreShown> _shownOfSuggestion(
+    DaylistPlan pl,
+    Iterable<String> Function(SuggestionCandidate c)? own,
+    SuggestionCandidate c,
+  ) {
+    if (own != null) return [for (final g in own(c)) (genre: matchKey(g), style: null)];
+    return pl.artistShown[suggestionArtistKey(c.result)] ??
+        {
+          for (final s in pl.seeds)
+            if (s.title == c.seedTitle) ...pl.shownOf[s.id]!,
+        };
   }
 
   Future<List<SuggestionCandidate>> _suggestions(
@@ -532,7 +478,7 @@ class DaylistBuilder {
   List<Track> _pickOwn(
     List<Track> ranked,
     List<Track> extra,
-    Map<int, List<String>> genreOf,
+    Map<int, List<GenreShown>> shownOf,
     int want,
   ) {
     final chosen = <Track>[];
@@ -542,10 +488,10 @@ class DaylistBuilder {
     for (final t in [...ranked, ...extra]) {
       if (genres.length >= _minGenres || chosen.length >= want) break;
       if (used.contains(t.id)) continue;
-      if (genreOf[t.id]!.any((g) => !genres.contains(g))) {
+      if (shownOf[t.id]!.any((g) => !genres.contains(g.genre))) {
         chosen.add(t);
         used.add(t.id);
-        genres.addAll(genreOf[t.id]!);
+        genres.addAll([for (final g in shownOf[t.id]!) g.genre]);
       }
     }
     for (final t in ranked) {
@@ -569,16 +515,5 @@ class DaylistBuilder {
       );
     }
     return items;
-  }
-
-  /// Up to 3 most present genres, spelled as in the library ([spelled]).
-  List<String> _topGenres(List<String> all, Map<String, String> spelled) {
-    final count = <String, int>{};
-    for (final g in all) {
-      count[g] = (count[g] ?? 0) + 1;
-    }
-    final top = count.keys.toList()
-      ..sort((a, b) => count[b]!.compareTo(count[a]!));
-    return [for (final g in top.take(_maxNameGenres)) spelled[g] ?? g];
   }
 }

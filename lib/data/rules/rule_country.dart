@@ -1,4 +1,6 @@
+import '../../core/artist_credits.dart';
 import '../db/app_database.dart';
+import '../repositories/track_kinds.dart';
 import '../repositories/artist_info_repository.dart';
 import 'rule_ast.dart';
 
@@ -18,6 +20,18 @@ Set<String> countriesOf(RuleExpr e) => switch (e) {
   },
   _ => const {},
 };
+
+/// The names an «artist is» term of the rule asks for.
+Set<String> artistsAsked(RuleExpr e) => switch (e) {
+  RuleAnd(:final terms) => {for (final t in terms) ...artistsAsked(t)},
+  RuleOr(:final left, :final right) => {...artistsAsked(left), ...artistsAsked(right)},
+  RuleNot(:final inner) => artistsAsked(inner),
+  RuleIn(:final field, :final values) when field == RuleField.artist => values.toSet(),
+  _ => const {},
+};
+
+/// Where [countryArtistsOf] puts the spellings crediting the artist [name] (country codes have no «:»).
+String creditedKey(String name) => 'artist:${creditKey(name)}';
 
 /// The distinct non-empty `tracks.artist` spellings, in query order.
 Future<Set<String>> distinctArtists(AppDatabase db) async {
@@ -48,14 +62,27 @@ Future<List<String>> spellingsOf(AppDatabase db, String key) async =>
 /// artist (`ArtistInfoRepository.keyOf`) is stored in `artist_countries` with
 /// that country. The key is a Dart normalisation SQL cannot reproduce, so it is
 /// resolved here over the distinct artists of the library (not per track).
+/// It also holds, under [creditedKey], the spellings crediting each artist of an
+/// «artist is» term («A, B» is both A and B).
 /// Pass the result to `toSql(countryArtists:)`.
 Future<Map<String, List<String>>> countryArtistsOf(
   AppDatabase db,
   RuleExpr e, {
   Set<String>? artists, // already read by the caller (see distinctArtists)
 }) async {
-  final wanted = countriesOf(e);
-  if (wanted.isEmpty) return const {};
+  final wanted = countriesOf(e), asked = artistsAsked(e);
+  if (wanted.isEmpty && asked.isEmpty) return const {};
+  final credited = <String, List<String>>{};
+  if (asked.isNotEmpty) {
+    final library = await db.customSelect(libraryCreditsSql(), readsFrom: {db.tracks}).get();
+    final credits = LibraryCredits([for (final r in library) r.read<String>('a')]);
+    final keys = {for (final a in asked) creditedKey(a)};
+    for (final spelled in artists ??= await distinctArtists(db)) {
+      for (final name in credits.namesOf(spelled)) {
+        if (keys.contains(creditedKey(name))) (credited[creditedKey(name)] ??= []).add(spelled);
+      }
+    }
+  }
   final byKey = <String, String>{};
   for (final r
       in await db
@@ -66,7 +93,7 @@ Future<Map<String, List<String>>> countryArtistsOf(
     final c = r.read<String>('c');
     if (wanted.contains(c)) byKey[r.read<String>('k')] = c;
   }
-  final out = {for (final c in wanted) c: <String>[]};
+  final out = {...credited, for (final c in wanted) c: <String>[]};
   if (byKey.isEmpty) return out;
   final spellings = spellingsByKey(artists ?? await distinctArtists(db));
   for (final e in byKey.entries) {

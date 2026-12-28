@@ -12,8 +12,9 @@ import 'package:codecore/ui/screens/library/all_tracks_screen.dart';
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/screens/stats/stats_screen.dart';
 import 'package:codecore/ui/widgets/alpha_scroller.dart' show alphaScrollerMinItems;
+import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/rendering.dart' show RenderParagraph, RenderSliver;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -116,6 +117,27 @@ void main() {
     expect(tester.getTopLeft(find.text('Oggi')).dy, lessThan(tester.getTopLeft(find.text('Ieri')).dy));
     expect(find.text('Vedi statistiche di dicembre'), findsOneWidget);
     expect(find.byKey(const ValueKey('scroller-handle')), findsNothing, reason: 'few entries');
+    await h.dispose(tester);
+  });
+
+  testWidgets('over a page backdrop what scrolls is clipped under the week strip and the day title', (tester) async {
+    await open(tester, extra: 30, home: Builder(
+      builder: (context) => Theme(
+        data: Theme.of(context).copyWith(scaffoldBackgroundColor: Colors.transparent),
+        child: const HistoryScreen(),
+      ),
+    ));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await _settle(tester);
+    final strip = tester.getRect(find.byType(HistoryWeekStrip)).bottom;
+    final title = tester.getRect(find.byType(HistoryDayHeader).hitTestable().first).bottom;
+    final clip = find.ancestor(of: find.byType(LiveTrackRow).hitTestable().first, matching: find.byType(SliverClipRect)).first;
+    final rows = tester.renderObject<RenderSliver>(clip);
+    // The rows' own clip starts at the lower edge of the title, itself under the strip.
+    expect(title, greaterThan(strip));
+    expect(rows.constraints.overlap, greaterThan(0));
+    expect(rows, paints..something((method, args) =>
+        method == #clipRect && ((args.first as Rect).top - rows.constraints.overlap).abs() < 0.5));
     await h.dispose(tester);
   });
 

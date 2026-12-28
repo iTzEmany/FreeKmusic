@@ -1,4 +1,9 @@
+import 'package:codecore/core/artist_credits.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/data/repositories/stats_queries.dart';
+import 'package:codecore/data/repositories/filter_counts_repository.dart';
+import 'package:codecore/data/rules/rule_ast.dart';
+import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:drift/drift.dart' show Value;
@@ -58,6 +63,56 @@ void main() {
     expect(await repo.watchTracks(query: '/3').first, isEmpty);
     expect((await q.watchAlbums().first).where((a) => a.artist == 'ABBA'), isEmpty);
     expect(await repo.watchCount().first, 4);
+  });
+
+  test('a shared track counts for each artist, with no combined entry', () async {
+    await TrackWriteRepository(db).upsertBatch([
+      t('/6', 'Duets', 'Andrea Bocelli, Giorgia', 'bocelli|duets'),
+      t('/7', 'Solo', 'Andrea Bocelli', 'bocelli|solo'),
+    ]);
+    await db.customStatement("UPDATE tracks SET cover_key = 'duet' WHERE path = '/6'");
+    final artists = await q.watchArtists().first;
+    expect(artists.map((a) => a.key), ['a', 'abba', 'andrea bocelli', 'b', 'giorgia', 'queen']);
+    ArtistSummary of(String key) => artists.firstWhere((a) => a.key == key);
+    expect((of('andrea bocelli').trackCount, of('andrea bocelli').albumCount, of('andrea bocelli').coverKey), (2, 2, 'duet'));
+    expect((of('giorgia').trackCount, of('giorgia').albumCount, of('giorgia').coverKey), (1, 1, 'duet'));
+    expect((await q.watchArtistTracks('andrea bocelli').first).map((r) => r.path), ['/6', '/7']);
+    expect((await q.watchArtistTracks('giorgia').first).map((r) => r.path), ['/6']);
+    expect((await q.watchArtistAlbums('giorgia').first).single.albumKey, 'bocelli|duets');
+    // An old combined key (history) still opens its tracks.
+    expect((await q.watchArtistTracks('andrea bocelli, giorgia').first).map((r) => r.path), ['/6']);
+    expect(await q.artistNamed('Andrea Bocelli, Giorgia'), isNull);
+    expect((await q.artistNamed('Giorgia'))?.trackCount, 1);
+    // «artist is» and the filter list say the same.
+    final repo = TrackRepository(db);
+    expect(await repo.countByRules(parseRules('artista:"Giorgia"').expr), 1);
+    final giorgia = RuleIn(RuleField.artist, const ['Giorgia']);
+    expect((await repo.watchByRules(giorgia).first).map((r) => r.path), ['/6']);
+    expect((await repo.watchByRules(RuleNot(giorgia)).first), hasLength(6));
+    final counts = await FilterCountsRepository(db).counts(FilterList.artists);
+    expect(counts, contains(const ValueCount('Andrea Bocelli', 2)));
+    expect(counts, contains(const ValueCount('Giorgia', 1)));
+    expect(counts.map((c) => c.value), isNot(contains('Andrea Bocelli, Giorgia')));
+  });
+
+  test('the credits are split once until a credit changes, play counts included', () async {
+    Future<List<String>> read() async {
+      final artists = await q.artists();
+      await q.watchArtistTracks('queen').first;
+      await q.watchArtistAlbums('queen').first;
+      await StatsQueries(db).period(StatsPeriod.month(2026, 10));
+      return [for (final a in artists) a.key];
+    }
+
+    await read();
+    final built = LibraryCredits.builds;
+    // customUpdate, not customStatement: the watched queries must see the write.
+    await db.customUpdate('UPDATE tracks SET play_count = play_count + 1', updates: {db.tracks});
+    await read();
+    expect(LibraryCredits.builds, built);
+    await db.customUpdate("UPDATE tracks SET artist = 'Queen, Bowie' WHERE path = '/1'", updates: {db.tracks});
+    expect(await read(), contains('bowie'));
+    expect(LibraryCredits.builds, built + 1);
   });
 
   test('same album name, different artists -> two albums', () async {

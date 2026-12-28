@@ -75,8 +75,12 @@ class MoodTableNotifier extends Notifier<MoodTable> {
     await ref.read(settingsStoreProvider).writeMoodTable(t);
   }
 
-  Future<void> setMoods(String genre, Set<Mood> moods) =>
-      _set(state.withMoods(genre, moods));
+  /// [also]: other names of the same genre, so an older entry under one of them cannot add to [moods].
+  Future<void> setMoods(String genre, Set<Mood> moods, [Iterable<String> also = const []]) =>
+      _set({genre, ...also}.fold(state, (t, g) => t.withMoods(g, moods)));
+
+  /// Back to the shipped entries (a style inherits again).
+  Future<void> restore(Iterable<String> genres) => _set(state.without(genres));
 
   Future<void> reset() async {
     state = MoodTable.defaults();

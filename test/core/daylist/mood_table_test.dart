@@ -42,4 +42,25 @@ void main() {
     expect(t.moodsOf('rock'), MoodTable.defaults().moodsOf('rock'));
     expect(t.moodsOf('jazz'), isEmpty);
   });
+
+  test('an entry saved equal to the shipped one is own, through save and load, until restored', () {
+    final t = MoodTable.defaults().withMoods('punk', {Mood.energetic});
+    expect(t.isOwn('punk'), isTrue);
+    final back = MoodTable.fromJsonString(t.toJsonString());
+    expect(back.isOwn('punk'), isTrue);
+    expect(back.moodsOf('punk'), {Mood.energetic});
+    final restored = back.without(['punk']);
+    expect(restored.isOwn('punk'), isFalse);
+    expect(restored.moodsOf('punk'), {Mood.energetic});
+    expect(restored.toJsonString(), '{}');
+  });
+
+  test('settings saved by the previous version load as before; an untouched table saves empty', () {
+    final t = MoodTable.fromJsonString('{"rock":["calm"],"zouk":["cheerful"]}');
+    expect(t.moodsOf('rock'), {Mood.calm});
+    expect([t.isOwn('rock'), t.isOwn('zouk'), t.isOwn('punk')], [true, true, false]);
+    expect(t.toJsonString(), '{"rock":["calm"],"zouk":["cheerful"]}');
+    expect(MoodTable.fromJsonString('{}').toJsonString(), '{}');
+    expect(MoodTable.fromJsonString(null).toJsonString(), '{}');
+  });
 }

@@ -216,9 +216,9 @@ class TrackRepository {
           .map((rows) => [for (final r in rows) _db.tracks.map(r.data)]);
     }
 
-    if (countriesOf(rules).isEmpty) return query(const {});
+    if (countriesOf(rules).isEmpty && artistsAsked(rules).isEmpty) return query(const {});
     // The country -> artists map depends on tracks and countries: the query is redone
-    // at most every 300 ms after a change of either (only rules that use «nazionalita»).
+    // at most every 300 ms after a change of either (rules with «nazionalita» or «artist is»).
     // The map is reused while artist_countries is untouched (`version`) and no new
     // artist arrived (a smaller set is covered): the key resolution is the costly part.
     ({int version, Set<String> artists, Map<String, List<String>> map})? cache;

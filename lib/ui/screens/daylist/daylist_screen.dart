@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_log.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/daylist_providers.dart';
+import '../../../providers/genre_list_providers.dart' show genreRulesProvider;
 import '../../../services/daylist/daylist_builder.dart' show DaylistItem;
 import '../../../data/db/app_database.dart' show Track;
 import '../../../core/online/yt_types.dart' show YtResult;
@@ -51,6 +52,7 @@ class DaylistScreen extends ConsumerWidget {
     final cc = context.cc;
     final text = Theme.of(context).textTheme;
     final d = ref.watch(daylistVisibleProvider);
+    final rules = ref.watch(genreRulesProvider).value ?? const {};
     final actions = ref.read(daylistActionsProvider);
     // A wide window lists the own songs as the table does (Ctrl / Shift + click pick them);
     // the order is the daylist's own, so the headers do not sort.
@@ -87,7 +89,7 @@ class DaylistScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: CcDims.gap24)
                   .withDock(context),
               children: [
-                _header(context, d),
+                _header(context, d, daylistName(l, d.slotIndex, d.result.genres, rules)),
                 if (d.result.genres.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
@@ -102,9 +104,9 @@ class DaylistScreen extends ConsumerWidget {
                         spacing: CcDims.gap6,
                         runSpacing: CcDims.gap6,
                         children: [
-                          for (final g in d.result.genres)
+                          for (final g in {for (final g in d.result.genres) daylistGenreLabel(l, g, rules)})
                             Chip(
-                              label: Text(genreDisplay(g)),
+                              label: Text(g),
                               visualDensity: VisualDensity.compact,
                             ),
                         ],
@@ -269,7 +271,7 @@ class DaylistScreen extends ConsumerWidget {
     );
   }
 
-  Widget _header(BuildContext context, DaylistState d) {
+  Widget _header(BuildContext context, DaylistState d, String name) {
     final l = context.l10n;
     final cc = context.cc;
     final text = Theme.of(context).textTheme;
@@ -298,7 +300,7 @@ class DaylistScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  daylistName(l, d.slotIndex, r.genres),
+                  name,
                   style: text.titleLarge,
                 ),
                 const SizedBox(height: CcDims.gap6),

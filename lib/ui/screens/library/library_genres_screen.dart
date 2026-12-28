@@ -19,6 +19,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
+import '../../widgets/clip_under_pinned.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/genre_sign.dart';
 import '../../widgets/page_frame.dart';
@@ -160,14 +161,16 @@ class _LibraryGenresScreenState extends ConsumerState<LibraryGenresScreen> {
           onQuery: (v) => setState(() => _text = v),
         ),
       ),
-      ...sliverStates(
-        value: genres,
-        onRetry: () => ref.invalidate(genreListProvider),
-        isEmpty: (g) => g.isEmpty,
-        empty: _empty,
-        data: (g) => _list(g, selected),
-      ),
-      SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
+      ...clipUnderPinned([
+        ...sliverStates(
+          value: genres,
+          onRetry: () => ref.invalidate(genreListProvider),
+          isEmpty: (g) => g.isEmpty,
+          empty: _empty,
+          data: (g) => _list(g, selected),
+        ),
+        SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
+      ]),
     ],
   );
 

@@ -44,6 +44,17 @@ void main() {
   });
   tearDown(() => db.close());
 
+  test('a duet is a listen of each credited artist, never a combined entry', () async {
+    id['Duet'] = await track('Duet', artist: 'Lucio Dalla, Giorgia', cover: 'd');
+    await listen('Duet', _ms(2026, 10, 3));
+    await listen('Futura', _ms(2026, 10, 4));
+    final s = await stats.period(StatsPeriod.month(2026, 10));
+    expect([for (final a in s.topArtists) (a.key, a.plays)], [('lucio dalla', 2), ('giorgia', 1)]);
+    expect(s.topArtists.last.coverKey, 'd');
+    final top = await stats.topArtistsSince(DateTime(2026, 10));
+    expect([for (final a in top) (a.name, a.plays)], [('Lucio Dalla', 2), ('Giorgia', 1)]);
+  });
+
   test('a month: totals, distinct tracks and minutes', () async {
     await listen('One More Time', _ms(2026, 10, 3), ms: 120000);
     await listen('One More Time', _ms(2026, 10, 4), ms: 180000);
@@ -237,6 +248,7 @@ void main() {
       expect([for (final a in top) (a.name, a.playedMs, a.plays)], [
         ('Daft Punk', 150000, 2),
         ('Lucio Dalla', 120000, 1),
+        ('Pharrell', 50000, 1), // a feat. is a listen of the guest too
       ]);
       expect(top.first.key, 'daft punk');
       expect(await stats.topArtistsSince(from, limit: 1), hasLength(1));

@@ -26,6 +26,10 @@ final artistSplit = RegExp(
   caseSensitive: false,
 );
 
+/// The comma of «10,000 Maniacs»: digits on both sides, exactly three after, no
+/// space. It separates nobody.
+final thousandsComma = RegExp(r'(?<=\d),\d{3}(?!\d)');
+
 /// First name of a credit line («A, B feat. C» -> «A»).
 String extractPrimaryArtist(String artist) {
   final first = artist.split(artistSplit).first.trim();

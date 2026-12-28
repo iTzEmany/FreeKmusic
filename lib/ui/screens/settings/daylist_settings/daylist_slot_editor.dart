@@ -4,11 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/artist_key.dart' show matchKey;
 import '../../../../core/daylist/daylist_slots.dart';
 import '../../../../core/daylist/mood_table.dart';
+import '../../../../data/db/app_database.dart' show GenreRule;
+import '../../../../data/repositories/genre_pick_repository.dart' show GenreCount;
 import '../../../../l10n/l10n_ext.dart';
 import '../../../../providers/daylist_providers.dart';
+import '../../../../providers/genre_list_providers.dart';
+import '../../../../services/daylist/daylist_taste.dart' show genreNames;
 import '../../../theme/tokens.dart';
 import '../../../widgets/cc_app_bar.dart';
 import '../../daylist/daylist_labels.dart';
+import 'daylist_genre_tree.dart';
 
 /// One slot: switch, start hour (1 h steps within [DaylistConfig.canStart]),
 /// genres to prefer or avoid, moods, share of suggestions, reset of the slot.
@@ -33,12 +38,11 @@ class _DaylistSlotEditorState extends ConsumerState<DaylistSlotEditor> {
   void _set(DaylistSlot s) =>
       ref.read(daylistConfigProvider.notifier).setSlot(_i, s);
 
-  Widget _genres(DaylistSlot s, List<String> tableGenres, {required bool prefer}) {
+  Widget _genres(DaylistSlot s, {required bool prefer}) {
     final key = prefer ? 'prefer' : 'avoid';
     return _GenreChips(
       prefer: prefer,
       slot: s,
-      tableGenres: tableGenres,
       pickerOpen: _picker == key,
       onTogglePicker: () => setState(() => _picker = _picker == key ? null : key),
       onPicked: () => setState(() => _picker = null),
@@ -51,7 +55,6 @@ class _DaylistSlotEditorState extends ConsumerState<DaylistSlotEditor> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cfg = ref.watch(daylistConfigProvider);
-    final table = ref.watch(moodTableProvider);
     final s = cfg.slots[_i];
     return Scaffold(
       appBar: CcAppBar(compactTitle: true, title: daylistSlotName(l, _i)),
@@ -81,9 +84,9 @@ class _DaylistSlotEditorState extends ConsumerState<DaylistSlotEditor> {
             },
           ),
           _GroupTitle(l.daylistPrefer),
-          _genres(s, table.genres, prefer: true),
+          _genres(s, prefer: true),
           _GroupTitle(l.daylistAvoid),
-          _genres(s, table.genres, prefer: false),
+          _genres(s, prefer: false),
           _GroupTitle(l.daylistMoods),
           _MoodChips(slot: s, onChanged: _set),
           _GroupTitle(l.daylistShare),
@@ -191,11 +194,10 @@ class _StartHourTile extends StatelessWidget {
 }
 
 /// The chosen genres of one list (prefer or avoid) plus its picker.
-class _GenreChips extends StatelessWidget {
+class _GenreChips extends ConsumerWidget {
   const _GenreChips({
     required this.prefer,
     required this.slot,
-    required this.tableGenres,
     required this.pickerOpen,
     required this.onTogglePicker,
     required this.onPicked,
@@ -204,30 +206,27 @@ class _GenreChips extends StatelessWidget {
 
   final bool prefer;
   final DaylistSlot slot;
-  final List<String> tableGenres;
   final bool pickerOpen;
   final VoidCallback onTogglePicker;
   final VoidCallback onPicked;
   final void Function(Set<String>) onUpdate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
     final s = slot;
     final chosen = prefer ? s.prefer : s.avoid;
     final key = prefer ? 'prefer' : 'avoid';
-    final taken = {for (final g in {...s.prefer, ...s.avoid}) matchKey(g)};
-    final pool = [
-      for (final g in tableGenres)
-        if (!taken.contains(matchKey(g))) g,
-    ];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
+    final table = ref.watch(moodTableProvider);
+    final rules = ref.watch(genreRulesProvider).value ?? const <String, GenreRule>{};
+    String label(String g) => daylistChoiceLabel(l, g, table, rules);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+          child: Wrap(
             spacing: CcDims.gap8,
             runSpacing: CcDims.gap4,
             children: [
@@ -236,12 +235,12 @@ class _GenreChips extends StatelessWidget {
                   button: true,
                   excludeSemantics: true,
                   label: prefer
-                      ? l.daylistRemovePrefer(genreDisplay(g))
-                      : l.daylistRemoveAvoid(genreDisplay(g)),
+                      ? l.daylistRemovePrefer(label(g))
+                      : l.daylistRemoveAvoid(label(g)),
                   onTap: () => onUpdate({...chosen}..remove(g)),
                   child: ActionChip(
                     key: ValueKey('daylist-$key-$g'),
-                    label: Text(genreDisplay(g)),
+                    label: Text(label(g)),
                     avatar: const Icon(Icons.close_rounded, size: 16),
                     side: prefer ? null : BorderSide(color: cc.error),
                     onPressed: () => onUpdate({...chosen}..remove(g)),
@@ -261,37 +260,54 @@ class _GenreChips extends StatelessWidget {
               ),
             ],
           ),
-          if (pickerOpen)
+        ),
+        if (pickerOpen) ..._picker(context, ref, table, rules),
+      ],
+    );
+  }
+
+  /// The big genres, each opening on a chip for itself and one per style not chosen yet.
+  List<Widget> _picker(BuildContext context, WidgetRef ref, MoodTable table, Map<String, GenreRule> rules) {
+    final l = context.l10n;
+    final chosen = prefer ? slot.prefer : slot.avoid;
+    final taken = {for (final g in {...slot.prefer, ...slot.avoid}) matchKey(g)};
+    final library = ref.watch(genreListProvider).value ?? const <GenreCount>[];
+    Widget? chip(String id, String name) {
+      final of = genreNames(id, rules[id]?.name, table);
+      if (of.names.any(taken.contains)) return null;
+      // The name the mood table already uses, as the saved choices do.
+      final saved = genreNames(id, null, table).known ?? of.all.first;
+      void pick() {
+        onUpdate({...chosen, saved});
+        onPicked();
+      }
+
+      return Semantics(
+        button: true,
+        excludeSemantics: true,
+        label: l.daylistAddNamed(name),
+        onTap: pick,
+        child: ActionChip(key: ValueKey('daylist-pick-$saved'), label: Text(name), onPressed: pick),
+      );
+    }
+
+    return [
+      for (final g in daylistGenreTree(l, rules, library))
+        DaylistGenreAccordion(
+          g,
+          key: ValueKey('daylist-pick-group-${g.id}'),
+          children: [
             Padding(
-              padding: const EdgeInsets.only(top: CcDims.gap8),
+              padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap8),
               child: Wrap(
                 spacing: CcDims.gap8,
                 runSpacing: CcDims.gap4,
-                children: [
-                  for (final g in pool)
-                    Semantics(
-                      button: true,
-                      excludeSemantics: true,
-                      label: l.daylistAddNamed(genreDisplay(g)),
-                      onTap: () {
-                        onUpdate({...chosen, g});
-                        onPicked();
-                      },
-                      child: ActionChip(
-                        key: ValueKey('daylist-pick-$g'),
-                        label: Text(genreDisplay(g)),
-                        onPressed: () {
-                          onUpdate({...chosen, g});
-                          onPicked();
-                        },
-                      ),
-                    ),
-                ],
+                children: [?chip(g.id, g.name), for (final s in g.styles) ?chip(s.id, s.name)],
               ),
             ),
-        ],
-      ),
-    );
+          ],
+        ),
+    ];
   }
 }
 

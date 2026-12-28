@@ -6916,5 +6916,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistMoodInherited": "Inherited from {genre}",
+  "@daylistMoodInherited": {
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistMoodRestore": "Default values"
 }

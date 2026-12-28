@@ -19,6 +19,7 @@ import '../../theme/tokens.dart';
 import '../../shell/shell_nav.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_sheet.dart';
+import '../../widgets/clip_under_pinned.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/empty_state.dart';
@@ -149,19 +150,21 @@ class _FollowedArtistsScreenState extends ConsumerState<FollowedArtistsScreen> {
                 onQuery: (v) => setState(() => _text = v),
               ),
             ),
-            ...sliverStates(
-              value: followed,
-              onRetry: () => ref.invalidate(followedArtistsProvider),
-              isEmpty: (_) => rows.isEmpty && toConfirm.isEmpty,
-              empty: () => EmptyState(
-                icon: Icons.notifications_none_rounded,
-                message: l.followedEmpty,
-                actionLabel: l.navSearch,
-                onAction: () => ShellNav.showSearch(context, ref, focus: true),
+            ...clipUnderPinned([
+              ...sliverStates(
+                value: followed,
+                onRetry: () => ref.invalidate(followedArtistsProvider),
+                isEmpty: (_) => rows.isEmpty && toConfirm.isEmpty,
+                empty: () => EmptyState(
+                  icon: Icons.notifications_none_rounded,
+                  message: l.followedEmpty,
+                  actionLabel: l.navSearch,
+                  onAction: () => ShellNav.showSearch(context, ref, focus: true),
+                ),
+                data: (_) => _list(rows, toConfirm),
               ),
-              data: (_) => _list(rows, toConfirm),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
+              SliverToBoxAdapter(child: SizedBox(height: context.dockInset)),
+            ]),
           ],
         ),
       ),

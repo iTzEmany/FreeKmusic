@@ -19,6 +19,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/cc_search_field.dart';
+import '../../widgets/clip_under_pinned.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/error_state.dart';
 import '../../widgets/offline_row.dart';
@@ -136,40 +137,42 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
             onQuery: (q) => setState(() => _query = q),
           ),
         ),
-      if (_query.isEmpty && favorites.isNotEmpty) ...[
-        SliverToBoxAdapter(child: SectionHeader(l.navFavorites)),
-        PodcastFollowedGrid(podcasts: favorites, failed: _failed, keyPrefix: 'favorite-'),
-      ],
-      if (_query.isEmpty || searchable.isEmpty) ...[
-        const SliverToBoxAdapter(child: NewEpisodesRow()),
-        SliverToBoxAdapter(child: LikedEpisodesEntry(count: liked, onTap: _openLiked)),
-      ],
-      if (searchable.isEmpty) ...[
-        if (favorites.isEmpty) SliverToBoxAdapter(child: _empty()),
-      ]
-      else if (shown.isEmpty)
-        SliverToBoxAdapter(
-          child: EmptyState(
-            icon: Icons.search_off_rounded,
-            message: l.podcastNoneMatch(_query),
-            help: l.podcastNoneMatchHelp,
-            actionLabel: l.podcastSearchInSearch(_query),
-            onAction: () => _discover(_query),
-            secondaryLabel: l.clearSearch,
-            onSecondary: _clearSearch,
+      ...clipUnderPinned([
+        if (_query.isEmpty && favorites.isNotEmpty) ...[
+          SliverToBoxAdapter(child: SectionHeader(l.navFavorites)),
+          PodcastFollowedGrid(podcasts: favorites, failed: _failed, keyPrefix: 'favorite-'),
+        ],
+        if (_query.isEmpty || searchable.isEmpty) ...[
+          const SliverToBoxAdapter(child: NewEpisodesRow()),
+          SliverToBoxAdapter(child: LikedEpisodesEntry(count: liked, onTap: _openLiked)),
+        ],
+        if (searchable.isEmpty) ...[
+          if (favorites.isEmpty) SliverToBoxAdapter(child: _empty()),
+        ]
+        else if (shown.isEmpty)
+          SliverToBoxAdapter(
+            child: EmptyState(
+              icon: Icons.search_off_rounded,
+              message: l.podcastNoneMatch(_query),
+              help: l.podcastNoneMatchHelp,
+              actionLabel: l.podcastSearchInSearch(_query),
+              onAction: () => _discover(_query),
+              secondaryLabel: l.clearSearch,
+              onSecondary: _clearSearch,
+            ),
+          )
+        else ...[
+          SliverToBoxAdapter(
+            child: SortBar(
+              countLabel: l.podcastsCount(shown.length),
+              screen: ListScreen.podcasts,
+              sort: sort,
+              onChanged: ref.read(listSortProvider(ListScreen.podcasts).notifier).set,
+            ),
           ),
-        )
-      else ...[
-        SliverToBoxAdapter(
-          child: SortBar(
-            countLabel: l.podcastsCount(shown.length),
-            screen: ListScreen.podcasts,
-            sort: sort,
-            onChanged: ref.read(listSortProvider(ListScreen.podcasts).notifier).set,
-          ),
-        ),
-        PodcastFollowedGrid(podcasts: shown, failed: _failed),
-      ],
+          PodcastFollowedGrid(podcasts: shown, failed: _failed),
+        ],
+      ]),
     ];
   }
 

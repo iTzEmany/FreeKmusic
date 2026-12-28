@@ -12600,4 +12600,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String genreRenameTaken(String name) {
     return '«$name» ya existe. Para juntarlos usa «Fusionar».';
   }
+
+  @override
+  String daylistMoodInherited(String genre) {
+    return 'Heredados de $genre';
+  }
+
+  @override
+  String get daylistMoodRestore => 'Valores por defecto';
 }

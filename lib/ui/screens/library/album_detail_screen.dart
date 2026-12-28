@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
+import '../../../core/artist_credits.dart';
 import '../../../core/constants.dart' show kEnableYoutube;
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/favorite_collections_repository.dart' show favoriteAlbumKey;
@@ -21,6 +22,7 @@ import '../../../providers/selection_providers.dart';
 import '../../../providers/library_add_providers.dart';
 import '../../../providers/settings_providers.dart';
 import '../../../providers/ytm_catalog_providers.dart' show albumMissingTracksProvider;
+import '../../../services/online/catalog/artist_link_resolver.dart';
 import '../../../core/online/ytm_artist.dart' show YtmAlbumTrack;
 import '../../../core/share/share_fragment.dart' show SharedKind;
 import '../../shell/shell_nav.dart';
@@ -292,29 +294,36 @@ class _AlbumMissingState extends ConsumerState<_AlbumMissing> {
   }
 }
 
-class _AlbumSubtitle extends StatelessWidget {
+class _AlbumSubtitle extends ConsumerWidget {
   const _AlbumSubtitle({required this.album});
 
   final AlbumSummary album;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
     final artistName = album.variousArtists
         ? l.variousArtists
         : (album.artist ?? l.unknownArtist);
-    return album.variousArtists || album.artist == null
-            ? Text(artistName, style: Theme.of(context).textTheme.bodyLarge)
-            : Semantics(
+    if (album.variousArtists || album.artist == null) {
+      return Text(artistName, style: Theme.of(context).textTheme.bodyLarge);
+    }
+    // A shared album opens its first artist: there is no page for «A, B».
+    final first = creditedArtists(album.artist!,
+                isLibraryArtist: isLibraryArtistIn(ref.watch(artistsProvider).value ?? const []))
+            .firstOrNull
+            ?.name ??
+        album.artist!;
+    return Semantics(
                 link: true,
                 child: InkWell(
                 onTap: () => ShellNav.open<void>(
                   context,
                   ArtistDetailScreen(
                     artist: ArtistSummary(
-                      key: album.artist!.trim().toLowerCase(),
-                      name: album.artist,
+                      key: creditKey(first),
+                      name: first,
                       trackCount: 0,
                       albumCount: 0,
                     ),
