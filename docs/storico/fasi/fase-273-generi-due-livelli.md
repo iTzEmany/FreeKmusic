@@ -4,7 +4,7 @@
 Oggi il genere di un brano è il primo testo trovato (file, poi Apple, poi Deezer, poi MusicBrainz): centinaia di brani finiscono in «Pop» e nomi doppi («Hip-Hop/Rap», «Hip Hop») fanno generi da un brano solo. Dopo: pochi generi grandi con dentro gli stili, nomi uniti da una tabella nostra, stili più precisi da MusicBrainz e, con una chiave personale facoltativa, da Discogs. Vale solo nell'app: i file e il testo del genere già salvato non cambiano. Quello che l'utente scrive a mano vince sempre.
 
 ## Riferimenti
-Bozze scelte (cambiate dall’utente il 27/12 sera): `../mockups/generi-libreria/index.html`: elenco A (griglia di tessere con segno, numero e stili principali), pagina del genere C (stili in righe con la barretta che dice quanto pesano nel genere), con gli stati disegnati nella stessa pagina. Segni: `lib/ui/widgets/genre_sign.dart` (fase 270). Aree: `../architettura/libreria-e-dati.md`, `../architettura/online.md`.
+Bozze scelte (cambiate dall’utente il 27/12 sera): `../mockups/generi-libreria/index.html`: elenco A (griglia di tessere con segno, numero e stili principali), pagina del genere C (stili in righe con la barretta che dice quanto pesano nel genere), con gli stati disegnati nella stessa pagina. Segni: `lib/ui/widgets/genre_sign.dart` (fase 270). Aree: `../../architettura/libreria-e-dati.md`, `../../architettura/online.md`.
 Regole: nessun pacchetto nuovo; un solo punto decide genere e stile (`core/genres`); nessuna richiesta in più mentre si guarda l'elenco; al massimo una richiesta al secondo verso MusicBrainz, limiti e riposi già in uso nell'app.
 
 ## Task
@@ -33,7 +33,7 @@ Regole: nessun pacchetto nuovo; un solo punto decide genere e stile (`core/genre
 - [x] 273.7 Chi usa il genere
   - Passi: playlist intelligenti (le regole salvate trovano almeno gli stessi brani di prima, più quelli del genere o stile nuovo), Daylist, Casuale+ e mix del genere, ricerca con una parola di genere, statistiche se presenti; backup e «Unisci» portano scelte a mano, rinomine e unioni; con la versione vecchia si sincronizza come prima.
   - Fatto quando: test di ogni consumatore con un brano «Pop» nel file e «Indie pop» trovato online.
-- [ ] 273.8 Verifica
+- [x] 273.8 Verifica
   - Passi: revisione, prova ostile, telefono (elenco, pagina, correzione, unione, ricerca in corso, scorrimento), documenti, guida e `features.md`.
 
 ## Criteri di fine fase
@@ -54,3 +54,12 @@ Facoltativo: creare la chiave gratuita su discogs.com e incollarla nell'app.
 - 273.7 (revisione): in una regola «non è» (`-genere:X`) resta l'esatto contrario di «è»: esclude anche i brani che hanno X solo come genere o stile calcolato (deciso con chi coordina).
 - 273.8 (correzioni dalla prova ostile e dal telefono): le etichette seguono il brano con un trigger su `album_key` (stesso album e artista: passano alla nuova chiave; il brano torna da fare); quelle di Apple e Deezer si scrivono dopo le correzioni sicure; una richiesta fallita aspetta un'ora e al terzo fallimento di fila la fonte riposa; la chiave Discogs rifiutata non si salva; la scelta dei valori di una regola non elenca le grafie alternative di un genere già in lista.
 - 273.8, limite noto: «Unisci» non distingue un genere scritto a mano prima della 273 da una modifica di solo titolo (il vecchio segno `user_edited` è lo stesso): resta il comportamento di prima.
+- 273.8, telefono (Redmi, da 271 a 273, 3000 brani di prova): aggiornamento allo schema 33 riuscito (avvio 2,6 s, 3000 brani calcolati entro 7 s; brani, generi grezzi, cuori, playlist e copertine invariati; da 18 generi grezzi a 7 più 140 senza genere).
+- 273.8, telefono: elenco, pagina del genere, stili aperti e chiusi, rinomina, unione, separazione, correzione a mano, playlist intelligente e ricerca a posto; fotogrammi: elenco 0 % oltre 25 ms, pagina Hip hop al massimo 5,5 % oltre 16,7 ms; tema chiaro e testo «Grande» a posto.
+- 273.8, ricerca online sul telefono solo parziale: MusicBrainz ha dato stili (10 brani), ma spesso 503 o tempo scaduto; il giro dei generi parte solo dopo il completamento principale; la riga «Sto cercando generi più precisi» non si è mai vista.
+- 273.8, non provati: precedenza ai brani nuovi, riga di avanzamento, chiave Discogs vera, «Genere» su più brani, rinomina di uno stile, pagina «Senza genere», TalkBack, carattere di sistema al 200 % (l'app è bloccata in verticale).
+- Prova ostile (fuori dal telefono): cinque difetti corretti con un test ciascuno (generi persi scaricando un brano in streaming, dopo una correzione automatica o cambiando l’artista dell’album; «Ripristina dai tag del file»; un album problematico che fermava la ricerca). 600 operazioni casuali e 10.000 brani a posto. Queste correzioni non sono state riprovate sul telefono.
+- Decisione: lo stile scelto non si ricorda uscendo dalla pagina (solo blocco aperto o chiuso, come chiesto).
+- Dal telefono, corretti: la percentuale («8% della Libreria»), la chiave rifiutata che restava salvata, i doppioni grezzi nella scelta di una regola. Restano: «Rock; Ambient» finisce in Elettronica, Ambient; la pagina Generi non dice che MusicBrainz riposa.
+- Documenti: guida `docs/guida/generi.md`, `features.md` (FE-340..343), aree, `handoff.md`, `prossimi-lavori.md`, note di rilascio `release-notes/1.12.0.md` (versione in `pubspec.yaml` non cambiata: la sceglie l'utente).
+- Confronto con la bozza scelta, fatto da un agente indipendente: corrisponde. Differenze piccole tenute, perché seguono il resto dell'app: conteggio e «Ordina per» su due righe, «Predefinito» come ordine iniziale, simbolo su «Casuale», numero dei brani meno marcato nelle tessere, titoli lunghi tagliati con il testo al 200 %, titolo a sinistra sul computer.

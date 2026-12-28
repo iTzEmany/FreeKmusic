@@ -1,10 +1,6 @@
 # Fasi aperte
 
-**Nessun refactor aperto.** Segue la fase 273 «Generi in due livelli» (chiesta dall'utente), aperta sul ramo `feat/273-genres`: il suo file e i suoi mockup arrivano con quel ramo.
-
-| Fase | Contenuto |
-|---|---|
-| 273 | Generi in due livelli (chiesta il 27/12) |
+**Nessuna fase aperta.** L'ultima chiusa è la 273 «Generi in due livelli» ([`../storico/fasi/`](../storico/fasi/)).
 
 Il refactor «libreria-e-ricerca» (fasi 259–272) è chiuso in [`../storico/refactor/libreria-e-ricerca/`](../storico/refactor/libreria-e-ricerca/analisi.md) (richiesta, analisi con «Esito», misure, mockup), con le fasi in [`../storico/fasi/`](../storico/fasi/). Il refactor «giro-natale» (fasi 243–258) è chiuso in [`../storico/refactor/giro-natale/`](../storico/refactor/giro-natale/analisi.md) (analisi, misure finali, «Esito», mockup). Il refactor «giro-dicembre» (fasi 230–239) è chiuso in [`../storico/refactor/giro-dicembre/`](../storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito», mockup); «audit-completo» (fasi 181–229) in [`../storico/refactor/audit-completo/`](../storico/refactor/audit-completo/analisi.md), con le fasi in [`../storico/fasi/`](../storico/fasi/). La feature «Taglio inizio e fine» (fasi 240–242) è chiusa: [`../feature/feature-taglio.md`](../feature/feature-taglio.md), fasi in [`../storico/fasi/`](../storico/fasi/). Il passaggio di consegne è in [`../handoff.md`](../handoff.md).
 

@@ -26,7 +26,7 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 
 ## Limiti noti
 - **Schema 33**: vedi sopra. Dalla 1.11.0 (schema 32) le Etichette non si recuperano.
-- Generi: scelte a mano, rinomine e unioni non passano con la sincronizzazione fra dispositivi; la ricerca online parte dopo il completamento e su librerie grandi dura ore; quando MusicBrainz riposa la pagina non lo dice; un file «Rock; Ambient» finisce in Elettronica; una chiave Discogs rifiutata resta segnata come tale se non ce n'era una buona; l'editor delle regole elenca ancora i nomi grezzi doppi.
+- Generi: scelte a mano, rinomine e unioni non passano con la sincronizzazione fra dispositivi; la ricerca online parte dopo il completamento e su librerie grandi dura ore; quando MusicBrainz riposa la pagina non lo dice; un file «Rock; Ambient» finisce in Elettronica.
 - Apertura del lettore con sfondo animato e barre accesi: 2,3 % di fotogrammi lenti contro un limite di 2,0 % (D-1414).
 - La copia su disco delle classifiche dei podcast dura 6 ore.
 - Ritorno alla 1.9.0 sul PC: si ritrovano le impostazioni del giorno dell'aggiornamento.
@@ -40,8 +40,8 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 - Debiti: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md).
 
 ## Prossima sessione
-Chiusura della fase 273. Chat nuova nella cartella del progetto:
+Nessuna fase aperta. Possibili passi, in ordine consigliato: versione con i generi (numero da scegliere, note pronte in `release-notes/1.12.0.md`); i difetti che escono dall'uso vero; i debiti in [`prossimi-lavori.md`](prossimi-lavori.md); le idee in [`ideas.md`](ideas.md). Chat nuova nella cartella del progetto, per esempio:
 
 ```
-/pilot phase 273
+/kickoff feature <idea>
 ```

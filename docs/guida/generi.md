@@ -28,7 +28,7 @@ Dal genere scritto nel file, da Apple e Deezer e da **MusicBrainz** (sempre). Co
 3. Sulla pagina di Discogs premi **Generate new token** e copia la chiave.
 4. Torna nell'app, incollala nel campo e premi **Prova la chiave**.
 
-**La chiave è tua: non mandarla a nessuno**, neanche in una segnalazione, in chat o in una schermata. Resta solo su questo dispositivo: non entra nel backup, nella sincronizzazione, nel Registro o nella diagnostica. Se Discogs la rifiuta, copiala di nuovo per intero; **Rimuovi** la cancella.
+**La chiave è tua: non mandarla a nessuno**, neanche in una segnalazione, in chat o in una schermata. Resta solo su questo dispositivo: non entra nel backup, nella sincronizzazione, nel Registro o nella diagnostica. Se Discogs la rifiuta non viene salvata: copiala di nuovo per intero; **Rimuovi** la cancella.
 
 ## La ricerca online
 Lavora da sola in secondo piano (con «Completa da solo i brani nuovi», acceso di serie, o con «Completa i dati di tutti i brani»), dopo il resto del completamento, e rispetta le stesse regole sui dati mobili. Mentre lavora la pagina Generi lo dice («Sto cercando generi più precisi, N di M»). Se MusicBrainz è occupato si ferma 5 minuti e riprova. Con una libreria grande **può durare ore**: puoi continuare ad ascoltare, e se chiudi l'app riprende da dove era.
