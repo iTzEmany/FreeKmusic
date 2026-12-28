@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'track_kinds.dart';
 import '../../core/text_utils.dart';
 import '../../l10n/genre_names.dart' show genreIdsNamed;
+import '../../core/genres/genre_table.dart';
 import '../db/app_database.dart';
 import 'artist_info_repository.dart';
 import 'enrich_filter_queries.dart';
@@ -112,6 +113,7 @@ class FilterCountsRepository {
     for (final r in raw) {
       value(r.read<String>('v')).add(r.read<int>('id'));
     }
+    final listed = <String>{}, listedIds = <String>{}; // the computed values, by name and id
     if (genreName != null) {
       final byId = <String, Set<int>>{}, byOwnName = <String, Set<int>>{};
       final computed = await _db.customSelect(
@@ -126,11 +128,22 @@ class FilterCountsRepository {
         for (final name in [?renamed, if (own >= 0) genre.substring(own + 3)]) {
           (byOwnName[fold(name.trim())] ??= {}).add(id);
         }
-        if (r.read<int>('k') >= 2) value(genreName(genre, renamed)).add(id); // the shown ones are values
+        if (r.read<int>('k') >= 2) {
+          // The shown ones are values.
+          value(genreName(genre, renamed)).add(id);
+          listed.add(fold(genreName(genre, renamed)));
+          listedIds.add(genre);
+        }
       }
       for (final MapEntry(:key, value: e) in byName.entries) {
         e.ids.addAll([for (final id in genreIdsNamed(e.name)) ...?byId[id], ...?byOwnName[key]]);
       }
+      // Another spelling of a genre or style already listed is not offered; a saved rule with it works as before.
+      byName.removeWhere((key, e) {
+        if (listed.contains(key)) return false;
+        final refs = lookupGenre(e.name);
+        return refs.isNotEmpty && refs.every((r) => listedIds.contains(r.style ?? r.genre));
+      });
     }
     return [for (final e in byName.values) ValueCount(e.name, e.ids.length)];
   }

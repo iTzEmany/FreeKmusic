@@ -394,6 +394,8 @@ class EnrichEngine {
           ? lostOutcome(r.limited)
           : r.found
           ? PartOutcome.found
+          : r.waiting
+          ? PartOutcome.skipped
           : PartOutcome.none;
     }
 
@@ -453,6 +455,7 @@ class EnrichEngine {
     }
     // Only after the outer transaction held: a rollback leaves nothing to apply.
     await _committer.runCorrections(fixes);
+    await _committer.saveShopLabels(items.where((g) => g.track != null && !lost.contains(g.trackId)));
     return [
       for (final g in items)
         (trackId: g.trackId, out: g.out, lost: lost.contains(g.trackId)),

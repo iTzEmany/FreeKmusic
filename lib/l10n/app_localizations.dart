@@ -19165,7 +19165,7 @@ abstract class AppLocalizations {
   /// No description provided for @genreShareOfLibrary.
   ///
   /// In it, this message translates to:
-  /// **'{tracks}, il {percent}% della Libreria'**
+  /// **'{tracks}, {percent}% della Libreria'**
   String genreShareOfLibrary(String tracks, int percent);
 
   /// No description provided for @genreStylesTitle.

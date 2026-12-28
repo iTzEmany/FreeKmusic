@@ -127,10 +127,33 @@ void main() {
     final list = await FilterCountsRepository(db)
         .load(FilterList.genres, genreName: (id, renamed) => genreLabelOf(l, id, renamed));
     final counts = {for (final e in list) e.value.value: e.value.count};
-    expect(counts.keys, containsAll(['Electronic', 'Hip-Hop', genreLabelOf(l, 'electronic')]));
+    expect(counts.keys, contains(genreLabelOf(l, 'electronic')));
+    // Raw spellings of a listed genre are not offered; a saved rule with one still finds its songs.
+    expect(counts.keys, isNot(anyOf(contains('Electronic'), contains('Hip-Hop'))));
+    for (final raw in ['Electronic', 'Hip-Hop']) {
+      expect(await TrackRepository(db).countByRules(parseRules('genere:"$raw"').expr), isPositive, reason: raw);
+    }
     for (final v in counts.entries) {
       expect(await TrackRepository(db).countByRules(parseRules('genere:"${v.key}"').expr), v.value, reason: v.key);
     }
+  });
+
+  test('the editor does not offer raw spellings of a genre or style already listed', () async {
+    final l = l10nFor('it');
+    await db.customStatement("UPDATE tracks SET genre = 'Hip-Hop' WHERE id = 1");
+    await db.customStatement("UPDATE tracks SET genre = 'Rap' WHERE id = 2");
+    await db.customStatement("DELETE FROM genre_labels");
+    await picks.refresh();
+    Future<List<String>> values() async => [
+      for (final v in await FilterCountsRepository(db)
+          .load(FilterList.genres, genreName: (id, renamed) => genreLabelOf(l, id, renamed)))
+        v.value.value,
+    ]..sort();
+    expect(await values(), ['Hip hop']);
+    // Unlisted genres stay offered as written.
+    await db.customStatement("UPDATE genre_picks SET shown_genre = NULL, shown_style = NULL, genre = NULL, style = NULL WHERE track_id = 2");
+    await db.customStatement("UPDATE tracks SET genre = 'Zeuhl' WHERE id = 1");
+    expect(await values(), contains('Zeuhl'));
   });
 
   test('search: the computed names from the start of a word, the tag anywhere as before', () async {
@@ -292,6 +315,19 @@ void main() {
       final here = await other();
       await mergeBackup(File(edited), here, Directory(p.join(dir.path, 'c')));
       expect((await GenrePickRepository(here).pickOf(2))?.style, customStyleId('pop', 'Da viaggio'));
+    });
+
+    test('«Unisci»: an automatic pick stays automatic, and local renames and merges are kept', () async {
+      final here = AppDatabase(NativeDatabase.memory());
+      addTearDown(here.close);
+      await _fill(here, root: '/other');
+      await _compute(here);
+      final local = GenrePickRepository(here);
+      await local.rename('pop', 'Mie canzoni');
+      await local.merge('pop.indie', 'pop.kpop');
+      await mergeBackup(zip, here, Directory(p.join(dir.path, 'c')));
+      expect((await local.pickOf(1))!.byHand, isFalse);
+      expect(await rules(here), {'pop': ('Mie canzoni', null), 'pop.indie': (null, 'pop.kpop')});
     });
 
     test('«Unisci» skips genres this app does not have', () async {

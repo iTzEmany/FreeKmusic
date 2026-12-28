@@ -230,6 +230,8 @@ class GenrePickRepository {
   /// The user's choice for [trackIds]: it wins over every source and table change.
   Future<void> setManual(List<int> trackIds, String genre, [String? style]) => _db.transaction(() async {
     final into = await _merges();
+    final own = style;
+    if (own != null && own.contains('.u:')) style = await _knownStyle(own);
     final tracks = await inChunks(
       trackIds,
       (c) => (_db.selectOnly(_db.tracks)
@@ -244,6 +246,19 @@ class GenrePickRepository {
       ]),
     );
   });
+
+  /// The user's own style already there under the same name, case and spaces aside; else [id].
+  Future<String> _knownStyle(String id) async {
+    final key = genreKey(styleName(id));
+    if (key.isEmpty) return id;
+    final own = await _db
+        .customSelect(
+          'SELECT DISTINCT style FROM genre_picks WHERE style LIKE ?1',
+          variables: [Variable<String>('${genreOfStyle(id)}.u:%')],
+        )
+        .get();
+    return own.map((r) => r.read<String>('style')).where((s) => genreKey(styleName(s)) == key).firstOrNull ?? id;
+  }
 
   /// «Torna alla scelta automatica».
   Future<void> clearManual(List<int> trackIds) async {

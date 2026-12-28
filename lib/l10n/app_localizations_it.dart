@@ -12381,7 +12381,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String genreShareOfLibrary(String tracks, int percent) {
-    return '$tracks, il $percent% della Libreria';
+    return '$tracks, $percent% della Libreria';
   }
 
   @override

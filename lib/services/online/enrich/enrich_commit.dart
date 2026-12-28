@@ -108,6 +108,7 @@ class EnrichCommitter {
     if (f == null) {
       g.out.updateAll((_, _) => PartOutcome.skipped); // nothing was saved
       g.rec = null; // and no recognition counts
+      g.meta = null;
       return null;
     }
     final enrichRow = await (db.select(
@@ -219,23 +220,35 @@ class EnrichCommitter {
     }
   }
 
-  /// The genre part's labels, and what Apple and Deezer said on the way (no request of their own).
   Future<void> _commitGenres(_Commit c) async {
     for (final s in c.g.genres?.saves ?? const <GenreSave>[]) {
       await genreRepo.saveLabels(s.scope, s.source, s.labels);
     }
-    final meta = c.g.meta;
-    if (meta == null) return;
-    final song = GenrePickRepository.trackScope(c.g.trackId);
-    final apple = meta.appleGenre;
-    if (apple != null) await genreRepo.saveLabels(song, GenreSource.itunes, {apple: 1});
-    if (meta.deezerGenres.isNotEmpty) {
-      final row = (await tracks.getById(c.g.trackId))!; // the album may have just been written
-      await genreRepo.saveLabels(
-        (row.album ?? '').isEmpty ? song : GenrePickRepository.albumScope(row.albumKey),
-        GenreSource.deezer,
-        {for (final g in meta.deezerGenres) g: 1},
-      );
+  }
+
+  /// What Apple and Deezer said on the way (no request of their own). Called after [runCorrections]: a new
+  /// title or artist forgets the song's labels, and these are the right match's.
+  Future<void> saveShopLabels(Iterable<EnrichGather> done) async {
+    for (final g in done) {
+      final meta = g.meta;
+      if (meta == null) continue;
+      try {
+        await db.transaction(() async {
+          final song = GenrePickRepository.trackScope(g.trackId);
+          final apple = meta.appleGenre;
+          if (apple != null) await genreRepo.saveLabels(song, GenreSource.itunes, {apple: 1});
+          if (meta.deezerGenres.isNotEmpty) {
+            final row = (await tracks.getById(g.trackId))!; // as the corrections left it
+            await genreRepo.saveLabels(
+              (row.album ?? '').isEmpty ? song : GenrePickRepository.albumScope(row.albumKey),
+              GenreSource.deezer,
+              {for (final g in meta.deezerGenres) g: 1},
+            );
+          }
+        });
+      } on Object catch (e, st) {
+        AppLog.w('genres: labels of track ${g.trackId} not kept', e, st);
+      }
     }
   }
 

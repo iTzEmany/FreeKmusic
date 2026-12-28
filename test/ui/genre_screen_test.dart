@@ -91,7 +91,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.widgetWithText(AppBar, 'Rock'), findsOneWidget);
-    expect(find.text('2 brani, il 100% della Libreria'), findsOneWidget);
+    expect(find.text('2 brani, 100% della Libreria'), findsOneWidget);
     await h.dispose(tester);
   });
 

@@ -19,8 +19,11 @@ void main() {
     // The stored key itself refused: marked.
     expect(await ops.test(''), DiscogsCheck.refused);
     expect((await store.read())!, (token: 'Good', refused: true));
-    // Nothing working to keep: the typed one is stored.
+    // A refused typed key is never stored.
     await ops.test('Other');
-    expect((await store.read())!, (token: 'Other', refused: true));
+    expect((await store.read())!, (token: 'Good', refused: true));
+    await ops.remove();
+    expect(await ops.test('Other'), DiscogsCheck.refused);
+    expect(await store.read(), isNull);
   });
 }

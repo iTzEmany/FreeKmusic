@@ -176,7 +176,15 @@ class _GenreSheetState extends ConsumerState<_GenreSheet> {
                     FilledButton(
                       onPressed: genre == null
                           ? null
-                          : () => _write((ops, ids) => ops.setManual(ids, genre, _style)),
+                          : () {
+                              // Saved as it was: nothing to write.
+                              final now = widget.current;
+                              if (now?.genre == genre && now?.style == _style) {
+                                Navigator.of(context).pop(false);
+                              } else {
+                                _write((ops, ids) => ops.setManual(ids, genre, _style));
+                              }
+                            },
                       child: Text(l.save),
                     ),
                   ],

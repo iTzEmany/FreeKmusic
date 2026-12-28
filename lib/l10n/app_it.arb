@@ -7781,7 +7781,7 @@
   "settingsKwO24": "discogs chiave token generi stili musicbrainz",
   "enrichPartGenres": "Generi",
   "genresSearchHint": "Cerca nei generi",
-  "genreShareOfLibrary": "{tracks}, il {percent}% della Libreria",
+  "genreShareOfLibrary": "{tracks}, {percent}% della Libreria",
   "@genreShareOfLibrary": {
     "placeholders": {
       "tracks": {

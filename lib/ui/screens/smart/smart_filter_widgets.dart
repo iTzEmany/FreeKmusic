@@ -217,9 +217,16 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
                                   valueLabel(context, widget.field, c.value).toLowerCase().contains(qn))
                                 c,
                           ];
+                          // A saved value the list no longer offers (another spelling) stays, to be seen and removed.
+                          final kept = [
+                            for (final v in _sel)
+                              if (!all.any((c) => c.value == v) && (qn.isEmpty || v.toLowerCase().contains(qn))) v,
+                          ];
                           return ListView.builder(
-                            itemCount: shown.length,
-                            itemBuilder: (_, i) => _row(shown[i].value, shown[i].count),
+                            itemCount: kept.length + shown.length,
+                            itemBuilder: (_, i) => i < kept.length
+                                ? _row(kept[i], null)
+                                : _row(shown[i - kept.length].value, shown[i - kept.length].count),
                           );
                         },
                         loading: () => const SizedBox.shrink(),

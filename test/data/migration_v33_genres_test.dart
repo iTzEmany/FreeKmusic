@@ -25,7 +25,7 @@ void main() {
       addTearDown(fresh.close);
       addTearDown(db.close);
       expect(await triggers(db), await triggers(fresh));
-      expect(await triggers(db), hasLength(4));
+      expect(await triggers(db), hasLength(5));
       final before = await dumpRows(db);
       final music = before['tracks']!.where((t) => t['kind'] != 1).length;
       expect(await GenrePickRepository(db).refresh(), music);

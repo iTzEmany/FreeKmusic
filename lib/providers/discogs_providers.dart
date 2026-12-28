@@ -23,8 +23,8 @@ class DiscogsKeyOps {
     if (token == null) return null;
     final result = await _ref.read(discogsClientProvider).check(token);
     if (result == DiscogsCheck.unreachable) return result;
-    // A refused typed key never replaces a working one.
-    if (result == DiscogsCheck.refused && old != null && !old.refused && old.token != token) return result;
+    // A refused typed key is not stored at all.
+    if (result == DiscogsCheck.refused && old?.token != token) return result;
     await store.save(token, refused: result == DiscogsCheck.refused);
     if (result == DiscogsCheck.works && (old == null || old.refused || old.token != token)) {
       // The songs already done go through the genre part again, now with Discogs.

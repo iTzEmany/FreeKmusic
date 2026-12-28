@@ -209,7 +209,7 @@ typedef GenreRef = ({String genre, String? style});
 String genreOfStyle(String id) => id.split('.').first;
 
 /// A style the user made up («Nuovo stile»): its name travels in the id.
-String customStyleId(String genre, String name) => '$genre.u:${name.trim()}';
+String customStyleId(String genre, String name) => '$genre.u:${name.trim().replaceAll(RegExp(r'\s+'), ' ')}';
 
 /// The shown name of a style id, custom ones included.
 String styleName(String id) {

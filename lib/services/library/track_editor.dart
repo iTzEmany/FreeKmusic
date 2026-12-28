@@ -254,7 +254,12 @@ class TrackEditor {
       );
       await TrackGenreRepository(_db).replace(track.id, t.genres);
       await FavoriteCollectionsRepository(_db).followAlbumKey(track.albumKey, key);
+      if ((t.title ?? p.basenameWithoutExtension(track.path)) != track.title || t.artist != track.artist || t.album != track.album) {
+        await GenrePickRepository(_db).forgetSongs([track.id]);
+      }
     });
+    // The genre is the file's again: the automatic choice too.
+    await GenrePickRepository(_db).clearManual([track.id]);
     await CoverRowsRepository(_db).settleMovedCover(track, key);
   }
 }

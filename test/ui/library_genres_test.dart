@@ -76,7 +76,7 @@ void main() {
       (tester) async {
     final semantics = tester.ensureSemantics();
     final h = await _open(tester, const GenreScreen(genre: 'hiphop'));
-    expect(find.text('5 brani, il 71% della Libreria'), findsOneWidget);
+    expect(find.text('5 brani, 71% della Libreria'), findsOneWidget);
     expect(find.bySemanticsLabel('Trap, 3 brani su 5'), findsOneWidget);
     expect(find.bySemanticsLabel('Altro, 2 brani su 5'), findsOneWidget);
     await _tap(tester, _key('genre-style-hiphop.trap'));
@@ -121,7 +121,7 @@ void main() {
     expect(find.text('Il brano passa in Hip hop, anche quelli che arriveranno. I file non cambiano.'), findsOneWidget);
     await _tap(tester, find.widgetWithText(FilledButton, 'Unisci'));
     expect(find.widgetWithText(AppBar, 'Hip hop'), findsOneWidget);
-    expect(find.text('6 brani, il 86% della Libreria'), findsOneWidget);
+    expect(find.text('6 brani, 86% della Libreria'), findsOneWidget);
 
     await _tap(tester, _key('genre-more'));
     await _tap(tester, find.text('Separa Swing mio'));
@@ -155,6 +155,21 @@ void main() {
     await _settle(tester);
     await _tap(tester, _key('pick-auto'));
     expect(await pick(), (genre: 'jazz', style: null, byHand: false));
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Genere» saved as it was writes nothing', (tester) async {
+    late BuildContext context;
+    final h = await _open(tester, Scaffold(body: Builder(builder: (c) {
+      context = c;
+      return const SizedBox();
+    })));
+    final track = (await tester.runAsync(() => (h.db.select(h.db.tracks)..where((t) => t.id.equals(6))).getSingle()))!;
+    showGenreSheet(context, [track]).ignore();
+    await _settle(tester);
+    await _tap(tester, find.widgetWithText(FilledButton, 'Salva'));
+    final pick = await tester.runAsync<TrackGenrePick?>(() => GenrePickRepository(h.db).pickOf(6));
+    expect(pick, (genre: 'jazz', style: null, byHand: false));
     await h.dispose(tester);
   });
 }

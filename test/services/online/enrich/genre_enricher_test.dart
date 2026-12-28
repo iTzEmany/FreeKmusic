@@ -5,6 +5,11 @@ import 'package:codecore/core/genres/genre_pick.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/enrich_parts.dart';
 import 'package:codecore/data/repositories/genre_pick_repository.dart';
+import 'package:codecore/data/repositories/track_identity.dart';
+import 'package:codecore/core/tags/tag_reader.dart';
+import 'package:codecore/services/library/track_corrections.dart';
+import 'package:codecore/services/library/track_editor.dart';
+import 'package:codecore/services/online/enrich/track_recognizer.dart';
 import 'package:codecore/services/online/catalog/musicbrainz_client.dart';
 import 'package:codecore/services/online/enrich/enrich_completer.dart';
 import 'package:codecore/services/online/enrich/enrich_engine.dart';
@@ -24,7 +29,7 @@ Map<String, Object?> _fixture(String path) => jsonDecode(File('test/fixtures/$pa
 class _Mb implements WebClient {
   final paths = <String>[];
   final queries = <String>[];
-  bool busy = false;
+  bool busy = false, broken = false;
   Map<String, Object?> artists = _fixture('musicbrainz/genres_artist_search');
 
   @override
@@ -33,6 +38,7 @@ class _Mb implements WebClient {
     paths.add(path);
     queries.add('${query?['query']}');
     if (busy) throw WebUnavailableException(url, 503);
+    if (broken) throw WebUnavailableException(url, 500);
     if (path.contains('/recording/')) return _fixture('musicbrainz/genres_recording');
     if (path.endsWith('/artist')) return artists;
     return null;
@@ -40,6 +46,23 @@ class _Mb implements WebClient {
 
   @override
   Future<List<int>?> getBytes(String url, {int maxBytes = 0, CancelToken? cancel}) async => null;
+}
+
+/// Sure that every song is «Song» by «Band».
+class _Sure implements TrackRecognizer {
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+
+  @override
+  Future<RecogOutcome> recognize(Track t, {required textProbe, cancel}) async => RecogOutcome(
+    rec: Recognition(at: 1, src: RecogSource.tags, sure: true, identity: const TrackIdentity(title: 'Song', artist: 'Band')),
+    asked: true,
+  );
+}
+
+class _NoTags implements TagReader {
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
 void main() {
@@ -394,5 +417,56 @@ void main() {
     await r.engine.completeOne(id, {EnrichPart.meta});
     expect((await labels())[('t:$id', GenreSource.itunes)], {'Rock'});
     expect(r.web.count('musicbrainz'), 0);
+  });
+
+  test('a corrected song keeps what Apple said', () async {
+    late TrackCorrections corrections;
+    final rig = EnrichRig(recognizer: _Sure(), onSure: (t, rec) => corrections.apply(t, rec, byUser: false), genres: true);
+    addTearDown(rig.dispose);
+    corrections = TrackCorrections(rig.db, TrackEditor(rig.db, _NoTags()), rig.credits, fileBlock: (_) async => null);
+    final id = await rig.add(title: 'Junk', artist: 'Channel', genre: 'Pop', isrc: null);
+    await rig.engine.completeOne(id, {EnrichPart.meta});
+    expect((await rig.repo.getById(id))!.title, 'Song');
+    final picks = GenrePickRepository(rig.db);
+    await picks.refresh();
+    expect((await picks.pickOf(id))!.genre, 'rock');
+  });
+
+  test('a source failing for one album does not stop the other songs, and waits', () async {
+    discogs.answer = (o) => o.queryParameters['release_title'] == 'Broken' ? (500, {}) : (200, {'results': <Object>[]});
+    final broken = [for (var i = 0; i < 6; i++) await r.add(artist: 'Daft Punk', album: 'Broken', path: '/b$i')];
+    for (var i = 0; i < 8; i++) {
+      await r.add(artist: 'Daft Punk', album: 'Fine', genre: 'Rock', path: '/g$i');
+    }
+    final e = engine(key: 'k');
+    await EnrichCompleter(engine: e, repo: r.credits, parts: () => genres, waitIdle: () async {}).run();
+    expect(await r.credits.dueGenreIds(const {}), broken);
+    expect(discogs.sent.where((s) => s.queryParameters['release_title'] == 'Broken'), hasLength(1), reason: 'not once a song');
+    // Later the album is asked again.
+    discogs.answer = (_) => (200, {'results': <Object>[]});
+    now = now.add(const Duration(hours: 2));
+    await EnrichCompleter(engine: e, repo: r.credits, parts: () => genres, waitIdle: () async {}).run();
+    expect(await r.credits.dueGenreIds(const {}), isEmpty);
+  });
+
+  test('MusicBrainz answering 500 for every artist rests after a few requests', () async {
+    web.broken = true;
+    for (var i = 0; i < 20; i++) {
+      await r.add(artist: 'Artist $i', path: '/$i');
+    }
+    final completer = EnrichCompleter(engine: engine(), repo: r.credits, parts: () => genres, waitIdle: () async {});
+    await completer.run();
+    expect(completer.genrePass!.limited, isTrue);
+    expect(web.paths, hasLength(3));
+    expect(await r.credits.dueGenreIds(const {}, limit: 100), hasLength(20));
+  });
+
+  test('the recording\'s release group and artist are saved only under their own names', () async {
+    final id = await r.add(artist: 'Somebody Else', album: 'Another Album');
+    await r.db.into(r.db.trackEnrich).insert(TrackEnrichCompanion.insert(trackId: Value(id), mbid: const Value('833f00e1')));
+    web.artists = {'artists': <Object>[]};
+    await engine().completeOne(id, genres);
+    final saved = await labels();
+    expect(saved.keys.toList(), [('t:$id', GenreSource.musicbrainz)]);
   });
 }

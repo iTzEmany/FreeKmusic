@@ -62,10 +62,14 @@ class _GenreSourcesScreenState extends ConsumerState<GenreSourcesScreen> {
       if (!mounted) return;
       if (result == DiscogsCheck.unreachable) showMsg(context, context.l10n.discogsKeyUnreachable);
       if (result == DiscogsCheck.refused) {
-        // Refused but the stored one is good: it was a typed key, and the old one stays.
-        final kept = (await ref.read(discogsKeyProvider).read())?.refused == false;
+        // A refused typed key is not stored: say so here, and that a good old one stays. A refused stored
+        // one already says it under the field.
+        final stored = await ref.read(discogsKeyProvider).read();
         if (!mounted) return;
-        if (kept) showMsg(context, '${context.l10n.discogsKeyRefused} ${context.l10n.discogsKeyKept}');
+        final l = context.l10n;
+        if (stored?.refused != true) {
+          showMsg(context, stored == null ? l.discogsKeyRefused : '${l.discogsKeyRefused} ${l.discogsKeyKept}');
+        }
       }
       if (result == DiscogsCheck.works || result == DiscogsCheck.refused) _field.clear();
     } on Object catch (e, st) {

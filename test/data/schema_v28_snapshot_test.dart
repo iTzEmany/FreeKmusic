@@ -28,7 +28,7 @@ void main() {
     expect(_entries(dump), _entries(File('test/fixtures/db/schema_v33.sql').readAsStringSync()));
   });
 
-  test('v32 -> v33: only three tables, their indexes and four triggers are added', () {
+  test('v32 -> v33: only three tables, their indexes and five triggers are added', () {
     final v32 = _entries(File('test/fixtures/db/schema_v32.sql').readAsStringSync());
     final v33 = _entries(File('test/fixtures/db/schema_v33.sql').readAsStringSync());
     expect(v32.keys.toSet().difference(v33.keys.toSet()), isEmpty);
@@ -41,6 +41,7 @@ void main() {
       '-- index genre_picks_artist (genre_picks)',
       '-- index genre_picks_version (genre_picks)',
       '-- trigger genre_stale_track (tracks)',
+      '-- trigger genre_follow_album (tracks)',
       '-- trigger genre_stale_added (track_genres)',
       '-- trigger genre_stale_removed (track_genres)',
       '-- trigger genre_labels_gone (tracks)',

@@ -18,6 +18,13 @@ typedef GenreSave = ({String scope, GenreSource source, Map<String, int> labels}
 class GenreGather {
   final saves = <GenreSave>[];
   bool found = false, failed = false, limited = false;
+
+  /// Something was left out because it failed a little while ago.
+  bool waiting = false;
+}
+
+class _Waiting implements Exception {
+  const _Waiting();
 }
 
 /// The `genres` part (phase 273.3): MusicBrainz labels of recording, album and artist, and with the user's key
@@ -40,6 +47,35 @@ class GenreEnricher {
 
   /// An artist is asked again after this long.
   static const artistAgeDays = 180;
+
+  /// A request that failed is not made again for this long: its songs wait, the others go on.
+  static const failedRest = Duration(hours: 1);
+
+  /// Different requests failing in a row: the source itself is down, and rests.
+  static const downAfter = 3;
+  final _failedAt = <String, int>{};
+  final _inARow = <String, int>{};
+
+  Future<T> _request<T>(String source, String what, Future<T> Function() ask) async {
+    final key = '$source $what';
+    final at = _failedAt[key];
+    if (at != null && _nowMs() - at < failedRest.inMilliseconds) throw const _Waiting();
+    try {
+      final answer = await ask();
+      _inARow.remove(source);
+      return answer;
+    } on Object catch (e) {
+      // A rest, a refusal and a cancel have their own rules.
+      if (e is! MusicBrainzUnavailable &&
+          e is! RateLimitedException &&
+          e is! DiscogsKeyRefused &&
+          !(e is DioException && CancelToken.isCancel(e))) {
+        _failedAt[key] = _nowMs();
+        _inARow.update(source, (n) => n + 1, ifAbsent: () => 1);
+      }
+      rethrow;
+    }
+  }
 
   Future<bool> done(int trackId) async =>
       await repo.askedDay(GenrePickRepository.trackScope(trackId), GenreSource.file) != null;
@@ -74,7 +110,11 @@ class GenreEnricher {
       var creditDue = await due(credit);
       var firstDue = first != credit && await due(first);
       bool? creditFound; // what this run learnt about the whole credit, before it is written
-      final rec = mbid == null || mbid.isEmpty ? null : await musicBrainz.recordingGenres(mbid, cancel: cancel);
+      Future<MbLabels?> byName(String scope, String name) =>
+          _request('musicbrainz', scope, () => musicBrainz.artistLabels(name, cancel: cancel));
+      final rec = mbid == null || mbid.isEmpty
+          ? null
+          : await _request('musicbrainz', mbid, () => musicBrainz.recordingGenres(mbid, cancel: cancel));
       if (rec != null) {
         for (final e in rec.albums.entries) {
           if (album.isNotEmpty && matchKey(e.key) == matchKey(album)) {
@@ -95,12 +135,12 @@ class GenreEnricher {
       }
       // «Earth, Wind & Fire» is one band: the whole credit first, its first name only when no artist is called so.
       if (creditDue) {
-        final found = await musicBrainz.artistLabels(full, cancel: cancel);
-        save(credit!, GenreSource.musicbrainz, found);
+        final found = await byName(credit!, full);
+        save(credit, GenreSource.musicbrainz, found);
         creditFound = found != null;
       }
       if (firstDue && !(creditFound ?? !await repo.notFound(credit!, GenreSource.musicbrainz))) {
-        save(first!, GenreSource.musicbrainz, await musicBrainz.artistLabels(artist!, cancel: cancel));
+        save(first!, GenreSource.musicbrainz, await byName(first, artist!));
       }
       save(song, GenreSource.musicbrainz, rec?.song ?? const {});
     });
@@ -117,7 +157,7 @@ class GenreEnricher {
         var labels = _albums[scope];
         if (labels == null) {
           for (final n in names) {
-            labels = await discogs.albumLabels(n, album, cancel: cancel);
+            labels = await _request('discogs', '$n - $album', () => discogs.albumLabels(n, album, cancel: cancel));
             if (labels == null || labels.isNotEmpty) break;
           }
           if (labels != null) _albums[scope] = labels;
@@ -128,7 +168,7 @@ class GenreEnricher {
       }
     });
     if (discogsLost) g.failed = true;
-    if (!g.failed && !g.limited) g.saves.add((scope: song, source: GenreSource.file, labels: marked(const {})));
+    if (!g.failed && !g.limited && !g.waiting) g.saves.add((scope: song, source: GenreSource.file, labels: marked(const {})));
     return g;
   }
 
@@ -138,6 +178,8 @@ class GenreEnricher {
     } on MusicBrainzUnavailable catch (e) {
       AppLog.w('genres: $what resting', e);
       g.failed = g.limited = true;
+    } on _Waiting {
+      g.waiting = true;
     } on RateLimitedException catch (e) {
       AppLog.w('genres: $what refused', e);
       g.failed = g.limited = true;
@@ -149,6 +191,7 @@ class GenreEnricher {
         AppLog.w('genres: $what failed', e, st);
       }
       g.failed = true;
+      if ((_inARow[what] ?? 0) >= downAfter) g.limited = true;
     }
   }
 }

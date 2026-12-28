@@ -24,7 +24,9 @@ class _Ops implements DiscogsKeyOps {
     final store = ref.read(discogsKeyProvider);
     final token = typed.trim().isEmpty ? (await store.read())!.token : typed.trim();
     final result = await ref.read(discogsClientProvider).check(token);
-    await store.save(token, refused: result == DiscogsCheck.refused);
+    if (result != DiscogsCheck.refused || token == (await store.read())?.token) {
+      await store.save(token, refused: result == DiscogsCheck.refused);
+    }
     ref.invalidate(discogsKeyStateProvider);
     return result;
   }
@@ -108,5 +110,30 @@ void main() {
     expect(find.textContaining('La chiave salvata resta e funziona.'), findsOneWidget);
     expect(find.text(l.discogsKeyWorks), findsOneWidget);
     expect((await store.read())!, (token: 'Good', refused: false));
+  });
+
+  testWidgets('a first key refused is told and not kept', (t) async {
+    final (client, store) = fakeDiscogs(FakeDiscogsAdapter((_) => (401, {})), token: null);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [discogsKeyProvider.overrideWithValue(store), discogsClientProvider.overrideWithValue(client)],
+        child: MaterialApp(
+          theme: buildThemeFromColors(CcColors.notte, false),
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const GenreSourcesScreen(),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'Truncated');
+    await t.tap(find.text(l.discogsKeyTest));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(l.discogsKeyRefused), findsOneWidget);
+    expect(find.text(l.dislikesRemove), findsNothing);
+    expect(await store.read(), isNull);
   });
 }
