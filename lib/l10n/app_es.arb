@@ -3263,15 +3263,12 @@
   "daylistMoodFocus": "Concentración",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, ahora",
-  "daylistCardMeta": "{count, plural, one{1 canción} other{{count} canciones}}, cambia a las {time}",
   "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 canción} other{{count} canciones}}. Se actualiza a las {time}",
   "daylistPlay": "Reproducir la daylist",
   "daylistUpdates": "Se actualiza a las {time} con «{slot}»",
   "daylistShortNote": "{count, plural, one{Solo 1 canción: la biblioteca tiene pocas para esta franja.} other{Solo {count} canciones: la biblioteca tiene pocas para esta franja.}}",
   "daylistSuggestedCount": "{count, plural, one{1 sugerencia} other{{count} sugerencias}} de YouTube Music",
-  "daylistGenres": "Géneros de la daylist",
   "daylistSettingsOpen": "Ajustes de la daylist",
-  "daylistEmpty": "Sin daylist en esta franja",
   "settingsPageDaylist": "Daylist",
   "daylistIntro": "Una lista de 50 canciones que cambia en cada franja del día. Toca una franja para elegir sus géneros y estados de ánimo.",
   "daylistSummaryPage": "{count, plural, one{1 franja activa} other{{count} franjas activas}}",
@@ -6893,5 +6890,38 @@
       }
     }
   },
-  "syncSortArtistTracks": "Canciones de un artista"
+  "syncSortArtistTracks": "Canciones de un artista",
+  "daylistChangesAt": "cambia a las {time}",
+  "@daylistChangesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffTitle": "La franja «{slot}» está desactivada",
+  "@daylistSlotOffTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffHelp": "Actívala en los ajustes de la daylist.",
+  "daylistFewTitle": "Pocas canciones para «{slot}»",
+  "@daylistFewTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistFewHelp": "En la biblioteca hay menos de {count} adecuadas. Cambia los géneros o los estados de ánimo de esta franja.",
+  "@daylistFewHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

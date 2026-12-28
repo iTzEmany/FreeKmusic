@@ -3473,15 +3473,12 @@
   "daylistMoodFocus": "Concentração",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, agora",
-  "daylistCardMeta": "{count, plural, =0{0 faixas} one{1 faixa} other{{count} faixas}}, muda às {time}",
   "daylistCardLabel": "Daylist: {name}. {count, plural, =0{0 faixas} one{1 faixa} other{{count} faixas}}. Atualiza às {time}",
   "daylistPlay": "Reproduzir a daylist",
   "daylistUpdates": "Atualiza às {time} com «{slot}»",
   "daylistShortNote": "{count, plural, =0{Só 0 faixas: a biblioteca tem poucas para esta parte do dia.} one{Só 1 faixa: a biblioteca tem poucas para esta parte do dia.} other{Só {count} faixas: a biblioteca tem poucas para esta parte do dia.}}",
   "daylistSuggestedCount": "{count, plural, =0{0 sugestões} one{1 sugestão} other{{count} sugestões}} do YouTube Music",
-  "daylistGenres": "Géneros da daylist",
   "daylistSettingsOpen": "Definições da daylist",
-  "daylistEmpty": "Sem daylist nesta parte do dia",
   "settingsPageDaylist": "Daylist",
   "daylistIntro": "Uma playlist de 50 faixas que muda em cada parte do dia. Toca numa parte para escolher géneros e estados de espírito.",
   "daylistSummaryPage": "{count, plural, =0{0 partes ativas} one{1 parte ativa} other{{count} partes ativas}}",
@@ -7103,5 +7100,38 @@
       }
     }
   },
-  "syncSortArtistTracks": "Músicas de um artista"
+  "syncSortArtistTracks": "Músicas de um artista",
+  "daylistChangesAt": "muda às {time}",
+  "@daylistChangesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffTitle": "O período «{slot}» está desligado",
+  "@daylistSlotOffTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffHelp": "Ligue-o nas definições da daylist.",
+  "daylistFewTitle": "Poucas faixas para «{slot}»",
+  "@daylistFewTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistFewHelp": "Na biblioteca há menos de {count} adequadas. Mude os géneros ou os humores deste período.",
+  "@daylistFewHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -98,9 +98,12 @@ class DaylistSlotsTiles extends ConsumerWidget {
                   child: Row(
                     children: [
                       SizedBox(
-                        width: 56,
+                        // 56 at 100 %, as wide as the text asks above it: never wraps.
+                        width: 56 * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0),
                         child: Text(
                           time,
+                          maxLines: 1,
+                          softWrap: false,
                           style: text.titleSmall?.copyWith(
                             color: cc.accentSoft,
                           ),
@@ -335,15 +338,11 @@ class _MoodBox extends ConsumerWidget {
             runSpacing: CcDims.gap4,
             children: [
               for (final m in Mood.values)
-                Semantics(
-                  label: l.daylistGenreMoodLabel(name, daylistMoodName(l, m)),
-                  excludeSemantics: true,
-                  child: FilterChip(
-                    key: ValueKey('daylist-genre-$id-${m.name}'),
-                    label: Text(daylistMoodName(l, m)),
-                    selected: moods.contains(m),
-                    onSelected: (v) => set(v ? {...moods, m} : ({...moods}..remove(m))),
-                  ),
+                FilterChip(
+                  key: ValueKey('daylist-genre-$id-${m.name}'),
+                  label: Text(daylistMoodName(l, m), semanticsLabel: l.daylistGenreMoodLabel(name, daylistMoodName(l, m))),
+                  selected: moods.contains(m),
+                  onSelected: (v) => set(v ? {...moods, m} : ({...moods}..remove(m))),
                 ),
               // Only a style: the way back to inheriting.
               if (style != null && own.isNotEmpty)

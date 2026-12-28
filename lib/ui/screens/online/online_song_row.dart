@@ -168,7 +168,11 @@ class OnlineSongRow extends StatelessWidget {
     this.coverUrl,
     this.albumArtist,
     this.albumAsSubtitle = false,
+    this.inTable = false,
   });
+
+  /// Among `TrackRow`s: their end margin, muted ⋮ and hairline; a wide row also their number and heart columns.
+  final bool inTable;
 
   /// Picture when the song has none of its own (the album's cover).
   final String? coverUrl;
@@ -242,7 +246,7 @@ class OnlineSongRow extends StatelessWidget {
     final cover = selecting
         ? picture
         : LibraryMark(subjects: [mark], coverMargin: (CcDims.gap48 - size) / 2, child: picture);
-    if (!_album) return cover;
+    if (!_album && !(inTable && table)) return cover;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -303,7 +307,7 @@ class OnlineSongRow extends StatelessWidget {
     return Builder(
       builder: (context) => IconButton(
         tooltip: CatalogAction.more.label(l),
-        icon: Icon(CatalogAction.more.icon),
+        icon: Icon(CatalogAction.more.icon, color: inTable ? context.cc.textMuted : null),
         onPressed: onMoreAt != null && isDesktop
             ? () {
                 final b = context.findRenderObject()! as RenderBox;
@@ -344,7 +348,9 @@ class OnlineSongRow extends StatelessWidget {
                     // The columns of a `TrackTable` row: title, artist, album, length.
                     final table = trackRowWide(context, box.maxWidth);
                     final albumTable = table && _album;
-                    return Row(
+                    final aligned = albumTable || (table && inTable);
+                    final end = aligned || inTable;
+                    final content = Row(
                   children: [
                     const SizedBox(width: CcDims.margin),
                     _leading(context, table),
@@ -364,13 +370,28 @@ class OnlineSongRow extends StatelessWidget {
                     ),
                     if (table) ..._tableCells(context),
                     // The heart column of a library row, so an album table lines up.
-                    if (albumTable) SizedBox(width: 40, child: listen) else ?listen,
-                    if (albumTable && (onMore == null || selecting))
+                    if (aligned) SizedBox(width: 40, child: listen) else ?listen,
+                    if (end && (onMore == null || selecting))
                       const SizedBox(width: CcDims.gap48)
                     else
                       _moreButton(context),
-                    if (albumTable) const SizedBox(width: CcDims.margin),
+                    if (end) const SizedBox(width: CcDims.margin),
                   ],
+                    );
+                    if (!inTable) return content;
+                    return Stack(
+                      fit: StackFit.passthrough,
+                      children: [
+                        // The hairline of a `TrackRow`: from the text on.
+                        PositionedDirectional(
+                          start: CcDims.margin + (table ? 0 : CcDims.gap48 + CcDims.gap12),
+                          end: CcDims.margin,
+                          bottom: 0,
+                          height: 1,
+                          child: ColoredBox(color: cc.separator),
+                        ),
+                        content,
+                      ],
                     );
                   },
                 ),

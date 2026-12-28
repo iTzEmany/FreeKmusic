@@ -17,11 +17,21 @@ import 'package:codecore/ui/screens/daylist/daylist_labels.dart'
     show genreDisplay;
 import 'package:codecore/ui/screens/daylist/daylist_card.dart';
 import 'package:codecore/ui/screens/daylist/daylist_screen.dart';
+import 'package:codecore/ui/screens/online/online_song_row.dart' show OnlineSongRow;
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart' show PlaylistDetailScreen;
 import 'package:codecore/ui/screens/settings/settings_screen.dart';
-import 'package:codecore/ui/widgets/track_row.dart' show SwipeToQueue;
+import 'package:codecore/ui/widgets/track_row.dart' show LiveTrackRow, SwipeToQueue;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
+
+import 'dart:async';
+
+import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
+import 'package:codecore/ui/widgets/empty_state.dart';
+import 'package:codecore/ui/widgets/shuffle_button.dart' show ShufflePill;
+import 'package:codecore/ui/widgets/error_state.dart';
+import 'package:codecore/ui/widgets/skeleton.dart';
 
 import '../support/app_harness.dart';
 import '../support/wait_until.dart';
@@ -32,6 +42,23 @@ class _FakeDaylist extends DaylistNotifier {
   final DaylistState? value;
   @override
   Future<DaylistState?> build() async => value;
+}
+
+class _Pending extends DaylistNotifier {
+  _Pending(this.value);
+  final Future<DaylistState?> value;
+  @override
+  Future<DaylistState?> build() => value;
+}
+
+class _Failing extends DaylistNotifier {
+  _Failing(this.onBuild);
+  final void Function() onBuild;
+  @override
+  Future<DaylistState?> build() async {
+    onBuild();
+    throw StateError('no daylist');
+  }
 }
 
 class _FakeActions implements DaylistActions {
@@ -77,6 +104,35 @@ DaylistState _state(List<Track> tracks, {bool tooFew = false, int slot = 5}) =>
       nextChange: DateTime(2026, 11, 9, 0),
     );
 
+/// Own, suggested, own, own: the row N of the list is the queue entry N-1.
+DaylistState _mixed(List<Track> rows) {
+  final d = _state(rows);
+  return DaylistState(
+    result: DaylistResult(
+      slotIndex: 5,
+      items: [
+        DaylistItem.own(rows[0]),
+        DaylistItem.suggested(const SuggestionCandidate(_online, 's', RadioKind.song)),
+        DaylistItem.own(rows[1]),
+        DaylistItem.own(rows[2]),
+      ],
+      genres: d.result.genres,
+      tooFew: false,
+    ),
+    slot: d.slot,
+    slotIndex: 5,
+    nextChange: d.nextChange,
+  );
+}
+
+const _online = YtResult(
+  id: 'v1',
+  title: 'Online',
+  channel: 'Ch',
+  artists: ['Band'],
+  duration: Duration(seconds: 90),
+);
+
 void main() {
   late Harness h;
   late _FakeActions actions;
@@ -87,6 +143,7 @@ void main() {
     Widget child,
     DaylistState? Function(List<Track>) state, {
     List<Override> extra = const [],
+    DaylistNotifier Function()? notifier,
   }) async {
     tester.view.physicalSize = const Size(600, 1600);
     tester.view.devicePixelRatio = 1;
@@ -99,7 +156,7 @@ void main() {
       tester,
       child,
       extraOverrides: [
-        daylistProvider.overrideWith(() => _FakeDaylist(state(rows))),
+        daylistProvider.overrideWith(notifier ?? () => _FakeDaylist(state(rows))),
         daylistActionsProvider.overrideWithValue(actions),
         suggestionActionsProvider.overrideWithValue(suggest),
         daylistClockProvider.overrideWithValue(() => DateTime(2026, 12, 15, 16)),
@@ -113,7 +170,8 @@ void main() {
     tester,
   ) async {
     await pump(tester, const Scaffold(body: DaylistCard()), _state);
-    expect(find.textContaining('00:00'), findsOneWidget);
+    expect(find.text('3 brani'), findsOneWidget);
+    expect(find.text('cambia alle 05:00'), findsOneWidget);
     expect(
       find.textContaining('Tarda sera, Lo-Fi, Jazz, Soul'),
       findsOneWidget,
@@ -161,12 +219,14 @@ void main() {
       await pump(tester, const DaylistScreen(), _state);
       expect(find.text('Tarda sera, Lo-Fi, Jazz, Soul'), findsOneWidget);
       expect(find.textContaining('Solo 3 brani'), findsOneWidget);
-      await tester.tap(find.text('Riproduci'));
+      expect(find.text('Daylist'), findsOneWidget);
+      expect(find.text('3 brani, 10 min'), findsOneWidget);
+      await tester.tap(find.byTooltip('Riproduci'));
       final c = ProviderScope.containerOf(
         tester.element(find.byType(DaylistScreen)),
       );
       await tester.runAsync(() async {
-        await tester.tap(find.text('Casuale'));
+        await tester.tap(find.byType(ShufflePill));
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pump(const Duration(milliseconds: 100));
@@ -178,7 +238,7 @@ void main() {
         reason: 'the playing queue is untouched',
       );
       expect(h.handler.isPlaying, isFalse);
-      expect(find.textContaining('Si aggiorna alle 00:00'), findsOneWidget);
+      expect(find.text('Si aggiorna alle 05:00 con «Mattina presto»'), findsOneWidget);
       await h.dispose(tester);
     },
   );
@@ -214,10 +274,10 @@ void main() {
         );
       });
       expect(
-        find.bySemanticsLabel(RegExp(r'^Online\nSuggerito, Band$')),
+        find.bySemanticsLabel(RegExp(r'^Online\nCh, 1:30\nSuggerito$')),
         findsOneWidget,
       );
-      await tester.tap(find.byTooltip('Altre azioni').first);
+      await tester.tap(find.descendant(of: find.byType(OnlineSongRow), matching: find.byTooltip('Altre azioni')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('dislike-artist')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('dislike-track')));
@@ -336,6 +396,26 @@ void main() {
       await h.dispose(tester);
     });
 
+    testWidgets('mood table: a chip is a button TalkBack reads and toggles', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester);
+      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Genere e umore'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('daylist-genre-search')), 'jaz');
+      await tester.pumpAndSettle();
+      final chip = find.semantics.byLabel('Jazz, Energico');
+      expect(chip, findsOne);
+      expect(chip.evaluate().single, isSemantics(isButton: true, isSelected: false, hasTapAction: true));
+      tester.semantics.tap(chip);
+      await tester.pumpAndSettle();
+      expect(chip.evaluate().single, isSemantics(isSelected: true));
+      expect(h.store.readMoodTable().moodsOf('jazz'), contains(Mood.energetic));
+      handle.dispose();
+      await h.dispose(tester);
+    });
+
     testWidgets('mood table: a style inherits its genre until it has its own moods', (tester) async {
       await open(tester);
       await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
@@ -377,6 +457,145 @@ void main() {
       expect(h.store.readDaylistConfig().slots[5].prefer, {'lo-fi', 'jazz', 'soul', 'grunge'});
       await h.dispose(tester);
     });
+  });
+
+  for (final (name, size) in const [('phone', Size(400, 1600)), ('desktop', Size(1280, 1000))]) {
+    testWidgets('a tap on row N plays index N-1 of the mixed list ($name)', (tester) async {
+      await pump(tester, const DaylistScreen(), _mixed);
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      for (final title in ['Song 0', 'Online', 'Song 1', 'Song 2']) {
+        await tester.tap(find.text(title));
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(actions.calls, [0, 1, 2, 3]);
+      await h.dispose(tester);
+    });
+  }
+
+  testWidgets('a bulk action works on the picked rows only (desktop)', (tester) async {
+    await pump(tester, const DaylistScreen(), _mixed);
+    tester.view.physicalSize = const Size(1280, 1000);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tap(find.text('Song 0'));
+    await tester.tap(find.text('Song 2'));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('2 selezionati'), findsOneWidget);
+    expect(actions.calls, isEmpty);
+    await tester.tap(find.byTooltip('Aggiungi ai preferiti'));
+    var favorites = <String>[];
+    for (var i = 0; i < 50 && favorites.length < 2; i++) {
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        favorites = [for (final t in await h.db.select(h.db.tracks).get()) if (t.isFavorite) t.title];
+      });
+      await tester.pump();
+    }
+    expect(favorites, unorderedEquals(['Song 0', 'Song 2']));
+    await tester.pump(const Duration(seconds: 10));
+    await h.dispose(tester);
+  });
+
+  testWidgets('phone: a long press picks own songs, suggested rows are inert meanwhile', (tester) async {
+    await pump(tester, const DaylistScreen(), _mixed);
+    tester.view.physicalSize = const Size(400, 1600);
+    await tester.pumpAndSettle();
+    await tester.longPress(find.text('Song 0'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selezionato'), findsOneWidget);
+    await tester.tap(find.text('Song 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selezionati'), findsOneWidget);
+    await tester.tap(find.text('Online'), warnIfMissed: false);
+    await tester.longPress(find.text('Online'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(actions.calls, isEmpty);
+    expect(find.byKey(const ValueKey('dislike-track')), findsNothing);
+    expect(find.descendant(of: find.byType(OnlineSongRow), matching: find.byTooltip('Altre azioni')), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('50 songs: the last rows are not built at opening', (tester) async {
+    await pump(tester, const DaylistScreen(), (rows) => _state([
+      for (var i = 0; i < 50; i++) rows[0].copyWith(id: 100 + i, title: 'Lazy $i'),
+    ]));
+    tester.view.physicalSize = const Size(400, 800);
+    await tester.pumpAndSettle();
+    expect(find.text('Lazy 0'), findsOneWidget);
+    expect(find.text('Lazy 49', skipOffstage: false), findsNothing);
+    await h.dispose(tester);
+  });
+
+  group('states', () {
+    Future<void> open(WidgetTester tester, DaylistNotifier Function() notifier) => pump(
+      tester,
+      const DaylistScreen(),
+      (_) => null,
+      notifier: notifier,
+    );
+
+    testWidgets('loading: skeleton, not the empty page', (tester) async {
+      final handle = tester.ensureSemantics();
+      final gate = Completer<DaylistState?>();
+      await open(tester, () => _Pending(gate.future));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(Skeleton), findsOneWidget);
+      expect(find.bySemanticsLabel('Caricamento…'), findsOneWidget);
+      expect(find.byType(EmptyState), findsNothing);
+      expect(find.byTooltip('Impostazioni daylist'), findsOneWidget);
+      handle.dispose();
+      gate.complete(null);
+      await h.dispose(tester);
+    });
+
+    testWidgets('error: «Riprova» builds again, settings stay at hand', (tester) async {
+      var builds = 0;
+      await open(tester, () => _Failing(() => builds++));
+      await tester.pump();
+      expect(find.byType(ErrorState), findsOneWidget);
+      expect(find.byType(EmptyState), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Impostazioni daylist'), findsOneWidget);
+      final before = builds;
+      await tester.tap(find.text('Riprova'));
+      await tester.pump();
+      expect(builds, greaterThan(before));
+      await h.dispose(tester);
+    });
+
+    testWidgets('slot off: says which one and opens the settings', (tester) async {
+      await open(tester, () => _FakeDaylist(null));
+      await tester.pump();
+      // The clock is at 16:00.
+      expect(find.text('La fascia «Tardo pomeriggio» è spenta'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Impostazioni daylist'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('daylist-switch-0')), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('too few songs: says why, no ⋮', (tester) async {
+      await pump(tester, const DaylistScreen(), (_) => _state(const [], tooFew: true));
+      expect(find.text('Pochi brani per «Tarda sera»'), findsOneWidget);
+      expect(find.textContaining('meno di 15'), findsOneWidget);
+      expect(find.byKey(const ValueKey('daylist-more')), findsNothing);
+      await h.dispose(tester);
+    });
+  });
+
+  testWidgets('phone rows: the length after the artist, the ⋮ of both kinds in one column', (tester) async {
+    await pump(tester, const DaylistScreen(), _mixed);
+    tester.view.physicalSize = const Size(360, 1600);
+    await tester.pumpAndSettle();
+    expect(find.text(', 3:05'), findsNWidgets(3));
+    Finder more(Type row) => find.descendant(of: find.byType(row), matching: find.byTooltip('Altre azioni'));
+    expect(tester.getCenter(more(OnlineSongRow)).dx, tester.getCenter(more(LiveTrackRow).first).dx);
+    tester.view.physicalSize = const Size(1280, 1000);
+    await tester.pumpAndSettle();
+    expect(find.text(', 3:05'), findsNothing);
+    expect(tester.getCenter(more(OnlineSongRow)).dx, tester.getCenter(more(LiveTrackRow).first).dx);
+    await h.dispose(tester);
   });
 
   testWidgets('menu «Rigenera» calls regenerate once', (tester) async {
@@ -458,6 +677,9 @@ void main() {
   testWidgets('a swipe on a daylist row queues the track (R-220)', (
     tester,
   ) async {
+    // A phone: on a desktop the own rows are dragged to the sidebar, as in a playlist.
+    debugIsDesktopOverride = false;
+    addTearDown(() => debugIsDesktopOverride = null);
     await pump(tester, const DaylistScreen(), _state);
     expect(find.byType(SwipeToQueue), findsWidgets);
     final y = tester.getCenter(find.text('Song 0')).dy;

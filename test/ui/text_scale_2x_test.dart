@@ -60,6 +60,16 @@ import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
 import 'package:codecore/data/repositories/smart_playlist_repository.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/core/daylist/daylist_slots.dart';
+import 'package:codecore/core/online/yt_types.dart' show YtResult;
+import 'package:codecore/providers/daylist_providers.dart';
+import 'package:codecore/services/daylist/daylist_builder.dart';
+import 'package:codecore/services/online/catalog/ytm_radio_parser.dart' show RadioKind;
+import 'package:codecore/services/shuffle_plus/suggestion_pool.dart' show SuggestionCandidate;
+import 'package:codecore/ui/screens/daylist/daylist_card.dart';
+import 'package:codecore/ui/screens/daylist/daylist_screen.dart';
+import 'package:codecore/ui/screens/settings/settings_screen.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -386,4 +396,57 @@ void main() {
     }
   }
 
+  for (final (name, child) in <(String, Widget)>[
+    ('daylist page', const DaylistScreen()),
+    ('daylist card', const Scaffold(body: SingleChildScrollView(child: DaylistCard()))),
+    ('daylist settings', const Scaffold(body: SettingsScreen(initial: SettingsPage.daylist))),
+  ]) {
+    testWidgets('$name has no overflow at 200% on 360 dp', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = await Harness.create(tester, tracks: 3);
+      final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+      await h.pump(tester, child, textScale: 2, extraOverrides: [
+        daylistProvider.overrideWith(() => _Daylist(rows)),
+        daylistClockProvider.overrideWithValue(() => DateTime(2026, 12, 15, 23)),
+      ]);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      if (name == 'daylist card') {
+        final time = tester.renderObject<RenderParagraph>(find.text('cambia alle 05:00'));
+        expect(time.didExceedMaxLines, isFalse);
+      }
+      if (name == 'daylist settings') {
+        expect(tester.getSize(find.text('22:00')).height, lessThan(48), reason: 'one line');
+      }
+      await h.dispose(tester);
+    });
+  }
 }
+
+class _Daylist extends DaylistNotifier {
+  _Daylist(this.rows);
+  final List<Track> rows;
+
+  @override
+  Future<DaylistState?> build() async => DaylistState(
+    result: DaylistResult(
+      slotIndex: 5,
+      items: [
+        for (final t in rows) DaylistItem.own(t),
+        DaylistItem.suggested(const SuggestionCandidate(
+          YtResult(id: 'v1', title: 'Un brano suggerito dal titolo lungo', channel: 'Un canale dal nome lungo', duration: Duration(seconds: 90)),
+          's',
+          RadioKind.song,
+        )),
+      ],
+      genres: const ['lo-fi', 'jazz', 'soul'],
+      tooFew: false,
+    ),
+    slot: DaylistConfig.defaults().slots[5],
+    slotIndex: 5,
+    nextChange: DateTime(2026, 12, 16),
+  );
+}
+

@@ -181,4 +181,18 @@ void main() {
     expect(back.slots[0].moods, isEmpty);
     expect(back.slots[3].startHour, 16); // a junk slot is the default one
   });
+
+  test('nextEnabled: the next slot switched on, wrapping, itself when alone', () {
+    // Shipped: 6 and 7 are off.
+    var c = DaylistConfig.defaults();
+    expect(c.nextEnabled(0), 1);
+    expect(c.nextEnabled(5), 0, reason: 'skips the two off and wraps past midnight');
+    c = c.withSlot(1, c.slots[1].copyWith(enabled: false));
+    expect(c.nextEnabled(0), 2);
+    for (var i = 0; i < 8; i++) {
+      c = c.withSlot(i, c.slots[i].copyWith(enabled: i == 3));
+    }
+    expect(c.nextEnabled(3), 3);
+    expect(c.nextEnabled(5), 3);
+  });
 }

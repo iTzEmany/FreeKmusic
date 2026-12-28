@@ -3263,15 +3263,12 @@
   "daylistMoodFocus": "Konzentration",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, jetzt",
-  "daylistCardMeta": "{count, plural, one{1 Titel} other{{count} Titel}}, wechselt um {time}",
   "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 Titel} other{{count} Titel}}. Wird um {time} aktualisiert",
   "daylistPlay": "Daylist abspielen",
   "daylistUpdates": "Wird um {time} mit „{slot}“ aktualisiert",
   "daylistShortNote": "{count, plural, one{Nur 1 Titel: Die Bibliothek hat wenige für diese Tageszeit.} other{Nur {count} Titel: Die Bibliothek hat wenige für diese Tageszeit.}}",
   "daylistSuggestedCount": "{count, plural, one{1 Vorschlag} other{{count} Vorschläge}} von YouTube Music",
-  "daylistGenres": "Genres der Daylist",
   "daylistSettingsOpen": "Daylist-Einstellungen",
-  "daylistEmpty": "Keine Daylist für diese Tageszeit",
   "settingsPageDaylist": "Daylist",
   "daylistIntro": "Eine Playlist mit 50 Titeln, die sich mit jeder Tageszeit ändert. Tippe auf eine Zeitspanne, um Genres und Stimmungen zu wählen.",
   "daylistSummaryPage": "{count, plural, one{1 Zeitspanne an} other{{count} Zeitspannen an}}",
@@ -6893,5 +6890,38 @@
       }
     }
   },
-  "syncSortArtistTracks": "Titel eines Künstlers"
+  "syncSortArtistTracks": "Titel eines Künstlers",
+  "daylistChangesAt": "wechselt um {time}",
+  "@daylistChangesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffTitle": "Der Zeitraum „{slot}“ ist ausgeschaltet",
+  "@daylistSlotOffTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffHelp": "Schalte ihn in den Daylist-Einstellungen ein.",
+  "daylistFewTitle": "Zu wenige Titel für „{slot}“",
+  "@daylistFewTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistFewHelp": "In der Bibliothek passen weniger als {count} Titel. Ändere die Genres oder Stimmungen dieses Zeitraums.",
+  "@daylistFewHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
