@@ -57,6 +57,12 @@ void main() {
         _theme(AppThemeId.notte).textTheme.headlineSmall!.fontSize);
   });
 
+  testWidgets('a long title gets the smaller font', (tester) async {
+    await _pump(tester, const CollectionHeader(name: 'Sgt Pepper Lonely Hearts Club Band'));
+    final text = tester.widget<Text>(find.byKey(const ValueKey('collection-name')));
+    expect(text.style!.fontSize, lessThan(_theme(AppThemeId.notte).textTheme.headlineSmall!.fontSize!));
+  });
+
   for (final id in [AppThemeId.notte, AppThemeId.chiaro]) {
     testWidgets('selected chip is the text-coloured block ($id)', (tester) async {
       late CcColors cc;
@@ -348,6 +354,8 @@ void main() {
     expect(find.text('Rock · Label'), findsOneWidget);
     final cover = tester.getRect(find.byKey(const ValueKey('cv')));
     final act = tester.getRect(find.byKey(const ValueKey('act')));
+    expect(cover.size, const Size.square(200));
+    expect(tester.getRect(find.byKey(const ValueKey('collection-name'))).left, greaterThan(cover.right));
     expect(act.left, greaterThanOrEqualTo(cover.right));
     expect(act.bottom, lessThanOrEqualTo(cover.bottom));
   });

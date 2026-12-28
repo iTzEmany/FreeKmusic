@@ -23,6 +23,7 @@ import '../../widgets/track_row.dart' show TrackRow;
 import '../../widgets/cc_sheet.dart';
 import '../../widgets/collection_header.dart' show CollectionHeader, collectionActions, sharedShufflePill;
 import '../../widgets/empty_state.dart';
+import '../library/album_detail_screen.dart' show durationWords;
 import '../../widgets/net_thumbnail.dart';
 import '../../widgets/show_msg.dart';
 import '../import/import_flow.dart' show startCsvImport;
@@ -251,6 +252,8 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
     final fav = _savedUuid != null &&
         (ref.watch(isFavoriteCollectionProvider((kind: favoritePlaylistKind, key: _savedUuid!))).value ?? false);
     final canPlay = _external ? anyReady : songs.isNotEmpty;
+    // Only a total of every song is a duration.
+    final totalMs = c.tracks.any((t) => t.durationMs == null) ? 0 : c.tracks.fold<int>(0, (sum, t) => sum + t.durationMs!);
     _loading ??= _loadSaved(c.sourceUrl);
     return CollectionHeader(
       // The «+» on the cover saves every song of the playlist (the menu entry makes a playlist of them).
@@ -268,7 +271,10 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
       ),
       name: c.title,
       subtitle: owner == null || owner.isEmpty ? null : Text(owner, maxLines: 1, overflow: TextOverflow.ellipsis),
-      meta: [?sourceLine, l.tracksCount(c.tracks.length)].join('\n'),
+      meta: [
+        ?sourceLine,
+        [l.tracksCount(c.tracks.length), if (totalMs > 0) durationWords(l, totalMs)].join(', '),
+      ].join('\n'),
       actions: collectionActions(
         context,
         ref,
@@ -338,6 +344,7 @@ class _OnlinePlaylistScreenState extends ConsumerState<OnlinePlaylistScreen> {
     final exportify = source is ExternalRef && source.link?.service == ExternalService.spotify;
     return OnlinePageFrame(
       title: c?.title ?? '',
+      titleOnScroll: true,
       selectionKey: listKey,
       pickable: songs,
       onRefresh: () async {

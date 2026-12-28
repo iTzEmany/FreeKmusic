@@ -287,6 +287,10 @@ void main() {
   for (final stream in [false, true]) {
     testWidgets('missing album songs: ${stream ? 'streaming loads them by itself' : 'device mode asks with a row first'}',
         (tester) async {
+      // Tall: the rows sit under the 200 dp cover header.
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final h = await Harness.create(tester, tracks: 4, streamDefault: stream);
       var asked = 0;
       await h.pump(

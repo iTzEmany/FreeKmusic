@@ -11,11 +11,10 @@ import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/screens/library/favorites_screen.dart';
 import 'package:codecore/ui/screens/playlists/playlist_detail_screen.dart';
 import 'package:codecore/l10n/app_localizations.dart';
-import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/cover_backdrop.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -53,15 +52,23 @@ Future<List<String>> _queueTitles(WidgetTester t, Harness h) async {
 }
 
 void main() {
+  test('one duration format: minutes, from 100 «1 h 52 min»', () {
+    final l = lookupAppLocalizations(const Locale('it'));
+    expect(durationWords(l, 44 * 60000), '44 min');
+    expect(durationWords(l, 99 * 60000), '99 min');
+    expect(durationWords(l, 100 * 60000), '1 h 40 min');
+    expect(durationWords(l, 112 * 60000), '1 h 52 min');
+  });
+
   test('collectionMeta in words', () {
     final l = lookupAppLocalizations(const Locale('it'));
     expect(collectionMeta(l, year: 2004, tracks: 12, durationMs: 48 * 60000),
-        '2004, 12 brani, 48 minuti');
+        '2004, 12 brani, 48 min');
     expect(collectionMeta(l, tracks: 32, durationMs: 112 * 60000),
-        '32 brani, 1 ora e 52 minuti');
+        '32 brani, 1 h 52 min');
     expect(collectionMeta(l, albums: 6, tracks: 84, durationMs: 300 * 60000),
-        '6 album, 84 brani, 5 ore');
-    expect(collectionMeta(l, tracks: 1, durationMs: 20000), '1 brano, 1 minuto');
+        '6 album, 84 brani, 5 h 0 min');
+    expect(collectionMeta(l, tracks: 1, durationMs: 20000), '1 brano, 1 min');
     expect(collectionMeta(l, tracks: 0, durationMs: 0), 'Nessun brano');
   });
 
@@ -124,7 +131,7 @@ void main() {
     expect(tester.getSize(find.ancestor(of: find.text('Artist'), matching: find.byType(InkWell)).first).height,
         greaterThanOrEqualTo(48));
     expect(find.bySemanticsLabel('Artist'), findsOneWidget);
-    expect(tester.getSemantics(find.bySemanticsLabel('Artist')).getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    expect(tester.getSemantics(find.bySemanticsLabel('Artist')), isSemantics(isLink: true, hasTapAction: true));
     expect(find.byTooltip('Riproduci'), findsOneWidget);
     expect(find.byIcon(Icons.shuffle_rounded), findsOneWidget);
     expect(find.text('Song 0'), findsOneWidget);
@@ -160,16 +167,31 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('header: cover left of the name, no backdrop', (tester) async {
-    _phone(tester);
+  testWidgets('phone header: a 200 cover above the centred name and actions, no backdrop', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 4);
     await h.pump(tester, AlbumDetailScreen(album: album('Album 0')));
     await _settle(tester);
     expect(find.byType(CoverBackdrop), findsNothing);
     final cover = tester.getRect(find.byKey(const ValueKey('collection-cover')));
     final name = tester.getRect(find.byKey(const ValueKey('collection-name')));
-    expect(cover.left, CcDims.margin);
-    expect(name.left, greaterThan(cover.right));
+    expect(cover.size, const Size.square(200));
+    expect(cover.center.dx, 180);
+    expect(name.top, greaterThan(cover.bottom));
+    expect(tester.widget<Text>(find.byKey(const ValueKey('collection-name'))).textAlign, TextAlign.center);
+    expect(name.center.dx, closeTo(180, 1));
+    await h.dispose(tester);
+  });
+
+  testWidgets('genres of the album show on the phone too', (tester) async {
+    _phone(tester);
+    final h = await Harness.create(tester, tracks: 4);
+    await tester.runAsync(() => h.db.update(h.db.tracks).write(const TracksCompanion(genre: Value('Rock'))));
+    await h.pump(tester, AlbumDetailScreen(album: album('Album 0')));
+    await _settle(tester);
+    expect(find.text('Rock'), findsOneWidget);
     await h.dispose(tester);
   });
 

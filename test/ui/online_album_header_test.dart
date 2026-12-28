@@ -209,6 +209,33 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('the bar title shows only after scrolling: TalkBack reads it once', (tester) async {
+    final sem = tester.ensureSemantics();
+    final h = await show(tester);
+    expect(find.bySemanticsLabel('The Wall'), findsOneWidget);
+    double barOpacity() => tester
+        .widget<AnimatedOpacity>(find.descendant(of: find.byType(SliverAppBar), matching: find.byType(AnimatedOpacity)))
+        .opacity;
+    expect(barOpacity(), 0);
+    tester.view.physicalSize = const Size(500, 300);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(barOpacity(), 1);
+    sem.dispose();
+    await h.dispose(tester);
+  });
+
+  testWidgets('the artist is a 48 dp link', (tester) async {
+    final sem = tester.ensureSemantics();
+    final h = await show(tester);
+    final link = find.byKey(const ValueKey('album-artist'));
+    expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
+    expect(tester.getSemantics(find.bySemanticsLabel('Pink Floyd').first), isSemantics(isLink: true, hasTapAction: true));
+    sem.dispose();
+    await h.dispose(tester);
+  });
+
   testWidgets('the ⋮ menu has 4 items; queue and playlist run; Condividi is in view', (tester) async {
     final h = await show(tester);
     await tester.tap(find.byKey(const ValueKey('album-more')));

@@ -49,17 +49,13 @@ import '../playlists/playlist_dialogs.dart';
 import 'artist_screen.dart';
 import '../../widgets/action_catalog.dart';
 
-/// «1 ora e 52 minuti»; never «0 minuti» (under a minute rounds up).
+/// «44 min», from 100 minutes «1 h 52 min»; never «0 min» (under a minute rounds up).
 String durationWords(AppLocalizations l, int ms) {
   final minutes = ms > 0 ? (ms / 60000).ceil() : 0;
-  if (minutes < 60) return l.minutesWords(minutes);
-  final h = minutes ~/ 60, m = minutes % 60;
-  return m == 0
-      ? l.hoursWords(h)
-      : l.hoursAndMinutes(l.hoursWords(h), l.minutesWords(m));
+  return minutes < 100 ? l.durationMinutes(minutes) : l.statsHoursMinutes(minutes ~/ 60, minutes % 60);
 }
 
-/// «2004, 12 brani, 48 minuti».
+/// «2004, 12 brani, 48 min».
 String collectionMeta(
   AppLocalizations l, {
   int? year,
@@ -131,6 +127,8 @@ class AlbumDetailScreen extends ConsumerWidget {
         ? TrackTable(
             tracks: list,
             compact: compact,
+            inAlbum: true,
+            albumArtist: album.artist,
             selection: selection,
             onPlay: (_, i) => ctrl.playFromList(list, i, context: playCtx),
           )
@@ -171,6 +169,7 @@ class AlbumDetailScreen extends ConsumerWidget {
 
     return _AlbumMissing(
       albumKey: album.albumKey,
+      albumArtist: album.artist,
       builder: (section) => SelectionScope(
       listKey: key,
       visibleIds: selection.visibleIds,
@@ -224,9 +223,10 @@ class AlbumDetailScreen extends ConsumerWidget {
 /// like any online row. In streaming mode they load by themselves; in device mode a row asks first (no
 /// network without a tap); in the lite flavour there is nothing. [builder] gets the sliver to show.
 class _AlbumMissing extends ConsumerStatefulWidget {
-  const _AlbumMissing({required this.albumKey, required this.builder});
+  const _AlbumMissing({required this.albumKey, this.albumArtist, required this.builder});
 
   final String albumKey;
+  final String? albumArtist;
   final Widget Function(Widget section) builder;
 
   @override
@@ -255,6 +255,7 @@ class _AlbumMissingState extends ConsumerState<_AlbumMissing> {
               index: i,
               selectionKey: selectionKey,
               number: songs[i].number,
+              albumArtist: widget.albumArtist,
             ),
           ),
         ],
@@ -302,12 +303,11 @@ class _AlbumSubtitle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final cc = context.cc;
     final artistName = album.variousArtists
         ? l.variousArtists
         : (album.artist ?? l.unknownArtist);
     if (album.variousArtists || album.artist == null) {
-      return Text(artistName, style: Theme.of(context).textTheme.bodyLarge);
+      return ArtistPageLink(name: artistName);
     }
     // A shared album opens its first artist: there is no page for «A, B».
     final first = creditedArtists(album.artist!,
@@ -315,36 +315,15 @@ class _AlbumSubtitle extends ConsumerWidget {
             .firstOrNull
             ?.name ??
         album.artist!;
-    return Semantics(
-                link: true,
-                child: InkWell(
-                onTap: () => ShellNav.open<void>(
-                  context,
-                  ArtistDetailScreen(
-                    artist: ArtistSummary(
-                      key: creditKey(first),
-                      name: first,
-                      trackCount: 0,
-                      albumCount: 0,
-                    ),
-                  ),
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: 1,
-                    child: Text(
-                      artistName,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: cc.text,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              );
+    return ArtistPageLink(
+      name: artistName,
+      onTap: () => ShellNav.open<void>(
+        context,
+        ArtistDetailScreen(
+          artist: ArtistSummary(key: creditKey(first), name: first, trackCount: 0, albumCount: 0),
+        ),
+      ),
+    );
   }
 }
 
