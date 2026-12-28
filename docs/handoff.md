@@ -1,5 +1,5 @@
 # Handoff
-Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. **Fase 276 (album, artista e raccolte) fatta.** **Refactor aperto**: «album-daylist-importa-dispositivi», restano le fasi 277–280 ([`fasi/README.md`](fasi/README.md)). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. **Fasi 276 (album, artista e raccolte) e 277 (Daylist) fatte.** **Refactor aperto**: «album-daylist-importa-dispositivi», restano le fasi 278–280 ([`fasi/README.md`](fasi/README.md)). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente
 **Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note pronte in `release-notes/1.12.0.md` (il numero è da confermare).
@@ -9,6 +9,8 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 **Con le fasi 274 e 275**: un artista per voce anche nei duetti, Daylist con i generi nuovi, Cronologia leggibile sopra gli sfondi, «Riprendi» a carosello, «Nuove uscite» rifatta, importa ed esporta ridisegnati.
 
 **Con la fase 276**: album, artista, playlist, Preferiti, smart e podcast hanno la stessa testata con la copertina grande; ogni brano ha la sua copertina con la spunta o il «+» sopra; la pagina artista è uguale in libreria e online, con «Segui» scritto, i dischi a griglia e «Tutti i brani» ordinabile.
+
+**Con la fase 277**: la Daylist ha la testata e le righe delle altre raccolte, con la durata totale; dice perché è vuota e porta alle impostazioni; la scheda in Home mostra sempre l'ora del cambio.
 
 ## Tocca a te
 **Generi**
@@ -23,6 +25,7 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 
 - [ ] Fasi 274 e 275 sul telefono: scorrimento del carosello, Cronologia con uno sfondo, artisti dei duetti con la libreria vera, «Nuove uscite» con uscite vere, importa un CSV.
 - [ ] Fase 276 sul telefono: scorrimento di album e playlist lunghi, artista con foto vera, «Segui» dalla libreria, TalkBack su «Separa».
+- [ ] Fase 277 sul telefono: Daylist con la libreria vera, passaggio a una fascia spenta, umori con TalkBack nelle impostazioni.
 
 **Dopo il refactor dell'interfaccia, prima di pubblicare la 1.12.0** (deciso dall'utente il 28/12)
 - [ ] Capire perché falliscono i test con l'emulatore Android (`integration-android.yml`): ultimo verde il 26/12 mattina (`d1059ab6`), poi rossi il 26 sera (`dbc146e1`), il 27 (`f6fac58d`) e il 28 (`0511bf0c`, fase 273). Causa non cercata; mai eseguiti sulle fasi 274 e 275. Per lanciarli: `gh workflow run integration-android.yml --ref master`.
@@ -50,10 +53,10 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 - Debiti: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md).
 
 ## Prossima sessione
-Refactor dell'aspetto di album e artista, Daylist, importazione e pulizia, dispositivi e condivisione: fase 276 chiusa, la 277 parte dalla sua testata (`CollectionHeader`). Una chat nuova per fase:
+Refactor dell'aspetto di album e artista, Daylist, importazione e pulizia, dispositivi e condivisione: fasi 276 e 277 chiuse, la prossima è la 278 (importazione e pulizia). Una chat nuova per fase:
 
 ```
-/pilot phase 277
+/pilot phase 278
 ```
 
 Da sapere: problemi, scelte e test in [`analisi.md`](refactor/album-daylist-importa-dispositivi/analisi.md); aspetto approvato in [`ascolto.html`](mockups/album-daylist-importa-dispositivi/ascolto.html) e [`lavori.html`](mockups/album-daylist-importa-dispositivi/lavori.html); foto di partenza in `mockups/album-daylist-importa-dispositivi/before/`, rifatte con `scripts/shots.sh`. La 1.12.0 (note in `release-notes/1.12.0.md`) esce dopo questo refactor e dopo aver sistemato i test con l'emulatore Android (sopra).

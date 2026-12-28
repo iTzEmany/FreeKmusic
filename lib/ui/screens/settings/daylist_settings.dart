@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n_ext.dart';
@@ -41,6 +43,7 @@ class DaylistSlotsTiles extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final cfg = ref.watch(daylistConfigProvider);
     final now = ref.watch(daylistProvider).value;
+    final hourWidth = _hourWidth(context, cfg);
     return Column(
       children: [
         ListTile(
@@ -55,10 +58,26 @@ class DaylistSlotsTiles extends ConsumerWidget {
             ref,
             cfg,
             i,
+            hourWidth: hourWidth,
             warn: now != null && now.slotIndex == i && now.result.tooFew,
           ),
       ],
     );
+  }
+
+  /// One column for every row: 56, or the widest start hour as the text is shown and a gap before the name.
+  double _hourWidth(BuildContext context, DaylistConfig cfg) {
+    var width = 56.0;
+    for (final s in cfg.slots) {
+      final painter = TextPainter(
+        text: TextSpan(text: daylistHour(s.startHour), style: Theme.of(context).textTheme.titleSmall),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      width = math.max(width, painter.width.ceilToDouble() + CcDims.gap8);
+      painter.dispose();
+    }
+    return width;
   }
 
   Widget _slotRow(
@@ -66,6 +85,7 @@ class DaylistSlotsTiles extends ConsumerWidget {
     WidgetRef ref,
     DaylistConfig cfg,
     int i, {
+    required double hourWidth,
     required bool warn,
   }) {
     final l = context.l10n;
@@ -98,9 +118,11 @@ class DaylistSlotsTiles extends ConsumerWidget {
                   child: Row(
                     children: [
                       SizedBox(
-                        width: 56,
+                        width: hourWidth,
                         child: Text(
                           time,
+                          maxLines: 1,
+                          softWrap: false,
                           style: text.titleSmall?.copyWith(
                             color: cc.accentSoft,
                           ),
@@ -335,15 +357,11 @@ class _MoodBox extends ConsumerWidget {
             runSpacing: CcDims.gap4,
             children: [
               for (final m in Mood.values)
-                Semantics(
-                  label: l.daylistGenreMoodLabel(name, daylistMoodName(l, m)),
-                  excludeSemantics: true,
-                  child: FilterChip(
-                    key: ValueKey('daylist-genre-$id-${m.name}'),
-                    label: Text(daylistMoodName(l, m)),
-                    selected: moods.contains(m),
-                    onSelected: (v) => set(v ? {...moods, m} : ({...moods}..remove(m))),
-                  ),
+                FilterChip(
+                  key: ValueKey('daylist-genre-$id-${m.name}'),
+                  label: Text(daylistMoodName(l, m), semanticsLabel: l.daylistGenreMoodLabel(name, daylistMoodName(l, m))),
+                  selected: moods.contains(m),
+                  onSelected: (v) => set(v ? {...moods, m} : ({...moods}..remove(m))),
                 ),
               // Only a style: the way back to inheriting.
               if (style != null && own.isNotEmpty)

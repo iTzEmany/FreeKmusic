@@ -10492,12 +10492,6 @@ abstract class AppLocalizations {
   /// **'Daylist, adesso'**
   String get daylistNow;
 
-  /// No description provided for @daylistCardMeta.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 brano} other{{count} brani}}, cambia alle {time}'**
-  String daylistCardMeta(num count, Object time);
-
   /// No description provided for @daylistCardLabel.
   ///
   /// In it, this message translates to:
@@ -10528,23 +10522,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 suggerito} other{{count} suggeriti}} da YouTube Music'**
   String daylistSuggestedCount(num count);
 
-  /// No description provided for @daylistGenres.
-  ///
-  /// In it, this message translates to:
-  /// **'Generi della daylist'**
-  String get daylistGenres;
-
   /// No description provided for @daylistSettingsOpen.
   ///
   /// In it, this message translates to:
   /// **'Impostazioni daylist'**
   String get daylistSettingsOpen;
-
-  /// No description provided for @daylistEmpty.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna daylist in questa fascia'**
-  String get daylistEmpty;
 
   /// No description provided for @settingsPageDaylist.
   ///
@@ -19443,6 +19425,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Brani di un artista'**
   String get syncSortArtistTracks;
+
+  /// No description provided for @daylistChangesAt.
+  ///
+  /// In it, this message translates to:
+  /// **'cambia alle {time}'**
+  String daylistChangesAt(String time);
+
+  /// No description provided for @daylistSlotOffTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La fascia «{slot}» è spenta'**
+  String daylistSlotOffTitle(String slot);
+
+  /// No description provided for @daylistSlotOffHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendila nelle impostazioni della daylist.'**
+  String get daylistSlotOffHelp;
+
+  /// No description provided for @daylistFewTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Pochi brani per «{slot}»'**
+  String daylistFewTitle(String slot);
+
+  /// No description provided for @daylistFewHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o gli umori di questa fascia.'**
+  String daylistFewHelp(int count);
 }
 
 class _AppLocalizationsDelegate

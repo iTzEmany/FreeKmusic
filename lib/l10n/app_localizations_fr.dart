@@ -6619,18 +6619,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get daylistNow => 'Daylist, maintenant';
 
   @override
-  String daylistCardMeta(num count, Object time) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count titres',
-      one: '1 titre',
-      zero: '0 titres',
-    );
-    return '$_temp0, change à $time';
-  }
-
-  @override
   String daylistCardLabel(num count, Object name, Object time) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6676,13 +6664,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get daylistGenres => 'Genres de la daylist';
-
-  @override
   String get daylistSettingsOpen => 'Réglages de la daylist';
-
-  @override
-  String get daylistEmpty => 'Pas de daylist à ce moment';
 
   @override
   String get settingsPageDaylist => 'Daylist';
@@ -12758,4 +12740,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncSortArtistTracks => 'Titres d’un artiste';
+
+  @override
+  String daylistChangesAt(String time) {
+    return 'change à $time';
+  }
+
+  @override
+  String daylistSlotOffTitle(String slot) {
+    return 'La tranche « $slot » est désactivée';
+  }
+
+  @override
+  String get daylistSlotOffHelp =>
+      'Activez-la dans les réglages de la daylist.';
+
+  @override
+  String daylistFewTitle(String slot) {
+    return 'Trop peu de titres pour « $slot »';
+  }
+
+  @override
+  String daylistFewHelp(int count) {
+    return 'La bibliothèque en compte moins de $count adaptés. Changez les genres ou les humeurs de cette tranche.';
+  }
 }

@@ -145,6 +145,14 @@ class DaylistConfig {
   /// The slot at [t]; minutes do not matter.
   int slotAt(DateTime t) => slotOfHour(t.hour);
 
+  /// The next slot switched on after [i], wrapping; [i] when there is no other.
+  int nextEnabled(int i) {
+    for (var j = _next(i); j != i; j = _next(j)) {
+      if (slots[j].enabled) return j;
+    }
+    return i;
+  }
+
   /// When the slot after the one at [t] starts (always after [t]).
   DateTime nextChange(DateTime t) {
     final h = slots[_next(slotAt(t))].startHour;

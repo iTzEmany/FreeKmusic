@@ -51,6 +51,7 @@ class CollectionScaffold extends ConsumerStatefulWidget {
     this.shufflePlus = true,
     this.barActions = const [],
     this.selectionBar,
+    this.pinnedTitle = false,
   });
 
   /// Shown in the pinned bar once the big name has scrolled away.
@@ -106,6 +107,9 @@ class CollectionScaffold extends ConsumerStatefulWidget {
   /// Laid over the pinned bar while tracks are picked (a `SelectionBarSlot`).
   final Widget? selectionBar;
 
+  /// [title] is in the bar from the start, not only after the name has scrolled away.
+  final bool pinnedTitle;
+
   @override
   ConsumerState<CollectionScaffold> createState() => _CollectionScaffoldState();
 }
@@ -135,7 +139,7 @@ class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
           pinned: true,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          title: title,
+          title: widget.pinnedTitle ? Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis) : title,
           actions: widget.barActions,
         ),
         ...clipUnderPinned([

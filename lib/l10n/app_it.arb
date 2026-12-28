@@ -4129,15 +4129,12 @@
   "daylistMoodFocus": "Concentrazione",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, adesso",
-  "daylistCardMeta": "{count, plural, one{1 brano} other{{count} brani}}, cambia alle {time}",
   "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 brano} other{{count} brani}}. Si aggiorna alle {time}",
   "daylistPlay": "Riproduci la daylist",
   "daylistUpdates": "Si aggiorna alle {time} con «{slot}»",
   "daylistShortNote": "{count, plural, one{Solo 1 brano: la libreria ne ha pochi per questa fascia.} other{Solo {count} brani: la libreria ne ha pochi per questa fascia.}}",
   "daylistSuggestedCount": "{count, plural, one{1 suggerito} other{{count} suggeriti}} da YouTube Music",
-  "daylistGenres": "Generi della daylist",
   "daylistSettingsOpen": "Impostazioni daylist",
-  "daylistEmpty": "Nessuna daylist in questa fascia",
   "settingsPageDaylist": "Daylist",
   "daylistIntro": "Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne generi e umori.",
   "daylistSummaryPage": "{count, plural, one{1 fascia attiva} other{{count} fasce attive}}",
@@ -7915,5 +7912,38 @@
       }
     }
   },
-  "syncSortArtistTracks": "Brani di un artista"
+  "syncSortArtistTracks": "Brani di un artista",
+  "daylistChangesAt": "cambia alle {time}",
+  "@daylistChangesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffTitle": "La fascia «{slot}» è spenta",
+  "@daylistSlotOffTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffHelp": "Accendila nelle impostazioni della daylist.",
+  "daylistFewTitle": "Pochi brani per «{slot}»",
+  "@daylistFewTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistFewHelp": "Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o gli umori di questa fascia.",
+  "@daylistFewHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

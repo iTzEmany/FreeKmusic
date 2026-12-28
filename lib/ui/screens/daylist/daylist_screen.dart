@@ -1,211 +1,126 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/app_log.dart';
-import '../../../l10n/l10n_ext.dart';
-import '../../../providers/daylist_providers.dart';
-import '../../../providers/genre_list_providers.dart' show genreRulesProvider;
-import '../../../services/daylist/daylist_builder.dart' show DaylistItem;
-import '../../../data/db/app_database.dart' show Track;
-import '../../../core/online/yt_types.dart' show YtResult;
-import '../../shell/shell_nav.dart';
-import '../../theme/app_theme.dart' show ccIconDensity;
-import '../../theme/tokens.dart';
-import '../../widgets/cc_app_bar.dart';
-import '../../widgets/cover_image.dart';
-import '../../widgets/dislike_sheet.dart' show showDislikeSheetFor;
-import '../../widgets/net_thumbnail.dart';
-import '../../widgets/online_queue_row.dart' show SuggestedMarker;
-import '../../widgets/play_buttons.dart';
-import '../../widgets/playlist_cover.dart';
-import '../../widgets/shuffle_button.dart' show ShufflePill;
-import '../../../providers/player_providers.dart' show playerControllerProvider;
-import '../../widgets/show_msg.dart' show showMsgOn, showQueued;
-import '../../widgets/track_actions.dart' show showTrackActions;
-import '../online/online_song_row.dart' show queueOnline;
-import '../../theme/app_theme.dart' show trackRowExtentOf;
-import '../../widgets/selection_bar.dart';
-import '../../widgets/track_row.dart' show LiveTrackRow, SwipeToQueue, trackRowWide;
-import '../../widgets/track_row_selection.dart';
-import '../../widgets/track_table.dart';
-import '../../widgets/page_frame.dart';
-import '../../../providers/settings_providers.dart' show settingsProvider;
-import '../settings/settings_screen.dart';
-import 'daylist_labels.dart';
-import '../../widgets/action_catalog.dart';
-import '../../widgets/cc_sheet.dart' show CcAction, showCcActionSheet;
-import '../../widgets/prompt_name.dart';
-import '../playlists/playlist_detail_screen.dart';
-import '../../../providers/daylist_save_provider.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
-/// The daylist of the current slot: title, genres, Play and Shuffle, when it
-/// changes next, and the songs (suggested ones marked as elsewhere).
+import '../../../core/app_log.dart';
+import '../../../core/online/yt_types.dart' show YtResult;
+import '../../../core/text/format_utils.dart';
+import '../../../data/db/app_database.dart' show Track;
+import '../../../data/repositories/track_trim.dart';
+import '../../../l10n/l10n_ext.dart';
+import '../../../providers/daylist_providers.dart';
+import '../../../providers/daylist_save_provider.dart';
+import '../../../providers/genre_list_providers.dart' show genreRulesProvider;
+import '../../../providers/library_mark_providers.dart' show MarkSubject;
+import '../../../providers/selection_providers.dart';
+import '../../../providers/settings_providers.dart' show settingsProvider;
+import '../../../services/daylist/daylist_models.dart' show kDaylistMinTracks;
+import '../../shell/shell_nav.dart';
+import '../../theme/app_theme.dart' show trackRowExtentOf;
+import '../../theme/tokens.dart';
+import '../../widgets/action_catalog.dart';
+import '../../widgets/async_body.dart' show RowsLoading;
+import '../../widgets/cc_app_bar.dart';
+import '../../widgets/cc_sheet.dart' show CcAction, showCcActionSheet;
+import '../../widgets/collection_header.dart';
+import '../../widgets/collection_meta.dart';
+import '../../widgets/dislike_sheet.dart' show showDislikeSheetFor;
+import '../../widgets/empty_state.dart';
+import '../../widgets/error_state.dart';
+import '../../widgets/online_queue_row.dart' show SuggestedMarker;
+import '../../widgets/page_frame.dart';
+import '../../widgets/playlist_cover.dart';
+import '../../widgets/prompt_name.dart';
+import '../../widgets/selection_bar.dart';
+import '../../widgets/show_msg.dart' show showMsgOn;
+import '../../widgets/track_row.dart' show LiveTrackRow, trackRowWide;
+import '../../widgets/track_row_selection.dart';
+import '../../widgets/track_table.dart';
+import '../online/online_song_row.dart' show OnlineSongRow, queueOnline;
+import '../playlists/playlist_detail_screen.dart';
+import '../settings/settings_screen.dart';
+import 'daylist_labels.dart';
+
 const _selectionKey = 'daylist';
 
-class DaylistScreen extends ConsumerWidget {
+void _openSettings(BuildContext context) => ShellNav.open<void>(
+  context,
+  Scaffold(
+    appBar: CcAppBar(compactTitle: true, title: context.l10n.settingsPageDaylist),
+    body: const SettingsPageView(SettingsPage.daylist),
+  ),
+);
+
+Widget _settingsButton(BuildContext context) => IconButton(
+  tooltip: context.l10n.daylistSettingsOpen,
+  icon: const Icon(Icons.settings_outlined),
+  onPressed: () => _openSettings(context),
+);
+
+/// The daylist of the current slot: the collection header, when it changes next
+/// and the songs (suggested ones marked as elsewhere); else why there is none.
+class DaylistScreen extends ConsumerStatefulWidget {
   const DaylistScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DaylistScreen> createState() => _DaylistScreenState();
+}
+
+class _DaylistScreenState extends ConsumerState<DaylistScreen> {
+  /// The error «Riprova» was tapped on: while it is still loading, the skeleton shows.
+  /// An automatic retry brings another error, so it never flickers.
+  Object? _retried;
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    final cc = context.cc;
-    final text = Theme.of(context).textTheme;
+    final async = ref.watch(daylistProvider);
     final d = ref.watch(daylistVisibleProvider);
-    final rules = ref.watch(genreRulesProvider).value ?? const {};
-    final actions = ref.read(daylistActionsProvider);
-    // A wide window lists the own songs as the table does (Ctrl / Shift + click pick them);
-    // the order is the daylist's own, so the headers do not sort.
-    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
-    final own = <Track>[
-      for (final i in d?.result.items ?? const <DaylistItem>[]) ?i.track,
-    ];
-    final selection = RowSelection(
-      listKey: _selectionKey,
-      visibleIds: [for (final t in own) t.id],
-    );
-    return SelectionScope(
-      listKey: _selectionKey,
-      visibleIds: selection.visibleIds,
-      child: Scaffold(
-      appBar: SelectableAppBar(
-        listKey: _selectionKey,
-        tracks: own,
-        normal: CcAppBar(
-        title: l.daylistTitle,
-        actions: _actions(context, ref, d),
-        ),
-      ),
-      body: PageFrame(child: d == null || d.result.tooFew
-          ? Center(
-              child: Text(
-                l.daylistEmpty,
-                style: text.bodyLarge?.copyWith(color: cc.textMuted),
-              ),
-            )
-          : LayoutBuilder(builder: (context, box) {
-              final wide = trackRowWide(context, box.maxWidth);
-              return ListView(
-              padding: const EdgeInsets.only(bottom: CcDims.gap24)
-                  .withDock(context),
-              children: [
-                _header(context, d, daylistName(l, d.slotIndex, d.result.genres, rules)),
-                if (d.result.genres.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      CcDims.margin,
-                      CcDims.gap12,
-                      CcDims.margin,
-                      0,
-                    ),
-                    child: Semantics(
-                      label: l.daylistGenres,
-                      child: Wrap(
-                        spacing: CcDims.gap6,
-                        runSpacing: CcDims.gap6,
-                        children: [
-                          for (final g in {for (final g in d.result.genres) daylistGenreLabel(l, g, rules)})
-                            Chip(
-                              label: Text(g),
-                              visualDensity: VisualDensity.compact,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    CcDims.margin,
-                    CcDims.gap12,
-                    CcDims.margin,
-                    0,
-                  ),
-                  child: Wrap(
-                    spacing: CcDims.gap8,
-                    runSpacing: CcDims.gap8,
-                    children: [
-                      PlayPill(onPressed: () => actions.play()),
-                      const ShufflePill(listKey: daylistListKey, plus: false),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    CcDims.margin,
-                    CcDims.gap12,
-                    CcDims.margin,
-                    CcDims.gap8,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.schedule_rounded,
-                        size: 20,
-                        color: cc.accentSoft,
-                      ),
-                      const SizedBox(width: CcDims.gap8),
-                      Expanded(
-                        child: Text(
-                          l.daylistUpdates(
-                            daylistSlotName(l, (d.slotIndex + 1) % 8),
-                            daylistHour(d.nextChange.hour),
-                          ),
-                          style: text.bodySmall?.copyWith(color: cc.textMuted),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (wide) TrackTableHeader(compact: compact),
-                for (final (i, item) in d.result.items.indexed)
-                  item.track == null
-                      ? _SuggestedRow(
-                          item.suggestion!.result,
-                          () => actions.play(startIndex: i),
-                        )
-                      : wide
-                      ? SizedBox(
-                          height: trackRowExtentOf(context, compact),
-                          child: LiveTrackRow(
-                            track: item.track!,
-                            compact: compact,
-                            selection: selection,
-                            index: i + 1,
-                            artistColumn: true,
-                            onTap: () => actions.play(startIndex: i),
-                          ),
-                        )
-                      : _OwnRow(item.track!, () => actions.play(startIndex: i)),
-              ],
-            );
-            })),
+    // A failed reload keeps the page on screen: it is logged all the same.
+    ref.listen(daylistProvider, (prev, next) {
+      if (next.hasValue && next.hasError && next.error != prev?.error) {
+        AppLog.w('daylist: reload failed', next.error, next.stackTrace);
+      }
+    });
+    if (d != null && !d.result.tooFew && d.result.items.isNotEmpty) {
+      // The menu runs on this context and ref: the page may be gone when an entry is tapped.
+      return _DaylistPage(d, onMenu: () => _menu(context, ref, d));
+    }
+    final Widget body;
+    if (d != null) {
+      body = _empty(context, l.daylistFewTitle(daylistSlotName(l, d.slotIndex)), l.daylistFewHelp(kDaylistMinTracks));
+    } else if (async.hasError && !(async.isLoading && identical(async.error, _retried))) {
+      body = LoadError(
+        async.error!,
+        async.stackTrace!,
+        onRetry: () {
+          setState(() => _retried = async.error);
+          ref.invalidate(daylistProvider);
+        },
+        secondaryLabel: l.daylistSettingsOpen,
+        onSecondary: () => _openSettings(context),
+      );
+    } else if (async.isLoading) {
+      body = const RowsLoading();
+    } else {
+      final slot = ref.watch(daylistConfigProvider).slotAt(ref.read(daylistClockProvider)());
+      body = _empty(context, l.daylistSlotOffTitle(daylistSlotName(l, slot)), l.daylistSlotOffHelp);
+    }
+    return Scaffold(
+      appBar: CcAppBar(title: l.daylistTitle, actions: [_settingsButton(context)]),
+      body: PageFrame(
+        child: ListView(padding: EdgeInsets.zero.withDock(context), children: [body]),
       ),
     );
   }
 
-  List<Widget> _actions(BuildContext context, WidgetRef ref, DaylistState? d) {
-    final l = context.l10n;
-    return [
-      if (d != null && !d.result.tooFew)
-        IconButton(
-          key: const ValueKey('daylist-more'),
-          tooltip: CatalogAction.more.label(l),
-          icon: Icon(CatalogAction.more.icon),
-          onPressed: () => _menu(context, ref, d),
-        ),
-      IconButton(
-        tooltip: l.daylistSettingsOpen,
-        icon: const Icon(Icons.settings_outlined),
-        onPressed: () => ShellNav.open<void>(
-          context,
-          Scaffold(
-            appBar: CcAppBar(compactTitle: true, title: l.settingsPageDaylist),
-            body: const SettingsPageView(SettingsPage.daylist),
-          ),
-        ),
-      ),
-    ];
-  }
+  Widget _empty(BuildContext context, String message, String help) => EmptyState(
+    icon: Icons.schedule_rounded,
+    message: message,
+    help: help,
+    actionLabel: context.l10n.daylistSettingsOpen,
+    onAction: () => _openSettings(context),
+  );
 
   Future<void> _menu(BuildContext context, WidgetRef ref, DaylistState d) =>
       showCcActionSheet<String>(
@@ -270,56 +185,121 @@ class DaylistScreen extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _header(BuildContext context, DaylistState d, String name) {
+class _DaylistPage extends ConsumerWidget {
+  const _DaylistPage(this.d, {required this.onMenu});
+
+  final DaylistState d;
+  final VoidCallback onMenu;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final r = d.result;
+    final rules = ref.watch(genreRulesProvider).value ?? const {};
+    final actions = ref.read(daylistActionsProvider);
+    final compact = ref.watch(settingsProvider.select((s) => s.compactMode));
+    final picking = ref.watch(selectionProvider(_selectionKey).select((s) => s.active));
+    final own = <Track>[for (final i in r.items) ?i.track];
+    final selection = RowSelection(listKey: _selectionKey, visibleIds: [for (final t in own) t.id]);
+    final suggested = r.items.length - own.length;
+    // Unknown lengths add nothing.
+    final durationMs = r.items.fold<int>(
+      0,
+      (a, i) => a + (i.track != null ? playedDurationMs(i.track!) : i.suggestion!.result.duration?.inMilliseconds ?? 0),
+    );
+    final extra = [
+      if (suggested > 0) l.daylistSuggestedCount(suggested),
+      // D-473: fewer than 50 songs says so under the title.
+      if (r.isShort) l.daylistShortNote(r.items.length),
+    ].join('\n');
+    final coverKeys = playlistCoverKeys(null, [for (final t in own) t.coverKey]);
+    final extent = trackRowExtentOf(context, compact);
+
+    return SelectionScope(
+      listKey: _selectionKey,
+      visibleIds: selection.visibleIds,
+      child: CollectionScaffold(
+        selectionBar: SelectionBarSlot(listKey: _selectionKey, tracks: own),
+        title: l.daylistTitle,
+        pinnedTitle: true,
+        name: daylistName(l, d.slotIndex, r.genres, rules),
+        cover: (s) => PlaylistCover(size: s, coverKeys: coverKeys, radius: CcDims.rGrid),
+        meta: collectionMeta(l, tracks: r.items.length, durationMs: durationMs),
+        extra: extra.isEmpty ? null : extra,
+        onPlay: () => actions.play(),
+        shuffleIds: [for (final t in own) t.id],
+        shuffleKey: daylistListKey,
+        shufflePlus: false,
+        scrollerCount: r.items.length,
+        menu: IconButton(
+          key: const ValueKey('daylist-more'),
+          tooltip: CatalogAction.more.label(l),
+          icon: Icon(CatalogAction.more.icon),
+          onPressed: onMenu,
+        ),
+        barActions: [_settingsButton(context)],
+        slivers: [
+          SliverToBoxAdapter(child: _NextChange(d.slotIndex)),
+          TrackTableHeaderSliver(compact: compact),
+          SliverList.builder(
+            itemCount: r.items.length,
+            itemBuilder: (_, i) {
+              final item = r.items[i];
+              final track = item.track;
+              void play() => actions.play(startIndex: i);
+              if (track == null) {
+                return _SuggestedRow(item.suggestion!.result, number: i + 1, picking: picking, onPlay: play);
+              }
+              return SizedBox(
+                height: extent,
+                child: LayoutBuilder(
+                  builder: (context, box) => LiveTrackRow(
+                    track: track,
+                    compact: compact,
+                    selection: selection,
+                    index: i + 1,
+                    artistColumn: true,
+                    // The wide table has a column for the length; a narrow row says it after the artist.
+                    subtitleSuffix: trackRowWide(context, box.maxWidth) ? null : formatDuration(playedDurationMs(track)),
+                    keepSuffix: true,
+                    onTap: play,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// «Si aggiorna alle…»: the next slot switched on, never one that is off.
+class _NextChange extends ConsumerWidget {
+  const _NextChange(this.slotIndex);
+
+  final int slotIndex;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
-    final text = Theme.of(context).textTheme;
-    final r = d.result;
-    final sug = r.items.where((i) => i.suggestion != null).length;
+    final config = ref.watch(daylistConfigProvider);
+    final next = config.nextEnabled(slotIndex);
+    final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        CcDims.margin,
-        CcDims.gap8,
-        CcDims.margin,
-        0,
-      ),
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, 0, CcDims.margin, CcDims.gap8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: wide ? MainAxisAlignment.start : MainAxisAlignment.center,
         children: [
-          PlaylistCover(
-            size: 112,
-            radius: CcDims.rCard,
-            coverKeys: playlistCoverKeys(null, [
-              for (final i in r.items) i.track?.coverKey,
-            ]),
-          ),
-          const SizedBox(width: CcDims.gap16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: text.titleLarge,
-                ),
-                const SizedBox(height: CcDims.gap6),
-                Text(
-                  l.tracksCount(r.items.length),
-                  style: text.bodySmall?.copyWith(color: cc.textMuted),
-                ),
-                if (sug > 0)
-                  Text(
-                    l.daylistSuggestedCount(sug),
-                    style: text.bodySmall?.copyWith(color: cc.textMuted),
-                  ),
-                // D-473: fewer than 50 songs says so under the title.
-                if (r.isShort)
-                  Text(
-                    l.daylistShortNote(r.items.length),
-                    style: text.bodySmall?.copyWith(color: cc.textMuted),
-                  ),
-              ],
+          Icon(Icons.schedule_rounded, size: 20, color: cc.accentSoft),
+          const SizedBox(width: CcDims.gap8),
+          Flexible(
+            child: Text(
+              l.daylistUpdates(daylistSlotName(l, next), daylistHour(config.slots[next].startHour)),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cc.textMuted),
             ),
           ),
         ],
@@ -328,153 +308,32 @@ class DaylistScreen extends ConsumerWidget {
   }
 }
 
-class _OwnRow extends ConsumerWidget {
-  const _OwnRow(this.track, this.onPlay);
-
-  final Track track;
-  final VoidCallback onPlay;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => _row(
-    context,
-    CoverImage(coverKey: track.coverKey, size: 48),
-    track.title,
-    Text(
-      track.artist ?? context.l10n.unknownArtist,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    ),
-    onPlay,
-    () => showTrackActions(context, track),
-    () async {
-      final added = await ref
-          .read(playerControllerProvider)
-          .addToQueue(track.id);
-      if (context.mounted) showQueued(context, added);
-    },
-    'own-${track.id}',
-  );
-}
-
+/// A suggested song: the online row with «Suggerito»; inert while own songs are picked.
 class _SuggestedRow extends ConsumerWidget {
-  const _SuggestedRow(this.result, this.onPlay);
+  const _SuggestedRow(this.result, {required this.number, required this.picking, required this.onPlay});
 
   final YtResult result;
+  final int number;
+  final bool picking;
   final VoidCallback onPlay;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final artist = result.artists.join(', ');
-    return _row(
-      context,
-      NetThumbnail(
-        url: result.thumbnailUrl,
-        width: 48,
-        height: 48,
-        icon: Icons.music_note_rounded,
+    void menu() => showDislikeSheetFor(context, ref, result);
+    return IgnorePointer(
+      ignoring: picking,
+      child: OnlineSongRow(
+        result: result,
+        mark: MarkSubject.online(result),
+        number: number,
+        inAlbum: false,
+        inTable: true,
+        tagLine: const SuggestedMarker(),
+        onTap: picking ? null : onPlay,
+        onLongPress: picking ? null : menu,
+        onMore: picking ? null : menu,
+        onQueue: picking ? null : () => queueOnline(context, ref, result),
       ),
-      result.title,
-      // One label: a separate ', ' would be read as its own item.
-      Semantics(
-        label: artist.isEmpty
-            ? context.l10n.suggestedBadge
-            : '${context.l10n.suggestedBadge}, $artist',
-        excludeSemantics: true,
-        child: Row(
-          children: [
-            const SuggestedMarker(),
-            if (artist.isNotEmpty) ...[
-              const Text(', '),
-              Flexible(
-                child: Text(
-                  artist,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-      onPlay,
-      () => showDislikeSheetFor(context, ref, result),
-      () => queueOnline(context, ref, result),
-      'sug-${result.indexKey}',
     );
   }
-}
-
-Widget _row(
-  BuildContext context,
-  Widget cover,
-  String title,
-  Widget sub,
-  VoidCallback onTap,
-  VoidCallback onMore,
-  VoidCallback onQueue,
-  String swipeKey,
-) {
-  final text = Theme.of(context).textTheme;
-  final cc = context.cc;
-  return SwipeToQueue(
-    swipeKey: 'swipe-daylist-$swipeKey',
-    onQueue: onQueue,
-    child: Row(
-      children: [
-        Expanded(
-          child: MergeSemantics(
-            child: Semantics(
-              button: true,
-              child: InkWell(
-                onTap: onTap,
-                onLongPress: onMore,
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    left: CcDims.margin,
-                    top: CcDims.gap6,
-                    bottom: CcDims.gap6,
-                  ),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(CcDims.rList),
-                        child: cover,
-                      ),
-                      const SizedBox(width: CcDims.gap12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodyLarge,
-                            ),
-                            DefaultTextStyle.merge(
-                              style: text.bodySmall?.copyWith(
-                                color: cc.textMuted,
-                              ),
-                              child: sub,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        IconButton(
-          tooltip: CatalogAction.more.label(context.l10n),
-          visualDensity: ccIconDensity,
-          onPressed: onMore,
-          icon: Icon(CatalogAction.more.icon, color: cc.textMuted),
-        ),
-        const SizedBox(width: CcDims.gap8),
-      ],
-    ),
-  );
 }

@@ -58,6 +58,12 @@ import 'package:codecore/ui/screens/settings/settings_screen.dart';
 import 'package:codecore/ui/screens/library/library_shortcuts_section.dart';
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/widgets/cover_image.dart';
+import 'package:codecore/core/daylist/daylist_slots.dart';
+import 'package:codecore/providers/daylist_providers.dart';
+import 'package:codecore/services/daylist/daylist_builder.dart';
+import 'package:codecore/services/online/catalog/ytm_radio_parser.dart' show RadioKind;
+import 'package:codecore/services/shuffle_plus/suggestion_pool.dart' show SuggestionCandidate;
+import 'package:codecore/ui/screens/daylist/daylist_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -67,6 +73,29 @@ import '../support/history_shot_data.dart';
 import '../support/fake_ytm.dart' show FakeCatalog, ytmSong;
 import '../support/search_input.dart';
 import 'tolerant_comparator.dart';
+
+/// Own songs with one suggested among them, at the slot of the mockup.
+class _Daylist extends DaylistNotifier {
+  _Daylist(this.rows);
+  final List<Track> rows;
+
+  @override
+  Future<DaylistState?> build() async => DaylistState(
+        result: DaylistResult(
+          slotIndex: 5,
+          items: [
+            for (final t in rows.take(2)) DaylistItem.own(t),
+            DaylistItem.suggested(SuggestionCandidate(ytmSong('d1', 'Blue in Green', artist: 'Miles Davis', seconds: 327), 's', RadioKind.song)),
+            for (final t in rows.skip(2)) DaylistItem.own(t),
+          ],
+          genres: const ['lo-fi', 'jazz', 'soul'],
+          tooFew: false,
+        ),
+        slot: DaylistConfig.defaults().slots[5],
+        slotIndex: 5,
+        nextChange: DateTime(2026, 12, 16),
+      );
+}
 
 class _LibraryTab extends NavIndexNotifier {
   @override
@@ -288,6 +317,17 @@ void main() {
                 await s.settle();
                 await s.expectGolden('${tag}_genre.png');
               }));
+
+        if (scale == 1.0) {
+          testWidgets('daylist', (tester) => withGoldenShot(tester, size, (s) async {
+                final rows = (await tester.runAsync(() => s.h.db.select(s.h.db.tracks).get()))!;
+                await s.show(const DaylistScreen(), textScale: scale, extra: [
+                  daylistProvider.overrideWith(() => _Daylist(rows.take(8).toList())),
+                  daylistClockProvider.overrideWithValue(() => DateTime(2026, 12, 15, 23)),
+                ]);
+                await s.expectGolden('${tag}_daylist.png');
+              }));
+        }
 
         testWidgets('stats', (tester) => withGoldenShot(tester, size, (s) async {
               await tester.runAsync(() async {

@@ -3473,15 +3473,12 @@
   "daylistMoodFocus": "Concentration",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, maintenant",
-  "daylistCardMeta": "{count, plural, =0{0 titres} one{1 titre} other{{count} titres}}, change à {time}",
   "daylistCardLabel": "Daylist : {name}. {count, plural, =0{0 titres} one{1 titre} other{{count} titres}}. Mise à jour à {time}",
   "daylistPlay": "Lire la daylist",
   "daylistUpdates": "Mise à jour à {time} avec « {slot} »",
   "daylistShortNote": "{count, plural, =0{Seulement 0 titres : la bibliothèque en a peu pour ce moment.} one{Seulement 1 titre : la bibliothèque en a peu pour ce moment.} other{Seulement {count} titres : la bibliothèque en a peu pour ce moment.}}",
   "daylistSuggestedCount": "{count, plural, =0{0 suggestions} one{1 suggestion} other{{count} suggestions}} de YouTube Music",
-  "daylistGenres": "Genres de la daylist",
   "daylistSettingsOpen": "Réglages de la daylist",
-  "daylistEmpty": "Pas de daylist à ce moment",
   "settingsPageDaylist": "Daylist",
   "daylistIntro": "Une playlist de 50 titres qui change à chaque moment de la journée. Touche un moment pour choisir ses genres et ses ambiances.",
   "daylistSummaryPage": "{count, plural, =0{0 moments actifs} one{1 moment actif} other{{count} moments actifs}}",
@@ -7103,5 +7100,38 @@
       }
     }
   },
-  "syncSortArtistTracks": "Titres d’un artiste"
+  "syncSortArtistTracks": "Titres d’un artiste",
+  "daylistChangesAt": "change à {time}",
+  "@daylistChangesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffTitle": "La tranche « {slot} » est désactivée",
+  "@daylistSlotOffTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffHelp": "Activez-la dans les réglages de la daylist.",
+  "daylistFewTitle": "Trop peu de titres pour « {slot} »",
+  "@daylistFewTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistFewHelp": "La bibliothèque en compte moins de {count} adaptés. Changez les genres ou les humeurs de cette tranche.",
+  "@daylistFewHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

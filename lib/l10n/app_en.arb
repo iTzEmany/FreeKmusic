@@ -3263,15 +3263,12 @@
   "daylistMoodFocus": "Focus",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, now",
-  "daylistCardMeta": "{count, plural, one{1 track} other{{count} tracks}}, changes at {time}",
   "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 track} other{{count} tracks}}. Updates at {time}",
   "daylistPlay": "Play the daylist",
   "daylistUpdates": "Updates at {time} with “{slot}”",
   "daylistShortNote": "{count, plural, one{Only 1 track: the library has few for this part of the day.} other{Only {count} tracks: the library has few for this part of the day.}}",
   "daylistSuggestedCount": "{count, plural, one{1 suggestion} other{{count} suggestions}} from YouTube Music",
-  "daylistGenres": "Genres of the daylist",
   "daylistSettingsOpen": "Daylist settings",
-  "daylistEmpty": "No daylist for this part of the day",
   "settingsPageDaylist": "Daylist",
   "daylistIntro": "A 50-track playlist that changes with every part of the day. Tap a slot to choose its genres and moods.",
   "daylistSummaryPage": "{count, plural, one{1 slot on} other{{count} slots on}}",
@@ -6896,5 +6893,38 @@
       }
     }
   },
-  "syncSortArtistTracks": "Tracks of an artist"
+  "syncSortArtistTracks": "Tracks of an artist",
+  "daylistChangesAt": "changes at {time}",
+  "@daylistChangesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffTitle": "The “{slot}” slot is off",
+  "@daylistSlotOffTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistSlotOffHelp": "Turn it on in the daylist settings.",
+  "daylistFewTitle": "Too few tracks for “{slot}”",
+  "@daylistFewTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistFewHelp": "Fewer than {count} tracks in the library fit. Change the genres or moods of this slot.",
+  "@daylistFewHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

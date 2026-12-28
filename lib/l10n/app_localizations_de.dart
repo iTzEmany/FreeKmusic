@@ -6545,17 +6545,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get daylistNow => 'Daylist, jetzt';
 
   @override
-  String daylistCardMeta(num count, Object time) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Titel',
-      one: '1 Titel',
-    );
-    return '$_temp0, wechselt um $time';
-  }
-
-  @override
   String daylistCardLabel(num count, Object name, Object time) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6597,13 +6586,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get daylistGenres => 'Genres der Daylist';
-
-  @override
   String get daylistSettingsOpen => 'Daylist-Einstellungen';
-
-  @override
-  String get daylistEmpty => 'Keine Daylist für diese Tageszeit';
 
   @override
   String get settingsPageDaylist => 'Daylist';
@@ -12591,4 +12574,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncSortArtistTracks => 'Titel eines Künstlers';
+
+  @override
+  String daylistChangesAt(String time) {
+    return 'wechselt um $time';
+  }
+
+  @override
+  String daylistSlotOffTitle(String slot) {
+    return 'Der Zeitraum „$slot“ ist ausgeschaltet';
+  }
+
+  @override
+  String get daylistSlotOffHelp =>
+      'Schalte ihn in den Daylist-Einstellungen ein.';
+
+  @override
+  String daylistFewTitle(String slot) {
+    return 'Zu wenige Titel für „$slot“';
+  }
+
+  @override
+  String daylistFewHelp(int count) {
+    return 'In der Bibliothek passen weniger als $count Titel. Ändere die Genres oder Stimmungen dieses Zeitraums.';
+  }
 }

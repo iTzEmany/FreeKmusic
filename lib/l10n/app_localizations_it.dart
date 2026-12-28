@@ -6522,17 +6522,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get daylistNow => 'Daylist, adesso';
 
   @override
-  String daylistCardMeta(num count, Object time) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count brani',
-      one: '1 brano',
-    );
-    return '$_temp0, cambia alle $time';
-  }
-
-  @override
   String daylistCardLabel(num count, Object name, Object time) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6574,13 +6563,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get daylistGenres => 'Generi della daylist';
-
-  @override
   String get daylistSettingsOpen => 'Impostazioni daylist';
-
-  @override
-  String get daylistEmpty => 'Nessuna daylist in questa fascia';
 
   @override
   String get settingsPageDaylist => 'Daylist';
@@ -12539,4 +12522,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get syncSortArtistTracks => 'Brani di un artista';
+
+  @override
+  String daylistChangesAt(String time) {
+    return 'cambia alle $time';
+  }
+
+  @override
+  String daylistSlotOffTitle(String slot) {
+    return 'La fascia «$slot» è spenta';
+  }
+
+  @override
+  String get daylistSlotOffHelp =>
+      'Accendila nelle impostazioni della daylist.';
+
+  @override
+  String daylistFewTitle(String slot) {
+    return 'Pochi brani per «$slot»';
+  }
+
+  @override
+  String daylistFewHelp(int count) {
+    return 'Nella libreria ce ne sono meno di $count adatti. Cambia i generi o gli umori di questa fascia.';
+  }
 }

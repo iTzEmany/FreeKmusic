@@ -25,7 +25,8 @@ class DaylistCard extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final rules = ref.watch(genreRulesProvider).value ?? const {};
     final name = daylistName(l, d.slotIndex, d.result.genres, rules);
-    final time = daylistHour(d.nextChange.hour);
+    final config = ref.watch(daylistConfigProvider);
+    final time = daylistHour(config.slots[config.nextEnabled(d.slotIndex)].startHour);
     final count = d.result.items.length;
     final covers = playlistCoverKeys(null, [
       for (final i in d.result.items) i.track?.coverKey,
@@ -78,14 +79,9 @@ class DaylistCard extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: text.bodyLarge,
                               ),
-                              Text(
-                                l.daylistCardMeta(count, time),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.bodySmall?.copyWith(
-                                  color: cc.textMuted,
-                                ),
-                              ),
+                              // Two lines, neither cut: large text wraps them (F-1916).
+                              for (final line in [l.tracksCount(count), l.daylistChangesAt(time)])
+                                Text(line, style: text.bodySmall?.copyWith(color: cc.textMuted)),
                             ],
                           ),
                         ),
