@@ -19,7 +19,7 @@
 | suite completa (solo la CI) | `flutter test` | 32m |
 | build | `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug` · `flutter build linux` | 8m · 10m |
 | perf sul Redmi | `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH python3 scripts/perf_device.py 8bbad1cd --label <l> --playback` (dopo i test mirati, mai con implementer al lavoro) | 40m |
-| attesa CI (`pr-wait.sh`) | — | 70m |
+| attesa CI (`pr-wait.sh`; suite in 3 parti parallele: controllo obbligatorio ~15m, Windows ~20m) | — | 20m |
 
 ## Parallelismo
 - Comandi pesanti con `watch.sh --heavy`; larghezze degli screenshot: 360, 1440; passi in parallelo (un worktree ciascuno) solo con disco libero ≥ 20 %.
