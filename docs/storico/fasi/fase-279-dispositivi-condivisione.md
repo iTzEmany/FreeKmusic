@@ -4,7 +4,7 @@
 Una scheda per dispositivo con stato e azioni; la sincronizzazione dice cosa toglie; il collegamento a mano è diviso in due compiti chiari. Fuori: protocollo fra dispositivi, crittografia, player della Jam, dati salvati.
 
 ## Riferimenti
-[`analisi.md`](../../refactor/album-daylist-importa-dispositivi/analisi.md), [`lavori.html`](../../mockups/album-daylist-importa-dispositivi/lavori.html) (Dispositivi V1), `../../architettura/sync-backup-jam.md`. Indipendente da 276–278.
+[`analisi.md`](../refactor/album-daylist-importa-dispositivi/analisi.md), [`lavori.html`](../refactor/album-daylist-importa-dispositivi/mockup/lavori.html) (Dispositivi V1), `../../architettura/sync-backup-jam.md`. Indipendente da 276–278.
 
 ## Task
 - [x] 279.1 Rete: test «prima» della riga Dispositivi, verdi sul codice di oggi.

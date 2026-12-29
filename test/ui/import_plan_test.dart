@@ -68,7 +68,7 @@ void main() {
         builder: (context) => Scaffold(
           body: TextButton(
             onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute<void>(builder: (_) => ImportPlanScreen(importId: iid))),
+                .push(MaterialPageRoute<void>(builder: (_) => ImportPlanScreen(importId: iid, reviewPage: (_) => const SizedBox()))),
             child: const Text('open'),
           ),
         ),
@@ -144,7 +144,7 @@ void main() {
           score: const Value(0.95));
       await imports.setStatus(iid, ImportStatus.paused);
     });
-    await h.pump(tester, ImportPlanScreen(importId: iid), extraOverrides: [
+    await h.pump(tester, ImportPlanScreen(importId: iid, reviewPage: (_) => const SizedBox()), extraOverrides: [
       downloadIndexProvider.overrideWith((ref) async => DownloadIndex(
           DownloadIndex.defaultFile(h.coversDir.path))),
     ]);
@@ -217,7 +217,7 @@ void main() {
           'UPDATE playlist_import_items SET status = ${ImportItemStatus.planned.index}');
       await ImportRepository(h.db).setStatus(iid, ImportStatus.paused);
     });
-    await h.pump(tester, ImportPlanScreen(importId: iid), extraOverrides: [
+    await h.pump(tester, ImportPlanScreen(importId: iid, reviewPage: (_) => const SizedBox()), extraOverrides: [
       downloadIndexProvider.overrideWith((ref) async => DownloadIndex(
           DownloadIndex.defaultFile(h.coversDir.path))),
     ]);

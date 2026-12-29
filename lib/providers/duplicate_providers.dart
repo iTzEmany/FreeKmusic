@@ -298,6 +298,20 @@ final duplicateSearchProvider =
       DuplicateSearchNotifier.new,
     );
 
+/// The files «delete the files too» would delete now; looked up again after a merge, a restore or a delete,
+/// not at every rebuild.
+final deletableMergedProvider = FutureProvider.autoDispose<List<DupEntry>>((ref) async {
+  final merged = ref.watch(duplicateSearchProvider.select((s) => s.merged));
+  if (merged.isEmpty) return const [];
+  ref.watch(hiddenTracksProvider.select((v) => v.value?.map((t) => t.id).join(',')));
+  try {
+    return await ref.read(duplicateSearchProvider.notifier).deletableFiles();
+  } on Object catch (e, st) {
+    AppLog.e('looking for deletable duplicate files failed', e, st);
+    rethrow;
+  }
+});
+
 /// Tracks hidden by a merge, for «Brani nascosti».
 final hiddenTracksProvider = StreamProvider.autoDispose<List<Track>>(
   (ref) => ref.watch(trackRepositoryProvider).watchIgnored(),

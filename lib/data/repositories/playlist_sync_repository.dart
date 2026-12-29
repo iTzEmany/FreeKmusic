@@ -276,6 +276,7 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
       await local(),
       remote,
       resolver.resolve,
+      equalCopies: resolver.equalCopies,
       localSide: await this.side(settings: settings),
       remoteSide: SyncSide(
         favorites: side.favorites,
@@ -300,6 +301,7 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
     final entries = <LibraryEntryLite>[];
     final relPaths = <int, String>{};
     final hashes = <int, String>{};
+    final gone = <int>{};
     final music = _db.select(_db.tracks)..where((t) => t.kind.equals(kMusicKind));
     for (final t in await music.get()) {
       entries.add(LibraryEntryLite(
@@ -311,9 +313,10 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
       final ref = trackRefFor(t, folders);
       if (ref.relPath != null) relPaths[t.id] = ref.relPath!;
       if (t.sha256 != null) hashes[t.id] = t.sha256!;
+      if (t.ignored || t.missing) gone.add(t.id);
     }
     return TrackResolver(entries, relPaths,
-        sha256ById: hashes, caseInsensitive: caseInsensitive);
+        sha256ById: hashes, gone: gone, caseInsensitive: caseInsensitive);
   }
 
   /// Writes the added and replaced playlists of [plan] in one transaction, so

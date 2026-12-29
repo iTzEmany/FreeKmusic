@@ -7582,5 +7582,14 @@
         "type": "int"
       }
     }
-  }
+  },
+  "importStatusToChoose": "{n} à espera da sua escolha",
+  "@importStatusToChoose": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteNone": "Nenhum ficheiro para eliminar: a cópia mantida já não existe ou é o mesmo ficheiro."
 }

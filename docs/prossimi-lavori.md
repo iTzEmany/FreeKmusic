@@ -264,3 +264,10 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - Barra del player su PC: con testo al 200 % esce dai bordi a 1280x800 (c'era già).
 - Un brano con artista «Alice» e artista dell'album «Artisti vari» viene salvato come «Artisti vari»: nelle raccolte si perde il nome (visto nella prova del 28/12, c'era già).
 - «Earth, Wind & Fire» online propone di unirsi al profilo «EARTH», che non c'entra (c'era già).
+
+## Da album, Daylist, importazione e dispositivi (fasi 276-280)
+- **Impronte dell'associazione** (sicurezza, dalla fase 24): ogni schermo mostra l'impronta dell'altro dispositivo e chiede che siano uguali, quindi il confronto non può riuscire (`pairing_dialogs.dart`). Da progettare: le due impronte nello stesso ordine su entrambi, o un codice unico.
+- **Copie con durata ignota**: un brano con più copie, di cui una senza durata, non entra in una playlist ricevuta e nessuno lo dice (`TrackResolver.equalCopies`).
+- **Doppio tocco**: «Vai qui» nella Jam (`jam_track_info_screen.dart`) e la chiusura del karaoke a tutto schermo (`karaoke_video_fullscreen.dart`) possono chiudere anche la pagina sotto (dal codice, non riprodotto).
+- **Codice ripetuto**: soglia del testo grande (5 punti, uno con soglia diversa), larghezza misurata con `TextPainter` (5 copie), regola degli omonimi in `sync_flow.dart` e `device_list.dart`, `ButtonSpinner` dentro una schermata.
+- Al 200 % un artista ospite dal nome lungo, in una riga d'album, può tagliare la durata.

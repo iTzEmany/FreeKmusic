@@ -17,6 +17,7 @@ import '../../../core/text/format_utils.dart';
 import '../../widgets/action_catalog.dart';
 import '../../widgets/keep_offline_action.dart';
 import '../../../providers/import_labels.dart';
+import 'import_plan_screen.dart';
 import 'import_review_screen.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
@@ -98,9 +99,14 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
     ];
     final active = count((p) => p.active);
     final problems = count((p) => p.problem);
-    final ready = count((p) => p.settled);
+    final done = count((p) => p.settled);
+    // A skipped song is over, but it is not there to play.
+    final ready = count((p) => p == RowPhase.downloaded || p == RowPhase.linked);
+    // A cancelled import waits for no choice.
+    final toChoose = p != null && p.open ? count((p) => p == RowPhase.planned) : 0;
     final svc = ref.read(playlistImportServiceProvider);
     final unfinished = p != null && p.done < p.total;
+    final finished = p != null && !unfinished && toChoose == 0;
     return Scaffold(
       appBar: CcAppBar(
         titleWidget: Text(
@@ -109,13 +115,13 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          if (p != null && !unfinished)
+          if (finished)
             IconButton(
               tooltip: CatalogAction.download.label(l),
               icon: const Icon(Icons.download_rounded),
               onPressed: () => keepOfflineIdsFlow(context, ref, [for (final r in rows) ?r.$1.trackId]),
             ),
-          if (p != null && unfinished)
+          if (unfinished && !p.stalled)
             IconButton(
               tooltip: p.paused ? l.csvImportResume : l.csvImportPause,
               icon: Icon(
@@ -124,7 +130,7 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
               onPressed: () =>
                   p.paused ? svc.resumeChain(p.id) : svc.pauseChain(p.id),
             ),
-          if (p != null && unfinished)
+          if (p != null && (unfinished || toChoose > 0))
             IconButton(
               tooltip: l.cancel,
               icon: const Icon(Icons.close_rounded),
@@ -145,6 +151,14 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
                     total: rows.length,
                     active: active,
                     problems: problems,
+                    toChoose: toChoose,
+                    onChoose: () => ShellNav.open<void>(
+                      context,
+                      ImportPlanScreen(
+                        importId: rows.firstWhere((r) => r.$2 == RowPhase.planned).$1.importId,
+                        reviewPage: (id) => ImportReviewScreen(importId: id),
+                      ),
+                    ),
                     // The remedy opens on the block of the first song that needs it.
                     onFix: () => ShellNav.open<void>(
                       context,
@@ -157,7 +171,7 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
                   total: rows.length,
                   active: active,
                   problems: problems,
-                  done: ready,
+                  done: done,
                 ),
               ],
             ),
@@ -228,7 +242,8 @@ class _SongRow extends ConsumerWidget {
                   ),
                   Text(
                     '${item.artistList.join(', ')}, ${rowPhaseLabel(l, phase, download)}',
-                    maxLines: 1,
+                    // Large text: the state wraps under the artist, it is what the row is for.
+                    maxLines: MediaQuery.textScalerOf(context).scale(10) >= 15 ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.bodyMedium?.copyWith(
                       color: phase.active || phase.problem ? color : null,
@@ -254,13 +269,15 @@ class _ChainStatus extends StatelessWidget {
     required this.total,
     required this.active,
     required this.problems,
+    required this.toChoose,
+    required this.onChoose,
     required this.onFix,
   });
 
   final ImportProgress p;
   final ImportWait? wait;
-  final int ready, total, active, problems;
-  final VoidCallback onFix;
+  final int ready, total, active, problems, toChoose;
+  final VoidCallback onChoose, onFix;
 
   @override
   Widget build(BuildContext context) {
@@ -268,9 +285,10 @@ class _ChainStatus extends StatelessWidget {
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
     final sentence = [
-      if (p.paused) l.importStatusPaused,
+      if (p.paused && !p.stalled) l.importStatusPaused,
       l.importStatusReady(ready, total),
       if (active > 0) l.importStatusActive(active),
+      if (toChoose > 0) l.importStatusToChoose(toChoose),
       if (problems > 0) l.importStatusToFix(problems),
     ].join(', ');
     return Padding(
@@ -296,6 +314,10 @@ class _ChainStatus extends StatelessWidget {
                 child: Text(importWaitLabel(l, wait!), style: theme.bodyMedium?.copyWith(color: cc.accentSoft)),
               ),
             ),
+          if (toChoose > 0) ...[
+            const SizedBox(height: CcDims.gap8),
+            FilledButton(onPressed: onChoose, child: Text(l.csvImportReview)),
+          ],
           if (problems > 0) ...[
             const SizedBox(height: CcDims.gap8),
             FilledButton(onPressed: onFix, child: Text(l.importFixSongs(problems))),

@@ -4,7 +4,7 @@
 La Daylist usa la testata e le righe comuni, dice quanto dura e non sembra vuota mentre carica. Fuori: come si scelgono i brani.
 
 ## Riferimenti
-Dopo la 276. [`analisi.md`](../../refactor/album-daylist-importa-dispositivi/analisi.md), [`ascolto.html`](../../mockups/album-daylist-importa-dispositivi/ascolto.html) (senza striscia delle fasce).
+Dopo la 276. [`analisi.md`](../refactor/album-daylist-importa-dispositivi/analisi.md), [`ascolto.html`](../refactor/album-daylist-importa-dispositivi/mockup/ascolto.html) (senza striscia delle fasce).
 
 ## Task
 - [x] 277.1 Rete: test «prima» della riga Daylist, verdi sul codice di oggi.

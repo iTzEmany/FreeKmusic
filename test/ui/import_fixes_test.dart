@@ -384,7 +384,7 @@ void main() {
       }
       await repo.setStatus(iid, ImportStatus.paused);
     });
-    await h.pump(tester, ImportPlanScreen(importId: iid), extraOverrides: [
+    await h.pump(tester, ImportPlanScreen(importId: iid, reviewPage: (_) => const SizedBox()), extraOverrides: [
       playlistImportServiceProvider.overrideWithValue(svc),
       downloadIndexProvider.overrideWith((ref) async => DownloadIndex(DownloadIndex.defaultFile(h.coversDir.path))),
     ]);

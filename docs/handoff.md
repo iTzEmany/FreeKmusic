@@ -1,5 +1,5 @@
 # Handoff
-Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. **Fasi 276 (album, artista e raccolte), 277 (Daylist), 278 (importazione e pulizia) e 279 (dispositivi e condivisione) fatte.** **Refactor aperto**: «album-daylist-importa-dispositivi», resta la fase 280 ([`fasi/README.md`](fasi/README.md)). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-29 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. **Fasi 276 (album, artista e raccolte), 277 (Daylist), 278 (importazione e pulizia), 279 (dispositivi e condivisione) e 280 (controllo finale) fatte.** Nessuna fase né refactor aperti; l'ultimo è in [`storico/refactor/album-daylist-importa-dispositivi/`](storico/refactor/album-daylist-importa-dispositivi/analisi.md). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente
 **Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note pronte in `release-notes/1.12.0.md` (il numero è da confermare).
@@ -16,6 +16,8 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 
 **Con la fase 279**: ogni dispositivo ha una sola scheda con stato e azioni; «Sincronizza» dice in rosso quali brani e playlist toglie, in ogni pulsante; «Collega a mano» è diviso in due.
 
+**Con la fase 280**: schermate controllate col testo al 200 % e nel tema chiaro; rispondere a un'associazione non chiude più l'app; un brano in due copie non risulta più mancante.
+
 ## Tocca a te
 **Generi**
 - [ ] **Prima di aggiornare fai un backup**: database e backup con schema 33 non si aprono con la 1.11.0 o precedenti.
@@ -31,7 +33,7 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 - [ ] Fase 276 sul telefono: scorrimento di album e playlist lunghi, artista con foto vera, «Segui» dalla libreria, TalkBack su «Separa».
 - [ ] Fase 277 sul telefono: Daylist con la libreria vera, passaggio a una fascia spenta, umori con TalkBack nelle impostazioni.
 - [ ] Fase 278 sul telefono: importare un CSV con brani dubbi e non trovati, «Sincronizza da Spotify», unire un doppione e ripristinarlo.
-- [ ] Fase 279 fra due dispositivi veri: Sincronizza (con un brano e una playlist tolti), Invia, «Continua qui», associazione col PIN.
+- [ ] Fase 279 fra due dispositivi veri: Sincronizza (con un brano e una playlist tolti), Invia, «Continua qui», associazione col PIN (anche «Rifiuta»), un brano in due copie.
 
 **Dopo il refactor dell'interfaccia, prima di pubblicare la 1.12.0** (deciso dall'utente il 28/12)
 - [ ] Capire perché falliscono i test con l'emulatore Android (`integration-android.yml`): ultimo verde il 26/12 mattina (`d1059ab6`), poi rossi il 26 sera (`dbc146e1`), il 27 (`f6fac58d`) e il 28 (`0511bf0c`, fase 273). Causa non cercata; mai eseguiti sulle fasi 274 e 275. Per lanciarli: `gh workflow run integration-android.yml --ref master`.
@@ -59,10 +61,9 @@ Aggiornato: 2026-12-28 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 - Debiti: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md).
 
 ## Prossima sessione
-Refactor dell'aspetto di album e artista, Daylist, importazione e pulizia, dispositivi e condivisione: fasi 276–279 chiuse, resta la 280 (controllo finale). Una chat nuova per fase:
+Nessuna fase aperta. In ordine, consigliato il primo:
+1. **Preparare la 1.12.0**: test con l'emulatore Android (sopra), prove sul telefono, numero di versione. Per i test: «trova perché `integration-android.yml` è rosso».
+2. **Impronte dell'associazione**: i due schermi mostrano impronte diverse e chiedono di confrontarle ([`prossimi-lavori.md`](prossimi-lavori.md)). `/kickoff feature impronte dell'associazione`.
+3. Debiti piccoli di questo giro, stessa pagina.
 
-```
-/pilot phase 280
-```
-
-Da sapere: problemi, scelte e test in [`analisi.md`](refactor/album-daylist-importa-dispositivi/analisi.md); aspetto approvato in [`ascolto.html`](mockups/album-daylist-importa-dispositivi/ascolto.html) e [`lavori.html`](mockups/album-daylist-importa-dispositivi/lavori.html); foto di partenza in `mockups/album-daylist-importa-dispositivi/before/`, rifatte con `scripts/shots.sh`. La 1.12.0 (note in `release-notes/1.12.0.md`) esce dopo questo refactor e dopo aver sistemato i test con l'emulatore Android (sopra).
+Foto delle schermate: `scripts/shots.sh`; quelle di prima e dopo sono in `storico/refactor/album-daylist-importa-dispositivi/mockup/`.

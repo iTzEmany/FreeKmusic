@@ -7,6 +7,8 @@ import '../../../data/repositories/import_repository.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/import_providers.dart';
 import '../../../services/import/import_candidate.dart';
+import '../../../services/import/import_row_phase.dart';
+import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/cc_app_bar.dart';
@@ -19,9 +21,12 @@ import 'import_plan_tile.dart';
 /// «Rivedi prima di scaricare»: for each CSV row the video that would be
 /// downloaded, with the other candidates to switch to, and one button to go.
 class ImportPlanScreen extends ConsumerStatefulWidget {
-  const ImportPlanScreen({super.key, required this.importId});
+  const ImportPlanScreen({super.key, required this.importId, required this.reviewPage});
 
   final int importId;
+
+  /// The page for the songs still to fix; the caller builds it, so this file stays out of its import cycle.
+  final Widget Function(int importId) reviewPage;
 
   @override
   ConsumerState<ImportPlanScreen> createState() => _ImportPlanScreenState();
@@ -89,6 +94,13 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
     ];
     final picked = planned.where((i) => !_off.contains(i.rowIndex)).length;
     final toCheck = planned.where(doubtful).length;
+    // The whole import, not only this block: what «Scarica» leaves behind.
+    final toFix = [
+      for (final i in ref.watch(importChainItemsProvider(importId)) ?? const <PlaylistImportItem>[])
+        if (rowPhase(i).problem) i,
+    ];
+    final fix = toFix.isEmpty ? null : l.importFixSongs(toFix.length);
+    void openFix() => ShellNav.open<void>(context, widget.reviewPage(toFix.first.importId));
 
     return Scaffold(
       appBar: CcAppBar(title: l.csvImportPlanTitle),
@@ -99,6 +111,8 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
           ? EmptyState(
               icon: Icons.check_circle_outline_rounded,
               message: l.csvImportPlanEmpty,
+              actionLabel: fix,
+              onAction: fix == null ? null : openFix,
             )
           : PageFrame.list(
             child: ListView.builder(
@@ -129,6 +143,7 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
                                 onPressed: () => setState(_off.clear),
                                 child: Text(l.selectAll),
                               ),
+                        if (fix != null) OutlinedButton(onPressed: openFix, child: Text(fix)),
                       ],
                     ),
                   );
@@ -152,12 +167,19 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
       bottomNavigationBar: planned.isEmpty
           ? null
           : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(CcDims.margin),
-                child: FilledButton.icon(
-                  onPressed: picked == 0 || _busy ? null : () => _go(planned),
-                  icon: const Icon(Icons.download_rounded),
-                  label: Text(l.csvImportPlanGo(picked)),
+              // As wide as the list above it (desktop).
+              child: PageFrame.list(
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.all(CcDims.margin),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: picked == 0 || _busy ? null : () => _go(planned),
+                      icon: const Icon(Icons.download_rounded),
+                      label: Text(l.csvImportPlanGo(picked)),
+                    ),
+                  ),
                 ),
               ),
             ),

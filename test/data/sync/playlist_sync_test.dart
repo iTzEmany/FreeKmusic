@@ -1,4 +1,6 @@
 import 'package:codecore/core/clock.dart';
+import 'package:codecore/core/import_row.dart';
+import 'package:codecore/data/backup/track_resolver.dart';
 import 'package:codecore/data/backup/user_data.dart';
 import 'package:codecore/data/sync/collection_sync.dart';
 import 'package:codecore/data/sync/playlist_sync.dart';
@@ -24,6 +26,61 @@ RemotePlaylist _remote(String uuid, String name, int at, List<String> titles) =>
         items: [for (final t in titles) _ref(t)]);
 
 void main() {
+  group('equal local copies', () {
+    LibraryEntryLite copy(int id, int ms) => LibraryEntryLite(id: id, title: 'S', artist: 'A', durationMs: ms);
+    const song = TrackRef(title: 'S', artist: 'A', durationMs: 200000);
+    RemotePlaylist list(List<TrackRef> items, [int at = 20]) =>
+        RemotePlaylist(uuid: 'u1', name: 'Road', createdAt: 1, updatedAt: at, items: items);
+    SyncPlan plan(List<LibraryEntryLite> library, List<TrackRef> items, {List<int>? here}) {
+      final r = TrackResolver(library, const {});
+      return planSync([if (here != null) _local('u1', 'Road', 10, here)], [list(items)], r.resolve,
+          equalCopies: r.equalCopies);
+    }
+
+    final two = [copy(8, 200000), copy(7, 200000)];
+
+    test('not missing: the lowest id, and two equal references take both', () {
+      expect(plan(two, [song]).missing, isEmpty);
+      expect(plan(two, [song]).entries.single.trackIds, [7]);
+      expect(plan(two, [song, song]).entries.single.trackIds, [7, 8]);
+    });
+
+    test('the copies in the playlist stay, in their order', () {
+      expect(plan(two, [song], here: [8]).entries.single.action, SyncAction.same);
+      expect(plan(two, [song, song], here: [8, 7]).entries.single.action, SyncAction.same);
+    });
+
+    test('a reference that names one copy keeps it, whatever comes before', () {
+      final r = TrackResolver(two, {7: 'x/s.mp3', 8: 'y/s.mp3'});
+      const exact = TrackRef(relPath: 'x/s.mp3', title: 'S', artist: 'A', durationMs: 200000);
+      final p = planSync([], [list([song, exact])], r.resolve, equalCopies: r.equalCopies);
+      expect(p.entries.single.trackIds, [8, 7]);
+    });
+
+    test('unknown duration: not chosen, and not asked for', () {
+      for (final p in [
+        plan([copy(7, 0), copy(8, 0)], [song]),
+        plan(two, [const TrackRef(title: 'S', artist: 'A')]),
+        plan([copy(7, 0), copy(8, 200000)], [song]),
+      ]) {
+        expect(p.entries.single.trackIds, isEmpty);
+        expect(p.missing, isEmpty);
+      }
+    });
+
+    test('unknown duration: a copy already in the playlist is not taken out', () {
+      final p = plan([copy(6, 0), copy(7, 0), copy(8, 0)], [song], here: [7]);
+      expect(p.entries.single.action, SyncAction.same);
+      expect(plan([copy(7, 0), copy(8, 0)], [song, song], here: [8]).entries.single.action, SyncAction.same);
+    });
+
+    test('different durations: the closest; equally far but different is still missing', () {
+      expect(plan([copy(7, 201000), copy(8, 200100)], [song]).entries.single.trackIds, [8]);
+      expect(plan([copy(7, 199000), copy(8, 201000)], [song]).missing, hasLength(1));
+      expect(plan(two, [const TrackRef(title: 'Other', artist: 'A', durationMs: 200000)]).missing, hasLength(1));
+    });
+  });
+
   test('a playlist the device does not have is added, with its tracks resolved', () {
     final plan = planSync(
         [], [_remote('u1', 'Road', 10, ['a', 'c'])], _resolve);

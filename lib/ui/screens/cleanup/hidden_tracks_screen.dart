@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../core/app_log.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/repositories/track_kinds.dart' show kStreamKind;
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/track_ops.dart';
 import '../../../providers/duplicate_providers.dart';
@@ -77,6 +79,7 @@ class _HiddenTracksScreenState extends ConsumerState<HiddenTracksScreen> {
     final tracks = hidden.value ?? const <Track>[];
     final picked = ref.watch(selectionProvider(_key));
     final visibleIds = [for (final t in tracks) t.id];
+    final details = _tellApart(tracks);
     final notifier = ref.read(selectionProvider(_key).notifier);
     return SelectionScope(
       listKey: _key,
@@ -140,6 +143,7 @@ class _HiddenTracksScreenState extends ConsumerState<HiddenTracksScreen> {
                       return _HiddenRow(
                         key: ValueKey(t.id),
                         track: t,
+                        details: details[t.id] ?? const [],
                         selecting: picked.active,
                         selected: picked.contains(t.id),
                         onToggle: () => notifier.toggle(t.id),
@@ -158,12 +162,34 @@ class _HiddenTracksScreenState extends ConsumerState<HiddenTracksScreen> {
   }
 }
 
+/// For each row that shares title and artist with another: file name, folder when the names are equal too,
+/// and the bitrate if known. A stream has no file.
+Map<int, List<String>> _tellApart(List<Track> tracks) {
+  final alike = <(String, String), List<Track>>{};
+  for (final t in tracks) {
+    (alike[(t.title.toLowerCase(), (t.artist ?? '').toLowerCase())] ??= []).add(t);
+  }
+  return {
+    for (final group in alike.values)
+      if (group.length > 1)
+        for (final t in group)
+          t.id: [
+            if (t.kind != kStreamKind) ...[
+              p.basename(t.path),
+              if (group.any((o) => o.id != t.id && p.basename(o.path) == p.basename(t.path))) p.dirname(t.path),
+            ],
+            if (t.bitrateKbps != null) '${t.bitrateKbps} kbps',
+          ],
+  };
+}
+
 /// Cover, title and artist, then «Restore» (under them at large text). Not a button by itself:
 /// a long press (Ctrl or Shift + click on a desktop) picks it.
 class _HiddenRow extends StatelessWidget {
   const _HiddenRow({
     super.key,
     required this.track,
+    required this.details,
     required this.selecting,
     required this.selected,
     required this.onToggle,
@@ -172,6 +198,9 @@ class _HiddenRow extends StatelessWidget {
   });
 
   final Track track;
+
+  /// What tells this row from one that reads the same.
+  final List<String> details;
   final bool selecting, selected;
   final VoidCallback onToggle, onRange, onRestore;
 
@@ -189,13 +218,14 @@ class _HiddenRow extends StatelessWidget {
       children: [
         Text(track.title, style: theme.bodyLarge),
         if ((track.artist ?? '').isNotEmpty) Text(track.artist!, style: theme.bodyMedium),
+        for (final d in details) Text(d, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
       ],
     );
     final button = selecting
         ? null
         : OutlinedButton(
             onPressed: onRestore,
-            child: Text(l.hiddenRestore, semanticsLabel: l.hiddenRestoreName(track.title)),
+            child: Text(l.hiddenRestore, semanticsLabel: l.hiddenRestoreName([track.title, ...details].join(', '))),
           );
     // On a desktop the row does nothing on its own (only Ctrl/Shift + click): no stop for keyboard or reader.
     final inert = desktop && !selecting;

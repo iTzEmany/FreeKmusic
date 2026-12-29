@@ -7372,5 +7372,14 @@
         "type": "int"
       }
     }
-  }
+  },
+  "importStatusToChoose": "{n} a la espera de tu elección",
+  "@importStatusToChoose": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteNone": "No hay archivos que eliminar: la copia conservada ya no está o es el mismo archivo."
 }

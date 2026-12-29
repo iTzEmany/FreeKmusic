@@ -7375,5 +7375,14 @@
         "type": "int"
       }
     }
-  }
+  },
+  "importStatusToChoose": "{n} waiting for your choice",
+  "@importStatusToChoose": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteNone": "No files to delete: the copy you kept is gone or is the same file."
 }

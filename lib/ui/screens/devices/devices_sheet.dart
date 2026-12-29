@@ -274,7 +274,9 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
           ),
       ...deviceWidgets(context, ref,
           on: _callbacks, jamActive: jam.active, locked: locked, running: _running, working: _working),
-      if (hub.peers.isEmpty) _NoPeers(visible: visible, hubActive: hub.active),
+      // With a device listed as off, «none found» would contradict it; the switch and the search stay.
+      if (hub.peers.isEmpty && !(visible && hub.active && ref.watch(trustedDevicesProvider).all.isNotEmpty))
+        _NoPeers(visible: visible, hubActive: hub.active),
       if (hub.outgoing.isNotEmpty) SentRequests(hub: hub),
       const SizedBox(height: CcDims.gap8),
       // While a Jam runs its block above is the only one.

@@ -8394,5 +8394,14 @@
         "type": "int"
       }
     }
-  }
+  },
+  "importStatusToChoose": "{n} in attesa della tua scelta",
+  "@importStatusToChoose": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteNone": "Nessun file da eliminare: la copia tenuta non c’è più o è lo stesso file."
 }

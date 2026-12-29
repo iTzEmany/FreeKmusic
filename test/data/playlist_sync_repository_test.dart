@@ -1,4 +1,12 @@
 import 'package:codecore/core/clock.dart';
+import 'package:codecore/providers/database_providers.dart';
+import 'package:codecore/providers/hub_sync.dart';
+import 'package:codecore/providers/send_outcome.dart';
+import 'package:codecore/services/online/ytdlp/download_index.dart';
+import 'package:codecore/services/share/lan_client.dart';
+import 'package:codecore/services/share/sync_routes.dart';
+import 'package:codecore/services/share/trusted_devices.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/favorite_collections_repository.dart';
 import 'package:codecore/data/repositories/playlist_repository.dart';
@@ -39,6 +47,16 @@ class _Device {
   late final PlaylistRepository playlists;
   late final PlaylistSyncRepository sync;
   late final Future<void> Function() seed;
+
+  /// One more file of the song [title], as long as the others.
+  Future<void> copy(String title, String file) async {
+    await TrackWriteRepository(db).upsertBatch([
+      TracksCompanion.insert(
+          path: '$root/$file.mp3', title: title, albumKey: 'k', format: 'mp3', sizeBytes: 2, mtimeMs: 1, addedAt: 1,
+          artist: const Value('Art'), durationMs: const Value(180000),
+          folderId: Value((await db.select(db.folders).get()).single.id)),
+    ]);
+  }
 
   Future<int> id(String name) async => (await TrackRepository(db).idForPath('$root/$name.mp3'))!;
 
@@ -132,6 +150,73 @@ void main() {
     expect(again.isEmpty, isTrue);
     expect(again.sameCount, 1);
     expect(again.missing.map((t) => t.title), ['c']);
+  });
+
+  test('two equal local copies are not a missing song: one goes in, the next sync is «same», both ways', () async {
+    // «c» twice on the PC (another bitrate, same length): the one with the lowest id is taken.
+    await pc.copy('c', 'c (2)');
+    await pc.copy('c', 'c (3)');
+    final plan = await pc.planFrom(phone);
+    expect(plan.missing, isEmpty);
+    await pc.sync.apply(plan);
+    expect(await pc.titlesOf('Road'), ['a', 'b', 'c']);
+    expect((await pc.sync.local()).single.trackIds.last, await pc.id('c (2)'));
+    final again = await pc.planFrom(phone);
+    expect((again.sameCount, again.isEmpty), (1, true));
+    final back = await phone.planFrom(pc);
+    expect((back.sameCount, back.isEmpty, back.missing.length), (1, true, 0));
+  });
+
+  test('asked for a song it has twice, the sender offers one copy', () async {
+    await pc.copy('a', 'a (2)');
+    final container = ProviderContainer(overrides: [databaseProvider.overrideWithValue(pc.db)]);
+    addTearDown(container.dispose);
+    final sent = <int>[];
+    final hub = HubSync(
+      read: container.read,
+      lan: Provider<LanClient>((_) => throw UnimplementedError()),
+      trusted: Provider((_) => TrustedDevices([const TrustedDevice(id: 'p', name: 'Phone', fingerprint: 'fp', pairedAt: 1)])),
+      downloadIndex: Provider<Future<DownloadIndex>>((_) => throw UnimplementedError()),
+      ensureRunning: () async {},
+      peerOf: (_) => null,
+      node: () => null,
+      sendOffer: (_, tracks) async {
+        sent.addAll([for (final t in tracks) t.id]);
+        return SendOutcome(SendStatus.sent, total: tracks.length, sent: tracks.length);
+      },
+    );
+    await hub.offerWanted('10.0.0.2', 'fp',
+        const TrackRequest(refs: [TrackRef(title: 'a', artist: 'Art', durationMs: 180000)], port: 1));
+    expect(sent, [await pc.id('a')]);
+  });
+
+  test('a hidden or missing copy is never the one chosen, nor the one sent', () async {
+    await pc.copy('c', 'c (2)');
+    await pc.copy('c', 'c (3)');
+    final low = await pc.id('c (2)'), high = await pc.id('c (3)');
+    for (final gone in [const TracksCompanion(ignored: Value(true)), const TracksCompanion(ignored: Value(false), missing: Value(true))]) {
+      await (pc.db.update(pc.db.tracks)..where((t) => t.id.equals(low))).write(gone);
+      final plan = await pc.planFrom(phone);
+      expect(plan.missing, isEmpty);
+      expect(plan.entries.single.trackIds.last, high);
+      final copies = (await pc.sync.resolver()).equalCopies(const TrackRef(title: 'c', artist: 'Art', durationMs: 180000));
+      expect(copies?.ids, [high]);
+    }
+  });
+
+  test('the copy already in the playlist wins over the lowest id', () async {
+    await pc.copy('c', 'c (2)');
+    await pc.copy('c', 'c (3)');
+    await pc.sync.apply(await pc.planFrom(phone));
+    final list = (await pc.sync.local()).single;
+    await pc.db.customUpdate('UPDATE playlist_tracks SET track_id = ? WHERE track_id = ?',
+        variables: [Variable.withInt(await pc.id('c (3)')), Variable.withInt(await pc.id('c (2)'))],
+        updates: {pc.db.playlistTracks});
+    await phone.setStamp('Road', list.updatedAt + 1000);
+    final plan = await pc.planFrom(phone);
+    expect(plan.missing, isEmpty);
+    await pc.sync.apply(plan);
+    expect((await pc.sync.local()).single.trackIds.last, await pc.id('c (3)'));
   });
 
   test('renamed and reordered on the phone: the PC takes it, then both are equal', () async {

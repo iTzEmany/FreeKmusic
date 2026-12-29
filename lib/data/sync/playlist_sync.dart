@@ -161,7 +161,8 @@ class SyncPlan {
 /// does not have a playlist, only because it has a more recent tombstone, and
 /// only when [mine] (an own device, D-668). A playlist covered by a newer tombstone
 /// known here is not added back, whoever sends it (on a tie the playlist stays). [resolve] finds the local track of a
-/// reference (the same matching as a backup restore) or null. [localSide] and [remoteSide]
+/// reference (the same matching as a backup restore) or null; [equalCopies] (`TrackResolver.equalCopies`) then
+/// says which copies it could not choose among: the sync takes one, those already in the playlist first (only those when a length is unknown). [localSide] and [remoteSide]
 /// carry the rest (favourites, streamed tracks, tombstones): see [planCollections].
 SyncPlan planSync(
   List<LocalPlaylist> local,
@@ -171,6 +172,7 @@ SyncPlan planSync(
   SyncSide remoteSide = const SyncSide(),
   bool mine = false,
   bool Function(String key)? hasFile,
+  ({List<int> ids, bool sure})? Function(TrackRef)? equalCopies,
 }) {
   final collections = planCollections(localSide, remoteSide,
       mine: mine, playlistDates: {for (final l in local) l.uuid: l.updatedAt}, hasFile: hasFile);
@@ -182,16 +184,22 @@ SyncPlan planSync(
   for (final r in remote) {
     if (r.uuid.isEmpty || !seen.add(r.uuid) || deleting.contains(r.uuid)) continue;
     final l = byUuid[r.uuid];
-    final resolved = <int>[];
     final missing = <TrackRef>[];
-    for (final ref in r.items) {
-      final id = resolve(ref);
-      if (id == null) {
-        missing.add(ref);
-      } else if (!resolved.contains(id)) {
-        resolved.add(id);
+    final ids = [for (final ref in r.items) resolve(ref)];
+    // References that name one track first, so a choice below never takes their copy.
+    final used = {...ids.nonNulls};
+    for (var i = 0; i < ids.length; i++) {
+      if (ids[i] != null) continue;
+      final copies = equalCopies?.call(r.items[i]);
+      if (copies == null) {
+        missing.add(r.items[i]);
+      } else {
+        final order = [...?l?.trackIds.where(copies.ids.contains), if (copies.sure) ...copies.ids];
+        ids[i] = order.where((c) => !used.contains(c)).firstOrNull ?? order.firstOrNull;
+        used.addAll([?ids[i]]);
       }
     }
+    final resolved = {...ids.nonNulls}.toList();
     if (l == null) {
       if (r.updatedAt < (block[(TombstoneKind.playlist, r.uuid)] ?? -1)) {
         entries.add(

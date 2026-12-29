@@ -163,6 +163,8 @@ class ImportProgress {
     required this.missing,
     required this.paused,
     this.planned = 0,
+    this.open = true,
+    this.stalled = false,
     this.eta,
     this.blockIds = const [],
   });
@@ -225,6 +227,13 @@ class ImportProgress {
     final running = blocks.where((b) => b.state == ImportStatus.running).firstOrNull;
     final waiting = blocks.where((b) => b.state == ImportStatus.paused).firstOrNull;
     final current = running ?? waiting ?? blocks.last;
+    var stalled = false;
+    if (running == null && waiting != null) {
+      // Resume starts from this block: with only choices left in it, it would pause again at once.
+      final c = countsOf(waiting.id);
+      stalled = (c[ImportItemStatus.planned] ?? 0) > 0 &&
+          (c[ImportItemStatus.pending] ?? 0) + (c[ImportItemStatus.queued] ?? 0) == 0;
+    }
     return ImportProgress(
       id: current.id,
       playlistId: current.playlistId,
@@ -236,6 +245,8 @@ class ImportProgress {
       missing: missing,
       paused: running == null && waiting != null,
       planned: planned,
+      open: running != null || waiting != null,
+      stalled: stalled,
       eta: running == null ? null : etaFor?.call(running.id, total - done),
       blockIds: [for (final b in blocks) b.id],
     );
@@ -247,6 +258,12 @@ class ImportProgress {
   final int saved;
   final String name;
   final bool paused;
+
+  /// Some block is still running or paused (not finished, not cancelled).
+  final bool open;
+
+  /// Paused only because the user has to choose: nothing to resume.
+  final bool stalled;
 
   /// Time left at the current pace; null while unknown or paused.
   final Duration? eta;

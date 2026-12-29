@@ -12969,4 +12969,13 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String importStatusToChoose(int n) {
+    return '$n waiting for your choice';
+  }
+
+  @override
+  String get duplicatesDeleteNone =>
+      'No files to delete: the copy you kept is gone or is the same file.';
 }

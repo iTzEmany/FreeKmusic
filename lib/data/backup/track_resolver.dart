@@ -11,6 +11,7 @@ class TrackResolver {
     Map<int, String> relPathById, {
     Map<int, String> sha256ById = const {},
     this.caseInsensitive = false,
+    this.gone = const {},
   }) {
     for (final t in library) {
       final rel = relPathById[t.id];
@@ -28,6 +29,9 @@ class TrackResolver {
 
   /// Windows paths ignore case; set when the backup or this device is Windows.
   final bool caseInsensitive;
+
+  /// Hidden songs and songs without their file: [equalCopies] takes one only when there is nothing else.
+  final Set<int> gone;
   final Map<String, List<int>> _byRelPath = {};
   final Map<String, List<LibraryEntryLite>> _byFileName = {};
   final Map<String, List<int>> _bySha = {};
@@ -71,18 +75,37 @@ class TrackResolver {
     return close.length == 1 ? close.single : null;
   }
 
+  /// For the playlist sync only, when [resolve] found nothing: the copies of the song that are all equally
+  /// close (ids, lowest first). [sure]: all of one known length, so any of them will do. Not sure: a length is
+  /// unknown, so none may be chosen anew (and none is missing). Null: the song is not here.
+  ({List<int> ids, bool sure})? equalCopies(TrackRef r) {
+    final all = _closest(r);
+    if (all.length < 2) return null;
+    final here = [for (final t in all) if (!gone.contains(t.id)) t];
+    if (here.length == 1) return (ids: [here.single.id], sure: true);
+    final best = here.isEmpty ? all : here;
+    final sure = r.durationMs > 0 && best.every((t) => t.durationMs > 0);
+    if (sure && best.any((t) => t.durationMs != best.first.durationMs)) return null;
+    return (ids: [for (final t in best) t.id]..sort(), sure: sure);
+  }
+
   int? _byMetadata(TrackRef r) {
-    final c = _byTitle['${songKey(r.title)}|${artistKey(r.artist)}'];
-    if (c == null) return null;
-    final scored = <(int distance, int id)>[];
-    for (final t in c) {
+    final best = _closest(r);
+    return best.length == 1 ? best.single.id : null;
+  }
+
+  /// Same title and artist, within tolerance, all at the smallest distance in length (unknown counts as none).
+  List<LibraryEntryLite> _closest(TrackRef r) {
+    var best = durationToleranceMs + 1;
+    final out = <LibraryEntryLite>[];
+    for (final t in _byTitle['${songKey(r.title)}|${artistKey(r.artist)}'] ?? const <LibraryEntryLite>[]) {
       final known = r.durationMs > 0 && t.durationMs > 0;
       final d = known ? (t.durationMs - r.durationMs).abs() : 0;
-      if (d <= durationToleranceMs) scored.add((d, t.id));
+      if (d > durationToleranceMs || d > best) continue;
+      if (d < best) out.clear();
+      best = d;
+      out.add(t);
     }
-    if (scored.isEmpty) return null;
-    scored.sort((a, b) => a.$1.compareTo(b.$1));
-    if (scored.length > 1 && scored[0].$1 == scored[1].$1) return null;
-    return scored.first.$2;
+    return out;
   }
 }

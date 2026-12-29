@@ -244,7 +244,7 @@ class _ActivityRow extends ConsumerWidget {
                 ],
               ),
             ),
-            if (a.ref case ImportRef(:final id) when a.running)
+            if (a.ref case ImportRef(:final id) when a.running && !a.stalled)
               IconButton(
                 tooltip: a.paused ? l.csvImportResume : l.csvImportPause,
                 icon: Icon(
