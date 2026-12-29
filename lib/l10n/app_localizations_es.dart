@@ -12827,7 +12827,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String dupKeepThisName(String name) {
-    return 'Quedarme con $name en lugar de la otra';
+    return 'Quedarme con $name';
   }
 
   @override
@@ -12861,4 +12861,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportifySyncNewWord => 'Nueva';
+
+  @override
+  String dupNameIn(String name, String folder) {
+    return '$name en la carpeta $folder';
+  }
+
+  @override
+  String duplicatesDeleteKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count archivos sin tocar: las canciones ya no están ocultas o las copias conservadas ya no existen.',
+      one: '1 archivo sin tocar: la canción ya no está oculta o la copia conservada ya no existe.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCardProblem => 'No ha funcionado: reintenta o busca a mano';
+
+  @override
+  String get importDiffOtherTitle => 'Otro título';
+
+  @override
+  String exportifySyncNothing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Nada que sincronizar: $n ya actualizadas',
+      one: 'Nada que sincronizar: 1 ya actualizada',
+    );
+    return '$_temp0';
+  }
 }

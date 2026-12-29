@@ -61,6 +61,22 @@ class _FakeService implements PlaylistImportService {
   @override
   Future<void> retry(int importId) async => calls.add('retry $importId');
 
+  /// One block, still running.
+  @override
+  Future<List<PlaylistImport>> chainOf(int importId) async => [
+        PlaylistImport(
+            id: importId,
+            playlistId: 1,
+            sourceName: 'Mood',
+            createdAt: 0,
+            status: ImportStatus.running.index,
+            sourceKind: 'exportify',
+            numberFiles: false,
+            linkOnly: false,
+            planFirst: false,
+            fetchCovers: false),
+      ];
+
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }

@@ -74,8 +74,8 @@ class ImportPlanTile extends ConsumerWidget {
                     children: [
                       Text(chosen?.title ?? it.title, style: theme.titleSmall),
                       Text(chosen == null ? artists : line(chosen, artists), style: muted),
-                      if (diff != null)
-                        MatchDiffText(diff.off ? diff : (text: l.importDiffMatches, off: false)),
+                      if (diff != null && (diff.off || diff.same))
+                        MatchDiffText(diff.off ? diff : (text: l.importDiffMatches, off: false, same: true)),
                     ],
                   ),
                 ),
@@ -105,7 +105,7 @@ class ImportPlanTile extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(line(c, candidateChannel(l, c))),
-                          MatchDiffText(matchDiff(l, it, c)),
+                          if (matchDiff(l, it, c) case final d when d.text.isNotEmpty) MatchDiffText(d),
                         ],
                       ),
                     ),

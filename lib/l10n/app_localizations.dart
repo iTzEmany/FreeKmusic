@@ -19651,7 +19651,7 @@ abstract class AppLocalizations {
   /// No description provided for @dupKeepThisName.
   ///
   /// In it, this message translates to:
-  /// **'Tieni {name} al posto dell’altro'**
+  /// **'Tieni {name}'**
   String dupKeepThisName(String name);
 
   /// No description provided for @detailsOf.
@@ -19689,6 +19689,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nuova'**
   String get exportifySyncNewWord;
+
+  /// No description provided for @dupNameIn.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} nella cartella {folder}'**
+  String dupNameIn(String name, String folder);
+
+  /// No description provided for @duplicatesDeleteKept.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file non toccato: il brano non è più nascosto o la copia tenuta non c’è più.} other{{count} file non toccati: i brani non sono più nascosti o le copie tenute non ci sono più.}}'**
+  String duplicatesDeleteKept(int count);
+
+  /// No description provided for @importCardProblem.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riuscito: riprova o cerca a mano'**
+  String get importCardProblem;
+
+  /// No description provided for @importDiffOtherTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo diverso'**
+  String get importDiffOtherTitle;
+
+  /// No description provided for @exportifySyncNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{Niente da sincronizzare: 1 già aggiornata} other{Niente da sincronizzare: {n} già aggiornate}}'**
+  String exportifySyncNothing(int n);
 }
 
 class _AppLocalizationsDelegate

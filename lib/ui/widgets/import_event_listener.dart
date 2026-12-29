@@ -43,7 +43,7 @@ class _State extends ConsumerState<ImportEventListener> {
         final chain = await svc.chainOf(e.importId);
         if (!mounted) return;
         final open = ref.read(openImportPagesProvider);
-        if (chain.any((b) => open.contains(b.id))) return;
+        if (open.any((p) => chain.any((b) => b.id == p.importId) && p.visible())) return;
         final items = [
           for (final b in chain)
             ...await ref.read(playlistOpsProvider).importItems(b.id),

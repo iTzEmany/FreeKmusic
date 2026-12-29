@@ -34,6 +34,9 @@ class _Entry {
   bool selected = false;
   bool failed = false;
 
+  /// The list was chosen and its differences are being read.
+  bool loading = false;
+
   int get changes => (diff?.added.length ?? 0) + (diff?.removed.length ?? 0);
 }
 
@@ -169,7 +172,11 @@ class _ExportifySyncScreenState extends ConsumerState<ExportifySyncScreen> {
     e.diff = null;
     e.failed = false;
     e.selected = false;
-    if (id >= 0) await _preview(e);
+    if (id >= 0) {
+      setState(() => e.loading = true);
+      await _preview(e);
+      e.loading = false;
+    }
     if (mounted) setState(() {});
   }
 
@@ -186,7 +193,9 @@ class _ExportifySyncScreenState extends ConsumerState<ExportifySyncScreen> {
     if (!mounted) return;
     showMsg(context, ok > 0 ? done(ok) : failedText);
     if (ok > 0) {
-      if (route?.isCurrent ?? false) nav.pop(true);
+      if (route == null) return;
+      // Under another page: this one goes away anyway, the one on top stays.
+      route.isCurrent ? nav.pop(true) : nav.removeRoute(route, true);
     } else {
       setState(() => _busy = false);
     }
@@ -206,7 +215,7 @@ class _ExportifySyncScreenState extends ConsumerState<ExportifySyncScreen> {
     };
     final active = [
       for (final e in entries ?? const <_Entry>[])
-        if (e.ambiguous || e.failed || e.playlistId == null || e.changes > 0) e,
+        if (e.ambiguous || e.failed || e.loading || e.playlistId == null || e.changes > 0) e,
     ];
     final quiet = [
       for (final e in entries ?? const <_Entry>[])
@@ -219,12 +228,14 @@ class _ExportifySyncScreenState extends ConsumerState<ExportifySyncScreen> {
 
     final selectable = [
       for (final e in active)
-        if (!e.ambiguous && !e.failed) e,
+        if (!e.ambiguous && !e.failed && !e.loading) e,
     ];
 
     Widget tile(_Entry e) {
       final String sub;
-      if (e.failed) {
+      if (e.loading) {
+        sub = l.csvImportSyncChecking;
+      } else if (e.failed) {
         sub = l.exportifySyncEntryFailed;
       } else if (e.ambiguous) {
         sub = l.exportifySyncChoose;
@@ -236,7 +247,7 @@ class _ExportifySyncScreenState extends ConsumerState<ExportifySyncScreen> {
       }
       return CheckboxListTile(
         value: e.selected,
-        onChanged: e.ambiguous || e.failed || _busy
+        onChanged: e.ambiguous || e.failed || e.loading || _busy
             ? null
             : (v) => setState(() => e.selected = v ?? false),
         title: Text(e.csv.name),
@@ -282,7 +293,12 @@ class _ExportifySyncScreenState extends ConsumerState<ExportifySyncScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
                       child: Semantics(
                         liveRegion: true,
-                        child: Text(_status(active, chosen.length, quiet.length), style: theme.titleMedium),
+                        child: Text(
+                          active.isEmpty
+                              ? l.exportifySyncNothing(quiet.length)
+                              : _status(active, chosen.length, quiet.length),
+                          style: theme.titleMedium,
+                        ),
                       ),
                     ),
                     if (selectable.isNotEmpty)
@@ -321,24 +337,28 @@ class _ExportifySyncScreenState extends ConsumerState<ExportifySyncScreen> {
                   ],
                 ),
               ),
-        bottomNavigationBar: entries == null || entries.isEmpty || _loadFailed
-            ? null
-            : SafeArea(
-                child: _column(
-                  Padding(
-                    padding: const EdgeInsets.all(CcDims.margin),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _busy || chosen.isEmpty ? null : () => _run(chosen),
-                        icon: const Icon(Icons.sync_rounded),
-                        label: Text(chosen.isEmpty ? l.exportifySyncPickFirst : l.exportifySyncGo(chosen.length)),
-                      ),
-                    ),
-                  ),
-                  heightFactor: 1,
-                ),
-              ),
+        bottomNavigationBar: active.isEmpty || _loadFailed ? null : _syncBar(active, chosen),
+      ),
+    );
+  }
+
+  Widget _syncBar(List<_Entry> active, List<_Entry> chosen) {
+    final l = context.l10n;
+    final blocked = _busy || chosen.isEmpty || active.any((e) => e.loading);
+    return SafeArea(
+      child: _column(
+        Padding(
+          padding: const EdgeInsets.all(CcDims.margin),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: blocked ? null : () => _run(chosen),
+              icon: const Icon(Icons.sync_rounded),
+              label: Text(chosen.isEmpty ? l.exportifySyncPickFirst : l.exportifySyncGo(chosen.length)),
+            ),
+          ),
+        ),
+        heightFactor: 1,
       ),
     );
   }

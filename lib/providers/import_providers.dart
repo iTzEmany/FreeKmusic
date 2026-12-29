@@ -365,9 +365,12 @@ final importRowsProvider = Provider.autoDispose.family<ImportRows, int>((ref, im
   ]);
 });
 
-/// Imports whose page is open: it says its own progress, so no notice covers
-/// its rows (F-1940). Read on demand, never watched.
-final openImportPagesProvider = Provider<List<int>>((ref) => []);
+/// Open pages of an import and whether each is on screen.
+typedef OpenImportPage = ({int importId, bool Function() visible});
+
+/// A visible page says its own progress, so no notice covers its rows (F-1940).
+/// Read on demand, never watched.
+final openImportPagesProvider = Provider<List<OpenImportPage>>((ref) => []);
 
 /// The downloads of import rows, by `(importId, rowIndex)`.
 final importDownloadsProvider = Provider<Map<(int, int), DownloadItem>>((ref) => {

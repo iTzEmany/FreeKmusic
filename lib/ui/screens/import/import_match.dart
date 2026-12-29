@@ -1,33 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/artist_key.dart';
 import '../../../core/online/yt_types.dart';
 import '../../../core/text/format_utils.dart';
 import '../../../core/text/song_key.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/repositories/import_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/import/import_candidate.dart';
 import '../../theme/tokens.dart';
 
 /// What a candidate differs in from the song of the file, in words.
-typedef MatchDiff = ({String text, bool off});
+typedef MatchDiff = ({String text, bool off, bool same});
 
 /// Only what helps to decide (F-1938): the version and a length more than 5 s away.
+/// [same] is claimed only when the lengths were compared; with an unknown length
+/// a title with no word in common is doubtful.
 MatchDiff matchDiff(AppLocalizations l, PlaylistImportItem it, ImportCandidate c) {
-  final want = it.durationMs;
-  final secs = want == null || c.durationSec == null ? null : c.durationSec! - (want / 1000).round();
+  // A length of 0 is an unknown one.
+  final want = (it.durationMs ?? 0) > 0 ? (it.durationMs! / 1000).round() : null;
+  final got = (c.durationSec ?? 0) > 0 ? c.durationSec : null;
+  final secs = want == null || got == null ? null : got - want;
+  // «Artist - Title»: what follows that dash is the title, not a version marker.
+  var title = c.title;
+  final credit = _credit.firstMatch(title);
+  if (credit != null && it.artistList.any((a) => matchKey(a) == matchKey(credit[1]!))) {
+    title = title.substring(credit.end);
+  }
   final parts = <String>[];
-  if (mixDiffers(it.title, c.title)) {
-    final word = _version.firstMatch(c.title)?[0];
-    parts.add(word == null || _version.hasMatch(it.title) ? l.importDiffOtherVersion : l.importDiffVersion(word.toLowerCase()));
+  if (mixDiffers(it.title, title)) {
+    final asked = mixMarkers(it.title);
+    final extra = mixMarkers(title).difference(asked);
+    parts.add(asked.isEmpty && extra.isNotEmpty ? l.importDiffVersion(extra.first) : l.importDiffOtherVersion);
   }
   if (secs != null && secs.abs() > 5) {
     parts.add(secs > 0 ? l.importDiffLonger(secs) : l.importDiffShorter(-secs));
   }
-  if (parts.isNotEmpty) return (text: parts.join(', '), off: true);
-  return (text: secs == null ? '' : l.importDiffSameLength, off: false);
+  if (secs == null && parts.isEmpty && _unrelated(it.title, c.title)) parts.add(l.importDiffOtherTitle);
+  if (parts.isNotEmpty) return (text: parts.join(', '), off: true, same: false);
+  return (text: secs == null ? '' : l.importDiffSameLength, off: false, same: secs != null);
 }
 
-final _version = RegExp(r'\b(live|remix|acoustic|demo|instrumental|karaoke|unplugged|extended)\b', caseSensitive: false);
+final _credit = RegExp(r'^(.*?)\s[-–]\s');
+
+bool _unrelated(String wanted, String found) {
+  final words = matchKey(wanted).split(' ')..remove('');
+  return words.isNotEmpty && !matchKey(found).split(' ').any(words.contains);
+}
 
 /// «3:16», or nothing when the length is unknown.
 String candidateLength(ImportCandidate c) => c.durationSec == null ? '' : formatDuration(c.durationSec! * 1000);

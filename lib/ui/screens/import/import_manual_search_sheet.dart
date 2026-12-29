@@ -10,6 +10,7 @@ import '../../../providers/youtube_providers.dart';
 import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_search_field.dart';
+import '../../widgets/show_msg.dart';
 import '../../../core/text/format_utils.dart';
 import '../youtube/online_results.dart' show ytErrorText;
 
@@ -81,11 +82,15 @@ class _State extends ConsumerState<ImportManualSearchSheet> {
     if (_picked) return;
     _picked = true;
     final svc = ref.read(playlistImportServiceProvider);
+    // Taken before the sheet closes: the failure is said on the page below.
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.csvImportStartFailed;
     Navigator.of(context).pop();
     try {
       await svc.download(widget.importId, widget.row.index, r);
     } on Object catch (e, st) {
       AppLog.w('manual import download failed', e, st);
+      if (messenger.mounted) showMsgOn(messenger, failed);
     }
   }
 

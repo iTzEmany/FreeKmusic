@@ -38,17 +38,31 @@ class ImportDetailScreen extends ConsumerStatefulWidget {
 
 class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
   _Filter _filter = _Filter.all;
-  late final List<int> _openPages = ref.read(openImportPagesProvider);
+  late final List<OpenImportPage> _openPages = ref.read(openImportPagesProvider);
+  late final OpenImportPage _page = (importId: widget.importId, visible: _visible);
+
+  /// On screen: its tab shown and no route above it, in any navigator.
+  bool _visible() {
+    if (!mounted || !TickerMode.valuesOf(context).enabled) return false;
+    BuildContext? below = context;
+    while (below != null) {
+      final route = ModalRoute.of(below);
+      if (route == null) return true;
+      if (!route.isCurrent) return false;
+      below = route.navigator?.context;
+    }
+    return true;
+  }
 
   @override
   void initState() {
     super.initState();
-    _openPages.add(widget.importId);
+    _openPages.add(_page);
   }
 
   @override
   void dispose() {
-    _openPages.remove(widget.importId);
+    _openPages.remove(_page);
     super.dispose();
   }
 
@@ -264,10 +278,10 @@ class _ChainStatus extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Announced when it comes to rest, not at every song.
+          // Announced at rest only: between two songs nothing is active either.
           Semantics(
             container: true,
-            liveRegion: p.paused || active == 0,
+            liveRegion: p.paused || (p.done >= p.total && active == 0),
             child: Text(sentence, style: theme.titleMedium),
           ),
           if (p.eta != null)

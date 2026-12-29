@@ -47,6 +47,11 @@ class ImportReviewScreen extends ConsumerWidget {
     final missing = of(ImportItemStatus.notFound);
     final failed = of(ImportItemStatus.failed);
     final rows = [...review, ...missing, ...failed];
+    // A cancelled block is never searched again.
+    final retriable = {
+      for (final id in {for (final i in [...missing, ...failed]) i.importId})
+        if (ref.watch(importByIdProvider(id)).value case final b? when b.state != ImportStatus.cancelled) id,
+    };
     final status = '${l.importReviewStatus(rows.length)}: ${[
       if (review.isNotEmpty) l.importReviewChoose(review.length),
       if (missing.isNotEmpty) l.importReviewMissing(missing.length),
@@ -91,18 +96,9 @@ class ImportReviewScreen extends ConsumerWidget {
                         liveRegion: true,
                         child: Text(status, style: Theme.of(context).textTheme.titleMedium),
                       ),
-                      if (missing.isNotEmpty || failed.isNotEmpty) ...[
+                      if (retriable.isNotEmpty) ...[
                         const SizedBox(height: CcDims.gap8),
-                        FilledButton.icon(
-                          onPressed: () async {
-                            final svc = ref.read(playlistImportServiceProvider);
-                            for (final id in {for (final i in [...missing, ...failed]) i.importId}) {
-                              await svc.retry(id);
-                            }
-                          },
-                          icon: const Icon(Icons.sync_rounded),
-                          label: Text(l.csvImportRetryAll),
-                        ),
+                        _RetryAll(retriable),
                       ],
                     ],
                   ),
@@ -113,6 +109,44 @@ class ImportReviewScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _RetryAll extends ConsumerStatefulWidget {
+  const _RetryAll(this.blocks);
+
+  final Set<int> blocks;
+
+  @override
+  ConsumerState<_RetryAll> createState() => _RetryAllState();
+}
+
+class _RetryAllState extends ConsumerState<_RetryAll> {
+  bool _busy = false;
+
+  Future<void> _retry() async {
+    if (_busy) return;
+    _busy = true;
+    final svc = ref.read(playlistImportServiceProvider);
+    final ids = widget.blocks.toList();
+    try {
+      // Read again: a block may have been cancelled since the page was drawn.
+      for (final b in await svc.chainOf(ids.first)) {
+        if (ids.contains(b.id) && b.state != ImportStatus.cancelled) await svc.retry(b.id);
+      }
+    } on Object catch (e, st) {
+      AppLog.w('import retry all failed', e, st);
+      if (mounted) showMsg(context, context.l10n.csvImportStartFailed);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    onPressed: _retry,
+    icon: const Icon(Icons.sync_rounded),
+    label: Text(context.l10n.csvImportRetryAll),
+  );
 }
 
 Future<void> _exportOutcome(
@@ -188,9 +222,13 @@ class _State extends ConsumerState<_SongCard> {
     final review = it.state == ImportItemStatus.review;
     final candidates = review ? decodeCandidates(it.candidates) : const <ImportCandidate>[];
     // «Unsure match» is what the whole page is about: only other notes are said.
-    final note = it.note == null || it.note == ImportNote.lowScore
-        ? (candidates.isEmpty && !review ? l.importNoteNoResults : null)
-        : importNoteLabel(l, it.note!);
+    final note = it.note != null && it.note != ImportNote.lowScore
+        ? importNoteLabel(l, it.note!)
+        : switch (it.state) {
+            ImportItemStatus.notFound => l.importNoteNoResults,
+            ImportItemStatus.failed => l.importCardProblem,
+            _ => null,
+          };
     return MatchCard(
       padding: CcDims.gap12,
       child: Column(
@@ -299,7 +337,7 @@ class _Candidate extends StatelessWidget {
                 [candidateChannel(l, c), if (length.isNotEmpty) length].join(', '),
                 style: theme.bodySmall?.copyWith(color: cc.textMuted),
               ),
-              MatchDiffText(matchDiff(l, it, c)),
+              if (matchDiff(l, it, c) case final d when d.text.isNotEmpty) MatchDiffText(d),
             ],
           ),
         ),

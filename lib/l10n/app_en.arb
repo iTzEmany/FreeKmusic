@@ -7133,7 +7133,7 @@
   "dupKeeps": "Kept",
   "dupHides": "Will be hidden",
   "dupKeepThis": "Keep this one",
-  "dupKeepThisName": "Keep {name} instead of the other",
+  "dupKeepThisName": "Keep {name}",
   "@dupKeepThisName": {
     "placeholders": {
       "name": {
@@ -7180,5 +7180,34 @@
       }
     }
   },
-  "exportifySyncNewWord": "New"
+  "exportifySyncNewWord": "New",
+  "dupNameIn": "{name} in the folder {folder}",
+  "@dupNameIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesDeleteKept": "{count, plural, one{1 file left alone: the track is no longer hidden or the kept copy is gone.} other{{count} files left alone: the tracks are no longer hidden or the kept copies are gone.}}",
+  "@duplicatesDeleteKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCardProblem": "Did not work: retry or search manually",
+  "importDiffOtherTitle": "Different title",
+  "exportifySyncNothing": "{n, plural, one{Nothing to sync: 1 already up to date} other{Nothing to sync: {n} already up to date}}",
+  "@exportifySyncNothing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

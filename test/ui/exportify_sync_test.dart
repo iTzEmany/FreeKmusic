@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codecore/providers/playlist_delete_providers.dart' show playlistsProvider;
 import 'package:codecore/providers/import_providers.dart';
 import 'package:codecore/services/import/exportify_zip.dart';
@@ -23,10 +25,13 @@ ImportedPlaylist _csv(String name) =>
 class _FakeService implements PlaylistImportService {
   final calls = <String>[];
   bool failSync = false;
+  Completer<void>? previewGate, syncGate;
 
   @override
-  Future<ImportDiff> previewSync(ImportedPlaylist csv, int playlistId) async =>
-      ImportDiff(added: csv.name == 'rock' ? [_row(0), _row(1)] : const []);
+  Future<ImportDiff> previewSync(ImportedPlaylist csv, int playlistId) async {
+    await previewGate?.future;
+    return ImportDiff(added: csv.name == 'rock' || csv.name == 'dup' ? [_row(0), _row(1)] : const []);
+  }
 
   @override
   Future<int> sync(
@@ -35,6 +40,7 @@ class _FakeService implements PlaylistImportService {
     ImportOptions options = const ImportOptions(),
   }) async {
     if (failSync) throw StateError('boom');
+    await syncGate?.future;
     calls.add('sync ${csv.name} $playlistId');
     return 1;
   }
@@ -55,7 +61,91 @@ class _FakeService implements PlaylistImportService {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
+/// The screen pushed over a page, with the named playlists already there.
+Future<(Harness, _FakeService)> _open(WidgetTester tester, List<String> playlists, List<String> files) async {
+  tester.view.physicalSize = const Size(360, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final h = await Harness.create(tester);
+  await tester.runAsync(() async {
+    for (final n in playlists) {
+      await h.db.customStatement("INSERT INTO playlists (name, created_at) VALUES ('$n', 1)");
+    }
+  });
+  final svc = _FakeService();
+  final zip = ExportifyZipResult([for (final f in files) (fileName: '$f.csv', playlist: _csv(f))], 0);
+  await h.pump(
+    tester,
+    Builder(
+      builder: (context) => Scaffold(
+        body: TextButton(
+          onPressed: () => Navigator.of(context)
+              .push(MaterialPageRoute<bool>(builder: (_) => ExportifySyncScreen(zip: zip))),
+          child: const Text('open'),
+        ),
+      ),
+    ),
+    extraOverrides: [playlistImportServiceProvider.overrideWithValue(svc)],
+  );
+  await tester.tap(find.text('open'));
+  await tester.pump();
+  await pumpUntil(tester, () => find.byType(ListView).evaluate().isNotEmpty);
+  await tester.pump(const Duration(milliseconds: 500));
+  return (h, svc);
+}
+
 void main() {
+  testWidgets('a chosen playlist stays listed while its preview runs', (tester) async {
+    final (h, svc) = await _open(tester, ['Dup', 'dup'], ['dup', 'fresh']);
+    svc.previewGate = Completer<void>();
+    await tester.tap(find.widgetWithText(TextButton, 'Da scegliere'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dup').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('fresh'));
+    await tester.pump();
+    expect(find.text('Senza cambiamenti'), findsNothing);
+    expect(tester.widget<FilledButton>(find.byWidgetPredicate((w) => w is FilledButton)).onPressed, isNull);
+    svc.previewGate!.complete();
+    await pumpUntil(tester, () => find.textContaining('+2 nuovi').evaluate().isNotEmpty);
+    expect(find.text('Sincronizza 2 playlist'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a sync that ends under another page leaves nothing locked', (tester) async {
+    final (h, svc) = await _open(tester, ['Rock'], ['rock']);
+    svc.syncGate = Completer<void>();
+    await tester.tap(find.text('Sincronizza 1 playlist'));
+    await tester.pump();
+    Navigator.of(tester.element(find.byType(ExportifySyncScreen)))
+        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('over'))));
+    await tester.pumpAndSettle();
+    svc.syncGate!.complete();
+    await pumpUntil(tester, () => h.store.readExportifyLastSyncAt() != null);
+    await tester.pumpAndSettle();
+    expect(find.text('over'), findsOneWidget, reason: 'the page on top stays');
+    Navigator.of(tester.element(find.text('over'))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(ExportifySyncScreen), findsNothing);
+    expect(find.text('open'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Seleziona tutte» leaves ambiguous entries alone', (tester) async {
+    final (h, _) = await _open(tester, ['Dup', 'dup'], ['dup', 'fresh']);
+    await tester.tap(find.text('Seleziona tutte'));
+    await tester.pump();
+    expect(find.text('Sincronizza 1 playlist'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('with nothing to choose the page says so, without a dead button', (tester) async {
+    final (h, _) = await _open(tester, ['Calm'], ['calm']);
+    expect(find.text('Niente da sincronizzare: 1 già aggiornata'), findsOneWidget);
+    expect(find.text('Scegli le playlist'), findsNothing);
+    await h.dispose(tester);
+  });
+
   testWidgets('while the playlists load it shows a skeleton, not a spinner', (
     tester,
   ) async {

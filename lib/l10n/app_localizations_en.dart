@@ -12740,7 +12740,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dupKeepThisName(String name) {
-    return 'Keep $name instead of the other';
+    return 'Keep $name';
   }
 
   @override
@@ -12774,4 +12774,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportifySyncNewWord => 'New';
+
+  @override
+  String dupNameIn(String name, String folder) {
+    return '$name in the folder $folder';
+  }
+
+  @override
+  String duplicatesDeleteKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count files left alone: the tracks are no longer hidden or the kept copies are gone.',
+      one: '1 file left alone: the track is no longer hidden or the kept copy is gone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCardProblem => 'Did not work: retry or search manually';
+
+  @override
+  String get importDiffOtherTitle => 'Different title';
+
+  @override
+  String exportifySyncNothing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Nothing to sync: $n already up to date',
+      one: 'Nothing to sync: 1 already up to date',
+    );
+    return '$_temp0';
+  }
 }

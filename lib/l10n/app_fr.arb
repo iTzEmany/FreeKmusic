@@ -7340,7 +7340,7 @@
   "dupKeeps": "Conservé",
   "dupHides": "Sera masqué",
   "dupKeepThis": "Garder celui-ci",
-  "dupKeepThisName": "Garder {name} à la place de l’autre",
+  "dupKeepThisName": "Garder {name}",
   "@dupKeepThisName": {
     "placeholders": {
       "name": {
@@ -7387,5 +7387,34 @@
       }
     }
   },
-  "exportifySyncNewWord": "Nouvelle"
+  "exportifySyncNewWord": "Nouvelle",
+  "dupNameIn": "{name} dans le dossier {folder}",
+  "@dupNameIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesDeleteKept": "{count, plural, =0{0 fichier laissé tel quel.} one{1 fichier laissé tel quel : le titre n’est plus masqué ou la copie conservée n’existe plus.} other{{count} fichiers laissés tels quels : les titres ne sont plus masqués ou les copies conservées n’existent plus.}}",
+  "@duplicatesDeleteKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCardProblem": "Échec : réessaie ou recherche manuellement",
+  "importDiffOtherTitle": "Autre titre",
+  "exportifySyncNothing": "{n, plural, =0{Rien à synchroniser : 0 déjà à jour} one{Rien à synchroniser : 1 déjà à jour} other{Rien à synchroniser : {n} déjà à jour}}",
+  "@exportifySyncNothing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

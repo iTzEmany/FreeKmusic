@@ -8152,7 +8152,7 @@
   "dupKeeps": "Si tiene",
   "dupHides": "Si nasconde",
   "dupKeepThis": "Tieni questo",
-  "dupKeepThisName": "Tieni {name} al posto dell’altro",
+  "dupKeepThisName": "Tieni {name}",
   "@dupKeepThisName": {
     "placeholders": {
       "name": {
@@ -8199,5 +8199,34 @@
       }
     }
   },
-  "exportifySyncNewWord": "Nuova"
+  "exportifySyncNewWord": "Nuova",
+  "dupNameIn": "{name} nella cartella {folder}",
+  "@dupNameIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesDeleteKept": "{count, plural, one{1 file non toccato: il brano non è più nascosto o la copia tenuta non c’è più.} other{{count} file non toccati: i brani non sono più nascosti o le copie tenute non ci sono più.}}",
+  "@duplicatesDeleteKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCardProblem": "Non riuscito: riprova o cerca a mano",
+  "importDiffOtherTitle": "Titolo diverso",
+  "exportifySyncNothing": "{n, plural, one{Niente da sincronizzare: 1 già aggiornata} other{Niente da sincronizzare: {n} già aggiornate}}",
+  "@exportifySyncNothing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }
