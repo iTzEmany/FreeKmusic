@@ -1,5 +1,5 @@
 # Handoff
-Aggiornato: 2026-12-29 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. **Fasi 276 (album, artista e raccolte), 277 (Daylist), 278 (importazione e pulizia), 279 (dispositivi e condivisione) e 280 (controllo finale) fatte.** Nessuna fase né refactor aperti; l'ultimo è in [`storico/refactor/album-daylist-importa-dispositivi/`](storico/refactor/album-daylist-importa-dispositivi/analisi.md). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-29 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. **Fasi 276 (album, artista e raccolte), 277 (Daylist), 278 (importazione e pulizia), 279 (dispositivi e condivisione) e 280 (controllo finale) fatte.** **Aperta la feature «Daylist: filtri al posto degli umori»** ([requisiti](feature/feature-daylist-filtri.md)), fasi [281](fasi/fase-281-misura-ritmo-intensita.md), [282](fasi/fase-282-daylist-filtri.md) e [283](fasi/fase-283-correzioni-regole-copie.md), da iniziare con `/pilot fase 281`; la 1.12.0 esce dopo la 283, insieme ai generi. L'ultimo refactor è in [`storico/refactor/album-daylist-importa-dispositivi/`](storico/refactor/album-daylist-importa-dispositivi/analisi.md). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
 
 ## Cosa cambia per l'utente
 **Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note pronte in `release-notes/1.12.0.md` (il numero è da confermare).
@@ -61,8 +61,9 @@ Aggiornato: 2026-12-29 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 - Debiti: [`prossimi-lavori.md`](prossimi-lavori.md); idee: [`ideas.md`](ideas.md).
 
 ## Prossima sessione
-Nessuna fase aperta. In ordine, consigliato il primo:
-1. **Preparare la 1.12.0**: test con l'emulatore Android (sopra), prove sul telefono, numero di versione. Per i test: «trova perché `integration-android.yml` è rosso».
+In ordine:
+0. **Fase 281**: `/pilot fase 281`, poi 282 e 283.
+1. **Dopo la 283, preparare la 1.12.0**: test con l'emulatore Android (sopra), prove sul telefono, numero di versione. Per i test: «trova perché `integration-android.yml` è rosso».
 2. **Impronte dell'associazione**: i due schermi mostrano impronte diverse e chiedono di confrontarle ([`prossimi-lavori.md`](prossimi-lavori.md)). `/kickoff feature impronte dell'associazione`.
 3. Debiti piccoli di questo giro, stessa pagina.
 

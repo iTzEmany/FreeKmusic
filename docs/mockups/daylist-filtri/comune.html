@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schermate comuni</title>
+<style>
+@font-face{font-family:Figtree;src:url(../../../assets/fonts/Figtree-Variable.ttf);font-weight:100 900}
+@font-face{font-family:Unbounded;src:url(../../../assets/fonts/Unbounded-Variable.ttf);font-weight:200 900}
+*{box-sizing:border-box;margin:0;padding:0}
+/* values from CcColors.notte / CcColors.chiaro and CcDims */
+:root{--bg:#07050C;--s1:#120E1C;--s2:#1D1630;--s3:#2A2140;--ac:#A06BFF;--acs:#D9C8FF;--onac:#12081F;--tx:#F4F0FA;--mu:#B3AAC2;--fa:#887F99;--er:#FF6B81;--hero:#3B1F70;--page:#26232E;--pagetx:#E9E6F0;
+ --r-list:4px;--r-grid:8px;--r-card:12px;--r-sheet:16px}
+:root[data-theme=light]{--bg:#FAF8FD;--s1:#F2EEF9;--s2:#E9E3F4;--s3:#DAD1EB;--ac:#6A35D8;--acs:#5B2BBE;--onac:#FFFFFF;--tx:#1B1427;--mu:#5C5170;--fa:#6D6280;--er:#B01B33;--hero:#E6DAFA;--page:#CFCBD8;--pagetx:#1B1427}
+body{background:var(--page);color:var(--pagetx);font:14px/1.4 Figtree,system-ui,sans-serif;padding:24px 24px 64px}
+h1.doc{font:800 24px/1.2 Figtree,sans-serif}
+.lead{max-width:860px;margin:4px 0 16px}
+.tools{display:flex;gap:8px;margin-bottom:24px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.fig{width:360px;flex:none}
+.cap{margin-bottom:8px;font-weight:700}
+.cap small{display:block;font-weight:400;font-size:13px}
+.phone,.win{background:var(--bg);color:var(--tx);border-radius:24px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.phone{width:360px;height:780px}
+.dw{margin-top:32px;width:1200px}
+.win{width:1440px;height:900px;zoom:.82;border-radius:12px;flex-direction:row}
+.side{width:240px;background:var(--s1);padding:16px 12px;flex:none;display:flex;flex-direction:column;gap:4px}
+.side b{font:600 18px/1 Unbounded,sans-serif;padding:8px 12px 20px}
+.side span{height:48px;display:flex;align-items:center;padding:0 12px;border-radius:12px;color:var(--mu);font-weight:600}
+.side span.on{background:var(--s3);color:var(--tx)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.main>*{width:100%;max-width:960px;margin-left:auto;margin-right:auto}
+.main>.scr{flex:1}
+.sb{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;font-weight:600}
+.scr{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:16px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ab{display:flex;align-items:center;gap:4px;min-height:56px;padding:0 8px 0 4px;flex:none}
+.ab h2{flex:1;font:800 20px/1.2 Figtree,sans-serif}
+.ab h2 small{display:block;font:500 13px/1.3 Figtree,sans-serif;color:var(--mu)}
+.ib{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:24px}
+.h{padding:16px 16px 4px;font:700 14px/1.3 Figtree,sans-serif}
+.h span{font-weight:400;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;column-gap:8px;padding:0 16px}
+.chip{min-height:48px;min-width:48px;display:flex;align-items:center}
+.chip>span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 12px;border-radius:var(--r-grid);background:var(--s2);font-weight:600;flex:1;white-space:nowrap}
+.chip svg{width:16px;height:16px}
+.chip[aria-pressed=true]>span{background:var(--tx);color:var(--bg)}
+.chip.add>span{background:none;border:1px dashed var(--fa);color:var(--acs)}
+.chip.avoid>span{background:none;border:1px solid var(--er);color:var(--tx)}
+.chip.avoid svg{color:var(--er)}
+.sw{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:4px 16px}
+.sw .t{flex:1;min-width:0}
+.sw .t small,.line small{display:block;color:var(--mu);font-size:12px}
+.knob{width:44px;height:26px;border-radius:13px;border:2px solid var(--fa);position:relative;flex:none}
+.knob::after{content:"";position:absolute;width:14px;height:14px;top:4px;left:4px;border-radius:7px;background:var(--mu)}
+[aria-checked=true] .knob{background:var(--ac);border-color:var(--ac)}
+[aria-checked=true] .knob::after{left:22px;background:var(--onac);width:18px;height:18px;top:2px}
+.line{display:flex;align-items:center;gap:4px;padding:0 8px 0 16px;min-height:56px}
+.line .t{flex:1}
+.line output{font:700 17px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
+/* two-handle BPM slider: two native ranges stacked, so arrows and screen readers work */
+.bpm{padding:0 16px}
+.bpm .val{font:600 20px/1.3 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.rng{position:relative;height:48px}
+.rng .trk,.rng .fil{position:absolute;top:22px;height:4px;border-radius:2px;background:var(--s3);left:12px;right:12px}
+.rng .fil{background:var(--ac);right:auto}
+.rng input{position:absolute;inset:0;width:100%;height:48px;-webkit-appearance:none;appearance:none;background:none;pointer-events:none}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:12px;background:var(--tx);border:3px solid var(--ac);pointer-events:auto;cursor:grab}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-top:-6px}
+.pres{display:flex;gap:8px}.pres .chip{flex:1}
+.link{min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;color:var(--acs);font-weight:700}
+.link.del{color:var(--er)}
+.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:24px;font-weight:700;background:var(--s3);white-space:nowrap}
+.btn.fill{background:var(--ac);color:var(--onac)}
+/* count */
+.bar{flex:none;background:var(--s1);border-top:1px solid var(--s3);padding:6px 16px 10px}
+.count{display:flex;align-items:center;gap:8px;width:100%;min-height:48px}
+.count b{font:600 24px/1 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.count .w{flex:1;min-width:0;font-weight:700}
+.count .w small{display:block;font-weight:400;font-size:12px;color:var(--mu)}
+.bad .count b,.bad .count .w,.bad .warnt{color:var(--er)}
+.warnt{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:13px;margin-bottom:8px}
+.fix{width:100%;justify-content:space-between;border:1px solid var(--er);border-radius:var(--r-grid);background:none}
+.note{display:flex;align-items:center;gap:8px;margin:8px 16px 0;padding:0 0 0 12px;border-radius:var(--r-card);background:var(--s1);font-size:13px}
+.note span{flex:1}
+/* B: rows */
+.big{padding:8px 16px 4px}
+.big .count{min-height:88px;align-items:flex-end;gap:12px}
+.big .count b{font-size:56px}.big .count>svg{align-self:center}
+.big .count .w{font-size:16px;padding-bottom:4px}
+.big .warnt{margin-top:8px}
+.nav{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:4px 12px 4px 16px;border-bottom:1px solid var(--s2)}
+.nav .k{font-weight:600;font-size:15px;flex:none;min-width:80px}
+.nav .v{flex:1;text-align:right;color:var(--mu);min-width:0}
+.nav.on .v{color:var(--tx);font-weight:700}
+.nav svg{color:var(--mu)}
+.scrim{position:absolute;inset:0;background:rgba(7,5,12,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--s1);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 0 12px;max-height:94%;overflow-y:auto;scrollbar-width:none}
+.sheet .chip>span{background:var(--s3)}
+.sheet .chip[aria-pressed=true]>span{background:var(--tx)}
+.sheet .chip.add>span,.sheet .chip.avoid>span{background:none}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--fa);margin:0 auto 8px}
+.sh-t{font:700 18px/1.3 Figtree,sans-serif;padding:0 16px}
+.sh-s{color:var(--mu);font-size:13px;padding:2px 16px 8px}
+.acts{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 0}
+/* C: sentence */
+.say{padding:8px 16px 0;font:600 22px/48px Figtree,sans-serif}
+.wd{display:inline-flex;align-items:center;min-height:48px;vertical-align:top;font:800 22px/1.2 Figtree,sans-serif}
+.wd>span{border-bottom:3px solid var(--ac);padding:0 1px}
+.wd[aria-expanded=true]>span{background:var(--tx);color:var(--bg);border-radius:var(--r-list);padding:2px 6px;border-bottom-color:var(--tx)}
+.more{display:flex;flex-wrap:wrap;column-gap:8px;padding:4px 16px 0}
+.open{margin:8px 8px 0;background:var(--s1);border-radius:var(--r-card);padding:4px 0 8px}
+.open .chip>span{background:var(--s3)}.open .chip[aria-pressed=true]>span{background:var(--tx)}.open .chip.add>span,.open .chip.avoid>span{background:none}
+.under{margin:12px 16px 4px;border-top:1px solid var(--s3);padding-top:4px}
+/* desktop layouts */
+.win .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}
+.win .bar{border-radius:var(--r-card) var(--r-card) 0 0;display:flex;gap:16px;align-items:center}
+.win .bar>.count{flex:1}
+.win .bar .warnt{margin:0}.win .bar .fix{width:auto;gap:24px}
+.win .say{font-size:30px;line-height:56px;padding-top:24px}.win .wd{font-size:30px;min-height:56px}
+.win .rows{columns:2;column-gap:32px}.win .rows>*{break-inside:avoid}
+/* lists (comune) */
+.tr{display:flex;align-items:center;gap:12px;padding:6px 4px 6px 16px;min-height:72px}
+.cov{width:48px;height:48px;border-radius:var(--r-list);flex:none;background:var(--s3)}
+.tr .x{flex:1;min-width:0}
+.tr .x div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t1{font-weight:600;font-size:15px}.t2{font-size:13px;color:var(--mu)}
+.t3{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+.tr .x .t3{white-space:normal}
+.f{padding:8px 16px 0}
+.f label,.f .lb{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;min-height:28px}
+.f label small,.f .lb small{font-weight:400;color:var(--mu)}
+.f .chips{padding:0}
+.f .link{padding:0;font-size:13px}
+.bf{display:flex;gap:8px;align-items:center}
+.bf input{flex:1;min-width:0;height:48px;border-radius:var(--r-grid);border:1px solid var(--fa);background:var(--s2);color:var(--tx);padding:0 12px;font:700 18px Figtree,sans-serif}
+.bf input::placeholder{color:var(--mu);font-weight:400;font-size:15px}
+.card{margin:8px 12px;background:var(--s1);border-radius:var(--r-card);padding:12px 16px}
+.prog{height:8px;border-radius:4px;background:var(--s3);margin:8px 0}.prog i{display:block;height:8px;border-radius:4px;background:var(--ac);width:33.3%}
+.num{font:600 22px/1.3 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:var(--mu)}
+</style></head><body>
+<h1 class="doc">Schermate comuni</h1><p class="lead">Valgono per tutte e tre le varianti.</p>
+<div class="tools" id="tools"></div>
+<div class="row"><div class="fig"><div class="cap">1. Elenco dei brani adatti<small>si apre toccando il numero</small></div><div class="phone" id="list"></div></div><div class="fig"><div class="cap">2a. Correggi un brano<small>dal menu del brano</small></div><div class="phone" id="one"></div></div><div class="fig"><div class="cap">2b. Correggi 12 brani<small>si scrive solo ciò che tocchi</small></div><div class="phone" id="many"></div></div><div class="fig"><div class="cap">3. Pagina Daylist<small>i filtri sotto il titolo</small></div><div class="phone" id="head"></div></div><div class="fig"><div class="cap">4. Misura di ritmo e intensità<small>momento diverso: durante la prima misura</small></div><div class="phone" id="meas"></div></div><div class="fig"><div class="cap">5. Copia da un'altra fascia<small>generi, evitati e filtri</small></div><div class="phone" id="copy"></div></div></div>
+<script>
+const P={back:'M15 5l-7 7 7 7',fwd:'M9 5l7 7-7 7',check:'M5 12.5l4.5 4.5L19 7.5',plus:'M12 5v14M5 12h14',minus:'M5 12h14',close:'M6 6l12 12M18 6L6 18',warn:'M12 4l9 16H3zM12 10v4M12 17v.5',more:'M12 5v.5M12 12v.5M12 19v.5',copy:'M9 9h11v11H9zM5 15H4V4h11v1'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const DEC=["'60","'70","'80","'90","2000","2010","2020"],LANG=['Inglese','Italiano','Spagnolo','Francese'],LEV=['Bassa','Media','Alta'];
+const GEN={Rock:640,Soul:280,Pop:520,Jazz:190,Funk:140,Folk:110,Blues:90,Elettronica:230};
+const FDEC=[1/14,.42,.35,.09,.04,.02,.0086],FLANG=[.62,.2305,.09,.05];
+/* fake formula, calibrated on the two states: 312 (+120) and 6 (84 without the decade) */
+const cdf=v=>v<=60?0:v<=90?(v-60)/30*.25:v<=120?.25+(v-90)/30*.4107:.6607+(v-120)/80*.3393;
+const bpmOn=s=>s.lo>60||s.hi<200;
+function calc(s){
+ const g=s.gen.length?s.gen.reduce((a,x)=>a+GEN[x],0):2400-s.avoid.reduce((a,x)=>a+(GEN[x]||0),0);
+ let n=g;
+ if(s.int.length)n*=s.int.length/3;
+ if(s.dec.length)n*=Math.min(1,s.dec.reduce((a,i)=>a+FDEC[i],0));
+ if(s.voice)n*=s.voice==='Cantato'?.9:.1;
+ if(s.lang.length)n*=Math.min(1,s.lang.reduce((a,i)=>a+FLANG[i],0));
+ const miss=bpmOn(s)?Math.round(n*120/472):0;
+ if(bpmOn(s))n*=cdf(s.hi)-cdf(s.lo);
+ n=Math.max(0,Math.round(n));
+ return{n:n+(s.inc?miss:0),miss}}
+const OFF={Ritmo:s=>({...s,lo:60,hi:200}),'Intensità':s=>({...s,int:[]}),Epoca:s=>({...s,dec:[]}),Voce:s=>({...s,voice:''}),Lingua:s=>({...s,lang:[]})};
+const active=s=>({Ritmo:bpmOn(s),'Intensità':s.int.length,Epoca:s.dec.length,Voce:!!s.voice,Lingua:s.lang.length});
+function best(s){const a=active(s);return Object.keys(OFF).filter(k=>a[k]).map(k=>[k,calc(OFF[k](s)).n]).sort((x,y)=>y[1]-x[1])[0]}
+const mk=o=>Object.assign({gen:['Rock','Soul'],avoid:['Elettronica'],lo:60,hi:120,int:[0,1],dec:[1,2],voice:'',lang:[],inc:false,on:true,start:19,share:30,sheet:null,word:null},o);
+const S1=mk(),S2=mk({dec:[0],voice:'Cantato',lang:[1]});
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+const vBpm=s=>!bpmOn(s)?'Tutti':s.lo<=60?`fino a ${s.hi} BPM`:s.hi>=200?`da ${s.lo} BPM`:`${s.lo}–${s.hi} BPM`;
+const vInt=s=>s.int.length?list([...s.int].sort().map(i=>LEV[i])):'Tutte';
+const vDec=s=>s.dec.length?[...s.dec].sort().map(i=>DEC[i]).join(', '):'Tutte';
+const vLang=s=>s.lang.length?s.lang.map(i=>LANG[i]).join(', '):'Tutte';
+
+/* controls; data-a = action, data-v = argument */
+const chip=(a,v,label,on,cls='')=>`<button class="chip ${cls}" data-a="${a}" data-v="${v}" aria-pressed="${!!on}"><span>${on?ic('check'):''}${label}</span></button>`;
+const genres=s=>`<div class="chips">${s.gen.map(g=>chip('gen',g,g,true)).join('')}${s.more?Object.keys(GEN).filter(g=>!s.gen.includes(g)&&!s.avoid.includes(g)).map(g=>chip('gen',g,g,false)).join(''):''}<button class="chip add" data-a="more" aria-expanded="${!!s.more}" aria-label="${s.more?'Chiudi elenco generi':'Aggiungi un genere'}"><span>${s.more?'Chiudi':ic('plus')+'Aggiungi'}</span></button></div>`;
+const avoid=s=>`<div class="chips">${s.avoid.map(g=>`<button class="chip avoid" data-a="unavoid" data-v="${g}" aria-label="${g}, evitato: tocca per togliere"><span>${g}${ic('close')}</span></button>`).join('')}<button class="chip add" data-a="addavoid"><span>${ic('plus')}Evita</span></button></div>`;
+const inc=(s,w)=>`<button class="sw" role="switch" data-a="inc" aria-checked="${s.inc}"><span class="t">Includi i brani senza ${w}</span><span class="knob"></span></button>`;
+const incIf=(on,s,w)=>on?(w==='BPM'?inc(s,w):`<button class="sw" role="switch" data-a="incx" data-v="${w}" aria-checked="${!!(s.x&&s.x[w])}"><span class="t">Includi i brani senza ${w}</span><span class="knob"></span></button>`):'';
+const pct=v=>(v-60)/140;
+const fill=s=>`left:calc(12px + (100% - 24px)*${pct(s.lo)});width:calc((100% - 24px)*${pct(s.hi)-pct(s.lo)})`;
+const bpm=(s,head=true)=>`<div class="bpm">${head?`<div class="val" data-o="bpm">${vBpm(s)}</div>`:''}
+<div class="rng"><i class="trk"></i><i class="fil" style="${fill(s)}"></i>
+<input type="range" min="60" max="200" step="5" value="${s.lo}" data-r="lo" aria-label="Ritmo minimo in BPM" aria-valuetext="${s.lo<=60?'nessun limite':s.lo+' BPM'}">
+<input type="range" min="60" max="200" step="5" value="${s.hi}" data-r="hi" aria-label="Ritmo massimo in BPM" aria-valuetext="${s.hi>=200?'nessun limite':s.hi+' BPM'}"></div>
+<div class="ends"><span>60 o meno</span><span>200 o più</span></div>
+<div class="pres">${[['Lento',60,90,'sotto 90'],['Medio',90,120,'90–120'],['Veloce',120,200,'oltre 120']].map(p=>chip('pre',p[1]+'-'+p[2],p[0],s.lo===p[1]&&s.hi===p[2])).join('')}</div></div>${incIf(bpmOn(s),s,'BPM')}`;
+const inten=s=>`<div class="chips">${LEV.map((l,i)=>chip('int',i,l,s.int.includes(i))).join('')}</div>${incIf(s.int.length,s,'intensità')}`;
+const decs=s=>`<div class="chips">${DEC.map((d,i)=>chip('dec',i,d,s.dec.includes(i))).join('')}</div>${incIf(s.dec.length,s,'anno')}`;
+const voice=s=>`<div class="chips">${['Cantato','Strumentale'].map(v=>chip('voice',v,v,s.voice===v)).join('')}</div>${incIf(s.voice,s,'voce')}`;
+const langs=s=>`<div class="chips">${LANG.map((l,i)=>chip('lang',i,l,s.lang.includes(i))).join('')}</div>${incIf(s.lang.length,s,'lingua')}`;
+const band=s=>`<button class="sw" role="switch" data-a="on" aria-checked="${s.on}"><span class="t">Daylist in questa fascia<small>${s.on?'Si rigenera alle 19:00':'Nessuna card in Home'}</small></span><span class="knob"></span></button>
+<div class="line"><div class="t">Inizia alle<small>Finisce alle 22:00</small></div><button class="ib" data-a="hour" data-v="-1" aria-label="Anticipa di un'ora">${ic('minus')}</button><output>${s.start}:00</output><button class="ib" data-a="hour" data-v="1" aria-label="Posticipa di un'ora">${ic('plus')}</button></div>`;
+const quota=s=>{const q=Math.round(50*s.share/100);return `<div class="h">Suggeriti online <span data-o="q">${s.share}% · ${50-q} miei + ${q}</span></div><div class="bpm"><div class="rng"><i class="trk"></i><input type="range" min="0" max="100" step="5" value="${s.share}" data-r="share" aria-label="Quota di suggeriti, percento" style="pointer-events:auto"></div></div>`};
+const tail=`<div><button class="link" data-a="x">${ic('copy')}Copia da un'altra fascia</button><br><button class="link" data-a="x">Ripristina fascia</button></div>`;
+/* count, announced on change */
+const nline=s=>{const c=calc(s);return `<button class="count" data-a="x" aria-label="${c.n} brani adatti, apri l'elenco"><b data-o="n">${c.n}</b><span class="w">${c.n===1?'brano adatto':'brani adatti'}<small data-o="miss">${c.miss?(s.inc?`compresi ${c.miss} senza BPM`:`+ ${c.miss} senza BPM`):'nessuno escluso per dati mancanti'}</small></span>${ic('fwd')}</button>`};
+const warn=s=>{if(calc(s).n>=15)return'';const b=best(s);return `<div class="warnt">${ic('warn')}<span>Troppo pochi: ne servono 15, la daylist non si crea.${b&&b[1]>=15?'':' Togliere un solo filtro non basta.'}</span></div>`};
+const fixb=s=>{if(calc(s).n>=15)return'';const b=best(s);return b&&b[1]>=15?`<button class="btn fix" data-a="drop" data-v="${b[0]}" aria-label="Togli il filtro ${b[0]}: ${b[1]} brani"><span>Senza ${b[0]}: ${b[1]}</span><span>Togli</span></button>`:''};
+const cbox=(s,cls)=>`<div class="${cls} ${calc(s).n<15?'bad':''}" data-o="box" aria-live="polite">${warn(s)}${nline(s)}${fixb(s)}</div>`;
+const sbar='<div class="sb"><span>19:42</span><span>82%</span></div>';
+const appbar=(extra='')=>`<div class="ab"><button class="ib" data-a="x" aria-label="Indietro">${ic('back')}</button><h2>Sera<small>19–22</small></h2>${extra}</div>`;
+const side='<div class="side"><b>FreeKmusic</b><span>Home</span><span>Cerca</span><span>Libreria</span><span class="on">Impostazioni</span></div>';
+
+/* frames */
+const FR=[];
+function frame(id,state,fn){const el=document.getElementById(id);FR.push({el,s:state,fn})}
+function draw(){for(const f of FR){const sc=[...f.el.querySelectorAll('.scr,.sheet')].map(e=>e.scrollTop);const first=!f.el.firstChild;f.el.innerHTML=f.fn(f.s,f);
+ f.el.querySelectorAll('.scr,.sheet').forEach((e,i)=>e.scrollTop=first?(f.scroll||0):sc[i]||0)}}
+const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+const owner=e=>FR.find(f=>f.el.contains(e));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=owner(b);if(!f)return;const s=f.s,a=b.dataset.a,v=b.dataset.v;
+ const key=`[data-a="${a}"]`+(v!==undefined?`[data-v="${v}"]`:'');
+ if(a==='gen')s.gen=tog(s.gen,v);else if(a==='more')s.more=!s.more;else if(a==='unavoid')s.avoid=tog(s.avoid,v);
+ else if(a==='addavoid'){const g=Object.keys(GEN).find(g=>!s.gen.includes(g)&&!s.avoid.includes(g));if(g)s.avoid=[...s.avoid,g]}
+ else if(a==='pre'){const[lo,hi]=v.split('-').map(Number);if(s.lo===lo&&s.hi===hi){s.lo=60;s.hi=200}else{s.lo=lo;s.hi=hi}}
+ else if(a==='int')s.int=tog(s.int,+v);else if(a==='dec')s.dec=tog(s.dec,+v);else if(a==='lang')s.lang=tog(s.lang,+v);
+ else if(a==='voice')s.voice=s.voice===v?'':v;else if(a==='inc')s.inc=!s.inc;else if(a==='incx')(s.x??={})[v]=!s.x[v];
+ else if(a==='on')s.on=!s.on;else if(a==='hour')s.start=Math.min(21,Math.max(17,s.start+ +v));
+ else if(a==='drop')Object.assign(s,OFF[v](s));
+ else if(a==='sheet')f.sheet=v||null;else if(a==='word')f.word=f.word===v?null:v;
+ else if(a==='theme'){document.documentElement.dataset.theme=v;return}else return;
+ draw();f.el.querySelector(key)?.focus({preventScroll:true})});
+/* while dragging only the outputs are patched; a full redraw on release */
+document.addEventListener('input',e=>{const r=e.target.dataset.r;if(!r)return;const f=owner(e.target),s=f.s;let v=+e.target.value;
+ if(r==='lo')v=Math.min(v,s.hi-5);if(r==='hi')v=Math.max(v,s.lo+5);s[r]=v;e.target.value=v;
+ for(const g of FR.filter(x=>x.s===s)){const q=n=>g.el.querySelectorAll(`[data-o="${n}"]`),c=calc(s);
+  q('bpm').forEach(x=>x.textContent=vBpm(s));q('n').forEach(x=>x.textContent=c.n);q('miss').forEach(x=>x.textContent=c.miss?`+ ${c.miss} senza BPM`:'nessuno escluso per dati mancanti');
+  g.el.querySelectorAll('.fil').forEach(x=>x.style.cssText=fill(s));const n=Math.round(50*s.share/100);q('q').forEach(x=>x.textContent=`${s.share}% · ${50-n} miei + ${n}`)}});
+document.addEventListener('change',e=>{const r=e.target.dataset.r;if(!r)return;const f=owner(e.target);draw();f.el.querySelector(`[data-r="${r}"]`)?.focus({preventScroll:true})});
+/* self-check of the values shown in the sheets */
+console.assert(calc(mk()).n===312&&calc(mk()).miss===120,'state 1',calc(mk()));
+console.assert(calc(mk({dec:[0],voice:'Cantato',lang:[1]})).n===6,'state 2');
+console.assert(best(mk({dec:[0],voice:'Cantato',lang:[1]})).join()==='Epoca,84','remedy');
+
+FR.push({el:document.getElementById('tools'),s:{},fn:()=>`<button class="btn" data-a="theme" data-v="dark">Tema scuro (notte)</button><button class="btn" data-a="theme" data-v="light">Tema chiaro</button>`});
+if(location.hash==='#light')document.documentElement.dataset.theme='light';
+
+/* rows that pass state 1: rock or soul, up to 120 BPM, bassa or media, '70 or '80 */
+const T=[['Finestre sul porto','Lidia Marenco','Soul',71,'bassa',1977,'cantato','italiano'],['Paper Lanterns','The Quiet Harbors','Rock',96,'media',1974,'cantato','inglese'],['Notte di vetro','Dario Valsecchi','Rock',84,'bassa',1982,'cantato','italiano'],['Slow Tide','June Ashby','Soul',68,'bassa',1971,'cantato','inglese'],['Corso Regina','I Fanali','Rock',112,'media',1986,'strumentale',''],['Half a Summer','Otis Brandt','Soul',102,'media',1979,'cantato','inglese'],['Lettera dal nord','Mara Quintieri','Rock',78,'bassa',1988,'cantato','italiano · inglese'],['Amber Room','Velvet Orchard','Soul',90,'bassa',1984,'strumentale','']];
+console.assert(T.every(t=>t[3]<=120&&t[4]!=='alta'&&t[5]>=1970&&t[5]<1990),'list rows');
+const cov=i=>`<div class="cov" style="background:var(${['--hero','--s3','--s2'][i%3]})"></div>`;
+const row=(t,i)=>`<div class="tr">${cov(i)}<div class="x"><div class="t1">${t[0]}</div><div class="t2">${t[1]} · ${t[2]}</div><div class="t3">${t[3]} BPM · ${t[4]} · ${t[5]} · ${t[6]}${t[7]?' · '+t[7]:''}</div></div><button class="ib" data-a="x" aria-label="Menu di ${t[0]}">${ic('more')}</button></div>`;
+const bar=(t,sub)=>`<div class="ab"><button class="ib" data-a="x" aria-label="Indietro">${ic('back')}</button><h2>${t}<small>${sub}</small></h2></div>`;
+frame('list',{},()=>sbar+bar('312 brani adatti','Sera · + 120 senza BPM')+`<div class="scr">${T.map(row).join('')}</div>`);
+
+const back=`${sbar}${bar('312 brani adatti','Sera')}<div class="scr" style="opacity:.4" inert>${T.slice(0,4).map(row).join('')}</div><div class="scrim"></div>`;
+const auto='<button class="link" data-a="x">Torna automatico</button>';
+const fb=(label,src,body,btn=true)=>`<div class="f"><div class="lb">${label}<small>${src}</small></div>${body}${btn?auto:''}</div>`;
+const pick=(a,opts,sel)=>`<div class="chips">${opts.map(o=>`<button class="chip" data-a="${a}" data-v="${o}" aria-pressed="${sel.includes(o)}"><span>${sel.includes(o)?ic('check'):''}${o}</span></button>`).join('')}</div>`;
+const sheet=(many,st)=>`${back}<div class="sheet" role="dialog" aria-label="Correggi ritmo, voce e lingua" style="max-height:96%"><div class="grab"></div><div class="sh-t">Correggi ritmo, voce e lingua</div><div class="sh-s">${many?'12 brani scelti':'Finestre sul porto · Lidia Marenco'}</div>
+${fb('Ritmo (BPM)',many?'Non cambiare':st.b===71?'71 · misurato':st.b+' · a mano',`<div class="bf"><input inputmode="numeric" aria-label="BPM, da 30 a 300" value="${many?'':st.b}" placeholder="Non cambiare"><button class="btn" data-a="mul" data-v="2" ${many?'disabled style="opacity:.5"':''} aria-label="Raddoppia">×2</button><button class="btn" data-a="mul" data-v="0.5" ${many?'disabled style="opacity:.5"':''} aria-label="Dimezza">÷2</button></div>`,!many)}
+${fb('Intensità',many?'Non cambiare':'misurata',pick('ci',LEV,st.i),!many)}
+${fb('Voce',many?(st.v.length?'12 brani':'Non cambiare'):'dal testo',pick('cv',['Cantato','Strumentale'],st.v),!many)}
+${fb('Lingua, al massimo due',many?'Non cambiare':'dal testo',pick('cl',LANG,st.l),!many)}
+<div class="acts"><button class="btn" data-a="x">Annulla</button><button class="btn fill" data-a="x">Salva${many?' su 12':''}</button></div></div>`;
+const one={b:71,i:['Bassa'],v:['Cantato'],l:['Italiano']},many={i:[],v:['Strumentale'],l:[]};
+frame('one',one,s=>sheet(false,s));frame('many',many,s=>sheet(true,s));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),f=b&&owner(b);if(!f)return;const{a,v}=b.dataset,s=f.s;
+ if(a==='mul')s.b=Math.min(300,Math.max(30,Math.round(s.b*v)));else if(a==='ci')s.i=s.i.includes(v)?[]:[v];else if(a==='cv')s.v=s.v.includes(v)?[]:[v];
+ else if(a==='cl')s.l=s.l.includes(v)?s.l.filter(x=>x!==v):[...s.l,v].slice(-2);else return;draw()});
+
+frame('head',{},()=>`${sbar}<div class="ab"><button class="ib" data-a="x" aria-label="Indietro">${ic('back')}</button><h2>Daylist</h2><button class="btn" data-a="x" style="background:none">Modifica fascia</button></div><div class="scr">
+<div style="padding:0 16px 12px"><div style="width:160px;height:160px;border-radius:8px;background:var(--hero);margin:0 auto 16px"></div>
+<div style="font:600 20px/1.3 Unbounded,sans-serif">Sera</div><div class="t2" style="margin-top:4px">fino a 120 BPM · intensità bassa e media · anni '70 e '80</div><div class="t2">Rock e soul · 50 brani · si aggiorna alle 22:00</div>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="btn fill" data-a="x">Riproduci</button><button class="btn" data-a="x">Rigenera</button></div></div>${T.map(row).join('')}</div>`);
+
+frame('meas',{run:true},s=>`${sbar}${bar('Daylist','Impostazioni')}<div class="scr"><div class="card"><div style="font-weight:700;font-size:16px">Misura di ritmo e intensità</div>
+<div class="num">800 di 2400</div><div class="prog" role="progressbar" aria-label="Misura" aria-valuenow="800" aria-valuemax="2400"><i></i></div>
+<div class="t2">${s.run?'In corso: parte da sola quando il telefono è in carica.':'In pausa. Il conto resta.'}</div>
+<div style="display:flex;gap:8px;margin:8px 0"><button class="btn ${s.run?'':'fill'}" data-a="run">${s.run?'Pausa':'Misura ora'}</button></div>
+<div style="font-weight:700;margin-top:8px">146 non si possono misurare</div><div class="kv"><span>File Opus</span><span>98</span></div><div class="kv"><span>File WebM</span><span>31</span></div><div class="kv"><span>File illeggibili</span><span>17</span></div></div>
+<div class="h">Nell'editor di una fascia, intanto</div><div class="note"><span>Misurati 800 di 2400</span><button class="link" data-a="x">Misura ora</button></div>
+<div class="h">Notifica Android</div><div class="card" style="background:var(--s2)"><div class="kv"><span>FreeKmusic</span><span>adesso</span></div><div style="font-weight:700;margin-top:4px">${s.run?'Misura 800 di 2400':'Misura in pausa: 800 di 2400'}</div><div class="prog"><i></i></div><button class="link" data-a="run" style="padding:0">${s.run?'Pausa':'Riprendi'}</button></div></div>`);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="run"]'),f=b&&owner(b);if(f){f.s.run=!f.s.run;draw()}});
+
+const B=[['Mattina presto','05–09','Folk, jazz'],['Tarda mattinata','09–13','Pop, funk · da 120 BPM'],['Primo pomeriggio','13–16','Rock, blues · intensità alta'],['Tardo pomeriggio','16–19','Folk, pop · italiano'],['Tarda sera','22–00','Jazz, soul · fino a 90 BPM · strumentale'],['Notte','00–03','Elettronica · fascia spenta'],['Tarda notte','03–05','Jazz · fascia spenta']];
+frame('copy',{},()=>`${sbar}${appbar()}<div class="scrim" style="top:28px"></div><div class="sheet" role="dialog" aria-label="Copia da un'altra fascia"><div class="grab"></div><div class="sh-t">Copia da un'altra fascia</div><div class="sh-s">Sostituisce generi, evitati e filtri di Sera. Orario, quota e acceso restano.</div>${B.map(b=>`<button class="nav" data-a="x" style="min-height:64px;border-color:var(--s3)"><span style="flex:1;min-width:0"><span class="t1" style="display:block">${b[0]} <span class="t2">${b[1]}</span></span><span class="t2">${b[2]}</span></span>${ic('copy')}</button>`).join('')}<div class="acts"><button class="btn" data-a="x">Annulla</button></div></div>`);
+
+draw();</script></body></html>

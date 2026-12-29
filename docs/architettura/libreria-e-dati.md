@@ -316,3 +316,33 @@ Requisiti R-346…R-366 in [`storico/feature/feature-libreria-e-regole.md`](../s
 
 ## «Taglio inizio e fine» (kickoff del 15/12)
 Colonne `trimStartMs`, `trimEndMs`, `trimUpdatedAt` su `Tracks` (schema 31), durata suonata calcolata e mai salvata in `durationMs`, regola dei 2 s su file sostituito: vedi la sezione in [riproduzione-e-coda](riproduzione-e-coda.md#taglio-inizio-e-fine-kickoff-del-1512--da-costruire).
+
+## «Daylist: filtri al posto degli umori» (kickoff del 29/12) — da costruire
+Requisiti R-403…R-445 in [`feature/feature-daylist-filtri.md`](../feature/feature-daylist-filtri.md). Una migrazione (la **34**, o il primo numero libero).
+
+**Dati.** Una tabella nuova, `track_traits`, una riga per brano (`track_id` chiave, `ON DELETE CASCADE`), con tre gruppi di colonne che non si toccano fra loro:
+| Gruppo | Colonne | Chi scrive |
+|---|---|---|
+| misura | `bpm`, `intensity` (0–100, grezzo), `measured_size`, `measured_mtime`, `measure_version`, `measure_error` (nullo = riuscita) | solo il servizio di misura |
+| testo | `lang`, `lang2` (codici ISO 639-1), `text_version` (0 = da ricalcolare) | solo il ricalcolo delle lingue |
+| a mano | `my_bpm`, `my_level` (0–2), `my_voice` (0 strumentale, 1 cantato), `my_lang`, `my_lang2`, `my_updated_at` | solo le correzioni dell'utente, il ripristino e la sincronizzazione |
+
+- **Da misurare** = brano di libreria con file (`kind` 0, non mancante, formato accettato da `Fingerprinter.supports`) senza riga, con dimensione o mtime diversi, o con `measure_version` vecchia. Lo dice una query, nessuno segna niente alla scansione. Scrivere i tag cambia il file: la scrittura con `SafeTagWriter` aggiorna `measured_size`/`measured_mtime` insieme a quelli di `tracks`, così non si rimisura l'audio invariato.
+- **Lingue**: un trigger come quelli dei generi (`genre_triggers.dart`) mette `text_version = 0` quando cambiano `lyrics_plain` o `lyrics_synced`; il ricalcolo va a blocchi, come `genrePickStartProvider`. Per il riconoscimento i tempi `[mm:ss]` si tolgono.
+- **Voce**: non si salva, si calcola: `my_voice`, altrimenti cantato se c'è un testo, strumentale se `track_enrich.instrumental` è vero, altrimenti ignota.
+- **Valori effettivi** in un solo punto: `lib/data/repositories/track_traits_repository.dart` (Dart) e `traitsSql` (espressioni usate da regole e conteggio). BPM = `my_bpm`, poi `bpm`, poi Deezer (`bpmSql`). Se `my_lang` c'è, la coppia a mano sostituisce tutta la coppia ricavata.
+- **Livelli d'intensità**: i due confini sono i terzi dei punteggi misurati della libreria, calcolati alla lettura e mai salvati; `my_level` non entra nel calcolo dei confini.
+
+**Misura.** `third_party/metadata_god/rust/src/api/traits.rs`: `measure(path) -> {bpm, intensity}` e `languages(text) -> {main, second}`. La decodifica di `spectrum.rs` diventa una funzione comune, con salto ai 120 s centrali; per i brani più corti si usa tutto. Ritmo: prototipo in [`daylist-filtri-prototipo.rs`](../feature/daylist-filtri-prototipo.rs) con centro 125 BPM e larghezza 0,6. La FFT è quella già scritta a mano in `spectrum.rs`. Unico pacchetto Rust nuovo: `whatlang` 0.18.0 (MIT).
+`lib/services/traits/traits_runner.dart`: un brano per volta, scrive dopo ogni brano, controlla fra un brano e l'altro se può andare avanti. Parte se: «Misura ora», oppure al massimo 20 da misurare, oppure in carica e utente fermo da 5 s (`UserActivity`). Nuovo canale nativo per la carica: Android `BatteryManager` con ricevitore di `ACTION_POWER_CONNECTED`/`DISCONNECTED`; sul PC vale sempre «in carica». Attività nuova `ActivityKind.measure`, che non conta fra quelle che tengono occupato `UserActivity`.
+In background su Android tiene vivo il processo lo stesso meccanismo di `ImportService`: si generalizza quello (testo della notifica, azione «Pausa»), non se ne scrive un altro. Il servizio si avvia solo con l'app in primo piano (limite di Android 12).
+
+**Daylist.** `DaylistSlot` perde `moods` e prende `filters` (`DaylistFilters`: `bpmMin`, `bpmMax`, `levels`, `decades`, `voice`, `langs`, `includeUnknown`), nel JSON sotto la chiave `filters`; la chiave `moods` letta da vecchi salvataggi si ignora. `mood_table.dart` sparisce e la preferenza `daylistMoodTable` va fra le chiavi ritirate. `DaylistFilters.match(TrackTraits) -> passa | fuori | manca(dati)` è pura e la usano sia il costruttore sia il conteggio: un solo criterio.
+Il conteggio (`daylistCountProvider`) tiene in memoria una riga leggera per brano (generi, BPM, livello, anno, voce, lingue) e fa un passaggio solo per tutti i risultati: adatti, esclusi per dato mancante, adatti senza ciascun filtro. Con 2500 brani è lavoro da pochi millisecondi: resta sul thread dell'interfaccia solo se la misura lo conferma, altrimenti in un isolate (libreria di prova da 50 000).
+
+**Estrazione** (`DaylistBuilder.plan`): brani adatti senza doppioni di titolo e artista, in ordine casuale dal seme; poi si riempiono i posti girando fra i generi della fascia, con al massimo 2 brani per artista; infine si separano gli artisti uguali vicini. Ordine dei posti: 1) brani non usciti nelle ultime 5 Daylist, generi in parti uguali, massimo 2 per artista; 2) finito un genere, gli altri; 3) finiti tutti, brani già usciti, dai più vecchi, sempre massimo 2 per artista; 4) solo se non si arriva a 50, oltre 2 per artista. Spariscono pesi, storia della fascia e riscoperte. I semi dei suggeriti sono 5 brani adatti a caso. Con ritmo o epoca accesi, ogni suggerito si cerca su Deezer (`DeezerClient`, titolo e artista, come fa il completamento): fuori se viola un filtro, dentro se non si trova o la rete non risponde.
+
+**Dove viaggia.** Backup: gruppo misura e gruppo a mano in `TrackUserData`; la misura si riprende solo se dimensione e mtime coincidono; per le correzioni vince `my_updated_at` più recente. Sync: lista `traits` a parte come `trims` (`tables_sync.dart`), solo il gruppo a mano, solo fra dispositivi propri. La riga a mano viaggia intera: vince l'ultima modifica del brano, anche se toglie tutto.
+La riga segue il brano negli stessi punti di `track_user_marks`: `duplicate_repository.dart` (unione), `stream_row_repository.dart` (download sopra lo streaming), `better_version.dart`, `app_trash.dart`.
+
+**Trappole.** `intensity` dipende dagli acuti: un file a basso bitrate o un brano forte ma cupo risulta più calmo. Il BPM sbaglia soprattutto fra metà e doppio. Durante la prima misura i terzi si spostano: i livelli sono stabili solo alla fine.
