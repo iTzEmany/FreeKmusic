@@ -152,12 +152,19 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
       bottomNavigationBar: planned.isEmpty
           ? null
           : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(CcDims.margin),
-                child: FilledButton.icon(
-                  onPressed: picked == 0 || _busy ? null : () => _go(planned),
-                  icon: const Icon(Icons.download_rounded),
-                  label: Text(l.csvImportPlanGo(picked)),
+              // As wide as the list above it (desktop).
+              child: PageFrame.list(
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.all(CcDims.margin),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: picked == 0 || _busy ? null : () => _go(planned),
+                      icon: const Icon(Icons.download_rounded),
+                      label: Text(l.csvImportPlanGo(picked)),
+                    ),
+                  ),
                 ),
               ),
             ),

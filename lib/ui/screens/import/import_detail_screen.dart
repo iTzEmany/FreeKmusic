@@ -228,7 +228,8 @@ class _SongRow extends ConsumerWidget {
                   ),
                   Text(
                     '${item.artistList.join(', ')}, ${rowPhaseLabel(l, phase, download)}',
-                    maxLines: 1,
+                    // Large text: the state wraps under the artist, it is what the row is for.
+                    maxLines: MediaQuery.textScalerOf(context).scale(10) >= 15 ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.bodyMedium?.copyWith(
                       color: phase.active || phase.problem ? color : null,

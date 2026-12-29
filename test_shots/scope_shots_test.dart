@@ -23,21 +23,16 @@ import 'package:codecore/providers/library_providers.dart';
 import 'package:codecore/data/repositories/library_check_repository.dart';
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/share_hub.dart';
-import 'package:codecore/providers/share_providers.dart' show TrustedDevicesNotifier, trustedDevicesProvider;
+import 'package:codecore/providers/share_providers.dart' show trustedDevicesProvider;
 import 'package:codecore/providers/tag_backup_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/providers/ytm_catalog_providers.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
 import 'package:codecore/services/import/exportify_zip.dart';
-import 'package:codecore/services/import/import_diff.dart';
 import 'package:codecore/services/import/imported_playlist.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
-import 'package:codecore/services/jam/jam_models.dart';
-import 'package:codecore/services/jam/remote/jam_bridge.dart' show JamBridgeStatus;
 import 'package:codecore/services/online/catalog/ytm_catalog.dart';
 import 'package:codecore/services/online/ytdlp/download_queue.dart';
-import 'package:codecore/services/share/discovery.dart';
-import 'package:codecore/services/share/trusted_devices.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
 import 'package:codecore/ui/screens/cleanup/hidden_tracks_screen.dart';
 import 'package:codecore/ui/screens/cleanup/tag_backups_screen.dart';
@@ -75,6 +70,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/support/fake_ytm.dart';
+import '../test/support/refactor_fakes.dart';
 import 'support/seed.dart';
 import 'support/shot_harness.dart';
 
@@ -163,123 +159,6 @@ Future<void> _scroll(Shot s, double dy) async {
 }
 
 Future<T> _db<T>(Shot s, Future<T> Function() f) async => (await s.tester.runAsync(f)) as T;
-
-// ---- fakes (borrowed from test/ui) ----
-
-class _FakeDaylist extends DaylistNotifier {
-  _FakeDaylist(this.value);
-  final DaylistState value;
-  @override
-  Future<DaylistState?> build() async => value;
-}
-
-class _Hub extends ShareHubNotifier {
-  @override
-  ShareHubState build() => const ShareHubState(active: true, peers: [
-        Peer(id: 'a', name: 'Pc di Anna', host: '10.0.0.2', port: 1, platform: 'linux'),
-      ]);
-  @override
-  Future<void> enter() async {}
-  @override
-  Future<void> leave() async {}
-}
-
-class _Trusted extends TrustedDevicesNotifier {
-  @override
-  TrustedDevices build() => TrustedDevices([
-        const TrustedDevice(id: 'a', name: 'Pc di Anna', fingerprint: 'a1f309bc77d24e10', pairedAt: 1700000000000, mine: true),
-        const TrustedDevice(id: 'b', name: 'Tablet di casa', fingerprint: 'b2f309bc77d24e10', pairedAt: 1700086400000),
-      ]);
-}
-
-class _Continue extends ContinueController {
-  @override
-  ContinueState build() => const ContinueState(peers: [
-        ContinuePeer(
-          peer: Peer(id: 'a', name: 'Pc di Anna', host: '10.0.0.2', port: 1, platform: 'linux'),
-          capable: true,
-          reachable: true,
-          nowPlaying: ContinueNowPlaying(title: 'Instant Crush', artist: 'Daft Punk', playing: true),
-        ),
-        ContinuePeer(
-          peer: Peer(id: 'b', name: 'Tablet di casa', host: '10.0.0.3', port: 1, platform: 'android'),
-          capable: true,
-          reachable: false,
-          nowPlaying: null,
-        ),
-      ], listeningOnId: null, listeningOnName: null, busy: false);
-  @override
-  Future<void> refresh({bool poll = false}) async {}
-}
-
-class _Jam extends JamController {
-  @override
-  JamUiState build() => const JamUiState(
-        phase: JamPhase.active,
-        role: JamRole.host,
-        peerName: 'Telefono di Anna',
-        peerId: 'peer',
-        jam: JamState(
-          version: 3,
-          items: [
-            JamItem(id: 1, ownerDeviceId: 'host', title: 'Futura', ext: 'mp3', artist: 'Lucio Dalla', durationMs: 180000),
-            JamItem(id: 2, ownerDeviceId: 'peer', title: 'Get Lucky', ext: 'mp3', artist: 'Daft Punk', durationMs: 248000),
-            JamItem(id: 3, ownerDeviceId: 'p2', title: 'Sinnerman', ext: 'mp3', artist: 'Nina Simone', durationMs: 622000),
-            JamItem(id: 4, ownerDeviceId: 'host', title: 'Comfortably Numb', ext: 'mp3', artist: 'Pink Floyd', durationMs: 382000),
-          ],
-          participants: [
-            JamParticipant(id: 'peer', name: 'Telefono di Anna'),
-            JamParticipant(id: 'p2', name: 'Tablet di Marco'),
-          ],
-          currentIndex: 0,
-          playing: true,
-          hostDeviceId: 'host',
-          outputDeviceId: 'host',
-          outputDeviceIds: ['host', 'peer'],
-        ),
-      );
-  @override
-  bool get queueFull => false;
-  @override
-  Future<void> invite() async {}
-  @override
-  Future<void> stopInviting() async {}
-}
-
-class _NoJam extends JamController {
-  @override
-  JamUiState build() => const JamUiState();
-}
-
-class _Bridge extends JamBridgeNotifier {
-  @override
-  JamBridgeState build() => const JamBridgeState(on: true, status: JamBridgeStatus.up);
-  @override
-  String? currentQr() => 'CCJ1:test-invito-jam-di-esempio';
-  @override
-  String? get code => 'ABCD-EFGH';
-  @override
-  DateTime? get codeExpiresAt => DateTime.now().add(const Duration(seconds: 25));
-  @override
-  Future<void> startCode() async {}
-  @override
-  void stopCode() {}
-}
-
-class _Import implements PlaylistImportService {
-  @override
-  Future<void> recoverAfterRestart() async {}
-  @override
-  Future<ImportDiff> previewSync(ImportedPlaylist csv, int playlistId) async => ImportDiff(
-      added: csv.name == 'In macchina'
-          ? const [
-              ImportRow(index: 0, title: 'Azzurro', artists: ['Adriano Celentano']),
-              ImportRow(index: 1, title: 'Caruso', artists: ['Lucio Dalla']),
-            ]
-          : const []);
-  @override
-  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
-}
 
 // ---- data ----
 
@@ -373,7 +252,7 @@ DaylistState _daylist(List<Track> t) => DaylistState(
 
 Future<Override> _daylistOverride(Shot s) async {
   final all = await _db(s, () => s.h.db.select(s.h.db.tracks).get());
-  return daylistProvider.overrideWith(() => _FakeDaylist(_daylist([for (var i = 0; i < 24; i += 2) all[i]])));
+  return daylistProvider.overrideWith(() => FakeDaylist(_daylist([for (var i = 0; i < 24; i += 2) all[i]])));
 }
 
 typedef _Body = Future<void> Function(Shot s);
@@ -461,7 +340,7 @@ final Map<String, (_Body, bool)> _shots = {
     const names = ['In macchina', 'Notte', 'Allenamento', 'Domenica mattina'];
     await _page(s, ExportifySyncScreen(zip: ExportifyZipResult([
       for (final n in names) (fileName: '$n.csv', playlist: ImportedPlaylist(name: n, rows: _rows(6))),
-    ], 1)), extra: [playlistImportServiceProvider.overrideWithValue(_Import())]);
+    ], 1)), extra: [playlistImportServiceProvider.overrideWithValue(FakeImport())]);
   }, false),
   'library_check': ((s) async {
     await _db(s, () async {
@@ -485,11 +364,11 @@ final Map<String, (_Body, bool)> _shots = {
             ]),
       ]), false),
   'devices_sheet': ((s) => _sheet(s, (c) => DevicesSheet.show(c), light: _light, extra: [
-        shareHubProvider.overrideWith(_Hub.new),
-        trustedDevicesProvider.overrideWith(_Trusted.new),
-        continueProvider.overrideWith(_Continue.new),
+        shareHubProvider.overrideWith(FakeHub.new),
+        trustedDevicesProvider.overrideWith(FakeTrusted.new),
+        continueProvider.overrideWith(FakeContinue.new),
       ]), true),
-  'share_screen': ((s) => _page(s, ShareScreen(openDevices: () {}), extra: [shareHubProvider.overrideWith(_Hub.new)]), false),
+  'share_screen': ((s) => _page(s, ShareScreen(openDevices: () {}), extra: [shareHubProvider.overrideWith(FakeHub.new)]), false),
   'sync_preview': ((s) async {
     RemotePlaylist remote(String u, String n, int at, List<String> t) => RemotePlaylist(uuid: u, name: n, createdAt: 1,
         updatedAt: at, items: [for (final x in t) TrackRef(title: x, relPath: '$x.mp3')]);
@@ -502,11 +381,11 @@ final Map<String, (_Body, bool)> _shots = {
     );
     await _sheet(s, (c) => showSyncPreview(c, plan, name: 'Pc di Anna', canAsk: true));
   }, false),
-  'jam': ((s) => _page(s, const JamScreen(), extra: [jamProvider.overrideWith(_Jam.new), jamBridgeProvider.overrideWith(_Bridge.new), _ytdlp]), false),
+  'jam': ((s) => _page(s, const JamScreen(), extra: [jamProvider.overrideWith(FakeJam.new), jamBridgeProvider.overrideWith(FakeBridge.new), _ytdlp]), false),
   'jam_invite': ((s) => _sheet(s, JamInviteSheet.show,
-      extra: [jamProvider.overrideWith(_Jam.new), jamBridgeProvider.overrideWith(_Bridge.new), _ytdlp]), false),
-  'jam_join': ((s) => _sheet(s, (c) => JamJoinSheet.show(c), extra: [jamProvider.overrideWith(_NoJam.new), _ytdlp]), false),
-  'jam_outputs': ((s) => _sheet(s, JamOutputsSheet.show, extra: [jamProvider.overrideWith(_Jam.new), _ytdlp]), false),
+      extra: [jamProvider.overrideWith(FakeJam.new), jamBridgeProvider.overrideWith(FakeBridge.new), _ytdlp]), false),
+  'jam_join': ((s) => _sheet(s, (c) => JamJoinSheet.show(c), extra: [jamProvider.overrideWith(FakeNoJam.new), _ytdlp]), false),
+  'jam_outputs': ((s) => _sheet(s, JamOutputsSheet.show, extra: [jamProvider.overrideWith(FakeJam.new), _ytdlp]), false),
 };
 
 /// Set by the light variant of a shot.

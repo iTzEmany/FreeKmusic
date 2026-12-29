@@ -97,6 +97,9 @@ class DaylistSlotsTiles extends ConsumerWidget {
     void open() => ShellNav.open<void>(context, DaylistSlotEditor(i));
     final short = warn && s.enabled;
     final label = l.daylistSlotRowLabel(name, _summary(context, ref, s), time);
+    // Large text: the hour goes above the name and the summary is whole.
+    final large = MediaQuery.textScalerOf(context).scale(10) >= 15;
+    final hour = Text(time, maxLines: 1, softWrap: false, style: text.titleSmall?.copyWith(color: cc.accentSoft));
     return Row(
       children: [
         Expanded(
@@ -117,26 +120,17 @@ class DaylistSlotsTiles extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: hourWidth,
-                        child: Text(
-                          time,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: text.titleSmall?.copyWith(
-                            color: cc.accentSoft,
-                          ),
-                        ),
-                      ),
+                      if (!large) SizedBox(width: hourWidth, child: hour),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (large) hour,
                             Text(name, style: text.bodyLarge),
                             Text(
                               _summary(context, ref, s),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              maxLines: large ? null : 2,
+                              overflow: large ? null : TextOverflow.ellipsis,
                               style: text.bodySmall?.copyWith(
                                 color: cc.textMuted,
                               ),

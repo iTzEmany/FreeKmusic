@@ -36,6 +36,9 @@ import 'package:codecore/ui/screens/history/history_screen.dart';
 import '../support/history_shot_data.dart';
 import '../support/app_harness.dart';
 import '../support/podcast_chart_fakes.dart';
+import '../support/refactor_screens.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/ui/theme/app_theme.dart';
 
 /// Failure counts per node: its tooltip or label, else 'unnamed'. A line that
 /// cannot be parsed becomes its own key, so it fails loudly.
@@ -214,4 +217,36 @@ void main() {
       });
     }
   }
+  // 280.1: the screens of the album/Daylist/import/devices refactor, phone and
+  // PC, both themes, with no exception. Those of 276 are above in dark.
+  for (final name in refactorScreens) {
+    for (final light in [if (!refactorScreens276.contains(name)) false, true]) {
+      for (final desktop in [false, true]) {
+        testWidgets('${desktop ? 'desktop ' : ''}$name, ${light ? 'light' : 'dark'}: guidelines', (tester) async {
+          debugIsDesktopOverride = desktop;
+          addTearDown(() => debugIsDesktopOverride = null);
+          final sem = tester.ensureSemantics();
+          try {
+            // Tall, so the guidelines see the whole page (they skip what is off screen).
+            tester.view.physicalSize = desktop ? const Size(1280, 1600) : const Size(400, 1600);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            final h = await Harness.create(tester, tracks: 3);
+            await pumpRefactorScreen(tester, h, name,
+                colors: light ? buildPalette(AppThemeId.chiaro, CcAccent.viola) : CcColors.notte);
+            expect(tester.takeException(), isNull);
+            final found = {
+              for (final g in (desktop ? desktopGuidelines : guidelines).entries)
+                if (_failures(await g.value.evaluate(tester)) case final f when f.isNotEmpty) g.key: f,
+            };
+            expect(found, isEmpty);
+            await h.dispose(tester);
+          } finally {
+            sem.dispose();
+          }
+        });
+      }
+    }
+  }
+
 }
