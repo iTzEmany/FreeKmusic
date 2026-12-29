@@ -4,7 +4,7 @@
 Ogni schermata si apre con lo stato e un'azione principale visibile. Fuori: pagina «Importa una playlist», foglio «Esporta», come si cercano gli abbinamenti.
 
 ## Riferimenti
-[`analisi.md`](../../refactor/album-daylist-importa-dispositivi/analisi.md), [`lavori.html`](../../mockups/album-daylist-importa-dispositivi/lavori.html) (Da sistemare V1). Indipendente da 276, 277 e 279.
+[`analisi.md`](../refactor/album-daylist-importa-dispositivi/analisi.md), [`lavori.html`](../refactor/album-daylist-importa-dispositivi/mockup/lavori.html) (Da sistemare V1). Indipendente da 276, 277 e 279.
 
 ## Task
 - [x] 278.1 Rete: test «prima» della riga Importazione e pulizia, verdi sul codice di oggi.

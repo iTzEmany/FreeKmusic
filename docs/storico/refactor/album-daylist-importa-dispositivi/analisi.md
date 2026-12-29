@@ -33,7 +33,7 @@ Verificati nel codice il 28/12: F-1878, F-1879, F-1880, F-1882, F-1888, F-1893.
 Non controllato: TalkBack vero, fuoco da tastiera su desktop, temi personalizzati, testo sopra sfondi animati, misure di velocità.
 
 ### Album, artista e Daylist (aspetto)
-Percorsi da `lib/ui/`. Prove: foto in `docs/mockups/album-daylist-importa-dispositivi/before/`.
+Percorsi da `lib/ui/`. Prove: foto in `mockup/before/`.
 - **F-1900** · artista · «Tutti» non mostra tutti i brani · `screens/online/artist_page_screen.dart:327-336` → `screens/library/artist_screen.dart:65-67` · apre una pagina con i soli 5 più ascoltati; dice «7 brani», ne mostra 5 · gli altri brani non si raggiungono dalla pagina dell'artista · H/L/M · elenco completo
 - **F-1901** · Daylist · righe del telefono copiate a mano da `TrackRow` · `screens/daylist/daylist_screen.dart:331-480` · niente cuore, durata, segno di libreria né brano in corso, che il PC mostra · stessa lista con meno informazioni · H/M/M · `LiveTrackRow`/`OnlineSongTile` ovunque
 - **F-1902** · album · la spunta galleggia sotto il numero · `widgets/track_row/leading.dart:50-64` · foto `phone_album_*` · numero e segno disallineati; in un album locale sono tutti ✓ · H/M/M · solo il numero; segno solo su ciò che non è in libreria
@@ -93,7 +93,7 @@ Risposte dell'utente del 2026-12-28.
 - **Affrontati**: tutti gli altri F-1878..F-1951, tranne F-1946.
 
 ## Direzione
-**A, le copertine guidano** per album, artista e Daylist; **C, l'azione guida** per importazione, pulizia, dispositivi e Jam. Colori, caratteri e misure sono quelli di `lib/ui/theme/tokens.dart`. Mockup in `docs/mockups/album-daylist-importa-dispositivi/`.
+**A, le copertine guidano** per album, artista e Daylist; **C, l'azione guida** per importazione, pulizia, dispositivi e Jam. Colori, caratteri e misure sono quelli di `lib/ui/theme/tokens.dart`. Mockup in `mockup/`.
 
 **Varianti approvate il 2026-12-28**
 | Schermata | Mockup | Variante |
@@ -120,11 +120,90 @@ Test di oggi che restano verdi: tutte le suite di queste schermate, salvo i casi
 **Immagini di confronto** (`test/goldens/screens_golden_test.dart`), 6 nuove: Daylist telefono e PC, artista online, Dispositivi, Da sistemare, Sincronizza. Si rigenerano solo quelle che cambiano per scelta. `test_shots/scope_shots_test.dart` serve al confronto prima/dopo: resta fuori da `test/`.
 
 **Misure**
-| Cosa | Oggi | Soglia | Comando |
-|---|---|---|---|
-| Schermate di questo giro controllate per tocco, etichette e contrasto | 0 | 11, senza eccezioni | `flutter test test/ui/a11y_guidelines_test.dart` |
-| Testo al 200 % a 360 di larghezza | in parte | nessun taglio | `flutter test test/ui/text_scale_2x_test.dart test/ui/large_text_test.dart` |
-| Guardie e analisi | verdi | verdi | `bash scripts/guardie.sh` · `flutter analyze` |
-| Test toccati | — | solo quelli della tabella | `git diff --stat origin/master -- test` |
+| Cosa | Oggi | Soglia | Comando | Dopo |
+|---|---|---|---|---|
+| Schermate di questo giro controllate per tocco, etichette e contrasto | 0 | 11, senza eccezioni | `flutter test test/ui/a11y_guidelines_test.dart` | 17, telefono e PC, scuro e chiaro, senza eccezioni |
+| Testo al 200 % a 360 di larghezza | in parte | nessun taglio | `flutter test test/ui/text_scale_2x_test.dart test/ui/large_text_test.dart` | 17 su 17 senza sforamenti, con i caratteri veri; si accorciano solo titoli dei brani su due righe o una e la biografia chiusa |
+| Guardie e analisi | verdi | verdi | `bash scripts/guardie.sh` · `flutter analyze` | verdi |
+| Test toccati | — | solo quelli della tabella | `git diff --stat origin/master -- test` | 85 file in `test/` dall’apertura del refactor, di cui 17 immagini di confronto |
 
 **«Comportamento invariato»**: stessi test verdi fuori dalla tabella; stessi dati salvati; stesso protocollo fra dispositivi; stesse azioni raggiungibili.
+
+## Esito
+Chiuso con le fasi 276-280. Fra parentesi la fase e le decisioni. Foto in `mockup/after/`.
+
+- **F-1878** · umori dei generi con ruolo, stato scelto e tocco per TalkBack (277).
+- **F-1879** · «Separa» attivabile con TalkBack (276).
+- **F-1880** · pulsante «Ripristina» sulla riga con «Annulla»; la riga non ha più «⋮» (278, D-1487).
+- **F-1881** · finestre con campi scorrevoli (278, 279).
+- **F-1882** · stato occupato: il secondo tocco non fa nulla (278).
+- **F-1883** · stati e avanzamento annunciati in artista, importazione e condivisione (276, 278, 279).
+- **F-1884** · segno di attività nel pulsante mentre si collega (279).
+- **F-1885** · link all’artista da 48 con ruolo di collegamento (276).
+- **F-1886** · nella Jam attiva i pulsanti stanno sotto il nome (279).
+- **F-1887** · colonna dell’ora larga quanto il testo; al testo grande l’ora va sopra il nome e il riassunto è intero (277, 280).
+- **F-1888** · caricamento, errore e pagina vuota distinti (277).
+- **F-1889** · ogni riga osserva solo il proprio stato (278).
+- **F-1890** · titoli di fogli e sezioni come intestazioni (276, 279).
+- **F-1891** · i pulsanti dicono il nome del dispositivo (279).
+- **F-1892** · il cursore si chiama «Volume» (279).
+- **F-1893** · ogni errore gestito e registrato (278).
+- **F-1894** · conteggio fermo al totale (279).
+- **F-1895** · lista pigra (277).
+- **F-1896** · ora del cambio e dati di importazione su due righe; al testo grande anche lo stato di ogni brano in importazione (277, 278, 280).
+- **F-1897** · lista pigra e filtro in memoria (278).
+- **F-1898** · colore del testo d’accento (278).
+- **F-1899** · l’errore dell’anteprima è mostrato e registrato (278).
+- **F-1900** · «Tutti» apre tutti i brani dell’artista, ordinabili (276, D-1459).
+- **F-1901** · righe comuni alle altre liste, con durata, cuore e segno (277, D-1482).
+- **F-1902** · numero, poi copertina piccola con la spunta nell’angolo (276, D-1472).
+- **F-1903** · su PC niente colonne artista e album nella pagina di un album (276, D-1473).
+- **F-1904** · una testata sola con «Segui» / «Segui già» (276, D-1460, D-1478).
+- **F-1905** · azioni accanto alla foto (276).
+- **F-1906** · un formato dei dati e il link all’artista riconoscibile (276, D-1477).
+- **F-1907** · titolo in alto solo scorrendo (276).
+- **F-1908** · sotto il brano c’è l’album (276).
+- **F-1909** · discografia a griglia (276, D-1474).
+- **F-1910** · testata comune delle raccolte (277).
+- **F-1911** · etichette dei generi tolte (277).
+- **F-1912** · «Profilo sconosciuto», mai il codice (276).
+- **F-1913** · pagina vuota con il motivo e «Impostazioni Daylist» (277).
+- **F-1914** · durata totale in testata (277).
+- **F-1915** · generi anche su telefono e online (276).
+- **F-1916** · ora del cambio su una riga sua, mai tagliata (277).
+- **F-1917** · il carattere si riduce con le righe del titolo (276).
+- **F-1930** · «Seleziona tutte» e pulsante sempre visibile («Scegli le playlist» a zero) (278, D-1462, D-1471).
+- **F-1931** · una scheda per dispositivo con stato e azioni (279, D-1463).
+- **F-1932** · brani tolti in rosso, per nome, e contati nel pulsante (279, D-1464, D-1488).
+- **F-1933** · foglio con pulsanti fissi (279).
+- **F-1934** · icona di esportazione del catalogo (278).
+- **F-1935** · una scheda per brano cercato (278).
+- **F-1936** · «Sistema N» e freccia sulle righe da sistemare (278).
+- **F-1937** · nomi distinti per le due pagine (278).
+- **F-1938** · si scrive solo cosa non torna, senza percentuale (278, D-1484).
+- **F-1939** · filtri compatti su una riga (278).
+- **F-1940** · plurali veri nelle 6 lingue e niente avviso nella pagina in vista (278, D-1485).
+- **F-1941** · «Senza cambiamenti» solo nel titolo, senza casella (278).
+- **F-1942** · due blocchi, «Prendi da un altro dispositivo» e «Fatti prendere» (279).
+- **F-1943** · titolo «Collega a mano» e campo «Indirizzo» (279).
+- **F-1944** · sotto il nome c’è lo stato; l’indirizzo resta per i vicini non associati (279).
+- **F-1945** · intestazioni, dispositivi per primi, un solo blocco Jam (279).
+- **F-1946** · scartato: servirebbe salvare l’ultima sincronizzazione.
+- **F-1947** · titolo «Copie dei file» (278).
+- **F-1948** · su PC colonna stretta o due colonne (278, 279); in 280 allineato anche il pulsante degli Abbinamenti.
+- **F-1949** · testo allineato alle righe (278).
+- **F-1950** · rosso solo sopra zero (278).
+- **F-1951** · «Ritardo audio» con una riga d’aiuto (279).
+
+**Diverso dalle proposte o dai mockup**
+- Dispositivi: su PC è una finestra centrata e non un pannello a destra; la scheda di un dispositivo spento ha il bordo continuo, non tratteggiato.
+- I dispositivi vicini non associati tengono «Invia» e «Jam» (D-1489).
+- Brani nascosti dice «brani», non «doppioni».
+- Al 200 % un artista ospite dal nome lungo, in una riga d’album, può accorciare anche la durata che lo segue.
+
+**Trovato provando l'app vera (280)**, due copie su Linux con dati finti:
+- «Rifiuta» e «Conferma» di un'associazione potevano chiudere anche il foglio sotto, o l'app: corretto.
+- Un brano con due copie uguali risultava sempre mancante nella sincronizzazione, e ogni richiesta aggiungeva altri file: corretto (D-1492).
+- Importazione «prima cerca»: la pagina non diceva dei brani in attesa della scelta né portava ad Abbinamenti: corretto (D-1493).
+- «Elimina anche i file» contava file che non eliminava; copie nascoste indistinguibili; «Nessun dispositivo trovato» sotto un dispositivo elencato: corretti.
+- Resta aperto: le impronte mostrate dai due dispositivi durante l'associazione sono diverse (`docs/prossimi-lavori.md`).

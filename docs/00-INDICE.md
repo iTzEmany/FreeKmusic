@@ -7,7 +7,7 @@ App musicale **standalone** (nessun backend) in un'unica codebase Flutter per An
 ## Da leggere per primo
 1. [`01-regole-di-lavoro.md`](01-regole-di-lavoro.md): regole obbligatorie (stile, test, verifiche).
 2. [`architettura/00-panoramica.md`](architettura/00-panoramica.md): struttura, livelli, flusso dei dati, come si aggiunge una funzione.
-3. Il documento dell'area che tocchi (sotto) e, se c'è, il file della fase in corso in [`fasi/`](fasi/README.md) (refactor aperto: «album-daylist-importa-dispositivi», fasi 276–280, [`refactor/album-daylist-importa-dispositivi/`](refactor/album-daylist-importa-dispositivi/analisi.md); ultima fase chiusa la 275; l'ultimo chiuso, «libreria-e-ricerca», è in [`storico/refactor/libreria-e-ricerca/`](storico/refactor/libreria-e-ricerca/analisi.md)).
+3. Il documento dell'area che tocchi (sotto) e, se c'è, il file della fase in corso in [`fasi/`](fasi/README.md) (nessun refactor aperto; ultima fase chiusa la 280; l'ultimo refactor, «album-daylist-importa-dispositivi», è in [`storico/refactor/album-daylist-importa-dispositivi/`](storico/refactor/album-daylist-importa-dispositivi/analisi.md)).
 
 ## Architettura ufficiale (per macroarea)
 | File | Contenuto |

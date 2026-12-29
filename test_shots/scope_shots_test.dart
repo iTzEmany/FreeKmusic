@@ -1,5 +1,5 @@
 // ignore_for_file: invalid_use_of_visible_for_testing_member, use_build_context_synchronously
-// Temporary: "before" shots for the album/Daylist/import/devices visual refactor.
+// Shots of the album, Daylist, import and devices screens (phases 276-280).
 // Run: flutter test test_shots/scope_shots_test.dart --update-goldens
 import 'dart:async';
 import 'dart:io';

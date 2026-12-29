@@ -1,14 +1,10 @@
 # Fasi aperte
 
-Refactor «album-daylist-importa-dispositivi» ([analisi](../refactor/album-daylist-importa-dispositivi/analisi.md), [mockup](../mockups/album-daylist-importa-dispositivi/ascolto.html)):
+Nessuna fase aperta.
 
-| Fase | Titolo | Dipende da |
-|---|---|---|
-| [280](fase-280-chiusura-album-dispositivi.md) | Controllo finale e chiusura | — (276–279 chiuse) |
+L'ultima chiusa è la 280 «Controllo finale e chiusura del refactor» ([`../storico/fasi/`](../storico/fasi/)).
 
-L'ultima chiusa è la 279 «Dispositivi, condivisione e fogli della Jam» ([`../storico/fasi/`](../storico/fasi/)).
-
-Il refactor «libreria-e-ricerca» (fasi 259–272) è chiuso in [`../storico/refactor/libreria-e-ricerca/`](../storico/refactor/libreria-e-ricerca/analisi.md) (richiesta, analisi con «Esito», misure, mockup), con le fasi in [`../storico/fasi/`](../storico/fasi/). Il refactor «giro-natale» (fasi 243–258) è chiuso in [`../storico/refactor/giro-natale/`](../storico/refactor/giro-natale/analisi.md) (analisi, misure finali, «Esito», mockup). Il refactor «giro-dicembre» (fasi 230–239) è chiuso in [`../storico/refactor/giro-dicembre/`](../storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito», mockup); «audit-completo» (fasi 181–229) in [`../storico/refactor/audit-completo/`](../storico/refactor/audit-completo/analisi.md), con le fasi in [`../storico/fasi/`](../storico/fasi/). La feature «Taglio inizio e fine» (fasi 240–242) è chiusa: [`../feature/feature-taglio.md`](../feature/feature-taglio.md), fasi in [`../storico/fasi/`](../storico/fasi/). Il passaggio di consegne è in [`../handoff.md`](../handoff.md).
+Il refactor «album-daylist-importa-dispositivi» (fasi 276–280) è chiuso in [`../storico/refactor/album-daylist-importa-dispositivi/`](../storico/refactor/album-daylist-importa-dispositivi/analisi.md) (analisi con «Esito» e misure, mockup, foto prima e dopo). Il refactor «libreria-e-ricerca» (fasi 259–272) è chiuso in [`../storico/refactor/libreria-e-ricerca/`](../storico/refactor/libreria-e-ricerca/analisi.md) (richiesta, analisi con «Esito», misure, mockup), con le fasi in [`../storico/fasi/`](../storico/fasi/). Il refactor «giro-natale» (fasi 243–258) è chiuso in [`../storico/refactor/giro-natale/`](../storico/refactor/giro-natale/analisi.md) (analisi, misure finali, «Esito», mockup). Il refactor «giro-dicembre» (fasi 230–239) è chiuso in [`../storico/refactor/giro-dicembre/`](../storico/refactor/giro-dicembre/analisi.md) (analisi, misure finali, «Esito», mockup); «audit-completo» (fasi 181–229) in [`../storico/refactor/audit-completo/`](../storico/refactor/audit-completo/analisi.md), con le fasi in [`../storico/fasi/`](../storico/fasi/). La feature «Taglio inizio e fine» (fasi 240–242) è chiusa: [`../feature/feature-taglio.md`](../feature/feature-taglio.md), fasi in [`../storico/fasi/`](../storico/fasi/). Il passaggio di consegne è in [`../handoff.md`](../handoff.md).
 
 Qui vivono le fasi **non ancora chiuse**, una per file: `fase-N-<nome>.md` (N = numero successivo all'ultima in [`../storico/README.md`](../storico/README.md); lettera finale per le sotto-fasi, come `69a`). Quando una fase è chiusa (PR fusa) si sposta con `git mv` in `../storico/fasi/` e si aggiunge la riga alla tabella dello storico.
 
