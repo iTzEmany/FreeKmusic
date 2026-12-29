@@ -145,6 +145,7 @@ abstract final class PrefKeys {
   static const shufflePlusEvery = 'shufflePlusEvery';
   static const shufflePlusUnmeteredOnly = 'shufflePlusUnmeteredOnly';
   static const sidePanel = 'sidePanel';
+  static const sidebarCollapsed = 'sidebarCollapsed';
   static const smartMixOff = 'smartMixOff';
   static const speakerJamAnswers = 'speakerJam.answers';
   static const speakerJamEnabled = 'speakerJam.enabled';
@@ -235,6 +236,7 @@ const kDeviceBoundKeys = {
   PrefKeys.libraryGridChosen,
   PrefKeys.libraryDensity,
   PrefKeys.sidePanel,
+  PrefKeys.sidebarCollapsed,
   // Bluetooth addresses of this phone's own devices (R-339).
   PrefKeys.resumeDevices,
   // Whether this database already holds the per-track preferences (F-306): a restore or a move clears it instead.

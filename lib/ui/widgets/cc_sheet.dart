@@ -11,7 +11,7 @@ import '../theme/tokens.dart';
 
 /// Whether [showCcSheet] opens a content-high dialog here (wide desktop) instead of a bottom sheet.
 bool ccSheetIsDialog(BuildContext context) =>
-    isDesktop && MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
+    isDesktop && context.windowWidth >= CcDims.wideBreakpoint;
 
 /// Route name of the dialog that stands for a sheet on a wide desktop.
 const kCcSheetRoute = 'ccSheet';

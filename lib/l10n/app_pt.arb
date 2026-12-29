@@ -7591,5 +7591,10 @@
       }
     }
   },
-  "duplicatesDeleteNone": "Nenhum ficheiro para eliminar: a cópia mantida já não existe ou é o mesmo ficheiro."
+  "duplicatesDeleteNone": "Nenhum ficheiro para eliminar: a cópia mantida já não existe ou é o mesmo ficheiro.",
+  "sidebarCollapse": "Recolher a barra lateral",
+  "sidebarExpand": "Expandir a barra lateral",
+  "shortcutSidebar": "Recolher ou expandir a barra lateral",
+  "shortcutQueue": "Mostrar ou ocultar a fila",
+  "shortcutFullScreen": "Tela cheia"
 }

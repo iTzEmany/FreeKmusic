@@ -271,3 +271,7 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - **Doppio tocco**: «Vai qui» nella Jam (`jam_track_info_screen.dart`) e la chiusura del karaoke a tutto schermo (`karaoke_video_fullscreen.dart`) possono chiudere anche la pagina sotto (dal codice, non riprodotto).
 - **Codice ripetuto**: soglia del testo grande (5 punti, uno con soglia diversa), larghezza misurata con `TextPainter` (5 copie), regola degli omonimi in `sync_flow.dart` e `device_list.dart`, `ButtonSpinner` dentro una schermata.
 - Al 200 % un artista ospite dal nome lungo, in una riga d'album, può tagliare la durata.
+
+## Finestra del computer (PR #437)
+- **F11 col player aperto**: il tasto vale solo sotto `AppShell`; con «In riproduzione» aperto non fa nulla ed Esc non esce dallo schermo intero. Rimedio: gestirlo sopra il Navigator principale, con un test.
+- **Testo al 200 %**: la barra larga (da 840 px) trabocca di 31 px al centro e `home_blocks.dart:331` di 13 px (visti in revisione, probabilmente di prima).

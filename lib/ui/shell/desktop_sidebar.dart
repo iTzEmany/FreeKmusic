@@ -15,6 +15,7 @@ import '../screens/playlists/playlist_menu.dart' show showPlaylistMenu, showSmar
 import '../screens/playlists/playlist_dialogs.dart';
 import '../screens/smart/smart_playlist_editor.dart';
 import '../theme/tokens.dart';
+import 'shell_layout.dart';
 import '../widgets/focus_ring_button.dart';
 import '../widgets/new_playlist_menu.dart';
 import '../widgets/playlist_cover.dart';
@@ -28,9 +29,12 @@ import '../widgets/show_msg.dart';
 /// Left column of the desktop layout: Home, Search, the library with the
 /// pinned Favourites and every playlist, then Memoria. Icons only when narrow.
 class DesktopSidebar extends ConsumerWidget {
-  const DesktopSidebar({super.key, required this.collapsed});
+  const DesktopSidebar({super.key, required this.collapsed, this.onToggle});
 
   final bool collapsed;
+
+  /// Null when the window has room for the icons only: nothing to choose.
+  final VoidCallback? onToggle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,6 +46,7 @@ class DesktopSidebar extends ConsumerWidget {
       if (index == t.index) {
         ShellNav.popToRoot(keys[t.index].currentState);
       }
+      closeCoveringPanel(context, ref);
       if (index != t.index) ref.read(navIndexProvider.notifier).set(t.index);
       // Desktop only (D-667): the phone's Search button opens without the keyboard.
       if (t == NavTab.search) {
@@ -73,6 +78,13 @@ class DesktopSidebar extends ConsumerWidget {
         child: Column(
           children: [
             const SizedBox(height: CcDims.gap12),
+            if (onToggle case final toggle?)
+              item(
+                collapsed ? Icons.menu_rounded : Icons.menu_open_rounded,
+                collapsed ? l.sidebarExpand : l.sidebarCollapse,
+                false,
+                toggle,
+              ),
             item(
               index == 0 ? Icons.home_rounded : Icons.home_outlined,
               l.navHome,

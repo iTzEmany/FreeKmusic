@@ -39,6 +39,15 @@ void main() {
     expect(out, ['12,22,900,600']);
   });
 
+  testWidgets('full screen is not saved as the window size', (t) async {
+    final host = FakeWindowHost()..fullScreen = true;
+    final out = <String>[];
+    await _state(host, out: out).start();
+    host.userMoved(const Rect.fromLTWH(0, 0, 1920, 1080));
+    await t.pump(const Duration(milliseconds: 60));
+    expect(out, isEmpty);
+  });
+
   test('Wayland: only the size is set and saved, never a position', () async {
     final host = FakeWindowHost();
     final out = <String>[];

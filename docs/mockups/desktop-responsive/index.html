@@ -1,0 +1,12 @@
+<!doctype html><html lang=it><meta charset=utf-8><title>FreeKmusic sul computer: tre proposte</title><link rel=stylesheet href=app.css>
+<style>html,body{overflow:auto;height:auto}body{padding:24px 32px;font-size:15px}p{max-width:75ch;margin:8px 0 16px}.c{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.c button{padding:8px 16px;border-radius:8px;background:var(--surface2)}.c button[aria-pressed=true]{background:var(--text);color:var(--bg)}iframe{border:1px solid var(--line);border-radius:8px;resize:both;display:block;margin-top:16px;max-width:none}</style>
+<h1>FreeKmusic sul computer: tre proposte</h1>
+<p id=d></p><div class=c id=v></div><div class=c id=w></div>
+<p>Puoi anche trascinare l'angolo in basso a destra dell'anteprima, oppure aprire <a style="color:var(--accent-soft)" id=l target=_blank>la proposta da sola</a> e ridimensionare la finestra. Funzionano: coda (Ctrl+J), barra laterale (Ctrl+B), rotella sul volume.</p>
+<iframe id=f title=Anteprima></iframe>
+<script>
+const D={a:['A. Si adatta da sola','Le pagine seguono lo spazio che hanno davvero. Se la coda non ci sta accanto, la barra laterale si riduce; se non basta, la coda scorre sopra la pagina. Nessuna regolazione da fare.'],b:['B. Colonne da trascinare','Come la A, e in più trascini i bordi della barra laterale e della coda; doppio clic per tornare alla misura normale. Le misure restano ricordate.'],c:['C. Player a destra','Copertina grande, comandi e coda stanno in una colonna a destra e la barra in basso sparisce. Su finestre strette torna la barra in basso. È il cambiamento più grande.']};
+const W=[[1440,860],[1280,720],[1024,700],[860,700],[700,700],[420,700]];let v='a',w=1;
+function r(){vv.innerHTML=Object.keys(D).map(k=>`<button aria-pressed=${k==v} onclick="v='${k}';r()">${D[k][0]}</button>`).join('');ww.innerHTML=W.map((x,n)=>`<button aria-pressed=${n==w} onclick="w=${n};r()">${x[0]} × ${x[1]}</button>`).join('');d.textContent=D[v][1];l.href=v+'.html';f.src=v+'.html';f.style.width=W[w][0]+'px';f.style.height=W[w][1]+'px'}
+const vv=document.getElementById('v'),ww=document.getElementById('w'),d=document.getElementById('d'),l=document.getElementById('l'),f=document.getElementById('f');r()
+</script></html>

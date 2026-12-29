@@ -10,6 +10,9 @@ extension CcContext on BuildContext {
   /// The dock's height under the page (MediaQuery.padding.bottom, which the
   /// shell's extendBody Scaffold sets): the end padding of every scrollable.
   double get dockInset => MediaQuery.paddingOf(this).bottom;
+
+  /// The window's width: inside a tab the shell gives MediaQuery the page's own.
+  double get windowWidth => MediaQuery.sizeOf(Navigator.maybeOf(this, rootNavigator: true)?.context ?? this).width;
 }
 
 extension DockPadding on EdgeInsets {
@@ -109,6 +112,18 @@ abstract final class CcDims {
   static const searchSwitch = 440.0;
   static const searchField = 600.0;
   static const wideBreakpoint = 840.0;
+
+  /// The shell with sidebar and player bar: a computer keeps it in a smaller window.
+  static double get shellBreakpoint => isDesktop ? 600 : wideBreakpoint;
+
+  /// From this window width the sidebar has room for its labels.
+  static const sidebarBreakpoint = 1000.0;
+
+  /// A page with this much room takes its wide layout, whatever the window.
+  static const pageWide = 640.0;
+
+  /// The least a page keeps beside the right panel; with less the panel covers it.
+  static const pageMin = 560.0;
 
   /// Widest a bottom sheet or a centred form gets.
   static const sheetMaxWidth = 560.0;

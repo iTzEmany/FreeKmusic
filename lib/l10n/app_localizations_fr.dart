@@ -13278,4 +13278,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get duplicatesDeleteNone =>
       'Aucun fichier à supprimer : la copie conservée n’existe plus ou c’est le même fichier.';
+
+  @override
+  String get sidebarCollapse => 'Réduire la barre latérale';
+
+  @override
+  String get sidebarExpand => 'Agrandir la barre latérale';
+
+  @override
+  String get shortcutSidebar => 'Réduire ou agrandir la barre latérale';
+
+  @override
+  String get shortcutQueue => 'Afficher ou masquer la file d’attente';
+
+  @override
+  String get shortcutFullScreen => 'Plein écran';
 }

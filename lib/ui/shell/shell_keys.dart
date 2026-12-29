@@ -161,6 +161,21 @@ enum ShortcutAction {
   volumeUp(ShortcutGroup.playback, [
     ShortcutKey(SingleActivator(LogicalKeyboardKey.arrowUp, control: true), 'Ctrl+↑', textOnly: true, repeats: true),
   ]),
+  mute(ShortcutGroup.playback, [
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.keyM), 'M', textOnly: true),
+  ]),
+  queue(ShortcutGroup.playback, [
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.keyJ, control: true), 'Ctrl+J'),
+  ]),
+  home(ShortcutGroup.navigation, [
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.digit1, control: true), 'Ctrl+1'),
+  ]),
+  searchTab(ShortcutGroup.navigation, [
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.digit2, control: true), 'Ctrl+2'),
+  ]),
+  library(ShortcutGroup.navigation, [
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.digit3, control: true), 'Ctrl+3'),
+  ]),
   back(ShortcutGroup.navigation, [
     ShortcutKey(SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true), 'Alt+←'),
     ShortcutKey(SingleActivator(LogicalKeyboardKey.backspace), 'Backspace', textOnly: true),
@@ -173,6 +188,7 @@ enum ShortcutAction {
   ]),
   settings(ShortcutGroup.navigation, [
     ShortcutKey(SingleActivator(LogicalKeyboardKey.comma, control: true), 'Ctrl+,'),
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.digit4, control: true), 'Ctrl+4'),
   ]),
   search(ShortcutGroup.search, [
     ShortcutKey(SingleActivator(LogicalKeyboardKey.keyF, control: true), 'Ctrl+F'),
@@ -180,6 +196,12 @@ enum ShortcutAction {
   ]),
   pasteLink(ShortcutGroup.search, [
     ShortcutKey(SingleActivator(LogicalKeyboardKey.keyL, control: true), 'Ctrl+L'),
+  ]),
+  sidebar(ShortcutGroup.app, [
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.keyB, control: true), 'Ctrl+B'),
+  ]),
+  fullScreen(ShortcutGroup.app, [
+    ShortcutKey(SingleActivator(LogicalKeyboardKey.f11), 'F11'),
   ]),
   shortcuts(ShortcutGroup.app, [
     ShortcutKey(CharacterActivator('?'), '?', textOnly: true),
@@ -201,12 +223,19 @@ enum ShortcutAction {
     skipAhead => l.shortcutSkipAhead,
     volumeDown => l.shortcutVolumeDown,
     volumeUp => l.shortcutVolumeUp,
+    mute => l.mute,
+    queue => l.shortcutQueue,
+    home => l.navHome,
+    searchTab => l.navSearch,
+    library => l.navLibrary,
     back => l.shortcutBack,
     forward => l.shortcutForward,
     reload => l.shortcutReload,
     settings => l.shortcutSettings,
     search => l.shortcutSearch,
     pasteLink => l.shortcutPasteLink,
+    sidebar => l.shortcutSidebar,
+    fullScreen => l.shortcutFullScreen,
     shortcuts => l.shortcutShowList,
     quit => l.shortcutQuit,
   };

@@ -13033,4 +13033,19 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get duplicatesDeleteNone =>
       'Nessun file da eliminare: la copia tenuta non c’è più o è lo stesso file.';
+
+  @override
+  String get sidebarCollapse => 'Riduci la barra laterale';
+
+  @override
+  String get sidebarExpand => 'Allarga la barra laterale';
+
+  @override
+  String get shortcutSidebar => 'Riduci o allarga la barra laterale';
+
+  @override
+  String get shortcutQueue => 'Mostra o nascondi la coda';
+
+  @override
+  String get shortcutFullScreen => 'Schermo intero';
 }

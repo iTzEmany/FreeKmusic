@@ -7591,5 +7591,10 @@
       }
     }
   },
-  "duplicatesDeleteNone": "Aucun fichier à supprimer : la copie conservée n’existe plus ou c’est le même fichier."
+  "duplicatesDeleteNone": "Aucun fichier à supprimer : la copie conservée n’existe plus ou c’est le même fichier.",
+  "sidebarCollapse": "Réduire la barre latérale",
+  "sidebarExpand": "Agrandir la barre latérale",
+  "shortcutSidebar": "Réduire ou agrandir la barre latérale",
+  "shortcutQueue": "Afficher ou masquer la file d’attente",
+  "shortcutFullScreen": "Plein écran"
 }

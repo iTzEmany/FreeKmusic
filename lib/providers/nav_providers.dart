@@ -115,17 +115,55 @@ class SidePanelNotifier extends Notifier<SidePanel> {
     return SidePanel.values.asNameMap()[name] ?? SidePanel.none;
   }
 
-  void _set(SidePanel p) {
+  void set(SidePanel p) {
     state = p;
     ref.read(settingsStoreProvider).writeSidePanel(p.name);
   }
 
   /// Tapping the open panel's button again closes it.
-  void toggle(SidePanel p) => _set(state == p ? SidePanel.none : p);
+  void toggle(SidePanel p) => set(state == p ? SidePanel.none : p);
 
-  void close() => _set(SidePanel.none);
+  void close() => set(SidePanel.none);
 }
 
 final sidePanelProvider = NotifierProvider<SidePanelNotifier, SidePanel>(
   SidePanelNotifier.new,
+);
+
+/// A panel the user opened where it cannot dock: it covers the page, unsaved.
+class CoverPanelNotifier extends Notifier<SidePanel> {
+  /// The window got room and showed it docked: losing the room again hides it.
+  /// Set while building, so deliberately not part of the state.
+  bool docked = false;
+
+  @override
+  SidePanel build() => SidePanel.none;
+
+  void show(SidePanel p) {
+    docked = false;
+    state = p;
+  }
+
+  // Reopening the panel a resize hid keeps the same value.
+  @override
+  bool updateShouldNotify(SidePanel previous, SidePanel next) => true;
+}
+
+final coverPanelProvider = NotifierProvider<CoverPanelNotifier, SidePanel>(
+  CoverPanelNotifier.new,
+);
+
+/// The sidebar reduced to its icons by choice; remembered on this device (D-739).
+class SidebarCollapsedNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.read(settingsStoreProvider).readSidebarCollapsed();
+
+  void toggle() {
+    state = !state;
+    ref.read(settingsStoreProvider).writeSidebarCollapsed(state);
+  }
+}
+
+final sidebarCollapsedProvider = NotifierProvider<SidebarCollapsedNotifier, bool>(
+  SidebarCollapsedNotifier.new,
 );

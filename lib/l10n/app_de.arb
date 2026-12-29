@@ -7381,5 +7381,10 @@
       }
     }
   },
-  "duplicatesDeleteNone": "Keine Dateien zum Löschen: Die behaltene Kopie fehlt oder ist dieselbe Datei."
+  "duplicatesDeleteNone": "Keine Dateien zum Löschen: Die behaltene Kopie fehlt oder ist dieselbe Datei.",
+  "sidebarCollapse": "Seitenleiste einklappen",
+  "sidebarExpand": "Seitenleiste ausklappen",
+  "shortcutSidebar": "Seitenleiste ein- oder ausklappen",
+  "shortcutQueue": "Warteschlange ein- oder ausblenden",
+  "shortcutFullScreen": "Vollbild"
 }

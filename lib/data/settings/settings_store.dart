@@ -438,4 +438,8 @@ class SettingsStore {
   String? readSidePanel() => _get<String>(PrefKeys.sidePanel);
 
   Future<void> writeSidePanel(String name) => _prefs.setString(PrefKeys.sidePanel, name);
+
+  bool readSidebarCollapsed() => _get<bool>(PrefKeys.sidebarCollapsed) ?? false;
+
+  Future<void> writeSidebarCollapsed(bool on) => _prefs.setBool(PrefKeys.sidebarCollapsed, on);
 }
