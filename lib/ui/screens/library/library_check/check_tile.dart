@@ -26,7 +26,7 @@ class CheckSectionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cc = context.cc;
-    final danger = section == LibraryCheckSection.missing;
+    final danger = section == LibraryCheckSection.missing && (count ?? 0) > 0;
     final tone = danger ? cc.error : cc.text;
     final number = count == null ? '—' : checkNum(context, count!);
     final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: cc.textMuted);

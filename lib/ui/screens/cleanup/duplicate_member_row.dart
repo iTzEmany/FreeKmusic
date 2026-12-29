@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +10,9 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/memory_queries.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
+import '../../../providers/second_opinion_providers.dart';
+import '../../widgets/cover_image.dart';
 import '../../../data/library/duplicate_finder.dart';
-import '../../theme/app_theme.dart' show ccIconDensity;
 import '../../theme/tokens.dart';
 import '../../../core/text/format_utils.dart';
 import '../../../services/files/reveal_in_folder.dart';
@@ -41,8 +44,8 @@ String dupFolderLabel(String path, List<Folder> roots) {
   return [head, ...rest].join(' › ');
 }
 
-/// One copy in a duplicate group: full file name, folder, details; a long
-/// press (or the info button) opens the absolute path.
+/// One copy in a duplicate group: cover, what happens to it, full file name, folder, details;
+/// a long press (or the info button) opens the absolute path.
 class DuplicateMemberRow extends ConsumerWidget {
   const DuplicateMemberRow({
     super.key,
@@ -71,69 +74,77 @@ class DuplicateMemberRow extends ConsumerWidget {
     final theme = Theme.of(context).textTheme;
     final roots = ref.watch(foldersProvider).value ?? const <Folder>[];
     final muted = theme.labelSmall?.copyWith(color: cc.textMuted);
+    final name = p.basename(entry.path);
+    final coverKey = entry.hasCover ? ref.watch(trackCoverKeyProvider(entry.id)).value : null;
     return Semantics(
+      container: true,
       selected: keep,
       inMutuallyExclusiveGroup: true,
-      child: InkWell(
-        key: ValueKey('dup-member-${entry.id}'),
-        onTap: onTap,
-        onLongPress: () => showDupPathDialog(context, entry.path),
-        child: Container(
-          color: keep ? cc.accentSoft.withValues(alpha: 0.14) : null,
-          padding: const EdgeInsets.fromLTRB(CcDims.gap16, CcDims.gap8, CcDims.gap4, CcDims.gap8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: CcDims.gap2),
-                child: Icon(
-                  keep
-                      ? Icons.radio_button_checked_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 20,
-                  color: keep ? cc.accent : cc.textMuted,
+      child: Material(
+        color: keep ? cc.accentSoft.withValues(alpha: 0.14) : cc.surface2,
+        borderRadius: BorderRadius.circular(CcDims.rCard),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey('dup-member-${entry.id}'),
+          onTap: onTap,
+          onLongPress: () => showDupPathDialog(context, entry.path),
+          child: Padding(
+            padding: const EdgeInsets.all(CcDims.gap8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LayoutBuilder(
+                  builder: (_, c) => CoverImage(coverKey: coverKey, size: math.min(c.maxWidth, _coverSide)),
                 ),
-              ),
-              const SizedBox(width: CcDims.gap12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
                   children: [
-                    Text(
-                      p.basename(entry.path),
-                      key: ValueKey('dup-name-${entry.id}'),
-                      style: theme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Text(
+                        keep ? l.dupKeeps : l.dupHides,
+                        style: theme.labelMedium?.copyWith(
+                          color: keep ? cc.accentText : cc.textMuted,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    Text(
-                      dupFolderLabel(entry.path, roots),
-                      key: ValueKey('dup-folder-${entry.id}'),
-                      style: theme.bodySmall?.copyWith(color: cc.textMuted),
+                    IconButton(
+                      key: ValueKey('dup-info-${entry.id}'),
+                      tooltip: l.detailsOf(name),
+                      icon: const Icon(Icons.info_outline_rounded, size: 20),
+                      onPressed: () => showDupPathDialog(context, entry.path),
                     ),
-                    Text(_meta(context, entry), style: muted),
-                    if (keep)
-                      Text(
-                        l.duplicatesKeepLabel,
-                        style: theme.labelSmall?.copyWith(color: cc.accentText),
-                      ),
                   ],
                 ),
-              ),
-              IconButton(
-                key: ValueKey('dup-info-${entry.id}'),
-                tooltip: l.details,
-                visualDensity: ccIconDensity,
-                icon: const Icon(Icons.info_outline_rounded, size: 20),
-                onPressed: () => showDupPathDialog(context, entry.path),
-              ),
-            ],
+                Text(
+                  name,
+                  key: ValueKey('dup-name-${entry.id}'),
+                  style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  dupFolderLabel(entry.path, roots),
+                  key: ValueKey('dup-folder-${entry.id}'),
+                  style: theme.bodySmall?.copyWith(color: cc.textMuted),
+                ),
+                Text(_meta(context, entry), style: muted),
+                if (!keep) ...[
+                  const SizedBox(height: CcDims.gap8),
+                  OutlinedButton(
+                    key: ValueKey('dup-keep-${entry.id}'),
+                    onPressed: onTap,
+                    child: Text(l.dupKeepThis, semanticsLabel: l.dupKeepThisName(name)),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+const _coverSide = 160.0;
 
 Future<void> showDupPathDialog(BuildContext context, String path) {
   final l = context.l10n;

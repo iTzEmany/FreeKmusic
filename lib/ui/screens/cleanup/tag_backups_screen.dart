@@ -76,7 +76,7 @@ class TagBackupsScreen extends ConsumerWidget {
     final fmt = DateFormat.yMd(Localizations.localeOf(context).toString())
         .add_Hm();
     return Scaffold(
-      appBar: CcAppBar(compactTitle: true, title: l.tagBackupsTitle),
+      appBar: CcAppBar(compactTitle: true, title: l.tagBackupsShortTitle),
       body: PageFrame.list(
         child: AsyncBody(
           value: saved,
@@ -95,25 +95,46 @@ class TagBackupsScreen extends ConsumerWidget {
           data: (backups) => ListView.builder(
                 itemCount: backups.length + 1,
                 itemBuilder: (_, i) {
+                  final locale = Localizations.localeOf(context).toString();
                   if (i == 0) {
+                    final store = ref.watch(tagBackupStoreProvider).value;
                     return Padding(
                       padding: const EdgeInsets.all(CcDims.margin),
-                      child: Text(l.tagBackupsHint),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              l.tagBackupsSummary(
+                                backups.length,
+                                formatBytes(backups.fold<int>(0, (n, b) => n + b.sizeBytes), locale),
+                              ),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          if (store != null) ...[
+                            const SizedBox(height: CcDims.gap4),
+                            Text(l.tagBackupsKept(store.maxCount, formatBytes(store.maxBytes, locale))),
+                          ],
+                        ],
+                      ),
                     );
                   }
                   final b = backups[i - 1];
                   return ListTile(
                     key: ValueKey('tag-backup-${b.id}'),
                     leading: const Icon(Icons.audio_file_outlined),
-                    title: Text(p.basename(b.path), maxLines: 1),
-                    subtitle: Text(
-                      '${fmt.format(b.createdAt)}, ${formatBytes(b.sizeBytes, Localizations.localeOf(context).toString())}\n${p.dirname(b.path)}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    title: Text(p.basename(b.path)),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${fmt.format(b.createdAt)}, ${formatBytes(b.sizeBytes, locale)}'),
+                        Text(p.dirname(b.path)),
+                      ],
                     ),
-                    isThreeLine: true,
                     trailing: IconButton(
-                      tooltip: l.moreActions,
+                      tooltip: l.moreActionsFor(p.basename(b.path)),
                       icon: Icon(CatalogAction.more.icon),
                       onPressed: () async {
                         final v = await showCcActionSheet<_BackupAction>(

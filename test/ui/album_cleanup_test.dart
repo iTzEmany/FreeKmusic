@@ -1,4 +1,8 @@
+import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
+import 'package:codecore/ui/screens/cleanup/album_merge_dialog.dart';
+import 'package:codecore/ui/screens/cleanup/move_to_album_dialog.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -140,4 +144,45 @@ void main() {
     expect(s['Song 0']!.$1, 'artist|album 0');
     await h.dispose(tester);
   });
+
+  for (final (name, show) in <(String, Future<bool> Function(BuildContext, WidgetRef, List<Track>))>[
+    ('merge', (c, r, _) => showAlbumMergeDialog(c, r, const AlbumSummary(
+      albumKey: 'artist|album 0', title: 'Album 0', artist: 'Artist', variousArtists: false,
+      trackCount: 2, durationMs: 0, year: null, coverKey: null))),
+    ('move', (c, r, t) => showMoveToAlbumDialog(c, r, t)),
+  ]) {
+    testWidgets('the $name dialog scrolls at 200 % text with the keyboard open', (tester) async {
+      tester.view.physicalSize = const Size(360, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      h = await Harness.create(tester, tracks: 4);
+      final tracks = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+      await h.pump(
+        tester,
+        Scaffold(
+          body: Consumer(
+            builder: (c, r, _) => TextButton(onPressed: () => show(c, r, tracks), child: const Text('open')),
+          ),
+        ),
+        textScale: 2,
+      );
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+      final artist = find.byKey(ValueKey('$name-artist'));
+      final list = find.descendant(of: find.byType(AlertDialog), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(artist, 60, scrollable: list);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(artist.hitTestable(), findsOneWidget);
+      if (name == 'merge') {
+        final other = find.byKey(const ValueKey('merge-artist|album 1'));
+        await tester.scrollUntilVisible(other, 60, scrollable: list);
+        expect(tester.takeException(), isNull);
+      }
+      await h.dispose(tester);
+    });
+  }
 }

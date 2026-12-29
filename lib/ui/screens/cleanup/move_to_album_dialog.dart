@@ -84,6 +84,7 @@ class _MoveDialogState extends State<_MoveDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      scrollable: true,
       title: Text(l.moveToAlbumTitle),
       content: SizedBox(
         width: 420,
