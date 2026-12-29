@@ -435,8 +435,10 @@ class PlaylistImportService {
   Future<void> download(int importId, int rowIndex, YtResult result) async {
     final it = await imports.item(importId, rowIndex);
     if (it == null) return;
-    await downloads.queue(it.toRow(), importId, result);
     final imp = await imports.get(importId);
+    // One song of a cancelled import must not bring back the others.
+    if (imp?.state == ImportStatus.cancelled) await imports.skipWaiting(importId);
+    await downloads.queue(it.toRow(), importId, result);
     if (imp != null && imp.state != ImportStatus.running) {
       await imports.setStatus(importId, ImportStatus.running);
     }

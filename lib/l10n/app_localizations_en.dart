@@ -1515,12 +1515,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String csvImportBanner(int done, int total, int review, int missing) {
-    return 'Import: $done of $total, $review to review, $missing not found';
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing not found',
+      one: '1 not found',
+    );
+    return 'Import: $done of $total, $review to review, $_temp0';
   }
 
   @override
   String csvImportBannerPaused(int done, int total, int review, int missing) {
-    return 'Import paused: $done of $total, $review to review, $missing not found';
+    String _temp0 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing not found',
+      one: '1 not found',
+    );
+    return 'Import paused: $done of $total, $review to review, $_temp0';
   }
 
   @override
@@ -1541,23 +1553,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String csvImportDone(int added, int review, int missing) {
-    return 'Import finished: $added added, $review to review, $missing not found';
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: '$added added',
+      one: '1 added',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing not found',
+      one: '1 not found',
+    );
+    return 'Import finished: $_temp0, $review to review, $_temp1';
   }
 
   @override
   String get csvImportFailing => 'Too many errors in a row: import paused';
 
   @override
-  String get csvImportReviewTitle => 'Review';
-
-  @override
-  String get csvImportToReview => 'To review';
-
-  @override
-  String get csvImportNotFound => 'Not found';
-
-  @override
-  String get csvImportErrors => 'With errors';
+  String get csvImportReviewTitle => 'To fix';
 
   @override
   String get csvImportRetryAll => 'Retry all';
@@ -1570,11 +1585,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvImportNothing => 'Nothing to review.';
-
-  @override
-  String csvImportWanted(String title, String artist, String duration) {
-    return 'Wanted: $title, $artist, $duration';
-  }
 
   @override
   String get csvImportDownload => 'Download';
@@ -2663,12 +2673,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duplicatesProbableBadge => 'Probable';
 
   @override
-  String get duplicatesKeepLabel => 'Keep';
-
-  @override
-  String get duplicatesPickKeep => 'Tap a track to keep it';
-
-  @override
   String get duplicatesMerge => 'Merge';
 
   @override
@@ -3714,10 +3718,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get tagBackupsHint =>
-      'The original of every rewritten file, as it was before the edit. The last 200 or 2 GB are kept.';
 
   @override
   String get tagBackupsEmpty => 'No backups: no file has been rewritten yet.';
@@ -4825,12 +4825,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String exportifySyncSkipped(int n) {
-    return '$n files skipped (not readable playlists)';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n files skipped: not readable playlists',
+      one: '1 file skipped: not a readable playlist',
+    );
+    return '$_temp0';
   }
 
   @override
   String exportifySyncGo(int n) {
-    return 'Sync $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Sync $n playlists',
+      one: 'Sync 1 playlist',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -12653,4 +12665,308 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncNotPaired =>
       'The device is no longer paired: nothing changed.';
+
+  @override
+  String get importDiffSameLength => 'Same length';
+
+  @override
+  String get importDiffMatches => 'Matches';
+
+  @override
+  String importDiffVersion(String name) {
+    return '$name version';
+  }
+
+  @override
+  String get importDiffOtherVersion => 'Different version';
+
+  @override
+  String importDiffLonger(int n) {
+    return '$n s longer';
+  }
+
+  @override
+  String importDiffShorter(int n) {
+    return '$n s shorter';
+  }
+
+  @override
+  String get importWantedLabel => 'You wanted';
+
+  @override
+  String importDownloadNamed(String title, String duration) {
+    return 'Download $title, $duration';
+  }
+
+  @override
+  String importManualNamed(String title) {
+    return 'Search manually for $title';
+  }
+
+  @override
+  String importSkipNamed(String title) {
+    return 'Skip $title';
+  }
+
+  @override
+  String importMoreResults(String title) {
+    return 'More results for $title';
+  }
+
+  @override
+  String importReviewStatus(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tracks to fix',
+      one: '1 track to fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChoose(int n) {
+    return '$n to choose';
+  }
+
+  @override
+  String importReviewMissing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n not found',
+      one: '1 not found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewErrors(int n) {
+    return '$n with errors';
+  }
+
+  @override
+  String importPlanStatus(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tracks chosen',
+      one: '1 track chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importPlanToCheck(int n) {
+    return '$n to check';
+  }
+
+  @override
+  String get importStatusPaused => 'Paused';
+
+  @override
+  String importStatusReady(int ready, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ready,
+      locale: localeName,
+      other: '$ready of $total tracks ready',
+      one: '1 of $total track ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importStatusActive(int n) {
+    return '$n in progress';
+  }
+
+  @override
+  String importStatusToFix(int n) {
+    return '$n to fix';
+  }
+
+  @override
+  String importFixSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Fix $n tracks',
+      one: 'Fix 1 track',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCheckedBar => 'Tracks checked';
+
+  @override
+  String get csvImportStartFailed => 'Could not start the download: try again.';
+
+  @override
+  String get csvImportSyncFailed => 'Could not check the differences';
+
+  @override
+  String get importManualFailed => 'Search failed: try again.';
+
+  @override
+  String get exportifySyncSelectAll => 'Select all';
+
+  @override
+  String get exportifySyncPickFirst => 'Choose the playlists';
+
+  @override
+  String exportifySyncToPickNew(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n new playlists to choose',
+      one: '1 new playlist to choose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportifySyncToPick(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n playlists to choose',
+      one: '1 playlist to choose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportifySyncPickedNew(int n, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n of $total new playlists chosen',
+      one: '1 of $total new playlists chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportifySyncPicked(int n, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n of $total playlists chosen',
+      one: '1 of $total playlists chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportifySyncUpToDate(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n already up to date',
+      one: '1 already up to date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hiddenBack(String title) {
+    return '“$title” is back in your library';
+  }
+
+  @override
+  String hiddenStatus(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks hidden from your library',
+      one: '1 track hidden from your library',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hiddenRestoreName(String title) {
+    return 'Restore $title';
+  }
+
+  @override
+  String get dupKeeps => 'Kept';
+
+  @override
+  String get dupHides => 'Will be hidden';
+
+  @override
+  String get dupKeepThis => 'Keep this one';
+
+  @override
+  String dupKeepThisName(String name) {
+    return 'Keep $name';
+  }
+
+  @override
+  String detailsOf(String name) {
+    return 'Details of $name';
+  }
+
+  @override
+  String moreActionsFor(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String get tagBackupsShortTitle => 'File copies';
+
+  @override
+  String tagBackupsSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copies, $size',
+      one: '1 copy, $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagBackupsKept(int count, String size) {
+    return 'The original of every rewritten file. The last $count are kept, up to $size.';
+  }
+
+  @override
+  String get exportifySyncNewWord => 'New';
+
+  @override
+  String dupNameIn(String name, String folder) {
+    return '$name in the folder $folder';
+  }
+
+  @override
+  String duplicatesDeleteKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count files left alone: the tracks are no longer hidden or the kept copies are gone.',
+      one: '1 file left alone: the track is no longer hidden or the kept copy is gone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCardProblem => 'Did not work: retry or search manually';
+
+  @override
+  String get importDiffOtherTitle => 'Different title';
+
+  @override
+  String exportifySyncNothing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Nothing to sync: $n already up to date',
+      one: 'Nothing to sync: 1 already up to date',
+    );
+    return '$_temp0';
+  }
 }

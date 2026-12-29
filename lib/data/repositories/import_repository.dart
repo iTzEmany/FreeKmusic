@@ -277,6 +277,15 @@ class ImportRepository {
             ),
           );
 
+  /// Rows still waiting (to be searched or downloaded) are given up.
+  Future<void> skipWaiting(int importId) =>
+      (_db.update(_db.playlistImportItems)..where(
+            (i) =>
+                i.importId.equals(importId) &
+                i.status.isIn([ImportItemStatus.pending.index, ImportItemStatus.queued.index]),
+          ))
+          .write(PlaylistImportItemsCompanion(status: Value(ImportItemStatus.skipped.index)));
+
   Future<void> delete(int importId) => (_db.delete(
     _db.playlistImports,
   )..where((i) => i.id.equals(importId))).go();

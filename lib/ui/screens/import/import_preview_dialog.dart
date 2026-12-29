@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../core/app_log.dart';
 import '../../../core/constants.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
@@ -73,7 +74,10 @@ class _State extends State<ImportPreviewDialog> {
   Future<ImportDiff> _diffFor(int playlistId) {
     if (_diffOf != playlistId) {
       _diffOf = playlistId;
-      _diff = widget.syncPreview!(playlistId);
+      _diff = widget.syncPreview!(playlistId).onError((Object e, st) {
+        AppLog.w('sync preview failed', e, st);
+        Error.throwWithStackTrace(e, st);
+      });
     }
     return _diff!;
   }
@@ -205,14 +209,19 @@ class _State extends State<ImportPreviewDialog> {
             child: FutureBuilder<ImportDiff>(
               key: ValueKey(same),
               future: _diffFor(same),
-              builder: (context, snap) => Text(
-                snap.hasData
-                    ? l.csvImportSyncCounts(
-                        snap.data!.added.length,
-                        snap.data!.removed.length,
-                      )
-                    : l.csvImportSyncChecking,
-                style: theme.bodySmall?.copyWith(color: cc.textMuted),
+              builder: (context, snap) => Semantics(
+                liveRegion: true,
+                child: Text(
+                  snap.hasError
+                      ? l.csvImportSyncFailed
+                      : snap.hasData
+                      ? l.csvImportSyncCounts(
+                          snap.data!.added.length,
+                          snap.data!.removed.length,
+                        )
+                      : l.csvImportSyncChecking,
+                  style: theme.bodySmall?.copyWith(color: snap.hasError ? cc.error : cc.textMuted),
+                ),
               ),
             ),
           ),

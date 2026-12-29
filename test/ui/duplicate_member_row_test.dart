@@ -117,7 +117,7 @@ void main() {
         find.text('Music › Pink Floyd › The Wall › Disc 2 › Bonus'),
         findsOneWidget,
       );
-      expect(find.text('Da tenere'), findsOneWidget);
+      expect(find.text('Si tiene'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('dup-info-1')));
       await tester.pumpAndSettle();

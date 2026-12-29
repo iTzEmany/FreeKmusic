@@ -639,7 +639,7 @@
       }
     }
   },
-  "csvImportBanner": "Importación: {done} de {total}, {review} por revisar, {missing} no encontradas",
+  "csvImportBanner": "Importación: {done} de {total}, {review} por revisar, {missing, plural, one{1 no encontrada} other{{missing} no encontradas}}",
   "@csvImportBanner": {
     "placeholders": {
       "done": {
@@ -656,7 +656,7 @@
       }
     }
   },
-  "csvImportBannerPaused": "Importación en pausa: {done} de {total}, {review} por revisar, {missing} no encontradas",
+  "csvImportBannerPaused": "Importación en pausa: {done} de {total}, {review} por revisar, {missing, plural, one{1 no encontrada} other{{missing} no encontradas}}",
   "@csvImportBannerPaused": {
     "placeholders": {
       "done": {
@@ -678,7 +678,7 @@
   "csvImportPause": "Pausar",
   "csvImportCancelTitle": "¿Cancelar la importación?",
   "csvImportCancelBody": "Las canciones ya descargadas se quedan en la lista.",
-  "csvImportDone": "Importación terminada: {added} añadidas, {review} por revisar, {missing} no encontradas",
+  "csvImportDone": "Importación terminada: {added, plural, one{1 añadida} other{{added} añadidas}}, {review} por revisar, {missing, plural, one{1 no encontrada} other{{missing} no encontradas}}",
   "@csvImportDone": {
     "placeholders": {
       "added": {
@@ -693,28 +693,11 @@
     }
   },
   "csvImportFailing": "Demasiados errores seguidos: importación en pausa",
-  "csvImportReviewTitle": "Revisar",
-  "csvImportToReview": "Por revisar",
-  "csvImportNotFound": "No encontradas",
-  "csvImportErrors": "Con errores",
+  "csvImportReviewTitle": "Por arreglar",
   "csvImportRetryAll": "Reintentar todas",
   "csvImportSkip": "Omitir",
   "csvImportManual": "Buscar a mano",
   "csvImportNothing": "Nada que revisar.",
-  "csvImportWanted": "Buscada: {title}, {artist}, {duration}",
-  "@csvImportWanted": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "artist": {
-        "type": "String"
-      },
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "csvImportDownload": "Descargar",
   "csvImportCancelGo": "Cancelar importación",
   "exportLog": "Exportar diagnóstico",
@@ -1302,8 +1285,6 @@
   "duplicatesTitle": "Duplicados",
   "duplicatesExactBadge": "Idénticos",
   "duplicatesProbableBadge": "Probables",
-  "duplicatesKeepLabel": "Conservar",
-  "duplicatesPickKeep": "Toca una canción para conservarla",
   "duplicatesMerge": "Unir",
   "duplicatesNotDuplicates": "No son duplicados",
   "duplicatesDeleteListTitle": "¿Eliminar estos archivos?",
@@ -2010,7 +1991,6 @@
       }
     }
   },
-  "tagBackupsHint": "El original de cada archivo reescrito, antes del cambio. Se guardan los últimos 200 o 2 GB.",
   "tagBackupsEmpty": "Sin copias: aún no se ha reescrito ningún archivo.",
   "tagBackupRestore": "Restaurar original",
   "tagBackupRestoreBody": "El archivo «{name}» vuelve a como estaba antes del cambio. La biblioteca conserva los cambios hechos en la app.",
@@ -2549,8 +2529,8 @@
   "exportifySyncNew": "Lista nueva",
   "exportifySyncChoose": "Por elegir",
   "exportifySyncNoChanges": "Sin cambios",
-  "exportifySyncSkipped": "{n} archivos omitidos (no son listas legibles)",
-  "exportifySyncGo": "Sincronizar {n}",
+  "exportifySyncSkipped": "{n, plural, one{1 archivo omitido: no es una lista legible} other{{n} archivos omitidos: no son listas legibles}}",
+  "exportifySyncGo": "{n, plural, one{Sincronizar 1 lista} other{Sincronizar {n} listas}}",
   "exportifySyncDone": "{n} listas sincronizándose: sigue el avance en Actividad",
   "exportifySyncEmpty": "No hay listas en el ZIP",
   "exportifySyncPickTitle": "Elige la lista",
@@ -7089,5 +7069,308 @@
     }
   },
   "syncAskFailed": "Sincronización aplicada, pero no he podido pedir las canciones que faltan.",
-  "syncNotPaired": "El dispositivo ya no está emparejado: no ha cambiado nada."
+  "syncNotPaired": "El dispositivo ya no está emparejado: no ha cambiado nada.",
+  "importDiffSameLength": "Misma duración",
+  "importDiffMatches": "Concuerda",
+  "importDiffVersion": "Versión {name}",
+  "@importDiffVersion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importDiffOtherVersion": "Otra versión",
+  "importDiffLonger": "{n} s más larga",
+  "@importDiffLonger": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importDiffShorter": "{n} s más corta",
+  "@importDiffShorter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importWantedLabel": "Buscabas",
+  "importDownloadNamed": "Descargar {title}, {duration}",
+  "@importDownloadNamed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "importManualNamed": "Buscar a mano {title}",
+  "@importManualNamed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "importSkipNamed": "Omitir {title}",
+  "@importSkipNamed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "importMoreResults": "Más resultados para {title}",
+  "@importMoreResults": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "importReviewStatus": "{n, plural, one{1 canción por arreglar} other{{n} canciones por arreglar}}",
+  "@importReviewStatus": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewChoose": "{n} por elegir",
+  "@importReviewChoose": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewMissing": "{n, plural, one{1 no encontrada} other{{n} no encontradas}}",
+  "@importReviewMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewErrors": "{n} con errores",
+  "@importReviewErrors": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importPlanStatus": "{n, plural, one{1 canción elegida} other{{n} canciones elegidas}}",
+  "@importPlanStatus": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importPlanToCheck": "{n} por comprobar",
+  "@importPlanToCheck": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importStatusPaused": "En pausa",
+  "importStatusReady": "{ready, plural, one{1 de {total} canción lista} other{{ready} de {total} canciones listas}}",
+  "@importStatusReady": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importStatusActive": "{n} en curso",
+  "@importStatusActive": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importStatusToFix": "{n} por arreglar",
+  "@importStatusToFix": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importFixSongs": "{n, plural, one{Arreglar 1 canción} other{Arreglar {n} canciones}}",
+  "@importFixSongs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importCheckedBar": "Canciones comprobadas",
+  "csvImportStartFailed": "No se pudo iniciar la descarga: inténtalo de nuevo.",
+  "csvImportSyncFailed": "No se pudieron comprobar las diferencias",
+  "importManualFailed": "La búsqueda falló: inténtalo de nuevo.",
+  "exportifySyncSelectAll": "Seleccionar todas",
+  "exportifySyncPickFirst": "Elige las listas",
+  "exportifySyncToPickNew": "{n, plural, one{1 lista nueva por elegir} other{{n} listas nuevas por elegir}}",
+  "@exportifySyncToPickNew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exportifySyncToPick": "{n, plural, one{1 lista por elegir} other{{n} listas por elegir}}",
+  "@exportifySyncToPick": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exportifySyncPickedNew": "{n, plural, one{1 de {total} listas nuevas elegida} other{{n} de {total} listas nuevas elegidas}}",
+  "@exportifySyncPickedNew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportifySyncPicked": "{n, plural, one{1 de {total} listas elegida} other{{n} de {total} listas elegidas}}",
+  "@exportifySyncPicked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportifySyncUpToDate": "{n, plural, one{1 ya actualizada} other{{n} ya actualizadas}}",
+  "@exportifySyncUpToDate": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenBack": "«{title}» vuelve a estar en la biblioteca",
+  "@hiddenBack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "hiddenStatus": "{count, plural, one{1 canción oculta de la biblioteca} other{{count} canciones ocultas de la biblioteca}}",
+  "@hiddenStatus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenRestoreName": "Restaurar {title}",
+  "@hiddenRestoreName": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dupKeeps": "Se queda",
+  "dupHides": "Se oculta",
+  "dupKeepThis": "Quedarme con esta",
+  "dupKeepThisName": "Quedarme con {name}",
+  "@dupKeepThisName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailsOf": "Detalles de {name}",
+  "@detailsOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActionsFor": "Más acciones para {name}",
+  "@moreActionsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagBackupsShortTitle": "Copias de archivos",
+  "tagBackupsSummary": "{count, plural, one{1 copia, {size}} other{{count} copias, {size}}}",
+  "@tagBackupsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "tagBackupsKept": "El original de cada archivo reescrito. Se guardan las últimas {count}, hasta {size}.",
+  "@tagBackupsKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "exportifySyncNewWord": "Nueva",
+  "dupNameIn": "{name} en la carpeta {folder}",
+  "@dupNameIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicatesDeleteKept": "{count, plural, one{1 archivo sin tocar: la canción ya no está oculta o la copia conservada ya no existe.} other{{count} archivos sin tocar: las canciones ya no están ocultas o las copias conservadas ya no existen.}}",
+  "@duplicatesDeleteKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCardProblem": "No ha funcionado: reintenta o busca a mano",
+  "importDiffOtherTitle": "Otro título",
+  "exportifySyncNothing": "{n, plural, one{Nada que sincronizar: 1 ya actualizada} other{Nada que sincronizar: {n} ya actualizadas}}",
+  "@exportifySyncNothing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

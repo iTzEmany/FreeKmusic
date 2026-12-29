@@ -10,6 +10,7 @@ import '../../../providers/youtube_providers.dart';
 import '../../../core/online/yt_types.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_search_field.dart';
+import '../../widgets/show_msg.dart';
 import '../../../core/text/format_utils.dart';
 import '../youtube/online_results.dart' show ytErrorText;
 
@@ -45,8 +46,9 @@ class _State extends ConsumerState<ImportManualSearchSheet> {
   );
   List<YtResult> _results = const [];
   bool _busy = false;
-  YtErrorKind? _error;
+  Object? _error;
   int _request = 0;
+  bool _picked = false;
 
   @override
   void dispose() {
@@ -61,12 +63,12 @@ class _State extends ConsumerState<ImportManualSearchSheet> {
       _error = null;
     });
     List<YtResult> res = const [];
-    YtErrorKind? err;
+    Object? err;
     try {
       res = await ref.read(youtubeServiceProvider).search(_q.text);
-    } on YtException catch (e, st) {
+    } on Object catch (e, st) {
       AppLog.w('manual import search failed', e, st);
-      err = e.kind;
+      err = e;
     }
     if (!mounted || id != _request) return;
     setState(() {
@@ -74,6 +76,22 @@ class _State extends ConsumerState<ImportManualSearchSheet> {
       _results = res;
       _error = err;
     });
+  }
+
+  Future<void> _pick(YtResult r) async {
+    if (_picked) return;
+    _picked = true;
+    final svc = ref.read(playlistImportServiceProvider);
+    // Taken before the sheet closes: the failure is said on the page below.
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.csvImportStartFailed;
+    Navigator.of(context).pop();
+    try {
+      await svc.download(widget.importId, widget.row.index, r);
+    } on Object catch (e, st) {
+      AppLog.w('manual import download failed', e, st);
+      if (messenger.mounted) showMsgOn(messenger, failed);
+    }
   }
 
   @override
@@ -104,13 +122,16 @@ class _State extends ConsumerState<ImportManualSearchSheet> {
                   onSubmitted: (_) => _search(),
                 ),
               ),
-              if (_busy) const LinearProgressIndicator(),
-              if (_error != null)
+              if (_busy) LinearProgressIndicator(semanticsLabel: l.importPhaseSearching),
+              if (_error case final error?)
                 Padding(
                   padding: const EdgeInsets.all(CcDims.margin),
-                  child: Text(
-                    ytErrorText(context, _error!),
-                    style: TextStyle(color: cc.error),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      error is YtException ? ytErrorText(context, error.kind) : l.importManualFailed,
+                      style: TextStyle(color: cc.error),
+                    ),
                   ),
                 ),
               Flexible(
@@ -132,12 +153,7 @@ class _State extends ConsumerState<ImportManualSearchSheet> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       trailing: const Icon(Icons.download_rounded),
-                      onTap: () {
-                        ref
-                            .read(playlistImportServiceProvider)
-                            .download(widget.importId, widget.row.index, r);
-                        Navigator.of(context).pop();
-                      },
+                      onTap: () => _pick(r),
                     );
                   },
                 ),
