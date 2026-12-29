@@ -190,6 +190,20 @@ void main() {
     expect(sent, [await pc.id('a')]);
   });
 
+  test('a hidden or missing copy is never the one chosen, nor the one sent', () async {
+    await pc.copy('c', 'c (2)');
+    await pc.copy('c', 'c (3)');
+    final low = await pc.id('c (2)'), high = await pc.id('c (3)');
+    for (final gone in [const TracksCompanion(ignored: Value(true)), const TracksCompanion(ignored: Value(false), missing: Value(true))]) {
+      await (pc.db.update(pc.db.tracks)..where((t) => t.id.equals(low))).write(gone);
+      final plan = await pc.planFrom(phone);
+      expect(plan.missing, isEmpty);
+      expect(plan.entries.single.trackIds.last, high);
+      final copies = (await pc.sync.resolver()).equalCopies(const TrackRef(title: 'c', artist: 'Art', durationMs: 180000));
+      expect(copies?.ids, [high]);
+    }
+  });
+
   test('the copy already in the playlist wins over the lowest id', () async {
     await pc.copy('c', 'c (2)');
     await pc.copy('c', 'c (3)');

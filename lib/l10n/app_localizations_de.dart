@@ -13080,7 +13080,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String importStatusToChoose(int n) {
-    return '$n warten auf deine Auswahl';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n warten auf deine Auswahl',
+      one: '1 wartet auf deine Auswahl',
+    );
+    return '$_temp0';
   }
 
   @override

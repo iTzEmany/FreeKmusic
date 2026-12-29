@@ -7373,7 +7373,7 @@
       }
     }
   },
-  "importStatusToChoose": "{n} warten auf deine Auswahl",
+  "importStatusToChoose": "{n, plural, one{1 wartet auf deine Auswahl} other{{n} warten auf deine Auswahl}}",
   "@importStatusToChoose": {
     "placeholders": {
       "n": {

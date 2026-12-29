@@ -11,6 +11,7 @@ class TrackResolver {
     Map<int, String> relPathById, {
     Map<int, String> sha256ById = const {},
     this.caseInsensitive = false,
+    this.gone = const {},
   }) {
     for (final t in library) {
       final rel = relPathById[t.id];
@@ -28,6 +29,9 @@ class TrackResolver {
 
   /// Windows paths ignore case; set when the backup or this device is Windows.
   final bool caseInsensitive;
+
+  /// Hidden songs and songs without their file: [equalCopies] takes one only when there is nothing else.
+  final Set<int> gone;
   final Map<String, List<int>> _byRelPath = {};
   final Map<String, List<LibraryEntryLite>> _byFileName = {};
   final Map<String, List<int>> _bySha = {};
@@ -75,8 +79,11 @@ class TrackResolver {
   /// close (ids, lowest first). [sure]: all of one known length, so any of them will do. Not sure: a length is
   /// unknown, so none may be chosen anew (and none is missing). Null: the song is not here.
   ({List<int> ids, bool sure})? equalCopies(TrackRef r) {
-    final best = _closest(r);
-    if (best.length < 2) return null;
+    final all = _closest(r);
+    if (all.length < 2) return null;
+    final here = [for (final t in all) if (!gone.contains(t.id)) t];
+    if (here.length == 1) return (ids: [here.single.id], sure: true);
+    final best = here.isEmpty ? all : here;
     final sure = r.durationMs > 0 && best.every((t) => t.durationMs > 0);
     if (sure && best.any((t) => t.durationMs != best.first.durationMs)) return null;
     return (ids: [for (final t in best) t.id]..sort(), sure: sure);

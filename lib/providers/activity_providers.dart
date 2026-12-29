@@ -68,6 +68,7 @@ class ActivityItem {
     this.failed = false,
     this.paused = false,
     this.waiting = false,
+    this.stalled = false,
     this.ref,
     this.retryDelaySec,
     this.eta,
@@ -87,6 +88,9 @@ class ActivityItem {
 
   /// The background completion waiting for the user to leave the app alone.
   final bool waiting;
+
+  /// An import with only the user's choices left: resuming it would pause it again at once.
+  final bool stalled;
 
   /// What cancels or opens it; null for the lines that have no handle.
   final ActivityRef? ref;
@@ -259,6 +263,7 @@ ActivityState buildActivity({
         total: i.total,
         progress: i.fraction,
         paused: i.paused,
+        stalled: i.stalled,
         eta: i.eta,
         ref: ImportRef(i.id),
       ),

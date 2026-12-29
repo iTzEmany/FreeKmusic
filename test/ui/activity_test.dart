@@ -1,6 +1,7 @@
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/providers/enrich_completer_providers.dart';
+import 'package:codecore/providers/import_providers.dart' show ImportProgress;
 import 'package:codecore/providers/library_providers.dart' show ScanState;
 import 'package:codecore/providers/online_providers.dart' show EnrichJobState;
 import 'package:codecore/ui/screens/activity/activity_sheet.dart' show activityTitle;
@@ -127,6 +128,22 @@ void main() {
     expect(find.text('Mood'), findsOneWidget);
     expect(find.text('3/10'), findsOneWidget);
     expect(find.byTooltip('Riprendi'), findsOneWidget);
+    expect(find.byTooltip('Annulla'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('an import with only choices left: no resume (it would pause again), cancel stays', (tester) async {
+    const imp = ImportProgress(
+        id: 1, playlistId: 1, name: 'Liked', total: 8, done: 8, review: 0, missing: 4, planned: 1, paused: true, stalled: true);
+    final h = await pump(
+      tester,
+      buildActivity(
+          scan: const ScanState(), enrich: const EnrichJobState(), downloads: const [], outgoing: const [], imports: const [imp]),
+    );
+    await tester.tap(find.byType(ActivityButton));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Liked'), findsOneWidget);
+    expect(find.byTooltip('Riprendi'), findsNothing);
     expect(find.byTooltip('Annulla'), findsOneWidget);
     await h.dispose(tester);
   });
