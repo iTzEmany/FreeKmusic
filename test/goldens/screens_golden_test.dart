@@ -8,6 +8,16 @@ import 'package:codecore/ui/screens/history/history_screen.dart';
 //   flutter test --update-goldens test/goldens     # after an intended change
 import 'dart:io';
 
+import 'package:codecore/data/backup/user_data.dart' show TrackRef;
+import 'package:codecore/data/sync/playlist_sync.dart';
+import 'package:codecore/providers/continue_providers.dart';
+import 'package:codecore/providers/share_hub.dart';
+import 'package:codecore/providers/share_providers.dart' show TrustedDevicesNotifier, trustedDevicesProvider;
+import 'package:codecore/services/share/discovery.dart';
+import 'package:codecore/services/share/trusted_devices.dart';
+import 'package:codecore/ui/screens/devices/devices_sheet.dart';
+import 'package:codecore/ui/screens/share/sync_preview_dialog.dart';
+
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/core/import_row.dart';
 import 'package:codecore/data/repositories/import_repository.dart';
@@ -99,6 +109,43 @@ class _Daylist extends DaylistNotifier {
         slotIndex: 5,
         nextChange: DateTime(2026, 12, 16),
       );
+}
+
+class _Hub extends ShareHubNotifier {
+  _Hub(this.peers);
+  final List<Peer> peers;
+  @override
+  ShareHubState build() => ShareHubState(active: true, peers: peers);
+  @override
+  Future<void> enter() async {}
+  @override
+  Future<void> leave() async {}
+}
+
+class _Paired extends TrustedDevicesNotifier {
+  @override
+  TrustedDevices build() => TrustedDevices([
+        for (final (id, name) in const [('a', 'Pc di Anna'), ('m', 'Telefono di Marco'), ('t', 'Tablet di casa')])
+          TrustedDevice(id: id, name: name, fingerprint: id, pairedAt: 1),
+      ]);
+}
+
+class _Continue extends ContinueController {
+  @override
+  ContinueState build() => const ContinueState(peers: [
+        ContinuePeer(
+          peer: Peer(id: 'a', name: 'Pc di Anna', host: '192.168.1.10', port: 1, tlsPort: 2, platform: 'linux'),
+          capable: true,
+          nowPlaying: ContinueNowPlaying(title: 'Instant Crush', artist: 'Daft Punk', playing: true),
+        ),
+        ContinuePeer(
+          peer: Peer(id: 'm', name: 'Telefono di Marco', host: '192.168.1.11', port: 1, tlsPort: 2, platform: 'android'),
+          capable: true,
+          nowPlaying: ContinueNowPlaying(title: 'Get Lucky', artist: 'Daft Punk', playing: false),
+        ),
+      ]);
+  @override
+  Future<void> refresh({bool poll = false}) async {}
 }
 
 class _LibraryTab extends NavIndexNotifier {
@@ -497,6 +544,35 @@ void main() {
                     (items: [(track: null, online: ytmSong('d0', 'One More Time'), seedTitle: null)], topMissing: false)),
               ]);
               await s.expectGolden('${tag}_artist_online.png');
+            }));
+      }
+
+      if (size == ShotSize.phone) {
+        testWidgets('surface $tag devices', (tester) => withGoldenShot(tester, size, (s) async {
+              const anna = Peer(id: 'a', name: 'Pc di Anna', host: '192.168.1.10', port: 1, tlsPort: 2, platform: 'linux');
+              const marco = Peer(id: 'm', name: 'Telefono di Marco', host: '192.168.1.11', port: 1, tlsPort: 2, platform: 'android');
+              const giulia = Peer(id: 'g', name: 'Telefono di Giulia', host: '192.168.1.24', port: 1, tlsPort: 2, platform: 'android');
+              await s.show(const Scaffold(body: DevicesSheet()), extra: [
+                shareHubProvider.overrideWith(() => _Hub(const [anna, marco, giulia])),
+                trustedDevicesProvider.overrideWith(_Paired.new),
+                continueProvider.overrideWith(_Continue.new),
+              ]);
+              await s.expectGolden('${tag}_devices.png');
+            }));
+        testWidgets('surface $tag sync', (tester) => withGoldenShot(tester, size, (s) async {
+              final plan = planSync(
+                [const LocalPlaylist(id: 1, uuid: 'u2', name: 'In macchina', updatedAt: 10, trackIds: [1, 2])],
+                [
+                  RemotePlaylist(uuid: 'u1', name: 'Viaggio al mare', createdAt: 1, updatedAt: 5, items: [
+                    for (final t in ['a', 'x', 'y']) TrackRef(title: t),
+                  ]),
+                  const RemotePlaylist(uuid: 'u2', name: 'In macchina', createdAt: 1, updatedAt: 20, items: [TrackRef(title: 'a')]),
+                ],
+                (r) => r.title == 'a' ? 1 : null,
+              );
+              await s.show(
+                  Scaffold(body: Align(alignment: Alignment.bottomCenter, child: SyncPreviewSheet(plan: plan, name: 'Pc di Anna', canAsk: true))));
+              await s.expectGolden('${tag}_sync.png');
             }));
       }
 

@@ -38,7 +38,7 @@ void main() {
     await t.tap(find.text('Invia a un dispositivo'));
     await t.pumpAndSettle();
     expect(find.byType(DevicesSheet), findsOneWidget);
-    await t.tap(find.widgetWithText(FilledButton, 'Invia'));
+    await t.tap(find.text('Invia'));
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await t.pump();
     expect(hub.sentTracks!.map((e) => e.id).toSet(), {1, 2, 3});

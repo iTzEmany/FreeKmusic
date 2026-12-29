@@ -510,7 +510,7 @@ void main() {
     await _settle(tester);
     expect(find.text('Dispositivi'), findsWidgets);
     expect(find.text('Ricevi dalla rete locale'), findsOneWidget);
-    expect(find.text('Collega a mano con indirizzo e PIN'), findsWidgets);
+    expect(find.text('Collega a mano'), findsWidgets);
     expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });

@@ -252,13 +252,13 @@
     }
   },
   "allSongsInPlaylist": "Todas as faixas já estão na playlist",
-  "shareTitle": "Ligar à mão com endereço e PIN",
+  "shareTitle": "Ligar à mão",
   "shareAll": "Toda a biblioteca",
   "sharePick": "Escolher faixas",
   "shareStart": "Iniciar partilha",
   "shareStop": "Parar",
   "shareActive": "Partilha ativa",
-  "shareAddress": "Endereço (IP:porta)",
+  "shareAddress": "Endereço",
   "sharePin": "PIN",
   "shareConnect": "Ligar",
   "shareDownloadSelected": "Descarregar selecionadas ({count})",
@@ -303,7 +303,7 @@
   "shareErrFailed": "Falha na transferência. Verifique a ligação e tente novamente.",
   "shareNoNetwork": "Nenhuma rede local encontrada",
   "shareFirewall": "O Windows pode pedir autorização da firewall na primeira partilha.",
-  "shareHint": "Na mesma rede Wi-Fi, abra «Ligar à mão com endereço e PIN» no outro dispositivo e introduza o endereço e o PIN.",
+  "shareHint": "Inicie aqui e escreva o endereço e o PIN no outro dispositivo. Mesma rede Wi-Fi.",
   "shareAction": "Partilhar",
   "shareCopied": "Texto copiado para a área de transferência",
   "sendToDeviceMenu": "Enviar para um dispositivo",
@@ -330,7 +330,6 @@
   "seekPosition": "Posição na faixa",
   "normalizeVolume": "O mesmo volume para todas as faixas",
   "normalizeVolumeHint": "Nivela as faixas gravadas mais alto",
-  "nearbyDevices": "Dispositivos próximos",
   "searchingDevices": "A procurar dispositivos na rede…",
   "noDevicesHint": "Nenhum dispositivo encontrado. No outro dispositivo, abra a app na mesma rede e ative lá «Receber da rede local».",
   "sendToDevice": "Enviar para {name}",
@@ -483,15 +482,7 @@
       }
     }
   },
-  "jamSyncing": "A sincronizar…",
-  "jamLatency": "Latência desta saída: {ms} ms",
-  "@jamLatency": {
-    "placeholders": {
-      "ms": {
-        "type": "int"
-      }
-    }
-  },
+  "jamSyncing": "A alinhar o som…",
   "renamePlaylist": "Mudar o nome da playlist",
   "confirmRemoveFolderTitle": "Remover a pasta?",
   "confirmClearCoversTitle": "Esvaziar a cache das capas?",
@@ -524,7 +515,7 @@
   "devicesJamShort": "Jam",
   "devicesSendShort": "Enviar",
   "devicesMore": "IP, PIN e receção",
-  "jamParticipantsCount": "{n} pessoas",
+  "jamParticipantsCount": "{n, plural, =0{0 pessoa} one{1 pessoa} other{{n} pessoas}}",
   "@jamParticipantsCount": {
     "placeholders": {
       "n": {
@@ -1731,8 +1722,7 @@
   "podcastErrNotFeed": "Esse endereço não é um feed de podcast.",
   "podcastErrUnsupportedFormat": "Formato de áudio não suportado.",
   "podcastErrEpisodeTooLarge": "O episódio é demasiado grande ou não há espaço livre suficiente.",
-  "syncTitle": "Sincronizar playlists",
-  "syncAdded": "{count, plural, =0{0 novas} one{1 nova} other{{count} novas}}",
+  "syncAdded": "{count, plural, =0{0 playlist nova} one{1 playlist nova} other{{count} playlists novas}}",
   "@syncAdded": {
     "placeholders": {
       "count": {
@@ -1984,7 +1974,6 @@
     }
   },
   "pairAction": "Emparelhar",
-  "trustedBadge": "De confiança",
   "pairPinTitle": "Emparelhar com {name}",
   "@pairPinTitle": {
     "placeholders": {
@@ -3918,7 +3907,7 @@
     }
   },
   "syncNow": "Sincronizar agora",
-  "syncRemoved": "{count, plural, =0{0 removidas} one{1 removida} other{{count} removidas}}",
+  "syncRemoved": "{count, plural, =0{0 playlist removida} one{1 playlist removida} other{{count} playlists removidas}}",
   "@syncRemoved": {
     "placeholders": {
       "count": {
@@ -4017,7 +4006,7 @@
   "syncSettingShuffleEvery": "Casuale+: a cada quantas músicas um sugerido",
   "syncSettingCrossfade": "Duração do crossfade",
   "syncRemovalNote": "Alguns itens serão removidos da biblioteca deste dispositivo. Os arquivos nunca são eliminados.",
-  "syncApplyRemoving": "Aplicar e remover {count, plural, =0{0 itens} one{1 item} other{{count} itens}}",
+  "syncApplyRemoving": "Aplicar e remover {count}",
   "@syncApplyRemoving": {
     "placeholders": {
       "count": {
@@ -4291,7 +4280,6 @@
       }
     }
   },
-  "continueSection": "Continuar",
   "continueOn": "Continuar em {name}",
   "@continueOn": {
     "placeholders": {
@@ -4308,16 +4296,7 @@
       }
     }
   },
-  "continuePlayingThere": "A tocar: {title}",
-  "@continuePlayingThere": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "continueIdle": "parado",
-  "continueUnreachable": "inacessível",
+  "continueUnreachable": "Inacessível",
   "continueOutdated": "Atualiza a app para continuar aqui",
   "continueJamNote": "Sai da Jam para continuar noutro sítio",
   "continueListeningOn": "A ouvir em {name}",
@@ -4413,14 +4392,6 @@
     }
   },
   "continueFailNothing": "Não há nada a tocar",
-  "continuePausedThere": "Em pausa: {title}",
-  "@continuePausedThere": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "continueSharingWith": "A partilhar faixas com {name}",
   "@continueSharingWith": {
     "placeholders": {
@@ -5073,12 +5044,12 @@
   "devicesOtherSection": "Outros",
   "devicesSettingsHint": "Enviar, Continuar aqui, Jam, Sincronizar: tudo a partir daí",
   "manualConnectionOn": "Receber da rede local: ativo",
-  "shareManualIntro": "Para quando os dispositivos não se encontram sozinhos. Enviar, Continuar aqui, Jam e Sincronizar estão em Dispositivos.",
+  "shareManualIntro": "Só é preciso se os dispositivos não se encontrarem sozinhos",
   "shareOpenDevices": "Abrir Dispositivos",
-  "shareConnectTitle": "Ligue com IP e PIN",
-  "shareAddressHelp": "Vê-o na sua «Ligar à mão com endereço e PIN».",
-  "sharePinHelp": "Muda a cada pedido.",
-  "shareMineTitle": "Deixe outro dispositivo ligar-se",
+  "shareConnectTitle": "Obter de outro dispositivo",
+  "shareAddressHelp": "Escreva o que vê no outro, em “Ligar à mão”.",
+  "sharePinHelp": "6 algarismos, muda a cada pedido.",
+  "shareMineTitle": "Deixar obter",
   "offlineChoiceHint": "Escolha como manter estas músicas sem rede",
   "offlineForever": "Para sempre",
   "offlineManaged": "Geridas pela app",
@@ -7114,6 +7085,201 @@
       }
     }
   },
+  "devicesReady": "{count, plural, =0{0 dispositivo pronto} one{1 dispositivo pronto} other{{count} dispositivos prontos}}",
+  "@devicesReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesOffline": "{count, plural, =0{0 inacessível} one{1 inacessível} other{{count} inacessíveis}}",
+  "@devicesOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesStatusBoth": "{ready}, {offline}",
+  "@devicesStatusBoth": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "offline": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceOn": "Ligado",
+  "deviceOnPaused": "Ligado, em pausa",
+  "devicePlayingNow": "Tocando “{title}”",
+  "@devicePlayingNow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceNoAnswer": "Ligado, não responde",
+  "deviceOfflineHint": "Ligue-o ou coloque-o na mesma rede Wi-Fi.",
+  "devicesNotPaired": "Próximos, não emparelhados",
+  "devicesContinueThere": "Continuar lá",
+  "devicesNameAt": "{name}, {address}",
+  "@devicesNameAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSendTo": "Enviar para {name}",
+  "@devicesSendTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSyncWith": "Sincronizar com {name}",
+  "@devicesSyncWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesJamWith": "Iniciar uma Jam com {name}",
+  "@devicesJamWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesPairWith": "Emparelhar {name}",
+  "@devicesPairWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesInviteJam": "Convidar quem está perto para a Jam",
+  "devicesEnterJam": "Entrar numa Jam com um código",
+  "shareConnecting": "A ligar…",
+  "shareConnectingTo": "A ligar a {host}.",
+  "@shareConnectingTo": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSaving": "A guardar as músicas…",
+  "syncHeadFrom": "{count, plural, =0{0 música sairá de “{name}” neste dispositivo} one{1 música sairá de “{name}” neste dispositivo} other{{count} músicas sairão de “{name}” neste dispositivo}}",
+  "@syncHeadFrom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncHeadMany": "{count, plural, =0{0 música sairá das playlists deste dispositivo} one{1 música sairá das playlists deste dispositivo} other{{count} músicas sairão das playlists deste dispositivo}}",
+  "@syncHeadMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRemovedList": "{removed}: {names}",
+  "@syncRemovedList": {
+    "placeholders": {
+      "removed": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNamedTrack": "{title}, {artist}",
+  "@syncNamedTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "jamPlayingOn": "A Jam toca em {name}",
+  "@jamPlayingOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamVolume": "Volume",
+  "jamVolumeOf": "Volume de {name}",
+  "@jamVolumeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamDelayTitle": "Atraso de áudio",
+  "jamDelayMs": "{ms} ms",
+  "@jamDelayMs": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "jamDelayLess": "Reduzir o atraso de áudio",
+  "jamDelayMore": "Aumentar o atraso de áudio",
+  "jamDelayHelp": "Se ouvir um eco entre os dispositivos, altere o atraso desta saída.",
+  "devicesSilent": "{count, plural, =0{0 não responde} one{1 não responde} other{{count} não respondem}}",
+  "@devicesSilent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncAskRemoving": "Remover {count} e pedir as que faltam",
+  "@syncAskRemoving": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncHeadPlaylists": "{count, plural, =0{0 playlist será removida deste dispositivo: {names}} one{1 playlist será removida deste dispositivo: {names}} other{{count} playlists serão removidas deste dispositivo: {names}}}",
+  "@syncHeadPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAskFailed": "Sincronização aplicada, mas não consegui pedir as músicas que faltam.",
+  "syncNotPaired": "O dispositivo já não está emparelhado: nada mudou.",
   "importDiffSameLength": "Mesma duração",
   "importDiffMatches": "Confere",
   "importDiffVersion": "Versão {name}",

@@ -17,6 +17,7 @@ import '../../../services/share/lan_client.dart';
 import '../../../providers/share_hub.dart';
 import '../../../core/platform.dart';
 import 'incoming_offer_tile.dart';
+import 'manual_share.dart' show ButtonSpinner, ShareBlock;
 import 'qr_scan_screen.dart';
 
 class ReceiveTab extends ConsumerStatefulWidget {
@@ -38,6 +39,15 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
   String? _remoteName;
   String? _error;
   bool _busy = false;
+
+  /// The host being reached; null once it answered.
+  String? _connectingTo;
+
+  /// Every file arrived: they are being added to the library.
+  bool _saving = false;
+
+  /// A download is being prepared (the folder is asked before [_busy]).
+  bool _starting = false;
   CancelToken? _cancel;
   int _doneCount = 0;
   int _totalCount = 0;
@@ -73,6 +83,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
   }
 
   Future<void> _connect() async {
+    if (_busy) return;
     var text = _address.text.trim();
     // A pasted QR link carries the PIN: http://ip:port/?pin=123456
     final uri = Uri.tryParse(text);
@@ -86,6 +97,13 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
     }
     setState(() {
       _busy = true;
+      _connectingTo = target.host;
+      _totalCount = 0;
+      _saving = false;
+      // The list of the device before must not stay under a new address.
+      _remoteName = null;
+      _target = null;
+      _tracks = const [];
       _error = null;
       _received = null;
     });
@@ -109,11 +127,26 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
       AppLog.w('share receive failed', e);
       if (mounted) setState(() => _error = _errorText(e.error));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _connectingTo = null;
+        });
+      }
     }
   }
 
   Future<void> _download() async {
+    if (_busy || _starting) return;
+    _starting = true;
+    try {
+      await _receive();
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _receive() async {
     final target = _target;
     if (target == null || !ref.read(selectionProvider(_key)).active) return;
     // The container outlives this widget: tags are written after the awaits.
@@ -133,6 +166,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
     final cancel = _cancel = CancelToken();
     setState(() {
       _busy = true;
+      _saving = false;
       _error = null;
       _doneCount = 0;
       _totalCount = todo.length;
@@ -172,6 +206,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
         failureSt = st;
       }
       // The tab may be gone by now: only the container is safe to read.
+      if (mounted) setState(() => _saving = true);
       if (saved.isNotEmpty) {
         await read(libraryScannerProvider)
             .scanFiles(base.$2, saved)
@@ -216,58 +251,63 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
         for (final o in hub.incoming) IncomingOfferTile(offer: o),
         const SizedBox(height: CcDims.gap24),
       ],
-      Text(l.shareConnectTitle, style: Theme.of(context).textTheme.titleSmall),
-      const SizedBox(height: CcDims.gap8),
-      TextField(
-        controller: _address,
-        enabled: !_busy,
-        keyboardType: TextInputType.url,
-        decoration: InputDecoration(
-          labelText: l.shareAddress,
-          helperText: l.shareAddressHelp,
-        ),
-      ),
-      const SizedBox(height: CcDims.gap12),
-      TextField(
-        controller: _pin,
-        enabled: !_busy,
-        keyboardType: TextInputType.number,
-        maxLength: 6,
-        decoration: InputDecoration(
-          labelText: l.sharePin,
-          helperText: l.sharePinHelp,
-        ),
-      ),
-      if (isAndroid)
-        Padding(
-          padding: const EdgeInsets.only(bottom: CcDims.gap8),
-          child: OutlinedButton.icon(
-            onPressed: _busy ? null : _scan,
-            icon: const Icon(Icons.qr_code_scanner_rounded),
-            label: Text(l.scanCode),
+      ShareBlock(
+        title: l.shareConnectTitle,
+        children: [
+          Text(l.shareAddressHelp),
+          const SizedBox(height: CcDims.gap12),
+          TextField(
+            controller: _address,
+            enabled: !_busy,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(labelText: l.shareAddress),
           ),
-        ),
-      FilledButton(
-        onPressed: _busy ? null : _connect,
-        child: Text(l.shareConnect),
+          const SizedBox(height: CcDims.gap12),
+          TextField(
+            controller: _pin,
+            enabled: !_busy,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            decoration: InputDecoration(labelText: l.sharePin, helperText: l.sharePinHelp, helperMaxLines: 3),
+          ),
+          if (isAndroid)
+            Padding(
+              padding: const EdgeInsets.only(bottom: CcDims.gap8),
+              child: OutlinedButton.icon(
+                onPressed: _busy ? null : _scan,
+                icon: const Icon(Icons.qr_code_scanner_rounded),
+                label: Text(l.scanCode),
+              ),
+            ),
+          if (_connectingTo == null)
+            FilledButton(onPressed: _busy ? null : _connect, child: Text(l.shareConnect))
+          else ...[
+            FilledButton.icon(onPressed: null, icon: const ButtonSpinner(), label: Text(l.shareConnecting)),
+            const SizedBox(height: CcDims.gap8),
+            Semantics(liveRegion: true, child: Text(l.shareConnectingTo(_connectingTo!))),
+          ],
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: CcDims.gap12),
+              child: Semantics(liveRegion: true, child: Text(_error!, style: TextStyle(color: context.cc.danger))),
+            ),
+        ],
       ),
-      if (_error != null)
-        Padding(
-          padding: const EdgeInsets.only(top: CcDims.gap12),
-          child: Text(_error!, style: TextStyle(color: context.cc.error)),
-        ),
       if (_remoteName != null) ...[
         const SizedBox(height: CcDims.gap16),
-        Text(
-          l.shareConnectedTo(_remoteName!),
-          style: Theme.of(context).textTheme.titleMedium,
+        Semantics(
+          liveRegion: true,
+          child: Text(l.shareConnectedTo(_remoteName!), style: Theme.of(context).textTheme.titleMedium),
         ),
       ],
     ];
     final foot = <Widget>[
       if (_remoteName != null) ...[
         const SizedBox(height: CcDims.gap8),
-        if (_busy && _totalCount > 0) ...[
+        if (_busy && _saving) ...[
+          Semantics(liveRegion: true, child: Text(l.shareSaving)),
+          const LinearProgressIndicator(),
+        ] else if (_busy && _totalCount > 0) ...[
           Text(l.shareProgress(_doneCount + 1, _totalCount)),
           LinearProgressIndicator(value: _fileProgress),
           TextButton(onPressed: () => _cancel?.cancel(), child: Text(l.cancel)),
@@ -280,7 +320,7 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
         if (_received != null)
           Padding(
             padding: const EdgeInsets.only(top: CcDims.gap8),
-            child: Text(l.shareDone(_received!)),
+            child: Semantics(liveRegion: true, child: Text(l.shareDone(_received!))),
           ),
       ],
       ...widget.footer,

@@ -278,32 +278,6 @@ void main() {
   });
 
   testWidgets(
-    'continue rows: one named, tappable node each; disabled ones say why',
-    (tester) async {
-      phone(tester);
-      final h = await Harness.create(tester, tracks: 1);
-      await h.pump(
-        tester,
-        const Scaffold(
-          body: ContinueSection(jamActive: false, onOutcome: _ignore),
-        ),
-        extraOverrides: [
-          continueProvider.overrideWith(() => FakeContinue(state())),
-        ],
-      );
-      final send = tester.getSemantics(
-        find.widgetWithText(ListTile, 'Continua su Pc'),
-      );
-      expect(send.label, contains('Continua su Pc'));
-      expect(send.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-      final off = tester.getSemantics(find.widgetWithText(ListTile, 'Tablet'));
-      expect(off.label, contains("Aggiorna l’app per continuare qui"));
-      expect(off.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
-      await h.dispose(tester);
-    },
-  );
-
-  testWidgets(
     'continue pill: one button with name and track, plus a named dismiss',
     (tester) async {
       phone(tester);
@@ -653,7 +627,6 @@ void main() {
   });
 }
 
-void _ignore(ContinueOutcome _, {required bool sent}) {}
 
 class _Mine extends TrustedDevicesNotifier {
   @override

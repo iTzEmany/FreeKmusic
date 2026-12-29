@@ -32,6 +32,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   late final ShareHubNotifier _hub;
   late final ManualShareModel _manual;
 
+  /// Keeps the connection and its list when the window goes from one column to two.
+  final _receive = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -53,63 +56,73 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cc = context.cc;
+    final top = <Widget>[
+      if (Platform.isWindows)
+        Container(
+          margin: const EdgeInsets.only(bottom: CcDims.gap12),
+          padding: const EdgeInsets.all(CcDims.gap12),
+          decoration: BoxDecoration(color: cc.surface1, borderRadius: BorderRadius.circular(CcDims.rCard)),
+          child: Row(
+            children: [
+              Icon(Icons.info_outline_rounded, color: cc.accentSoft),
+              const SizedBox(width: CcDims.gap12),
+              Expanded(child: Text(l.shareFirewall)),
+            ],
+          ),
+        ),
+      Text(l.shareManualIntro, style: Theme.of(context).textTheme.titleMedium),
+      if (widget.openDevices != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(onPressed: widget.openDevices, child: Text(l.shareOpenDevices)),
+        ),
+      const SizedBox(height: CcDims.gap12),
+    ];
+    final give = <Widget>[
+      ManualShare(model: _manual, initialTrackIds: widget.initialTrackIds),
+      Consumer(
+        builder: (context, ref, _) => SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.receiveFromLan),
+          subtitle: Text(l.receiveFromLanHint),
+          value: ref.watch(settingsProvider.select((s) => s.receiveFromLan)),
+          // The hub reacts to this setting (service, notification, discovery).
+          onChanged: (v) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(receiveFromLan: v)),
+        ),
+      ),
+    ];
     return Scaffold(
       appBar: CcAppBar(title: l.shareTitle),
       body: PageFrame.list(
-        child: ReceiveTab(
-          header: [
-            if (Platform.isWindows)
-              Container(
-                margin: const EdgeInsets.only(bottom: CcDims.gap12),
-                padding: const EdgeInsets.all(CcDims.gap12),
-                decoration: BoxDecoration(
-                  color: cc.surface1,
-                  borderRadius: BorderRadius.circular(CcDims.rCard),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            if (box.maxWidth < CcDims.wideBreakpoint) {
+              return ReceiveTab(key: _receive, header: top, footer: give);
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: top),
                 ),
-                child: Row(
-                  children: [
-                    Icon(Icons.info_outline_rounded, color: cc.accentSoft),
-                    const SizedBox(width: CcDims.gap12),
-                    Expanded(child: Text(l.shareFirewall)),
-                  ],
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: ReceiveTab(key: _receive)),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(CcDims.margin).withDock(context),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: give),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            Text(
-              l.shareManualIntro,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            if (widget.openDevices != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: widget.openDevices,
-                  child: Text(l.shareOpenDevices),
-                ),
-              ),
-            const SizedBox(height: CcDims.gap8),
-          ],
-          footer: [
-            const Divider(height: 32),
-            Consumer(
-              builder: (context, ref, _) => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l.receiveFromLan),
-                subtitle: Text(l.receiveFromLanHint),
-                value: ref.watch(
-                  settingsProvider.select((s) => s.receiveFromLan),
-                ),
-                // The hub reacts to this setting (service, notification, discovery).
-                onChanged: (v) => ref
-                    .read(settingsProvider.notifier)
-                    .update((s) => s.copyWith(receiveFromLan: v)),
-              ),
-            ),
-            const Divider(height: 32),
-            ManualShare(
-              model: _manual,
-              initialTrackIds: widget.initialTrackIds,
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

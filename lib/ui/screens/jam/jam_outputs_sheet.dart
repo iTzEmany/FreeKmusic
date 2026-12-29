@@ -53,7 +53,7 @@ class JamOutputsSheet extends ConsumerWidget {
             if (jam != null) ..._jamParts(context, ref, jam, s, ownId, others),
             if (speaker) ...[
               if (jam != null) const SizedBox(height: CcDims.gap16),
-              Text(l.speakerJamSection, style: theme.titleMedium),
+              Semantics(header: true, child: Text(l.speakerJamSection, style: theme.titleMedium)),
               const SpeakerOutputTiles(),
             ],
           ],
@@ -74,9 +74,19 @@ class JamOutputsSheet extends ConsumerWidget {
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
     final ctrl = ref.read(jamProvider.notifier);
+    String nameOf(String id) => id == ownId
+        ? l.jamOutputHere
+        : others.where((p) => p.id == id).map((p) => p.name).firstOrNull ?? '';
+    final playing = [for (final id in jam.outputs) nameOf(id)].where((n) => n.isNotEmpty).join(', ');
+    Widget heading(String text) => Semantics(header: true, child: Text(text, style: theme.titleMedium));
+    final latency = ref.watch(settingsProvider.select((s) => s.jamLatencyMs));
     return [
-      Text(l.jamOutput, style: theme.titleMedium),
+      heading(l.jamOutput),
       const SizedBox(height: CcDims.gap8),
+      if (playing.isNotEmpty) ...[
+        Semantics(liveRegion: true, child: Text(l.jamPlayingOn(playing), style: theme.bodyLarge)),
+        const SizedBox(height: CcDims.gap8),
+      ],
       Wrap(
         spacing: CcDims.gap8,
         runSpacing: CcDims.gap4,
@@ -95,54 +105,52 @@ class JamOutputsSheet extends ConsumerWidget {
         ],
       ),
       if (jam.synced) ...[
-        const SizedBox(height: CcDims.gap12),
+        const SizedBox(height: CcDims.gap8),
         Text(
-          s.syncErrorMs == null
-              ? l.jamSyncing
-              : l.jamSynced(s.syncErrorMs!.abs()),
+          s.syncErrorMs == null ? l.jamSyncing : l.jamSynced(s.syncErrorMs!.abs()),
           style: theme.bodyMedium?.copyWith(color: cc.textMuted),
         ),
-        Row(
-          children: [
-            IconButton(
-              tooltip: '-50 ms',
-              icon: const Icon(Icons.remove),
-              onPressed: () => ctrl.setLatencyMs(
-                ref.read(settingsProvider).jamLatencyMs - 50,
-              ),
-            ),
-            Expanded(
-              child: Text(
-                l.jamLatency(ref.watch(settingsProvider.select((s) => s.jamLatencyMs))),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            IconButton(
-              tooltip: '+50 ms',
-              icon: const Icon(Icons.add),
-              onPressed: () => ctrl.setLatencyMs(
-                ref.read(settingsProvider).jamLatencyMs + 50,
-              ),
-            ),
-          ],
-        ),
       ],
-      const SizedBox(height: CcDims.gap8),
+      const SizedBox(height: CcDims.gap16),
+      heading(l.jamVolume),
       Row(
         children: [
           const Icon(Icons.volume_down_rounded),
           Expanded(
-            child: Slider(
-              value: jam.volume.clamp(0.0, 1.0),
-              semanticFormatterCallback: (v) => '${(v * 100).round()}%',
-              // Ticks are sent silently; the error of a drag is shown once, at its end.
-              onChanged: (v) => fireAndLog(ctrl.send(JamCommand.volume(v)), 'jam volume'),
-              onChangeEnd: (v) => sendJamCommand(context, ctrl, JamCommand.volume(v)),
-            ),
+            child: MergeSemantics(child: Semantics(
+              label: playing.isEmpty ? l.jamVolume : l.jamVolumeOf(playing),
+              child: Slider(
+                value: jam.volume.clamp(0.0, 1.0),
+                semanticFormatterCallback: (v) => '${(v * 100).round()}%',
+                // Ticks are sent silently; the error of a drag is shown once, at its end.
+                onChanged: (v) => fireAndLog(ctrl.send(JamCommand.volume(v)), 'jam volume'),
+                onChangeEnd: (v) => sendJamCommand(context, ctrl, JamCommand.volume(v)),
+              ),
+            )),
           ),
           const Icon(Icons.volume_up_rounded),
         ],
       ),
+      if (jam.synced) ...[
+        const SizedBox(height: CcDims.gap8),
+        heading(l.jamDelayTitle),
+        Row(
+          children: [
+            IconButton(
+              tooltip: l.jamDelayLess,
+              icon: const Icon(Icons.remove),
+              onPressed: () => ctrl.setLatencyMs(ref.read(settingsProvider).jamLatencyMs - 50),
+            ),
+            Expanded(child: Text(l.jamDelayMs(latency), textAlign: TextAlign.center)),
+            IconButton(
+              tooltip: l.jamDelayMore,
+              icon: const Icon(Icons.add),
+              onPressed: () => ctrl.setLatencyMs(ref.read(settingsProvider).jamLatencyMs + 50),
+            ),
+          ],
+        ),
+        Text(l.jamDelayHelp, style: theme.bodySmall?.copyWith(color: cc.textMuted)),
+      ],
     ];
   }
 }

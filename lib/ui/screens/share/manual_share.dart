@@ -48,7 +48,41 @@ class ManualShareModel extends ChangeNotifier {
   }
 }
 
-/// «Fatti collegare»: serves the library (or [initialTrackIds]) behind a PIN, for a device that cannot find this one.
+/// One of the two tasks of the manual link: a titled block.
+class ShareBlock extends StatelessWidget {
+  const ShareBlock({super.key, required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: CcDims.gap12),
+    padding: const EdgeInsets.all(CcDims.gap16),
+    decoration: BoxDecoration(color: context.cc.surface1, borderRadius: BorderRadius.circular(CcDims.rCard)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+        const SizedBox(height: CcDims.gap8),
+        ...children,
+      ],
+    ),
+  );
+}
+
+/// The wait inside a button.
+class ButtonSpinner extends StatelessWidget {
+  const ButtonSpinner({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: CcDims.gap18,
+    child: CircularProgressIndicator(strokeWidth: CcDims.rBar),
+  );
+}
+
+/// «Fatti prendere»: serves the library (or [initialTrackIds]) behind a PIN, for a device that cannot find this one.
 class ManualShare extends ConsumerWidget {
   const ManualShare({super.key, required this.model, this.initialTrackIds});
 
@@ -67,27 +101,25 @@ class ManualShare extends ConsumerWidget {
     final l = context.l10n;
     return ListenableBuilder(
       listenable: model,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      builder: (context, _) => ShareBlock(
+        title: l.shareMineTitle,
         children: [
-          Text(l.shareMineTitle, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: CcDims.gap8),
           if (model.info != null)
             _Active(info: model.info!, onStop: model.stop)
           else ...[
             Text(l.shareHint),
             const SizedBox(height: CcDims.gap12),
-            FilledButton.icon(
+            FilledButton.tonalIcon(
               onPressed: model.starting ? null : () => _start(context, ref),
-              icon: const Icon(Icons.wifi_tethering),
+              icon: model.starting ? const ButtonSpinner() : const Icon(Icons.wifi_tethering),
               label: Text(l.shareStart),
             ),
             if (model.noNetwork)
               Padding(
                 padding: const EdgeInsets.only(top: CcDims.gap12),
-                child: Text(
-                  l.shareNoNetwork,
-                  style: TextStyle(color: context.cc.error),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(l.shareNoNetwork, style: TextStyle(color: context.cc.danger)),
                 ),
               ),
           ],
@@ -109,7 +141,10 @@ class _Active extends StatelessWidget {
     final url = 'http://${info.host}:${info.port}/?pin=${info.pin}';
     return Column(
       children: [
-        Text(l.shareActive, style: Theme.of(context).textTheme.titleMedium),
+        Semantics(
+          liveRegion: true,
+          child: Text(l.shareActive, style: Theme.of(context).textTheme.titleMedium),
+        ),
         const SizedBox(height: CcDims.gap12),
         Container(
           // A QR needs a light quiet zone in every theme.

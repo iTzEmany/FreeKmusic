@@ -620,7 +620,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allSongsInPlaylist => 'All tracks are already in the playlist';
 
   @override
-  String get shareTitle => 'Connect by hand with address and PIN';
+  String get shareTitle => 'Connect by hand';
 
   @override
   String get shareAll => 'Whole library';
@@ -638,7 +638,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareActive => 'Sharing is on';
 
   @override
-  String get shareAddress => 'Address (IP:port)';
+  String get shareAddress => 'Address';
 
   @override
   String get sharePin => 'PIN';
@@ -692,7 +692,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'On the same Wi-Fi, open “Connect by hand with address and PIN” on the other device and enter address and PIN.';
+      'Start here, then type address and PIN on the other device. Same Wi-Fi.';
 
   @override
   String get shareAction => 'Share';
@@ -752,9 +752,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get normalizeVolumeHint => 'Levels the tracks recorded louder';
-
-  @override
-  String get nearbyDevices => 'Nearby devices';
 
   @override
   String get searchingDevices => 'Looking for devices on the network…';
@@ -951,12 +948,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get jamSyncing => 'Synchronising…';
-
-  @override
-  String jamLatency(int ms) {
-    return 'This output’s latency: $ms ms';
-  }
+  String get jamSyncing => 'Aligning the sound…';
 
   @override
   String get renamePlaylist => 'Rename playlist';
@@ -1036,7 +1028,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String jamParticipantsCount(int n) {
-    return '$n people';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n people',
+      one: '1 person',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3103,15 +3101,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The episode is too big, or there is not enough free space.';
 
   @override
-  String get syncTitle => 'Sync playlists';
-
-  @override
   String syncAdded(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new',
-      one: '1 new',
+      other: '$count new playlists',
+      one: '1 new playlist',
     );
     return '$_temp0';
   }
@@ -3490,9 +3485,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairAction => 'Pair';
-
-  @override
-  String get trustedBadge => 'Trusted';
 
   @override
   String pairPinTitle(String name) {
@@ -7504,8 +7496,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count removed',
-      one: '1 removed',
+      other: '$count playlists removed',
+      one: '1 playlist removed',
     );
     return '$_temp0';
   }
@@ -7635,13 +7627,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncApplyRemoving(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '1 item',
-    );
-    return 'Apply and remove $_temp0';
+    return 'Apply and remove $count';
   }
 
   @override
@@ -8014,9 +8000,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get continueSection => 'Continue';
-
-  @override
   String continueOn(String name) {
     return 'Continue on $name';
   }
@@ -8027,15 +8010,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String continuePlayingThere(String title) {
-    return 'Playing: $title';
-  }
-
-  @override
-  String get continueIdle => 'idle';
-
-  @override
-  String get continueUnreachable => 'unreachable';
+  String get continueUnreachable => 'Unreachable';
 
   @override
   String get continueOutdated => 'Update the app to continue here';
@@ -8109,11 +8084,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueFailNothing => 'Nothing is playing';
-
-  @override
-  String continuePausedThere(String title) {
-    return 'Paused: $title';
-  }
 
   @override
   String continueSharingWith(String name) {
@@ -9179,23 +9149,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareManualIntro =>
-      'For when devices do not find each other. Send, Continue here, Jam and Sync are in Devices.';
+      'Only needed if the devices do not find each other';
 
   @override
   String get shareOpenDevices => 'Open Devices';
 
   @override
-  String get shareConnectTitle => 'Connect with IP and PIN';
+  String get shareConnectTitle => 'Get from another device';
 
   @override
   String get shareAddressHelp =>
-      'You see it in its “Connect by hand with address and PIN”.';
+      'Type what the other one shows in “Connect by hand”.';
 
   @override
-  String get sharePinHelp => 'It changes with every request.';
+  String get sharePinHelp => '6 digits, changes at every request.';
 
   @override
-  String get shareMineTitle => 'Let another device connect';
+  String get shareMineTitle => 'Let it be taken';
 
   @override
   String get offlineChoiceHint =>
@@ -12504,6 +12474,197 @@ class AppLocalizationsEn extends AppLocalizations {
   String daylistFewHelp(int count) {
     return 'Fewer than $count tracks in the library fit. Change the genres or moods of this slot.';
   }
+
+  @override
+  String devicesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices ready',
+      one: '1 device ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicesOffline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unreachable',
+      one: '1 unreachable',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicesStatusBoth(String ready, String offline) {
+    return '$ready, $offline';
+  }
+
+  @override
+  String get deviceOn => 'On';
+
+  @override
+  String get deviceOnPaused => 'On, paused';
+
+  @override
+  String devicePlayingNow(String title) {
+    return 'Playing “$title”';
+  }
+
+  @override
+  String get deviceNoAnswer => 'On, not answering';
+
+  @override
+  String get deviceOfflineHint =>
+      'Turn it on or bring it to the same Wi-Fi network.';
+
+  @override
+  String get devicesNotPaired => 'Nearby, not paired';
+
+  @override
+  String get devicesContinueThere => 'Continue there';
+
+  @override
+  String devicesNameAt(String name, String address) {
+    return '$name, $address';
+  }
+
+  @override
+  String devicesSendTo(String name) {
+    return 'Send to $name';
+  }
+
+  @override
+  String devicesSyncWith(String name) {
+    return 'Sync with $name';
+  }
+
+  @override
+  String devicesJamWith(String name) {
+    return 'Start a Jam with $name';
+  }
+
+  @override
+  String devicesPairWith(String name) {
+    return 'Pair $name';
+  }
+
+  @override
+  String get devicesInviteJam => 'Invite people nearby to the Jam';
+
+  @override
+  String get devicesEnterJam => 'Join a Jam with a code';
+
+  @override
+  String get shareConnecting => 'Connecting…';
+
+  @override
+  String shareConnectingTo(String host) {
+    return 'Connecting to $host.';
+  }
+
+  @override
+  String get shareSaving => 'Saving the tracks…';
+
+  @override
+  String syncHeadFrom(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks will leave “$name” on this device',
+      one: '1 track will leave “$name” on this device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncHeadMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks will leave the playlists on this device',
+      one: '1 track will leave the playlists on this device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncRemovedList(String removed, String names) {
+    return '$removed: $names';
+  }
+
+  @override
+  String syncNamedTrack(String title, String artist) {
+    return '$title, $artist';
+  }
+
+  @override
+  String jamPlayingOn(String name) {
+    return 'The Jam plays on $name';
+  }
+
+  @override
+  String get jamVolume => 'Volume';
+
+  @override
+  String jamVolumeOf(String name) {
+    return 'Volume of $name';
+  }
+
+  @override
+  String get jamDelayTitle => 'Audio delay';
+
+  @override
+  String jamDelayMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get jamDelayLess => 'Reduce the audio delay';
+
+  @override
+  String get jamDelayMore => 'Increase the audio delay';
+
+  @override
+  String get jamDelayHelp =>
+      'If you hear an echo between devices, change the delay of this output.';
+
+  @override
+  String devicesSilent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count not answering',
+      one: '1 not answering',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncAskRemoving(int count) {
+    return 'Remove $count and ask for the missing ones';
+  }
+
+  @override
+  String syncHeadPlaylists(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists will be removed from this device: $names',
+      one: '1 playlist will be removed from this device: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAskFailed =>
+      'Sync applied, but I could not ask for the missing tracks.';
+
+  @override
+  String get syncNotPaired =>
+      'The device is no longer paired: nothing changed.';
 
   @override
   String get importDiffSameLength => 'Same length';

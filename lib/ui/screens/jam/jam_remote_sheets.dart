@@ -98,7 +98,7 @@ class _JamInviteSheetState extends ConsumerState<JamInviteSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.jamInviteNearby, style: theme.titleMedium),
+            Semantics(header: true, child: Text(l.jamInviteNearby, style: theme.titleMedium)),
             const SizedBox(height: CcDims.gap8),
             Text(l.jamInviteHint, style: theme.bodyMedium),
             const SizedBox(height: CcDims.gap16),
@@ -207,7 +207,7 @@ class _JamJoinSheetState extends ConsumerState<JamJoinSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.jamEnterCode, style: Theme.of(context).textTheme.titleMedium),
+            Semantics(header: true, child: Text(l.jamEnterCode, style: Theme.of(context).textTheme.titleMedium)),
             const SizedBox(height: CcDims.gap12),
             TextField(
               controller: _code,

@@ -10,7 +10,6 @@ import '../../../services/share/continue_routes.dart' show ContinueFailure;
 import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart' show showUndoSnack;
 import '../../widgets/show_msg.dart';
-import 'peer_card.dart';
 
 /// The message of a failed handover.
 String continueFailureText(AppLocalizations l, ContinueFailure f, String name) => switch (f) {
@@ -23,113 +22,6 @@ String continueFailureText(AppLocalizations l, ContinueFailure f, String name) =
   ContinueFailure.nothingPlaying => l.continueFailNothing,
   ContinueFailure.notRestored => l.continueNotRestored,
 };
-
-/// «Continua» at the top of the devices sheet (mockup A). [onOutcome] runs after an outcome
-/// (the sheet closes); `sent` says it was a send (a take is announced by the arrival listener).
-class ContinueSection extends ConsumerStatefulWidget {
-  const ContinueSection({super.key, required this.jamActive, required this.onOutcome});
-
-  final bool jamActive;
-  final void Function(ContinueOutcome outcome, {required bool sent}) onOutcome;
-
-  @override
-  ConsumerState<ContinueSection> createState() => _ContinueSectionState();
-}
-
-class _ContinueSectionState extends ConsumerState<ContinueSection> {
-  bool _pending = false; // a tap is under way: another would only get «busy» and close the sheet
-
-  @override
-  Widget build(BuildContext context) {
-    final peers = ref.watch(continueProvider.select((s) => s.peers));
-    final locked = _pending || ref.watch(continueProvider.select((s) => s.busy));
-    final jamActive = widget.jamActive;
-    if (peers.isEmpty) return const SizedBox.shrink();
-    final l = context.l10n;
-    final cc = context.cc;
-    final ctrl = ref.read(continueProvider.notifier);
-    Future<void> go(Future<ContinueOutcome> Function() run, {required bool sent}) async {
-      if (_pending) return;
-      setState(() => _pending = true);
-      final ContinueOutcome out;
-      try {
-        out = await run();
-      } finally {
-        if (mounted) setState(() => _pending = false);
-      }
-      widget.onOutcome(out, sent: sent);
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l.continueSection, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cc.textMuted)),
-        const SizedBox(height: CcDims.gap4),
-        for (final p in peers) ...[
-          if (!p.capable || !p.reachable)
-            _Row(peer: p, title: p.name, subtitle: p.capable ? l.continueUnreachable : l.continueOutdated)
-          else ...[
-            _Row(
-              peer: p,
-              title: l.continueOn(p.name),
-              subtitle: p.nowPlaying == null ? l.continueIdle : null,
-              onTap: jamActive || locked ? null : () => go(() => ctrl.sendTo(p.id), sent: true),
-            ),
-            if (p.nowPlaying != null)
-              _Row(
-                peer: p,
-                title: l.continueFrom(p.name),
-                subtitle: p.nowPlaying!.playing
-                    ? l.continuePlayingThere(p.nowPlaying!.title)
-                    : l.continuePausedThere(p.nowPlaying!.title),
-                onTap: jamActive || locked ? null : () => go(() => ctrl.takeFrom(p.id), sent: false),
-              ),
-          ],
-        ],
-        if (jamActive)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: CcDims.gap8),
-            child: Row(
-              children: [
-                Icon(Icons.info_outline_rounded, size: 18, color: cc.textMuted),
-                const SizedBox(width: CcDims.gap8),
-                Expanded(
-                  child: Text(
-                    l.continueJamNote,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cc.textMuted),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const Divider(height: 24),
-      ],
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.peer, required this.title, this.subtitle, this.onTap});
-
-  final ContinuePeer peer;
-  final String title;
-  final String? subtitle;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cc = context.cc;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      enabled: onTap != null,
-      leading: Icon(PeerCard.platformIcon(peer.peer.platform), color: onTap == null ? cc.textMuted : cc.accent),
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: subtitle == null ? null : Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: onTap == null ? null : const Icon(Icons.arrow_forward_rounded),
-      onTap: onTap,
-    );
-  }
-}
 
 /// «In ascolto su nome · Riprendi qui»: shown on the departure while it waits (R-285).
 class ResumeHereButton extends ConsumerWidget {

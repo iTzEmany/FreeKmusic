@@ -60,6 +60,7 @@ class _PinDialogState extends State<_PinDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      scrollable: true,
       title: Text(l.pairPinTitle(widget.name)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -70,7 +71,7 @@ class _PinDialogState extends State<_PinDialog> {
             const SizedBox(height: CcDims.gap8),
             Text(
               l.pairPinWrong(widget.attemptsLeft!),
-              style: TextStyle(color: context.cc.error),
+              style: TextStyle(color: context.cc.danger),
             ),
           ],
           const SizedBox(height: CcDims.gap12),
@@ -154,6 +155,7 @@ class _PairRequestDialogState extends ConsumerState<PairRequestDialog> {
     final hub = ref.read(shareHubProvider.notifier);
     final r = widget.request;
     return AlertDialog(
+      scrollable: true,
       title: Text(l.pairRequestTitle(r.name)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -200,15 +202,22 @@ class _PairRequestDialogState extends ConsumerState<PairRequestDialog> {
 
 /// Pairs with [peer], asking for the PIN; reports the outcome in a snackbar.
 /// True when the pairing went through.
-Future<bool> pairFlow(BuildContext context, WidgetRef ref, Peer peer) async {
+/// [working] says when the other device is being waited for (not while the PIN is typed).
+Future<bool> pairFlow(BuildContext context, WidgetRef ref, Peer peer, {ValueChanged<bool>? working}) async {
   final l = context.l10n;
   String msg;
   try {
+    working?.call(true);
     final paired = await ref
         .read(shareHubProvider.notifier)
         .pairWith(
           peer,
-          (fp, left) => askPairingPin(context, peer.name, fp, left),
+          (fp, left) async {
+            working?.call(false);
+            final pin = await askPairingPin(context, peer.name, fp, left);
+            working?.call(true);
+            return pin;
+          },
         );
     if (context.mounted) showMsg(context, l.pairDone(paired.name));
     return true;

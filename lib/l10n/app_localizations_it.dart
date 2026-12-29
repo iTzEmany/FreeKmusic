@@ -620,7 +620,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get allSongsInPlaylist => 'Tutti i brani sono già nella playlist';
 
   @override
-  String get shareTitle => 'Collega a mano con indirizzo e PIN';
+  String get shareTitle => 'Collega a mano';
 
   @override
   String get shareAll => 'Tutta la libreria';
@@ -638,7 +638,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get shareActive => 'Condivisione attiva';
 
   @override
-  String get shareAddress => 'Indirizzo (IP:porta)';
+  String get shareAddress => 'Indirizzo';
 
   @override
   String get sharePin => 'PIN';
@@ -692,7 +692,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Sullo stesso Wi-Fi, sull’altro dispositivo apri «Collega a mano con indirizzo e PIN» e inserisci indirizzo e PIN.';
+      'Avvia qui, poi scrivi indirizzo e PIN sull’altro dispositivo. Stesso Wi-Fi.';
 
   @override
   String get shareAction => 'Condividi';
@@ -752,9 +752,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get normalizeVolumeHint => 'Livella i brani registrati più forti';
-
-  @override
-  String get nearbyDevices => 'Dispositivi vicini';
 
   @override
   String get searchingDevices => 'Ricerca di dispositivi sulla rete…';
@@ -951,12 +948,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get jamSyncing => 'Sincronizzazione in corso…';
-
-  @override
-  String jamLatency(int ms) {
-    return 'Latenza di questa uscita: $ms ms';
-  }
+  String get jamSyncing => 'Allineo il suono…';
 
   @override
   String get renamePlaylist => 'Rinomina playlist';
@@ -1037,7 +1029,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String jamParticipantsCount(int n) {
-    return '$n persone';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n persone',
+      one: '1 persona',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3107,15 +3105,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Episodio troppo grande o spazio libero insufficiente.';
 
   @override
-  String get syncTitle => 'Sincronizza playlist';
-
-  @override
   String syncAdded(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count nuove',
-      one: '1 nuova',
+      other: '$count playlist nuove',
+      one: '1 playlist nuova',
     );
     return '$_temp0';
   }
@@ -3198,7 +3193,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get trustedSection => 'Dispositivi abbinati';
+  String get trustedSection => 'Dispositivi associati';
 
   @override
   String trustedFingerprint(String fingerprint) {
@@ -3207,7 +3202,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String trustedPairedOn(String date) {
-    return 'Abbinato il $date';
+    return 'Associato il $date';
   }
 
   @override
@@ -3234,7 +3229,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trustedRevokeBody =>
-      'Per inviare di nuovo senza PIN dovrete abbinarvi ancora.';
+      'Per inviare di nuovo senza PIN dovrete associarvi ancora.';
 
   @override
   String get carMode => 'Modalità in auto';
@@ -3488,7 +3483,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareErrIdentity =>
-      'L’identità di questo dispositivo è cambiata: rimuovilo dai fidati e abbinalo di nuovo.';
+      'L’identità di questo dispositivo è cambiata: rimuovilo dai fidati e associalo di nuovo.';
 
   @override
   String incomingTrustedTitle(String name) {
@@ -3496,14 +3491,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get pairAction => 'Abbina';
-
-  @override
-  String get trustedBadge => 'Fidato';
+  String get pairAction => 'Associa';
 
   @override
   String pairPinTitle(String name) {
-    return 'Abbinamento con $name';
+    return 'Associazione con $name';
   }
 
   @override
@@ -3527,7 +3519,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String pairRequestTitle(String name) {
-    return '$name vuole abbinarsi';
+    return '$name vuole associarsi';
   }
 
   @override
@@ -3539,21 +3531,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String pairDone(String name) {
-    return 'Abbinato con $name';
+    return 'Associato con $name';
   }
 
   @override
   String get pairBlocked => 'Troppi tentativi sbagliati: riprova più tardi.';
 
   @override
-  String get pairRejected => 'Abbinamento rifiutato.';
+  String get pairRejected => 'Associazione rifiutata.';
 
   @override
   String get pairExpired => 'Richiesta scaduta: riprova.';
 
   @override
   String get pairFailed =>
-      'Abbinamento non riuscito. Controlla la connessione e riprova.';
+      'Associazione non riuscita. Controlla la connessione e riprova.';
 
   @override
   String get syncDevice => 'Sincronizza playlist';
@@ -3643,7 +3635,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ownFingerprintHint =>
-      'Si confronta con quella mostrata sull’altro schermo quando ci si abbina.';
+      'Si confronta con quella mostrata sull’altro schermo quando ci si associa.';
 
   @override
   String get writeTagsToFiles => 'Salva le modifiche dentro i file musicali';
@@ -7527,8 +7519,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rimosse',
-      one: '1 rimossa',
+      other: '$count playlist rimosse',
+      one: '1 playlist rimossa',
     );
     return '$_temp0';
   }
@@ -7660,13 +7652,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String syncApplyRemoving(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count elementi',
-      one: '1 elemento',
-    );
-    return 'Applica e rimuovi $_temp0';
+    return 'Applica e rimuovi $count';
   }
 
   @override
@@ -8040,9 +8026,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get continueSection => 'Continua';
-
-  @override
   String continueOn(String name) {
     return 'Continua su $name';
   }
@@ -8053,15 +8036,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String continuePlayingThere(String title) {
-    return 'In riproduzione: $title';
-  }
-
-  @override
-  String get continueIdle => 'fermo';
-
-  @override
-  String get continueUnreachable => 'non raggiungibile';
+  String get continueUnreachable => 'Non raggiungibile';
 
   @override
   String get continueOutdated => 'Aggiorna l’app per continuare qui';
@@ -8135,11 +8110,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get continueFailNothing => 'Non c’è niente in riproduzione';
-
-  @override
-  String continuePausedThere(String title) {
-    return 'In pausa: $title';
-  }
 
   @override
   String continueSharingWith(String name) {
@@ -8480,7 +8450,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get smartDeviceNone =>
-      'Nessun tuo dispositivo: in Impostazioni segna un dispositivo abbinato come tuo.';
+      'Nessun tuo dispositivo: in Impostazioni segna un dispositivo associato come tuo.';
 
   @override
   String homeYearsAgoPlay(int count) {
@@ -8529,7 +8499,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get moveSkip => 'Salta';
 
   @override
-  String get movePhasePair => 'Abbina';
+  String get movePhasePair => 'Associa';
 
   @override
   String get movePhaseCheck => 'Controlla';
@@ -8646,7 +8616,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get moveDeclined => 'Il vecchio dispositivo ha detto di no.';
 
   @override
-  String get moveRefused => 'Questi due dispositivi non sono abbinati.';
+  String get moveRefused => 'Questi due dispositivi non sono associati.';
 
   @override
   String get moveBusy => 'Un altro trasloco è già in corso.';
@@ -9156,7 +9126,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String trustedFpPaired(String fingerprint, String date) {
-    return 'Impronta $fingerprint, abbinato il $date';
+    return 'Impronta $fingerprint, associato il $date';
   }
 
   @override
@@ -9177,7 +9147,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String trustedRemoveOldBody(String date) {
-    return 'Resta solo il più recente (abbinato il $date). Per inviare di nuovo agli altri senza PIN dovrete abbinarvi ancora.';
+    return 'Resta solo il più recente (associato il $date). Per inviare di nuovo agli altri senza PIN dovrete associarvi ancora.';
   }
 
   @override
@@ -9215,23 +9185,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareManualIntro =>
-      'Per quando i dispositivi non si trovano da soli. Invia, Continua qui, Jam e Sincronizza sono in Dispositivi.';
+      'Serve solo se i dispositivi non si trovano da soli';
 
   @override
   String get shareOpenDevices => 'Apri Dispositivi';
 
   @override
-  String get shareConnectTitle => 'Collegati con IP e PIN';
+  String get shareConnectTitle => 'Prendi da un altro dispositivo';
 
   @override
   String get shareAddressHelp =>
-      'Lo vedi nel suo «Collega a mano con indirizzo e PIN».';
+      'Scrivi quello che vedi sull’altro, in «Collega a mano».';
 
   @override
-  String get sharePinHelp => 'Cambia a ogni richiesta.';
+  String get sharePinHelp => '6 cifre, cambia a ogni richiesta.';
 
   @override
-  String get shareMineTitle => 'Fatti collegare da un altro dispositivo';
+  String get shareMineTitle => 'Fatti prendere';
 
   @override
   String get offlineChoiceHint => 'Scegli come tenere questi brani senza rete';
@@ -11162,13 +11132,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsKwN11 => 'amici jam ingresso';
 
   @override
-  String get settingsKwN12 => 'impronta abbinamento verifica';
+  String get settingsKwN12 => 'impronta associazione abbinamento verifica';
 
   @override
   String get settingsKwN13 => 'nome telefono come mi vedono';
 
   @override
-  String get settingsKwN14 => 'fidati revoca abbinati';
+  String get settingsKwN14 => 'fidati revoca associati abbinati';
 
   @override
   String get settingsKwN15 => 'bloccati sblocca';
@@ -12558,6 +12528,197 @@ class AppLocalizationsIt extends AppLocalizations {
   String daylistFewHelp(int count) {
     return 'Nella libreria ce ne sono meno di $count adatti. Cambia i generi o gli umori di questa fascia.';
   }
+
+  @override
+  String devicesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dispositivi pronti',
+      one: '1 dispositivo pronto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicesOffline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non raggiungibili',
+      one: '1 non raggiungibile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicesStatusBoth(String ready, String offline) {
+    return '$ready, $offline';
+  }
+
+  @override
+  String get deviceOn => 'Acceso';
+
+  @override
+  String get deviceOnPaused => 'Acceso, in pausa';
+
+  @override
+  String devicePlayingNow(String title) {
+    return 'Sta suonando «$title»';
+  }
+
+  @override
+  String get deviceNoAnswer => 'Acceso, non risponde';
+
+  @override
+  String get deviceOfflineHint =>
+      'Accendilo o portalo sulla stessa rete Wi-Fi.';
+
+  @override
+  String get devicesNotPaired => 'Vicini, non associati';
+
+  @override
+  String get devicesContinueThere => 'Continua là';
+
+  @override
+  String devicesNameAt(String name, String address) {
+    return '$name, $address';
+  }
+
+  @override
+  String devicesSendTo(String name) {
+    return 'Invia a $name';
+  }
+
+  @override
+  String devicesSyncWith(String name) {
+    return 'Sincronizza con $name';
+  }
+
+  @override
+  String devicesJamWith(String name) {
+    return 'Avvia una Jam con $name';
+  }
+
+  @override
+  String devicesPairWith(String name) {
+    return 'Associa $name';
+  }
+
+  @override
+  String get devicesInviteJam => 'Invita chi è vicino nella Jam';
+
+  @override
+  String get devicesEnterJam => 'Entra in una Jam con un codice';
+
+  @override
+  String get shareConnecting => 'Mi collego…';
+
+  @override
+  String shareConnectingTo(String host) {
+    return 'Collegamento a $host in corso.';
+  }
+
+  @override
+  String get shareSaving => 'Salvo i brani…';
+
+  @override
+  String syncHeadFrom(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani usciranno da «$name» su questo dispositivo',
+      one: '1 brano uscirà da «$name» su questo dispositivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncHeadMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani usciranno dalle playlist di questo dispositivo',
+      one: '1 brano uscirà dalle playlist di questo dispositivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncRemovedList(String removed, String names) {
+    return '$removed: $names';
+  }
+
+  @override
+  String syncNamedTrack(String title, String artist) {
+    return '$title, $artist';
+  }
+
+  @override
+  String jamPlayingOn(String name) {
+    return 'La Jam suona su $name';
+  }
+
+  @override
+  String get jamVolume => 'Volume';
+
+  @override
+  String jamVolumeOf(String name) {
+    return 'Volume di $name';
+  }
+
+  @override
+  String get jamDelayTitle => 'Ritardo audio';
+
+  @override
+  String jamDelayMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get jamDelayLess => 'Riduci il ritardo audio';
+
+  @override
+  String get jamDelayMore => 'Aumenta il ritardo audio';
+
+  @override
+  String get jamDelayHelp =>
+      'Se senti un’eco fra i dispositivi, cambia il ritardo di questa uscita.';
+
+  @override
+  String devicesSilent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non rispondono',
+      one: '1 non risponde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncAskRemoving(int count) {
+    return 'Rimuovi $count e chiedi i mancanti';
+  }
+
+  @override
+  String syncHeadPlaylists(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlist saranno rimosse da questo dispositivo: $names',
+      one: '1 playlist sarà rimossa da questo dispositivo: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAskFailed =>
+      'Sincronizzazione applicata, ma non sono riuscito a chiedere i brani mancanti.';
+
+  @override
+  String get syncNotPaired =>
+      'Il dispositivo non è più associato: non è cambiato niente.';
 
   @override
   String get importDiffSameLength => 'Stessa durata';

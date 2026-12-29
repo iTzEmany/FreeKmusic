@@ -1144,7 +1144,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareTitle.
   ///
   /// In it, this message translates to:
-  /// **'Collega a mano con indirizzo e PIN'**
+  /// **'Collega a mano'**
   String get shareTitle;
 
   /// No description provided for @shareAll.
@@ -1180,7 +1180,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareAddress.
   ///
   /// In it, this message translates to:
-  /// **'Indirizzo (IP:porta)'**
+  /// **'Indirizzo'**
   String get shareAddress;
 
   /// No description provided for @sharePin.
@@ -1264,7 +1264,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareHint.
   ///
   /// In it, this message translates to:
-  /// **'Sullo stesso Wi-Fi, sull’altro dispositivo apri «Collega a mano con indirizzo e PIN» e inserisci indirizzo e PIN.'**
+  /// **'Avvia qui, poi scrivi indirizzo e PIN sull’altro dispositivo. Stesso Wi-Fi.'**
   String get shareHint;
 
   /// No description provided for @shareAction.
@@ -1380,12 +1380,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Livella i brani registrati più forti'**
   String get normalizeVolumeHint;
-
-  /// No description provided for @nearbyDevices.
-  ///
-  /// In it, this message translates to:
-  /// **'Dispositivi vicini'**
-  String get nearbyDevices;
 
   /// No description provided for @searchingDevices.
   ///
@@ -1720,14 +1714,8 @@ abstract class AppLocalizations {
   /// No description provided for @jamSyncing.
   ///
   /// In it, this message translates to:
-  /// **'Sincronizzazione in corso…'**
+  /// **'Allineo il suono…'**
   String get jamSyncing;
-
-  /// No description provided for @jamLatency.
-  ///
-  /// In it, this message translates to:
-  /// **'Latenza di questa uscita: {ms} ms'**
-  String jamLatency(int ms);
 
   /// No description provided for @renamePlaylist.
   ///
@@ -1864,7 +1852,7 @@ abstract class AppLocalizations {
   /// No description provided for @jamParticipantsCount.
   ///
   /// In it, this message translates to:
-  /// **'{n} persone'**
+  /// **'{n, plural, one{1 persona} other{{n} persone}}'**
   String jamParticipantsCount(int n);
 
   /// No description provided for @playingFrom.
@@ -4939,16 +4927,10 @@ abstract class AppLocalizations {
   /// **'Episodio troppo grande o spazio libero insufficiente.'**
   String get podcastErrEpisodeTooLarge;
 
-  /// No description provided for @syncTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Sincronizza playlist'**
-  String get syncTitle;
-
   /// No description provided for @syncAdded.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 nuova} other{{count} nuove}}'**
+  /// **'{count, plural, one{1 playlist nuova} other{{count} playlist nuove}}'**
   String syncAdded(int count);
 
   /// No description provided for @syncUpdated.
@@ -5026,7 +5008,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedSection.
   ///
   /// In it, this message translates to:
-  /// **'Dispositivi abbinati'**
+  /// **'Dispositivi associati'**
   String get trustedSection;
 
   /// No description provided for @trustedFingerprint.
@@ -5038,7 +5020,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedPairedOn.
   ///
   /// In it, this message translates to:
-  /// **'Abbinato il {date}'**
+  /// **'Associato il {date}'**
   String trustedPairedOn(String date);
 
   /// No description provided for @trustedAutoAccept.
@@ -5080,7 +5062,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedRevokeBody.
   ///
   /// In it, this message translates to:
-  /// **'Per inviare di nuovo senza PIN dovrete abbinarvi ancora.'**
+  /// **'Per inviare di nuovo senza PIN dovrete associarvi ancora.'**
   String get trustedRevokeBody;
 
   /// No description provided for @carMode.
@@ -5439,7 +5421,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareErrIdentity.
   ///
   /// In it, this message translates to:
-  /// **'L’identità di questo dispositivo è cambiata: rimuovilo dai fidati e abbinalo di nuovo.'**
+  /// **'L’identità di questo dispositivo è cambiata: rimuovilo dai fidati e associalo di nuovo.'**
   String get shareErrIdentity;
 
   /// No description provided for @incomingTrustedTitle.
@@ -5451,19 +5433,13 @@ abstract class AppLocalizations {
   /// No description provided for @pairAction.
   ///
   /// In it, this message translates to:
-  /// **'Abbina'**
+  /// **'Associa'**
   String get pairAction;
-
-  /// No description provided for @trustedBadge.
-  ///
-  /// In it, this message translates to:
-  /// **'Fidato'**
-  String get trustedBadge;
 
   /// No description provided for @pairPinTitle.
   ///
   /// In it, this message translates to:
-  /// **'Abbinamento con {name}'**
+  /// **'Associazione con {name}'**
   String pairPinTitle(String name);
 
   /// No description provided for @pairPinHint.
@@ -5493,7 +5469,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairRequestTitle.
   ///
   /// In it, this message translates to:
-  /// **'{name} vuole abbinarsi'**
+  /// **'{name} vuole associarsi'**
   String pairRequestTitle(String name);
 
   /// No description provided for @pairRequestBody.
@@ -5511,7 +5487,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairDone.
   ///
   /// In it, this message translates to:
-  /// **'Abbinato con {name}'**
+  /// **'Associato con {name}'**
   String pairDone(String name);
 
   /// No description provided for @pairBlocked.
@@ -5523,7 +5499,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairRejected.
   ///
   /// In it, this message translates to:
-  /// **'Abbinamento rifiutato.'**
+  /// **'Associazione rifiutata.'**
   String get pairRejected;
 
   /// No description provided for @pairExpired.
@@ -5535,7 +5511,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairFailed.
   ///
   /// In it, this message translates to:
-  /// **'Abbinamento non riuscito. Controlla la connessione e riprova.'**
+  /// **'Associazione non riuscita. Controlla la connessione e riprova.'**
   String get pairFailed;
 
   /// No description provided for @syncDevice.
@@ -5673,7 +5649,7 @@ abstract class AppLocalizations {
   /// No description provided for @ownFingerprintHint.
   ///
   /// In it, this message translates to:
-  /// **'Si confronta con quella mostrata sull’altro schermo quando ci si abbina.'**
+  /// **'Si confronta con quella mostrata sull’altro schermo quando ci si associa.'**
   String get ownFingerprintHint;
 
   /// No description provided for @writeTagsToFiles.
@@ -11881,7 +11857,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncRemoved.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 rimossa} other{{count} rimosse}}'**
+  /// **'{count, plural, one{1 playlist rimossa} other{{count} playlist rimosse}}'**
   String syncRemoved(int count);
 
   /// No description provided for @syncFavAdded.
@@ -11995,7 +11971,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncApplyRemoving.
   ///
   /// In it, this message translates to:
-  /// **'Applica e rimuovi {count, plural, one{1 elemento} other{{count} elementi}}'**
+  /// **'Applica e rimuovi {count}'**
   String syncApplyRemoving(int count);
 
   /// No description provided for @syncNotMineNote.
@@ -12478,12 +12454,6 @@ abstract class AppLocalizations {
   /// **'Playlist «{name}»'**
   String incomingPlaylist(String name);
 
-  /// No description provided for @continueSection.
-  ///
-  /// In it, this message translates to:
-  /// **'Continua'**
-  String get continueSection;
-
   /// No description provided for @continueOn.
   ///
   /// In it, this message translates to:
@@ -12496,22 +12466,10 @@ abstract class AppLocalizations {
   /// **'Continua qui da {name}'**
   String continueFrom(String name);
 
-  /// No description provided for @continuePlayingThere.
-  ///
-  /// In it, this message translates to:
-  /// **'In riproduzione: {title}'**
-  String continuePlayingThere(String title);
-
-  /// No description provided for @continueIdle.
-  ///
-  /// In it, this message translates to:
-  /// **'fermo'**
-  String get continueIdle;
-
   /// No description provided for @continueUnreachable.
   ///
   /// In it, this message translates to:
-  /// **'non raggiungibile'**
+  /// **'Non raggiungibile'**
   String get continueUnreachable;
 
   /// No description provided for @continueOutdated.
@@ -12603,12 +12561,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non c’è niente in riproduzione'**
   String get continueFailNothing;
-
-  /// No description provided for @continuePausedThere.
-  ///
-  /// In it, this message translates to:
-  /// **'In pausa: {title}'**
-  String continuePausedThere(String title);
 
   /// No description provided for @continueSharingWith.
   ///
@@ -13141,7 +13093,7 @@ abstract class AppLocalizations {
   /// No description provided for @smartDeviceNone.
   ///
   /// In it, this message translates to:
-  /// **'Nessun tuo dispositivo: in Impostazioni segna un dispositivo abbinato come tuo.'**
+  /// **'Nessun tuo dispositivo: in Impostazioni segna un dispositivo associato come tuo.'**
   String get smartDeviceNone;
 
   /// No description provided for @homeYearsAgoPlay.
@@ -13213,7 +13165,7 @@ abstract class AppLocalizations {
   /// No description provided for @movePhasePair.
   ///
   /// In it, this message translates to:
-  /// **'Abbina'**
+  /// **'Associa'**
   String get movePhasePair;
 
   /// No description provided for @movePhaseCheck.
@@ -13417,7 +13369,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveRefused.
   ///
   /// In it, this message translates to:
-  /// **'Questi due dispositivi non sono abbinati.'**
+  /// **'Questi due dispositivi non sono associati.'**
   String get moveRefused;
 
   /// No description provided for @moveBusy.
@@ -14101,7 +14053,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedFpPaired.
   ///
   /// In it, this message translates to:
-  /// **'Impronta {fingerprint}, abbinato il {date}'**
+  /// **'Impronta {fingerprint}, associato il {date}'**
   String trustedFpPaired(String fingerprint, String date);
 
   /// No description provided for @trustedRemoveOld.
@@ -14119,7 +14071,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedRemoveOldBody.
   ///
   /// In it, this message translates to:
-  /// **'Resta solo il più recente (abbinato il {date}). Per inviare di nuovo agli altri senza PIN dovrete abbinarvi ancora.'**
+  /// **'Resta solo il più recente (associato il {date}). Per inviare di nuovo agli altri senza PIN dovrete associarvi ancora.'**
   String trustedRemoveOldBody(String date);
 
   /// No description provided for @trustedRemoveOldKept.
@@ -14167,7 +14119,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareManualIntro.
   ///
   /// In it, this message translates to:
-  /// **'Per quando i dispositivi non si trovano da soli. Invia, Continua qui, Jam e Sincronizza sono in Dispositivi.'**
+  /// **'Serve solo se i dispositivi non si trovano da soli'**
   String get shareManualIntro;
 
   /// No description provided for @shareOpenDevices.
@@ -14179,25 +14131,25 @@ abstract class AppLocalizations {
   /// No description provided for @shareConnectTitle.
   ///
   /// In it, this message translates to:
-  /// **'Collegati con IP e PIN'**
+  /// **'Prendi da un altro dispositivo'**
   String get shareConnectTitle;
 
   /// No description provided for @shareAddressHelp.
   ///
   /// In it, this message translates to:
-  /// **'Lo vedi nel suo «Collega a mano con indirizzo e PIN».'**
+  /// **'Scrivi quello che vedi sull’altro, in «Collega a mano».'**
   String get shareAddressHelp;
 
   /// No description provided for @sharePinHelp.
   ///
   /// In it, this message translates to:
-  /// **'Cambia a ogni richiesta.'**
+  /// **'6 cifre, cambia a ogni richiesta.'**
   String get sharePinHelp;
 
   /// No description provided for @shareMineTitle.
   ///
   /// In it, this message translates to:
-  /// **'Fatti collegare da un altro dispositivo'**
+  /// **'Fatti prendere'**
   String get shareMineTitle;
 
   /// No description provided for @offlineChoiceHint.
@@ -17239,7 +17191,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwN12.
   ///
   /// In it, this message translates to:
-  /// **'impronta abbinamento verifica'**
+  /// **'impronta associazione abbinamento verifica'**
   String get settingsKwN12;
 
   /// No description provided for @settingsKwN13.
@@ -17251,7 +17203,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwN14.
   ///
   /// In it, this message translates to:
-  /// **'fidati revoca abbinati'**
+  /// **'fidati revoca associati abbinati'**
   String get settingsKwN14;
 
   /// No description provided for @settingsKwN15.
@@ -19413,6 +19365,228 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o gli umori di questa fascia.'**
   String daylistFewHelp(int count);
+
+  /// No description provided for @devicesReady.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 dispositivo pronto} other{{count} dispositivi pronti}}'**
+  String devicesReady(int count);
+
+  /// No description provided for @devicesOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 non raggiungibile} other{{count} non raggiungibili}}'**
+  String devicesOffline(int count);
+
+  /// No description provided for @devicesStatusBoth.
+  ///
+  /// In it, this message translates to:
+  /// **'{ready}, {offline}'**
+  String devicesStatusBoth(String ready, String offline);
+
+  /// No description provided for @deviceOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso'**
+  String get deviceOn;
+
+  /// No description provided for @deviceOnPaused.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso, in pausa'**
+  String get deviceOnPaused;
+
+  /// No description provided for @devicePlayingNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Sta suonando «{title}»'**
+  String devicePlayingNow(String title);
+
+  /// No description provided for @deviceNoAnswer.
+  ///
+  /// In it, this message translates to:
+  /// **'Acceso, non risponde'**
+  String get deviceNoAnswer;
+
+  /// No description provided for @deviceOfflineHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Accendilo o portalo sulla stessa rete Wi-Fi.'**
+  String get deviceOfflineHint;
+
+  /// No description provided for @devicesNotPaired.
+  ///
+  /// In it, this message translates to:
+  /// **'Vicini, non associati'**
+  String get devicesNotPaired;
+
+  /// No description provided for @devicesContinueThere.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua là'**
+  String get devicesContinueThere;
+
+  /// No description provided for @devicesNameAt.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}, {address}'**
+  String devicesNameAt(String name, String address);
+
+  /// No description provided for @devicesSendTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia a {name}'**
+  String devicesSendTo(String name);
+
+  /// No description provided for @devicesSyncWith.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizza con {name}'**
+  String devicesSyncWith(String name);
+
+  /// No description provided for @devicesJamWith.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvia una Jam con {name}'**
+  String devicesJamWith(String name);
+
+  /// No description provided for @devicesPairWith.
+  ///
+  /// In it, this message translates to:
+  /// **'Associa {name}'**
+  String devicesPairWith(String name);
+
+  /// No description provided for @devicesInviteJam.
+  ///
+  /// In it, this message translates to:
+  /// **'Invita chi è vicino nella Jam'**
+  String get devicesInviteJam;
+
+  /// No description provided for @devicesEnterJam.
+  ///
+  /// In it, this message translates to:
+  /// **'Entra in una Jam con un codice'**
+  String get devicesEnterJam;
+
+  /// No description provided for @shareConnecting.
+  ///
+  /// In it, this message translates to:
+  /// **'Mi collego…'**
+  String get shareConnecting;
+
+  /// No description provided for @shareConnectingTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegamento a {host} in corso.'**
+  String shareConnectingTo(String host);
+
+  /// No description provided for @shareSaving.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvo i brani…'**
+  String get shareSaving;
+
+  /// No description provided for @syncHeadFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano uscirà da «{name}» su questo dispositivo} other{{count} brani usciranno da «{name}» su questo dispositivo}}'**
+  String syncHeadFrom(int count, String name);
+
+  /// No description provided for @syncHeadMany.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano uscirà dalle playlist di questo dispositivo} other{{count} brani usciranno dalle playlist di questo dispositivo}}'**
+  String syncHeadMany(int count);
+
+  /// No description provided for @syncRemovedList.
+  ///
+  /// In it, this message translates to:
+  /// **'{removed}: {names}'**
+  String syncRemovedList(String removed, String names);
+
+  /// No description provided for @syncNamedTrack.
+  ///
+  /// In it, this message translates to:
+  /// **'{title}, {artist}'**
+  String syncNamedTrack(String title, String artist);
+
+  /// No description provided for @jamPlayingOn.
+  ///
+  /// In it, this message translates to:
+  /// **'La Jam suona su {name}'**
+  String jamPlayingOn(String name);
+
+  /// No description provided for @jamVolume.
+  ///
+  /// In it, this message translates to:
+  /// **'Volume'**
+  String get jamVolume;
+
+  /// No description provided for @jamVolumeOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Volume di {name}'**
+  String jamVolumeOf(String name);
+
+  /// No description provided for @jamDelayTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ritardo audio'**
+  String get jamDelayTitle;
+
+  /// No description provided for @jamDelayMs.
+  ///
+  /// In it, this message translates to:
+  /// **'{ms} ms'**
+  String jamDelayMs(int ms);
+
+  /// No description provided for @jamDelayLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Riduci il ritardo audio'**
+  String get jamDelayLess;
+
+  /// No description provided for @jamDelayMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Aumenta il ritardo audio'**
+  String get jamDelayMore;
+
+  /// No description provided for @jamDelayHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Se senti un’eco fra i dispositivi, cambia il ritardo di questa uscita.'**
+  String get jamDelayHelp;
+
+  /// No description provided for @devicesSilent.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 non risponde} other{{count} non rispondono}}'**
+  String devicesSilent(int count);
+
+  /// No description provided for @syncAskRemoving.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi {count} e chiedi i mancanti'**
+  String syncAskRemoving(int count);
+
+  /// No description provided for @syncHeadPlaylists.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 playlist sarà rimossa da questo dispositivo: {names}} other{{count} playlist saranno rimosse da questo dispositivo: {names}}}'**
+  String syncHeadPlaylists(int count, String names);
+
+  /// No description provided for @syncAskFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione applicata, ma non sono riuscito a chiedere i brani mancanti.'**
+  String get syncAskFailed;
+
+  /// No description provided for @syncNotPaired.
+  ///
+  /// In it, this message translates to:
+  /// **'Il dispositivo non è più associato: non è cambiato niente.'**
+  String get syncNotPaired;
 
   /// No description provided for @importDiffSameLength.
   ///

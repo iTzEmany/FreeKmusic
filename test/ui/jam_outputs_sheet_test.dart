@@ -1,4 +1,6 @@
+import 'package:codecore/providers/jam_providers.dart';
 import 'package:codecore/providers/speaker_providers.dart';
+import 'package:codecore/services/jam/jam_models.dart';
 import 'package:codecore/services/audio/bluetooth_outputs.dart';
 import 'package:codecore/services/audio/speaker_monitor.dart';
 import 'package:codecore/ui/screens/jam/jam_outputs_sheet.dart';
@@ -84,4 +86,50 @@ void main() {
     expect(m.permissionAsked, isTrue);
     await h.dispose(t);
   });
+
+  testWidgets('the sheet names the output, the volume and the two delay buttons, under headings', (t) async {
+    final h = await Harness.create(t);
+    await h.pump(t, const Scaffold(body: JamOutputsSheet()), extraOverrides: [jamProvider.overrideWith(_Jam.new)]);
+    expect(find.text('La Jam suona su Telefono di Anna'), findsOneWidget);
+    expect(t.getSemantics(find.byType(Slider)).label, contains('Volume di Telefono di Anna'));
+    expect(find.byTooltip('Riduci il ritardo audio'), findsOneWidget);
+    expect(find.byTooltip('Aumenta il ritardo audio'), findsOneWidget);
+    expect(find.textContaining('Se senti un’eco'), findsOneWidget);
+    for (final title in ['Uscita audio', 'Volume', 'Ritardo audio']) {
+      expect(t.getSemantics(find.text(title)).flagsCollection.isHeader, isTrue, reason: title);
+    }
+    await h.dispose(t);
+  });
+
+  testWidgets('one output: no delay to set', (t) async {
+    final h = await Harness.create(t);
+    await h.pump(t, const Scaffold(body: JamOutputsSheet()), extraOverrides: [jamProvider.overrideWith(_OneOutput.new)]);
+    expect(find.text('Volume'), findsOneWidget);
+    expect(find.text('Ritardo audio'), findsNothing);
+    await h.dispose(t);
+  });
+}
+
+class _OneOutput extends JamController {
+  @override
+  JamUiState build() => const JamUiState(
+    phase: JamPhase.active,
+    role: JamRole.host,
+    jam: JamState(version: 1, hostDeviceId: 'host', outputDeviceId: 'host'),
+  );
+}
+
+class _Jam extends JamController {
+  @override
+  JamUiState build() => const JamUiState(
+    phase: JamPhase.active,
+    role: JamRole.host,
+    jam: JamState(
+      version: 1,
+      hostDeviceId: 'host',
+      outputDeviceId: 'peer',
+      outputDeviceIds: ['host', 'peer'],
+      participants: [JamParticipant(id: 'peer', name: 'Telefono di Anna')],
+    ),
+  );
 }

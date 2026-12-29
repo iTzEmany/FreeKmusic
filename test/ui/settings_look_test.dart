@@ -45,7 +45,7 @@ void main() {
     final h = await _connections(t);
     final panel = find.ancestor(of: find.text('Jam sulla cassa'), matching: find.byType(SettingsGroup));
     expect(t.widget<SettingsGroup>(panel).title, isNull);
-    expect(find.text('Dispositivi abbinati'), findsOneWidget);
+    expect(find.text('Dispositivi associati'), findsOneWidget);
     await h.dispose(t);
   });
 

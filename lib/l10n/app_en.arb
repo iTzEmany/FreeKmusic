@@ -197,13 +197,13 @@
   "addSongs": "Add tracks",
   "addNSongs": "Add ({count})",
   "allSongsInPlaylist": "All tracks are already in the playlist",
-  "shareTitle": "Connect by hand with address and PIN",
+  "shareTitle": "Connect by hand",
   "shareAll": "Whole library",
   "sharePick": "Choose tracks",
   "shareStart": "Start sharing",
   "shareStop": "Stop",
   "shareActive": "Sharing is on",
-  "shareAddress": "Address (IP:port)",
+  "shareAddress": "Address",
   "sharePin": "PIN",
   "shareConnect": "Connect",
   "shareDownloadSelected": "Download selected ({count})",
@@ -217,7 +217,7 @@
   "shareErrFailed": "Transfer failed. Check the connection and try again.",
   "shareNoNetwork": "No local network found",
   "shareFirewall": "Windows may ask for firewall permission the first time.",
-  "shareHint": "On the same Wi-Fi, open “Connect by hand with address and PIN” on the other device and enter address and PIN.",
+  "shareHint": "Start here, then type address and PIN on the other device. Same Wi-Fi.",
   "shareAction": "Share",
   "shareCopied": "Text copied to the clipboard",
   "sendToDeviceMenu": "Send to a device",
@@ -237,7 +237,6 @@
   "seekPosition": "Position in the track",
   "normalizeVolume": "Same volume for every track",
   "normalizeVolumeHint": "Levels the tracks recorded louder",
-  "nearbyDevices": "Nearby devices",
   "searchingDevices": "Looking for devices on the network…",
   "noDevicesHint": "No device found. On the other device, open the app on the same network and turn on “Receive from the local network”.",
   "sendToDevice": "Send to {name}",
@@ -349,15 +348,7 @@
       }
     }
   },
-  "jamSyncing": "Synchronising…",
-  "jamLatency": "This output’s latency: {ms} ms",
-  "@jamLatency": {
-    "placeholders": {
-      "ms": {
-        "type": "int"
-      }
-    }
-  },
+  "jamSyncing": "Aligning the sound…",
   "renamePlaylist": "Rename playlist",
   "confirmRemoveFolderTitle": "Remove the folder?",
   "confirmClearCoversTitle": "Clear the cover cache?",
@@ -390,7 +381,7 @@
   "devicesJamShort": "Jam",
   "devicesSendShort": "Send",
   "devicesMore": "IP, PIN and receiving",
-  "jamParticipantsCount": "{n} people",
+  "jamParticipantsCount": "{n, plural, one{1 person} other{{n} people}}",
   "@jamParticipantsCount": {
     "placeholders": {
       "n": {
@@ -1597,8 +1588,7 @@
   "podcastErrNotFeed": "That address is not a podcast feed.",
   "podcastErrUnsupportedFormat": "Unsupported audio format.",
   "podcastErrEpisodeTooLarge": "The episode is too big, or there is not enough free space.",
-  "syncTitle": "Sync playlists",
-  "syncAdded": "{count, plural, one{1 new} other{{count} new}}",
+  "syncAdded": "{count, plural, one{1 new playlist} other{{count} new playlists}}",
   "@syncAdded": {
     "placeholders": {
       "count": {
@@ -1850,7 +1840,6 @@
     }
   },
   "pairAction": "Pair",
-  "trustedBadge": "Trusted",
   "pairPinTitle": "Pairing with {name}",
   "@pairPinTitle": {
     "placeholders": {
@@ -3708,7 +3697,7 @@
     }
   },
   "syncNow": "Sync now",
-  "syncRemoved": "{count, plural, one{1 removed} other{{count} removed}}",
+  "syncRemoved": "{count, plural, one{1 playlist removed} other{{count} playlists removed}}",
   "@syncRemoved": {
     "placeholders": {
       "count": {
@@ -3807,7 +3796,7 @@
   "syncSettingShuffleEvery": "Casuale+: how often a suggestion",
   "syncSettingCrossfade": "Crossfade length",
   "syncRemovalNote": "Some items will be removed from this device’s library. Files are never deleted.",
-  "syncApplyRemoving": "Apply and remove {count, plural, one{1 item} other{{count} items}}",
+  "syncApplyRemoving": "Apply and remove {count}",
   "@syncApplyRemoving": {
     "placeholders": {
       "count": {
@@ -4081,7 +4070,6 @@
       }
     }
   },
-  "continueSection": "Continue",
   "continueOn": "Continue on {name}",
   "@continueOn": {
     "placeholders": {
@@ -4098,16 +4086,7 @@
       }
     }
   },
-  "continuePlayingThere": "Playing: {title}",
-  "@continuePlayingThere": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "continueIdle": "idle",
-  "continueUnreachable": "unreachable",
+  "continueUnreachable": "Unreachable",
   "continueOutdated": "Update the app to continue here",
   "continueJamNote": "Leave the Jam to continue elsewhere",
   "continueListeningOn": "Listening on {name}",
@@ -4203,14 +4182,6 @@
     }
   },
   "continueFailNothing": "Nothing is playing",
-  "continuePausedThere": "Paused: {title}",
-  "@continuePausedThere": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "continueSharingWith": "Sharing tracks with {name}",
   "@continueSharingWith": {
     "placeholders": {
@@ -4863,12 +4834,12 @@
   "devicesOtherSection": "Other",
   "devicesSettingsHint": "Send, Continue here, Jam, Sync: all from there",
   "manualConnectionOn": "Receive from the local network: on",
-  "shareManualIntro": "For when devices do not find each other. Send, Continue here, Jam and Sync are in Devices.",
+  "shareManualIntro": "Only needed if the devices do not find each other",
   "shareOpenDevices": "Open Devices",
-  "shareConnectTitle": "Connect with IP and PIN",
-  "shareAddressHelp": "You see it in its “Connect by hand with address and PIN”.",
-  "sharePinHelp": "It changes with every request.",
-  "shareMineTitle": "Let another device connect",
+  "shareConnectTitle": "Get from another device",
+  "shareAddressHelp": "Type what the other one shows in “Connect by hand”.",
+  "sharePinHelp": "6 digits, changes at every request.",
+  "shareMineTitle": "Let it be taken",
   "offlineChoiceHint": "Choose how to keep these tracks without a network",
   "offlineForever": "For good",
   "offlineManaged": "Managed by the app",
@@ -6907,6 +6878,201 @@
       }
     }
   },
+  "devicesReady": "{count, plural, one{1 device ready} other{{count} devices ready}}",
+  "@devicesReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesOffline": "{count, plural, one{1 unreachable} other{{count} unreachable}}",
+  "@devicesOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesStatusBoth": "{ready}, {offline}",
+  "@devicesStatusBoth": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "offline": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceOn": "On",
+  "deviceOnPaused": "On, paused",
+  "devicePlayingNow": "Playing “{title}”",
+  "@devicePlayingNow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceNoAnswer": "On, not answering",
+  "deviceOfflineHint": "Turn it on or bring it to the same Wi-Fi network.",
+  "devicesNotPaired": "Nearby, not paired",
+  "devicesContinueThere": "Continue there",
+  "devicesNameAt": "{name}, {address}",
+  "@devicesNameAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSendTo": "Send to {name}",
+  "@devicesSendTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSyncWith": "Sync with {name}",
+  "@devicesSyncWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesJamWith": "Start a Jam with {name}",
+  "@devicesJamWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesPairWith": "Pair {name}",
+  "@devicesPairWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesInviteJam": "Invite people nearby to the Jam",
+  "devicesEnterJam": "Join a Jam with a code",
+  "shareConnecting": "Connecting…",
+  "shareConnectingTo": "Connecting to {host}.",
+  "@shareConnectingTo": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSaving": "Saving the tracks…",
+  "syncHeadFrom": "{count, plural, one{1 track will leave “{name}” on this device} other{{count} tracks will leave “{name}” on this device}}",
+  "@syncHeadFrom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncHeadMany": "{count, plural, one{1 track will leave the playlists on this device} other{{count} tracks will leave the playlists on this device}}",
+  "@syncHeadMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRemovedList": "{removed}: {names}",
+  "@syncRemovedList": {
+    "placeholders": {
+      "removed": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNamedTrack": "{title}, {artist}",
+  "@syncNamedTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "jamPlayingOn": "The Jam plays on {name}",
+  "@jamPlayingOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamVolume": "Volume",
+  "jamVolumeOf": "Volume of {name}",
+  "@jamVolumeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jamDelayTitle": "Audio delay",
+  "jamDelayMs": "{ms} ms",
+  "@jamDelayMs": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "jamDelayLess": "Reduce the audio delay",
+  "jamDelayMore": "Increase the audio delay",
+  "jamDelayHelp": "If you hear an echo between devices, change the delay of this output.",
+  "devicesSilent": "{count, plural, one{1 not answering} other{{count} not answering}}",
+  "@devicesSilent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncAskRemoving": "Remove {count} and ask for the missing ones",
+  "@syncAskRemoving": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncHeadPlaylists": "{count, plural, one{1 playlist will be removed from this device: {names}} other{{count} playlists will be removed from this device: {names}}}",
+  "@syncHeadPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAskFailed": "Sync applied, but I could not ask for the missing tracks.",
+  "syncNotPaired": "The device is no longer paired: nothing changed.",
   "importDiffSameLength": "Same length",
   "importDiffMatches": "Matches",
   "importDiffVersion": "{name} version",
