@@ -13269,4 +13269,13 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String importStatusToChoose(int n) {
+    return '$n en attente de votre choix';
+  }
+
+  @override
+  String get duplicatesDeleteNone =>
+      'Aucun fichier à supprimer : la copie conservée n’existe plus ou c’est le même fichier.';
 }

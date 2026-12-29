@@ -21,10 +21,18 @@ class FakeDaylist extends DaylistNotifier {
   Future<DaylistState?> build() async => value;
 }
 
+/// [more] (here and below) adds a paired device that does not answer and an unpaired one nearby;
+/// off by default, so the pictures of test_shots stay as they are.
 class FakeHub extends ShareHubNotifier {
+  FakeHub({this.more = false});
+  final bool more;
   @override
-  ShareHubState build() => const ShareHubState(active: true, peers: [
-        Peer(id: 'a', name: 'Pc di Anna', host: '10.0.0.2', port: 1, platform: 'linux'),
+  ShareHubState build() => ShareHubState(active: true, peers: [
+        const Peer(id: 'a', name: 'Pc di Anna', host: '10.0.0.2', port: 1, platform: 'linux'),
+        if (more) ...const [
+          Peer(id: 'c', name: 'Portatile in studio', host: '10.0.0.4', port: 1, platform: 'windows'),
+          Peer(id: 'u', name: 'Telefono di Luca', host: '10.0.0.5', port: 1, platform: 'android', tlsPort: 2),
+        ],
       ]);
   @override
   Future<void> enter() async {}
@@ -33,28 +41,40 @@ class FakeHub extends ShareHubNotifier {
 }
 
 class FakeTrusted extends TrustedDevicesNotifier {
+  FakeTrusted({this.more = false});
+  final bool more;
   @override
   TrustedDevices build() => TrustedDevices([
         const TrustedDevice(id: 'a', name: 'Pc di Anna', fingerprint: 'a1f309bc77d24e10', pairedAt: 1700000000000, mine: true),
         const TrustedDevice(id: 'b', name: 'Tablet di casa', fingerprint: 'b2f309bc77d24e10', pairedAt: 1700086400000),
+        if (more) const TrustedDevice(id: 'c', name: 'Portatile in studio', fingerprint: 'c3f309bc77d24e10', pairedAt: 1700086400000, mine: true),
       ]);
 }
 
 class FakeContinue extends ContinueController {
+  FakeContinue({this.more = false});
+  final bool more;
   @override
-  ContinueState build() => const ContinueState(peers: [
-        ContinuePeer(
+  ContinueState build() => ContinueState(peers: [
+        const ContinuePeer(
           peer: Peer(id: 'a', name: 'Pc di Anna', host: '10.0.0.2', port: 1, platform: 'linux'),
           capable: true,
           reachable: true,
           nowPlaying: ContinueNowPlaying(title: 'Instant Crush', artist: 'Daft Punk', playing: true),
         ),
-        ContinuePeer(
+        const ContinuePeer(
           peer: Peer(id: 'b', name: 'Tablet di casa', host: '10.0.0.3', port: 1, platform: 'android'),
           capable: true,
           reachable: false,
           nowPlaying: null,
         ),
+        if (more)
+          const ContinuePeer(
+            peer: Peer(id: 'c', name: 'Portatile in studio', host: '10.0.0.4', port: 1, platform: 'windows'),
+            capable: true,
+            reachable: false,
+            nowPlaying: null,
+          ),
       ], listeningOnId: null, listeningOnName: null, busy: false);
   @override
   Future<void> refresh({bool poll = false}) async {}

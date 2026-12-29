@@ -5,7 +5,9 @@ import 'package:codecore/providers/import_providers.dart';
 import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:codecore/services/online/ytdlp/download_queue.dart';
 import 'package:codecore/core/online/yt_types.dart';
+import 'package:codecore/ui/screens/import/import_banner.dart';
 import 'package:codecore/ui/screens/import/import_detail_screen.dart';
+import 'package:codecore/ui/screens/import/import_plan_screen.dart';
 import 'package:codecore/ui/screens/import/import_review_screen.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,6 +80,56 @@ void main() {
     await tester.tap(find.text('Due'));
     await tester.pumpAndSettle();
     expect(find.byType(ImportReviewScreen), findsOneWidget, reason: 'the problem row opens the remedy');
+    await h.dispose(tester);
+  });
+
+  Future<(Harness, int, int)> seedPlanned(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    final repo = ImportRepository(h.db);
+    late int pid, iid;
+    await tester.runAsync(() async {
+      pid = await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(name: 'Mood', createdAt: 0));
+      iid = await repo.create(playlistId: pid, sourceName: 'Mood', planFirst: true, rows: [
+        for (var n = 0; n < 4; n++) ImportRow(index: n, title: 'Song $n', artists: const ['Band']),
+      ]);
+      await repo.setItem(iid, 0, status: ImportItemStatus.downloaded);
+      await repo.setItem(iid, 1, status: ImportItemStatus.skipped);
+      await repo.setItem(iid, 2, status: ImportItemStatus.planned, videoId: const Value('v'));
+      await repo.setItem(iid, 3, status: ImportItemStatus.notFound);
+      await repo.setStatus(iid, ImportStatus.paused);
+    });
+    return (h, pid, iid);
+  }
+
+  testWidgets('planned rows are named and lead to Abbinamenti', (tester) async {
+    final (h, _, iid) = await seedPlanned(tester);
+    await h.pump(tester, ImportDetailScreen(importId: iid));
+    await pumpUntil(tester, () => find.textContaining('brani su').evaluate().isNotEmpty || find.textContaining('brano su').evaluate().isNotEmpty);
+    expect(find.text('1 brano su 4 pronto, 1 in attesa della tua scelta, 1 da sistemare'), findsOneWidget,
+        reason: 'the skipped song is not ready, and nothing runs: not «in pausa»');
+    expect(find.text('Sistema 1 brano'), findsOneWidget);
+    expect(find.byIcon(Icons.download_rounded), findsNothing, reason: 'not finished');
+    expect(find.byIcon(Icons.play_arrow_rounded), findsNothing, reason: 'resume would do nothing');
+    expect(find.byIcon(Icons.pause_rounded), findsNothing);
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Rivedi'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ImportPlanScreen), findsOneWidget);
+    expect(find.text('Sistema 1 brano'), findsOneWidget, reason: 'Abbinamenti says what is still to fix');
+    await tester.tap(find.text('Sistema 1 brano'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ImportReviewScreen), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('the playlist banner leads to both the planned songs and the ones to fix', (tester) async {
+    final (h, pid, _) = await seedPlanned(tester);
+    await h.pump(tester, Scaffold(body: ImportBanner(playlistId: pid)));
+    await pumpUntil(tester, () => find.text('Rivedi').evaluate().isNotEmpty);
+    expect(find.text('Sistema 1 brano'), findsOneWidget);
     await h.dispose(tester);
   });
 

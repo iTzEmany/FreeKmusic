@@ -51,6 +51,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_harness.dart';
 import 'fake_ytm.dart';
 import 'refactor_fakes.dart';
+import 'wait_until.dart';
 
 const _artist = ArtistSummary(key: 'artist', name: 'Artist', trackCount: 3, albumCount: 2);
 const _album = AlbumSummary(
@@ -130,9 +131,9 @@ DaylistState _daylist(List<Track> tracks) => DaylistState(
     );
 
 List<Override> get _devices => [
-      shareHubProvider.overrideWith(FakeHub.new),
-      trustedDevicesProvider.overrideWith(FakeTrusted.new),
-      continueProvider.overrideWith(FakeContinue.new),
+      shareHubProvider.overrideWith(() => FakeHub(more: true)),
+      trustedDevicesProvider.overrideWith(() => FakeTrusted(more: true)),
+      continueProvider.overrideWith(() => FakeContinue(more: true)),
     ];
 
 SyncPlan _syncPlan() {
@@ -147,6 +148,29 @@ SyncPlan _syncPlan() {
   );
 }
 
+/// What only shows once the screen's data is there (for a sheet: only in the sheet).
+Map<String, List<Finder>> _ready() => {
+      'album local': [find.text('Song 0')],
+      'album online': [find.text('In the Flesh?')],
+      'artist local': [find.text('Song 0')],
+      'artist online': [find.text('One More Time')],
+      'artist all songs': [find.text('Song 0')],
+      'daylist': [find.text('Song 0')],
+      'daylist settings': [find.textContaining('Una playlist da 50 brani')],
+      'import running': [find.textContaining('Brano 0')],
+      'import review': [find.textContaining('Brano 2')],
+      'import plan': [find.textContaining('Brano 0')],
+      'spotify sync': [find.text('Domenica mattina')],
+      'hidden tracks': [find.text('Song 0')],
+      'duplicates': [find.textContaining('copia.mp3')],
+      // Two providers: the hub and what each device is playing.
+      'devices sheet': [find.textContaining('Instant Crush'), find.text('Pc di Anna')],
+      'devices sheet, jam on': [find.textContaining('Tablet di Marco')],
+      'sync sheet': [find.textContaining('Viaggio al mare')],
+      'manual link': [find.text('Serve solo se i dispositivi non si trovano da soli')],
+      'jam outputs': [find.textContaining('Tablet di Marco')],
+    };
+
 /// Pumps one screen of [refactorScreens] and waits for its data. [h] has 3 tracks.
 Future<void> pumpRefactorScreen(
   WidgetTester tester,
@@ -156,13 +180,6 @@ Future<void> pumpRefactorScreen(
   CcColors colors = CcColors.notte,
 }) async {
   Future<T> db<T>(Future<T> Function() f) async => (await tester.runAsync(f)) as T;
-  Future<void> settle() async {
-    // fixed wait: the database answers on real time
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(milliseconds: 300));
-  }
-
   late final Widget page;
   var extra = <Override>[];
   void Function(BuildContext)? sheet;
@@ -226,7 +243,7 @@ Future<void> pumpRefactorScreen(
       page = ImportReviewScreen(importId: id);
     case 'import plan':
       final id = await db(() => _import(h, 0));
-      page = ImportPlanScreen(importId: id);
+      page = ImportPlanScreen(importId: id, reviewPage: (_) => const SizedBox());
     case 'spotify sync':
       await db(() => PlaylistRepository(h.db).create('In macchina'));
       page = ExportifySyncScreen(
@@ -270,10 +287,12 @@ Future<void> pumpRefactorScreen(
       throw ArgumentError(name);
   }
   await h.pump(tester, page, extraOverrides: extra, textScale: textScale, colors: colors);
-  await settle();
-  if (sheet != null) {
-    sheet(tester.element(find.byType(Scaffold).first));
-    await settle();
+  if (sheet != null) sheet(tester.element(find.byType(Scaffold).first));
+  for (final wanted in _ready()[name]!) {
+    await pumpUntil(tester, () => wanted.evaluate().isNotEmpty,
+        reason: '$name: no $wanted', step: const Duration(milliseconds: 100));
   }
-  await settle();
+  // End the sheet and page animations.
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 300));
 }

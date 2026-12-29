@@ -37,7 +37,7 @@ typedef _Case = (Widget Function(Harness, int), Override Function(_Source));
 
 final _cases = <String, _Case>{
   'proposals': ((h, id) => const ProposalsScreen(), (s) => proposalsProvider.overrideWith((ref) => s())),
-  'import plan': ((h, id) => const ImportPlanScreen(importId: 1), (s) => importItemsProvider.overrideWith((ref, i) => s<PlaylistImportItem>())),
+  'import plan': ((h, id) => ImportPlanScreen(importId: 1, reviewPage: (_) => const SizedBox()), (s) => importItemsProvider.overrideWith((ref, i) => s<PlaylistImportItem>())),
   'import review': ((h, id) => const ImportReviewScreen(importId: 1), (s) => importItemsProvider.overrideWith((ref, i) => s<PlaylistImportItem>())),
   'merged artists': ((h, id) => const MergedArtistsScreen(), (s) => mergedGroupsProvider.overrideWith((ref) => s<List<String>>())),
   'search tracks': (

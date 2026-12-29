@@ -7372,5 +7372,14 @@
         "type": "int"
       }
     }
-  }
+  },
+  "importStatusToChoose": "{n} warten auf deine Auswahl",
+  "@importStatusToChoose": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteNone": "Keine Dateien zum Löschen: Die behaltene Kopie fehlt oder ist dieselbe Datei."
 }

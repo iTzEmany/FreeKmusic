@@ -19893,6 +19893,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{n, plural, one{Niente da sincronizzare: 1 già aggiornata} other{Niente da sincronizzare: {n} già aggiornate}}'**
   String exportifySyncNothing(int n);
+
+  /// No description provided for @importStatusToChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} in attesa della tua scelta'**
+  String importStatusToChoose(int n);
+
+  /// No description provided for @duplicatesDeleteNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun file da eliminare: la copia tenuta non c’è più o è lo stesso file.'**
+  String get duplicatesDeleteNone;
 }
 
 class _AppLocalizationsDelegate

@@ -13221,4 +13221,13 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String importStatusToChoose(int n) {
+    return '$n à espera da sua escolha';
+  }
+
+  @override
+  String get duplicatesDeleteNone =>
+      'Nenhum ficheiro para eliminar: a cópia mantida já não existe ou é o mesmo ficheiro.';
 }

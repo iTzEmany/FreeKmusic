@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:codecore/data/repositories/not_duplicate_repository.dart';
 import 'package:codecore/providers/better_version_providers.dart';
 import 'package:codecore/providers/library_check_providers.dart';
@@ -11,6 +13,9 @@ import 'package:codecore/services/library/file_hasher.dart' show FileHasher;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import 'package:codecore/core/text/format_utils.dart';
+import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 /// Real time for the database and the duplicate isolate, then the animations.
 Future<void> _settle(WidgetTester t) async {
@@ -19,6 +24,31 @@ Future<void> _settle(WidgetTester t) async {
   );
   await t.pump(const Duration(milliseconds: 300));
   await t.pump(const Duration(milliseconds: 300));
+}
+
+/// Real files behind tracks 1..5 (track N is N thousand bytes long), so «delete the files too» sees them.
+Future<Directory> _realFiles(WidgetTester t, Harness h, {bool sameSize = false}) async {
+  final dir = tempDir('check_files_');
+  await t.runAsync(() async {
+    for (var id = 1; id <= 5; id++) {
+      final path = '${dir.path}/$id.mp3';
+      final size = sameSize ? 1000 : id * 1000;
+      File(path).writeAsBytesSync(List.filled(size, 0));
+      await h.db.customUpdate("UPDATE tracks SET path = '$path', size_bytes = $size WHERE id = $id");
+    }
+  });
+  return dir;
+}
+
+late Directory _dir;
+
+Future<void> _merge(WidgetTester t) async {
+  await t.ensureVisible(find.text('Unisci').first);
+  await t.pumpAndSettle();
+  await t.tap(find.text('Unisci').first);
+  await t.pump(const Duration(milliseconds: 100));
+  await _settle(t);
+  await _settle(t);
 }
 
 const _complete =
@@ -36,6 +66,7 @@ Future<Harness> _open(
   FileHasher? hash,
   double textScale = 1,
   CcColors colors = CcColors.notte,
+  bool files = false,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -47,6 +78,7 @@ Future<Harness> _open(
       await h.db.customUpdate(q);
     }
   });
+  if (files) _dir = await _realFiles(t, h, sameSize: hash != null);
   await h.pump(
     t,
     LibraryCheckScreen(initialSection: section),
@@ -258,6 +290,7 @@ void main() {
         t,
         section: LibraryCheckSection.duplicates,
         hash: (_) async => 'h',
+        files: true,
       );
       expect(_count(t, LibraryCheckSection.duplicates), '1');
       expect(find.byKey(const ValueKey('delete-files')), findsNothing);
@@ -267,9 +300,52 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
       await _settle(t);
       await _settle(t);
-      expect(find.byKey(const ValueKey('delete-files')), findsOneWidget);
+      await pumpUntil(t, () => find.byKey(const ValueKey('delete-files')).evaluate().isNotEmpty);
     },
   );
+
+  _tw('kept file gone: the button counts only what can be deleted', (t) async {
+    final h = await _open(
+      t,
+      section: LibraryCheckSection.duplicates,
+      seed: [
+        "UPDATE tracks SET title = 'Same' WHERE id IN (1, 2)",
+        "UPDATE tracks SET title = 'Twin' WHERE id IN (3, 4)",
+      ],
+      files: true,
+    );
+    final dir = _dir;
+    Future<List<int>> ids(String where) async => (await t.runAsync(
+      () async => [
+        for (final r in await h.db.customSelect('SELECT id FROM tracks WHERE $where ORDER BY id').get()) r.read<int>('id'),
+      ],
+    ))!;
+    await _merge(t);
+    final kept = (await ids('ignored = 0 AND id <= 4 AND title IN (SELECT title FROM tracks WHERE ignored = 1)')).single;
+    await t.runAsync(() => File('${dir.path}/$kept.mp3').delete());
+    await _merge(t); // the second merge looks again
+    final dropped = (await ids('ignored = 1')).where((id) => (id <= 2) != (kept <= 2)).single;
+    final label = 'Elimina anche i file (1, ${formatBytes(dropped * 1000, 'it')})';
+    await pumpUntil(t, () => find.text(label).evaluate().isNotEmpty, reason: label);
+  });
+
+  _tw('no kept file left: no button, one line says why', (t) async {
+    await _open(
+      t,
+      section: LibraryCheckSection.duplicates,
+      seed: ["UPDATE tracks SET title = 'Same' WHERE id IN (1, 2)"],
+      files: true,
+    );
+    final dir = _dir;
+    await t.runAsync(() async {
+      await File('${dir.path}/1.mp3').delete();
+      await File('${dir.path}/2.mp3').delete();
+    });
+    await _merge(t);
+    await pumpUntil(t, () => find.byKey(const ValueKey('delete-files-none')).evaluate().isNotEmpty);
+    expect(find.byKey(const ValueKey('delete-files')), findsNothing);
+    expect(find.byKey(const ValueKey('delete-files-none')), findsOneWidget);
+  });
 
   _tw('«Non sono duplicati» hides the group and stays hidden', (t) async {
     final h = await _open(

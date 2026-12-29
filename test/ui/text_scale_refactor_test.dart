@@ -29,7 +29,10 @@ void main() {
         expect(tester.takeException(), isNull);
         for (final p in tester.renderObjectList<RenderParagraph>(find.byType(RichText))) {
           final text = p.text.toPlainText();
-          if (p.didExceedMaxLines && !_cutByDesign.any(text.startsWith)) cut.add(text);
+          // softWrap: false never exceeds its lines: it is painted wider than its box.
+          final clipped = p.didExceedMaxLines ||
+              (!p.softWrap && p.getMaxIntrinsicWidth(double.infinity) > p.size.width + 0.5);
+          if (clipped && !_cutByDesign.any(text.startsWith)) cut.add(text);
         }
       }
 

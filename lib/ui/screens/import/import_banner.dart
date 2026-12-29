@@ -57,10 +57,10 @@ class ImportBanner extends ConsumerWidget {
                 // Two different pages, two different verbs (F-1937).
                 if (p.planned > 0)
                   TextButton(
-                    onPressed: () => ShellNav.open<void>(context, ImportPlanScreen(importId: p.id)),
+                    onPressed: () => ShellNav.open<void>(context, ImportPlanScreen(importId: p.id, reviewPage: (id) => ImportReviewScreen(importId: id))),
                     child: Text(l.csvImportReview),
-                  )
-                else if (p.review + p.missing > 0)
+                  ),
+                if (p.review + p.missing > 0)
                   TextButton(
                     onPressed: () => ShellNav.open<void>(context, ImportReviewScreen(importId: p.id)),
                     child: Text(l.importFixSongs(p.review + p.missing)),

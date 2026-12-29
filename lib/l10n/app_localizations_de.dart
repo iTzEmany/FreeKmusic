@@ -13077,4 +13077,13 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String importStatusToChoose(int n) {
+    return '$n warten auf deine Auswahl';
+  }
+
+  @override
+  String get duplicatesDeleteNone =>
+      'Keine Dateien zum Löschen: Die behaltene Kopie fehlt oder ist dieselbe Datei.';
 }

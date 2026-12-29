@@ -7582,5 +7582,14 @@
         "type": "int"
       }
     }
-  }
+  },
+  "importStatusToChoose": "{n} en attente de votre choix",
+  "@importStatusToChoose": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesDeleteNone": "Aucun fichier à supprimer : la copie conservée n’existe plus ou c’est le même fichier."
 }

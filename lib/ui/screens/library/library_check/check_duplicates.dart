@@ -23,15 +23,13 @@ class CheckDuplicates extends ConsumerWidget {
     const s = LibraryCheckSection.duplicates;
     final ops = ref.read(libraryCheckActionsProvider);
     final st = ref.watch(duplicateSearchProvider);
-    // Only the copies still hidden: one restored from «Brani nascosti» is not offered for deletion.
+    // Exactly what the deletion would take: a button that deletes less than it says is worse than none.
+    final files = ref.watch(deletableMergedProvider);
+    // Merged copies still hidden whose files must stay.
     final hidden = st.merged.isEmpty
         ? const <int>{}
         : {for (final t in ref.watch(hiddenTracksProvider).value ?? const []) t.id};
-    final files = [
-      for (final m in st.merged)
-        for (final d in m.dropped)
-          if (hidden.contains(d.id)) d,
-    ];
+    final none = (files.value?.isEmpty ?? false) && st.merged.any((m) => m.dropped.any((d) => hidden.contains(d.id)));
     if (st.phase == DuplicatePhase.failed) {
       return ErrorState(
         message: l.loadFailed,
@@ -52,7 +50,13 @@ class CheckDuplicates extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (files.isNotEmpty)
+        if (none)
+          Padding(
+            key: const ValueKey('delete-files-none'),
+            padding: const EdgeInsets.symmetric(horizontal: CcDims.margin, vertical: CcDims.gap8),
+            child: Text(l.duplicatesDeleteNone, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        if (files.value case final files? when files.isNotEmpty)
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(

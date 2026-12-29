@@ -13024,4 +13024,13 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String importStatusToChoose(int n) {
+    return '$n in attesa della tua scelta';
+  }
+
+  @override
+  String get duplicatesDeleteNone =>
+      'Nessun file da eliminare: la copia tenuta non c’è più o è lo stesso file.';
 }

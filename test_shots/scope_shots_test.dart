@@ -324,7 +324,7 @@ final Map<String, (_Body, bool)> _shots = {
         appBar: CcAppBar(compactTitle: true, title: settingsPageTitle(c.l10n, SettingsPage.daylist)),
         body: const SettingsPageView(SettingsPage.daylist)))), false),
   'import_intro': ((s) => _page(s, ImportIntroPage(portalMissing: () async => false)), false),
-  'import_plan': ((s) async => _page(s, ImportPlanScreen(importId: await _seedImport(s, 0))), false),
+  'import_plan': ((s) async => _page(s, ImportPlanScreen(importId: await _seedImport(s, 0), reviewPage: (id) => ImportReviewScreen(importId: id))), false),
   'import_review': ((s) async => _page(s, ImportReviewScreen(importId: await _seedImport(s, 1))), false),
   'import_detail': ((s) async {
     final id = await _seedImport(s, 2);

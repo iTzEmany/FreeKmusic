@@ -15,13 +15,16 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   late Harness h;
 
-  Future<void> open(WidgetTester tester, {required int hidden, double textScale = 1, double width = 400, String locale = 'it'}) async {
+  Future<void> open(WidgetTester tester, {required int hidden, double textScale = 1, double width = 400, String locale = 'it', List<String> seed = const []}) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     h = await Harness.create(tester, tracks: 3);
     await tester.runAsync(() => h.db.customUpdate(
         'UPDATE tracks SET ignored = 1 WHERE title IN (${[for (var i = 0; i < hidden; i++) "'Song $i'"].join(',')})'));
+    for (final q in seed) {
+      await tester.runAsync(() => h.db.customUpdate(q));
+    }
     await h.pump(tester, const HiddenTracksScreen(), textScale: textScale, locale: Locale(locale));
     await _settle(tester);
   }
@@ -54,6 +57,23 @@ void main() {
     expect(find.text('Song 0'), findsOneWidget);
     await h.dispose(tester);
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('two copies with the same title and artist say what tells them apart, text $scale', (tester) async {
+      await open(tester, hidden: 0, textScale: scale, width: 360, seed: [
+        for (final (id, path) in [(1, '/music/a/copy.mp3'), (2, '/music/b/copy.mp3'), (3, '/music/c/other.mp3')])
+          "UPDATE tracks SET ignored = 1, title = '${id == 3 ? 'Alone' : 'Twin'}', artist = 'Ada', path = '$path' WHERE id = $id",
+      ]);
+      for (final folder in ['/music/a', '/music/b']) {
+        await tester.scrollUntilVisible(find.text(folder), 200);
+        expect(tester.takeException(), isNull);
+        expect(find.bySemanticsLabel(RegExp('^Ripristina Twin, copy.mp3, $folder')), findsOneWidget);
+      }
+      expect(find.text('copy.mp3'), findsWidgets);
+      expect(find.text('other.mp3'), findsNothing, reason: 'a row that looks like no other says nothing more');
+      await h.dispose(tester);
+    });
+  }
 
   testWidgets('at 200 % text on 360 dp the row and its button fit', (tester) async {
     await open(tester, hidden: 1, textScale: 2, width: 360);
