@@ -13,6 +13,7 @@ import '../screens/now_playing/queue_sheet.dart';
 import '../theme/tokens.dart';
 import '../widgets/empty_state.dart';
 import '../../data/repositories/track_kinds.dart';
+import 'shell_layout.dart';
 
 /// 320 px column on the right: queue, lyrics or track info.
 class SidePanelView extends ConsumerStatefulWidget {
@@ -110,7 +111,7 @@ class _SidePanelViewState extends ConsumerState<SidePanelView> {
                   IconButton(
                     tooltip: l.close,
                     icon: const Icon(Icons.close_rounded),
-                    onPressed: ref.read(sidePanelProvider.notifier).close,
+                    onPressed: () => closeSidePanel(context, ref),
                   ),
                 ],
               ),

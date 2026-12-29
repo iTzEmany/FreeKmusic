@@ -96,6 +96,9 @@ class VolumeControl extends ConsumerWidget {
 
   static const _step = 0.05;
 
+  /// Scroll distance worth a whole step: just under a mouse notch (53 px on Linux, 100 on Windows).
+  static const _notch = 50.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -112,7 +115,7 @@ class VolumeControl extends ConsumerWidget {
         if (e is! PointerScrollEvent || e.scrollDelta.dy == 0) return;
         GestureBinding.instance.pointerSignalResolver.register(
           e,
-          (_) => ctl.set((ref.read(volumeProvider) - e.scrollDelta.dy.sign * _step).clamp(0.0, 1.0)),
+          (_) => ctl.set((ref.read(volumeProvider) - (e.scrollDelta.dy / _notch).clamp(-1.0, 1.0) * _step).clamp(0.0, 1.0)),
         );
       },
       child: child,

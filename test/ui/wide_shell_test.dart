@@ -67,8 +67,13 @@ void main() {
   for (final w in [400.0, 600.0, 700.0, 840.0, 900.0, 1024.0, 1280.0]) {
     testWidgets('${w.round()} px, queue open: no overflow in any tab', (t) async {
       final h = await _open(t, w, h: 480);
-      _c(t).read(sidePanelProvider.notifier).toggle(SidePanel.queue);
+      if (w >= CcDims.shellBreakpoint) {
+        await t.tap(find.byTooltip('Coda'));
+      } else {
+        _c(t).read(sidePanelProvider.notifier).toggle(SidePanel.queue);
+      }
       await _settle(t);
+      expect(find.byType(SidePanelView), w >= CcDims.shellBreakpoint ? findsOneWidget : findsNothing);
       for (final tab in NavTab.values) {
         _c(t).read(navIndexProvider.notifier).set(tab.index);
         await _settle(t);
@@ -135,7 +140,7 @@ void main() {
     await t.pump();
     final mouse = TestPointer(1, PointerDeviceKind.mouse);
     mouse.hover(t.getCenter(find.byType(VolumeControl)));
-    await t.sendEventToBinding(mouse.scroll(const Offset(0, 20)));
+    await t.sendEventToBinding(mouse.scroll(const Offset(0, 53)));
     expect(_c(t).read(volumeProvider), closeTo(0.45, 0.001));
     await t.sendKeyEvent(LogicalKeyboardKey.keyM);
     await _settle(t);
@@ -145,13 +150,12 @@ void main() {
 
   testWidgets('a covering panel closes on Back and on every way to another page', (t) async {
     final h = await _open(t, 860);
-    final panel = _c(t).read(sidePanelProvider.notifier);
     Future<void> closedBy(String way, Future<void> Function() act) async {
-      if (_c(t).read(sidePanelProvider) == SidePanel.none) panel.toggle(SidePanel.queue);
-      await _settle(t);
+      await _chord(t, LogicalKeyboardKey.keyJ);
+      expect(find.byType(SidePanelView), findsOneWidget, reason: way);
       await act();
       await _settle(t);
-      expect(_c(t).read(sidePanelProvider), SidePanel.none, reason: way);
+      expect(find.byType(SidePanelView), findsNothing, reason: way);
     }
 
     await _chord(t, LogicalKeyboardKey.digit3);
@@ -165,6 +169,82 @@ void main() {
       final nav = _c(t).read(tabNavigatorKeysProvider)[_c(t).read(navIndexProvider)].currentState!;
       nav.push(MaterialPageRoute<void>(builder: (_) => const SizedBox())).ignore();
     });
+    await h.dispose(t);
+  });
+
+  for (final w in [600.0, 720.0]) {
+    for (final playing in [false, true]) {
+      testWidgets('${w.round()} px at 200% text, track $playing: the small bar does not overflow', (t) async {
+        t.view.physicalSize = Size(w, 800);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        final hs = await Harness.create(t, tracks: 4);
+        if (playing) await t.runAsync(() => hs.handler.playQueue([QueueId(1)], 0));
+        await hs.pump(t, const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: DesktopPlayerBar())), textScale: 2);
+        await _settle(t);
+        expect(t.takeException(), isNull);
+        await hs.dispose(t);
+      });
+    }
+  }
+
+  Future<void> resize(WidgetTester t, double w) async {
+    t.view.physicalSize = Size(w, 800);
+    await _settle(t);
+  }
+
+  testWidgets('a saved docked queue without room hides, keeps the choice and comes back', (t) async {
+    t.view.physicalSize = const Size(900, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final hs = await Harness.create(t, tracks: 4);
+    await t.runAsync(() => hs.store.writeSidePanel('queue'));
+    await hs.pump(t, const AppShell());
+    await _settle(t);
+    expect(find.byType(SidePanelView), findsNothing, reason: 'startup does not cover the page');
+    expect(hs.store.readSidePanel(), 'queue');
+    await resize(t, 1280);
+    expect(find.byType(SidePanelView), findsOneWidget, reason: 'docked again');
+    await resize(t, 900);
+    expect(find.byType(SidePanelView), findsNothing, reason: 'losing room does not cover');
+    await _chord(t, LogicalKeyboardKey.keyJ);
+    expect(find.byType(SidePanelView), findsOneWidget, reason: 'asked for: covers');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _settle(t);
+    expect(find.byType(SidePanelView), findsNothing);
+    expect(hs.store.readSidePanel(), 'queue');
+    await resize(t, 1280);
+    expect(find.byType(SidePanelView), findsOneWidget);
+    await _chord(t, LogicalKeyboardKey.keyJ);
+    expect(hs.store.readSidePanel(), 'none', reason: 'closing a docked panel is a choice');
+    await hs.dispose(t);
+  });
+
+  testWidgets('a covering panel docks when room comes, and hides without covering when it goes', (t) async {
+    final h = await _open(t, 900);
+    await _chord(t, LogicalKeyboardKey.keyJ);
+    await resize(t, 1280);
+    expect(find.byType(SidePanelView), findsOneWidget);
+    await resize(t, 900);
+    expect(find.byType(SidePanelView), findsNothing);
+    expect(h.store.readSidePanel(), isNull);
+    await _chord(t, LogicalKeyboardKey.keyJ);
+    expect(find.byType(SidePanelView), findsOneWidget);
+    await h.dispose(t);
+  });
+
+  testWidgets('small wheel deltas add up in proportion, never more than 5% each', (t) async {
+    final h = await _open(t, 1280);
+    _c(t).read(volumeProvider.notifier).set(0.5);
+    await t.pump();
+    final mouse = TestPointer(1, PointerDeviceKind.mouse);
+    mouse.hover(t.getCenter(find.byType(VolumeControl)));
+    for (var i = 0; i < 10; i++) {
+      await t.sendEventToBinding(mouse.scroll(const Offset(0, 2)));
+    }
+    expect(_c(t).read(volumeProvider), closeTo(0.48, 0.001));
+    await t.sendEventToBinding(mouse.scroll(const Offset(0, -500)));
+    expect(_c(t).read(volumeProvider), closeTo(0.53, 0.001));
     await h.dispose(t);
   });
 
@@ -182,7 +262,7 @@ void main() {
     await _settle(t);
     final mouse = TestPointer(1, PointerDeviceKind.mouse);
     mouse.hover(t.getCenter(find.byType(Slider).last));
-    await t.sendEventToBinding(mouse.scroll(const Offset(0, 20)));
+    await t.sendEventToBinding(mouse.scroll(const Offset(0, 53)));
     expect(_c(t).read(volumeProvider), closeTo(0.45, 0.001));
     await h.dispose(t);
   });

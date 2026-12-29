@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +42,7 @@ import '../widgets/skip_icon.dart';
 import '../../providers/radio_providers.dart' show onAirProvider;
 import '../widgets/shuffle_button.dart';
 import 'player_bar_parts.dart';
+import 'shell_layout.dart';
 import '../widgets/marquee_text.dart';
 import '../../data/repositories/track_kinds.dart';
 
@@ -70,7 +72,8 @@ class DesktopPlayerBar extends ConsumerWidget {
         children: [
           const ContinueSuggestionPill(),
           Container(
-            height: CcDims.desktopPlayerBarHeight,
+            // The small bar's two text lines sit under the seek line: it grows with them.
+            height: CcDims.desktopPlayerBarHeight + (compact ? math.max(0, MediaQuery.textScalerOf(context).scale(32) - 32) : 0),
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: cc.surface3)),
             ),
@@ -462,10 +465,9 @@ class _Right extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
-    final panel = ref.watch(sidePanelProvider);
+    final panel = watchSidePanel(context, ref);
     // An episode has no lyrics: the same place opens its description.
     final episode = isEpisodeTrack(ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value);
-    final panelCtl = ref.read(sidePanelProvider.notifier);
     Color on(SidePanel p) => panel == p ? cc.accent : cc.textMuted;
     // Karaoke and sleep timer stay reachable from the player on a narrow window.
     final roomy = MediaQuery.sizeOf(context).width >= 900;
@@ -476,13 +478,13 @@ class _Right extends ConsumerWidget {
         IconButton(
           tooltip: episode ? l.panelEpisode : l.lyrics,
           icon: Icon(episode ? Icons.info_outline_rounded : Icons.lyrics_outlined, color: on(SidePanel.lyrics)),
-          onPressed: () => panelCtl.toggle(SidePanel.lyrics),
+          onPressed: () => toggleSidePanel(context, ref, SidePanel.lyrics),
         ),
         if (roomy) ...const [KaraokeButton(), SleepChip()],
         IconButton(
           tooltip: CatalogAction.queuePanel.label(l),
           icon: Icon(CatalogAction.queuePanel.icon, color: on(SidePanel.queue)),
-          onPressed: () => panelCtl.toggle(SidePanel.queue),
+          onPressed: () => toggleSidePanel(context, ref, SidePanel.queue),
         ),
         IconButton(
           tooltip: l.devicesTitle,

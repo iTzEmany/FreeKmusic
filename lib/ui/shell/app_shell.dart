@@ -179,7 +179,7 @@ class AppShell extends ConsumerWidget {
       ShortcutAction.reload: ref.read(reloadRequestProvider.notifier).request,
       ShortcutAction.mute: vol.toggleMute,
       ShortcutAction.queue: () => wide
-          ? ref.read(sidePanelProvider.notifier).toggle(SidePanel.queue)
+          ? toggleSidePanel(context, ref, SidePanel.queue)
           : _openQueue(context),
       ShortcutAction.home: () => goTab(NavTab.home),
       ShortcutAction.searchTab: () => goTab(NavTab.search),
@@ -211,7 +211,7 @@ class AppShell extends ConsumerWidget {
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             ref.read(previewProvider.notifier).stop()
       else if (panelOver)
-        const SingleActivator(LogicalKeyboardKey.escape): ref.read(sidePanelProvider.notifier).close,
+        const SingleActivator(LogicalKeyboardKey.escape): () => closeSidePanel(context, ref),
       },
     );
   }
@@ -395,7 +395,7 @@ class AppShell extends ConsumerWidget {
         ref,
         preview: ref.watch(previewProvider.select((p) => p.active)),
         wide: wide,
-        panelOver: wide && shellLayout(width, ref.watch(sidePanelProvider), collapsed: false).panelOver,
+        panelOver: wide && shellLayout(width, watchSidePanel(context, ref), collapsed: false).panelOver,
       );
       content = ShellKeys(
         bindings: sk.bindings,
@@ -496,7 +496,7 @@ class _WideShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mq = MediaQuery.of(context);
     final width = mq.size.width;
-    final panel = ref.watch(sidePanelProvider);
+    final panel = watchSidePanel(context, ref);
     final layout = shellLayout(width, panel, collapsed: ref.watch(sidebarCollapsedProvider));
     // A vertical hinge must not cut the sidebar: the content starts after it.
     final hinge = mq.displayFeatures
@@ -562,7 +562,7 @@ class _WideShell extends ConsumerWidget {
                             ModalBarrier(
                               color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.56),
                               semanticsLabel: context.l10n.close,
-                              onDismiss: ref.read(sidePanelProvider.notifier).close,
+                              onDismiss: () => closeSidePanel(context, ref),
                             ),
                             Align(alignment: Alignment.centerRight, child: side),
                           ],
