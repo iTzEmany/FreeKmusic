@@ -17,7 +17,8 @@ class DeviceAction {
   final bool busy;
 }
 
-/// The actions of a card in one row, or in two columns when the words would not fit.
+/// The actions of a card as outlined pills: in one row when every label has room, else two by two, or one under
+/// the other when a word would be broken.
 class DeviceActions extends StatelessWidget {
   const DeviceActions(this.actions, {super.key});
 
@@ -25,50 +26,52 @@ class DeviceActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelSmall;
-    // The widest word on screen sets the columns, so no label is ever broken in two.
-    var widest = 0.0;
+    final style = Theme.of(context).textTheme.labelLarge;
+    // Whole labels for one row; the longest word for columns, so no word is ever broken.
+    var label = 0.0, word = 0.0;
     for (final a in actions) {
       final painter = TextPainter(
         text: TextSpan(text: a.label, style: style),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
       )..layout();
-      widest = max(widest, painter.width);
+      label = max(label, painter.width);
+      word = max(word, painter.minIntrinsicWidth);
       painter.dispose();
     }
+    // Icon, gap, side padding and the outline.
+    const around = CcDims.gap18 + CcDims.gap6 + CcDims.gap8 * 2 + CcDims.gap2;
     return LayoutBuilder(
       builder: (context, box) {
-        final tile = max(widest + CcDims.gap4, CcDims.rowCover);
-        var columns = ((box.maxWidth + CcDims.gap4) / (tile + CcDims.gap4)).floor().clamp(1, actions.length);
-        if (columns == 3 && actions.length == 4) columns = 2;
-        final width = (box.maxWidth - CcDims.gap4 * (columns - 1)) / columns;
+        bool fit(int n, double text) => n * (text + around) + (n - 1) * CcDims.gap8 <= box.maxWidth;
+        final columns = fit(actions.length, label) ? actions.length : (fit(2, word) ? 2 : 1);
+        final width = (box.maxWidth - CcDims.gap8 * (columns - 1)) / columns;
+        final cc = context.cc;
         return Wrap(
-          spacing: CcDims.gap4,
-          runSpacing: CcDims.gap4,
+          spacing: CcDims.gap8,
+          runSpacing: CcDims.gap8,
           children: [
             for (final a in actions)
               SizedBox(
                 width: width,
-                child: TextButton(
+                child: OutlinedButton(
                   onPressed: a.onTap,
-                  style: TextButton.styleFrom(
-                    backgroundColor: context.cc.surface2,
-                    foregroundColor: context.cc.text,
-                    textStyle: style,
-                    minimumSize: const Size(0, CcDims.rowCover),
-                    padding: const EdgeInsets.symmetric(vertical: CcDims.gap8, horizontal: CcDims.gap2),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(CcDims.rCard)),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: cc.textFaint),
+                    minimumSize: const Size(0, CcDims.gap48),
+                    padding: const EdgeInsets.symmetric(vertical: CcDims.gap8, horizontal: CcDims.gap8),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      if (a.busy)
-                        const SizedBox.square(dimension: CcDims.gap24, child: Center(child: ButtonSpinner()))
-                      else
-                        Icon(a.icon, color: a.onTap == null ? context.cc.textMuted : context.cc.accent),
-                      const SizedBox(height: CcDims.gap2),
-                      Text(a.label, semanticsLabel: a.spoken, textAlign: TextAlign.center),
+                      SizedBox.square(
+                        dimension: CcDims.gap18,
+                        child: a.busy
+                            ? const Center(child: ButtonSpinner())
+                            : Icon(a.icon, size: CcDims.gap18, color: a.onTap == null ? cc.textMuted : cc.accent),
+                      ),
+                      const SizedBox(width: CcDims.gap6),
+                      Flexible(child: Text(a.label, semanticsLabel: a.spoken, textAlign: TextAlign.center)),
                     ],
                   ),
                 ),
@@ -158,7 +161,12 @@ class PeerCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: CcDims.gap8),
       child: DecoratedBox(
-        decoration: BoxDecoration(color: cc.surface1, borderRadius: BorderRadius.circular(CcDims.rCard)),
+        // Above the sheet's own surface; a device that is off is only outlined.
+        decoration: BoxDecoration(
+          color: on ? cc.surface2 : null,
+          border: on ? null : Border.all(color: cc.textFaint),
+          borderRadius: BorderRadius.circular(CcDims.rCard),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(CcDims.gap12),
           child: Column(
@@ -174,7 +182,7 @@ class PeerCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: CcDims.gap20,
-                    backgroundColor: cc.surface2,
+                    backgroundColor: cc.surface3,
                     child: Icon(icon, color: on ? cc.accent : cc.textMuted),
                   ),
                   const SizedBox(width: CcDims.gap12),

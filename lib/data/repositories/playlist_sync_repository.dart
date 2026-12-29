@@ -276,6 +276,7 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
       await local(),
       remote,
       resolver.resolve,
+      equalCopies: resolver.equalCopies,
       localSide: await this.side(settings: settings),
       remoteSide: SyncSide(
         favorites: side.favorites,

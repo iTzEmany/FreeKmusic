@@ -151,7 +151,12 @@ class HubSync {
     if (device == null) return 0;
     final resolver = await PlaylistSyncRepository(read(databaseProvider)).resolver();
     final ids = <int>{
-      for (final t in request.refs) ?resolver.resolve(t),
+      // Of equal copies one is enough (the lowest id).
+      for (final t in request.refs)
+        ?(resolver.resolve(t) ?? switch (resolver.equalCopies(t)) {
+          (:final ids, sure: true) => ids.first,
+          _ => null,
+        }),
     }.toList();
     if (ids.isEmpty) return 0;
     final tracks = await read(trackRepositoryProvider).getByIds(ids);

@@ -132,15 +132,19 @@ class _PairRequestDialogState extends ConsumerState<PairRequestDialog> {
     _poll = Timer.periodic(CcTiming.poll, (_) {
       if (!mounted) return;
       final st = widget.request.state;
-      if (st == PairState.expired ||
-          st == PairState.blocked ||
-          st == PairState.rejected ||
-          st == PairState.accepted) {
-        Navigator.of(context).maybePop();
+      if (st == PairState.waiting || st == PairState.pinOk) {
+        setState(() {});
         return;
       }
-      setState(() {});
+      // Only itself: with something on top it waits for a later tick, and while closing it is not current.
+      if (ModalRoute.of(context)?.isCurrent ?? false) _close();
     });
+  }
+
+  /// The one way out: after it the poll is over.
+  void _close() {
+    _poll?.cancel();
+    Navigator.pop(context);
   }
 
   @override
@@ -182,7 +186,7 @@ class _PairRequestDialogState extends ConsumerState<PairRequestDialog> {
         TextButton(
           onPressed: () {
             hub.rejectPairing(r);
-            Navigator.pop(context);
+            _close();
           },
           child: Text(l.decline),
         ),
@@ -190,7 +194,7 @@ class _PairRequestDialogState extends ConsumerState<PairRequestDialog> {
           onPressed: r.state == PairState.pinOk
               ? () {
                   hub.acceptPairing(r);
-                  Navigator.pop(context);
+                  _close();
                 }
               : null,
           child: Text(l.pairConfirm),

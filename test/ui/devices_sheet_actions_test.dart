@@ -195,7 +195,8 @@ void main() {
   testWidgets('no spinner once the service answered; a paired device that is off reads «non raggiungibile»', (t) async {
     final (h, _) = await open(t, hub: _Hub(peers: const []), trusted: true, visible: true);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.textContaining('Nessun dispositivo trovato'), findsOneWidget);
+    // The off device is listed: «no device found» would contradict it.
+    expect(find.textContaining('Nessun dispositivo trovato'), findsNothing);
     expect(find.text('Vecchio Pc'), findsOneWidget);
     expect(find.text('Non raggiungibile', findRichText: true), findsNothing);
     expect(find.textContaining('Non raggiungibile', findRichText: true), findsOneWidget);
