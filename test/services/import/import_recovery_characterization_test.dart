@@ -147,6 +147,22 @@ void main() {
     expect((await imports.get(id))!.state, ImportStatus.cancelled, reason: 'cancelled is final');
   });
 
+  test('downloading one row of a cancelled import does not bring back the rows still waiting', () async {
+    yt.songs['two'] = [topic('v2', 'Two', 'Band', 200)];
+    final id = await imports.create(
+        playlistId: await playlists.create('Mood'),
+        sourceName: 'Mood',
+        rows: [row(0, 'One', 'Band', 200), row(1, 'Two', 'Band', 200)]);
+    await imports.setItem(id, 0, status: ImportItemStatus.review);
+    await service.cancel(id);
+    await service.download(id, 0, topic('v1', 'One', 'Band', 200));
+    await service.recoverAfterRestart();
+    await idle();
+    expect(queued.map((q) => q.$2), contains(importTag(id, 0)));
+    expect(queued.map((q) => q.$2), isNot(contains(importTag(id, 1))));
+    expect((await imports.item(id, 1))!.state, ImportItemStatus.skipped);
+  });
+
   test('skip marks one row skipped and clears its candidates, never searched afterwards', () async {
     yt.songs['one'] = [topic('v1', 'One', 'Band', 200)];
     final id = await imports.create(

@@ -5,7 +5,7 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 ## Cosa c'è
 | Percorso | Contenuto |
 |---|---|
-| `fasi/` | Un file per fase (278 file): obiettivo, task, verifiche, note di deviazione. Tabella sotto. |
+| `fasi/` | Un file per fase (279 file): obiettivo, task, verifiche, note di deviazione. Tabella sotto. |
 | `13-idee-future.md` | Idee raccolte per dopo (le nuove stanno in [`../ideas.md`](../ideas.md)). |
 | `feature/` | Specifiche di feature (anche le sei della 1.9.0: azioni complete, «Continua qui», libreria e regole, offline, podcast, trasloco, con i loro mockup `mockup-*`), (requisiti R-…, rischi K-…) che hanno originato le fasi: streaming, arricchimento, riconoscimento, Jam a distanza, Jam della cassa, link e Shazam, libreria leggera, karaoke e Cerca con le classifiche (con l'analisi su Google Drive e i mockup HTML). |
 | `refactor/` | Analisi, mockup, misure e rete di sicurezza dei refactor (`ui-fluida`, `superfici-e-ricerca`, `grande-revisione` per le fasi 135-147, `giro-dicembre` per le fasi 230-239 (analisi, misure finali ed «Esito», mockup in `mockup/`), `giro-natale` per le fasi 243-258 (stessa struttura), `libreria-e-ricerca` per le fasi 259-272 (richiesta, analisi con «Esito», misure, mockup in `mockup/`), `audit-completo` per le fasi 181-229 con i suoi mockup in `mockup/`, …). |
@@ -307,3 +307,4 @@ Archivio di ciò che è chiuso. **Non si aggiorna più**; le fasi chiuse nuove s
 | 275 | [«Riprendi», «Nuove uscite», playlist](fasi/fase-275-riprendi-uscite-playlist.md) | «Riprendi» a carosello con titoli, «Nuove uscite» in primo piano, importa a pagina ed esporta a foglio |
 | 276 | [Album, artista e raccolte](fasi/fase-276-raccolte-album-artista.md) | Una testata sola con la copertina grande, il segno sulla copertina di ogni brano, artista uguale in locale e online con «Segui», «Tutti i brani» dell'artista |
 | 277 | [Daylist come le altre raccolte](fasi/fase-277-daylist.md) | Testata e righe comuni con la durata totale; caricamento, errore, fascia spenta e pochi brani distinti; ora del cambio mai tagliata; umori modificabili con TalkBack |
+| 278 | [Importazione e pulizia](fasi/fase-278-importazione-pulizia.md) | Ogni schermata dice lo stato e una sola azione: «Sistema N», una scheda per brano da scegliere, dubbi in cima, «Seleziona tutte» da Spotify; «Ripristina» con «Annulla», doppioni affiancati; un doppione ripristinato non perde più il file |

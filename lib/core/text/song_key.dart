@@ -69,15 +69,17 @@ final _versionWord = RegExp(
   caseSensitive: false,
 );
 
+/// The version markers of [title], lower case («mix» counts as «remix»).
+Set<String> mixMarkers(String title) => {
+  for (final z in _markerZone.allMatches(title))
+    for (final m in _versionWord.allMatches(z[1] ?? z[2] ?? '')) m[0]!.toLowerCase().replaceFirst(RegExp('^mix\$'), 'remix'),
+};
+
 /// True when [a] and [b] carry different mix / version markers (live, remix, acoustic...)
 /// in brackets or after a dash: the same title can then be another recording. A remaster
 /// year, «radio edit» or a word in the title («Cover Me») is not one.
 bool mixDiffers(String a, String b) {
-  Set<String> markers(String s) => {
-    for (final z in _markerZone.allMatches(s))
-      for (final m in _versionWord.allMatches(z[1] ?? z[2] ?? '')) m[0]!.toLowerCase().replaceFirst(RegExp('^mix\$'), 'remix'),
-  };
-  final x = markers(a), y = markers(b);
+  final x = mixMarkers(a), y = mixMarkers(b);
   return x.length != y.length || !x.containsAll(y);
 }
 

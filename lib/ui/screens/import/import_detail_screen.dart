@@ -5,7 +5,6 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/import_repository.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/import_providers.dart';
-import '../../../providers/online_providers.dart';
 import '../../../services/import/import_row_phase.dart';
 import '../../../services/import/playlist_import_service.dart' show ImportWait;
 import '../../../services/online/ytdlp/download_queue.dart';
@@ -17,7 +16,6 @@ import '../../widgets/empty_state.dart';
 import '../../../core/text/format_utils.dart';
 import '../../widgets/action_catalog.dart';
 import '../../widgets/keep_offline_action.dart';
-import '../../widgets/segmented_blocks.dart';
 import '../../../providers/import_labels.dart';
 import 'import_review_screen.dart';
 import '../../widgets/cc_app_bar.dart';
@@ -40,6 +38,33 @@ class ImportDetailScreen extends ConsumerStatefulWidget {
 
 class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
   _Filter _filter = _Filter.all;
+  late final List<OpenImportPage> _openPages = ref.read(openImportPagesProvider);
+  late final OpenImportPage _page = (importId: widget.importId, visible: _visible);
+
+  /// On screen: its tab shown and no route above it, in any navigator.
+  bool _visible() {
+    if (!mounted || !TickerMode.valuesOf(context).enabled) return false;
+    BuildContext? below = context;
+    while (below != null) {
+      final route = ModalRoute.of(below);
+      if (route == null) return true;
+      if (!route.isCurrent) return false;
+      below = route.navigator?.context;
+    }
+    return true;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _openPages.add(_page);
+  }
+
+  @override
+  void dispose() {
+    _openPages.remove(_page);
+    super.dispose();
+  }
 
   bool _shows(RowPhase p) => switch (_filter) {
     _Filter.all => true,
@@ -64,32 +89,16 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = ref.watch(importChainProgressProvider(widget.importId));
-    final items =
-        ref.watch(importChainItemsProvider(widget.importId)) ??
-        const <PlaylistImportItem>[];
-    final steps = ref.watch(importStepsProvider).value ?? const {};
-    final enriching = ref.watch(enrichingTracksProvider).value ?? const {};
-    final downloads = ref.watch(importDownloadsProvider);
+    final rows = ref.watch(importRowsProvider(widget.importId)).rows;
     final wait = ref.watch(importWaitProvider).value;
-    final rows = [
-      for (final i in items)
-        if (i.state != ImportItemStatus.removed)
-          (item: i, download: downloads[(i.importId, i.rowIndex)]),
-    ];
-    final phases = [
-      for (final r in rows)
-        rowPhase(
-          r.item,
-          steps: steps,
-          enriching: enriching,
-          download: r.download,
-        ),
-    ];
-    int count(bool Function(RowPhase) test) => phases.where(test).length;
+    int count(bool Function(RowPhase) test) => rows.where((r) => test(r.$2)).length;
     final shown = [
-      for (var i = 0; i < rows.length; i++)
-        if (_shows(phases[i])) (row: rows[i], phase: phases[i]),
+      for (final r in rows)
+        if (_shows(r.$2)) r,
     ];
+    final active = count((p) => p.active);
+    final problems = count((p) => p.problem);
+    final ready = count((p) => p.settled);
     final svc = ref.read(playlistImportServiceProvider);
     final unfinished = p != null && p.done < p.total;
     return Scaffold(
@@ -104,7 +113,7 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
             IconButton(
               tooltip: CatalogAction.download.label(l),
               icon: const Icon(Icons.download_rounded),
-              onPressed: () => keepOfflineIdsFlow(context, ref, [for (final r in rows) ?r.item.trackId]),
+              onPressed: () => keepOfflineIdsFlow(context, ref, [for (final r in rows) ?r.$1.trackId]),
             ),
           if (p != null && unfinished)
             IconButton(
@@ -124,34 +133,49 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
         ],
       ),
       body: PageFrame.list(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (p != null) _ChainBanner(p: p, wait: wait),
-            _FilterBlocks(
-              selected: _filter,
-              onChanged: (f) => setState(() => _filter = f),
-              total: rows.length,
-              active: count((p) => p.active),
-              problems: count((p) => p.problem),
-              done: count((p) => p.settled),
-            ),
-            Expanded(
-              child: shown.isEmpty
-                  ? EmptyState(
-                      icon: Icons.list_rounded,
-                      message: l.importRowsNone,
-                    )
-                  : ListView.builder(
-                      itemExtent: rowExtentOf(context, 64),
-                      itemCount: shown.length,
-                      itemBuilder: (_, i) => _SongRow(
-                        item: shown[i].row.item,
-                        phase: shown[i].phase,
-                        download: shown[i].row.download,
-                      ),
+        child: CustomScrollView(
+          slivers: [
+            SliverList.list(
+              children: [
+                if (p != null)
+                  _ChainStatus(
+                    p: p,
+                    wait: wait,
+                    ready: ready,
+                    total: rows.length,
+                    active: active,
+                    problems: problems,
+                    // The remedy opens on the block of the first song that needs it.
+                    onFix: () => ShellNav.open<void>(
+                      context,
+                      ImportReviewScreen(importId: rows.firstWhere((r) => r.$2.problem).$1.importId),
                     ),
+                  ),
+                _Filters(
+                  selected: _filter,
+                  onChanged: (f) => setState(() => _filter = f),
+                  total: rows.length,
+                  active: active,
+                  problems: problems,
+                  done: ready,
+                ),
+              ],
             ),
+            if (shown.isEmpty)
+              SliverToBoxAdapter(
+                child: EmptyState(icon: Icons.list_rounded, message: l.importRowsNone),
+              )
+            else
+              SliverFixedExtentList.builder(
+                itemExtent: rowExtentOf(context, 64),
+                itemCount: shown.length,
+                itemBuilder: (_, i) => _SongRow(
+                  key: ValueKey((shown[i].$1.importId, shown[i].$1.rowIndex)),
+                  item: shown[i].$1,
+                  phase: shown[i].$2,
+                ),
+              ),
+            SliverPadding(padding: EdgeInsets.only(bottom: context.dockInset)),
           ],
         ),
       ),
@@ -159,32 +183,24 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
   }
 }
 
-class _SongRow extends StatelessWidget {
-  const _SongRow({
-    required this.item,
-    required this.phase,
-    required this.download,
-  });
+/// Watches its own download only, so progress rebuilds this row alone (F-1889).
+class _SongRow extends ConsumerWidget {
+  const _SongRow({super.key, required this.item, required this.phase});
 
   final PlaylistImportItem item;
   final RowPhase phase;
-  final DownloadItem? download;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
+    final download = ref.watch(importDownloadsProvider.select((m) => m[(item.importId, item.rowIndex)]));
     final color = phase.problem
         ? cc.error
         : phase.active
         ? cc.accentSoft
         : cc.textMuted;
-    final Widget leading = _RowLeading(
-      phase: phase,
-      download: download,
-      color: color,
-    );
     return InkWell(
       // A song that needs the user opens the review of its block.
       onTap: phase.problem
@@ -197,7 +213,7 @@ class _SongRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
         child: Row(
           children: [
-            SizedBox(width: 28, child: Center(child: leading)),
+            SizedBox(width: 28, child: Center(child: _RowLeading(phase: phase, download: download, color: color))),
             const SizedBox(width: CcDims.gap12),
             Expanded(
               child: Column(
@@ -221,6 +237,7 @@ class _SongRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (phase.problem) Icon(Icons.chevron_right_rounded, color: cc.textMuted),
           ],
         ),
       ),
@@ -228,57 +245,70 @@ class _SongRow extends StatelessWidget {
   }
 }
 
-class _ChainBanner extends StatelessWidget {
-  const _ChainBanner({required this.p, required this.wait});
+/// Where the import stands, in one sentence, with the one thing to do.
+class _ChainStatus extends StatelessWidget {
+  const _ChainStatus({
+    required this.p,
+    required this.wait,
+    required this.ready,
+    required this.total,
+    required this.active,
+    required this.problems,
+    required this.onFix,
+  });
 
   final ImportProgress p;
   final ImportWait? wait;
+  final int ready, total, active, problems;
+  final VoidCallback onFix;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
+    final sentence = [
+      if (p.paused) l.importStatusPaused,
+      l.importStatusReady(ready, total),
+      if (active > 0) l.importStatusActive(active),
+      if (problems > 0) l.importStatusToFix(problems),
+    ].join(', ');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        CcDims.margin,
-        CcDims.gap4,
-        CcDims.margin,
-        CcDims.gap8,
-      ),
+      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LinearProgressIndicator(value: p.fraction),
-          const SizedBox(height: CcDims.gap8),
-          Text(
-            (p.paused
-                    ? l.csvImportBannerPaused(
-                        p.done,
-                        p.total,
-                        p.review,
-                        p.missing,
-                      )
-                    : l.csvImportBanner(p.done, p.total, p.review, p.missing)) +
-                (p.eta == null ? '' : ', ${etaLabel(l, p.eta!)}'),
-            style: theme.bodyMedium?.copyWith(color: cc.textMuted),
+          // Announced at rest only: between two songs nothing is active either.
+          Semantics(
+            container: true,
+            liveRegion: p.paused || (p.done >= p.total && active == 0),
+            child: Text(sentence, style: theme.titleMedium),
           ),
+          if (p.eta != null)
+            Text(etaLabel(l, p.eta!), style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
+          const SizedBox(height: CcDims.gap8),
+          LinearProgressIndicator(value: p.fraction, semanticsLabel: l.importCheckedBar),
           if (wait != null && !p.paused)
             Padding(
               padding: const EdgeInsets.only(top: CcDims.gap4),
-              child: Text(
-                importWaitLabel(l, wait!),
-                style: theme.bodyMedium?.copyWith(color: cc.accentSoft),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(importWaitLabel(l, wait!), style: theme.bodyMedium?.copyWith(color: cc.accentSoft)),
               ),
             ),
+          if (problems > 0) ...[
+            const SizedBox(height: CcDims.gap8),
+            FilledButton(onPressed: onFix, child: Text(l.importFixSongs(problems))),
+          ],
         ],
       ),
     );
   }
 }
 
-class _FilterBlocks extends StatelessWidget {
-  const _FilterBlocks({
+/// Text only, on as few lines as it takes (D-1141, F-1939).
+class _Filters extends StatelessWidget {
+  const _Filters({
     required this.selected,
     required this.onChanged,
     required this.total,
@@ -294,32 +324,45 @@ class _FilterBlocks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final cc = context.cc;
+    final style = Theme.of(context).textTheme.labelLarge;
+    Widget tab(_Filter f, String label) {
+      final on = f == selected;
+      return MergeSemantics(
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: InkWell(
+            onTap: () => onChanged(f),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+              padding: const EdgeInsets.symmetric(horizontal: CcDims.gap6),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: on ? cc.accent : Colors.transparent, width: 3)),
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  label,
+                  style: style?.copyWith(color: on ? cc.text : cc.textMuted, fontWeight: on ? FontWeight.w800 : null),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-      child: SegmentedBlocks<_Filter>(
-        selected: selected,
-        onChanged: onChanged,
-        items: [
-          BlockItem(
-            value: _Filter.all,
-            icon: Icons.list_rounded,
-            label: '${l.importFilterAll} ($total)',
-          ),
-          BlockItem(
-            value: _Filter.active,
-            icon: Icons.downloading_rounded,
-            label: '${l.importFilterActive} ($active)',
-          ),
-          BlockItem(
-            value: _Filter.problems,
-            icon: Icons.error_outline_rounded,
-            label: '${l.importFilterProblems} ($problems)',
-          ),
-          BlockItem(
-            value: _Filter.done,
-            icon: Icons.check_rounded,
-            label: '${l.importFilterDone} ($done)',
-          ),
+      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
+      child: Wrap(
+        spacing: CcDims.gap4,
+        children: [
+          tab(_Filter.all, '${l.importFilterAll} $total'),
+          tab(_Filter.active, '${l.importFilterActive} $active'),
+          tab(_Filter.problems, '${l.importFilterProblems} $problems'),
+          tab(_Filter.done, '${l.importFilterDone} $done'),
         ],
       ),
     );

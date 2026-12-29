@@ -1,4 +1,8 @@
+import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
+import 'package:codecore/ui/screens/cleanup/album_merge_dialog.dart';
+import 'package:codecore/ui/screens/cleanup/move_to_album_dialog.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codecore/ui/screens/library/album_detail_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,6 +142,109 @@ void main() {
     await _settle(tester);
     s = await state(tester);
     expect(s['Song 0']!.$1, 'artist|album 0');
+    await h.dispose(tester);
+  });
+
+  for (final (name, show) in <(String, Future<bool> Function(BuildContext, WidgetRef, List<Track>))>[
+    ('merge', (c, r, _) => showAlbumMergeDialog(c, r, const AlbumSummary(
+      albumKey: 'artist|album 0', title: 'Album 0', artist: 'Artist', variousArtists: false,
+      trackCount: 2, durationMs: 0, year: null, coverKey: null))),
+    ('move', (c, r, t) => showMoveToAlbumDialog(c, r, t)),
+  ]) {
+    testWidgets('the $name dialog scrolls at 200 % text with the keyboard open', (tester) async {
+      tester.view.physicalSize = const Size(360, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      h = await Harness.create(tester, tracks: 4);
+      final tracks = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+      await h.pump(
+        tester,
+        Scaffold(
+          body: Consumer(
+            builder: (c, r, _) => TextButton(onPressed: () => show(c, r, tracks), child: const Text('open')),
+          ),
+        ),
+        textScale: 2,
+      );
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+      final artist = find.byKey(ValueKey('$name-artist'));
+      final list = find.descendant(of: find.byType(AlertDialog), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(artist, 60, scrollable: list);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(artist.hitTestable(), findsOneWidget);
+      if (name == 'merge') {
+        final other = find.byKey(const ValueKey('merge-artist|album 1'));
+        await tester.scrollUntilVisible(other, 60, scrollable: list);
+        expect(tester.takeException(), isNull);
+      }
+      await h.dispose(tester);
+    });
+  }
+
+  for (final locale in ['de', 'fr']) {
+    testWidgets('360x640, 200 %, $locale: the field being typed in stays visible over the keyboard', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      h = await Harness.create(tester, tracks: 4);
+      await h.pump(
+        tester,
+        Scaffold(
+          body: Consumer(
+            builder: (c, r, _) => TextButton(
+              onPressed: () => showAlbumMergeDialog(c, r, const AlbumSummary(
+                albumKey: 'artist|album 0', title: 'Album 0', artist: 'Artist', variousArtists: false,
+                trackCount: 2, durationMs: 0, year: null, coverKey: null)),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        textScale: 2,
+        locale: Locale(locale),
+      );
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+      final list = find.descendant(of: find.byType(AlertDialog), matching: find.byType(Scrollable)).first;
+      for (final key in ['merge-title', 'merge-artist', 'merge-search']) {
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await _settle(tester);
+        final field = find.byKey(ValueKey(key));
+        await tester.scrollUntilVisible(field, 60, scrollable: list);
+        await tester.showKeyboard(field);
+        // A keyboard slides up over several frames, each a new inset.
+        for (final bottom in [200.0, 299.0, 300.0]) {
+          tester.view.viewInsets = FakeViewPadding(bottom: bottom);
+          await _settle(tester);
+        }
+        expect(tester.takeException(), isNull);
+        final shown = tester.getRect(field).intersect(tester.getRect(list));
+        expect(shown.height, greaterThanOrEqualTo(48), reason: key);
+      }
+      await h.dispose(tester);
+    });
+  }
+
+  testWidgets('a picked album stays picked after filtering, and is the one merged', (tester) async {
+    await open(tester);
+    await tester.tap(find.byTooltip('Altre azioni').first);
+    await _settle(tester);
+    await tester.tap(find.text('Unisci con…'));
+    await _settle(tester);
+    final other = find.byKey(const ValueKey('merge-artist|album 1'));
+    await tester.tap(other);
+    for (final q in ['zzz', '']) {
+      await tester.enterText(find.byKey(const ValueKey('merge-search')), q);
+      await tester.pump();
+    }
+    expect(tester.widget<CheckboxListTile>(other).value, isTrue);
+    await tester.tap(find.byKey(const ValueKey('merge-go')));
+    await until(tester, find.text('2 album uniti in «Album 0»'));
+    expect({for (final v in (await state(tester)).values) v.$1}, {'artist|album 0'});
     await h.dispose(tester);
   });
 }

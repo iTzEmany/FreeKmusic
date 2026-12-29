@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/text_utils.dart';
 import '../../../data/repositories/library_queries.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/track_ops.dart';
 import '../../../providers/library_providers.dart';
@@ -58,6 +59,9 @@ Future<bool> showAlbumMergeDialog(
   return true;
 }
 
+/// Window height left (at text scale 1) under which the merge dialog's buttons join the scroll view.
+const _crampedHeight = 240.0;
+
 class _Picked {
   const _Picked(this.keys, this.title, this.artist);
 
@@ -80,6 +84,41 @@ class _AlbumMergeDialogState extends ConsumerState<_AlbumMergeDialog> {
   final _search = TextEditingController();
   final _picked = <String>{};
   String _query = '';
+  List<AlbumSummary>? _albums;
+  List<(AlbumSummary, String)> _index = const [];
+
+  /// The albums that can be folded in, with their search text built once per list.
+  List<AlbumSummary> _others(List<AlbumSummary> all) {
+    if (!identical(all, _albums)) {
+      _albums = all;
+      _index = [
+        for (final a in all)
+          if (a.albumKey != widget.main.albumKey && a.title != null)
+            (a, normalize('${a.title} ${a.artist ?? ''}')),
+      ];
+    }
+    final q = normalize(_query);
+    return [
+      for (final (a, text) in _index)
+        if (q.isEmpty || text.contains(q)) a,
+    ];
+  }
+
+  Widget _albumTile(AppLocalizations l, AlbumSummary a) => CheckboxListTile(
+    key: ValueKey('merge-${a.albumKey}'),
+    dense: true,
+    value: _picked.contains(a.albumKey),
+    onChanged: (v) => setState(() {
+      v == true ? _picked.add(a.albumKey) : _picked.remove(a.albumKey);
+    }),
+    secondary: CoverImage(coverKey: a.coverKey, size: CcDims.rowCover),
+    title: Text(a.title ?? l.unknownAlbum, maxLines: 2, overflow: TextOverflow.ellipsis),
+    subtitle: Text(
+      a.variousArtists ? l.variousArtists : (a.artist ?? l.unknownArtist),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    ),
+  );
 
   @override
   void dispose() {
@@ -97,103 +136,87 @@ class _AlbumMergeDialogState extends ConsumerState<_AlbumMergeDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final q = normalize(_query);
-    final others = [
-      for (final a in ref.watch(albumsProvider).value ?? const <AlbumSummary>[])
-        if (a.albumKey != widget.main.albumKey &&
-            a.title != null &&
-            (q.isEmpty || normalize('${a.title} ${a.artist ?? ''}').contains(q)))
-          a,
-    ];
+    final others = _others(ref.watch(albumsProvider).value ?? const []);
     final name = widget.main.title ?? l.unknownAlbum;
+    // Little room left (large text, keyboard open): the buttons scroll too, or the field has none.
+    final media = MediaQuery.of(context);
+    final cramped = media.size.height - media.viewInsets.bottom < media.textScaler.scale(_crampedHeight);
+    final actions = [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(l.cancel),
+      ),
+      FilledButton(
+        key: const ValueKey('merge-go'),
+        onPressed: _ok
+            ? () => Navigator.pop(
+                context,
+                _Picked(_picked.toList(), _title.text.trim(), _artist.text.trim()),
+              )
+            : null,
+        child: Text(l.albumMergeAction),
+      ),
+    ];
     return AlertDialog(
-      title: Text(l.albumMergeTitle),
+      // The title scrolls with the fields: with large text and the keyboard open it would take their room.
+      insetPadding: const EdgeInsets.symmetric(horizontal: CcDims.gap16, vertical: CcDims.gap8),
+      contentPadding: const EdgeInsets.fromLTRB(CcDims.gap24, CcDims.gap12, CcDims.gap24, CcDims.gap12),
       content: SizedBox(
         width: 460,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.albumMergeIntro(name)),
-            const SizedBox(height: CcDims.gap12),
-            TextField(
-              key: const ValueKey('merge-title'),
-              controller: _title,
-              decoration: InputDecoration(labelText: l.albumFieldTitle),
-              onChanged: (_) => setState(() {}),
+        // One scroll view: the fields go away with the list, nothing is squeezed by the keyboard.
+        child: CustomScrollView(
+          shrinkWrap: true,
+          slivers: [
+            SliverList.list(
+              children: [
+                Semantics(
+                  header: true,
+                  namesRoute: true,
+                  child: Text(l.albumMergeTitle, style: Theme.of(context).textTheme.titleLarge),
+                ),
+                const SizedBox(height: CcDims.gap8),
+                Text(l.albumMergeIntro(name)),
+                const SizedBox(height: CcDims.gap12),
+                TextField(
+                  key: const ValueKey('merge-title'),
+                  controller: _title,
+                  decoration: InputDecoration(labelText: l.albumFieldTitle),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: CcDims.gap12),
+                TextField(
+                  key: const ValueKey('merge-artist'),
+                  controller: _artist,
+                  decoration: InputDecoration(labelText: l.albumFieldArtist),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const AlsoInFileTile(),
+                const SizedBox(height: CcDims.gap8),
+                TextField(
+                  key: const ValueKey('merge-search'),
+                  controller: _search,
+                  decoration: searchInputDecoration(context, hint: l.albumMergeSearch),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+              ],
             ),
-            const SizedBox(height: CcDims.gap12),
-            TextField(
-              key: const ValueKey('merge-artist'),
-              controller: _artist,
-              decoration: InputDecoration(labelText: l.albumFieldArtist),
-              onChanged: (_) => setState(() {}),
-            ),
-            const AlsoInFileTile(),
-            const SizedBox(height: CcDims.gap8),
-            TextField(
-              key: const ValueKey('merge-search'),
-              controller: _search,
-              decoration: searchInputDecoration(context, hint: l.albumMergeSearch),
-              onChanged: (v) => setState(() => _query = v),
-            ),
-            Flexible(
-              child: SizedBox(
-                height: 240,
-                child: others.isEmpty
-                    ? EmptyState(icon: Icons.album_rounded, message: l.albumMergeNone)
-                    : ListView(
-                        children: [
-                          for (final a in others)
-                            CheckboxListTile(
-                              key: ValueKey('merge-${a.albumKey}'),
-                              dense: true,
-                              value: _picked.contains(a.albumKey),
-                              onChanged: (v) => setState(() {
-                                v == true
-                                    ? _picked.add(a.albumKey)
-                                    : _picked.remove(a.albumKey);
-                              }),
-                              secondary: CoverImage(
-                                coverKey: a.coverKey,
-                                size: CcDims.rowCover,
-                              ),
-                              title: Text(
-                                a.title ?? l.unknownAlbum,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                a.variousArtists
-                                    ? l.variousArtists
-                                    : (a.artist ?? l.unknownArtist),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                      ),
+            if (others.isEmpty)
+              SliverToBoxAdapter(
+                child: EmptyState(icon: Icons.album_rounded, message: l.albumMergeNone),
+              )
+            else
+              SliverList.builder(
+                itemCount: others.length,
+                itemBuilder: (_, i) => _albumTile(l, others[i]),
               ),
-            ),
+            if (cramped)
+              SliverToBoxAdapter(
+                child: OverflowBar(alignment: MainAxisAlignment.end, spacing: CcDims.gap8, children: actions),
+              ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.cancel),
-        ),
-        FilledButton(
-          key: const ValueKey('merge-go'),
-          onPressed: _ok
-              ? () => Navigator.pop(
-                  context,
-                  _Picked(_picked.toList(), _title.text.trim(), _artist.text.trim()),
-                )
-              : null,
-          child: Text(l.albumMergeAction),
-        ),
-      ],
+      actions: cramped ? null : actions,
     );
   }
 }

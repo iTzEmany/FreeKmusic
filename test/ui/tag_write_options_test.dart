@@ -175,9 +175,9 @@ void main() {
           ),
         ],
       );
-      expect(find.text('Copie dei file prima della modifica'), findsOneWidget);
+      expect(find.text('Copie dei file'), findsOneWidget);
       expect(find.text('song.mp3'), findsOneWidget);
-      expect(find.textContaining('4,0 MB'), findsOneWidget);
+      expect(find.textContaining('4,0 MB'), findsNWidgets(2)); // the summary and the row
 
       // Cancel at the confirmation: nothing is restored.
       await tester.tap(menuButton());

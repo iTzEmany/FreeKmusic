@@ -23,7 +23,15 @@ class CheckDuplicates extends ConsumerWidget {
     const s = LibraryCheckSection.duplicates;
     final ops = ref.read(libraryCheckActionsProvider);
     final st = ref.watch(duplicateSearchProvider);
-    final files = [for (final m in st.merged) ...m.dropped];
+    // Only the copies still hidden: one restored from «Brani nascosti» is not offered for deletion.
+    final hidden = st.merged.isEmpty
+        ? const <int>{}
+        : {for (final t in ref.watch(hiddenTracksProvider).value ?? const []) t.id};
+    final files = [
+      for (final m in st.merged)
+        for (final d in m.dropped)
+          if (hidden.contains(d.id)) d,
+    ];
     if (st.phase == DuplicatePhase.failed) {
       return ErrorState(
         message: l.loadFailed,

@@ -56,6 +56,19 @@ class MergedDuplicates {
   int get bytes => dropped.fold(0, (n, e) => n + e.sizeBytes);
 }
 
+/// [DeleteReport] plus the files left alone because the library changed after the merge.
+class MergedDeleteReport extends DeleteReport {
+  MergedDeleteReport({
+    required super.deleted,
+    required super.failed,
+    required super.skipped,
+    required this.kept,
+  });
+
+  /// The song is visible again (or its row changed), or the copy kept in its place is gone.
+  final List<DupEntry> kept;
+}
+
 class DuplicateSearchState {
   const DuplicateSearchState({
     this.phase = DuplicatePhase.idle,
@@ -195,30 +208,76 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
     );
   }
 
+  /// Whether [drop]'s file may still go, by the library as it is now (the merge may be old: «Brani nascosti»
+  /// brings a copy back). Never when the song is visible, its row changed, the kept copy is not there any
+  /// more, or a visible copy of the group is that same file.
+  Future<bool> _mayDelete(MergedDuplicates m, DupEntry drop) async {
+    final tracks = ref.read(trackRepositoryProvider);
+    final row = await tracks.getById(drop.id);
+    if (row == null || !row.ignored || row.path != drop.path) return false;
+    final keeper = await tracks.getById(m.keeper.id);
+    if (keeper == null || keeper.ignored || keeper.missing || !await File(keeper.path).exists()) return false;
+    final file = await _realPath(drop.path);
+    for (final other in [m.keeper, ...m.dropped]) {
+      final t = await tracks.getById(other.id);
+      if (t != null && !t.ignored && await _realPath(t.path) == file) return false;
+    }
+    return true;
+  }
+
+  Future<String> _realPath(String path) async {
+    try {
+      return await File(path).resolveSymbolicLinks();
+    } on FileSystemException {
+      return path; // gone already
+    }
+  }
+
+  /// The files «delete the files too» would delete right now.
+  Future<List<DupEntry>> deletableFiles() async => [
+    for (final m in state.merged)
+      for (final d in m.dropped)
+        if (await _mayDelete(m, d)) d,
+  ];
+
   /// Deletes from disk the files left by the merges of this session, then
-  /// forgets their (hidden) library rows. One file failing does not stop the
-  /// others; the report says what happened to each.
-  Future<DeleteReport> deleteMergedFiles({FileDeleter? deleter}) async {
+  /// forgets their (hidden) library rows. The library is read again before each
+  /// file. One file failing does not stop the others; the report says what
+  /// happened to each.
+  Future<MergedDeleteReport> deleteMergedFiles({FileDeleter? deleter}) async {
     final deleted = <DupEntry>[];
     final failed = <DupEntry, String>{};
     final skipped = <DupEntry>[];
+    final kept = <DupEntry>[];
+    final owner = <DupEntry, MergedDuplicates>{};
     final use = deleter ?? ref.read(duplicateDeleterProvider);
     for (final m in state.merged) {
-      final r = use == null
-          ? await deleteDuplicateFiles(m.keeper, m.dropped)
-          : await deleteDuplicateFiles(m.keeper, m.dropped, deleter: use);
-      deleted.addAll(r.deleted);
-      failed.addAll(r.failed);
-      skipped.addAll(r.skipped);
+      for (final d in m.dropped) {
+        owner[d] = m;
+        if (!await _mayDelete(m, d)) {
+          kept.add(d);
+          continue;
+        }
+        final r = use == null
+            ? await deleteDuplicateFiles(m.keeper, [d])
+            : await deleteDuplicateFiles(m.keeper, [d], deleter: use);
+        deleted.addAll(r.deleted);
+        failed.addAll(r.failed);
+        skipped.addAll(r.skipped);
+      }
     }
     final platform = ref.read(duplicatePlatformDeleterProvider);
-    if (platform != null && failed.isNotEmpty) {
+    final retry = [
+      for (final d in failed.keys)
+        if (await _mayDelete(owner[d]!, d)) d,
+    ];
+    if (platform != null && retry.isNotEmpty) {
       try {
-        await platform([for (final d in failed.keys) d.path]);
+        await platform([for (final d in retry) d.path]);
       } on Object catch (e, st) {
         AppLog.w('platform delete of duplicates failed', e, st);
       }
-      for (final d in failed.keys.toList()) {
+      for (final d in retry) {
         if (!await File(d.path).exists()) {
           failed.remove(d);
           deleted.add(d);
@@ -230,7 +289,7 @@ class DuplicateSearchNotifier extends Notifier<DuplicateSearchState> {
       await tracks.deleteTrack(d.id);
     }
     state = state.copyWith(merged: const []);
-    return DeleteReport(deleted: deleted, failed: failed, skipped: skipped);
+    return MergedDeleteReport(deleted: deleted, failed: failed, skipped: skipped, kept: kept);
   }
 }
 

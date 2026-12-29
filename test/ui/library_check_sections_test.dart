@@ -3,6 +3,9 @@ import 'package:codecore/providers/better_version_providers.dart';
 import 'package:codecore/providers/library_check_providers.dart';
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/providers/duplicate_providers.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/ui/theme/tokens.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:codecore/services/library/file_hasher.dart' show FileHasher;
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +34,8 @@ Future<Harness> _open(
   Size size = const Size(400, 900),
   bool better = false,
   FileHasher? hash,
+  double textScale = 1,
+  CcColors colors = CcColors.notte,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -45,6 +50,8 @@ Future<Harness> _open(
   await h.pump(
     t,
     LibraryCheckScreen(initialSection: section),
+    textScale: textScale,
+    colors: colors,
     extraOverrides: [
       if (better) betterVersionAvailableProvider.overrideWithValue(true),
       duplicateHasherProvider.overrideWithValue(
@@ -297,6 +304,98 @@ void main() {
     await _settle(t);
     expect(_body(LibraryCheckSection.duplicates), findsOneWidget);
     expect(_body(LibraryCheckSection.missingTags), findsNothing);
+  });
+
+  _tw('«Non trovati» is red only above zero', (t) async {
+    await _open(t, seed: ["UPDATE tracks SET missing = 1 WHERE title = 'Song 1'"]);
+    final h = _h!;
+    Color? title() => t.widget<Text>(find.text('Non trovati')).style?.color;
+    final error = t.element(find.text('Non trovati')).cc.error;
+    expect(title(), error);
+    await t.runAsync(() => h.db.customUpdate('UPDATE tracks SET missing = 0', updates: {h.db.tracks}));
+    ProviderScope.containerOf(t.element(find.byType(LibraryCheckScreen))).read(libraryCheckActionsProvider).refresh();
+    await _settle(t);
+    expect(_count(t, LibraryCheckSection.missing), '0');
+    expect(title(), isNot(error));
+  });
+
+  _tw('duplicates side by side: «Tieni questo» changes the copy that stays', (t) async {
+    await _open(
+      t,
+      section: LibraryCheckSection.duplicates,
+      seed: ["UPDATE tracks SET title = 'Same' WHERE id IN (1, 2)"],
+    );
+    Finder card(int id) => find.byKey(ValueKey('dup-member-$id'));
+    Finder has(int id, String text) => find.descendant(of: card(id), matching: find.text(text));
+    expect(t.getTopLeft(card(1)).dy, t.getTopLeft(card(2)).dy);
+    final kept = has(1, 'Si tiene').evaluate().isNotEmpty ? 1 : 2;
+    final other = 3 - kept;
+    expect(has(other, 'Si nasconde'), findsOneWidget);
+    await t.ensureVisible(find.byKey(ValueKey('dup-keep-$other')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(ValueKey('dup-keep-$other')));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(has(other, 'Si tiene'), findsOneWidget);
+    expect(has(kept, 'Si nasconde'), findsOneWidget);
+    expect(Focus.of(t.element(has(other, 'Si tiene'))).hasPrimaryFocus, isTrue, reason: 'focus stays on the card');
+
+    await t.ensureVisible(find.text('Unisci'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Unisci'));
+    await t.pump(const Duration(milliseconds: 100));
+    await _settle(t);
+    final rows = await t.runAsync(() => _h!.db.customSelect('SELECT id FROM tracks WHERE ignored = 1').get());
+    expect([for (final r in rows!) r.data['id']], [kept], reason: 'exactly the copy not chosen is hidden');
+  });
+
+  _tw('the «Identici» badge uses the accent for text', (t) async {
+    await _open(
+      t,
+      section: LibraryCheckSection.duplicates,
+      hash: (_) async => 'h',
+      colors: const CcColors(
+        bg: Color(0xFF100B1A), surface1: Color(0xFF1A1428), surface2: Color(0xFF231B35), surface3: Color(0xFF2E2445),
+        accent: Color(0xFFA06BFF), accentSoft: Color(0xFFD9C8FF), onAccent: Color(0xFF000000), text: Color(0xFFFFFFFF),
+        textMuted: Color(0xFFBBBBBB), textFaint: Color(0xFF999999), heroBase: Color(0xFF231B35), error: Color(0xFFFF8899),
+        accentText: Color(0xFF00FF00),
+      ),
+    );
+    expect(t.widget<Text>(find.text('Identici')).style?.color, const Color(0xFF00FF00));
+  });
+
+  _tw('«Non sono duplicati» on the left, «Unisci» on the right; same file names are told apart', (t) async {
+    await _open(
+      t,
+      size: const Size(700, 900), // the test font is wide: both buttons on one line
+      section: LibraryCheckSection.duplicates,
+      seed: ["UPDATE tracks SET title = 'Same', path = '/m/' || id || '/x.mp3' WHERE id IN (1, 2)"],
+    );
+    final card = t.getRect(find.byKey(const ValueKey('dup-1,2')));
+    final no = t.getRect(find.widgetWithText(TextButton, 'Non sono duplicati'));
+    final yes = t.getRect(find.widgetWithText(FilledButton, 'Unisci'));
+    expect(no.left, lessThan(card.left + 40));
+    expect(yes.right, greaterThan(card.right - 40));
+    final infos = [for (final id in [1, 2]) t.widget<IconButton>(find.byKey(ValueKey('dup-info-$id'))).tooltip];
+    expect(infos.toSet(), hasLength(2));
+  });
+
+  testWidgets('at 200 % text on 360 dp the copies stack and nothing is cut', (t) async {
+    await _open(
+      t,
+      textScale: 2,
+      size: const Size(360, 900),
+      section: LibraryCheckSection.duplicates,
+      seed: ["UPDATE tracks SET title = 'Same' WHERE id IN (1, 2)"],
+    );
+    final unite = find.text('Unisci');
+    await t.scrollUntilVisible(unite, 200, scrollable: find.byType(Scrollable).first);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(
+      t.getTopLeft(find.byKey(const ValueKey('dup-member-2'))).dy,
+      isNot(t.getTopLeft(find.byKey(const ValueKey('dup-member-1'))).dy),
+    );
+    await _h!.dispose(t);
   });
 
   _tw('rows and buttons are at least 48 dp tall', (t) async {
