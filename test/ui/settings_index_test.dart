@@ -229,7 +229,7 @@ void main() {
       await t.tap(find.text('Rete e dispositivi'));
       await t.pumpAndSettle();
       expect(find.text('Usa i dati mobili'), findsOneWidget);
-      expect(find.text('Dispositivi abbinati'), findsNothing);
+      expect(find.text('Dispositivi associati'), findsNothing);
       await h.dispose(t);
     },
   );

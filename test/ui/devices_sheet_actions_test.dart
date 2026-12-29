@@ -247,7 +247,7 @@ void main() {
 
   testWidgets('two paired devices with the same name (any case) that are off the network show different lines', (t) async {
     final (h, _) = await open(t, hub: _Hub(peers: const []), homonyms: true, visible: true);
-    final lines = find.textContaining('abbinato il');
+    final lines = find.textContaining('associato il');
     expect(lines, findsNWidgets(2));
     expect({for (final e in lines.evaluate()) (e.widget as Text).data}.length, 2);
     await h.dispose(t);
@@ -406,8 +406,6 @@ void main() {
 
   for (final jamming in [false, true]) {
     testWidgets('200 % text on a 360 dp phone: no overflow down to «Collega a mano»${jamming ? ', during a Jam' : ''}', (t) async {
-      t.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       t.view.devicePixelRatio = 1;
       t.view.physicalSize = const Size(360, 700);
       addTearDown(t.view.reset);
@@ -415,6 +413,7 @@ void main() {
       await h.pump(
         t,
         const Scaffold(body: DevicesSheet()),
+        textScale: 2,
         extraOverrides: [
           shareHubProvider.overrideWith(() => _Hub(peers: const [_peer, _phone])),
           trustedDevicesProvider.overrideWith(_Peer1.new),

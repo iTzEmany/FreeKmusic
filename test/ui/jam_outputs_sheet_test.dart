@@ -100,6 +100,23 @@ void main() {
     }
     await h.dispose(t);
   });
+
+  testWidgets('one output: no delay to set', (t) async {
+    final h = await Harness.create(t);
+    await h.pump(t, const Scaffold(body: JamOutputsSheet()), extraOverrides: [jamProvider.overrideWith(_OneOutput.new)]);
+    expect(find.text('Volume'), findsOneWidget);
+    expect(find.text('Ritardo audio'), findsNothing);
+    await h.dispose(t);
+  });
+}
+
+class _OneOutput extends JamController {
+  @override
+  JamUiState build() => const JamUiState(
+    phase: JamPhase.active,
+    role: JamRole.host,
+    jam: JamState(version: 1, hostDeviceId: 'host', outputDeviceId: 'host'),
+  );
 }
 
 class _Jam extends JamController {

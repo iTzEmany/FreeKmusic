@@ -1,4 +1,7 @@
 import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/share_providers.dart' show lanClientProvider;
+import 'package:codecore/services/share/lan_client.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:codecore/ui/screens/share/share_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,4 +77,26 @@ void main() {
     expect(give.dy, take.dy);
     await h.dispose(tester);
   });
+
+  testWidgets('one column to two: the connection and its list stay', (tester) async {
+    tester.view.physicalSize = const Size(500, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(tester, const ShareScreen(), extraOverrides: [lanClientProvider.overrideWithValue(_Client())]);
+    await tester.enterText(find.byType(TextField).first, '10.0.0.1:1');
+    await tester.tap(find.text('Connetti'));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(1100, 900);
+    await tester.pumpAndSettle();
+    expect(find.text('Connesso a Remote'), findsOneWidget);
+    await h.dispose(tester);
+  });
+}
+
+class _Client extends LanClient {
+  @override
+  Future<RemoteInfo> hello(String host, int port, {CancelToken? cancel}) async => const RemoteInfo('Remote');
+  @override
+  Future<List<RemoteTrack>> manifest(String host, int port, String pin, {CancelToken? cancel, int? tlsPort}) async => const [];
 }

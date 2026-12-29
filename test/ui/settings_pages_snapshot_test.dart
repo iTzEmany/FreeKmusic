@@ -274,7 +274,7 @@ final _android = <String>[
   'N10 network/av9 › jam › Cerca Jam vicine',
   'N11 network/av9 › jam › Accetta gli amici senza chiedere',
   'N12 network/av9 › thisDevice › Codice di controllo di questo dispositivo',
-  'N14 network/av9 › devices › Dispositivi abbinati',
+  'N14 network/av9 › devices › Dispositivi associati',
   'N15 network/av9 › devices › Dispositivi bloccati',
   'N16 network/av9 › speakerJam › Jam sulla cassa',
   'B1 backup › backupCopy › Backup automatico',

@@ -1042,7 +1042,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String jamParticipantsCount(int n) {
-    return '$n personnes';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n personnes',
+      one: '1 personne',
+      zero: '0 personne',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7625,9 +7632,9 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count supprimées',
-      one: '1 supprimée',
-      zero: '0 supprimées',
+      other: '$count playlists retirées',
+      one: '1 playlist retirée',
+      zero: '0 playlist retirée',
     );
     return '$_temp0';
   }
@@ -12888,4 +12895,41 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get jamDelayHelp =>
       'Si vous entendez un écho entre les appareils, modifiez le décalage de cette sortie.';
+
+  @override
+  String devicesSilent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ne répondent pas',
+      one: '1 ne répond pas',
+      zero: '0 ne répond pas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncAskRemoving(int count) {
+    return 'Retirer $count et demander les manquants';
+  }
+
+  @override
+  String syncHeadPlaylists(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists seront retirées de cet appareil : $names',
+      one: '1 playlist sera retirée de cet appareil : $names',
+      zero: '0 playlist sera retirée de cet appareil : $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAskFailed =>
+      'Synchronisation appliquée, mais je n’ai pas pu demander les titres manquants.';
+
+  @override
+  String get syncNotPaired =>
+      'L’appareil n’est plus associé : rien n’a changé.';
 }

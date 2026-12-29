@@ -1852,7 +1852,7 @@ abstract class AppLocalizations {
   /// No description provided for @jamParticipantsCount.
   ///
   /// In it, this message translates to:
-  /// **'{n} persone'**
+  /// **'{n, plural, one{1 persona} other{{n} persone}}'**
   String jamParticipantsCount(int n);
 
   /// No description provided for @playingFrom.
@@ -5044,7 +5044,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedSection.
   ///
   /// In it, this message translates to:
-  /// **'Dispositivi abbinati'**
+  /// **'Dispositivi associati'**
   String get trustedSection;
 
   /// No description provided for @trustedFingerprint.
@@ -5056,7 +5056,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedPairedOn.
   ///
   /// In it, this message translates to:
-  /// **'Abbinato il {date}'**
+  /// **'Associato il {date}'**
   String trustedPairedOn(String date);
 
   /// No description provided for @trustedAutoAccept.
@@ -5098,7 +5098,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedRevokeBody.
   ///
   /// In it, this message translates to:
-  /// **'Per inviare di nuovo senza PIN dovrete abbinarvi ancora.'**
+  /// **'Per inviare di nuovo senza PIN dovrete associarvi ancora.'**
   String get trustedRevokeBody;
 
   /// No description provided for @carMode.
@@ -5457,7 +5457,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareErrIdentity.
   ///
   /// In it, this message translates to:
-  /// **'L’identità di questo dispositivo è cambiata: rimuovilo dai fidati e abbinalo di nuovo.'**
+  /// **'L’identità di questo dispositivo è cambiata: rimuovilo dai fidati e associalo di nuovo.'**
   String get shareErrIdentity;
 
   /// No description provided for @incomingTrustedTitle.
@@ -5475,7 +5475,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairPinTitle.
   ///
   /// In it, this message translates to:
-  /// **'Abbinamento con {name}'**
+  /// **'Associazione con {name}'**
   String pairPinTitle(String name);
 
   /// No description provided for @pairPinHint.
@@ -5505,7 +5505,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairRequestTitle.
   ///
   /// In it, this message translates to:
-  /// **'{name} vuole abbinarsi'**
+  /// **'{name} vuole associarsi'**
   String pairRequestTitle(String name);
 
   /// No description provided for @pairRequestBody.
@@ -5523,7 +5523,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairDone.
   ///
   /// In it, this message translates to:
-  /// **'Abbinato con {name}'**
+  /// **'Associato con {name}'**
   String pairDone(String name);
 
   /// No description provided for @pairBlocked.
@@ -5535,7 +5535,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairRejected.
   ///
   /// In it, this message translates to:
-  /// **'Abbinamento rifiutato.'**
+  /// **'Associazione rifiutata.'**
   String get pairRejected;
 
   /// No description provided for @pairExpired.
@@ -5547,7 +5547,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairFailed.
   ///
   /// In it, this message translates to:
-  /// **'Abbinamento non riuscito. Controlla la connessione e riprova.'**
+  /// **'Associazione non riuscita. Controlla la connessione e riprova.'**
   String get pairFailed;
 
   /// No description provided for @syncDevice.
@@ -5685,7 +5685,7 @@ abstract class AppLocalizations {
   /// No description provided for @ownFingerprintHint.
   ///
   /// In it, this message translates to:
-  /// **'Si confronta con quella mostrata sull’altro schermo quando ci si abbina.'**
+  /// **'Si confronta con quella mostrata sull’altro schermo quando ci si associa.'**
   String get ownFingerprintHint;
 
   /// No description provided for @writeTagsToFiles.
@@ -11899,7 +11899,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncRemoved.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{1 rimossa} other{{count} rimosse}}'**
+  /// **'{count, plural, one{1 playlist rimossa} other{{count} playlist rimosse}}'**
   String syncRemoved(int count);
 
   /// No description provided for @syncFavAdded.
@@ -13135,7 +13135,7 @@ abstract class AppLocalizations {
   /// No description provided for @smartDeviceNone.
   ///
   /// In it, this message translates to:
-  /// **'Nessun tuo dispositivo: in Impostazioni segna un dispositivo abbinato come tuo.'**
+  /// **'Nessun tuo dispositivo: in Impostazioni segna un dispositivo associato come tuo.'**
   String get smartDeviceNone;
 
   /// No description provided for @homeYearsAgoPlay.
@@ -13207,7 +13207,7 @@ abstract class AppLocalizations {
   /// No description provided for @movePhasePair.
   ///
   /// In it, this message translates to:
-  /// **'Abbina'**
+  /// **'Associa'**
   String get movePhasePair;
 
   /// No description provided for @movePhaseCheck.
@@ -13411,7 +13411,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveRefused.
   ///
   /// In it, this message translates to:
-  /// **'Questi due dispositivi non sono abbinati.'**
+  /// **'Questi due dispositivi non sono associati.'**
   String get moveRefused;
 
   /// No description provided for @moveBusy.
@@ -14095,7 +14095,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedFpPaired.
   ///
   /// In it, this message translates to:
-  /// **'Impronta {fingerprint}, abbinato il {date}'**
+  /// **'Impronta {fingerprint}, associato il {date}'**
   String trustedFpPaired(String fingerprint, String date);
 
   /// No description provided for @trustedRemoveOld.
@@ -14113,7 +14113,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedRemoveOldBody.
   ///
   /// In it, this message translates to:
-  /// **'Resta solo il più recente (abbinato il {date}). Per inviare di nuovo agli altri senza PIN dovrete abbinarvi ancora.'**
+  /// **'Resta solo il più recente (associato il {date}). Per inviare di nuovo agli altri senza PIN dovrete associarvi ancora.'**
   String trustedRemoveOldBody(String date);
 
   /// No description provided for @trustedRemoveOldKept.
@@ -17233,7 +17233,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwN12.
   ///
   /// In it, this message translates to:
-  /// **'impronta abbinamento verifica'**
+  /// **'impronta associazione abbinamento verifica'**
   String get settingsKwN12;
 
   /// No description provided for @settingsKwN13.
@@ -17245,7 +17245,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwN14.
   ///
   /// In it, this message translates to:
-  /// **'fidati revoca abbinati'**
+  /// **'fidati revoca associati abbinati'**
   String get settingsKwN14;
 
   /// No description provided for @settingsKwN15.
@@ -19599,6 +19599,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Se senti un’eco fra i dispositivi, cambia il ritardo di questa uscita.'**
   String get jamDelayHelp;
+
+  /// No description provided for @devicesSilent.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 non risponde} other{{count} non rispondono}}'**
+  String devicesSilent(int count);
+
+  /// No description provided for @syncAskRemoving.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi {count} e chiedi i mancanti'**
+  String syncAskRemoving(int count);
+
+  /// No description provided for @syncHeadPlaylists.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 playlist sarà rimossa da questo dispositivo: {names}} other{{count} playlist saranno rimosse da questo dispositivo: {names}}}'**
+  String syncHeadPlaylists(int count, String names);
+
+  /// No description provided for @syncAskFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione applicata, ma non sono riuscito a chiedere i brani mancanti.'**
+  String get syncAskFailed;
+
+  /// No description provided for @syncNotPaired.
+  ///
+  /// In it, this message translates to:
+  /// **'Il dispositivo non è più associato: non è cambiato niente.'**
+  String get syncNotPaired;
 }
 
 class _AppLocalizationsDelegate

@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/fire_and_log.dart';
 import '../../../data/db/app_database.dart' show Track;
 import '../../../data/db/tables.dart' show TombstoneKind;
+import '../../../core/theme/cc_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../data/settings/pref_keys.dart';
 import '../../../data/sync/settings_sync.dart';
+import '../../../data/repositories/playlist_repository.dart' show PlaylistSummary;
+import '../../../providers/playlist_delete_providers.dart' show playlistsProvider;
 import '../../../providers/settings_providers.dart';
 import '../../../providers/track_ops.dart';
 import '../../../data/sync/playlist_sync.dart';
@@ -117,6 +120,33 @@ class _SyncPreviewSheetState extends ConsumerState<SyncPreviewSheet> {
     );
   }
 
+  Widget _buttons(AppLocalizations l, CcColors cc, {required int removals, required int missing}) {
+    final plan = widget.plan;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: CcDims.gap8),
+        if (!plan.isEmpty)
+          FilledButton(
+            style: removals > 0 ? FilledButton.styleFrom(backgroundColor: cc.danger, foregroundColor: cc.bg) : null,
+            onPressed: () => _close(SyncDecision.apply),
+            child: Text(removals > 0 ? l.syncApplyRemoving(removals) : l.apply),
+          ),
+        if (widget.canAsk && missing > 0)
+          OutlinedButton(
+            // It applies too: with removals it says so, like the button above (D-1464).
+            style: removals > 0
+                ? OutlinedButton.styleFrom(foregroundColor: cc.danger, side: BorderSide(color: cc.danger))
+                : null,
+            onPressed: () => _close(SyncDecision.applyAndAsk),
+            child: Text(removals > 0 ? l.syncAskRemoving(removals) : l.syncAskMissing, textAlign: TextAlign.center),
+          ),
+        TextButton(onPressed: _close, child: Text(plan.isEmpty ? l.close : l.cancel)),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -128,6 +158,14 @@ class _SyncPreviewSheetState extends ConsumerState<SyncPreviewSheet> {
     final missing = plan.missing.length;
     final losing = [for (final e in plan.toWrite) if (e.removed > 0) e];
     final songs = losing.fold(0, (n, e) => n + e.removed);
+    final dropped = {for (final d in c.deletes) if (d.kind == TombstoneKind.playlist) d.key};
+    // Watched only when a whole playlist goes: its name is not in the plan.
+    final droppedNames = [
+      if (dropped.isNotEmpty)
+        for (final s in ref.watch(playlistsProvider).value ?? const <PlaylistSummary>[])
+          if (dropped.contains(s.playlist.uuid)) s.playlist.name,
+    ];
+    final shownNames = [...droppedNames.take(3), if (dropped.length > 3) '…'].join(', ');
     final removals = songs + c.deletes.length;
     final playlists = [
       if (plan.toAdd.isNotEmpty) l.syncAdded(plan.toAdd.length),
@@ -143,7 +181,8 @@ class _SyncPreviewSheetState extends ConsumerState<SyncPreviewSheet> {
       if (t.trims.isNotEmpty) l.syncTrims(t.trims.length),
     ];
     final removed = [
-      if (gone(TombstoneKind.playlist) > 0) l.syncRemoved(gone(TombstoneKind.playlist)),
+      if (dropped.isNotEmpty)
+        droppedNames.isEmpty ? l.syncRemoved(dropped.length) : l.syncRemovedList(l.syncRemoved(dropped.length), shownNames),
       if (favGone > 0) l.syncFavRemoved(favGone),
       if (gone(TombstoneKind.savedStream) > 0) l.syncSavedRemoved(gone(TombstoneKind.savedStream)),
       if (gone(TombstoneKind.favoriteStream) > 0) l.syncHeartRemoved(gone(TombstoneKind.favoriteStream)),
@@ -161,14 +200,21 @@ class _SyncPreviewSheetState extends ConsumerState<SyncPreviewSheet> {
     final muted = theme.bodySmall?.copyWith(color: cc.textMuted);
     final danger = theme.bodyMedium?.copyWith(color: cc.danger, fontWeight: FontWeight.w700);
     final body = <Widget>[
-      if (songs > 0)
+      if (songs > 0 || droppedNames.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: CcDims.gap8),
           child: Semantics(
             liveRegion: true,
-            child: Text(
-              losing.length == 1 ? l.syncHeadFrom(songs, losing.single.remote.name) : l.syncHeadMany(songs),
-              style: theme.titleMedium,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (songs > 0)
+                  Text(
+                    losing.length == 1 ? l.syncHeadFrom(songs, losing.single.remote.name) : l.syncHeadMany(songs),
+                    style: theme.titleMedium,
+                  ),
+                if (droppedNames.isNotEmpty) Text(l.syncHeadPlaylists(dropped.length, shownNames), style: theme.titleMedium),
+              ],
             ),
           ),
         ),
@@ -213,22 +259,7 @@ class _SyncPreviewSheetState extends ConsumerState<SyncPreviewSheet> {
         if (download.isNotEmpty) _downloadRow(l, download),
       ],
     ];
-    final buttons = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: CcDims.gap8),
-        if (!plan.isEmpty)
-          FilledButton(
-            style: removals > 0 ? FilledButton.styleFrom(backgroundColor: cc.danger, foregroundColor: cc.bg) : null,
-            onPressed: () => _close(SyncDecision.apply),
-            child: Text(removals > 0 ? l.syncApplyRemoving(removals) : l.apply),
-          ),
-        if (widget.canAsk && missing > 0)
-          OutlinedButton(onPressed: () => _close(SyncDecision.applyAndAsk), child: Text(l.syncAskMissing)),
-        TextButton(onPressed: _close, child: Text(plan.isEmpty ? l.close : l.cancel)),
-      ],
-    );
+    final buttons = _buttons(l, cc, removals: removals, missing: missing);
     const side = EdgeInsets.symmetric(horizontal: CcDims.margin);
     return SafeArea(
       child: LayoutBuilder(

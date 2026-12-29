@@ -381,7 +381,7 @@
   "devicesJamShort": "Jam",
   "devicesSendShort": "Enviar",
   "devicesMore": "IP, PIN y recepción",
-  "jamParticipantsCount": "{n} personas",
+  "jamParticipantsCount": "{n, plural, one{1 persona} other{{n} personas}}",
   "@jamParticipantsCount": {
     "placeholders": {
       "n": {
@@ -3717,7 +3717,7 @@
     }
   },
   "syncNow": "Sincronizar ahora",
-  "syncRemoved": "{count, plural, one{1 eliminada} other{{count} eliminadas}}",
+  "syncRemoved": "{count, plural, one{1 playlist eliminada} other{{count} playlists eliminadas}}",
   "@syncRemoved": {
     "placeholders": {
       "count": {
@@ -4406,7 +4406,7 @@
   "moveOfferBody": "Trae aquí tu biblioteca, listas, pódcasts y archivos de audio del móvil u ordenador antiguo. Basta la misma red Wi-Fi.",
   "moveOfferNote": "El dispositivo antiguo no pierde nada. Lo encuentras luego en Ajustes, en Pasar todo a otro dispositivo.",
   "moveSkip": "Omitir",
-  "movePhasePair": "Vincular",
+  "movePhasePair": "Emparejar",
   "movePhaseCheck": "Comprobar",
   "movePhaseCopy": "Transferir",
   "movePhaseDone": "Hecho",
@@ -4474,7 +4474,7 @@
   "moveUpdateThis": "Actualiza la app en este dispositivo",
   "moveUpdateThisBody": "Los datos del otro dispositivo son más nuevos que esta app. Actualiza y reintenta.",
   "moveDeclined": "El dispositivo antiguo dijo que no.",
-  "moveRefused": "Estos dos dispositivos no están vinculados.",
+  "moveRefused": "Estos dos dispositivos no están emparejados.",
   "moveBusy": "Ya hay otro traslado en curso.",
   "moveFailed": "Algo salió mal: reintenta.",
   "moveUnreachable": "El otro dispositivo no responde. Revisa la red.",
@@ -6934,7 +6934,7 @@
   },
   "deviceNoAnswer": "Encendido, no responde",
   "deviceOfflineHint": "Enciéndelo o conéctalo a la misma red Wi-Fi.",
-  "devicesNotPaired": "Cercanos, sin vincular",
+  "devicesNotPaired": "Cercanos, sin emparejar",
   "devicesContinueThere": "Seguir allí",
   "devicesNameAt": "{name}, {address}",
   "@devicesNameAt": {
@@ -6971,7 +6971,7 @@
       }
     }
   },
-  "devicesPairWith": "Vincular {name}",
+  "devicesPairWith": "Emparejar {name}",
   "@devicesPairWith": {
     "placeholders": {
       "name": {
@@ -7060,5 +7060,34 @@
   },
   "jamDelayLess": "Reducir el retardo de audio",
   "jamDelayMore": "Aumentar el retardo de audio",
-  "jamDelayHelp": "Si oyes un eco entre los dispositivos, cambia el retardo de esta salida."
+  "jamDelayHelp": "Si oyes un eco entre los dispositivos, cambia el retardo de esta salida.",
+  "devicesSilent": "{count, plural, one{1 no responde} other{{count} no responden}}",
+  "@devicesSilent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncAskRemoving": "Quitar {count} y pedir los que faltan",
+  "@syncAskRemoving": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncHeadPlaylists": "{count, plural, one{1 playlist se quitará de este dispositivo: {names}} other{{count} playlists se quitarán de este dispositivo: {names}}}",
+  "@syncHeadPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAskFailed": "Sincronización aplicada, pero no he podido pedir las canciones que faltan.",
+  "syncNotPaired": "El dispositivo ya no está emparejado: no ha cambiado nada."
 }

@@ -3,14 +3,18 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
+import '../share/manual_share.dart' show ButtonSpinner;
 
 /// One action of a device card: the short word on screen, the full sentence for a screen reader.
 class DeviceAction {
-  const DeviceAction(this.icon, this.label, this.spoken, this.onTap);
+  const DeviceAction(this.icon, this.label, this.spoken, this.onTap, {this.busy = false});
 
   final IconData icon;
   final String label, spoken;
   final VoidCallback? onTap;
+
+  /// Under way: a spinner takes the place of the icon.
+  final bool busy;
 }
 
 /// The actions of a card in one row, or in two columns when the words would not fit.
@@ -59,7 +63,10 @@ class DeviceActions extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(a.icon, color: a.onTap == null ? context.cc.textMuted : context.cc.accent),
+                      if (a.busy)
+                        const SizedBox.square(dimension: CcDims.gap24, child: Center(child: ButtonSpinner()))
+                      else
+                        Icon(a.icon, color: a.onTap == null ? context.cc.textMuted : context.cc.accent),
                       const SizedBox(height: CcDims.gap2),
                       Text(a.label, semanticsLabel: a.spoken, textAlign: TextAlign.center),
                     ],
@@ -82,7 +89,7 @@ class PeerCard extends StatelessWidget {
     this.status,
     this.on = true,
     this.detail,
-    this.trailing,
+    this.pair,
     this.primary,
     this.actions = const [],
   });
@@ -96,7 +103,10 @@ class PeerCard extends StatelessWidget {
 
   /// A second muted line: the address of a namesake, or what to do when it is off.
   final String? detail;
-  final Widget? trailing, primary;
+  final Widget? primary;
+
+  /// «Associa»: beside the name when there is room, under it when a word would be broken.
+  final DeviceAction? pair;
   final List<DeviceAction> actions;
 
   static IconData platformIcon(String p) => switch (p) {
@@ -104,6 +114,41 @@ class PeerCard extends StatelessWidget {
     'windows' || 'linux' => Icons.computer_rounded,
     _ => Icons.devices_rounded,
   };
+
+  Widget _pairButton() => TextButton(
+    onPressed: pair!.onTap,
+    child: pair!.busy ? const ButtonSpinner() : Text(pair!.label, semanticsLabel: pair!.spoken),
+  );
+
+  bool _fitsBeside(BuildContext context, double width) {
+    final theme = Theme.of(context).textTheme;
+    double word(String? text, TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text ?? '', style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final w = painter.minIntrinsicWidth;
+      painter.dispose();
+      return w;
+    }
+
+    final text = [
+      word(name, theme.bodyLarge),
+      word(status, theme.bodyMedium) + CcDims.gap8 + CcDims.gap6,
+      word(detail, theme.labelSmall),
+    ].reduce(max);
+    // The label of the button never wraps here: its whole width, plus its padding.
+    final label = TextPainter(
+      text: TextSpan(text: pair!.label, style: theme.labelLarge),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final button = max(label.width + CcDims.gap24, CcDims.gap48);
+    label.dispose();
+    // Avatar and the gap after it.
+    return CcDims.rowCover - CcDims.gap8 + CcDims.gap12 + text + CcDims.gap8 + button <= width;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +164,12 @@ class PeerCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              LayoutBuilder(
+                builder: (context, box) {
+                  final beside = pair != null && _fitsBeside(context, box.maxWidth);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
               Row(
                 children: [
                   CircleAvatar(
@@ -150,8 +201,13 @@ class PeerCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  ?trailing,
+                  if (beside) _pairButton(),
                 ],
+              ),
+                      if (pair != null && !beside) Align(alignment: Alignment.centerRight, child: _pairButton()),
+                    ],
+                  );
+                },
               ),
               if (primary != null) ...[const SizedBox(height: CcDims.gap8), primary!],
               if (actions.isNotEmpty) ...[const SizedBox(height: CcDims.gap8), DeviceActions(actions)],

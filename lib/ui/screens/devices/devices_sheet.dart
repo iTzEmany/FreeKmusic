@@ -66,8 +66,11 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
   /// Android <= 11 with the location off while the nearby search is on (checked at each opening).
   bool _locationOff = false;
 
-  /// An action is under way: a double tap starts the work once.
-  bool _busy = false;
+  /// Actions under way, by kind and device: a double tap starts the work once, the others stay usable.
+  final _running = <String>{};
+
+  /// The ones that show progress (not while they wait for the user).
+  final _working = <String>{};
 
   /// A «Continua» is under way: another would only get «busy» and close the sheet.
   bool _continuing = false;
@@ -101,40 +104,48 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
     super.dispose();
   }
 
-  Future<void> _once(Future<void> Function() run) async {
-    if (_busy) return;
-    _busy = true;
+  Future<void> _once(String key, Future<void> Function(ValueChanged<bool> working) run) async {
+    if (!_running.add(key)) return;
     try {
-      await run();
+      await run((on) {
+        if (mounted) setState(() => on ? _working.add(key) : _working.remove(key));
+      });
     } finally {
-      _busy = false;
+      _running.remove(key);
+      if (mounted) setState(() => _working.remove(key));
     }
   }
 
-  Future<void> _send(Peer peer) async {
+  /// Closes the sheet, unless something else is open over it.
+  void _closeSheet(NavigatorState nav) {
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) nav.pop();
+  }
+
+  Future<void> _send(Peer peer, ValueChanged<bool> working) async {
     final l = context.l10n;
     final nav = Navigator.of(context, rootNavigator: true);
+    final messenger = ScaffoldMessenger.of(context);
     final ids = widget.trackIds;
     final ops = ref.read(trackOpsProvider);
     final chosen = ids ?? await askTracksToShare(context, ref);
     if (chosen == null || !mounted) return;
+    working(true);
     final tracks = await ops.byIds(chosen);
     if (!mounted) return;
     if (tracks.isEmpty) {
-      showMsg(context, l.offerChooseFirst);
+      showMsgOn(messenger, l.offerChooseFirst);
       return;
     }
     // Meanwhile it may have gone off or changed address: only the same device, as it is now.
     final now = ref.read(shareHubProvider).peers.where((p) => p.id == peer.id).firstOrNull;
     if (now == null) {
-      showMsg(context, l.continueFailUnreachable(peer.name));
-      nav.maybePop();
+      showMsgOn(messenger, l.continueFailUnreachable(peer.name));
+      _closeSheet(nav);
       return;
     }
     final out = await _hub.sendOffer(now, tracks, playlistName: widget.playlistName);
-    if (!mounted) return;
-    showMsg(context, out.message(l, now.name));
-    nav.maybePop();
+    showMsgOn(messenger, out.message(l, now.name));
+    _closeSheet(nav);
   }
 
   Future<void> _continue(Future<ContinueOutcome> Function() run, {required bool sent}) async {
@@ -152,14 +163,14 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
   DeviceCallbacks get _callbacks {
     ContinueController ctrl() => ref.read(continueProvider.notifier);
     return (
-      send: (p) => fireAndLog(_once(() => _send(p)), 'devices send'),
+      send: (p) => fireAndLog(_once('send:${p.id}', (working) => _send(p, working)), 'devices send'),
       jam: _startJam,
-      sync: (d) => fireAndLog(_once(() async {
+      sync: (d) => fireAndLog(_once('sync:${d.id}', (working) async {
         // Removed while the card was on screen: nothing to talk to.
         final now = ref.read(trustedDevicesProvider).byId(d.id);
-        if (now != null) await syncFlow(context, ref, now);
+        if (now != null) await syncFlow(context, ref, now, working: working);
       }), 'devices sync'),
-      pair: (p) => fireAndLog(_once(() => pairFlow(context, ref, p)), 'devices pair'),
+      pair: (p) => fireAndLog(_once('pair:${p.id}', (working) => pairFlow(context, ref, p, working: working)), 'devices pair'),
       continueThere: (id) => fireAndLog(_continue(() => ctrl().sendTo(id), sent: true), 'continue there'),
       continueHere: (id) => fireAndLog(_continue(() => ctrl().takeFrom(id), sent: false), 'continue here'),
     );
@@ -171,7 +182,7 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
     final l = context.l10n;
     final nav = Navigator.of(context, rootNavigator: true);
     final messenger = ScaffoldMessenger.of(context);
-    nav.pop();
+    _closeSheet(nav);
     final text = out.ok
         ? (sent ? l.continueDone(out.peerName) : null)
         : continueFailureText(l, out.failure!, out.peerName);
@@ -261,7 +272,8 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
             subtitle: n.friendName == null ? null : Text(l.jamFriendBadge),
             onTap: () => _startNearby(n),
           ),
-      ...deviceWidgets(context, ref, on: _callbacks, jamActive: jam.active, locked: locked),
+      ...deviceWidgets(context, ref,
+          on: _callbacks, jamActive: jam.active, locked: locked, running: _running, working: _working),
       if (hub.peers.isEmpty) _NoPeers(visible: visible, hubActive: hub.active),
       if (hub.outgoing.isNotEmpty) SentRequests(hub: hub),
       const SizedBox(height: CcDims.gap8),

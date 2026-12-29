@@ -24,13 +24,16 @@ typedef DeviceCallbacks = ({
 });
 
 /// One card per paired device (off ones last, muted), then the devices around that are not paired (D-1463).
-/// Returns nothing when there is neither. [locked]: a handover is under way.
+/// Returns nothing when there is neither. [locked]: a handover is under way. [running] and [working]: the actions
+/// of the cards under way, and those that show progress, as `kind:deviceId`.
 List<Widget> deviceWidgets(
   BuildContext context,
   WidgetRef ref, {
   required DeviceCallbacks on,
   required bool jamActive,
   required bool locked,
+  required Set<String> running,
+  required Set<String> working,
 }) {
   final l = context.l10n;
   final peers = ref.watch(shareHubProvider.select((s) => s.peers));
@@ -48,8 +51,11 @@ List<Widget> deviceWidgets(
   final off = [for (final d in all) if (!peers.any((p) => p.id == d.id)) d];
   final near = [for (final p in peers) if (trusted.byId(p.id) == null) p];
 
+  // Only for my own devices it is known whether they answer.
+  final silent = here.where((p) => continuing[p.id]?.reachable == false).length;
+
   return [
-    if (here.isNotEmpty || off.isNotEmpty) _summary(context, here.length, off.length),
+    if (here.isNotEmpty || off.isNotEmpty) _summary(context, here.length - silent, silent, off.length),
     for (final p in here)
       _card(
         l,
@@ -62,6 +68,8 @@ List<Widget> deviceWidgets(
         sync: trusted.byId(p.id),
         jamActive: jamActive,
         locked: locked,
+        running: running,
+        working: working,
       ),
     for (final d in off)
       PeerCard(
@@ -88,17 +96,19 @@ List<Widget> deviceWidgets(
         on: on,
         jamActive: jamActive,
         locked: locked,
+        running: running,
+        working: working,
       ),
   ];
 }
 
-Widget _summary(BuildContext context, int ready, int off) {
+Widget _summary(BuildContext context, int ready, int silent, int off) {
   final l = context.l10n;
-  final text = off == 0
-      ? l.devicesReady(ready)
-      : ready == 0
-      ? l.devicesOffline(off)
-      : l.devicesStatusBoth(l.devicesReady(ready), l.devicesOffline(off));
+  final text = [
+    if (ready > 0) l.devicesReady(ready),
+    if (silent > 0) l.devicesSilent(silent),
+    if (off > 0) l.devicesOffline(off),
+  ].reduce(l.devicesStatusBoth);
   return Padding(
     padding: const EdgeInsets.only(bottom: CcDims.gap12),
     child: Semantics(liveRegion: true, child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
@@ -114,6 +124,8 @@ Widget _card(
   required DeviceCallbacks on,
   required bool jamActive,
   required bool locked,
+  required Set<String> running,
+  required Set<String> working,
   String? detail,
   ContinuePeer? continuing,
   TrustedDevice? sync,
@@ -137,9 +149,10 @@ Widget _card(
     name: peer.name,
     status: status,
     detail: detail,
-    trailing: sync == null && peer.tlsPort != null
-        ? TextButton(onPressed: () => on.pair(peer), child: Text(l.pairAction, semanticsLabel: l.devicesPairWith(spoken)))
-        : null,
+    pair: sync != null || peer.tlsPort == null
+        ? null
+        : DeviceAction(Icons.link_rounded, l.pairAction, l.devicesPairWith(spoken),
+            running.contains('pair:${peer.id}') ? null : () => on.pair(peer), busy: working.contains('pair:${peer.id}')),
     primary: now == null
         ? null
         : FilledButton.icon(
@@ -151,8 +164,12 @@ Widget _card(
       if (canContinue)
         DeviceAction(Icons.send_to_mobile_rounded, l.devicesContinueThere, l.continueOn(spoken),
             idle ? () => on.continueThere(peer.id) : null),
-      DeviceAction(Icons.ios_share_rounded, l.devicesSendShort, l.devicesSendTo(spoken), () => on.send(peer)),
-      if (sync != null) DeviceAction(Icons.sync_rounded, l.devicesSyncShort, l.devicesSyncWith(spoken), () => on.sync(sync)),
+      DeviceAction(Icons.ios_share_rounded, l.devicesSendShort, l.devicesSendTo(spoken),
+          running.contains('send:${peer.id}') ? null : () => on.send(peer), busy: working.contains('send:${peer.id}')),
+      // One sync at a time: a plan read before another one is applied would write over it.
+      if (sync != null)
+        DeviceAction(Icons.sync_rounded, l.devicesSyncShort, l.devicesSyncWith(spoken),
+            running.any((k) => k.startsWith('sync:')) ? null : () => on.sync(sync), busy: working.contains('sync:${peer.id}')),
       if (!jamActive) DeviceAction(Icons.queue_music_rounded, l.devicesJamShort, l.devicesJamWith(spoken), () => on.jam(peer)),
     ],
   );

@@ -12,6 +12,8 @@ import 'package:codecore/ui/screens/share/sync_preview_dialog.dart';
 import 'package:codecore/ui/screens/share/sync_setting_labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/data/db/app_database.dart' show PlaylistsCompanion;
+import 'package:drift/drift.dart' show Value;
 import 'package:codecore/ui/theme/tokens.dart';
 
 import '../support/app_harness.dart';
@@ -66,7 +68,7 @@ void main() {
     expect(find.text('Newer here'), findsNothing, reason: 'it stays as it is: only counted');
     expect(find.textContaining('1 playlist è più recente qui'), findsOneWidget);
     expect(find.textContaining('1 brano rimosso'), findsOneWidget, reason: 'Gym loses «b»');
-    expect(find.text('Chiedi i brani mancanti'), findsOneWidget);
+    expect(find.text('Rimuovi 1 e chiedi i mancanti'), findsOneWidget);
 
     expect(find.text('1 brano uscirà da «Gym» su questo dispositivo'), findsOneWidget);
     await tester.tap(find.text('Applica e rimuovi 1'));
@@ -117,9 +119,10 @@ void main() {
   );
 
   Future<void> open(WidgetTester tester, Harness h, SyncPlan plan, void Function(SyncChoice?) done,
-      {bool mine = true}) async {
+      {bool mine = true, double textScale = 1}) async {
     await h.pump(
       tester,
+      textScale: textScale,
       Builder(
         builder: (context) => TextButton(
           onPressed: () async => done(await showSyncPreview(context, plan, name: 'Pc', mine: mine)),
@@ -150,7 +153,7 @@ void main() {
       result = c;
       closed = true;
     });
-    expect(find.text('1 rimossa'), findsOneWidget);
+    expect(find.text('1 playlist rimossa'), findsOneWidget);
     expect(find.text('1 preferito aggiunto'), findsOneWidget);
     expect(find.text('1 preferito rimosso'), findsOneWidget);
     expect(find.text('In arrivo: 1 ascolto'), findsOneWidget);
@@ -347,8 +350,9 @@ void main() {
     final h = await Harness.create(tester);
     final results = <SyncChoice?>[];
     await open(tester, h, planSync([], [_remote('u1', 'Road', 5, ['a'])], _resolve), results.add);
-    await tester.tap(find.text('Applica'));
-    await tester.tap(find.text('Applica'), warnIfMissed: false);
+    final apply = tester.widget<FilledButton>(find.byType(FilledButton)).onPressed!;
+    apply();
+    apply();
     await tester.pumpAndSettle();
     expect(results.single!.decision, SyncDecision.apply);
     expect(find.text('open'), findsOneWidget);
@@ -358,13 +362,75 @@ void main() {
   testWidgets('200 % text on a 360 dp phone: the buttons are reached by scrolling', (tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final h = await Harness.create(tester);
-    await open(tester, h, planSync([_local('u1', 'Road', 10, [1, 2])], [_remote('u1', 'Road', 20, ['a', 'x'])], _resolve), (_) {});
+    await open(tester, h, planSync([_local('u1', 'Road', 10, [1, 2])], [_remote('u1', 'Road', 20, ['a', 'x'])], _resolve), (_) {}, textScale: 2);
+    // Not pinned: a pinned block this tall would cover the list.
+    expect(find.descendant(of: find.byType(SingleChildScrollView), matching: find.byType(FilledButton)), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Annulla'), 100, scrollable: find.byType(Scrollable).last);
     expect(tester.takeException(), isNull);
+    await h.dispose(tester);
+  });
+
+  SyncPlan removing({required bool missing, int playlists = 1}) => SyncPlan(
+        [
+          SyncEntry(
+            action: SyncAction.add,
+            remote: _remote('n', 'Nuova', 1, ['x']),
+            missing: missing ? const [TrackRef(title: 'x')] : const [],
+          ),
+        ],
+        CollectionPlan(deletes: [
+          for (var i = 0; i < playlists; i++) TombstoneData(kind: TombstoneKind.playlist, key: 'u$i', deletedAt: 5),
+        ]),
+      );
+
+  testWidgets('with removals every button that removes says so, in the danger colour', (tester) async {
+    final h = await Harness.create(tester);
+    await h.pump(tester, Scaffold(body: SyncPreviewSheet(plan: removing(missing: true, playlists: 2), name: 'Pc', canAsk: true)));
+    final cc = tester.element(find.byType(SyncPreviewSheet)).cc;
+    expect(find.text('Chiedi i brani mancanti'), findsNothing);
+    final ask = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Rimuovi 2 e chiedi i mancanti'));
+    expect(ask.style!.foregroundColor!.resolve({}), cc.danger);
+    expect(ask.style!.side!.resolve({})!.color, cc.danger);
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).style!.backgroundColor!.resolve({}), cc.danger);
+    await h.pump(tester, Scaffold(body: SyncPreviewSheet(plan: removing(missing: true, playlists: 0), name: 'Pc', canAsk: true)));
+    expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Chiedi i brani mancanti')).style, isNull);
+    await h.dispose(tester);
+  });
+
+  testWidgets('removed playlists are named, capped, in red and in the headline', (tester) async {
+    final h = await Harness.create(tester);
+    await tester.runAsync(() async {
+      for (final (i, name) in const ['Estate', 'Inverno', 'Notte', 'Viaggio'].indexed) {
+        await h.db.into(h.db.playlists).insert(PlaylistsCompanion.insert(uuid: Value('u$i'), name: name, createdAt: 1, updatedAt: const Value(1)));
+      }
+    });
+    await h.pump(tester, Scaffold(body: SyncPreviewSheet(plan: removing(missing: false, playlists: 4), name: 'Pc')));
+    await pumpUntil(tester, () => find.textContaining('Estate').evaluate().isNotEmpty, reason: 'names');
+    final red = tester.widget<Text>(find.textContaining('4 playlist rimosse: '));
+    expect(red.data, endsWith('…'));
+    expect('Estate Inverno Notte Viaggio'.split(' ').where(red.data!.contains).length, 3);
+    expect(red.style!.color, tester.element(find.byType(SyncPreviewSheet)).cc.danger);
+    expect(find.textContaining('4 playlist saranno rimosse da questo dispositivo: '), findsOneWidget);
+    expect(find.textContaining('I file non vengono mai eliminati'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('two playlists lose songs: the headline names neither; names are capped', (tester) async {
+    final h = await Harness.create(tester, tracks: 6);
+    final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    final ids = [for (final t in rows) t.id];
+    final plan = planSync(
+      [_local('u1', 'Road', 10, ids), _local('u2', 'Gym', 10, ids)],
+      [_remote('u1', 'Road', 20, ['a']), _remote('u2', 'Gym', 20, ['a'])],
+      (_) => ids.first,
+    );
+    await h.pump(tester, Scaffold(body: SyncPreviewSheet(plan: plan, name: 'Pc')));
+    await pumpUntil(tester, () => find.textContaining('5 brani rimossi: ').evaluate().isNotEmpty, reason: 'names');
+    expect(find.text('10 brani usciranno dalle playlist di questo dispositivo'), findsOneWidget);
+    expect(find.textContaining('uscirà da «'), findsNothing);
+    expect(tester.widget<Text>(find.textContaining('5 brani rimossi: ').first).data, endsWith('…'));
     await h.dispose(tester);
   });
 }

@@ -1034,7 +1034,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String jamParticipantsCount(int n) {
-    return '$n personas';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7524,8 +7530,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count eliminadas',
-      one: '1 eliminada',
+      other: '$count playlists eliminadas',
+      one: '1 playlist eliminada',
     );
     return '$_temp0';
   }
@@ -8503,7 +8509,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get moveSkip => 'Omitir';
 
   @override
-  String get movePhasePair => 'Vincular';
+  String get movePhasePair => 'Emparejar';
 
   @override
   String get movePhaseCheck => 'Comprobar';
@@ -8620,7 +8626,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get moveDeclined => 'El dispositivo antiguo dijo que no.';
 
   @override
-  String get moveRefused => 'Estos dos dispositivos no están vinculados.';
+  String get moveRefused => 'Estos dos dispositivos no están emparejados.';
 
   @override
   String get moveBusy => 'Ya hay otro traslado en curso.';
@@ -12589,7 +12595,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Enciéndelo o conéctalo a la misma red Wi-Fi.';
 
   @override
-  String get devicesNotPaired => 'Cercanos, sin vincular';
+  String get devicesNotPaired => 'Cercanos, sin emparejar';
 
   @override
   String get devicesContinueThere => 'Seguir allí';
@@ -12616,7 +12622,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String devicesPairWith(String name) {
-    return 'Vincular $name';
+    return 'Emparejar $name';
   }
 
   @override
@@ -12698,4 +12704,39 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get jamDelayHelp =>
       'Si oyes un eco entre los dispositivos, cambia el retardo de esta salida.';
+
+  @override
+  String devicesSilent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count no responden',
+      one: '1 no responde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncAskRemoving(int count) {
+    return 'Quitar $count y pedir los que faltan';
+  }
+
+  @override
+  String syncHeadPlaylists(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists se quitarán de este dispositivo: $names',
+      one: '1 playlist se quitará de este dispositivo: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAskFailed =>
+      'Sincronización aplicada, pero no he podido pedir las canciones que faltan.';
+
+  @override
+  String get syncNotPaired =>
+      'El dispositivo ya no está emparejado: no ha cambiado nada.';
 }

@@ -1028,7 +1028,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String jamParticipantsCount(int n) {
-    return '$n people';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n people',
+      one: '1 person',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7478,8 +7484,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count removed',
-      one: '1 removed',
+      other: '$count playlists removed',
+      one: '1 playlist removed',
     );
     return '$_temp0';
   }
@@ -12612,4 +12618,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get jamDelayHelp =>
       'If you hear an echo between devices, change the delay of this output.';
+
+  @override
+  String devicesSilent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count not answering',
+      one: '1 not answering',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncAskRemoving(int count) {
+    return 'Remove $count and ask for the missing ones';
+  }
+
+  @override
+  String syncHeadPlaylists(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists will be removed from this device: $names',
+      one: '1 playlist will be removed from this device: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAskFailed =>
+      'Sync applied, but I could not ask for the missing tracks.';
+
+  @override
+  String get syncNotPaired =>
+      'The device is no longer paired: nothing changed.';
 }

@@ -381,7 +381,7 @@
   "devicesJamShort": "Jam",
   "devicesSendShort": "Send",
   "devicesMore": "IP, PIN and receiving",
-  "jamParticipantsCount": "{n} people",
+  "jamParticipantsCount": "{n, plural, one{1 person} other{{n} people}}",
   "@jamParticipantsCount": {
     "placeholders": {
       "n": {
@@ -3717,7 +3717,7 @@
     }
   },
   "syncNow": "Sync now",
-  "syncRemoved": "{count, plural, one{1 removed} other{{count} removed}}",
+  "syncRemoved": "{count, plural, one{1 playlist removed} other{{count} playlists removed}}",
   "@syncRemoved": {
     "placeholders": {
       "count": {
@@ -7063,5 +7063,34 @@
   },
   "jamDelayLess": "Reduce the audio delay",
   "jamDelayMore": "Increase the audio delay",
-  "jamDelayHelp": "If you hear an echo between devices, change the delay of this output."
+  "jamDelayHelp": "If you hear an echo between devices, change the delay of this output.",
+  "devicesSilent": "{count, plural, one{1 not answering} other{{count} not answering}}",
+  "@devicesSilent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncAskRemoving": "Remove {count} and ask for the missing ones",
+  "@syncAskRemoving": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncHeadPlaylists": "{count, plural, one{1 playlist will be removed from this device: {names}} other{{count} playlists will be removed from this device: {names}}}",
+  "@syncHeadPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAskFailed": "Sync applied, but I could not ask for the missing tracks.",
+  "syncNotPaired": "The device is no longer paired: nothing changed."
 }

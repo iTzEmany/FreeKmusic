@@ -99,6 +99,11 @@ class _ReceiveTabState extends ConsumerState<ReceiveTab> {
       _busy = true;
       _connectingTo = target.host;
       _totalCount = 0;
+      _saving = false;
+      // The list of the device before must not stay under a new address.
+      _remoteName = null;
+      _target = null;
+      _tracks = const [];
       _error = null;
       _received = null;
     });

@@ -515,7 +515,7 @@
   "devicesJamShort": "Jam",
   "devicesSendShort": "Enviar",
   "devicesMore": "IP, PIN e receção",
-  "jamParticipantsCount": "{n} pessoas",
+  "jamParticipantsCount": "{n, plural, =0{0 pessoa} one{1 pessoa} other{{n} pessoas}}",
   "@jamParticipantsCount": {
     "placeholders": {
       "n": {
@@ -3927,7 +3927,7 @@
     }
   },
   "syncNow": "Sincronizar agora",
-  "syncRemoved": "{count, plural, =0{0 removidas} one{1 removida} other{{count} removidas}}",
+  "syncRemoved": "{count, plural, =0{0 playlist removida} one{1 playlist removida} other{{count} playlists removidas}}",
   "@syncRemoved": {
     "placeholders": {
       "count": {
@@ -7270,5 +7270,34 @@
   },
   "jamDelayLess": "Reduzir o atraso de áudio",
   "jamDelayMore": "Aumentar o atraso de áudio",
-  "jamDelayHelp": "Se ouvir um eco entre os dispositivos, altere o atraso desta saída."
+  "jamDelayHelp": "Se ouvir um eco entre os dispositivos, altere o atraso desta saída.",
+  "devicesSilent": "{count, plural, =0{0 não responde} one{1 não responde} other{{count} não respondem}}",
+  "@devicesSilent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncAskRemoving": "Remover {count} e pedir as que faltam",
+  "@syncAskRemoving": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncHeadPlaylists": "{count, plural, =0{0 playlist será removida deste dispositivo: {names}} one{1 playlist será removida deste dispositivo: {names}} other{{count} playlists serão removidas deste dispositivo: {names}}}",
+  "@syncHeadPlaylists": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAskFailed": "Sincronização aplicada, mas não consegui pedir as músicas que faltam.",
+  "syncNotPaired": "O dispositivo já não está emparelhado: nada mudou."
 }

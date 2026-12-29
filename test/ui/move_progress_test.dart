@@ -393,7 +393,7 @@ void main() {
     final c = await _start(tester, h, rig);
     await _until(tester, () => c.read(moveProvider).problem == MoveProblem.stopped && calls.contains('stopMove'), 'stopped');
     expect(c.read(moveProvider).problem, MoveProblem.stopped);
-    expect(find.text('Questi due dispositivi non sono abbinati.'), findsNothing);
+    expect(find.text('Questi due dispositivi non sono associati.'), findsNothing);
     expect(find.textContaining('ha fermato il trasloco'), findsOneWidget);
     expect(rig.apply.applies, 0);
     await h.dispose(tester);

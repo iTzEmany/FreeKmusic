@@ -92,7 +92,7 @@ void main() {
       findsNothing,
       reason: 'one group: no title',
     );
-    expect(find.text('Dispositivi abbinati'), findsNothing);
+    expect(find.text('Dispositivi associati'), findsNothing);
     await h.dispose(tester);
   });
 
@@ -117,14 +117,14 @@ void main() {
         const Scaffold(body: SettingsPageView(SettingsPage.network, advanced: SettingsAdvanced.av9)),
       );
 
-      expect(find.text('Dispositivi abbinati'), findsOneWidget);
+      expect(find.text('Dispositivi associati'), findsOneWidget);
       expect(find.text('PC di Marco'), findsOneWidget);
       expect(find.text('Impronta A1F3-09BC-77D2-4E10'), findsOneWidget);
 
       await tester.ensureVisible(find.text('PC di Marco'));
       await tester.tap(find.text('PC di Marco'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Abbinato il'), findsOneWidget);
+      expect(find.textContaining('Associato il'), findsOneWidget);
       await tester.tap(find.text('Accetta automaticamente'));
       await tester.pumpAndSettle();
       expect(
@@ -163,7 +163,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('PC di Marco'), findsNothing);
-      expect(find.text('Dispositivi abbinati'), findsNothing);
+      expect(find.text('Dispositivi associati'), findsNothing);
       expect(
         TrustedDevices.decode(h.store.readTrustedDevicesRaw()).isEmpty,
         isTrue,
@@ -203,7 +203,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tema'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Applica e rimuovi 1 elemento'));
+      await tester.tap(find.text('Applica e rimuovi 1'));
       await tester.pump();
       await tester.pump(
         const Duration(milliseconds: 500),
@@ -243,7 +243,7 @@ void main() {
         tester,
         const Scaffold(body: SettingsPageView(SettingsPage.network, advanced: SettingsAdvanced.av9)),
       );
-      final subs = find.textContaining(', abbinato il');
+      final subs = find.textContaining(', associato il');
       expect(subs, findsNWidgets(6));
       expect(
         {for (final e in subs.evaluate()) (e.widget as Text).data}.length,
