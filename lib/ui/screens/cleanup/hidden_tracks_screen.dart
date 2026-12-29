@@ -180,7 +180,6 @@ class _HiddenRow extends StatelessWidget {
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
-    final large = MediaQuery.textScalerOf(context).scale(10) >= 15;
     final desktop = switch (Theme.of(context).platform) {
       TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => false,
       _ => true,
@@ -198,10 +197,15 @@ class _HiddenRow extends StatelessWidget {
             onPressed: onRestore,
             child: Text(l.hiddenRestore, semanticsLabel: l.hiddenRestoreName(track.title)),
           );
+    // On a desktop the row does nothing on its own (only Ctrl/Shift + click): no stop for keyboard or reader.
+    final inert = desktop && !selecting;
     return Semantics(
       container: true,
       selected: selecting ? selected : null,
+      onLongPress: inert ? onToggle : null,
       child: InkWell(
+        canRequestFocus: !inert,
+        excludeFromSemantics: inert,
         onTap: selecting || desktop
             ? () {
                 final keys = HardwareKeyboard.instance;
@@ -224,14 +228,35 @@ class _HiddenRow extends StatelessWidget {
                   : CoverImage(coverKey: track.coverKey, size: CcDims.rowCover),
               const SizedBox(width: CcDims.gap12),
               Expanded(
-                child: large && button != null
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [texts, const SizedBox(height: CcDims.gap8), button],
-                      )
-                    : texts,
+                child: button == null
+                    ? texts
+                    : LayoutBuilder(
+                        builder: (context, c) {
+                          // Under the texts when beside them the title would get too little.
+                          final label = TextPainter(
+                            text: TextSpan(text: l.hiddenRestore, style: theme.labelLarge),
+                            textDirection: Directionality.of(context),
+                            textScaler: MediaQuery.textScalerOf(context),
+                          )..layout();
+                          final width = label.width + CcDims.gap48; // the button's side padding
+                          label.dispose();
+                          final beside = c.maxWidth - width - CcDims.gap12;
+                          if (beside >= MediaQuery.textScalerOf(context).scale(_minTitleWidth)) {
+                            return Row(
+                              children: [
+                                Expanded(child: texts),
+                                const SizedBox(width: CcDims.gap12),
+                                button,
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [texts, const SizedBox(height: CcDims.gap8), button],
+                          );
+                        },
+                      ),
               ),
-              if (!large && button != null) ...[const SizedBox(width: CcDims.gap12), button],
             ],
           ),
         ),
@@ -239,3 +264,6 @@ class _HiddenRow extends StatelessWidget {
     );
   }
 }
+
+/// The least a song's title gets (at text scale 1) before «Restore» moves under it.
+const _minTitleWidth = 120.0;

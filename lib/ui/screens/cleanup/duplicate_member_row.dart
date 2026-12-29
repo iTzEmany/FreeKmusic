@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -46,7 +47,7 @@ String dupFolderLabel(String path, List<Folder> roots) {
 
 /// One copy in a duplicate group: cover, what happens to it, full file name, folder, details;
 /// a long press (or the info button) opens the absolute path.
-class DuplicateMemberRow extends ConsumerWidget {
+class DuplicateMemberRow extends ConsumerStatefulWidget {
   const DuplicateMemberRow({
     super.key,
     required this.entry,
@@ -58,6 +59,20 @@ class DuplicateMemberRow extends ConsumerWidget {
   final bool keep;
   final VoidCallback onTap;
 
+  @override
+  ConsumerState<DuplicateMemberRow> createState() => _DuplicateMemberRowState();
+}
+
+class _DuplicateMemberRowState extends ConsumerState<DuplicateMemberRow> {
+  /// «Keep this» leaves the screen when used: the focus goes to the card.
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
   String _meta(BuildContext context, DupEntry e) => [
     e.format.toUpperCase(),
     if (e.bitrateKbps != null) '${e.bitrateKbps} kbps',
@@ -68,13 +83,18 @@ class DuplicateMemberRow extends ConsumerWidget {
   ].join(', ');
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final entry = widget.entry;
+    final keep = widget.keep;
+    final onTap = widget.onTap;
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
     final roots = ref.watch(foldersProvider).value ?? const <Folder>[];
     final muted = theme.labelSmall?.copyWith(color: cc.textMuted);
     final name = p.basename(entry.path);
+    // Copies can share a file name: the folder tells the buttons apart.
+    final spoken = l.dupNameIn(name, dupFolderLabel(entry.path, roots));
     final coverKey = entry.hasCover ? ref.watch(trackCoverKeyProvider(entry.id)).value : null;
     return Semantics(
       container: true,
@@ -86,6 +106,7 @@ class DuplicateMemberRow extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: ValueKey('dup-member-${entry.id}'),
+          focusNode: _focus,
           onTap: onTap,
           onLongPress: () => showDupPathDialog(context, entry.path),
           child: Padding(
@@ -110,7 +131,7 @@ class DuplicateMemberRow extends ConsumerWidget {
                     ),
                     IconButton(
                       key: ValueKey('dup-info-${entry.id}'),
-                      tooltip: l.detailsOf(name),
+                      tooltip: l.detailsOf(spoken),
                       icon: const Icon(Icons.info_outline_rounded, size: 20),
                       onPressed: () => showDupPathDialog(context, entry.path),
                     ),
@@ -131,8 +152,12 @@ class DuplicateMemberRow extends ConsumerWidget {
                   const SizedBox(height: CcDims.gap8),
                   OutlinedButton(
                     key: ValueKey('dup-keep-${entry.id}'),
-                    onPressed: onTap,
-                    child: Text(l.dupKeepThis, semanticsLabel: l.dupKeepThisName(name)),
+                    onPressed: () {
+                      onTap();
+                      _focus.requestFocus();
+                      SemanticsService.sendAnnouncement(View.of(context), '${l.dupKeeps}: $spoken', Directionality.of(context));
+                    },
+                    child: Text(l.dupKeepThis, semanticsLabel: l.dupKeepThisName(spoken)),
                   ),
                 ],
               ],

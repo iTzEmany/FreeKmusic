@@ -3,6 +3,7 @@ import 'package:codecore/providers/better_version_providers.dart';
 import 'package:codecore/providers/library_check_providers.dart';
 import 'package:codecore/ui/screens/library/library_check_screen.dart';
 import 'package:codecore/providers/duplicate_providers.dart';
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,7 @@ Future<Harness> _open(
   bool better = false,
   FileHasher? hash,
   double textScale = 1,
+  CcColors colors = CcColors.notte,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -49,6 +51,7 @@ Future<Harness> _open(
     t,
     LibraryCheckScreen(initialSection: section),
     textScale: textScale,
+    colors: colors,
     extraOverrides: [
       if (better) betterVersionAvailableProvider.overrideWithValue(true),
       duplicateHasherProvider.overrideWithValue(
@@ -334,6 +337,46 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(has(other, 'Si tiene'), findsOneWidget);
     expect(has(kept, 'Si nasconde'), findsOneWidget);
+    expect(Focus.of(t.element(has(other, 'Si tiene'))).hasPrimaryFocus, isTrue, reason: 'focus stays on the card');
+
+    await t.ensureVisible(find.text('Unisci'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Unisci'));
+    await t.pump(const Duration(milliseconds: 100));
+    await _settle(t);
+    final rows = await t.runAsync(() => _h!.db.customSelect('SELECT id FROM tracks WHERE ignored = 1').get());
+    expect([for (final r in rows!) r.data['id']], [kept], reason: 'exactly the copy not chosen is hidden');
+  });
+
+  _tw('the «Identici» badge uses the accent for text', (t) async {
+    await _open(
+      t,
+      section: LibraryCheckSection.duplicates,
+      hash: (_) async => 'h',
+      colors: const CcColors(
+        bg: Color(0xFF100B1A), surface1: Color(0xFF1A1428), surface2: Color(0xFF231B35), surface3: Color(0xFF2E2445),
+        accent: Color(0xFFA06BFF), accentSoft: Color(0xFFD9C8FF), onAccent: Color(0xFF000000), text: Color(0xFFFFFFFF),
+        textMuted: Color(0xFFBBBBBB), textFaint: Color(0xFF999999), heroBase: Color(0xFF231B35), error: Color(0xFFFF8899),
+        accentText: Color(0xFF00FF00),
+      ),
+    );
+    expect(t.widget<Text>(find.text('Identici')).style?.color, const Color(0xFF00FF00));
+  });
+
+  _tw('«Non sono duplicati» on the left, «Unisci» on the right; same file names are told apart', (t) async {
+    await _open(
+      t,
+      size: const Size(700, 900), // the test font is wide: both buttons on one line
+      section: LibraryCheckSection.duplicates,
+      seed: ["UPDATE tracks SET title = 'Same', path = '/m/' || id || '/x.mp3' WHERE id IN (1, 2)"],
+    );
+    final card = t.getRect(find.byKey(const ValueKey('dup-1,2')));
+    final no = t.getRect(find.widgetWithText(TextButton, 'Non sono duplicati'));
+    final yes = t.getRect(find.widgetWithText(FilledButton, 'Unisci'));
+    expect(no.left, lessThan(card.left + 40));
+    expect(yes.right, greaterThan(card.right - 40));
+    final infos = [for (final id in [1, 2]) t.widget<IconButton>(find.byKey(ValueKey('dup-info-$id'))).tooltip];
+    expect(infos.toSet(), hasLength(2));
   });
 
   testWidgets('at 200 % text on 360 dp the copies stack and nothing is cut', (t) async {

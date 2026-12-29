@@ -112,8 +112,10 @@ class _DuplicateGroupCardState extends State<DuplicateGroupCard> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(CcDims.gap8, CcDims.gap4, CcDims.gap8, 0),
-                child: Wrap(
-                  alignment: WrapAlignment.end,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
                   spacing: CcDims.gap8,
                   children: [
                     TextButton(
@@ -125,6 +127,7 @@ class _DuplicateGroupCardState extends State<DuplicateGroupCard> {
                       child: Text(l.duplicatesMerge),
                     ),
                   ],
+                ),
                 ),
               ),
             ],

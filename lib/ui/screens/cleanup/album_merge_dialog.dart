@@ -59,6 +59,9 @@ Future<bool> showAlbumMergeDialog(
   return true;
 }
 
+/// Window height left (at text scale 1) under which the merge dialog's buttons join the scroll view.
+const _crampedHeight = 240.0;
+
 class _Picked {
   const _Picked(this.keys, this.title, this.artist);
 
@@ -135,8 +138,29 @@ class _AlbumMergeDialogState extends ConsumerState<_AlbumMergeDialog> {
     final l = context.l10n;
     final others = _others(ref.watch(albumsProvider).value ?? const []);
     final name = widget.main.title ?? l.unknownAlbum;
+    // Little room left (large text, keyboard open): the buttons scroll too, or the field has none.
+    final media = MediaQuery.of(context);
+    final cramped = media.size.height - media.viewInsets.bottom < media.textScaler.scale(_crampedHeight);
+    final actions = [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(l.cancel),
+      ),
+      FilledButton(
+        key: const ValueKey('merge-go'),
+        onPressed: _ok
+            ? () => Navigator.pop(
+                context,
+                _Picked(_picked.toList(), _title.text.trim(), _artist.text.trim()),
+              )
+            : null,
+        child: Text(l.albumMergeAction),
+      ),
+    ];
     return AlertDialog(
-      title: Text(l.albumMergeTitle),
+      // The title scrolls with the fields: with large text and the keyboard open it would take their room.
+      insetPadding: const EdgeInsets.symmetric(horizontal: CcDims.gap16, vertical: CcDims.gap8),
+      contentPadding: const EdgeInsets.fromLTRB(CcDims.gap24, CcDims.gap12, CcDims.gap24, CcDims.gap12),
       content: SizedBox(
         width: 460,
         // One scroll view: the fields go away with the list, nothing is squeezed by the keyboard.
@@ -145,6 +169,12 @@ class _AlbumMergeDialogState extends ConsumerState<_AlbumMergeDialog> {
           slivers: [
             SliverList.list(
               children: [
+                Semantics(
+                  header: true,
+                  namesRoute: true,
+                  child: Text(l.albumMergeTitle, style: Theme.of(context).textTheme.titleLarge),
+                ),
+                const SizedBox(height: CcDims.gap8),
                 Text(l.albumMergeIntro(name)),
                 const SizedBox(height: CcDims.gap12),
                 TextField(
@@ -179,25 +209,14 @@ class _AlbumMergeDialogState extends ConsumerState<_AlbumMergeDialog> {
                 itemCount: others.length,
                 itemBuilder: (_, i) => _albumTile(l, others[i]),
               ),
+            if (cramped)
+              SliverToBoxAdapter(
+                child: OverflowBar(alignment: MainAxisAlignment.end, spacing: CcDims.gap8, children: actions),
+              ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.cancel),
-        ),
-        FilledButton(
-          key: const ValueKey('merge-go'),
-          onPressed: _ok
-              ? () => Navigator.pop(
-                  context,
-                  _Picked(_picked.toList(), _title.text.trim(), _artist.text.trim()),
-                )
-              : null,
-          child: Text(l.albumMergeAction),
-        ),
-      ],
+      actions: cramped ? null : actions,
     );
   }
 }

@@ -14,14 +14,13 @@ import '../../../core/text/format_utils.dart';
 /// lists every path, the second says how many and how much. Nothing is
 /// touched until the second one; backing out of either leaves all as it is.
 /// Resolves to the report, or null when the user backed out.
-Future<DeleteReport?> confirmAndDeleteMerged(
+Future<MergedDeleteReport?> confirmAndDeleteMerged(
   BuildContext context,
   WidgetRef ref, {
   FileDeleter? deleter,
 }) async {
-  final merged = ref.read(duplicateSearchProvider).merged;
-  final files = [for (final m in merged) ...m.dropped];
-  if (files.isEmpty) return null;
+  final files = await ref.read(duplicateSearchProvider.notifier).deletableFiles();
+  if (files.isEmpty || !context.mounted) return null;
   final bytes = files.fold<int>(0, (n, e) => n + e.sizeBytes);
   final l = context.l10n;
 
@@ -90,7 +89,7 @@ Future<DeleteReport?> confirmAndDeleteMerged(
   return report;
 }
 
-Future<void> _showReport(BuildContext context, DeleteReport r) {
+Future<void> _showReport(BuildContext context, MergedDeleteReport r) {
   final l = context.l10n;
   final cc = context.cc;
   return showDialog<void>(
@@ -111,6 +110,10 @@ Future<void> _showReport(BuildContext context, DeleteReport r) {
             if (r.skipped.isNotEmpty) ...[
               const SizedBox(height: CcDims.gap8),
               Text(l.duplicatesDeleteSkipped(r.skipped.length)),
+            ],
+            if (r.kept.isNotEmpty) ...[
+              const SizedBox(height: CcDims.gap8),
+              Text(l.duplicatesDeleteKept(r.kept.length)),
             ],
             if (r.failed.isNotEmpty) ...[
               const SizedBox(height: CcDims.gap12),

@@ -1,6 +1,7 @@
 import 'package:codecore/ui/screens/cleanup/hidden_tracks_screen.dart';
 import 'package:codecore/ui/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
@@ -14,14 +15,14 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   late Harness h;
 
-  Future<void> open(WidgetTester tester, {required int hidden, double textScale = 1, double width = 400}) async {
+  Future<void> open(WidgetTester tester, {required int hidden, double textScale = 1, double width = 400, String locale = 'it'}) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     h = await Harness.create(tester, tracks: 3);
     await tester.runAsync(() => h.db.customUpdate(
         'UPDATE tracks SET ignored = 1 WHERE title IN (${[for (var i = 0; i < hidden; i++) "'Song $i'"].join(',')})'));
-    await h.pump(tester, const HiddenTracksScreen(), textScale: textScale);
+    await h.pump(tester, const HiddenTracksScreen(), textScale: textScale, locale: Locale(locale));
     await _settle(tester);
   }
 
@@ -97,6 +98,46 @@ void main() {
     expect(tester.getSize(find.byType(ListView)).width, 960);
     expect(tester.getTopLeft(find.text('1 brano nascosto dalla libreria')).dx,
         tester.getTopLeft(find.byType(ListView)).dx + 16, reason: 'the sentence starts where the rows do');
+    await h.dispose(tester);
+  });
+
+  for (final width in [320.0, 360.0]) {
+    for (final scale in [1.0, 1.15, 1.3, 1.45]) {
+      testWidgets('German at $width dp, text $scale: the title keeps a usable width', (tester) async {
+        await open(tester, hidden: 1, textScale: scale, width: width, locale: 'de');
+        expect(tester.takeException(), isNull);
+        final title = tester.renderObject<RenderBox>(find.text('Song 0')).constraints.maxWidth;
+        expect(title, greaterThanOrEqualTo(120 * scale));
+        await h.dispose(tester);
+      });
+    }
+  }
+
+  testWidgets('restore, «Annulla», restore again', (tester) async {
+    await open(tester, hidden: 1);
+    for (final undo in [true, false]) {
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Ripristina'));
+      await _settle(tester);
+      expect(await hiddenCount(tester), 0);
+      if (undo) {
+        await tester.tap(find.text('Annulla'));
+        await _settle(tester);
+        expect(await hiddenCount(tester), 1);
+      }
+    }
+    await h.dispose(tester);
+  });
+
+  testWidgets('on a desktop the focus goes to «Ripristina», never to a row that does nothing', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    await open(tester, hidden: 1);
+    final row = find.ancestor(of: find.text('Song 0'), matching: find.byType(InkWell));
+    expect(tester.widget<InkWell>(row).canRequestFocus, isFalse);
+    expect(tester.widget<InkWell>(row).excludeFromSemantics, isTrue);
+    await tester.tap(find.text('Song 0'));
+    await _settle(tester);
+    expect(await hiddenCount(tester), 1);
+    debugDefaultTargetPlatformOverride = null;
     await h.dispose(tester);
   });
 }
