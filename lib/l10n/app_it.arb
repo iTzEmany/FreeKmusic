@@ -8403,5 +8403,10 @@
       }
     }
   },
-  "duplicatesDeleteNone": "Nessun file da eliminare: la copia tenuta non c’è più o è lo stesso file."
+  "duplicatesDeleteNone": "Nessun file da eliminare: la copia tenuta non c’è più o è lo stesso file.",
+  "sidebarCollapse": "Riduci la barra laterale",
+  "sidebarExpand": "Allarga la barra laterale",
+  "shortcutSidebar": "Riduci o allarga la barra laterale",
+  "shortcutQueue": "Mostra o nascondi la coda",
+  "shortcutFullScreen": "Schermo intero"
 }

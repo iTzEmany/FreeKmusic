@@ -129,3 +129,18 @@ class SidePanelNotifier extends Notifier<SidePanel> {
 final sidePanelProvider = NotifierProvider<SidePanelNotifier, SidePanel>(
   SidePanelNotifier.new,
 );
+
+/// The sidebar reduced to its icons by choice; remembered on this device (D-739).
+class SidebarCollapsedNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.read(settingsStoreProvider).readSidebarCollapsed();
+
+  void toggle() {
+    state = !state;
+    ref.read(settingsStoreProvider).writeSidebarCollapsed(state);
+  }
+}
+
+final sidebarCollapsedProvider = NotifierProvider<SidebarCollapsedNotifier, bool>(
+  SidebarCollapsedNotifier.new,
+);

@@ -19905,6 +19905,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun file da eliminare: la copia tenuta non c’è più o è lo stesso file.'**
   String get duplicatesDeleteNone;
+
+  /// No description provided for @sidebarCollapse.
+  ///
+  /// In it, this message translates to:
+  /// **'Riduci la barra laterale'**
+  String get sidebarCollapse;
+
+  /// No description provided for @sidebarExpand.
+  ///
+  /// In it, this message translates to:
+  /// **'Allarga la barra laterale'**
+  String get sidebarExpand;
+
+  /// No description provided for @shortcutSidebar.
+  ///
+  /// In it, this message translates to:
+  /// **'Riduci o allarga la barra laterale'**
+  String get shortcutSidebar;
+
+  /// No description provided for @shortcutQueue.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra o nascondi la coda'**
+  String get shortcutQueue;
+
+  /// No description provided for @shortcutFullScreen.
+  ///
+  /// In it, this message translates to:
+  /// **'Schermo intero'**
+  String get shortcutFullScreen;
 }
 
 class _AppLocalizationsDelegate

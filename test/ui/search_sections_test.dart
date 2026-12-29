@@ -1,4 +1,5 @@
 // Fase 265 (265.3, 265.4): three buttons, one field per section, lite without Music.
+import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/core/constants.dart' show kEnableYoutube;
 import 'package:codecore/providers/nav_providers.dart';
 import 'package:codecore/providers/youtube_providers.dart';
@@ -140,6 +141,8 @@ void main() {
     (Size(800, 360), 2.0, 200.0),
   ]) {
     testWidgets('keyboard up on $size x$scale: no overflow in any section', (t) async {
+      debugIsDesktopOverride = false; // the on-screen keyboard is a phone's
+      addTearDown(() => debugIsDesktopOverride = null);
       final h = await shell(t, size, scale);
       for (final s in [SearchSection.podcast, SearchSection.radio, SearchSection.music]) {
         t.view.resetViewInsets();
@@ -155,6 +158,8 @@ void main() {
   }
 
   testWidgets('the keyboard switching the layout keeps text, focus and scroll', (t) async {
+    debugIsDesktopOverride = false; // the on-screen keyboard is a phone's
+    addTearDown(() => debugIsDesktopOverride = null);
     final h = await shell(t, const Size(740, 560), 1);
     await t.drag(find.byKey(const ValueKey('genre-pop')), const Offset(0, -200));
     await _settle(t);

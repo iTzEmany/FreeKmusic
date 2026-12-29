@@ -13230,4 +13230,19 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get duplicatesDeleteNone =>
       'Nenhum ficheiro para eliminar: a cópia mantida já não existe ou é o mesmo ficheiro.';
+
+  @override
+  String get sidebarCollapse => 'Recolher a barra lateral';
+
+  @override
+  String get sidebarExpand => 'Expandir a barra lateral';
+
+  @override
+  String get shortcutSidebar => 'Recolher ou expandir a barra lateral';
+
+  @override
+  String get shortcutQueue => 'Mostrar ou ocultar a fila';
+
+  @override
+  String get shortcutFullScreen => 'Tela cheia';
 }

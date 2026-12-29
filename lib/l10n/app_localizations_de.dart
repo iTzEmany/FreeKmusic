@@ -13092,4 +13092,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get duplicatesDeleteNone =>
       'Keine Dateien zum Löschen: Die behaltene Kopie fehlt oder ist dieselbe Datei.';
+
+  @override
+  String get sidebarCollapse => 'Seitenleiste einklappen';
+
+  @override
+  String get sidebarExpand => 'Seitenleiste ausklappen';
+
+  @override
+  String get shortcutSidebar => 'Seitenleiste ein- oder ausklappen';
+
+  @override
+  String get shortcutQueue => 'Warteschlange ein- oder ausblenden';
+
+  @override
+  String get shortcutFullScreen => 'Vollbild';
 }

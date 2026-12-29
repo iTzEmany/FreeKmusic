@@ -3,11 +3,19 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/platform.dart' show isDesktop;
+import '../../providers/jam_providers.dart';
 import '../../providers/nav_providers.dart';
+import '../../providers/player_providers.dart' show playerControllerProvider;
+import '../../providers/player_streams.dart' show currentTrackProvider, liveCurrentTrackProvider;
+import '../../l10n/l10n_ext.dart';
 import '../screens/devices/continue_ui.dart' show ContinueSuggestionPill;
 import '../widgets/blurred_chrome.dart';
 import '../theme/tokens.dart';
+import '../widgets/action_catalog.dart';
 import '../widgets/mini_player.dart';
+import '../widgets/radio_now.dart';
+import 'player_bar_parts.dart';
 
 class BottomBarItem {
   const BottomBarItem(this.icon, this.selectedIcon, this.label);
@@ -33,12 +41,16 @@ class ShellDock extends ConsumerWidget {
     required this.selected,
     required this.onSelect,
     this.showPlayer = true,
+    this.onQueue,
   });
 
   final List<BottomBarItem> items;
   final int selected;
   final ValueChanged<int> onSelect;
   final bool showPlayer;
+
+  /// Opens the queue from [DockTransport].
+  final VoidCallback? onQueue;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,6 +65,7 @@ class ShellDock extends ConsumerWidget {
             if (showPlayer) ...[
               const ContinueSuggestionPill(),
               const MiniPlayer(),
+              if (isDesktop && !ref.watch(jamProvider.select((j) => j.active))) DockTransport(onQueue: onQueue),
               // 1 dp rule between the two layers of the dock.
               Divider(
                 height: 1,
@@ -71,6 +84,37 @@ class ShellDock extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A computer window as narrow as a phone: the dock keeps the controls a phone
+/// leaves to gestures and side keys. Nothing without a track.
+class DockTransport extends ConsumerWidget {
+  const DockTransport({super.key, required this.onQueue});
+
+  final VoidCallback? onQueue;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final track = ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value;
+    if (track == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final ctrl = ref.read(playerControllerProvider);
+    return Row(
+      children: [
+        IconButton(tooltip: l.previousTrack, onPressed: ctrl.previous, icon: const Icon(Icons.skip_previous_rounded)),
+        IconButton(tooltip: l.nextTrack, onPressed: ctrl.next, icon: const Icon(Icons.skip_next_rounded)),
+        Expanded(
+          child: radioOfTrack(ref, track) == null ? BarSeek(track: track, slim: true) : const SizedBox.shrink(),
+        ),
+        IconButton(
+          tooltip: CatalogAction.queuePanel.label(l),
+          onPressed: onQueue,
+          icon: Icon(CatalogAction.queuePanel.icon),
+        ),
+        const SizedBox(width: CcDims.gap48, child: VolumeControl()),
+      ],
     );
   }
 }

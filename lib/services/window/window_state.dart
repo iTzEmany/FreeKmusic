@@ -73,6 +73,7 @@ class WindowState {
 
   Future<void> _save() async {
     try {
+      if (await host.isFullScreen()) return; // the next start gets the window back, not the screen
       final b = await host.getBounds();
       if (b.width < kMinWindowSize.width || b.height < kMinWindowSize.height) return;
       await write(encodeBounds(wayland ? Rect.fromLTWH(0, 0, b.width, b.height) : b));

@@ -15,7 +15,7 @@ import '../../widgets/release_notes_view.dart';
 /// «Aggiornamento disponibile»: a full-screen sheet on a phone, a two-column dialog from
 /// [CcDims.wideBreakpoint]. With [info] (the start-up notice) nothing is asked again.
 Future<void> showUpdate(BuildContext context, {UpdateInfo? info}) {
-  final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
+  final wide = context.windowWidth >= CcDims.wideBreakpoint;
   final page = UpdatePage(info: info, wide: wide);
   return wide
       ? showDialog<void>(context: context, builder: (_) => page)

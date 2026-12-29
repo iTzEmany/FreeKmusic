@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_log.dart';
+import '../../core/fire_and_log.dart';
 import '../../core/platform.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/nav_providers.dart';
@@ -25,6 +26,7 @@ import '../../providers/shuffle_plus_providers.dart';
 import '../../services/shuffle_plus/shuffle_plus_controller.dart'
     show ShufflePlusNotice;
 import '../../providers/app_restart_provider.dart' show quitAppProvider;
+import '../../providers/tray_providers.dart' show trayServiceProvider;
 import '../../providers/ui_providers.dart';
 import '../screens/settings/settings_screen.dart';
 import '../../providers/youtube_providers.dart' show ytDlpStatusProvider;
@@ -33,9 +35,12 @@ import '../screens/jam/jam_requests_notice.dart';
 import '../screens/jam/speaker_notices.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/now_playing/panel_ids.dart';
+import '../screens/now_playing/player_panels.dart' show showPlayerPanels;
 import '../screens/releases/new_releases_screen.dart';
 import '../../providers/releases_providers.dart' show launchTargetProvider;
 import 'incoming_handler.dart';
+import 'shell_layout.dart';
 import 'shazam_share.dart' show openSearchWith;
 import '../screens/podcast/episode_actions.dart' show showEpisodeActions;
 import '../screens/podcast/liked_episodes_screen.dart';
@@ -74,6 +79,8 @@ class AppShell extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref, {
     required bool preview,
+    required bool wide,
+    required bool panelOver,
   }) {
     ForwardStack stack() => ref.read(forwardStacksProvider)[ref.read(navIndexProvider)];
     final ctrl = ref.read(playerControllerProvider);
@@ -82,7 +89,23 @@ class AppShell extends ConsumerWidget {
     void bump(double d) =>
         vol.set((ref.read(volumeProvider) + d).clamp(0.0, 1.0));
 
+    void goTab(NavTab t) {
+      closeCoveringPanel(context, ref);
+      ShellNav.popToRoot(ref.read(tabNavigatorKeysProvider)[t.index].currentState);
+      ref.read(navIndexProvider.notifier).set(t.index);
+    }
+
+    Future<void> toggleFullScreen() async {
+      final host = ref.read(trayServiceProvider)?.host;
+      try {
+        await host?.setFullScreen(!await host.isFullScreen());
+      } on Object catch (e, st) {
+        AppLog.w('full screen not changed', e, st);
+      }
+    }
+
     void goSearch() {
+      closeCoveringPanel(context, ref);
       ref.read(searchSectionProvider.notifier).set(SearchSection.music);
       ref.read(tabNavigatorKeysProvider)[NavTab.search.index].currentState?.popUntil((r) => r.isFirst);
       ref.read(navIndexProvider.notifier).set(NavTab.search.index);
@@ -93,14 +116,15 @@ class AppShell extends ConsumerWidget {
         youtube: ref.read(searchHasMusicProvider),
         tab: ref.read(navIndexProvider),
       )) {
-        final wasLibrary = ref.read(navIndexProvider) == NavTab.library.index;
+        // Behind a covering panel the lens gets its focus back only after the frame.
+        final ready = !closeCoveringPanel(context, ref) && ref.read(navIndexProvider) == NavTab.library.index;
         final nav = ref.read(tabNavigatorKeysProvider)[NavTab.library.index];
         // An album or a list may sit above the Library: the lens is on its root.
         nav.currentState?.popUntil((r) => r.isFirst);
         ref.read(navIndexProvider.notifier).set(NavTab.library.index);
         void request() =>
             ref.read(librarySearchRequestProvider.notifier).request();
-        if (wasLibrary) {
+        if (ready) {
           request();
         } else {
           // The tab may only mount after the frame and must hear the request.
@@ -150,14 +174,21 @@ class AppShell extends ConsumerWidget {
       ShortcutAction.skipAhead: () => skipEpisode(forward: true),
       ShortcutAction.volumeDown: () => bump(-0.05),
       ShortcutAction.volumeUp: () => bump(0.05),
-      ShortcutAction.back: () => stack().back(),
+      ShortcutAction.back: () => closeCoveringPanel(context, ref) ? null : stack().back(),
       ShortcutAction.forward: () => stack().forward(),
       ShortcutAction.reload: ref.read(reloadRequestProvider.notifier).request,
-      ShortcutAction.settings: () {
-        final keys = ref.read(tabNavigatorKeysProvider);
-        ShellNav.popToRoot(keys[NavTab.settings.index].currentState);
-        ref.read(navIndexProvider.notifier).set(NavTab.settings.index);
+      ShortcutAction.mute: vol.toggleMute,
+      ShortcutAction.queue: () => wide
+          ? ref.read(sidePanelProvider.notifier).toggle(SidePanel.queue)
+          : _openQueue(context),
+      ShortcutAction.home: () => goTab(NavTab.home),
+      ShortcutAction.searchTab: () => goTab(NavTab.search),
+      ShortcutAction.library: () => goTab(NavTab.library),
+      ShortcutAction.settings: () => goTab(NavTab.settings),
+      ShortcutAction.sidebar: () {
+        if (currentShellLayout(context, ref).canExpand) ref.read(sidebarCollapsedProvider.notifier).toggle();
       },
+      ShortcutAction.fullScreen: toggleFullScreen,
       ShortcutAction.search: search,
       ShortcutAction.pasteLink: () => unawaited(pasteLink()),
       ShortcutAction.shortcuts: () => unawaited(showShortcutsOverlay(context)),
@@ -178,16 +209,22 @@ class AppShell extends ConsumerWidget {
       // runs: ShellKeys would swallow the Esc a sheet in a tab needs.
       if (preview)
         const SingleActivator(LogicalKeyboardKey.escape): () =>
-            ref.read(previewProvider.notifier).stop(),
+            ref.read(previewProvider.notifier).stop()
+      else if (panelOver)
+        const SingleActivator(LogicalKeyboardKey.escape): ref.read(sidePanelProvider.notifier).close,
       },
     );
   }
 
-  void _listenTabReset(WidgetRef ref, List<GlobalKey<NavigatorState>> keys) {
+  static void _openQueue(BuildContext context) =>
+      fireAndLog(showPlayerPanels(context, PlayerPanel.queue), 'open the queue');
+
+  void _listenTabReset(BuildContext context, WidgetRef ref, List<GlobalKey<NavigatorState>> keys) {
     // Leaving a tab sends it back to its first state; the tab being entered
     // is untouched, so a page pushed there right after (openInLibrary) stays.
     ref.listen(navIndexProvider, (prev, next) {
       if (prev == null || prev == next) return;
+      closeCoveringPanel(context, ref);
       // A page pushed in the tab that guards its exit keeps the tab as it is.
       if (ShellNav.pageGuardsExit(keys[prev].currentState)) return;
       ref.read(tabNavigatorKeysProvider.notifier).reset(prev);
@@ -241,18 +278,20 @@ class AppShell extends ConsumerWidget {
           // Own layer: the dot, ink and mini player repaint only the dock, and the
           // engine can cache it while the page under it animates.
           RepaintBoundary(
-            child: ShellDock(items: items, selected: index, onSelect: select),
+            child: Builder(
+              builder: (c) => ShellDock(items: items, selected: index, onSelect: select, onQueue: () => _openQueue(c)),
+            ),
           ),
         ],
       ),
     );
   }
 
-  void _onPointerDown(WidgetRef ref, PointerDownEvent e) {
+  void _onPointerDown(BuildContext context, WidgetRef ref, PointerDownEvent e) {
         // Mouse side buttons: back (as Alt+Left) and forward.
         final i = ref.read(navIndexProvider);
         if (e.buttons == kBackMouseButton) {
-          ref.read(forwardStacksProvider)[i].back();
+          if (!closeCoveringPanel(context, ref)) ref.read(forwardStacksProvider)[i].back();
         } else if (e.buttons == kForwardMouseButton) {
           ref.read(forwardStacksProvider)[i].forward();
         }
@@ -266,8 +305,9 @@ class AppShell extends ConsumerWidget {
     _listen(context, ref);
     final index = ref.watch(navIndexProvider);
     final keys = ref.watch(tabNavigatorKeysProvider);
-    _listenTabReset(ref, keys);
-    final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
+    _listenTabReset(context, ref, keys);
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= CcDims.shellBreakpoint;
     final l = context.l10n;
     void select(int i) {
       if (i == index) ShellNav.popToRoot(keys[i].currentState);
@@ -288,14 +328,15 @@ class AppShell extends ConsumerWidget {
       key: keys[i],
       // A page opened from Search or the lens takes the keyboard down, and Back does not bring it up.
       observers: [
+        _OnPush(() => closeCoveringPanel(context, ref)),
         if (i == NavTab.search.index)
-          _UnfocusOnPush(() {
+          _OnPush(() {
             for (final s in SearchSection.values) {
               ref.read(searchFocusProvider(s)).unfocus();
             }
           }),
         if (i == NavTab.library.index)
-          _UnfocusOnPush(ref.read(librarySearchFocusProvider).unfocus),
+          _OnPush(ref.read(librarySearchFocusProvider).unfocus),
         ref.read(forwardStacksProvider)[i],
       ],
       onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => root),
@@ -326,7 +367,7 @@ class AppShell extends ConsumerWidget {
     content = PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
+        if (didPop || closeCoveringPanel(context, ref)) return;
         // The Search field with the keyboard up: Back only hides the
         // keyboard. (View, not MediaQuery: no rebuild on each keyboard frame.)
         if (!wide &&
@@ -353,6 +394,8 @@ class AppShell extends ConsumerWidget {
         context,
         ref,
         preview: ref.watch(previewProvider.select((p) => p.active)),
+        wide: wide,
+        panelOver: wide && shellLayout(width, ref.watch(sidePanelProvider), collapsed: false).panelOver,
       );
       content = ShellKeys(
         bindings: sk.bindings,
@@ -361,7 +404,7 @@ class AppShell extends ConsumerWidget {
         // Any click ends a preview started from the menu.
         child: Listener(
           behavior: HitTestBehavior.translucent,
-          onPointerDown: (e) => _onPointerDown(ref, e),
+          onPointerDown: (e) => _onPointerDown(context, ref, e),
           child: content,
         ),
       );
@@ -443,6 +486,7 @@ class AppShell extends ConsumerWidget {
   }
 }
 
+/// Sidebar, page, side panel and player bar: computers and wide screens.
 class _WideShell extends ConsumerWidget {
   const _WideShell({required this.body});
 
@@ -450,25 +494,30 @@ class _WideShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final width = MediaQuery.sizeOf(context).width;
+    final mq = MediaQuery.of(context);
+    final width = mq.size.width;
     final panel = ref.watch(sidePanelProvider);
-    final collapsed = width < 1000;
+    final layout = shellLayout(width, panel, collapsed: ref.watch(sidebarCollapsedProvider));
     // A vertical hinge must not cut the sidebar: the content starts after it.
-    final hinge = MediaQuery.displayFeaturesOf(context)
+    final hinge = mq.displayFeatures
         .where(
           (f) =>
               (f.type == DisplayFeatureType.hinge ||
                   f.type == DisplayFeatureType.fold) &&
-              f.bounds.height >= MediaQuery.sizeOf(context).height * 0.9 &&
+              f.bounds.height >= mq.size.height * 0.9 &&
               f.bounds.width < width / 3,
         )
         .firstOrNull;
-    final sidebarWidth = collapsed
+    final sidebarWidth = layout.rail
         ? CcDims.sidebarCollapsedWidth
         : CcDims.sidebarWidth;
     final inset = hinge != null && hinge.bounds.left < sidebarWidth
         ? hinge.bounds.right
         : 0.0;
+    final page = layout.page - inset;
+    final over = layout.panelOver;
+    // One key: docked or over the page, the panel keeps its scroll.
+    final side = SidePanelView(key: GlobalObjectKey(context), panel: panel);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -478,18 +527,49 @@ class _WideShell extends ConsumerWidget {
               Expanded(
                 child: Row(
                   children: [
-                    DesktopSidebar(collapsed: collapsed),
+                    DesktopSidebar(
+                      collapsed: layout.rail,
+                      onToggle: layout.canExpand ? ref.read(sidebarCollapsedProvider.notifier).toggle : null,
+                    ),
                     Expanded(
-                      child: Column(
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          Expanded(child: body),
-                          const EnrichResultListener(),
-                          const ContinueArrivalListener(),
-                          const ImportEventListener(),
+                          ExcludeFocus(
+                            excluding: over,
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  // Pages choose their layout by MediaQuery: they get their own
+                                  // room, as wide as a wide window once it is enough for it.
+                                  child: MediaQuery(
+                                    data: MediaQuery.of(context).copyWith(
+                                      size: Size(
+                                        page >= CcDims.pageWide ? math.max(page, CcDims.wideBreakpoint) : page,
+                                        mq.size.height,
+                                      ),
+                                    ),
+                                    child: body,
+                                  ),
+                                ),
+                                const EnrichResultListener(),
+                                const ContinueArrivalListener(),
+                                const ImportEventListener(),
+                              ],
+                            ),
+                          ),
+                          if (over) ...[
+                            ModalBarrier(
+                              color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.56),
+                              semanticsLabel: context.l10n.close,
+                              onDismiss: ref.read(sidePanelProvider.notifier).close,
+                            ),
+                            Align(alignment: Alignment.centerRight, child: side),
+                          ],
                         ],
                       ),
                     ),
-                    if (panel != SidePanel.none) SidePanelView(panel: panel),
+                    if (panel != SidePanel.none && !over) side,
                   ],
                 ),
               ),
@@ -504,14 +584,14 @@ class _WideShell extends ConsumerWidget {
   }
 }
 
-class _UnfocusOnPush extends NavigatorObserver {
-  _UnfocusOnPush(this.unfocus);
+class _OnPush extends NavigatorObserver {
+  _OnPush(this.onPush);
 
-  final VoidCallback unfocus;
+  final VoidCallback onPush;
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     // The tab's root route is pushed while the navigator builds.
-    if (previousRoute != null) unfocus();
+    if (previousRoute != null) onPush();
   }
 }

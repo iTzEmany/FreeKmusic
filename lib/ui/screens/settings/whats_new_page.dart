@@ -10,7 +10,7 @@ import '../../widgets/release_notes_view.dart';
 /// No button leads to a feature (D-711): only «Fine» and the link to GitHub.
 Future<void> showWhatsNew(BuildContext context, UpdateInfo info) {
   final page = WhatsNewPage(info: info);
-  return MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint
+  return context.windowWidth >= CcDims.wideBreakpoint
       ? showDialog<void>(context: context, builder: (_) => page)
       : Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => page));
 }

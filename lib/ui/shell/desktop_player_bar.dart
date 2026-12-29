@@ -10,7 +10,7 @@ import '../../providers/jam_providers.dart';
 import '../../providers/nav_providers.dart';
 import '../../providers/player_providers.dart';
 import '../widgets/repeat_label.dart';
-import '../../providers/player_streams.dart' show audioHandlerProvider, currentShadowRowProvider, currentTrackProvider, durationProvider, isPlayingProvider, liveCurrentTrackProvider, repeatProvider;
+import '../../providers/player_streams.dart' show audioHandlerProvider, currentShadowRowProvider, currentTrackProvider, isPlayingProvider, liveCurrentTrackProvider, repeatProvider;
 import '../../providers/track_ops.dart' show trackOpsProvider;
 import '../../services/audio/play_queue.dart';
 import '../../services/jam/jam_models.dart';
@@ -24,11 +24,8 @@ import '../theme/tokens.dart';
 import '../widgets/artist_links.dart';
 import '../screens/jam/jam_requests_counter.dart';
 import '../widgets/empty_player.dart';
-import '../widgets/quality_tag.dart';
-import '../widgets/speed_button.dart';
 import '../widgets/favorite_actions.dart';
 import '../widgets/focus_ring_button.dart';
-import '../../core/text/format_utils.dart';
 import '../widgets/mini_player.dart' show kBarCoverHero;
 import '../widgets/play_buttons.dart';
 import '../widgets/motion.dart';
@@ -40,11 +37,10 @@ import '../widgets/radio_now.dart';
 import '../widgets/radio_song.dart';
 import '../../services/radio/icy_title.dart';
 import '../widgets/ring_progress.dart';
-import '../widgets/seek_bar.dart';
 import '../widgets/skip_icon.dart';
-import '../widgets/smooth_position.dart';
 import '../../providers/radio_providers.dart' show onAirProvider;
 import '../widgets/shuffle_button.dart';
+import 'player_bar_parts.dart';
 import '../widgets/marquee_text.dart';
 import '../../data/repositories/track_kinds.dart';
 
@@ -60,6 +56,13 @@ class DesktopPlayerBar extends ConsumerWidget {
         ref.watch(liveCurrentTrackProvider).value ??
         ref.watch(currentTrackProvider).value;
     final inJam = jam.active;
+    final live = track != null && radioOfTrack(ref, track) != null;
+    final compact = MediaQuery.sizeOf(context).width < CcDims.wideBreakpoint;
+    final info = inJam
+        ? _JamInfo(state: jam)
+        : track == null
+        ? const _EmptyInfo()
+        : _TrackInfo(track: track);
     return Material(
       color: cc.surface1,
       child: Column(
@@ -72,30 +75,33 @@ class DesktopPlayerBar extends ConsumerWidget {
               border: Border(top: BorderSide(color: cc.surface3)),
             ),
             padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: inJam
-                      ? _JamInfo(state: jam)
-                      : (track == null
-                            ? const _EmptyInfo()
-                            : _TrackInfo(track: track)),
-                ),
-                const JamRequestsCounter(),
-                Expanded(
-                  flex: 4,
-                  child: inJam
-                      ? const _JamControls()
-                      : _Center(
-                          track: track,
-                          live:
-                              track != null && radioOfTrack(ref, track) != null,
+            child: compact
+                ? Column(
+                    children: [
+                      SizedBox(height: 20, child: track == null || inJam || live ? null : BarSeek(track: track, slim: true)),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Expanded(child: info),
+                            const JamRequestsCounter(),
+                            inJam ? const _JamControls() : _Center(track: track, live: live, compact: true),
+                            const _Right(compact: true),
+                          ],
                         ),
-                ),
-                const Expanded(flex: 3, child: _Right()),
-              ],
-            ),
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(flex: 3, child: info),
+                      const JamRequestsCounter(),
+                      Expanded(
+                        flex: 4,
+                        child: inJam ? const _JamControls() : _Center(track: track, live: live),
+                      ),
+                      const Expanded(flex: 3, child: _Right()),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -320,8 +326,9 @@ class _JamControls extends ConsumerWidget {
     final s = ref.watch(jamProvider);
     final playing = s.jam?.playing ?? false;
     final ctrl = ref.read(jamProvider.notifier);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         PlayCircleButton(
           size: 40,
@@ -348,12 +355,15 @@ class _JamControls extends ConsumerWidget {
 
 /// Transport buttons and the seek line.
 class _Center extends ConsumerWidget {
-  const _Center({required this.track, this.live = false});
+  const _Center({required this.track, this.live = false, this.compact = false});
 
   final Track? track;
 
   /// A radio: no shuffle, repeat or seek line, a «In diretta» mark instead.
   final bool live;
+
+  /// A small window: only previous, play and next; the seek line is elsewhere.
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -374,15 +384,13 @@ class _Center extends ConsumerWidget {
         forward ? h.fastForward() : h.rewind();
       },
     );
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        SizedBox(
+    final buttons = SizedBox(
           height: 40,
           child: Row(
+            mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (!live && !episode) const ShuffleModeButton(size: 20, dot: false),
+              if (!live && !episode && !compact) const ShuffleModeButton(size: 20, dot: false),
               IconButton(
                 tooltip: l.previousTrack,
                 onPressed: hasTrack ? ctrl.previous : null,
@@ -411,7 +419,7 @@ class _Center extends ConsumerWidget {
                 onPressed: hasTrack ? ctrl.next : null,
                 icon: const Icon(Icons.skip_next_rounded),
               ),
-              if (!live && !episode)
+              if (!live && !episode && !compact)
                 IconButton(
                   tooltip: repeatModeLabel(l, repeat),
                   iconSize: 20,
@@ -425,7 +433,12 @@ class _Center extends ConsumerWidget {
                 ),
             ],
           ),
-        ),
+        );
+    if (compact) return buttons;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        buttons,
         if (link != null)
           Text(
             radioState(l, link),
@@ -433,79 +446,7 @@ class _Center extends ConsumerWidget {
                 ?.copyWith(color: cc.accentText),
           )
         else
-          _BarSeek(track: track),
-      ],
-    );
-  }
-}
-
-class _BarSeek extends ConsumerStatefulWidget {
-  const _BarSeek({required this.track});
-
-  final Track? track;
-
-  @override
-  ConsumerState<_BarSeek> createState() => _BarSeekState();
-}
-
-class _BarSeekState extends ConsumerState<_BarSeek> {
-  final _smooth = SmoothPosition();
-
-  @override
-  void initState() {
-    super.initState();
-    _smooth.followPlayer(ref);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _smooth.bindTickerMode(context);
-  }
-
-  @override
-  void dispose() {
-    _smooth.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cc = context.cc;
-    final style = Theme.of(context).textTheme.labelSmall
-        ?.copyWith(color: cc.textMuted);
-    final dur = ref.watch(durationProvider).value ?? Duration.zero;
-
-    // Equal side slots keep the slider centred.
-    Widget slot(Widget? child) => SizedBox(
-      width: 56,
-      child: Center(child: child == null ? null : FittedBox(child: child)),
-    );
-    return Row(
-      children: [
-        slot(widget.track == null ? null : QualityTag(widget.track!)),
-        SizedBox(
-          width: 44,
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: SeekTime(position: _smooth, duration: dur, style: style),
-          ),
-        ),
-        Expanded(
-          child: SizedBox(
-            height: 20,
-            child: SeekBar(
-              position: _smooth,
-              duration: dur,
-              onSeek: (d) => ref.read(playerControllerProvider).seek(d),
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 44,
-          child: Text(formatDuration(dur.inMilliseconds), style: style),
-        ),
-        slot(const SpeedButton()),
+          BarSeek(track: track),
       ],
     );
   }
@@ -513,7 +454,9 @@ class _BarSeekState extends ConsumerState<_BarSeek> {
 
 /// Lyrics, queue, devices, mute and volume.
 class _Right extends ConsumerWidget {
-  const _Right();
+  const _Right({this.compact = false});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -523,12 +466,11 @@ class _Right extends ConsumerWidget {
     // An episode has no lyrics: the same place opens its description.
     final episode = isEpisodeTrack(ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value);
     final panelCtl = ref.read(sidePanelProvider.notifier);
-    final vol = ref.watch(volumeProvider);
-    final volCtl = ref.read(volumeProvider.notifier);
     Color on(SidePanel p) => panel == p ? cc.accent : cc.textMuted;
     // Karaoke and sleep timer stay reachable from the player on a narrow window.
     final roomy = MediaQuery.sizeOf(context).width >= 900;
     return Row(
+      mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         IconButton(
@@ -547,26 +489,15 @@ class _Right extends ConsumerWidget {
           icon: Icon(Icons.devices_rounded, color: cc.textMuted),
           onPressed: () => DevicesSheet.show(context),
         ),
-        IconButton(
-          tooltip: l.mute,
-          icon: Icon(
-            vol == 0 ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-            color: cc.textMuted,
-          ),
-          onPressed: volCtl.toggleMute,
-        ),
-        // The slider takes what the four buttons leave (up to 120 px): a
-        // narrow window gives it little, or none.
-        Flexible(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 120),
-            child: LayoutBuilder(
-              builder: (_, c) => c.maxWidth < 56
-                  ? const SizedBox.shrink()
-                  : Slider(value: vol, onChanged: volCtl.set),
-            ),
-          ),
-        ),
+        // What the buttons leave, up to 168 px; with little of it, a button that opens the slider.
+        compact
+            ? const SizedBox(width: CcDims.gap48, child: VolumeControl())
+            : Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 168),
+                  child: const VolumeControl(),
+                ),
+              ),
       ],
     );
   }

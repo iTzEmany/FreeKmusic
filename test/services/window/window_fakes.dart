@@ -49,6 +49,12 @@ class FakeWindowHost implements WindowHost {
 
   @override
   Future<bool> isVisible() async => visible;
+
+  bool fullScreen = false;
+  @override
+  Future<bool> isFullScreen() async => fullScreen;
+  @override
+  Future<void> setFullScreen(bool on) async => fullScreen = on;
 }
 
 class FakeTrayAdapter implements TrayAdapter {

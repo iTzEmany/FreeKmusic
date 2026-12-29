@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show Rect, Size;
 
+import 'package:nativeapi/nativeapi.dart' as native show Size;
 import 'package:nativeapi/nativeapi.dart' show DisplayManager;
 import 'package:window_manager/window_manager.dart';
 
@@ -24,11 +25,16 @@ abstract class WindowHost {
   Future<void> show();
   Future<void> hide();
   Future<bool> isVisible();
+  Future<bool> isFullScreen();
+  Future<void> setFullScreen(bool on);
 }
 
 class PlatformWindowHost implements WindowHost {
   PlatformWindowHost() {
-    _window.addListener(_onEvent);
+    _window
+      ..addListener(_onEvent)
+      // Below this the player controls no longer fit.
+      ..minimumSize = const native.Size(width: 400, height: 480);
   }
 
   final _changes = StreamController<void>.broadcast();
@@ -75,4 +81,8 @@ class PlatformWindowHost implements WindowHost {
   Future<void> hide() async => _window.hide();
   @override
   Future<bool> isVisible() async => _window.isVisible;
+  @override
+  Future<bool> isFullScreen() async => _window.isFullScreen;
+  @override
+  Future<void> setFullScreen(bool on) async => _window.isFullScreen = on;
 }

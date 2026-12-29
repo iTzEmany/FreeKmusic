@@ -12978,4 +12978,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get duplicatesDeleteNone =>
       'No files to delete: the copy you kept is gone or is the same file.';
+
+  @override
+  String get sidebarCollapse => 'Collapse the sidebar';
+
+  @override
+  String get sidebarExpand => 'Expand the sidebar';
+
+  @override
+  String get shortcutSidebar => 'Collapse or expand the sidebar';
+
+  @override
+  String get shortcutQueue => 'Show or hide the queue';
+
+  @override
+  String get shortcutFullScreen => 'Full screen';
 }

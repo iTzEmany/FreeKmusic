@@ -43,7 +43,7 @@ const kBarCoverHero = 'player-cover-bar';
 
 /// The cover tag of whichever of the two the shell shows at this [width].
 String coverHeroTagFor(double width) =>
-    width >= CcDims.wideBreakpoint ? kBarCoverHero : kMiniCoverHero;
+    width >= CcDims.shellBreakpoint ? kBarCoverHero : kMiniCoverHero;
 
 const _swipeDistance = 72.0;
 const _swipeVelocity = 700.0;
