@@ -322,10 +322,11 @@ void main() {
       final h = await Harness.create(tester, tracks: 5);
       final rig = _Rig(empty: false);
       await _runMove(tester, h, rig);
+      await pumpUntil(tester, () => find.text('Unisci').evaluate().isNotEmpty, reason: 'the question', step: const Duration(milliseconds: 100));
       expect(find.text('Qui ci sono già dei brani'), findsOneWidget);
       expect(find.text('Sostituisci'), findsOneWidget);
       await tester.tap(find.text('Unisci'));
-      await _settle(tester);
+      await pumpUntil(tester, () => find.text('Trasloco finito').evaluate().isNotEmpty, reason: 'merged', step: const Duration(milliseconds: 100));
       expect(rig.apply.modes, [MoveMode.merge]);
       expect(find.text('Trasloco finito'), findsOneWidget);
       expect(rig.restarts, 0);
