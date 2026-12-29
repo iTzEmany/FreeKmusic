@@ -19,7 +19,7 @@ class SentRequests extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: CcDims.gap16),
-        Text(l.sentRequests, style: Theme.of(context).textTheme.labelLarge),
+        Semantics(header: true, child: Text(l.sentRequests, style: Theme.of(context).textTheme.titleMedium)),
         for (final o in hub.outgoing)
           ListTile(
             contentPadding: EdgeInsets.zero,

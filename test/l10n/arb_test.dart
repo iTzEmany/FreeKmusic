@@ -8,6 +8,12 @@ const _langs = ['en', 'de', 'es', 'fr', 'pt'];
 /// Strings that may read the same as the Italian: names, formats, units and
 /// words that are the same in the other languages.
 const _sameAsItalian = {
+  'devicesStatusBoth', // «{ready}, {offline}»: two translated parts
+  'devicesNameAt', // «{name}, {address}»
+  'syncRemovedList', // «{removed}: {names}», all but fr
+  'syncNamedTrack', // «{title}, {artist}»
+  'jamVolume', // «Volume» in en, fr, pt
+  'jamDelayMs', // «{ms} ms»
   'discogsRowOff', // «MusicBrainz e Apple» in pt
   'bgPresetLagoon', // «Laguna» in es
   'creditsCopyright', // «Copyright» in every language

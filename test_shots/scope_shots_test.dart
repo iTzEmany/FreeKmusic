@@ -500,7 +500,7 @@ final Map<String, (_Body, bool)> _shots = {
       [remote('u1', 'Viaggio al mare', 5, ['a', 'x']), remote('u2', 'In macchina', 20, ['c', 'a']), remote('u3', 'Notte', 50, ['b'])],
       (r) => const {'a': 1, 'b': 2, 'c': 3}[r.title],
     );
-    await _sheet(s, (c) => showSyncPreview(c, plan, canAsk: true));
+    await _sheet(s, (c) => showSyncPreview(c, plan, name: 'Pc di Anna', canAsk: true));
   }, false),
   'jam': ((s) => _page(s, const JamScreen(), extra: [jamProvider.overrideWith(_Jam.new), jamBridgeProvider.overrideWith(_Bridge.new), _ytdlp]), false),
   'jam_invite': ((s) => _sheet(s, JamInviteSheet.show,

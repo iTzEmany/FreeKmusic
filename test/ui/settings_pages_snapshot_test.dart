@@ -269,7 +269,7 @@ final _android = <String>[
   'N3 network/av5 › exceptions › Completa i dati anche con i dati mobili',
   'N4 network/av5 › exceptions › Suggeriti, Casuale+ e Daylist',
   'N5 network/av5 › exceptions › Nuove uscite',
-  'N7 network/av9 › connection › Collega a mano con indirizzo e PIN',
+  'N7 network/av9 › connection › Collega a mano',
   'N9 network/av9 › connection › Jam via internet',
   'N10 network/av9 › jam › Cerca Jam vicine',
   'N11 network/av9 › jam › Accetta gli amici senza chiedere',

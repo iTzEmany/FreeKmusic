@@ -621,7 +621,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get allSongsInPlaylist => 'Alle Titel sind bereits in der Playlist';
 
   @override
-  String get shareTitle => 'Manuell mit Adresse und PIN verbinden';
+  String get shareTitle => 'Manuell verbinden';
 
   @override
   String get shareAll => 'Ganze Bibliothek';
@@ -639,7 +639,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shareActive => 'Freigabe aktiv';
 
   @override
-  String get shareAddress => 'Adresse (IP:Port)';
+  String get shareAddress => 'Adresse';
 
   @override
   String get sharePin => 'PIN';
@@ -694,7 +694,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Im selben WLAN auf dem anderen Gerät „Manuell mit Adresse und PIN verbinden“ öffnen und Adresse und PIN eingeben.';
+      'Hier starten, dann Adresse und PIN am anderen Gerät eingeben. Gleiches WLAN.';
 
   @override
   String get shareAction => 'Teilen';
@@ -754,9 +754,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get normalizeVolumeHint => 'Gleicht lauter aufgenommene Titel an';
-
-  @override
-  String get nearbyDevices => 'Geräte in der Nähe';
 
   @override
   String get searchingDevices => 'Suche nach Geräten im Netzwerk…';
@@ -954,12 +951,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get jamSyncing => 'Synchronisierung…';
-
-  @override
-  String jamLatency(int ms) {
-    return 'Latenz dieser Ausgabe: $ms ms';
-  }
+  String get jamSyncing => 'Ton wird abgeglichen…';
 
   @override
   String get renamePlaylist => 'Playlist umbenennen';
@@ -3114,15 +3106,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Folge ist zu groß oder der freie Speicher reicht nicht.';
 
   @override
-  String get syncTitle => 'Playlists abgleichen';
-
-  @override
   String syncAdded(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count neue',
-      one: '1 neue',
+      other: '$count neue Playlists',
+      one: '1 neue Playlist',
     );
     return '$_temp0';
   }
@@ -3504,9 +3493,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pairAction => 'Koppeln';
-
-  @override
-  String get trustedBadge => 'Vertrauenswürdig';
 
   @override
   String pairPinTitle(String name) {
@@ -7678,13 +7664,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String syncApplyRemoving(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Einträge',
-      one: '1 Eintrag',
-    );
-    return 'Anwenden und $_temp0 entfernen';
+    return 'Anwenden und $count entfernen';
   }
 
   @override
@@ -8059,9 +8039,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get continueSection => 'Fortsetzen';
-
-  @override
   String continueOn(String name) {
     return 'Auf $name fortsetzen';
   }
@@ -8072,15 +8049,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String continuePlayingThere(String title) {
-    return 'Läuft: $title';
-  }
-
-  @override
-  String get continueIdle => 'pausiert';
-
-  @override
-  String get continueUnreachable => 'nicht erreichbar';
+  String get continueUnreachable => 'Nicht erreichbar';
 
   @override
   String get continueOutdated => 'App aktualisieren, um hier fortzusetzen';
@@ -8154,11 +8123,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get continueFailNothing => 'Es läuft nichts';
-
-  @override
-  String continuePausedThere(String title) {
-    return 'Pausiert: $title';
-  }
 
   @override
   String continueSharingWith(String name) {
@@ -9237,23 +9201,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareManualIntro =>
-      'Für den Fall, dass sich Geräte nicht selbst finden. Senden, Hier weiter, Jam und Abgleichen sind unter Geräte.';
+      'Nur nötig, wenn sich die Geräte nicht selbst finden';
 
   @override
   String get shareOpenDevices => 'Geräte öffnen';
 
   @override
-  String get shareConnectTitle => 'Mit IP und PIN verbinden';
+  String get shareConnectTitle => 'Von einem anderen Gerät holen';
 
   @override
   String get shareAddressHelp =>
-      'Du siehst sie dort unter „Manuell mit Adresse und PIN verbinden“.';
+      'Gib ein, was das andere unter „Manuell verbinden“ zeigt.';
 
   @override
-  String get sharePinHelp => 'Ändert sich bei jeder Anfrage.';
+  String get sharePinHelp => '6 Ziffern, ändert sich bei jeder Anfrage.';
 
   @override
-  String get shareMineTitle => 'Ein anderes Gerät verbinden lassen';
+  String get shareMineTitle => 'Holen lassen';
 
   @override
   String get offlineChoiceHint => 'Wähle, wie diese Titel ohne Netz bleiben';
@@ -12598,4 +12562,160 @@ class AppLocalizationsDe extends AppLocalizations {
   String daylistFewHelp(int count) {
     return 'In der Bibliothek passen weniger als $count Titel. Ändere die Genres oder Stimmungen dieses Zeitraums.';
   }
+
+  @override
+  String devicesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Geräte bereit',
+      one: '1 Gerät bereit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicesOffline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nicht erreichbar',
+      one: '1 nicht erreichbar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String devicesStatusBoth(String ready, String offline) {
+    return '$ready, $offline';
+  }
+
+  @override
+  String get deviceOn => 'Eingeschaltet';
+
+  @override
+  String get deviceOnPaused => 'Eingeschaltet, pausiert';
+
+  @override
+  String devicePlayingNow(String title) {
+    return 'Spielt „$title“';
+  }
+
+  @override
+  String get deviceNoAnswer => 'Eingeschaltet, antwortet nicht';
+
+  @override
+  String get deviceOfflineHint =>
+      'Schalte es ein oder verbinde es mit demselben WLAN.';
+
+  @override
+  String get devicesNotPaired => 'In der Nähe, nicht gekoppelt';
+
+  @override
+  String get devicesContinueThere => 'Dort weiter';
+
+  @override
+  String devicesNameAt(String name, String address) {
+    return '$name, $address';
+  }
+
+  @override
+  String devicesSendTo(String name) {
+    return 'An $name senden';
+  }
+
+  @override
+  String devicesSyncWith(String name) {
+    return 'Mit $name synchronisieren';
+  }
+
+  @override
+  String devicesJamWith(String name) {
+    return 'Jam mit $name starten';
+  }
+
+  @override
+  String devicesPairWith(String name) {
+    return '$name koppeln';
+  }
+
+  @override
+  String get devicesInviteJam => 'Leute in der Nähe in die Jam einladen';
+
+  @override
+  String get devicesEnterJam => 'Einer Jam mit Code beitreten';
+
+  @override
+  String get shareConnecting => 'Verbinde…';
+
+  @override
+  String shareConnectingTo(String host) {
+    return 'Verbindung zu $host wird hergestellt.';
+  }
+
+  @override
+  String get shareSaving => 'Titel werden gespeichert…';
+
+  @override
+  String syncHeadFrom(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel werden auf diesem Gerät aus „$name“ entfernt',
+      one: '1 Titel wird auf diesem Gerät aus „$name“ entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncHeadMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel werden aus den Playlists dieses Geräts entfernt',
+      one: '1 Titel wird aus den Playlists dieses Geräts entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncRemovedList(String removed, String names) {
+    return '$removed: $names';
+  }
+
+  @override
+  String syncNamedTrack(String title, String artist) {
+    return '$title, $artist';
+  }
+
+  @override
+  String jamPlayingOn(String name) {
+    return 'Die Jam spielt auf $name';
+  }
+
+  @override
+  String get jamVolume => 'Lautstärke';
+
+  @override
+  String jamVolumeOf(String name) {
+    return 'Lautstärke von $name';
+  }
+
+  @override
+  String get jamDelayTitle => 'Audioverzögerung';
+
+  @override
+  String jamDelayMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get jamDelayLess => 'Audioverzögerung verringern';
+
+  @override
+  String get jamDelayMore => 'Audioverzögerung erhöhen';
+
+  @override
+  String get jamDelayHelp =>
+      'Wenn du zwischen den Geräten ein Echo hörst, ändere die Verzögerung dieses Ausgangs.';
 }

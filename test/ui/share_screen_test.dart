@@ -15,8 +15,10 @@ void main() {
     addTearDown(tester.view.reset);
     final h = await Harness.create(tester, tracks: 2);
     await h.pump(tester, const ShareScreen());
-    expect(find.text('Collega a mano con indirizzo e PIN'), findsOneWidget);
-    expect(find.text('Collegati con IP e PIN'), findsOneWidget);
+    expect(find.text('Collega a mano'), findsOneWidget);
+    expect(find.text('Prendi da un altro dispositivo'), findsOneWidget);
+    expect(find.text('Fatti prendere'), findsOneWidget);
+    expect(find.text('Indirizzo'), findsOneWidget);
     expect(find.text('Connetti'), findsOneWidget);
     expect(find.text('PIN'), findsWidgets);
     // Nothing of the old send tab is left.
@@ -57,6 +59,19 @@ void main() {
     await h.pump(tester, ShareScreen(openDevices: () => opened++));
     await tester.tap(find.text('Apri Dispositivi'));
     expect(opened, 1);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a wide window: the two tasks side by side', (tester) async {
+    tester.view.physicalSize = const Size(1100, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester, tracks: 2);
+    await h.pump(tester, const ShareScreen());
+    final take = tester.getTopLeft(find.text('Prendi da un altro dispositivo'));
+    final give = tester.getTopLeft(find.text('Fatti prendere'));
+    expect(give.dx, greaterThan(take.dx + 300));
+    expect(give.dy, take.dy);
     await h.dispose(tester);
   });
 }

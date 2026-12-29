@@ -1,36 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/fire_and_log.dart';
+import '../../../data/db/app_database.dart' show Track;
 import '../../../data/db/tables.dart' show TombstoneKind;
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../data/settings/pref_keys.dart';
 import '../../../data/sync/settings_sync.dart';
 import '../../../providers/settings_providers.dart';
+import '../../../providers/track_ops.dart';
 import '../../../data/sync/playlist_sync.dart';
 import 'sync_setting_labels.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/cc_sheet.dart';
 
 enum SyncDecision { apply, applyAndAsk }
 
 /// What the user chose: the decision and the keys of the settings they ticked (none by default).
 typedef SyncChoice = ({SyncDecision decision, Set<String> settings});
 
-/// Shows what a sync would do and waits for the user. Null = cancelled. [mine]: the peer is one of the user's own devices.
+/// Shows what a sync with [name] would do and waits for the user. Null = closed: nothing is applied.
+/// [mine]: the peer is one of the user's own devices.
 Future<SyncChoice?> showSyncPreview(BuildContext context, SyncPlan plan,
-    {bool canAsk = false, bool mine = false}) {
-  return showDialog<SyncChoice>(
+    {required String name, bool canAsk = false, bool mine = false}) {
+  return showCcSheet<SyncChoice>(
     context: context,
-    builder: (_) => SyncPreviewDialog(plan: plan, canAsk: canAsk, mine: mine),
+    isScrollControlled: true,
+    builder: (sheet) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.85),
+      child: SyncPreviewSheet(plan: plan, name: name, canAsk: canAsk, mine: mine),
+    ),
   );
 }
 
-/// «3 new, 1 removed, 2 favorites removed…» and the list behind it. Nothing is written before the confirm button,
-/// which says how many items it removes.
-class SyncPreviewDialog extends ConsumerStatefulWidget {
-  const SyncPreviewDialog({super.key, required this.plan, this.canAsk = false, this.mine = false});
+/// What leaves this device first, in the error colour, then the list behind it. Nothing is written before the
+/// confirm button, which says how many songs and items it removes (D-1464).
+class SyncPreviewSheet extends ConsumerStatefulWidget {
+  const SyncPreviewSheet({super.key, required this.plan, required this.name, this.canAsk = false, this.mine = false});
 
   final SyncPlan plan;
+  final String name;
 
   /// Offer «ask for the missing tracks» (the device can receive an offer).
   final bool canAsk;
@@ -38,14 +48,38 @@ class SyncPreviewDialog extends ConsumerStatefulWidget {
   final bool mine;
 
   @override
-  ConsumerState<SyncPreviewDialog> createState() => _SyncPreviewDialogState();
+  ConsumerState<SyncPreviewSheet> createState() => _SyncPreviewSheetState();
 }
 
 const _pairKeys = {PrefKeys.librarySort, PrefKeys.librarySortAscending};
 const _downloadKeys = {PrefKeys.downloadFormat, PrefKeys.downloadQuality};
 
-class _SyncPreviewDialogState extends ConsumerState<SyncPreviewDialog> {
+class _SyncPreviewSheetState extends ConsumerState<SyncPreviewSheet> {
   final _picked = <String>{};
+
+  /// The songs that leave a playlist, by local id.
+  Map<int, Track> _gone = const {};
+
+  Iterable<int> _goneOf(SyncEntry e) =>
+      e.action == SyncAction.replace ? e.local!.trackIds.toSet().difference(e.trackIds.toSet()) : const [];
+
+  @override
+  void initState() {
+    super.initState();
+    final ids = [for (final e in widget.plan.toWrite) ..._goneOf(e)];
+    if (ids.isNotEmpty) fireAndLog(_loadNames(ids), 'sync removed names');
+  }
+
+  Future<void> _loadNames(List<int> ids) async {
+    final tracks = await ref.read(trackOpsProvider).byIds(ids);
+    if (mounted) setState(() => _gone = {for (final t in tracks) t.id: t});
+  }
+
+  /// A second tap would close the page under the sheet.
+  void _close([SyncDecision? d]) {
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    Navigator.of(context).pop(d == null ? null : _choice(d));
+  }
 
   SyncChoice _choice(SyncDecision d) => (decision: d, settings: {..._picked});
 
@@ -86,14 +120,18 @@ class _SyncPreviewDialogState extends ConsumerState<SyncPreviewDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final cc = context.cc;
+    final theme = Theme.of(context).textTheme;
     final plan = widget.plan;
     final c = plan.collections;
     int gone(String kind) => c.deletes.where((t) => t.kind == kind).length;
     final missing = plan.missing.length;
+    final losing = [for (final e in plan.toWrite) if (e.removed > 0) e];
+    final songs = losing.fold(0, (n, e) => n + e.removed);
+    final removals = songs + c.deletes.length;
     final playlists = [
       if (plan.toAdd.isNotEmpty) l.syncAdded(plan.toAdd.length),
       if (plan.toReplace.isNotEmpty) l.syncUpdated(plan.toReplace.length),
-      if (gone(TombstoneKind.playlist) > 0) l.syncRemoved(gone(TombstoneKind.playlist)),
       if (missing > 0) l.syncMissing(missing),
     ];
     final favGone = gone(TombstoneKind.favoriteAlbum) + gone(TombstoneKind.favoritePlaylist);
@@ -104,112 +142,168 @@ class _SyncPreviewDialogState extends ConsumerState<SyncPreviewDialog> {
       if (t.excluded.isNotEmpty) l.syncExcluded(t.excluded.length),
       if (t.trims.isNotEmpty) l.syncTrims(t.trims.length),
     ];
-    final lines = [
+    final removed = [
+      if (gone(TombstoneKind.playlist) > 0) l.syncRemoved(gone(TombstoneKind.playlist)),
+      if (favGone > 0) l.syncFavRemoved(favGone),
+      if (gone(TombstoneKind.savedStream) > 0) l.syncSavedRemoved(gone(TombstoneKind.savedStream)),
+      if (gone(TombstoneKind.favoriteStream) > 0) l.syncHeartRemoved(gone(TombstoneKind.favoriteStream)),
+    ];
+    final added = [
       if (playlists.isNotEmpty) playlists.join(', '),
       if (c.favoriteAdds.isNotEmpty) l.syncFavAdded(c.favoriteAdds.length),
-      if (favGone > 0) l.syncFavRemoved(favGone),
       if (c.saves.isNotEmpty) l.syncSavedAdded(c.saves.length),
-      if (gone(TombstoneKind.savedStream) > 0) l.syncSavedRemoved(gone(TombstoneKind.savedStream)),
       if (c.hearts.isNotEmpty) l.syncHeartAdded(c.hearts.length),
-      if (gone(TombstoneKind.favoriteStream) > 0) l.syncHeartRemoved(gone(TombstoneKind.favoriteStream)),
       if (incoming.isNotEmpty) l.syncIncoming(incoming.join(', ')),
     ];
     // F-1627: the two download keys are one choice, so one row and one tick.
     final download = [for (final s in c.settings) if (_downloadKeys.contains(s.key)) s];
     final pair = [for (final s in c.settings) if (_pairKeys.contains(s.key)) s];
-    final muted = Theme.of(context).textTheme.bodySmall;
-    final removals = c.deletes.length;
-    return AlertDialog(
-      title: Text(widget.mine ? l.syncNow : l.syncTitle),
-      content: SizedBox(
-        width: 420,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (lines.isEmpty && c.settings.isEmpty && plan.toWrite.isEmpty) Text(l.syncUpToDate),
-              for (final line in lines) Text(line),
-              if (removals > 0) ...[
-                const SizedBox(height: CcDims.gap8),
-                Text(l.syncRemovalNote, style: muted),
-              ],
-              const SizedBox(height: CcDims.gap8),
-              for (final e in plan.toWrite) _EntryTile(entry: e),
-              if (plan.toReplace.isNotEmpty) ...[
-                const SizedBox(height: CcDims.gap8),
-                Text(l.syncReplaceNote, style: muted),
-              ],
-              if (plan.keptCount > 0) ...[
-                const SizedBox(height: CcDims.gap4),
-                Text(l.syncKept(plan.keptCount), style: muted),
-              ],
-              if (widget.mine && c.isEmpty && plan.toWrite.isNotEmpty) ...[
-                const SizedBox(height: CcDims.gap8),
-                Text(l.syncNotMineNote, style: muted),
-              ],
-              if (c.settings.isNotEmpty) ...[
-                const SizedBox(height: CcDims.gap12),
-                Text(l.syncSettingsTitle, style: Theme.of(context).textTheme.titleSmall),
-                for (final s in c.settings)
-                  if (!_downloadKeys.contains(s.key) && !_pairKeys.contains(s.key))
-                    _settingRow(
-                      {s.key},
-                      syncSettingLabel(l, s.key),
-                      s.key == PrefKeys.listSorts
-                          ? syncListSortsValue(l, s.local, s.remote)
-                          : l.syncSettingValues(syncSettingValue(l, s.key, s.local), syncSettingValue(l, s.key, s.remote)),
-                    ),
-                if (pair.isNotEmpty) _pairRow(l, pair),
-                if (download.isNotEmpty) _downloadRow(l, download),
-              ],
-            ],
+    final muted = theme.bodySmall?.copyWith(color: cc.textMuted);
+    final danger = theme.bodyMedium?.copyWith(color: cc.danger, fontWeight: FontWeight.w700);
+    final body = <Widget>[
+      if (songs > 0)
+        Padding(
+          padding: const EdgeInsets.only(bottom: CcDims.gap8),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              losing.length == 1 ? l.syncHeadFrom(songs, losing.single.remote.name) : l.syncHeadMany(songs),
+              style: theme.titleMedium,
+            ),
           ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(plan.isEmpty ? l.close : l.cancel),
-        ),
-        if (widget.canAsk && missing > 0)
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(_choice(SyncDecision.applyAndAsk)),
-            child: Text(l.syncAskMissing),
-          ),
+      if (added.isEmpty && removed.isEmpty && c.settings.isEmpty && plan.toWrite.isEmpty) Text(l.syncUpToDate),
+      for (final line in added) Text(line),
+      for (final line in removed) Text(line, style: danger),
+      if (c.deletes.isNotEmpty) ...[
+        const SizedBox(height: CcDims.gap8),
+        Text(l.syncRemovalNote, style: muted),
+      ],
+      const SizedBox(height: CcDims.gap8),
+      for (final e in plan.toWrite)
+        _EntryTile(entry: e, removedNames: [
+          for (final id in _goneOf(e))
+            if (_gone[id] case final t?) t.artist == null ? t.title : l.syncNamedTrack(t.title, t.artist!),
+        ]),
+      if (plan.toReplace.isNotEmpty) ...[
+        const SizedBox(height: CcDims.gap8),
+        Text(l.syncReplaceNote, style: muted),
+      ],
+      if (plan.keptCount > 0) ...[
+        const SizedBox(height: CcDims.gap4),
+        Text(l.syncKept(plan.keptCount), style: muted),
+      ],
+      if (widget.mine && c.isEmpty && plan.toWrite.isNotEmpty) ...[
+        const SizedBox(height: CcDims.gap8),
+        Text(l.syncNotMineNote, style: muted),
+      ],
+      if (c.settings.isNotEmpty) ...[
+        const SizedBox(height: CcDims.gap12),
+        Semantics(header: true, child: Text(l.syncSettingsTitle, style: theme.titleSmall)),
+        for (final s in c.settings)
+          if (!_downloadKeys.contains(s.key) && !_pairKeys.contains(s.key))
+            _settingRow(
+              {s.key},
+              syncSettingLabel(l, s.key),
+              s.key == PrefKeys.listSorts
+                  ? syncListSortsValue(l, s.local, s.remote)
+                  : l.syncSettingValues(syncSettingValue(l, s.key, s.local), syncSettingValue(l, s.key, s.remote)),
+            ),
+        if (pair.isNotEmpty) _pairRow(l, pair),
+        if (download.isNotEmpty) _downloadRow(l, download),
+      ],
+    ];
+    final buttons = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: CcDims.gap8),
         if (!plan.isEmpty)
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(_choice(SyncDecision.apply)),
+            style: removals > 0 ? FilledButton.styleFrom(backgroundColor: cc.danger, foregroundColor: cc.bg) : null,
+            onPressed: () => _close(SyncDecision.apply),
             child: Text(removals > 0 ? l.syncApplyRemoving(removals) : l.apply),
           ),
+        if (widget.canAsk && missing > 0)
+          OutlinedButton(onPressed: () => _close(SyncDecision.applyAndAsk), child: Text(l.syncAskMissing)),
+        TextButton(onPressed: _close, child: Text(plan.isEmpty ? l.close : l.cancel)),
       ],
+    );
+    const side = EdgeInsets.symmetric(horizontal: CcDims.margin);
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // On a short screen or at large text the buttons scroll with the list instead of covering it.
+          final pinned = box.maxHeight >= CcDims.shortViewport * 2 * MediaQuery.textScalerOf(context).scale(1);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: side,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: CcDims.gap12),
+                        child: Semantics(header: true, child: Text(l.devicesSyncWith(widget.name), style: theme.titleLarge)),
+                      ),
+                      ...body,
+                      if (!pinned) buttons,
+                    ],
+                  ),
+                ),
+              ),
+              if (pinned) Padding(padding: side, child: buttons),
+              const SizedBox(height: CcDims.gap12),
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
 class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.entry});
+  const _EntryTile({required this.entry, required this.removedNames});
 
   final SyncEntry entry;
+
+  /// Empty until the library answered.
+  final List<String> removedNames;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final cc = context.cc;
     final isNew = entry.action == SyncAction.add;
     final details = [
       isNew ? l.syncTagNew : l.syncTagUpdated,
       l.tracksCount(entry.trackIds.length),
       if (entry.renamed) l.syncDetailRenamed,
       if (entry.reordered) l.syncDetailReordered,
-      if (entry.removed > 0) l.syncDetailRemoved(entry.removed),
       if (entry.missing.isNotEmpty) l.syncMissing(entry.missing.length),
     ];
+    final count = l.syncDetailRemoved(entry.removed);
+    final names = removedNames.length > 3 ? [...removedNames.take(3), '…'] : removedNames;
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
       leading: Icon(isNew ? Icons.playlist_add : Icons.sync),
       title: Text(entry.remote.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(details.join(', ')),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(details.join(', ')),
+          if (entry.removed > 0)
+            Text(
+              names.isEmpty ? count : l.syncRemovedList(count, names.join('; ')),
+              style: TextStyle(color: cc.danger, fontWeight: FontWeight.w700),
+            ),
+        ],
+      ),
     );
   }
 }

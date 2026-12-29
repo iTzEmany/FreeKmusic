@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/fire_and_log.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/continue_providers.dart';
 import '../../../providers/jam_nearby_providers.dart';
@@ -21,18 +22,19 @@ import '../jam/jam_remote_sheets.dart';
 import '../jam/jam_screen.dart';
 import '../jam/speaker_notices.dart' show joinNearbyJam, nearbyJamText;
 import '../move/move_screens.dart' show MoveRolesScreen;
-import '../../../services/share/trusted_devices.dart' show TrustedDevice;
-import '../settings/trusted_devices_tiles.dart' show trustedHomonymLine;
 import '../share/pairing_dialogs.dart';
 import '../share/share_choice.dart';
 import '../share/share_screen.dart';
 import '../share/sync_flow.dart';
+import '../../widgets/section_header.dart';
 import 'continue_ui.dart';
+import 'device_list.dart';
 import 'peer_card.dart';
+import 'jam_active_block.dart';
 import 'sent_requests.dart';
 import '../../widgets/show_msg.dart';
 
-/// «Dispositivi»: the active Jam and the nearby devices, with [Jam] / [Invia].
+/// «Dispositivi»: the active Jam, one card per device with its actions, then where a Jam starts and the rest.
 class DevicesSheet extends ConsumerStatefulWidget {
   const DevicesSheet({super.key, this.trackIds, this.playlistName});
 
@@ -64,6 +66,12 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
   /// Android <= 11 with the location off while the nearby search is on (checked at each opening).
   bool _locationOff = false;
 
+  /// An action is under way: a double tap starts the work once.
+  bool _busy = false;
+
+  /// A «Continua» is under way: another would only get «busy» and close the sheet.
+  bool _continuing = false;
+
   @override
   void initState() {
     super.initState();
@@ -93,6 +101,16 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
     super.dispose();
   }
 
+  Future<void> _once(Future<void> Function() run) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await run();
+    } finally {
+      _busy = false;
+    }
+  }
+
   Future<void> _send(Peer peer) async {
     final l = context.l10n;
     final nav = Navigator.of(context, rootNavigator: true);
@@ -101,14 +119,50 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
     final chosen = ids ?? await askTracksToShare(context, ref);
     if (chosen == null || !mounted) return;
     final tracks = await ops.byIds(chosen);
+    if (!mounted) return;
     if (tracks.isEmpty) {
-      if (mounted) showMsg(context, l.offerChooseFirst);
+      showMsg(context, l.offerChooseFirst);
       return;
     }
-    final out = await _hub.sendOffer(peer, tracks, playlistName: widget.playlistName);
+    // Meanwhile it may have gone off or changed address: only the same device, as it is now.
+    final now = ref.read(shareHubProvider).peers.where((p) => p.id == peer.id).firstOrNull;
+    if (now == null) {
+      showMsg(context, l.continueFailUnreachable(peer.name));
+      nav.maybePop();
+      return;
+    }
+    final out = await _hub.sendOffer(now, tracks, playlistName: widget.playlistName);
     if (!mounted) return;
-    showMsg(context, out.message(l, peer.name));
+    showMsg(context, out.message(l, now.name));
     nav.maybePop();
+  }
+
+  Future<void> _continue(Future<ContinueOutcome> Function() run, {required bool sent}) async {
+    if (_continuing) return;
+    setState(() => _continuing = true);
+    final ContinueOutcome out;
+    try {
+      out = await run();
+    } finally {
+      if (mounted) setState(() => _continuing = false);
+    }
+    _continued(out, sent: sent);
+  }
+
+  DeviceCallbacks get _callbacks {
+    ContinueController ctrl() => ref.read(continueProvider.notifier);
+    return (
+      send: (p) => fireAndLog(_once(() => _send(p)), 'devices send'),
+      jam: _startJam,
+      sync: (d) => fireAndLog(_once(() async {
+        // Removed while the card was on screen: nothing to talk to.
+        final now = ref.read(trustedDevicesProvider).byId(d.id);
+        if (now != null) await syncFlow(context, ref, now);
+      }), 'devices sync'),
+      pair: (p) => fireAndLog(_once(() => pairFlow(context, ref, p)), 'devices pair'),
+      continueThere: (id) => fireAndLog(_continue(() => ctrl().sendTo(id), sent: true), 'continue there'),
+      continueHere: (id) => fireAndLog(_continue(() => ctrl().takeFrom(id), sent: false), 'continue here'),
+    );
   }
 
   /// Closes the sheet and says how the handover went (a take is announced by the arrival listener).
@@ -162,232 +216,98 @@ class _DevicesSheetState extends ConsumerState<DevicesSheet> {
     final announced = ref.watch(announcedJamProvider);
     final nearby = ref.watch(jamNearbyVisibleProvider);
     final visible = ref.watch(settingsProvider.select((s) => s.receiveFromLan));
+    final locked = _continuing || ref.watch(continueProvider.select((s) => s.busy));
     final ownId = _hub.deviceId ?? '';
     final others = <String>[
       for (final p in jam.jam?.participants ?? const [])
         if (p.id != ownId) p.name,
     ];
+    final rows = <Widget>[
+      Semantics(header: true, child: Text(l.devicesTitle, style: theme.titleLarge)),
+      const SizedBox(height: CcDims.gap12),
+      if (_locationOff) ...[
+        Text(l.jamBleLocationOff, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
+        const SizedBox(height: CcDims.gap12),
+      ],
+      if (jam.active) ...[
+        SectionHeader(l.devicesJamActive),
+        DevicesJamActive(
+          jam: jam,
+          others: others,
+          onOpen: _openJam,
+          onInvite: jam.isHost ? () => _remote(JamInviteSheet.show) : null,
+          onEnd: () {
+            unawaited(ref.read(jamProvider.notifier).end());
+            Navigator.of(context).pop();
+          },
+        ),
+        const SizedBox(height: CcDims.gap16),
+      ],
+      if (announced != null && !jam.active) ...[
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.queue_music_rounded, color: cc.accent),
+          title: Text(l.jamInviteBanner(announced.jamName!)),
+          onTap: () => _startJam(announced),
+        ),
+        const SizedBox(height: CcDims.gap8),
+      ],
+      if (!jam.active)
+        for (final n in nearby)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.bluetooth_searching_rounded, color: cc.accent),
+            title: Text(nearbyJamText(context, n)),
+            subtitle: n.friendName == null ? null : Text(l.jamFriendBadge),
+            onTap: () => _startNearby(n),
+          ),
+      ...deviceWidgets(context, ref, on: _callbacks, jamActive: jam.active, locked: locked),
+      if (hub.peers.isEmpty) _NoPeers(visible: visible, hubActive: hub.active),
+      if (hub.outgoing.isNotEmpty) SentRequests(hub: hub),
+      const SizedBox(height: CcDims.gap8),
+      // While a Jam runs its block above is the only one.
+      if (!jam.active) ...[
+        SectionHeader(l.devicesJamShort),
+        DeviceActions([
+          DeviceAction(Icons.qr_code_2_rounded, l.jamInviteShort, l.devicesInviteJam, () => _remote(JamInviteSheet.show)),
+          DeviceAction(Icons.keyboard_rounded, l.jamJoinAction, l.devicesEnterJam,
+              () => _remote((c) => JamJoinSheet.show(c, screen: (_) => const JamScreen()))),
+        ]),
+        const SizedBox(height: CcDims.gap8),
+      ],
+      SectionHeader(l.devicesOtherSection),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.swap_horiz_rounded),
+        title: Text(l.moveSection),
+        subtitle: Text(l.moveSectionHint),
+        onTap: () => _push(const MoveRolesScreen()),
+      ),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.link_rounded),
+        title: Text(l.shareTitle),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => _push(ShareScreen(initialTrackIds: widget.trackIds)),
+      ),
+    ];
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(
-          CcDims.margin,
-          0,
-          CcDims.margin,
-          CcDims.gap16,
-        ),
+        padding: const EdgeInsets.only(bottom: CcDims.gap16),
+        // A section header has its own side margin.
         children: [
-          Text(l.devicesTitle, style: theme.titleMedium),
-          const SizedBox(height: CcDims.gap12),
-          if (_locationOff) ...[
-            Text(l.jamBleLocationOff, style: theme.bodyMedium?.copyWith(color: cc.textMuted)),
-            const SizedBox(height: CcDims.gap12),
-          ],
-          if (jam.active) ...[
-            _JamActive(
-              jam: jam,
-              others: others,
-              onOpen: _openJam,
-              onEnd: () {
-                unawaited(ref.read(jamProvider.notifier).end());
-                Navigator.of(context).pop();
-              },
-            ),
-            const SizedBox(height: CcDims.gap16),
-          ],
-          if (announced != null && !jam.active) ...[
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.queue_music_rounded, color: cc.accent),
-              title: Text(l.jamInviteBanner(announced.jamName!)),
-              onTap: () => _startJam(announced),
-            ),
-            const SizedBox(height: CcDims.gap8),
-          ],
-          if (!jam.active)
-            for (final n in nearby)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.bluetooth_searching_rounded, color: cc.accent),
-                title: Text(nearbyJamText(context, n)),
-                subtitle: n.friendName == null ? null : Text(l.jamFriendBadge),
-                onTap: () => _startNearby(n),
-              ),
-          ContinueSection(jamActive: jam.active, onOutcome: _continued),
-          Text(
-            l.nearbyDevices,
-            style: theme.labelLarge?.copyWith(color: cc.textMuted),
-          ),
-          const SizedBox(height: CcDims.gap4),
-          for (final peer in hub.peers) _peerCard(peer),
-          ..._unreachable(hub.peers),
-          if (hub.peers.isEmpty)
-            _NoPeers(visible: visible, hubActive: hub.active),
-          if (hub.outgoing.isNotEmpty) SentRequests(hub: hub),
-          const SizedBox(height: CcDims.gap8),
-          ..._jamRows(jam),
-          const SizedBox(height: CcDims.gap8),
-          Text(l.devicesOtherSection, style: theme.labelLarge?.copyWith(color: cc.textMuted)),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.swap_horiz_rounded),
-            title: Text(l.moveSection),
-            subtitle: Text(l.moveSectionHint),
-            onTap: () => _push(const MoveRolesScreen()),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.link_rounded),
-            title: Text(l.shareTitle),
-            subtitle: Text(l.devicesMore),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _push(ShareScreen(initialTrackIds: widget.trackIds)),
-          ),
+          for (final w in rows)
+            w is SectionHeader ? w : Padding(padding: const EdgeInsets.symmetric(horizontal: CcDims.margin), child: w),
         ],
       ),
     );
-  }
-
-  PeerCard _peerCard(Peer peer) {
-    final device = ref.watch(trustedDevicesProvider).byId(peer.id);
-    return PeerCard(
-      peer: peer,
-      trusted: device != null,
-      onJam: () => _startJam(peer),
-      onSend: () => _send(peer),
-      onSync: device == null ? null : () => syncFlow(context, ref, device),
-      onPair: device == null && peer.tlsPort != null ? () => pairFlow(context, ref, peer) : null,
-    );
-  }
-
-  /// Paired devices that are not on the network now: named, with the reason (F-721).
-  List<Widget> _unreachable(List<Peer> peers) {
-    final l = context.l10n;
-    final continuing = ref.watch(continueProvider.select((s) => {for (final p in s.peers) p.id}));
-    final all = ref.watch(trustedDevicesProvider).all;
-    bool homonym(TrustedDevice d) => all.where((o) => o.name.toLowerCase() == d.name.toLowerCase()).length > 1;
-    return [
-      for (final d in all)
-        if (!peers.any((p) => p.id == d.id) && !continuing.contains(d.id))
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.devices_rounded),
-            title: Text(d.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(
-              homonym(d) ? '${l.continueUnreachable}\n${trustedHomonymLine(context, d)}' : l.continueUnreachable,
-            ),
-          ),
-    ];
-  }
-
-  /// «Jam»: where one starts. Remote Jam: invite (host, or no Jam yet) and join with a code (no Jam yet).
-  List<Widget> _jamRows(JamUiState jam) {
-    final l = context.l10n;
-    return [
-      Text(l.devicesJamShort, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: context.cc.textMuted)),
-      if (!jam.active || jam.isHost)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.qr_code_2_rounded),
-          title: Text(l.jamInviteNearby),
-          onTap: () => _remote(JamInviteSheet.show),
-        ),
-      if (!jam.active)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.keyboard_rounded),
-          title: Text(l.jamEnterCode),
-          onTap: () => _remote((c) => JamJoinSheet.show(c, screen: (_) => const JamScreen())),
-        ),
-    ];
   }
 
   void _push(Widget screen) {
     final nav = Navigator.of(context, rootNavigator: true);
     nav.pop();
     nav.push(MaterialPageRoute<void>(builder: (_) => screen));
-  }
-}
-
-class _JamActive extends StatelessWidget {
-  const _JamActive({
-    required this.jam,
-    required this.others,
-    required this.onOpen,
-    required this.onEnd,
-  });
-
-  final JamUiState jam;
-  final List<String> others;
-  final VoidCallback onOpen, onEnd;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final cc = context.cc;
-    final theme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l.devicesJamActive,
-          style: theme.labelLarge?.copyWith(color: cc.textMuted),
-        ),
-        const SizedBox(height: CcDims.gap4),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: CcDims.gap4),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: cc.surface2,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.queue_music_rounded, color: cc.accent),
-              ),
-              const SizedBox(width: CcDims.gap12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      others.isEmpty ? jam.peerName : others.join(', '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.bodyLarge,
-                    ),
-                    Text(
-                      l.jamParticipantsCount(others.length + 1),
-                      style: theme.labelSmall?.copyWith(color: cc.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: CcDims.gap8),
-              FilledButton(
-                onPressed: onOpen,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 36),
-                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap18),
-                ),
-                child: Text(l.jamOpen),
-              ),
-              const SizedBox(width: CcDims.gap8),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 36),
-                  padding: const EdgeInsets.symmetric(horizontal: CcDims.gap18),
-                ),
-                onPressed: onEnd,
-                child: Text(jam.isHost ? l.jamEnd : l.jamLeave),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
   }
 }
 

@@ -269,7 +269,7 @@ void main() {
     await tester.tap(find.text('Uscite'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Sincronizzato, scarto 12 ms'), findsOneWidget);
-    expect(find.textContaining('Latenza di questa uscita'), findsOneWidget);
+    expect(find.textContaining('Ritardo audio'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await h.dispose(tester);

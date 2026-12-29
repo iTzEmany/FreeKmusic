@@ -11,8 +11,6 @@ void main() {
   const allowed = <String, String>{
     'lib/ui/screens/now_playing/now_playing_cards.dart|A': 'text measuring sample, never drawn',
     'lib/app.dart|FreeKmusic': 'app name (brand), task switcher title',
-    'lib/ui/screens/jam/jam_outputs_sheet.dart|-50 ms': 'unit, same in every language',
-    'lib/ui/screens/jam/jam_outputs_sheet.dart|+50 ms': 'unit, same in every language',
     'lib/ui/screens/jam/jam_remote_sheets.dart|XXXX-XXXX': 'input format of the join code',
     'lib/ui/screens/radio/add_station_dialog.dart|https://': 'input format of a URL',
     'lib/ui/screens/settings/about_tiles.dart|CC-CEDICT': 'name of the dictionary',

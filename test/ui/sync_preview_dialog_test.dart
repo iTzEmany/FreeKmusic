@@ -12,8 +12,10 @@ import 'package:codecore/ui/screens/share/sync_preview_dialog.dart';
 import 'package:codecore/ui/screens/share/sync_setting_labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 
 RemotePlaylist _remote(String uuid, String name, int at, List<String> titles) =>
     RemotePlaylist(
@@ -49,7 +51,7 @@ void main() {
       tester,
       Builder(
         builder: (context) => TextButton(
-          onPressed: () async => result = await showSyncPreview(context, plan, canAsk: true),
+          onPressed: () async => result = await showSyncPreview(context, plan, name: 'Pc', canAsk: true),
           child: const Text('open'),
         ),
       ),
@@ -57,8 +59,8 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sincronizza playlist'), findsOneWidget);
-    expect(find.text('1 nuova, 1 aggiornata, 1 brano mancante'), findsOneWidget);
+    expect(find.text('Sincronizza con Pc'), findsOneWidget);
+    expect(find.text('1 playlist nuova, 1 aggiornata, 1 brano mancante'), findsOneWidget);
     expect(find.text('Road'), findsOneWidget);
     expect(find.text('Gym'), findsOneWidget);
     expect(find.text('Newer here'), findsNothing, reason: 'it stays as it is: only counted');
@@ -66,7 +68,8 @@ void main() {
     expect(find.textContaining('1 brano rimosso'), findsOneWidget, reason: 'Gym loses «b»');
     expect(find.text('Chiedi i brani mancanti'), findsOneWidget);
 
-    await tester.tap(find.text('Applica'));
+    expect(find.text('1 brano uscirà da «Gym» su questo dispositivo'), findsOneWidget);
+    await tester.tap(find.text('Applica e rimuovi 1'));
     await tester.pumpAndSettle();
     expect(result!.decision, SyncDecision.apply);
     await h.dispose(tester);
@@ -80,7 +83,7 @@ void main() {
       tester,
       Builder(
         builder: (context) => TextButton(
-          onPressed: () async => result = await showSyncPreview(context, plan, canAsk: true),
+          onPressed: () async => result = await showSyncPreview(context, plan, name: 'Pc', canAsk: true),
           child: const Text('open'),
         ),
       ),
@@ -100,14 +103,14 @@ void main() {
       [_remote('u1', 'Road', 10, ['a', 'x'])],
       _resolve,
     );
-    await h.pump(tester, SyncPreviewDialog(plan: plan));
+    await h.pump(tester, Scaffold(body: SyncPreviewSheet(plan: plan, name: 'Pc')));
     expect(find.text('1 brano mancante'), findsOneWidget, reason: 'still told what is missing');
     expect(find.text('Applica'), findsNothing);
     expect(find.text('Chiedi i brani mancanti'), findsNothing);
     expect(find.text('Chiudi'), findsOneWidget);
 
       final empty = planSync([], const [], _resolve);
-      await h.pump(tester, SyncPreviewDialog(plan: empty));
+      await h.pump(tester, Scaffold(body: SyncPreviewSheet(plan: empty, name: 'Pc')));
       expect(find.text('Le playlist sono già allineate'), findsOneWidget);
       await h.dispose(tester);
     },
@@ -119,7 +122,7 @@ void main() {
       tester,
       Builder(
         builder: (context) => TextButton(
-          onPressed: () async => done(await showSyncPreview(context, plan, mine: mine)),
+          onPressed: () async => done(await showSyncPreview(context, plan, name: 'Pc', mine: mine)),
           child: const Text('open'),
         ),
       ),
@@ -151,7 +154,7 @@ void main() {
     expect(find.text('1 preferito aggiunto'), findsOneWidget);
     expect(find.text('1 preferito rimosso'), findsOneWidget);
     expect(find.text('In arrivo: 1 ascolto'), findsOneWidget);
-    expect(find.text('Applica e rimuovi 2 elementi'), findsOneWidget, reason: 'explicit about removals');
+    expect(find.text('Applica e rimuovi 2'), findsOneWidget, reason: 'explicit about removals');
     expect(find.text('Applica'), findsNothing);
     await tester.tap(find.text('Annulla'));
     await tester.pumpAndSettle();
@@ -183,7 +186,7 @@ void main() {
     await tester.ensureVisible(find.text('Testi automatici'));
     await tester.tap(find.text('Testi automatici'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Applica e rimuovi 2 elementi'));
+    await tester.tap(find.text('Applica e rimuovi 2'));
     await tester.pumpAndSettle();
     expect(result!.settings, {'autoLyrics'});
     await h.dispose(tester);
@@ -198,7 +201,7 @@ void main() {
       final changes = planSettings(syncedSettings(here), syncedSettings(there));
       SyncChoice? result;
       await open(tester, h, SyncPlan([], CollectionPlan(settings: changes)), (c) => result = c);
-      ProviderScope.containerOf(tester.element(find.byType(SyncPreviewDialog)))
+      ProviderScope.containerOf(tester.element(find.byType(SyncPreviewSheet)))
           .read(settingsProvider.notifier)
           .update((_) => here);
       await tester.tap(find.text('Annulla'));
@@ -251,6 +254,7 @@ void main() {
           onPressed: () async => results.add(
             await showSyncPreview(
               context,
+              name: 'Pc',
               SyncPlan(
                 const [],
                 CollectionPlan(settings: planSettings(syncedSettings(ref.read(settingsProvider)), theirs)),
@@ -306,5 +310,61 @@ void main() {
     await t.pumpAndSettle();
     expect(results.single!.settings, isEmpty);
     await h.dispose(t);
+  });
+
+  testWidgets('one removed track counts in the button', (tester) async {
+    final h = await Harness.create(tester);
+    final one = planSync([_local('u1', 'Road', 10, [1, 2])], [_remote('u1', 'Road', 20, ['a'])], _resolve);
+    await open(tester, h, one, (_) {});
+    expect(find.text('Applica e rimuovi 1'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('songs and collections add up, named and in the error colour; closing applies nothing', (tester) async {
+    final h = await Harness.create(tester, tracks: 3);
+    final rows = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    final ids = [for (final t in rows) t.id];
+    final replaced = planSync([_local('u1', 'Road', 10, ids)], [_remote('u1', 'Road', 20, ['a'])], (_) => ids.first);
+    final both = SyncPlan(replaced.entries, CollectionPlan(deletes: [tomb]));
+    final results = <SyncChoice?>[];
+    await open(tester, h, both, results.add);
+    await pumpUntil(tester, () => find.textContaining('2 brani rimossi: ').evaluate().isNotEmpty);
+    await tester.pumpAndSettle();
+    expect(find.text('2 brani usciranno da «Road» su questo dispositivo'), findsOneWidget);
+    expect(find.text('Applica e rimuovi 3'), findsOneWidget);
+    final line = tester.widget<Text>(find.textContaining('2 brani rimossi: '));
+    final cc = tester.element(find.byType(SyncPreviewSheet)).cc;
+    expect(line.style!.color, cc.danger);
+    expect(line.data, contains(rows[1].title));
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(SyncPreviewSheet), findsNothing);
+    expect(results, [null]);
+    await h.dispose(tester);
+  });
+
+  testWidgets('a double tap on «Applica» closes the sheet only', (tester) async {
+    final h = await Harness.create(tester);
+    final results = <SyncChoice?>[];
+    await open(tester, h, planSync([], [_remote('u1', 'Road', 5, ['a'])], _resolve), results.add);
+    await tester.tap(find.text('Applica'));
+    await tester.tap(find.text('Applica'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(results.single!.decision, SyncDecision.apply);
+    expect(find.text('open'), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('200 % text on a 360 dp phone: the buttons are reached by scrolling', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final h = await Harness.create(tester);
+    await open(tester, h, planSync([_local('u1', 'Road', 10, [1, 2])], [_remote('u1', 'Road', 20, ['a', 'x'])], _resolve), (_) {});
+    await tester.scrollUntilVisible(find.text('Annulla'), 100, scrollable: find.byType(Scrollable).last);
+    expect(tester.takeException(), isNull);
+    await h.dispose(tester);
   });
 }

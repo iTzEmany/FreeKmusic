@@ -17,7 +17,7 @@ Future<void> syncFlow(BuildContext context, WidgetRef ref, TrustedDevice device)
   try {
     final plan = await hub.planPlaylistSync(device);
     if (!context.mounted) return;
-    final choice = await showSyncPreview(context, plan, canAsk: true, mine: device.mine);
+    final choice = await showSyncPreview(context, plan, name: device.name, canAsk: true, mine: device.mine);
     if (choice == null) return;
     final written = await hub.applyPlaylistSync(plan, collections: device.mine);
     if (device.mine) hub.applySettingsSync(plan, choice.settings);

@@ -45,10 +45,9 @@ class IncomingOfferTile extends ConsumerWidget {
                     Text(l.incomingBody(offer.items.length, mb)),
                   ],
                 )
-              : Text(
-                  pending
-                      ? l.incomingBody(offer.items.length, mb)
-                      : offerStatusLabel(l, offer.status),
+              : Semantics(
+                  liveRegion: !pending,
+                  child: Text(pending ? l.incomingBody(offer.items.length, mb) : offerStatusLabel(l, offer.status)),
                 ),
       trailing: pending
           ? Wrap(

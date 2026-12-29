@@ -60,6 +60,7 @@ class _PinDialogState extends State<_PinDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      scrollable: true,
       title: Text(l.pairPinTitle(widget.name)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -70,7 +71,7 @@ class _PinDialogState extends State<_PinDialog> {
             const SizedBox(height: CcDims.gap8),
             Text(
               l.pairPinWrong(widget.attemptsLeft!),
-              style: TextStyle(color: context.cc.error),
+              style: TextStyle(color: context.cc.danger),
             ),
           ],
           const SizedBox(height: CcDims.gap12),
@@ -154,6 +155,7 @@ class _PairRequestDialogState extends ConsumerState<PairRequestDialog> {
     final hub = ref.read(shareHubProvider.notifier);
     final r = widget.request;
     return AlertDialog(
+      scrollable: true,
       title: Text(l.pairRequestTitle(r.name)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
