@@ -275,3 +275,5 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 ## Finestra del computer (PR #437)
 - **F11 col player aperto**: il tasto vale solo sotto `AppShell`; con «In riproduzione» aperto non fa nulla ed Esc non esce dallo schermo intero. Rimedio: gestirlo sopra il Navigator principale, con un test.
 - **Testo al 200 %**: la barra larga (da 840 px) trabocca di 31 px al centro e `home_blocks.dart:331` di 13 px (visti in revisione, probabilmente di prima).
+- **Tablet in orizzontale** (prova del 29/12 sul Redmi Pad SE): su Android l'app è bloccata in verticale (manifest e `main.dart`), quindi la disposizione larga lì non si vede. Forzando l'orizzontale con una prova di compatibilità: la barra larga trabocca di 9 px già al 100 % (31 al 200 %, tempi tagliati); intorno a 900 dp il pulsante del volume è mezzo tagliato. Da sistemare prima di togliere il blocco. Coda affiancata, coda che copre e tasto Indietro vanno bene.
+- **Barra laterale e lettura vocale**: nella stessa prova `uiautomator` non elencava le voci della barra laterale (Home, Cerca, Impostazioni), pur visibili. Causa non cercata: controllare la semantica anche sul computer.
