@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/wait_until.dart';
 
 ImportRow _row(int i) =>
     ImportRow(index: i, title: 'T$i', artists: const ['A']);
@@ -118,10 +119,13 @@ void main() {
 
     expect(find.textContaining('+2 nuovi, −0 rimossi'), findsOneWidget);
     expect(find.text('Da scegliere'), findsWidgets); // dup is ambiguous
-    expect(find.text('Nuova playlist'), findsOneWidget); // fresh
-    expect(find.text('Sincronizza 1'), findsOneWidget); // only rock ticked
+    expect(find.text('Nuova, 2 brani'), findsOneWidget); // fresh
+    expect(find.text('2 brani'), findsOneWidget, reason: 'calm: unchanged, no box');
+    expect(find.byType(CheckboxListTile), findsNWidgets(3));
+    expect(find.text('1 playlist scelta su 3'), findsOneWidget);
+    expect(find.text('Sincronizza 1 playlist'), findsOneWidget); // only rock ticked
 
-    await tester.tap(find.text('Sincronizza 1'));
+    await tester.tap(find.text('Sincronizza 1 playlist'));
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
@@ -160,7 +164,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    await tester.tap(find.text('Sincronizza 1'));
+    await tester.tap(find.text('Sincronizza 1 playlist'));
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
@@ -169,6 +173,39 @@ void main() {
     expect(h.store.readExportifyLastSyncAt(), isNull);
     expect(find.text('Sincronizzazione non riuscita. Controlla lo ZIP e riprova.'), findsOneWidget);
     expect(find.byType(ExportifySyncScreen), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('at zero the button is there, off; «Seleziona tutte» turns it on', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    await h.pump(
+      tester,
+      ExportifySyncScreen(
+        zip: ExportifyZipResult([
+          (fileName: 'fresh.csv', playlist: _csv('fresh')),
+          (fileName: 'new.csv', playlist: _csv('new')),
+        ], 1),
+      ),
+      textScale: 2,
+      extraOverrides: [playlistImportServiceProvider.overrideWithValue(_FakeService())],
+    );
+    await pumpUntil(tester, () => find.text('Scegli le playlist').evaluate().isNotEmpty);
+    expect(tester.takeException(), isNull);
+    FilledButton button() => tester.widget(find.byWidgetPredicate((w) => w is FilledButton));
+    expect(find.text('Scegli le playlist'), findsOneWidget);
+    expect(button().onPressed, isNull);
+    expect(find.text('2 playlist nuove da scegliere'), findsOneWidget);
+
+    await tester.tap(find.text('Seleziona tutte'));
+    await tester.pump();
+    expect(find.text('Sincronizza 2 playlist'), findsOneWidget);
+    expect(find.text('2 playlist scelte su 2 nuove'), findsOneWidget);
+    expect(button().onPressed, isNotNull);
+    await tester.scrollUntilVisible(find.textContaining('1 file saltato'), 200);
+    expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });
 }

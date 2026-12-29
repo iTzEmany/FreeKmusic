@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
@@ -13,6 +14,7 @@ import '../data/settings/key_value_store.dart';
 import '../services/import/import_flags_store.dart';
 import '../data/repositories/track_kinds.dart' show kStreamKind;
 import '../services/import/import_chain.dart';
+import '../services/import/import_row_phase.dart';
 import '../services/import/playlist_import_service.dart';
 import '../services/library/track_editor.dart';
 import '../services/online/ytdlp/cached_youtube_service.dart';
@@ -333,6 +335,39 @@ final importChainProgressProvider = Provider.family<ImportProgress?, int>((ref, 
     etaFor: (id, left) => ref.read(playlistImportServiceProvider).etaFor(id, left),
   );
 });
+
+/// The songs of an import with the phase of each. Equal while no row or phase
+/// changes, so a download's progress rebuilds its row only (F-1889).
+class ImportRows {
+  const ImportRows(this.rows);
+
+  final List<(PlaylistImportItem, RowPhase)> rows;
+
+  @override
+  bool operator ==(Object other) => other is ImportRows && listEquals(rows, other.rows);
+
+  @override
+  int get hashCode => Object.hashAll(rows);
+}
+
+final importRowsProvider = Provider.autoDispose.family<ImportRows, int>((ref, importId) {
+  final items = ref.watch(importChainItemsProvider(importId)) ?? const <PlaylistImportItem>[];
+  final steps = ref.watch(importStepsProvider).value ?? const {};
+  final enriching = ref.watch(enrichingTracksProvider).value ?? const {};
+  final downloads = ref.watch(importDownloadsProvider);
+  return ImportRows([
+    for (final i in items)
+      if (i.state != ImportItemStatus.removed)
+        (
+          i,
+          rowPhase(i, steps: steps, enriching: enriching, download: downloads[(i.importId, i.rowIndex)]),
+        ),
+  ]);
+});
+
+/// Imports whose page is open: it says its own progress, so no notice covers
+/// its rows (F-1940). Read on demand, never watched.
+final openImportPagesProvider = Provider<List<int>>((ref) => []);
 
 /// The downloads of import rows, by `(importId, rowIndex)`.
 final importDownloadsProvider = Provider<Map<(int, int), DownloadItem>>((ref) => {

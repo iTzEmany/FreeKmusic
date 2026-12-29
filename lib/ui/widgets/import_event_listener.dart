@@ -40,8 +40,12 @@ class _State extends ConsumerState<ImportEventListener> {
     switch (e.kind) {
       case ImportEventKind.completed:
         // Every block of the import, counted together.
+        final chain = await svc.chainOf(e.importId);
+        if (!mounted) return;
+        final open = ref.read(openImportPagesProvider);
+        if (chain.any((b) => open.contains(b.id))) return;
         final items = [
-          for (final b in await svc.chainOf(e.importId))
+          for (final b in chain)
             ...await ref.read(playlistOpsProvider).importItems(b.id),
         ];
         int count(bool Function(PlaylistImportItem) test) =>

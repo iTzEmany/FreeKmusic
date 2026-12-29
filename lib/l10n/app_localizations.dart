@@ -2602,13 +2602,13 @@ abstract class AppLocalizations {
   /// No description provided for @csvImportBanner.
   ///
   /// In it, this message translates to:
-  /// **'Importazione: {done} di {total}, {review} da verificare, {missing} non trovati'**
+  /// **'Importazione: {done} di {total}, {review} da verificare, {missing, plural, one{1 non trovato} other{{missing} non trovati}}'**
   String csvImportBanner(int done, int total, int review, int missing);
 
   /// No description provided for @csvImportBannerPaused.
   ///
   /// In it, this message translates to:
-  /// **'Importazione in pausa: {done} di {total}, {review} da verificare, {missing} non trovati'**
+  /// **'Importazione in pausa: {done} di {total}, {review} da verificare, {missing, plural, one{1 non trovato} other{{missing} non trovati}}'**
   String csvImportBannerPaused(int done, int total, int review, int missing);
 
   /// No description provided for @csvImportReview.
@@ -2644,7 +2644,7 @@ abstract class AppLocalizations {
   /// No description provided for @csvImportDone.
   ///
   /// In it, this message translates to:
-  /// **'Importazione completata: {added} aggiunti, {review} da verificare, {missing} non trovati'**
+  /// **'Importazione completata: {added, plural, one{1 aggiunto} other{{added} aggiunti}}, {review} da verificare, {missing, plural, one{1 non trovato} other{{missing} non trovati}}'**
   String csvImportDone(int added, int review, int missing);
 
   /// No description provided for @csvImportFailing.
@@ -2656,26 +2656,8 @@ abstract class AppLocalizations {
   /// No description provided for @csvImportReviewTitle.
   ///
   /// In it, this message translates to:
-  /// **'Rivedi'**
+  /// **'Da sistemare'**
   String get csvImportReviewTitle;
-
-  /// No description provided for @csvImportToReview.
-  ///
-  /// In it, this message translates to:
-  /// **'Da verificare'**
-  String get csvImportToReview;
-
-  /// No description provided for @csvImportNotFound.
-  ///
-  /// In it, this message translates to:
-  /// **'Non trovati'**
-  String get csvImportNotFound;
-
-  /// No description provided for @csvImportErrors.
-  ///
-  /// In it, this message translates to:
-  /// **'Con errori'**
-  String get csvImportErrors;
 
   /// No description provided for @csvImportRetryAll.
   ///
@@ -2700,12 +2682,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Niente da rivedere.'**
   String get csvImportNothing;
-
-  /// No description provided for @csvImportWanted.
-  ///
-  /// In it, this message translates to:
-  /// **'Cercato: {title}, {artist}, {duration}'**
-  String csvImportWanted(String title, String artist, String duration);
 
   /// No description provided for @csvImportDownload.
   ///
@@ -4453,18 +4429,6 @@ abstract class AppLocalizations {
   /// **'Probabili'**
   String get duplicatesProbableBadge;
 
-  /// No description provided for @duplicatesKeepLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Da tenere'**
-  String get duplicatesKeepLabel;
-
-  /// No description provided for @duplicatesPickKeep.
-  ///
-  /// In it, this message translates to:
-  /// **'Tocca un brano per tenerlo'**
-  String get duplicatesPickKeep;
-
   /// No description provided for @duplicatesMerge.
   ///
   /// In it, this message translates to:
@@ -5837,12 +5801,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =0{Copie dei file prima della modifica} one{Copie dei file prima della modifica (1)} other{Copie dei file prima della modifica ({count})}}'**
   String tagBackupsCount(int count);
-
-  /// No description provided for @tagBackupsHint.
-  ///
-  /// In it, this message translates to:
-  /// **'L’originale di ogni file riscritto, prima della modifica. Si tengono gli ultimi 200 o 2 GB.'**
-  String get tagBackupsHint;
 
   /// No description provided for @tagBackupsEmpty.
   ///
@@ -7635,13 +7593,13 @@ abstract class AppLocalizations {
   /// No description provided for @exportifySyncSkipped.
   ///
   /// In it, this message translates to:
-  /// **'{n} file saltati (non sono playlist leggibili)'**
+  /// **'{n, plural, one{1 file saltato: non è una playlist leggibile} other{{n} file saltati: non sono playlist leggibili}}'**
   String exportifySyncSkipped(int n);
 
   /// No description provided for @exportifySyncGo.
   ///
   /// In it, this message translates to:
-  /// **'Sincronizza {n}'**
+  /// **'{n, plural, one{Sincronizza 1 playlist} other{Sincronizza {n} playlist}}'**
   String exportifySyncGo(int n);
 
   /// No description provided for @exportifySyncDone.
@@ -19455,6 +19413,282 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o gli umori di questa fascia.'**
   String daylistFewHelp(int count);
+
+  /// No description provided for @importDiffSameLength.
+  ///
+  /// In it, this message translates to:
+  /// **'Stessa durata'**
+  String get importDiffSameLength;
+
+  /// No description provided for @importDiffMatches.
+  ///
+  /// In it, this message translates to:
+  /// **'Coincide'**
+  String get importDiffMatches;
+
+  /// No description provided for @importDiffVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {name}'**
+  String importDiffVersion(String name);
+
+  /// No description provided for @importDiffOtherVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione diversa'**
+  String get importDiffOtherVersion;
+
+  /// No description provided for @importDiffLonger.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} s più lungo'**
+  String importDiffLonger(int n);
+
+  /// No description provided for @importDiffShorter.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} s più corto'**
+  String importDiffShorter(int n);
+
+  /// No description provided for @importWantedLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Cercavi'**
+  String get importWantedLabel;
+
+  /// No description provided for @importDownloadNamed.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica {title}, {duration}'**
+  String importDownloadNamed(String title, String duration);
+
+  /// No description provided for @importManualNamed.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca a mano {title}'**
+  String importManualNamed(String title);
+
+  /// No description provided for @importSkipNamed.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta {title}'**
+  String importSkipNamed(String title);
+
+  /// No description provided for @importMoreResults.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri risultati per {title}'**
+  String importMoreResults(String title);
+
+  /// No description provided for @importReviewStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 brano da sistemare} other{{n} brani da sistemare}}'**
+  String importReviewStatus(int n);
+
+  /// No description provided for @importReviewChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} da scegliere'**
+  String importReviewChoose(int n);
+
+  /// No description provided for @importReviewMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 non trovato} other{{n} non trovati}}'**
+  String importReviewMissing(int n);
+
+  /// No description provided for @importReviewErrors.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} con errori'**
+  String importReviewErrors(int n);
+
+  /// No description provided for @importPlanStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 brano scelto} other{{n} brani scelti}}'**
+  String importPlanStatus(int n);
+
+  /// No description provided for @importPlanToCheck.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} da controllare'**
+  String importPlanToCheck(int n);
+
+  /// No description provided for @importStatusPaused.
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa'**
+  String get importStatusPaused;
+
+  /// No description provided for @importStatusReady.
+  ///
+  /// In it, this message translates to:
+  /// **'{ready, plural, one{1 brano su {total} pronto} other{{ready} brani su {total} pronti}}'**
+  String importStatusReady(int ready, int total);
+
+  /// No description provided for @importStatusActive.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} in corso'**
+  String importStatusActive(int n);
+
+  /// No description provided for @importStatusToFix.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} da sistemare'**
+  String importStatusToFix(int n);
+
+  /// No description provided for @importFixSongs.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{Sistema 1 brano} other{Sistema {n} brani}}'**
+  String importFixSongs(int n);
+
+  /// No description provided for @importCheckedBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani controllati'**
+  String get importCheckedBar;
+
+  /// No description provided for @csvImportStartFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco ad avviare il download: riprova.'**
+  String get csvImportStartFailed;
+
+  /// No description provided for @csvImportSyncFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco a controllare le differenze'**
+  String get csvImportSyncFailed;
+
+  /// No description provided for @importManualFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricerca non riuscita: riprova.'**
+  String get importManualFailed;
+
+  /// No description provided for @exportifySyncSelectAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona tutte'**
+  String get exportifySyncSelectAll;
+
+  /// No description provided for @exportifySyncPickFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli le playlist'**
+  String get exportifySyncPickFirst;
+
+  /// No description provided for @exportifySyncToPickNew.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 playlist nuova da scegliere} other{{n} playlist nuove da scegliere}}'**
+  String exportifySyncToPickNew(int n);
+
+  /// No description provided for @exportifySyncToPick.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 playlist da scegliere} other{{n} playlist da scegliere}}'**
+  String exportifySyncToPick(int n);
+
+  /// No description provided for @exportifySyncPickedNew.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 playlist scelta su {total} nuove} other{{n} playlist scelte su {total} nuove}}'**
+  String exportifySyncPickedNew(int n, int total);
+
+  /// No description provided for @exportifySyncPicked.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 playlist scelta su {total}} other{{n} playlist scelte su {total}}}'**
+  String exportifySyncPicked(int n, int total);
+
+  /// No description provided for @exportifySyncUpToDate.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 già aggiornata} other{{n} già aggiornate}}'**
+  String exportifySyncUpToDate(int n);
+
+  /// No description provided for @hiddenBack.
+  ///
+  /// In it, this message translates to:
+  /// **'«{title}» è di nuovo in libreria'**
+  String hiddenBack(String title);
+
+  /// No description provided for @hiddenStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano nascosto dalla libreria} other{{count} brani nascosti dalla libreria}}'**
+  String hiddenStatus(int count);
+
+  /// No description provided for @hiddenRestoreName.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina {title}'**
+  String hiddenRestoreName(String title);
+
+  /// No description provided for @dupKeeps.
+  ///
+  /// In it, this message translates to:
+  /// **'Si tiene'**
+  String get dupKeeps;
+
+  /// No description provided for @dupHides.
+  ///
+  /// In it, this message translates to:
+  /// **'Si nasconde'**
+  String get dupHides;
+
+  /// No description provided for @dupKeepThis.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni questo'**
+  String get dupKeepThis;
+
+  /// No description provided for @dupKeepThisName.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni {name} al posto dell’altro'**
+  String dupKeepThisName(String name);
+
+  /// No description provided for @detailsOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Dettagli di {name}'**
+  String detailsOf(String name);
+
+  /// No description provided for @moreActionsFor.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre azioni per {name}'**
+  String moreActionsFor(String name);
+
+  /// No description provided for @tagBackupsShortTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Copie dei file'**
+  String get tagBackupsShortTitle;
+
+  /// No description provided for @tagBackupsSummary.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 copia, {size}} other{{count} copie, {size}}}'**
+  String tagBackupsSummary(int count, String size);
+
+  /// No description provided for @tagBackupsKept.
+  ///
+  /// In it, this message translates to:
+  /// **'L’originale di ogni file riscritto. Si tengono le ultime {count}, fino a {size}.'**
+  String tagBackupsKept(int count, String size);
+
+  /// No description provided for @exportifySyncNewWord.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova'**
+  String get exportifySyncNewWord;
 }
 
 class _AppLocalizationsDelegate

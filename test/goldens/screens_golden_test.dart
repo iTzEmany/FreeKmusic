@@ -9,6 +9,10 @@ import 'package:codecore/ui/screens/history/history_screen.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/core/import_row.dart';
+import 'package:codecore/data/repositories/import_repository.dart';
+import 'package:codecore/data/repositories/playlist_repository.dart';
+import 'package:codecore/ui/screens/import/import_review_screen.dart';
 import 'package:codecore/data/repositories/library_queries.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/repositories/play_history_repository.dart';
@@ -454,6 +458,28 @@ void main() {
           }));
 
       if (size == ShotSize.phone) {
+        testWidgets('surface $tag import_review', (tester) => withGoldenShot(tester, size, (s) async {
+              late int iid;
+              await tester.runAsync(() async {
+                final repo = ImportRepository(s.h.db);
+                final pid = await PlaylistRepository(s.h.db).create('Indie italiano');
+                const songs = [('Ritorno a casa', 'Afterhours', 196), ('Vento d’autunno', 'Carmen Consoli', 200), ('Notte (demo)', 'Negramaro', 168)];
+                iid = await repo.create(playlistId: pid, sourceName: 'Indie italiano', rows: [
+                  for (final (i, (t, a, d)) in songs.indexed)
+                    ImportRow(index: i, title: t, artists: [a], durationMs: d * 1000),
+                ]);
+                for (final (i, (t, a, d)) in songs.take(2).indexed) {
+                  await repo.setItem(iid, i, status: ImportItemStatus.review, candidates: Value(
+                      '[{"id":"a$i","title":"$t","channel":"$a - Topic","durationSec":$d,"score":0.7},'
+                      '{"id":"b$i","title":"$t (Live)","channel":"$a","durationSec":${d + 53},"score":0.6}]'));
+                }
+                await repo.setItem(iid, 2, status: ImportItemStatus.notFound);
+                await repo.setStatus(iid, ImportStatus.paused);
+              });
+              await s.show(ImportReviewScreen(importId: iid));
+              await s.expectGolden('${tag}_import_review.png');
+            }));
+
         testWidgets('surface $tag artist_online', (tester) => withGoldenShot(tester, size, (s) async {
               const ref = YtmArtistRef(id: 'UCdp', name: 'Daft Punk', audience: '25,9 Mln ascoltatori mensili');
               final page = YtmArtistPage(ref: ref, shelves: [

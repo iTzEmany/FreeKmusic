@@ -1,42 +1,44 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_log.dart';
+import '../../../core/text/format_utils.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/import_repository.dart';
 import '../../../l10n/l10n_ext.dart';
+import '../../../providers/import_labels.dart';
 import '../../../providers/import_providers.dart';
 import '../../../services/export/save_file.dart';
 import '../../../services/import/import_candidate.dart';
-import '../../../core/online/yt_types.dart';
+import '../../../services/import/import_options.dart' show ImportNote;
 import '../../../services/import/import_outcome.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/empty_state.dart';
-import '../../../core/text/format_utils.dart';
-import '../../widgets/section_header.dart';
-import '../../../providers/import_labels.dart';
-import 'import_manual_search_sheet.dart';
-import '../../widgets/show_msg.dart';
-import '../../widgets/cc_app_bar.dart';
-import '../../widgets/page_frame.dart';
+import '../../widgets/action_catalog.dart';
 import '../../widgets/async_body.dart';
+import '../../widgets/cc_app_bar.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/net_thumbnail.dart';
+import '../../widgets/page_frame.dart';
+import '../../widgets/show_msg.dart';
+import 'import_manual_search_sheet.dart';
+import 'import_match.dart';
 
-/// Rows of an import that need the user: unsure matches (with candidates),
-/// nothing found and errors.
+/// «Da sistemare»: the songs of an import that need the user, one card each
+/// (to choose, not found, errors), over all its blocks.
 class ImportReviewScreen extends ConsumerWidget {
   const ImportReviewScreen({super.key, required this.importId});
 
+  /// Any block of the import.
   final int importId;
-
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final found = ref.watch(importItemsProvider(importId));
-    final items = found.value ?? const [];
-    final svc = ref.read(playlistImportServiceProvider);
+    final items = ref.watch(importChainItemsProvider(importId)) ?? found.value ?? const [];
     List<PlaylistImportItem> of(ImportItemStatus s) => [
       for (final i in items)
         if (i.state == s) i,
@@ -44,66 +46,66 @@ class ImportReviewScreen extends ConsumerWidget {
     final review = of(ImportItemStatus.review);
     final missing = of(ImportItemStatus.notFound);
     final failed = of(ImportItemStatus.failed);
+    final rows = [...review, ...missing, ...failed];
+    final status = '${l.importReviewStatus(rows.length)}: ${[
+      if (review.isNotEmpty) l.importReviewChoose(review.length),
+      if (missing.isNotEmpty) l.importReviewMissing(missing.length),
+      if (failed.isNotEmpty) l.importReviewErrors(failed.length),
+    ].join(', ')}';
 
-    final empty = review.isEmpty && missing.isEmpty && failed.isEmpty;
     return Scaffold(
       appBar: CcAppBar(
         title: l.csvImportReviewTitle,
         actions: [
           IconButton(
             tooltip: l.csvImportExport,
-            icon: const Icon(Icons.download_outlined),
+            icon: Icon(CatalogAction.export.icon),
             onPressed: items.isEmpty ? null : () => _exportOutcome(context, items),
           ),
-          if (missing.isNotEmpty || failed.isNotEmpty)
-            TextButton(
-              onPressed: () => svc.retry(importId),
-              child: Text(l.csvImportRetryAll),
-            ),
         ],
       ),
       body: AsyncBody(
         value: found,
         onRetry: () => ref.invalidate(importItemsProvider(importId)),
-        data: (_) => empty
+        data: (_) => rows.isEmpty
           ? EmptyState(
               icon: Icons.check_circle_outline_rounded,
               message: l.csvImportNothing,
             )
           : PageFrame.list(
-            child: Builder(
-              builder: (_) {
-                // One lazy entry per item: only visible rows are built (F-401).
-                final rows = <Widget Function()>[
-                  if (review.isNotEmpty)
-                    () => SectionHeader(l.csvImportToReview),
-                  for (final it in review)
-                    () => Column(
-                      children: [
-                        _Wanted(it),
-                        if (it.trackId != null) _LengthNote(importId, it),
-                        for (final c in decodeCandidates(it.candidates))
-                          _Candidate(importId, it, c),
-                        _RowActions(importId, it),
+            child: ListView.builder(
+              // One lazy entry per song: only visible cards are built (F-401).
+              itemCount: rows.length + 1,
+              padding: const EdgeInsets.only(bottom: CcDims.gap24).withDock(context),
+              itemBuilder: (_, n) {
+                if (n > 0) {
+                  final it = rows[n - 1];
+                  return _SongCard(it, key: ValueKey((it.importId, it.rowIndex)));
+                }
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap4, CcDims.margin, CcDims.gap8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(status, style: Theme.of(context).textTheme.titleMedium),
+                      ),
+                      if (missing.isNotEmpty || failed.isNotEmpty) ...[
+                        const SizedBox(height: CcDims.gap8),
+                        FilledButton.icon(
+                          onPressed: () async {
+                            final svc = ref.read(playlistImportServiceProvider);
+                            for (final id in {for (final i in [...missing, ...failed]) i.importId}) {
+                              await svc.retry(id);
+                            }
+                          },
+                          icon: const Icon(Icons.sync_rounded),
+                          label: Text(l.csvImportRetryAll),
+                        ),
                       ],
-                    ),
-                  if (missing.isNotEmpty)
-                    () => SectionHeader(l.csvImportNotFound),
-                  for (final it in missing)
-                    () => Column(
-                      children: [_Wanted(it), _RowActions(importId, it)],
-                    ),
-                  if (failed.isNotEmpty)
-                    () => SectionHeader(l.csvImportErrors),
-                  for (final it in failed)
-                    () => Column(
-                      children: [_Wanted(it), _RowActions(importId, it)],
-                    ),
-                  () => const SizedBox(height: CcDims.gap24),
-                ];
-                return ListView.builder(
-                  itemCount: rows.length,
-                  itemBuilder: (_, i) => rows[i](),
+                    ],
+                  ),
                 );
               },
             ),
@@ -146,44 +148,189 @@ Future<void> _exportOutcome(
   }
 }
 
-class _Wanted extends StatelessWidget {
-  const _Wanted(this.it);
+/// Two candidates side by side from this card width.
+const _sideBySide = 600.0;
+
+/// One searched song: what the file asked for, what was found, what to do.
+class _SongCard extends ConsumerStatefulWidget {
+  const _SongCard(this.it, {super.key});
 
   final PlaylistImportItem it;
+
+  @override
+  ConsumerState<_SongCard> createState() => _State();
+}
+
+class _State extends ConsumerState<_SongCard> {
+  /// A download was asked for: a second tap does nothing.
+  bool _going = false;
+
+  Future<void> _download(ImportCandidate c) async {
+    if (_going) return;
+    _going = true;
+    try {
+      await ref
+          .read(playlistImportServiceProvider)
+          .download(widget.it.importId, widget.it.rowIndex, c.toYtResult());
+    } on Object catch (e, st) {
+      AppLog.w('import candidate download failed', e, st);
+      _going = false;
+      if (mounted) showMsg(context, context.l10n.csvImportStartFailed);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cc = context.cc;
     final theme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(CcDims.margin, CcDims.gap12, CcDims.margin, CcDims.gap4),
+    final it = widget.it;
+    final review = it.state == ImportItemStatus.review;
+    final candidates = review ? decodeCandidates(it.candidates) : const <ImportCandidate>[];
+    // «Unsure match» is what the whole page is about: only other notes are said.
+    final note = it.note == null || it.note == ImportNote.lowScore
+        ? (candidates.isEmpty && !review ? l.importNoteNoResults : null)
+        : importNoteLabel(l, it.note!);
+    return MatchCard(
+      padding: CcDims.gap12,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l.csvImportWanted(
-              it.title,
-              it.artistList.join(', '),
-              formatDuration(it.durationMs ?? 0),
+          Semantics(
+            container: true,
+            header: true,
+            child: Row(
+              children: [
+                const NetThumbnail(url: null, width: CcDims.rowCover, height: CcDims.rowCover, icon: Icons.music_note_rounded),
+                const SizedBox(width: CcDims.gap12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.importWantedLabel, style: theme.bodySmall?.copyWith(color: cc.textMuted)),
+                      Text(it.title, style: theme.titleSmall),
+                      Text(
+                        [it.artistList.join(', '), if (it.durationMs != null) formatDuration(it.durationMs!)].join(', '),
+                        style: theme.bodySmall?.copyWith(color: cc.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            style: theme.titleSmall,
           ),
-          if (it.note != null)
-            Text(
-              importNoteLabel(l, it.note!),
-              style: theme.bodySmall?.copyWith(color: cc.textMuted),
+          if (review && it.trackId != null) _LengthNote(it),
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.only(top: CcDims.gap8),
+              child: Text(note, style: theme.bodyMedium?.copyWith(color: cc.error, fontWeight: FontWeight.w700)),
             ),
+          if (candidates.isNotEmpty)
+            LayoutBuilder(
+              builder: (context, box) {
+                final two = box.maxWidth >= _sideBySide;
+                return Wrap(
+                  spacing: CcDims.gap8,
+                  children: [
+                    for (final c in candidates)
+                      SizedBox(
+                        width: two ? (box.maxWidth - CcDims.gap8) / 2 : box.maxWidth,
+                        child: _Candidate(it, c, () => _download(c)),
+                      ),
+                  ],
+                );
+              },
+            ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              TextButton.icon(
+                onPressed: () => ImportManualSearchSheet.show(context, importId: it.importId, row: it.toRow()),
+                icon: const Icon(Icons.search_rounded),
+                label: Text(l.csvImportManual, semanticsLabel: l.importManualNamed(it.title)),
+              ),
+              TextButton(
+                onPressed: () => ref.read(playlistImportServiceProvider).skip(it.importId, it.rowIndex),
+                child: Text(l.csvImportSkip, semanticsLabel: l.importSkipNamed(it.title)),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _LengthNote extends ConsumerWidget {
-  const _LengthNote(this.importId, this.it);
+class _Candidate extends StatelessWidget {
+  const _Candidate(this.it, this.c, this.download);
 
-  final int importId;
+  final PlaylistImportItem it;
+  final ImportCandidate c;
+  final VoidCallback download;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cc = context.cc;
+    final theme = Theme.of(context).textTheme;
+    final length = candidateLength(c);
+    // At large text the button goes under the words instead of squeezing them.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final button = FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: cc.surface3,
+        foregroundColor: cc.text,
+        padding: const EdgeInsets.symmetric(horizontal: CcDims.gap12),
+      ),
+      onPressed: download,
+      icon: const Icon(Icons.download_rounded),
+      label: Text(l.csvImportDownload, semanticsLabel: l.importDownloadNamed(c.title, length)),
+    );
+    final words = Row(
+      children: [
+        NetThumbnail(url: c.thumbnailUrl, width: CcDims.rowCover, height: CcDims.rowCover, icon: Icons.music_note_rounded),
+        const SizedBox(width: CcDims.gap8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(c.title, style: theme.titleSmall),
+              Text(
+                [candidateChannel(l, c), if (length.isNotEmpty) length].join(', '),
+                style: theme.bodySmall?.copyWith(color: cc.textMuted),
+              ),
+              MatchDiffText(matchDiff(l, it, c)),
+            ],
+          ),
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: CcDims.gap8),
+      child: Material(
+        color: cc.surface2,
+        borderRadius: BorderRadius.circular(CcDims.rGrid),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(CcDims.rGrid),
+          // The button is the named control; the tile is a larger target for the finger.
+          excludeFromSemantics: true,
+          onTap: download,
+          child: Padding(
+            padding: const EdgeInsets.all(CcDims.gap8),
+            child: stacked
+                ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: [words, button])
+                : Row(children: [Expanded(child: words), const SizedBox(width: CcDims.gap8), button]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The downloaded file is not as long as the song of the file.
+class _LengthNote extends ConsumerWidget {
+  const _LengthNote(this.it);
+
   final PlaylistImportItem it;
 
   @override
@@ -191,94 +338,20 @@ class _LengthNote extends ConsumerWidget {
     final l = context.l10n;
     final t = ref.watch(importedTrackProvider(it.trackId!)).value;
     if (t == null) return const SizedBox.shrink();
-    return ListTile(
-      dense: true,
-      leading: Icon(Icons.warning_amber_rounded, color: context.cc.error),
-      title: Text(
-        l.csvImportLengthOff(
-          formatDuration(t.durationMs),
-          formatDuration(it.durationMs ?? 0),
-        ),
-      ),
-      trailing: TextButton(
-        onPressed: () => ref
-            .read(playlistImportServiceProvider)
-            .keepDownloaded(importId, it.rowIndex),
-        child: Text(l.csvImportKeep),
-      ),
-    );
-  }
-}
-
-class _RowActions extends ConsumerWidget {
-  const _RowActions(this.importId, this.it);
-
-  final int importId;
-  final PlaylistImportItem it;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap8),
-      child: Row(
+      padding: const EdgeInsets.only(top: CcDims.gap8),
+      child: Wrap(
+        spacing: CcDims.gap8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
+          Icon(Icons.warning_amber_rounded, color: context.cc.error),
+          Text(l.csvImportLengthOff(formatDuration(t.durationMs), formatDuration(it.durationMs ?? 0))),
           TextButton(
-            onPressed: () => ImportManualSearchSheet.show(
-              context,
-              importId: importId,
-              row: it.toRow(),
-            ),
-            child: Text(l.csvImportManual),
-          ),
-          TextButton(
-            onPressed: () =>
-                ref.read(playlistImportServiceProvider).skip(importId, it.rowIndex),
-            child: Text(l.csvImportSkip),
+            onPressed: () => ref.read(playlistImportServiceProvider).keepDownloaded(it.importId, it.rowIndex),
+            child: Text(l.csvImportKeep),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Candidate extends ConsumerWidget {
-  const _Candidate(this.importId, this.it, this.c);
-
-  final int importId;
-  final PlaylistImportItem it;
-  final ImportCandidate c;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final cc = context.cc;
-    void download() => ref
-        .read(playlistImportServiceProvider)
-        .download(importId, it.rowIndex, c.toYtResult());
-    final want = it.durationMs;
-    final diff = (want == null || c.durationSec == null)
-        ? null
-        : c.durationSec! - (want / 1000).round();
-    return ListTile(
-      dense: true,
-      title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        '${c.source == MediaSource.soundcloud ? '${l.searchSourceSoundcloud}, ' : ''}'
-        '${c.channel}, ${formatDuration((c.durationSec ?? 0) * 1000)}'
-        '${diff == null ? '' : ' (${diff >= 0 ? '+' : ''}$diff s)'}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: diff != null && diff.abs() > 5 ? cc.error : cc.textMuted,
-        ),
-      ),
-      trailing: IconButton(
-        tooltip: l.csvImportDownload,
-        icon: const Icon(Icons.download_rounded),
-        onPressed: download,
-      ),
-      onTap: download,
     );
   }
 }

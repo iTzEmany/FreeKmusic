@@ -1,4 +1,6 @@
 import 'package:codecore/core/import_row.dart';
+import 'package:codecore/core/online/yt_types.dart';
+import 'package:codecore/services/import/playlist_import_service.dart';
 import 'package:codecore/data/db/app_database.dart'
     show PlaylistImport, PlaylistImportItem, TracksCompanion;
 import 'package:codecore/data/repositories/import_repository.dart';
@@ -7,6 +9,7 @@ import 'package:codecore/providers/activity_providers.dart';
 import 'package:codecore/providers/import_providers.dart';
 import 'package:codecore/providers/library_providers.dart' show ScanState;
 import 'package:codecore/providers/online_providers.dart' show EnrichJobState;
+import 'package:codecore/providers/youtube_providers.dart';
 import 'package:codecore/ui/screens/import/import_banner.dart';
 import 'package:codecore/ui/screens/import/import_review_screen.dart';
 import 'package:drift/drift.dart' show Value;
@@ -14,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_harness.dart';
+import '../support/fake_youtube.dart';
 
 Future<(int, int)> seed(WidgetTester tester, Harness h) async {
   final playlists = PlaylistRepository(h.db);
@@ -41,7 +45,45 @@ Future<(int, int)> seed(WidgetTester tester, Harness h) async {
   return (pid, iid);
 }
 
+class _BrokenYoutube extends FakeYoutube {
+  @override
+  Future<List<YtResult>> search(String query) async => throw StateError('boom');
+}
+
+/// Records what «Da sistemare» asks the engine to do.
+class _FakeService implements PlaylistImportService {
+  final calls = <String>[];
+
+  @override
+  Future<void> download(int importId, int rowIndex, YtResult result) async =>
+      calls.add('download $rowIndex ${result.id}');
+
+  @override
+  Future<void> retry(int importId) async => calls.add('retry $importId');
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
 void main() {
+  testWidgets('tapping a candidate downloads it, retry all retries the import', (tester) async {
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    final (_, iid) = await seed(tester, h);
+    final svc = _FakeService();
+    await h.pump(tester, ImportReviewScreen(importId: iid),
+        extraOverrides: [playlistImportServiceProvider.overrideWithValue(svc)]);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('Song 1 (Live)'));
+    await tester.tap(find.text('Riprova tutti'));
+    await tester.pump();
+    expect(svc.calls, ['download 1 a', 'retry $iid']);
+    await h.dispose(tester);
+  });
+
   test('progress counters and activity aggregation, with the estimate', () {
     const imp = ImportProgress(
         id: 3,
@@ -79,12 +121,16 @@ void main() {
     await h.pump(tester, ImportReviewScreen(importId: iid));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Da verificare'), findsOneWidget);
-    expect(find.text('Cercato: Song 1, Band, 3:20'), findsOneWidget);
+    expect(find.text('2 brani da sistemare: 1 da scegliere, 1 non trovato'), findsOneWidget);
+    expect(find.text('Cercavi'), findsNWidgets(2), reason: 'one card per searched song');
+    expect(find.text('Band, 3:20'), findsNWidgets(2));
     expect(find.text('Song 1 (Live)'), findsOneWidget);
-    expect(find.textContaining('Other, 3:21 (+1 s)'), findsOneWidget);
-    expect(find.text('Non trovati'), findsOneWidget);
-    expect(find.text('Cercato: Song 2, Band, 3:20'), findsOneWidget);
+    expect(find.text('Other, 3:21'), findsOneWidget);
+    expect(find.text('Stessa durata'), findsOneWidget);
+    expect(find.text('Versione live, 7 s più lungo'), findsOneWidget);
+    expect(find.text('Nessun risultato'), findsOneWidget);
+    expect(find.bySemanticsLabel('Scarica Song 1, 3:21'), findsOneWidget);
+    expect(find.bySemanticsLabel('Salta Song 2'), findsOneWidget);
     expect(find.text('Riprova tutti'), findsOneWidget);
 
     await tester.tap(find.text('Salta').last);
@@ -92,6 +138,32 @@ void main() {
     final left = await tester.runAsync(
         () => ImportRepository(h.db).item(iid, 2));
     expect(left!.state, ImportItemStatus.skipped);
+    await h.dispose(tester);
+  });
+
+  testWidgets('any failure of the manual search stops the spinner and says so (F-1893)', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await Harness.create(tester);
+    final (_, iid) = await seed(tester, h);
+    await h.pump(tester, ImportReviewScreen(importId: iid),
+        textScale: 2, extraOverrides: [youtubeServiceProvider.overrideWithValue(_BrokenYoutube())]);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final manual = find.bySemanticsLabel('Cerca a mano Song 2');
+    await tester.scrollUntilVisible(manual, 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(manual);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(manual);
+    await tester.pumpAndSettle();
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.text('Ricerca non riuscita: riprova.'), findsOneWidget);
     await h.dispose(tester);
   });
 
@@ -156,10 +228,10 @@ void main() {
     await h.pump(tester, Scaffold(body: ImportBanner(playlistId: pid)));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Importazione in pausa: 3 di 4, 1 da verificare, 1 non trovati'),
+    expect(find.text('Importazione in pausa: 3 di 4, 1 da verificare, 1 non trovato'),
         findsOneWidget);
     expect(find.text('Riprendi'), findsOneWidget);
-    expect(find.text('Rivedi'), findsOneWidget);
+    expect(find.text('Sistema 2 brani'), findsOneWidget);
     await h.dispose(tester);
   });
 

@@ -43,33 +43,30 @@ class ImportBanner extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
-              ),
-              if (p.paused && p.planned == 0)
-                TextButton(
-                  onPressed: () => svc.resume(p.id),
-                  child: Text(l.csvImportResume),
-                ),
-              if (p.planned > 0)
-                TextButton(
-                  onPressed: () => ShellNav.open<void>(
-                    context,
-                    ImportPlanScreen(importId: p.id),
+          Semantics(
+            container: true,
+            liveRegion: p.paused,
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Wrap(
+              children: [
+                if (p.paused && p.planned == 0)
+                  TextButton(onPressed: () => svc.resume(p.id), child: Text(l.csvImportResume)),
+                // Two different pages, two different verbs (F-1937).
+                if (p.planned > 0)
+                  TextButton(
+                    onPressed: () => ShellNav.open<void>(context, ImportPlanScreen(importId: p.id)),
+                    child: Text(l.csvImportReview),
+                  )
+                else if (p.review + p.missing > 0)
+                  TextButton(
+                    onPressed: () => ShellNav.open<void>(context, ImportReviewScreen(importId: p.id)),
+                    child: Text(l.importFixSongs(p.review + p.missing)),
                   ),
-                  child: Text(l.csvImportReview),
-                )
-              else if (p.review + p.missing > 0)
-                TextButton(
-                  onPressed: () => ShellNav.open<void>(
-                    context,
-                    ImportReviewScreen(importId: p.id),
-                  ),
-                  child: Text(l.csvImportReview),
-                ),
-            ],
+              ],
+            ),
           ),
           if (running && !p.paused)
             Padding(
