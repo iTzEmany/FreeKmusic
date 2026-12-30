@@ -14,7 +14,7 @@ import '../support/settings_fixture.dart' show loadPrefsFixture;
 
 /// Travels between my devices in «Sincronizza» (= `syncedSettingKeys`).
 const _synced = {
-  'theme', 'accent', 'fontScale', 'compactMode', 'reducedMotion', 'spinCover', 'playerBars', 'language', 'autoEnrich',
+  'theme', 'accent', 'fontScale', 'compactMode', 'reducedMotion', 'spinCover', 'language', 'autoEnrich',
   'autoLyrics', 'deezerMeta', 'creditsDetails', 'romanization', 'autoCuriosities', 'showUndoSnackbar',
   'normalizeVolume', 'librarySort', 'librarySortAscending', 'listSorts', 'downloadFormat', 'downloadQuality',
   'streamQuality', 'importSureThreshold', 'importReviewThreshold', 'playbackSpeed', 'showKaraoke',
@@ -25,7 +25,7 @@ const _synced = {
 const _deviceBound = {
   'deviceId', 'deviceName', 'trustedDevices', 'jamBlocked', 'jamSuspended', 'jamAlways', 'jamFriends', 'jamAnnounceKey', 'discogsToken',
   'enrichMark', 'flatpakNoticeShown', 'moveOfferSeen', 'recogPassAfter', 'recogPassDone', 'genreRereadAfter',
-  'genreRereadDone', 'genreStylesOpen', 'storageModeD665', 'lastSeenVersion', 'closeToTray', 'windowBounds', 'jamBlePermAsked',
+  'genreRereadDone', 'genreStylesOpen', 'storageModeD665', 'playerBarsD1549', 'lastSeenVersion', 'closeToTray', 'windowBounds', 'jamBlePermAsked',
   'lastUpdateCheckDay', 'releasesRetryAt', 'releasesLastNotifiedAt', 'podcastsBackground', 'autoBackup', 'backupFolder', 'backupLastAt',
   'streamCacheVolume', 'libraryGrid', 'libraryGridChosen', 'libraryDensity', 'sidePanel', 'sidebarCollapsed', 'resumeDevices',
   'idPrefsImported', // 189.2: per-track preferences copied into this database (F-306)
@@ -66,6 +66,7 @@ const _backupOnly = {
   'eqGains.headphones', 'eqGains.speaker', 'eqPreset.headphones', 'eqPreset.speaker',
   'iconFollow', 'jamAutoAcceptFriends', 'jamBrokers', 'jamNearbyScan', 'karaokeLevel', 'karaokeOn', 'offlineAuto',
   'offlineBatteryNoticeSeen', 'offlineCapMb', 'offlineLists', 'onboardingFinished', 'pauseOnZeroVolume',
+  'playerBars', // default differs between phone and computer (D-1549)
   'podcastChartCountry', 'podcastEpisodeOrder', 'radioCountry', 'radioDataNoticeSeen', 'radioOnlyCountry',
   'radioRegion', 'recentLibrarySearches', 'recentSearches', 'recordHistory', 'releasesNotify', 'releasesTopArtists', 'releasesTopCardSeen',
   'shazamPlaylistUuid', 'shufflePlus', 'storageMode',
@@ -166,15 +167,15 @@ void main() {
 
   test('the class sizes are frozen', () {
     expect({for (final c in _classes.entries) c.key: c.value.length}, {
-      'synced': 30,
-      'device-bound': 50,
+      'synced': 29,
+      'device-bound': 51,
       'id-bound': 18,
       'skipped-in-merge': 4,
       'volatile': 7,
-      'backup-only': 52,
+      'backup-only': 53,
       'removed': 9,
     });
-    expect(_known.length, 170);
+    expect(_known.length, 171);
   });
 
   test('a key read or written anywhere in lib/ that is not classified fails here', () {
@@ -227,6 +228,6 @@ void main() {
     expect(dynamicInFixture.length, 2);
     // `downloadOriginal` is only ever removed, so a written fixture cannot hold it.
     // The 1.9.0 file predates the new `mobileData.*` keys (the old four are in it), `podcastsBackground` (F-609), `idPrefsImported` (F-306) `jamAlways` (252) `listSorts` (261) and `podcastChartCountry` (266) `discogsToken` (273.6, the file of the local secrets) `genreStylesOpen` (273.4) `sidebarCollapsed` (D-1516).
-    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'recentLibrarySearches', 'podcastsBackground', 'idPrefsImported', 'playbackSession', 'playerBars', 'jamAlways', 'listSorts', 'podcastChartCountry', 'discogsToken', 'genreStylesOpen', 'sidebarCollapsed'}));
+    expect(fixture.difference(dynamicInFixture), _known.difference({'downloadOriginal', ..._mobileData, 'recentLibrarySearches', 'podcastsBackground', 'idPrefsImported', 'playbackSession', 'playerBars', 'playerBarsD1549', 'jamAlways', 'listSorts', 'podcastChartCountry', 'discogsToken', 'genreStylesOpen', 'sidebarCollapsed'}));
   });
 }

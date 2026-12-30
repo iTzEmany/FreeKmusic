@@ -1,3 +1,4 @@
+import '../../core/platform.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -45,6 +46,9 @@ const genreRereadAfterKey = PrefKeys.genreRereadAfter, genreRereadDoneKey = Pref
 /// D-665 one-off step done on this device (device-bound: a restored backup neither repeats nor blocks it).
 const storageModeD665Key = PrefKeys.storageModeD665;
 
+/// D-1549 one-off step done on this device (device-bound, like [storageModeD665Key]).
+const playerBarsD1549Key = PrefKeys.playerBarsD1549;
+
 /// «Chiudi nella barra di sistema» (D-729). Device-bound: a restore must not hide the window of a PC without a tray.
 const closeToTrayKey = PrefKeys.closeToTray;
 
@@ -87,6 +91,13 @@ class SettingsStore {
     if (!kEnableYoutube || _get<bool>(storageModeD665Key) == true) return;
     await _prefs.setString(PrefKeys.storageMode, StorageMode.stream.name);
     await _prefs.setBool(storageModeD665Key, true);
+  }
+
+  /// D-1549, once per computer: the first save stored `playerBars` false when off was the default; turns it on.
+  Future<void> migratePlayerBarsD1549() async {
+    if (!isDesktop || _get<bool>(playerBarsD1549Key) == true) return;
+    await _prefs.setBool(PrefKeys.playerBars, true);
+    await _prefs.setBool(playerBarsD1549Key, true);
   }
 
   AppSettings readSettings() => AppSettingsCodec.read(_r);

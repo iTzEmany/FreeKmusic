@@ -42,4 +42,11 @@ void main() {
     expect(order, everyElement(isNonNegative));
     expect(order, orderedEquals([...order]..sort()));
   });
+
+  test('main.dart: the D-1549 one-off step runs before the settings store is handed out', () {
+    final src = File('lib/main.dart').readAsStringSync();
+    final step = src.indexOf('await store.migratePlayerBarsD1549();');
+    expect(step, isNonNegative);
+    expect(step, lessThan(src.indexOf('return store;')));
+  });
 }

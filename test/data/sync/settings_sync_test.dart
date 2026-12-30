@@ -104,7 +104,6 @@ void main() {
     'compactMode',
     'reducedMotion',
     'spinCover',
-    'playerBars',
     'language',
     'autoEnrich',
     'autoLyrics',
@@ -136,6 +135,7 @@ void main() {
     'pauseOnZeroVolume',
     'suggestContinueHere', // a device's own choice
     'blurredChrome',
+    'playerBars',
     'closeToTray', // a PC without a tray must not be hidden by another's choice (D-729)
     'mobileData', // one switch and its four exceptions: each device decides (D-863)
     'mobileData.prefetch',
