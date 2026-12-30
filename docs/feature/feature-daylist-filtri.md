@@ -3,11 +3,11 @@
 Nella Daylist gli umori spariscono: per ogni fascia oraria si scelgono i generi e si restringono per ritmo (BPM), intensità, epoca, voce (cantato o strumentale) e lingua del testo, vedendo subito quanti brani restano. Ritmo e intensità li misura l'app dall'audio dei file. I brani si estraggono a caso, con regole di varietà, senza spinta agli ascolti o ai preferiti.
 Per chi: l'utente, sui suoi telefoni e sul PC, senza server. Perché ora: con i generi della fase 273 gli umori sono vaghi e doppi; servono scelte precise e misurabili.
 
-Stato: **costruita** (fasi 281 e 282 chiuse, 283 in chiusura). Kickoff del 2026-12-29. Decisioni: D-1496…D-1515 in `docs/decisioni.md`. Rischi R148–R154 in [`99-rischi-e-fallback.md`](../99-rischi-e-fallback.md); architettura in [`libreria-e-dati.md`](../architettura/libreria-e-dati.md), ultima sezione.
+Stato: **costruita** (fasi 281 e 282 chiuse, 283 fatta). Kickoff del 2026-12-29. Decisioni: D-1496…D-1515 in `docs/decisioni.md`. Rischi R148–R154 in [`99-rischi-e-fallback.md`](../99-rischi-e-fallback.md); architettura in [`libreria-e-dati.md`](../architettura/libreria-e-dati.md), ultima sezione.
 Codice di partenza: `lib/core/daylist/{daylist_slots,mood_table}.dart`, `lib/services/daylist/{daylist_builder,daylist_taste,daylist_genres,daylist_store}.dart`, `lib/providers/daylist_providers.dart`, `lib/ui/screens/settings/daylist_settings.dart` e `daylist_settings/`, `lib/ui/screens/daylist/`,
 `third_party/metadata_god/rust/src/api/spectrum.rs` (decodifica), `track_enrich.details` (BPM di Deezer) e `track_enrich.instrumental`, regole in `lib/data/rules/`, sync `lib/data/sync/tables_sync.dart`, backup `lib/data/backup/`.
 Aspetto approvato: [`a-pagina.html`](../mockups/daylist-filtri/a-pagina.html) (editor) e [`comune.html`](../mockups/daylist-filtri/comune.html) (elenco, correzione, testata, misura, copia); si scostano dal requisito solo in due punti, dove vale il requisito: l'interruttore «Includi» (R-411) e il titolo dei generi evitati, che resta «Generi da evitare».
-Fasi (colonna «Fase»): [281](../storico/fasi/fase-281-misura-ritmo-intensita.md), [282](../storico/fasi/fase-282-daylist-filtri.md), [283](../fasi/fase-283-correzioni-regole-copie.md).
+Fasi (colonna «Fase»): [281](../storico/fasi/fase-281-misura-ritmo-intensita.md), [282](../storico/fasi/fase-282-daylist-filtri.md), [283](../storico/fasi/fase-283-correzioni-regole-copie.md).
 Prototipo del calcolo: [`daylist-filtri-prototipo.rs`](daylist-filtri-prototipo.rs).
 
 ## Parole

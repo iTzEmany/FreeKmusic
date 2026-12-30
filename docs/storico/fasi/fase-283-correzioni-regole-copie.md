@@ -4,8 +4,8 @@
 Ritmo, intensità, voce e lingua si correggono su uno o più brani, si usano nelle playlist intelligenti e non si perdono con backup, sincronizzazione, unioni e download. Chiude la feature.
 
 ## Riferimenti
-Requisiti R-434…R-439 in [`../feature/feature-daylist-filtri.md`](../feature/feature-daylist-filtri.md). Architettura: ultima sezione di [`../architettura/libreria-e-dati.md`](../architettura/libreria-e-dati.md), «Dove viaggia». Rischi R148, R150, R153. Decisioni: D-1496…D-1515.
-Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/comune.html), riquadri 2a e 2b.
+Requisiti R-434…R-439 in [`../feature/feature-daylist-filtri.md`](../../feature/feature-daylist-filtri.md). Architettura: ultima sezione di [`../architettura/libreria-e-dati.md`](../../architettura/libreria-e-dati.md), «Dove viaggia». Rischi R148, R150, R153. Decisioni: D-1496…D-1515.
+Aspetto: [`../mockups/daylist-filtri/comune.html`](../../mockups/daylist-filtri/comune.html), riquadri 2a e 2b.
 **Revisione**: 283.3 e 283.4 con `reviewer` su Opus (dati salvati e ripristino); il resto Sonnet.
 
 ## Task
@@ -29,7 +29,7 @@ Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/com
   - Passi: 1) campo facoltativo nel backup, `kBackupFormat` invariato; 2) lista `traits` nel pacchetto, letta con controlli su ogni valore (BPM 30–300, livello 0–2, lingua dell'elenco, data non futura); 3) solo fra dispositivi propri.
   - Comando mirato: `flutter test test/data/backup test/data/sync test/data/backup_merge_test.dart test/data/backup_queries_test.dart test/data/playlist_sync_repository_test.dart`
   - Fatto quando: R-437 e R-438 verdi; un pacchetto con valori assurdi non scrive nulla e non interrompe il resto.
-- [ ] 283.5 Chiusura
+- [x] 283.5 Chiusura
   - Passi: 1) guida, `features.md`, note in `release-notes/1.12.0.md`, indice delle decisioni superate; 2) prova sul Redmi con un database schema 33 di prova: aggiornamento, misura, Daylist, correzione, backup e ripristino; 3) sincronizzazione Redmi e tablet con una correzione e un «Torna automatico»; 4) `docs/ideas.md` e `prossimi-lavori.md`: righe risolte tolte, R-442…R-444 aggiunte.
   - Fatto quando: ogni prova ha l'esito nelle note; i dispositivi sono ripuliti.
 
@@ -40,3 +40,10 @@ Comandi mirati verdi, `flutter analyze` pulito, CI verde, nessun requisito I sen
 Fare un backup prima di aggiornare; correggere due o tre brani sul telefono, sincronizzare col PC e guardare che arrivino.
 
 ## Note di deviazione
+- Prova del 30/12 su Redmi e tablet, app di prova del commit `ef885058` (le correzioni della revisione finale sono arrivate dopo e hanno solo i test):
+  - aggiornamento da schema 33 a 34: riuscito (brani e playlist; i cuori non provati per un errore nei dati di prova);
+  - misura: 30 brani su 30, ritmo entro 1–2 BPM; Daylist: conteggi uguali al database, avviso sotto 15, «Includi», filtri rispettati;
+  - correzioni: ×2, intensità, tre brani insieme, «Torna automatico», lista intelligente aggiornata: riuscite;
+  - sincronizzazione: 4 correzioni nominate nell'anteprima e arrivate; «Torna automatico» dal tablet al Redmi; poi «già allineate»;
+  - backup creato sul Redmi; **ripristino non provato sul telefono**: il selettore file di Android non rispondeva ai tocchi di adb. Lo stesso file, ripristinato in un test con i due modi: 30 misure e 4 correzioni tornate;
+  - testo al 200 %: riuscito sul tablet; il Redmi (Android 10) non accetta quella scala.
