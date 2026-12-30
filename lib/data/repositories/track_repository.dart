@@ -180,8 +180,10 @@ class TrackRepository {
     return {
       _db.tracks,
       if (f.contains(RuleField.genre)) ...[_db.trackGenres, _db.genrePicks, _db.genreRules],
-      if (f.contains(RuleField.bpm) || f.contains(RuleField.recordLabel))
+      if (f.contains(RuleField.bpm) || f.contains(RuleField.recordLabel) || f.contains(RuleField.voice))
         _db.trackEnrich,
+      if (f.any(const {RuleField.bpm, RuleField.intensity, RuleField.voice, RuleField.language}.contains))
+        _db.trackTraitsTable,
       if (f.contains(RuleField.country)) _db.artistCountries,
       if (usesOfflineFlag(rules)) _db.offlineFiles,
       if (f.contains(RuleField.device)) ...[_db.deviceInventories, _db.deviceTracks],

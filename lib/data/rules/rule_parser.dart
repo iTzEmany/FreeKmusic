@@ -2,7 +2,7 @@ import 'rule_ast.dart';
 
 /// Why a term was not understood as an operator. The term still counts as
 /// free text (or is skipped when empty): searching never breaks while typing.
-enum RuleWarningKind { unknownField, badNumber, badRange, badUnit, emptyValue, danglingOr }
+enum RuleWarningKind { unknownField, badNumber, badRange, badUnit, badValue, emptyValue, danglingOr }
 
 class RuleWarning {
   const RuleWarning(this.term, this.kind);
@@ -45,6 +45,13 @@ const _fields = <String, RuleField>{
   'label': RuleField.recordLabel,
   'bpm': RuleField.bpm,
   'bitrate': RuleField.bitrate,
+  'intensita': RuleField.intensity,
+  'intensità': RuleField.intensity,
+  'intensity': RuleField.intensity,
+  'voce': RuleField.voice,
+  'voice': RuleField.voice,
+  'lingua': RuleField.language,
+  'language': RuleField.language,
   'su': RuleField.device,
 };
 
@@ -208,6 +215,7 @@ RuleExpr? _term(String body, List<RuleWarning> warnings) {
       warnings.add(RuleWarning(body, RuleWarningKind.unknownField));
       return RuleText(_unquote(body));
     }
+    if (field.fixedValues != null) return _fixedTerm(body, field, m[2]!, m[3]!, warnings);
     if (m[2] == ':' && !field.isNumeric && field != RuleField.folder && m[3]!.startsWith('"')) {
       final list = _quotedList(m[3]!);
       if (list != null) {
@@ -224,6 +232,21 @@ RuleExpr? _term(String body, List<RuleWarning> warnings) {
   if (flag != null) return RuleFlag(flag);
   final text = _unquote(body);
   return text.isEmpty ? null : RuleText(text);
+}
+
+/// A field with fixed values: always a [RuleIn], one value or a list, each in its saved form.
+RuleExpr? _fixedTerm(String body, RuleField field, String op, String raw, List<RuleWarning> warnings) {
+  final list = (raw.startsWith('"') ? _quotedList(raw) : null) ?? [_unquote(raw)];
+  if (list.any((v) => v.trim().isEmpty)) {
+    warnings.add(RuleWarning(body, RuleWarningKind.emptyValue));
+    return null;
+  }
+  final values = [for (final v in list) ?field.fixedValue(v)];
+  if (op != ':' || values.length != list.length) {
+    warnings.add(RuleWarning(body, RuleWarningKind.badValue));
+    return RuleText(_unquote(body));
+  }
+  return RuleIn(field, values);
 }
 
 /// `"A","B"` (optionally ending with a comma) as its values; null when [v] is

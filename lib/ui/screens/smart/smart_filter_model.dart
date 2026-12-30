@@ -11,9 +11,8 @@ class FilterSpec {
   final RuleField? field;
   final RuleFlagKind? flag;
 
-  /// Country, label and BPM only exist for enriched tracks.
-  bool get enrichedOnly =>
-      field == RuleField.country || field == RuleField.recordLabel || field == RuleField.bpm;
+  /// Country and label only exist for enriched tracks.
+  bool get enrichedOnly => field == RuleField.country || field == RuleField.recordLabel;
 
   FilterKind get kind => flag != null
       ? FilterKind.flag
@@ -41,6 +40,9 @@ const filterGroups = <FilterGroup, List<FilterSpec>>{
     FilterSpec.field(RuleField.country),
     FilterSpec.field(RuleField.recordLabel),
     FilterSpec.field(RuleField.bpm),
+    FilterSpec.field(RuleField.intensity),
+    FilterSpec.field(RuleField.voice),
+    FilterSpec.field(RuleField.language),
   ],
   FilterGroup.listening: [
     FilterSpec.flag(RuleFlagKind.favorites),

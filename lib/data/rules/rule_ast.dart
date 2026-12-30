@@ -4,6 +4,10 @@
 /// Every node can print itself in canonical form ([canonical]); two nodes are
 /// equal when they print the same, which is what the parse → format → parse
 /// round trip relies on.
+library;
+
+import '../manual_traits.dart' show kSongLanguages;
+
 enum RuleField {
   artist,
   album,
@@ -20,6 +24,9 @@ enum RuleField {
   recordLabel,
   bpm,
   bitrate,
+  intensity,
+  voice,
+  language,
   device;
 
   /// The canonical (Italian) name used when a rule is printed.
@@ -39,6 +46,9 @@ enum RuleField {
         RuleField.recordLabel => 'etichetta',
         RuleField.bpm => 'bpm',
         RuleField.bitrate => 'bitrate',
+        RuleField.intensity => 'intensita',
+        RuleField.voice => 'voce',
+        RuleField.language => 'lingua',
         RuleField.device => 'su', // `su:<deviceId>`: on that device of mine (D-796)
       };
 
@@ -51,8 +61,55 @@ enum RuleField {
       this == bpm ||
       this == bitrate;
 
+  /// The only values a rule can hold, as they are saved (whatever the app language); null = any text.
+  List<String>? get fixedValues => switch (this) {
+        RuleField.intensity => const ['bassa', 'media', 'alta'], // the index is the level of `traitsSql`
+        RuleField.voice => const ['cantato', 'strumentale'],
+        RuleField.language => kSongLanguages,
+        _ => null,
+      };
+
+  /// The saved form of [raw] (Italian or English), null when it is not one of [fixedValues].
+  String? fixedValue(String raw) {
+    final v = raw.trim().toLowerCase();
+    final own = fixedValues!;
+    if (own.contains(v)) return v;
+    if (this == RuleField.language) {
+      return _languageNames.entries.where((e) => e.value.contains(v)).firstOrNull?.key;
+    }
+    return switch (v) {
+      'low' => 'bassa',
+      'medium' => 'media',
+      'high' => 'alta',
+      'sung' => 'cantato',
+      'instrumental' => 'strumentale',
+      _ => null,
+    }
+        .takeIfIn(own);
+  }
+
   /// Ages in days («added», «lastPlayed»): `<30g` means newer than 30 days.
   bool get isAge => this == added || this == lastPlayed;
+}
+
+/// The names a rule accepts for each of [kSongLanguages].
+const _languageNames = <String, List<String>>{
+  'en': ['inglese', 'english'],
+  'it': ['italiano', 'italian'],
+  'es': ['spagnolo', 'spanish'],
+  'fr': ['francese', 'french'],
+  'de': ['tedesco', 'german'],
+  'pt': ['portoghese', 'portuguese'],
+  'ja': ['giapponese', 'japanese'],
+  'ko': ['coreano', 'korean'],
+  'zh': ['cinese', 'chinese'],
+  'ru': ['russo', 'russian'],
+  'ar': ['arabo', 'arabic'],
+  'hi': ['hindi'],
+};
+
+extension on String? {
+  String? takeIfIn(List<String> values) => values.contains(this) ? this : null;
 }
 
 enum RuleFlagKind {

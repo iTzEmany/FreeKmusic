@@ -14,7 +14,7 @@ Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/com
   - Passi: 1) un brano: valori di oggi, ×2, ÷2, «Torna automatico» per dato; 2) più brani: si scrive solo ciò che si tocca, in una transazione; 3) presente sui brani di libreria, anche in streaming salvati; assente sugli episodi.
   - Comando mirato: `flutter test test/ui/traits_edit_test.dart test/ui/track_actions_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart`
   - Fatto quando: R-434 e R-435 verdi; il numero dell'editor della fascia cambia dopo una correzione.
-- [ ] 283.2 Regole delle playlist intelligenti
+- [x] 283.2 Regole delle playlist intelligenti
   - File: `lib/data/rules/{rule_ast,rule_parser,rule_sql}.dart`, `lib/ui/screens/smart/{smart_filter_model,smart_filter_widgets}.dart`, ARB, test delle regole.
   - Passi: 1) campi intensità, voce, lingua; 2) BPM con la precedenza R-433; 3) una regola nuova letta da un'app vecchia non fa danni (come i campi aggiunti in passato).
   - Comando mirato: `flutter test test/data/rules` e i test UI delle playlist intelligenti

@@ -31,6 +31,9 @@ String filterFieldLabel(AppLocalizations l, RuleField f) => switch (f) {
       RuleField.duration => l.detailDuration,
       RuleField.added => l.smartFieldAdded,
       RuleField.bitrate => l.smartFieldBitrate,
+      RuleField.intensity => l.traitIntensity,
+      RuleField.voice => l.traitVoice,
+      RuleField.language => l.traitLanguage,
       RuleField.format => l.detailFormat,
       RuleField.folder => l.smartFieldFolder,
       RuleField.device => l.smartFieldDevice,
@@ -54,10 +57,13 @@ String _groupLabel(AppLocalizations l, FilterGroup g) => switch (g) {
     };
 
 /// What a stored value looks like: a country code gets its name.
-String valueLabel(BuildContext context, RuleField field, String v) {
-  if (field != RuleField.country) return v;
-  return countryNameIn(v, Localizations.localeOf(context).languageCode, v);
-}
+String valueLabel(BuildContext context, RuleField field, String v) => switch (field) {
+      RuleField.country => countryNameIn(v, Localizations.localeOf(context).languageCode, v),
+      RuleField.intensity => context.l10n.traitLevel(switch (v) { 'bassa' => 'low', 'media' => 'medium', _ => 'high' }),
+      RuleField.voice => v == 'cantato' ? context.l10n.traitSung : context.l10n.traitInstrumental,
+      RuleField.language => context.l10n.traitLanguageName(v),
+      _ => v,
+    };
 
 FilterList? _listOf(RuleField f) => switch (f) {
       RuleField.artist => FilterList.artists,
@@ -164,6 +170,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final list = _listOf(widget.field);
+    final fixed = widget.field.fixedValues;
     final countries = widget.field == RuleField.country;
     final counts = list == null
         ? null
@@ -187,7 +194,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
                   ),
                 ),
               ),
-              Padding(
+              if (fixed == null) Padding(
                 padding: const EdgeInsets.all(CcDims.margin),
                 child: Row(
                   children: [
@@ -206,7 +213,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
               ),
               Expanded(
                 child: counts == null
-                    ? ListView(children: [for (final v in _sel) _row(v, null)])
+                    ? ListView(children: [for (final v in fixed ?? _sel) _row(v, null)])
                     : counts.when(
                         data: (all) {
                           final shown = [
