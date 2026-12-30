@@ -67,6 +67,111 @@ fn tempo_of_drum_and_click_files() {
     }
 }
 
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+
+    fn f(&mut self) -> f32 {
+        (self.next() % 1_000_000) as f32 / 1_000_000.0
+    }
+}
+
+/// Noise swelling with a slow attack, around and beyond the tempo bounds, with jitter.
+fn swells(out: &str, seed: u64, rate: u32) {
+    let mut r = Rng(seed | 1);
+    for _ in 0..8 {
+        r.next();
+    }
+    let secs = 30 + (r.next() % 10) as usize;
+    let period = if r.next() % 2 == 0 { 0.2 + r.f() * 0.15 } else { 1.1 + r.f() * 0.7 };
+    let attack = 0.05 + r.f() * 0.9;
+    let power = 1.0 + r.f() * 4.0;
+    let jitter = r.f() * 0.2;
+    let floor = r.f() * 0.1;
+    let (mut start, mut len) = (0.0f32, period);
+    let mut data = Vec::new();
+    for i in 0..secs * rate as usize {
+        let t = i as f32 / rate as f32;
+        if t - start >= len {
+            start += len;
+            len = period * (1.0 + jitter * (r.f() - 0.5));
+        }
+        let ph = (t - start) / len;
+        let e = if ph < attack { (ph / attack).powf(power) } else { 1.0 - (ph - attack) / (1.0 - attack) };
+        let x = (r.f() * 2.0 - 1.0) * (floor + e.max(0.0) * 0.8);
+        data.extend(((x.clamp(-1.0, 1.0) * 30000.0) as i16).to_le_bytes());
+    }
+    let mut wav = b"RIFF".to_vec();
+    wav.extend((data.len() as u32 + 36).to_le_bytes());
+    wav.extend(b"WAVEfmt ");
+    wav.extend([16, 0, 0, 0, 1, 0, 1, 0]);
+    wav.extend(rate.to_le_bytes());
+    wav.extend((rate * 2).to_le_bytes());
+    wav.extend([2, 0, 16, 0]);
+    wav.extend(b"data");
+    wav.extend((data.len() as u32).to_le_bytes());
+    wav.extend(data);
+    std::fs::write(out, wav).unwrap();
+}
+
+fn in_range(bpm: Option<f64>) -> bool {
+    bpm.is_none_or(|b| (45.0..=232.0).contains(&b))
+}
+
+#[test]
+fn tempo_is_in_range_or_none() {
+    let dir = Dir::new("swell");
+    let p = dir.file("swell.wav");
+    for (seed, rate) in [(100_124, 8000), (100_420, 8000), (100_947, 44_100), (101_165, 8000)] {
+        swells(&p, seed, rate);
+        let bpm = measure(p.clone()).unwrap().bpm;
+        assert!(in_range(bpm), "seed {seed}: {bpm:?}");
+    }
+}
+
+#[test]
+fn slow_and_fast_clicks_give_the_tempo_or_its_octave() {
+    let dir = Dir::new("bounds");
+    for bpm in [65u32, 175] {
+        let p = dir.file(&format!("c{bpm}.wav"));
+        clicks(&p, bpm, 40);
+        let got = measure(p).unwrap().bpm.expect("a tempo");
+        assert!(in_range(Some(got)), "{bpm} -> {got}");
+        assert!([0.5, 1.0, 2.0].iter().any(|o| (got / (f64::from(bpm) * o) - 1.0).abs() <= 0.04), "{bpm} -> {got}");
+    }
+}
+
+/// A WAV of `secs` of beats then `silent` seconds of nothing, whose header claims `declared` seconds.
+fn overstated(out: &str, secs: u32, silent: u32, declared: u32) {
+    let source = format!("aevalsrc=0.8*sin(2*PI*2000*t)*lt(mod(t\\,0.48)\\,0.02)*lt(t\\,{secs}):s=8000:d={}", secs + silent);
+    ffmpeg(&["-f", "lavfi", "-i", &source, "-bitexact", out]);
+    let mut bytes = std::fs::read(out).unwrap();
+    assert_eq!(&bytes[36..40], b"data");
+    let len = declared * 16_000;
+    bytes[4..8].copy_from_slice(&(len + 36).to_le_bytes());
+    bytes[40..44].copy_from_slice(&len.to_le_bytes());
+    std::fs::write(out, bytes).unwrap();
+}
+
+/// The middle of the declared length is near the end of the file, or past it.
+#[test]
+fn a_header_that_overstates_the_length_is_read_from_the_start() {
+    let dir = Dir::new("overstated");
+    let p = dir.file("a.wav");
+    // Entered at 90 s of 100: only the silence is left.
+    overstated(&p, 80, 20, 300);
+    assert_bpm(&measure(p.clone()).unwrap(), 125, "short read");
+    // Entered at 440 s of 40: the seek is refused.
+    overstated(&p, 40, 0, 1000);
+    assert_bpm(&measure(p).unwrap(), 125, "refused seek");
+}
+
 #[test]
 fn long_files_in_every_format_are_measured_in_the_middle() {
     let dir = Dir::new("formats");
@@ -154,8 +259,9 @@ fn truncated_files_never_panic() {
         let p = dir.file(&format!("cut.{ext}"));
         for len in [10, 1000, bytes.len() / 3, bytes.len() - 1] {
             std::fs::write(&p, &bytes[..len]).unwrap();
-            if let Err(e) = measure(p.clone()) {
-                assert!(!e.to_string().contains("measure failed"), "{ext} cut at {len}");
+            match measure(p.clone()) {
+                Ok(m) => assert!(in_range(m.bpm), "{ext} cut at {len}: {:?}", m.bpm),
+                Err(e) => assert!(!e.to_string().contains("measure failed"), "{ext} cut at {len}"),
             }
         }
     }
@@ -185,6 +291,13 @@ const ENGLISH: [&str; 4] = [
     "that tells me about the days we had together",
 ];
 
+const SPANISH: [&str; 4] = [
+    "La luz de la mañana cae sobre el río",
+    "y sigo caminando sin tener a dónde ir",
+    "hay una ventana abierta sobre el mercado",
+    "que me cuenta los días que vivimos juntos",
+];
+
 /// `blocks` of four lines each.
 fn lyrics(blocks: &[[&str; 4]]) -> String {
     blocks.concat().join("\n")
@@ -210,10 +323,42 @@ fn half_italian_half_english_has_both() {
 }
 
 #[test]
+fn half_spanish_half_english_has_both() {
+    let text = lyrics(&[SPANISH, SPANISH, SPANISH, ENGLISH, ENGLISH, ENGLISH]);
+    let (main, second) = langs(text);
+    let mut both = [main.expect("main"), second.expect("second")];
+    both.sort();
+    assert_eq!(both, ["en", "es"]);
+}
+
+/// More than the 30 % asked, less than half.
+#[test]
+fn a_third_of_english_is_a_second_language() {
+    let text = lyrics(&[ITALIAN, ITALIAN, ENGLISH, ITALIAN, ITALIAN, ENGLISH, ENGLISH, ITALIAN]);
+    assert_eq!(langs(text), (Some("it".into()), Some("en".into())));
+}
+
+#[test]
 fn a_short_english_chorus_stays_italian() {
     let mut blocks = vec![ITALIAN; 9];
     blocks.insert(4, ENGLISH);
     assert_eq!(langs(lyrics(&blocks)), (Some("it".into()), None));
+}
+
+/// Too short for windows of 4 lines to be sure of, not for one of 8.
+#[test]
+fn short_lines_are_read_in_windows_of_eight() {
+    let short = [
+        "all that we had", "you know I need you", "all that we had", "lost inside my head",
+        "take me far away", "lost inside my head", "time is running out", "take me far away",
+    ];
+    let text = lyrics(&[ITALIAN, ITALIAN]) + "\n" + &short.join("\n");
+    assert_eq!(langs(text), (Some("it".into()), Some("en".into())));
+}
+
+#[test]
+fn a_guess_under_half_confidence_is_no_language() {
+    assert_eq!(langs("no no no".into()), (None, None));
 }
 
 #[test]

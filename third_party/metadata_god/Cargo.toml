@@ -1,2 +1,6 @@
 [workspace]
 members = ["rust"]
+
+# The signal analysis is too slow unoptimised; test builds only.
+[profile.test]
+opt-level = 2

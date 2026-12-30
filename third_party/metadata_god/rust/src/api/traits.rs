@@ -211,7 +211,7 @@ fn tempo(envelope: &[f32], fps: f32) -> Option<f64> {
         .collect();
     // Lags of 220 and 50 BPM.
     let (short, long) = ((fps * 60.0 / 220.0) as usize, (fps * 60.0 / 50.0) as usize);
-    let max = long + 3; // the neighbours of the lag after the longest
+    let max = long + 2;
     if short < 2 || o.len() < max * 2 {
         return None;
     }
@@ -225,12 +225,14 @@ fn tempo(envelope: &[f32], fps: f32) -> Option<f64> {
         let p = (fps * 60.0 / l as f32 / 125.0).log2();
         ac[l] * (-0.5 * (p / 0.6).powi(2)).exp()
     };
-    let l = (short..=long).max_by(|&a, &b| score(a).total_cmp(&score(b)))?;
-    let l = (l - 1..=l + 1).max_by(|&a, &b| ac[a].total_cmp(&ac[b]))?;
+    // Only a peak of the autocorrelation is a period; the parabola stays within half a lag.
+    let l = (short..=long)
+        .filter(|&l| ac[l] > 0.0 && ac[l] >= ac[l - 1] && ac[l] > ac[l + 1])
+        .max_by(|&a, &b| score(a).total_cmp(&score(b)))?;
     let (a, m, c) = (ac[l - 1], ac[l], ac[l + 1]);
-    let curve = a - 2.0 * m + c;
-    let d = if curve < 0.0 { 0.5 * (a - c) / curve } else { 0.0 };
-    Some(f64::from(60.0 * fps / (l as f32 + d)))
+    let d = 0.5 * (a - c) / (a - 2.0 * m + c);
+    // The shortest lags round to a little over 220 BPM at low rates.
+    Some(f64::from(60.0 * fps / (l as f32 + d))).filter(|b| (45.0..=232.0).contains(b))
 }
 
 pub struct Languages {
@@ -265,25 +267,34 @@ pub fn languages(text: String) -> Languages {
     };
     let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
     let all = lines.join("\n");
-    let main = sure(&all);
-    let chars = all.chars().count();
-    let mut second: Option<(&str, f64)> = None;
-    if main.is_some() {
-        for size in [4, 8] {
-            let mut covered = std::collections::BTreeMap::new();
-            for window in lines.chunks(size) {
-                let window = window.join("\n");
-                if let Some(code) = sure(&window).filter(|c| Some(*c) != main) {
-                    *covered.entry(code).or_insert(0) += window.chars().count();
-                }
-            }
-            for (code, n) in covered {
-                let share = n as f64 / chars as f64;
-                if share >= SECOND_SHARE && second.is_none_or(|(_, best)| share > best) {
-                    second = Some((code, share));
-                }
+    let mut main = sure(&all);
+    let chars = all.chars().count().max(1) as f64;
+    // The best share of the text that the windows of one size give to each language.
+    let mut shares = std::collections::BTreeMap::new();
+    for size in [4, 8] {
+        let mut covered = std::collections::BTreeMap::new();
+        for window in lines.chunks(size) {
+            let window = window.join("\n");
+            if let Some(code) = sure(&window) {
+                *covered.entry(code).or_insert(0) += window.chars().count();
             }
         }
+        for (code, n) in covered {
+            let share = shares.entry(code).or_insert(0.0);
+            *share = f64::max(*share, n as f64 / chars);
+        }
     }
-    Languages { main: main.map(String::from), second: second.map(|(c, _)| c.to_string()) }
+    let widest = |not: Option<&str>| {
+        shares
+            .iter()
+            .filter(|&(&code, &share)| Some(code) != not && share >= SECOND_SHARE)
+            .max_by(|a, b| a.1.total_cmp(b.1))
+            .map(|(&code, _)| code)
+    };
+    // A text in two languages can leave the whole unsure: its windows decide.
+    if main.is_none() {
+        main = widest(None);
+    }
+    let second = main.and_then(|m| widest(Some(m)));
+    Languages { main: main.map(String::from), second: second.map(String::from) }
 }
