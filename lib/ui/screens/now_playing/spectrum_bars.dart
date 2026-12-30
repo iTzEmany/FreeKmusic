@@ -25,7 +25,7 @@ const _low = RayLooks.silence;
 const _wait = Duration(microseconds: 1000000 ~/ 30 - 9000);
 
 /// The player cover with its «Corona» bars behind it. [builder] gets the side of
-/// the cover: with «Barre» on it leaves room for the rays and always draws them,
+/// the cover: with «Barre di frequenza» on it leaves room for the rays and always draws them,
 /// off while there is no analysis (a wave climbs them while it is being made),
 /// so nothing moves when it arrives.
 class SpectrumBars extends ConsumerStatefulWidget {

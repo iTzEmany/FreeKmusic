@@ -10098,7 +10098,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get creditsContent => 'Contenido';
 
   @override
-  String get settingsPlayerBars => 'Barras';
+  String get settingsPlayerBars => 'Barras de frecuencia';
 
   @override
   String get settingsPlayerBarsHint =>
@@ -10879,7 +10879,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsKwA12 => 'idioma español inglés lengua';
 
   @override
-  String get settingsKwA13 => 'barras ondas reproductor animación música';
+  String get settingsKwA13 =>
+      'barras ondas reproductor animación música espectro carátula';
 
   @override
   String get settingsKwR1 => 'graves agudos sonido ajuste EQ';

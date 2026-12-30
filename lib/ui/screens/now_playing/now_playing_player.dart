@@ -281,7 +281,7 @@ class _PlayerCover extends ConsumerWidget {
             if (!source.caps.contains(NpCap.bars)) {
               return Center(child: art(c.biggest.shortestSide.clamp(80.0, cap)));
             }
-            // An episode or a radio is never analyzed: with «Barre» on its rays stay off and still.
+            // An episode or a radio is never analyzed: with «Barre di frequenza» on its rays stay off and still.
             return SpectrumBars(
               track: isEpisodeTrack(track) || radio != null ? null : track,
               box: c.biggest,

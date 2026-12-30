@@ -49,6 +49,20 @@ final appearanceEntries = [
     builder: (_) => const ReducedMotionTile(),
   ),
   SettingsEntry(
+    id: 'A11',
+    page: SettingsPage.appearance,
+    section: SettingsSection.motion,
+    title: (l) => l.settingsSpinCover,
+    builder: (_) => const SpinCoverTile(),
+  ),
+  SettingsEntry(
+    id: 'A13',
+    page: SettingsPage.appearance,
+    section: SettingsSection.motion,
+    title: (l) => l.settingsPlayerBars,
+    builder: (_) => const PlayerBarsTile(),
+  ),
+  SettingsEntry(
     id: 'A6',
     page: SettingsPage.appearance,
     section: SettingsSection.barsIcon,
@@ -72,22 +86,6 @@ final appearanceEntries = [
     advanced: SettingsAdvanced.av1,
     title: (l) => l.settingsCompact,
     builder: (_) => const CompactModeTile(),
-  ),
-  SettingsEntry(
-    id: 'A11',
-    page: SettingsPage.appearance,
-    section: SettingsSection.lists,
-    advanced: SettingsAdvanced.av1,
-    title: (l) => l.settingsSpinCover,
-    builder: (_) => const SpinCoverTile(),
-  ),
-  SettingsEntry(
-    id: 'A13',
-    page: SettingsPage.appearance,
-    section: SettingsSection.lists,
-    advanced: SettingsAdvanced.av1,
-    title: (l) => l.settingsPlayerBars,
-    builder: (_) => const PlayerBarsTile(),
   ),
   SettingsEntry(
     id: 'A2',

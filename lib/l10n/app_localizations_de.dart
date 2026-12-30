@@ -10112,7 +10112,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get creditsContent => 'Inhalt';
 
   @override
-  String get settingsPlayerBars => 'Balken';
+  String get settingsPlayerBars => 'Frequenzbalken';
 
   @override
   String get settingsPlayerBarsHint =>
@@ -10893,7 +10893,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsKwA12 => 'Sprache Deutsch Englisch';
 
   @override
-  String get settingsKwA13 => 'Balken Wellen Player Animation Musik';
+  String get settingsKwA13 =>
+      'Balken Wellen Player Animation Musik Spektrum Cover';
 
   @override
   String get settingsKwR1 => 'Bass Höhen Klang Voreinstellung EQ';

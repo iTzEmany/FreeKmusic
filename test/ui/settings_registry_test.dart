@@ -41,7 +41,7 @@ void main() {
       for (final a in SettingsAdvanced.values) a: visibleEntries(a.page, a, _androidFull).length,
     };
     expect(counts.values, everyElement(lessThanOrEqualTo(8)));
-    expect(counts.values.toList(), [8, 7, 7, 5, 4, 6, 3, 4, 8, 1]);
+    expect(counts.values.toList(), [6, 7, 7, 5, 4, 6, 3, 4, 8, 1]);
     for (final e in settingsEntries) {
       if (e.advanced != null) expect(e.advanced!.page, e.page, reason: e.id);
     }
@@ -49,7 +49,7 @@ void main() {
 
   test('counts by page, platform and flavour', () {
     expect({for (final p in SettingsPage.values) p: visibleEntries(p, null, _androidFull).length}, {
-      SettingsPage.appearance: 5,
+      SettingsPage.appearance: 7,
       SettingsPage.playback: 7,
       SettingsPage.library: 10,
       SettingsPage.daylist: 2,
@@ -61,7 +61,7 @@ void main() {
     });
     // 105 rows - 3 notes - O17 - O21 + 4 newer rows.
     expect(settingsEntries, hasLength(104));
-    expect(settingsEntries.where((e) => e.advanced == null), hasLength(51));
+    expect(settingsEntries.where((e) => e.advanced == null), hasLength(53));
     // Android only: 11; desktop only: 2; YouTube only: 8.
     expect(settingsEntries.where((e) => e.platform == SettingsPlatform.android), hasLength(11));
     expect(settingsEntries.where((e) => e.platform == SettingsPlatform.desktop).map((e) => e.id), ['I1', 'S1']);

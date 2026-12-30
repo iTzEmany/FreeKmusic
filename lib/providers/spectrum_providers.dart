@@ -48,7 +48,7 @@ final _loadedProvider = FutureProvider.autoDispose.family<SpectrumData?, int>(re
   return track == null ? null : ref.read(spectrumServiceProvider).request(track);
 });
 
-/// The bars of track [id]; null = not ready, not supported, or «Barre» off. Updates by itself when the analysis ends.
+/// The bars of track [id]; null = not ready, not supported, or «Barre di frequenza» off. Updates by itself when the analysis ends.
 final spectrumProvider = Provider.autoDispose.family<SpectrumData?, int>((ref, id) {
   if (!ref.watch(settingsProvider.select((s) => s.playerBars))) return null;
   return ref.watch(_loadedProvider(id)).value;
