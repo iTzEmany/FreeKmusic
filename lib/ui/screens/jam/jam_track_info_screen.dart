@@ -93,11 +93,11 @@ class JamTrackInfoScreen extends ConsumerWidget {
           ],
           // fetchMeta already reads local data for our own tracks.
           if (meta != null &&
-              CreditsSection.hasContent(meta.credits, meta.details)) ...[
+              CreditsSection.hasContent(meta.credits, meta.details, deezerBpm: true)) ...[
             const SizedBox(height: CcDims.gap24),
             Text(l.creditsTitle, style: theme.titleMedium),
             const SizedBox(height: CcDims.gap8),
-            CreditsSection(meta.credits, meta.details),
+            CreditsSection(meta.credits, meta.details, deezerBpm: true),
           ],
           if (lyrics != null && lyrics.isNotEmpty) ...[
             const SizedBox(height: CcDims.gap24),

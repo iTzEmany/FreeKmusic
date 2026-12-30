@@ -65,8 +65,12 @@ class _Rig {
         if (failPrepare) throw Exception('no library');
       },
       onUnreachable: (n) => unreachable = n,
-      stamp: (p) => this.absent.contains(int.parse(p)) ? null : (size: sizes[int.parse(p)] ?? 1, mtimeMs: 1),
-      canRead: (p) => !locked.contains(int.parse(p)),
+      stamp: (p) async {
+        final gone = this.absent.contains(int.parse(p));
+        if (statTime > Duration.zero) await Future<void>.delayed(statTime);
+        return gone ? null : (size: sizes[int.parse(p)] ?? 1, mtimeMs: 1);
+      },
+      canRead: (p) async => !locked.contains(int.parse(p)),
     )..start();
     plug(charging);
   }
@@ -76,6 +80,7 @@ class _Rig {
   final Set<int> absent, broken, locked;
   final bool failPrepare;
   final sizes = <int, int>{};
+  var statTime = Duration.zero;
   var unreachable = 0;
   final started = <int>[];
   final _power = StreamController<bool>();
@@ -190,6 +195,20 @@ void main() {
       expect(small.started, [1]);
       big.end();
       small.end();
+    });
+  });
+
+  test('files back while one is being looked at are not left as unreachable', () {
+    _run((a) {
+      final r = _Rig(a, _Repo(1), absent: {1});
+      r.statTime = const Duration(seconds: 1);
+      r.runner.measureNow();
+      a.elapse(const Duration(milliseconds: 500));
+      r.absent.clear();
+      r.runner.recheck();
+      r.pass(60);
+      expect(r.repo.measured, [1]);
+      r.end();
     });
   });
 

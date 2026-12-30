@@ -17,7 +17,7 @@ const _maxRows = 8;
 /// Details and credits of a track: presentation only (the data comes from the
 /// caller). Every name opens the artist page, like `ArtistLinks`.
 class CreditsSection extends ConsumerStatefulWidget {
-  const CreditsSection(this.credits, this.details, {super.key, this.panel = false});
+  const CreditsSection(this.credits, this.details, {super.key, this.panel = false, this.deezerBpm = false});
 
   final List<TrackCredit> credits;
   final TrackDetails? details;
@@ -25,20 +25,23 @@ class CreditsSection extends ConsumerStatefulWidget {
   /// The credits panel's look: label/value details, people under headings.
   final bool panel;
 
+  /// Show the BPM of Deezer, for a song only received: its own details, with the source of the value, show none.
+  final bool deezerBpm;
+
   /// People after merging the roles of each.
   static int peopleCount(List<TrackCredit> credits) => _rows(credits).length;
 
   /// Whether there is anything to show.
-  static bool hasContent(List<TrackCredit> credits, TrackDetails? details) =>
+  static bool hasContent(List<TrackCredit> credits, TrackDetails? details, {bool deezerBpm = false}) =>
       credits.isNotEmpty ||
-      (details != null && detailLines(null, details).isNotEmpty);
+      (details != null && detailLines(null, details, deezerBpm: deezerBpm).isNotEmpty);
 
   @override
   ConsumerState<CreditsSection> createState() => _CreditsSectionState();
 }
 
 /// The short detail lines; with a null [l] only their presence is meaningful.
-List<String> detailLines(AppLocalizations? l, TrackDetails d) {
+List<String> detailLines(AppLocalizations? l, TrackDetails d, {bool deezerBpm = false}) {
   String join(List<String?> parts) =>
       parts.whereType<String>().where((s) => s.isNotEmpty).join(', ');
   String? kind(String? k) => switch (k) {
@@ -50,7 +53,8 @@ List<String> detailLines(AppLocalizations? l, TrackDetails d) {
   };
   return [
     join([
-      if (d.bpm != null) '${d.bpm!.round()} ${l?.creditsBpm ?? ''}',
+      if (deezerBpm && d.bpm != null)
+        l?.traitValue(l.traitBpm(d.bpm!.round()), l.traitSource('deezer')) ?? 'BPM',
       d.label == null || d.label!.isEmpty
           ? null
           : '${l?.creditsLabel ?? ''}: ${d.label}',
@@ -74,8 +78,8 @@ List<String> detailLines(AppLocalizations? l, TrackDetails d) {
 }
 
 /// The panel's label/value rows.
-List<(String, String)> _detailPairs(AppLocalizations l, TrackDetails d) => [
-  if (d.bpm != null) (l.creditsBpm, '${d.bpm!.round()}'),
+List<(String, String)> _detailPairs(AppLocalizations l, TrackDetails d, {required bool deezerBpm}) => [
+  if (deezerBpm && d.bpm != null) (l.creditsBpm, l.traitValue('${d.bpm!.round()}', l.traitSource('deezer'))),
   if (d.label?.isNotEmpty ?? false) (l.creditsLabel, d.label!),
   if (d.copyright?.isNotEmpty ?? false) (l.creditsCopyright, d.copyright!),
   if (d.digitalReleaseDate != null) (l.creditsDigitalRelease, _date(l, d.digitalReleaseDate!)),
@@ -134,7 +138,7 @@ class _CreditsSectionState extends ConsumerState<CreditsSection> {
     if (widget.panel) return _panelBody(context, rows, shown);
     final lines = widget.details == null
         ? const <String>[]
-        : detailLines(l, widget.details!);
+        : detailLines(l, widget.details!, deezerBpm: widget.deezerBpm);
     CreditGroup? last;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,7 +179,7 @@ extension on _CreditsSectionState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (details != null)
-          for (final (label, value) in _detailPairs(l, details))
+          for (final (label, value) in _detailPairs(l, details, deezerBpm: widget.deezerBpm))
             MergeSemantics(
               child: Container(
                 constraints: const BoxConstraints(minHeight: CcDims.gap48),

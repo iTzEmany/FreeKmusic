@@ -1,8 +1,6 @@
+import '../core/song_languages.dart';
 import 'backup/track_trim_data.dart' show sanePastDate;
 import 'db/tables.dart' show kTombstoneMaxFuture;
-
-/// The closed list of song languages (ISO 639-1), the one of the recognition in `traits.rs`.
-const kSongLanguages = ['en', 'it', 'es', 'fr', 'de', 'pt', 'ja', 'ko', 'zh', 'ru', 'ar', 'hi'];
 
 /// The hand corrections of a song, replaced as a whole group: the newest [updatedAt] wins.
 /// All values null is a real state, «back to automatic».

@@ -6,7 +6,7 @@
 /// round trip relies on.
 library;
 
-import '../manual_traits.dart' show kSongLanguages;
+import '../../core/song_languages.dart';
 
 enum RuleField {
   artist,

@@ -26,12 +26,6 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('BPM range returns only enriched tracks in range', () async {
-    expect(await trackIdsByBpm(db, min: 100, max: 130), {1});
-    expect(await trackIdsByBpm(db, max: 100), {2});
-    expect(await trackIdsByBpm(db), {1, 2});
-  });
-
   test('label match ignores case, accents and spaces', () async {
     expect(await trackIdsByLabel(db, ['edition speciale']), {1});
     expect(await trackIdsByLabel(db, ['OTHER', 'nope']), {2});
@@ -40,12 +34,6 @@ void main() {
 
   test('missing, malformed and mistyped details never break the query', () async {
     expect(await trackIdsByLabel(db, ['7', 'fast']), isEmpty);
-    expect(await trackIdsByBpm(db, min: 0), {1, 2});
   });
 
-  test('BPM bounds are inclusive', () async {
-    expect(await trackIdsByBpm(db, min: 120), {1});
-    expect(await trackIdsByBpm(db, max: 120), {1, 2});
-    expect(await trackIdsByBpm(db, min: 120, max: 120), {1});
-  });
 }

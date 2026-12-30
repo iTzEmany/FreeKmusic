@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/repositories/track_traits_repository.dart';
@@ -5,6 +7,8 @@ import 'package:codecore/data/rules/rule_ast.dart';
 import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Intensity, voice, language and the BPM of R-433 in the rules (R-436).
@@ -18,10 +22,10 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<int> add(int n, {TrackTraitsTableCompanion? traits, String? lyrics, String? details, bool instrumental = false}) async {
+  Future<int> add(int n, {TrackTraitsTableCompanion? traits, String? lyrics, String? details, bool instrumental = false, String? title}) async {
     final id = await db.into(db.tracks).insert(TracksCompanion.insert(
           path: '/m/$n.mp3',
-          title: 'S$n',
+          title: title ?? 'S$n',
           albumKey: 'a',
           format: 'mp3',
           sizeBytes: 1,
@@ -69,6 +73,60 @@ void main() {
     expect(await run('voce:"cantato",'), {sung});
     expect(await run('-voce:strumentale'), {sung, unknown});
     expect(await run('voce:"cantato","strumentale"'), {sung, flag, byHand});
+  });
+
+  test('voice: a title that says instrumental counts, after the hand and the text (R-430)', () async {
+    final titled = await add(1, title: 'Song (Instrumental)');
+    final dashed = await add(2, title: 'Song - instrumental');
+    final sung = await add(3, title: 'Song (Instrumental)', lyrics: 'la');
+    final byHand = await add(4, title: 'Song [instrumental]', traits: const TrackTraitsTableCompanion(myVoice: Value(1)));
+    await add(5, title: 'Instrumentally yours');
+    expect(await run('voce:strumentale'), {titled, dashed});
+    expect(await run('voce:cantato'), {sung, byHand});
+    final traits = TrackTraitsRepository(db);
+    final sounds = await traits.allSounds();
+    expect([sounds[titled]!.sung, sounds[dashed]!.sung, sounds[sung]!.sung], [false, false, true]);
+    final one = await traits.watchTraits(titled).first;
+    expect([one.sung, one.voiceSource], [false, TraitSource.flag]);
+  });
+
+  test('a rule on a trait is read again every few seconds while measuring, at once after a hand correction', () {
+    fakeAsync((async) {
+      // Its own database: the streams and timers must live in the fake zone.
+      final own = AppDatabase(NativeDatabase.memory());
+      final traits = TrackTraitsRepository(own);
+      final ids = <int>[];
+      for (var n = 0; n < 12; n++) {
+        unawaited(own
+            .into(own.tracks)
+            .insert(TracksCompanion.insert(
+                path: '/m/$n.mp3', title: 'S', albumKey: 'a', format: 'mp3', sizeBytes: 1, mtimeMs: 1, addedAt: 1))
+            .then(ids.add));
+      }
+      async.flushMicrotasks();
+      final seen = <int>[];
+      final sub = TrackRepository(own).watchByRules(parseRules('bpm:140').expr).listen((l) => seen.add(l.length));
+      async.flushMicrotasks();
+      expect(seen, [0], reason: 'the first value at once');
+      for (var i = 0; i < 10; i++) {
+        unawaited(traits.saveMeasure((id: ids[i], path: '', sizeBytes: 1, mtimeMs: 1), bpm: 140, intensity: 1));
+        async.elapse(const Duration(seconds: 1));
+      }
+      expect(seen.length, lessThanOrEqualTo(3), reason: 'ten saves in ten seconds');
+      async.elapse(const Duration(seconds: 10));
+      expect(seen.last, 10, reason: 'the last write is read');
+      unawaited(traits.saveMeasure((id: ids[10], path: '', sizeBytes: 1, mtimeMs: 1), bpm: 140, intensity: 1));
+      async.flushMicrotasks();
+      unawaited(traits.editManual([ids[11]], (bpm: (140,), level: null, sung: null, langs: null), now: 1000));
+      async.elapse(const Duration(seconds: 1));
+      expect(seen.last, 12, reason: 'a hand correction does not wait');
+      unawaited(traits.saveMeasure((id: ids[0], path: '', sizeBytes: 1, mtimeMs: 1), bpm: 90, intensity: 1));
+      async.flushMicrotasks();
+      unawaited(sub.cancel());
+      unawaited(own.close());
+      async.elapse(const Duration(seconds: 1));
+      expect(async.pendingTimers, isEmpty);
+    });
   });
 
   test('language: either of the two of a song; a hand value replaces both', () async {

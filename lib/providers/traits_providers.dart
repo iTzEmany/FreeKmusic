@@ -11,7 +11,8 @@ import '../services/traits/bridge_traits.dart';
 import '../services/traits/traits_runner.dart';
 import 'database_providers.dart';
 
-export '../data/manual_traits.dart' show ManualEdit, checkManual, kSongLanguages;
+export '../core/song_languages.dart';
+export '../data/manual_traits.dart' show ManualEdit, checkManual;
 export '../data/repositories/track_traits_repository.dart' show MeasureProgress, TraitSource, TrackTraits;
 export '../services/traits/traits_runner.dart' show TraitsRunnerState;
 

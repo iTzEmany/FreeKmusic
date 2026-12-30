@@ -8,10 +8,11 @@ Tutto ciò che sta su disco: database drift/SQLite, scansione delle cartelle, ta
 
 | Cosa | Dove |
 |---|---|
-| Tabelle (32) | `lib/data/db/tables/<area>.dart` (`tables.dart` è un barrel) |
+| Tabelle (33) | `lib/data/db/tables/<area>.dart` (`tables.dart` è un barrel) |
 | DB, `kSchemaVersion`, `onUpgrade` | `lib/data/db/app_database.dart` |
 | Tipi di brano | `lib/data/repositories/track_kinds.dart` (`kMusicKind`, `kEpisodeKind`, `kStreamKind`, `listenKinds`, `isRemoteEpisodePath`, `isHttpAddress`) |
 | Brani | `lib/data/repositories/track_repository.dart` (letture e query: `byPath`, `watchTracks`, `watchByRules`, `getById`...); le scritture stanno in file a parte, ognuno con il suo provider in `database_providers.dart` (D-984): `stream_row_repository.dart` (`StreamRowRepository`: righe ombra `kind = 2`, `upsertStreamRow`, `saveStream`, `ingestStream`, `mergeStreamRow`, `rekeyStream`, `promoteStreamRow`, `demoteToStream`, `deleteUnplayedStreamRows`), `lyrics_repository.dart` (`LyricsRepository`: testi, strumentale, curiosità), `cover_rows_repository.dart` (`CoverRowsRepository`: copertine automatiche e scelte a mano, `settleMovedCover`), `track_write_repository.dart` (`TrackWriteRepository`: `upsertBatch`, `markMissing`, `setFavoriteMany`, `setIgnored`, `deleteTracks`, `applyReceivedMeta`, contatori e lunghezze) |
+| Ritmo, intensità, voce, lingua | `lib/data/repositories/track_traits_repository.dart` (`track_traits`, valori effettivi), `lib/services/traits/` (`traits_runner.dart` misura, `language_refresh.dart` lingue, `bridge_traits.dart` ponte Rust) |
 | Generi in due livelli (fase 273) | `lib/core/genres/` (unico punto che decide genere e stile) e `genre_pick_repository.dart`: vedi «Generi in due livelli» |
 | Playlist | `playlist_repository.dart` (`watchAll`, `watchTracks`, `addTracks`, `addStreamTracks`, `idByUuid`, `uuidOf`, `nameTaken`), `playlist_sync_repository.dart`, `hidden_playlists.dart` |
 | Smart playlist | `smart_playlist_repository`, regole in `lib/services/library/rules/` (`rule_ast`, `rule_parser`, `rule_sql`, `rule_country`) |
@@ -172,7 +173,7 @@ Le sei preferenze per id (`manualRomanizations`, `handWrittenLyrics`, `unsyncedL
 - L'identità tra dispositivi è `uuid` (`idByUuid`, `uuidOf`). Il nome è unico (`nameTaken`).
 - Smart playlist: `rules` salvate in forma canonica, `sort`, `limitCount`. La lista si calcola al volo con `watchByRules`. Il linguaggio delle regole è lo stesso della casella di ricerca.
 - «Da Shazam»: `kShazamPlaylistName` in `providers/shazam_providers.dart`; `ShazamInbox.add(ShazamShare)` restituisce `ShazamAdded/Duplicate/NotFound/Retry`; impostazione `shazamPlaylistUuid` (`shazamAutoDownload` è tolta dalla fase 182, in `kRetiredSettingKeys`).
-- Daylist: `daylist_builder` compone per fasce (`daylist_slots`) e salva in `daylist.json` (`daylist_store`). Dalla fase 231 la parte propria è un'estrazione pesata (radice degli ascolti nella fascia) dai primi 150 brani, con penalità decrescente sui brani delle ultime 5 daylist (`recent` in `daylist.json`, mantenuto da `clear(keepRecent: true)` ma tolto da `clear()`), ~15% di «riscoperte» (brani fermi da 60 giorni) e 5 semi estratti fra i primi 20; il seme casuale è derivato dalla fine della fascia finché la daylist non è salvata (D-474). Sovrapposizione fra due daylist consecutive ≤ 30% (`daylist_variety_test`).
+- Daylist: `daylist_builder` compone per fasce (`daylist_slots`) e salva in `daylist.json` (`daylist_store`). L'estrazione dei brani propri (R-419…R-422) è in [«Daylist: filtri al posto degli umori»](#daylist-filtri-al-posto-degli-umori-kickoff-del-2912), «Estrazione».
 - Daylist e generi (fase 274, D-1440..D-1444): nome, chip, varietà, semi e affini usano il genere mostrato del brano (`daylist_genres.dart`; il tag se il brano non ne ha uno calcolato). `daylist.json` salva nel nome le chiavi `g:<id>` (o il tag com'è), tradotte a schermo con le rinomine; un file vecchio si legge com'è. Preferiti ed evitati restano testo (`daylistChoiceLabel` li legge).
 - Daylist, fasce (fase 282.1): generi e `DaylistFilters` (`core/daylist/daylist_filters.dart`, JSON tollerante sotto `filters`; `match` pura: passa, fuori, dato mancante). La chiave `moods` dei salvataggi vecchi si ignora; la preferenza `daylistMoodTable` è fra le ritirate.
 
@@ -319,7 +320,7 @@ Requisiti R-346…R-366 in [`storico/feature/feature-libreria-e-regole.md`](../s
 ## «Taglio inizio e fine» (kickoff del 15/12)
 Colonne `trimStartMs`, `trimEndMs`, `trimUpdatedAt` su `Tracks` (schema 31), durata suonata calcolata e mai salvata in `durationMs`, regola dei 2 s su file sostituito: vedi la sezione in [riproduzione-e-coda](riproduzione-e-coda.md#taglio-inizio-e-fine-kickoff-del-1512--da-costruire).
 
-## «Daylist: filtri al posto degli umori» (kickoff del 29/12) — da costruire
+## «Daylist: filtri al posto degli umori» (kickoff del 29/12)
 Requisiti R-403…R-445 in [`feature/feature-daylist-filtri.md`](../feature/feature-daylist-filtri.md). Una migrazione (la **34**, o il primo numero libero).
 
 **Dati.** Una tabella nuova, `track_traits`, una riga per brano (`track_id` chiave, `ON DELETE CASCADE`), con tre gruppi di colonne che non si toccano fra loro:
@@ -331,7 +332,7 @@ Requisiti R-403…R-445 in [`feature/feature-daylist-filtri.md`](../feature/feat
 
 - **Da misurare** = brano di libreria con file (`kind` 0, non mancante, formato accettato da `Fingerprinter.supports`) senza riga, con dimensione o mtime diversi, o con `measure_version` vecchia. Lo dice una query, nessuno segna niente alla scansione. Scrivere i tag cambia il file: la scrittura con `SafeTagWriter` aggiorna `measured_size`/`measured_mtime` insieme a quelli di `tracks`, così non si rimisura l'audio invariato. Con `mtime_ms = 0` («Svuota cache copertine», fino alla scansione) il brano non si misura e la data non si confronta.
 - **Lingue**: un trigger come quelli dei generi (`genre_triggers.dart`) mette `text_version = 0` quando cambiano `lyrics_plain` o `lyrics_synced`; il ricalcolo va a blocchi, come `genrePickStartProvider`. Per il riconoscimento i tempi `[mm:ss]` si tolgono.
-- **Voce**: non si salva, si calcola: `my_voice`, altrimenti cantato se c'è un testo, strumentale se `track_enrich.instrumental` è vero, altrimenti ignota.
+- **Voce**: non si salva, si calcola: `my_voice`, altrimenti cantato se c'è un testo, strumentale se `track_enrich.instrumental` è vero o il titolo lo dice (`instrumentalTitleSql`), altrimenti ignota.
 - **Valori effettivi** in un solo punto: `lib/data/repositories/track_traits_repository.dart` (Dart) e `traitsSql` (espressioni usate da regole e conteggio). BPM = `my_bpm`, poi `bpm`, poi Deezer (`bpmSql`). Se `my_lang` c'è, la coppia a mano sostituisce tutta la coppia ricavata.
 - **Livelli d'intensità**: calcolati alla lettura sui brani misurati e visibili della libreria, mai salvati. Con n punteggi in ordine e k = max(n / 3, 1): basso fino al valore in posizione k−1, alto dal valore in posizione n−k in su, medio in mezzo; nessun misurato → sconosciuto. `my_level` non entra nel calcolo.
 

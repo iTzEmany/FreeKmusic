@@ -95,7 +95,6 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - **Credito annidato troppo largo** (6 nov): «Prince» contro «Prince Royce», stesso titolo e durata entro 5 s, risulta posseduto (raro). Rimedio: l'artista più corto deve essere prefisso dell'altro e avere almeno 2 parole non comuni.
 - **Remaster con live** (6 nov): «Song (Remastered Live)» e «Song - 2011 Remaster - Live» coincidono con «Song» perché `_remasterGroup`/`_remasterTail` in `matchTitleKey` tolgono anche «Live».
 - **Parentesi non chiuse** (6 nov): «Song (Deluxe Edition» non viene ripulito (falso negativo, innocuo).
-- **Cache dei paesi divisa** fra la closure di `watchByRules` e `_watchWithCountries` (6 nov, bassa). Rimedio: una `CountryArtistsCache` in `rule_country.dart`.
 - **Nomi paralleli della chiave artista** (6 nov): `artistCountryKey` → `ArtistInfoRepository.keyOf` → `artistKey`; `_artistKey` di `stats_queries.dart` è un'altra chiave (minuscole ASCII come `lower()`). Rimedio: rinominarla `_libraryNameKey` e togliere gli alias.
 - **`spellingsOf`** fa `SELECT DISTINCT artist` su tutta la tabella a ogni apertura della pagina artista e vive in `services/library/rules` ma lo usa il repository (6 nov). Rimedio: spostarlo in `data/repositories` con una cache come `libraryIndexProvider`; `artistAllSongsProvider` legge i brani locali una volta sola.
 - **SQL della copertina automatica ripetuto** in `memory_queries.dart` e `playlist_repository.dart` (7 nov, fase 103): una costante condivisa.
@@ -281,10 +280,10 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 ## Rimasti dalla misura dei brani (fase 281)
 - Un testo segnaposto di NetEase per i brani strumentali («纯音乐，请欣赏») conta come testo: il brano risulta cantato. Non controllato su una risposta vera.
 - Riempitivi come «da da dum» possono aggiungere il portoghese come seconda lingua.
-- Ripristinare i tag da una copia, o sostituire il file fuori dall’app prima di una scansione, può tenere buona la misura di un audio diverso.
+- Sostituire il file fuori dall’app prima di una scansione può tenere buona la misura di un audio diverso.
 - Titoli fatti solo di simboli («+», «÷») dello stesso artista contano come un brano solo nella Daylist (fase 282, c'era già prima).
 
 ## Rimasti da filtri e correzioni (fasi 282 e 283)
 - Dopo v1: misura dei file Opus e WebM (R-442, quando symphonia li decodifica), voce riconosciuta dall'audio (R-443), misure ricevute da un altro proprio dispositivo (R-444).
 - Correzioni a mano: due dispositivi con la stessa data al millisecondo e valori diversi restano diversi finché non si ricorregge; la sincronizzazione porta le 20 000 più recenti; un file spostato fuori dall'app è un brano nuovo e perde la correzione, come gli altri dati dell'utente.
-- `trackIdsByBpm` (`enrich_filter_queries.dart`) legge solo Deezer e la usano solo i test: si può togliere.
+- Un taglio salvato con l'orologio avanti rifiuta i tagli in arrivo finché quella data non passa; le correzioni a mano lo gestiscono già (`manualDateLimit`): basterebbe una regola comune.

@@ -1,13 +1,13 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
 import '../../core/daylist/daylist_filters.dart' show SongSound;
 import '../../core/clock.dart';
-import '../../core/fire_and_log.dart';
 import '../db/app_database.dart';
 import '../manual_traits.dart';
+import 'watch_paced.dart';
+import 'enrich_parts.dart' show instrumentalTitleSql;
 import 'enrich_filter_queries.dart';
 import 'track_kinds.dart';
 
@@ -97,7 +97,8 @@ const traitsFromSql =
 final traitsSql = (
   bpm: "COALESCE(r.my_bpm, r.bpm, ${bpmSql()})",
   level: 'COALESCE(r.my_level, ${_levelSql()})',
-  voice: 'COALESCE(r.my_voice, CASE WHEN ${_hasTextSql('t')} THEN 1 WHEN e.instrumental = 1 THEN 0 END)',
+  voice: 'COALESCE(r.my_voice, CASE WHEN ${_hasTextSql('t')} THEN 1 '
+      'WHEN e.instrumental = 1 OR $instrumentalTitleSql THEN 0 END)',
   lang: 'CASE WHEN r.my_lang IS NULL THEN r.lang ELSE r.my_lang END',
   lang2: 'CASE WHEN r.my_lang IS NULL THEN r.lang2 ELSE r.my_lang2 END',
 );
@@ -140,46 +141,8 @@ class TrackTraitsRepository {
     ];
   }
 
-  /// [query] now, then after the writes of [tables], at most once every [_refresh]; the last write is always read.
-  Stream<T> _watchSlowly<T>(Future<T> Function() query, List<ResultSetImplementation> tables) {
-    late final StreamController<T> out;
-    StreamSubscription<Object?>? writes;
-    Timer? cooling;
-    var dirty = false;
-
-    Future<void> read() async {
-      cooling = Timer(_refresh, () {
-        cooling = null;
-        if (!dirty) return;
-        dirty = false;
-        fireAndLog(read(), 'traits watch');
-      });
-      try {
-        final value = await query();
-        if (!out.isClosed && out.hasListener) out.add(value);
-      } on Object catch (e, st) {
-        if (!out.isClosed && out.hasListener) out.addError(e, st);
-      }
-    }
-
-    out = StreamController<T>(
-      onListen: () {
-        writes = _db.tableUpdates(TableUpdateQuery.onAllTables(tables)).listen((_) {
-          if (cooling != null) {
-            dirty = true;
-          } else {
-            fireAndLog(read(), 'traits watch');
-          }
-        });
-        fireAndLog(read(), 'traits watch');
-      },
-      onCancel: () async {
-        cooling?.cancel();
-        await writes?.cancel();
-      },
-    );
-    return out.stream;
-  }
+  Stream<T> _watchSlowly<T>(Future<T> Function() query, List<ResultSetImplementation> tables) =>
+      watchPaced(_db.tableUpdates(TableUpdateQuery.onAllTables(tables)), query, every: _refresh);
 
   Future<void> saveMeasure(PendingMeasure t, {required double? bpm, required double intensity}) =>
       _saveMeasure(t, bpm, intensity, null);

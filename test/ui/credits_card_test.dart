@@ -243,6 +243,14 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('a library song shows no raw Deezer BPM: the details have it with its source', (tester) async {
+    await open(tester, details: const TrackDetails(bpm: 120, label: 'Big Label'));
+    expect(find.text('Big Label'), findsOneWidget);
+    expect(find.textContaining('BPM'), findsNothing);
+    expect(find.text('120'), findsNothing);
+    await h.dispose(tester);
+  });
+
   testWidgets('details without bpm: no BPM, the rest is there', (tester) async {
     await open(
       tester,

@@ -29,9 +29,9 @@ class CreditsPanel extends ConsumerWidget {
 
   final TrackMeta? meta;
 
-  Widget _people(List<TrackCredit> credits, TrackDetails? details, {Key? key}) => Padding(
+  Widget _people(List<TrackCredit> credits, TrackDetails? details, {Key? key, bool deezerBpm = false}) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-    child: CreditsSection(credits, details, key: key, panel: true),
+    child: CreditsSection(credits, details, key: key, panel: true, deezerBpm: deezerBpm),
   );
 
   Widget _shared(BuildContext context, TrackMeta meta) {
@@ -43,8 +43,8 @@ class CreditsPanel extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: CcDims.gap16),
         children: [
-          if (CreditsSection.hasContent(meta.credits, meta.details))
-            _people(meta.credits, meta.details)
+          if (CreditsSection.hasContent(meta.credits, meta.details, deezerBpm: true))
+            _people(meta.credits, meta.details, deezerBpm: true)
           else
             PanelState.empty(icon: Icons.groups_rounded, title: l.creditsEmpty),
         ],

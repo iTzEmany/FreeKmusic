@@ -94,6 +94,11 @@ Future<void> stampTrack(AppDatabase db, String path, FileStamp s) async {
   // Before the track row changes: only a measure that matched it moves along. No transaction needed: cut
   // between the two writes, the song is just measured again.
   await TrackTraitsRepository(db).restamp(path, sizeBytes: s.sizeBytes, mtimeMs: s.mtimeMs);
+  await recordStamp(db, path, s);
+}
+
+/// The new size and date of a file whose whole content changed: its measure is stale.
+Future<void> recordStamp(AppDatabase db, String path, FileStamp s) async {
   await (db.update(db.tracks)..where((t) => t.path.equals(path))).write(
     TracksCompanion(
       sizeBytes: Value(s.sizeBytes),

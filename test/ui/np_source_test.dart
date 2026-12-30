@@ -150,6 +150,16 @@ void main() {
       await h.dispose(tester);
     });
 
+    testWidgets('a song only received shows its BPM, said to be of Deezer', (tester) async {
+      final h = await pump(
+        tester,
+        CreditsPanel.shared(meta: const TrackMeta(title: 'Remoto', details: TrackDetails(bpm: 120))),
+      );
+      expect(find.text('BPM'), findsOneWidget);
+      expect(find.text('120, Deezer'), findsOneWidget);
+      await h.dispose(tester);
+    });
+
     testWidgets('received credits and curiosity, without refresh', (tester) async {
       var h = await pump(tester, CreditsPanel.shared(meta: received));
       expect(find.text('Mizuki Aoyama'), findsOneWidget);
