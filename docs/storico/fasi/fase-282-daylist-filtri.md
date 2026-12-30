@@ -4,8 +4,8 @@
 L'editor di una fascia ha generi e cinque filtri con il numero di brani adatti; gli umori spariscono; i brani si estraggono a caso con regole di varietà. Fuori: correggere i dati (283).
 
 ## Riferimenti
-Requisiti R-403…R-424, R-441 in [`../feature/feature-daylist-filtri.md`](../feature/feature-daylist-filtri.md). Architettura: ultima sezione di [`../architettura/libreria-e-dati.md`](../architettura/libreria-e-dati.md). Rischi R149, R153, R154. Decisioni: D-1496…D-1515; D-473 resta, D-439 e parte di D-440 e D-1050 sono superate.
-Aspetto (specifica visiva): [`../mockups/daylist-filtri/a-pagina.html`](../mockups/daylist-filtri/a-pagina.html) e [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/comune.html) (riquadri 1, 3, 5).
+Requisiti R-403…R-424, R-441 in [`../feature/feature-daylist-filtri.md`](../../feature/feature-daylist-filtri.md). Architettura: ultima sezione di [`../architettura/libreria-e-dati.md`](../../architettura/libreria-e-dati.md). Rischi R149, R153, R154. Decisioni: D-1496…D-1515; D-473 resta, D-439 e parte di D-440 e D-1050 sono superate.
+Aspetto (specifica visiva): [`../mockups/daylist-filtri/a-pagina.html`](../../mockups/daylist-filtri/a-pagina.html) e [`../mockups/daylist-filtri/comune.html`](../../mockups/daylist-filtri/comune.html) (riquadri 1, 3, 5).
 **Revisione**: Sonnet, effort high per 282.1 e 282.2.
 
 ## Task
@@ -47,3 +47,6 @@ Comandi mirati verdi, `flutter analyze` pulito, CI verde; `grep -rin "mood\|umor
 Impostare due o tre fasce con la libreria vera, toccare il numero e dire se i brani hanno senso; premere «Rigenera» più volte e guardare la varietà.
 
 ## Note di deviazione
+- Una Daylist fatta senza suggeriti (offline, YouTube fermo) non si salva (D-474): riavviando l'app nella stessa fascia può cambiare, anche per nuove misure (R-424 vale per quelle salvate).
+- «Includi i N brani senza X» conta tutti i brani senza quel dato; chi ne manca due entra solo con tutti e due gli interruttori. Il numero in basso conta solo chi entra davvero.
+- Il conteggio con 50 000 brani, 5 generi e i filtri accesi: 23–87 ms nei test (JIT).
