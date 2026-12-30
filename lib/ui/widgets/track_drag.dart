@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n_ext.dart';
@@ -9,6 +10,16 @@ class TrackDragData {
   const TrackDragData(this.resolve);
 
   final List<int> Function() resolve;
+}
+
+/// A row draggable with the mouse only: a finger or a pen on a desktop touchscreen scrolls the list and swipes to queue.
+class TrackDraggable extends Draggable<TrackDragData> {
+  const TrackDraggable({super.key, required super.data, required super.feedback, required super.child})
+    : super(dragAnchorStrategy: pointerDragAnchorStrategy);
+
+  @override
+  MultiDragGestureRecognizer createRecognizer(GestureMultiDragStartCallback onStart) =>
+      super.createRecognizer(onStart)..supportedDevices = const {PointerDeviceKind.mouse};
 }
 
 /// The small label that follows the pointer while tracks are dragged.

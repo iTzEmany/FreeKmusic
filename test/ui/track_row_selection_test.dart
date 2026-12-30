@@ -1,9 +1,10 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show PointerDeviceKind, Tristate;
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/selection_providers.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/ui/widgets/cover_image.dart';
+import 'package:codecore/ui/widgets/track_drag.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'package:codecore/ui/widgets/track_row_selection.dart';
 import 'package:codecore/ui/widgets/equalizer_bars.dart';
@@ -216,12 +217,67 @@ void main() {
     await h.dispose(tester);
   });
 
+  // The host is a desktop, so the rows with a selection scope can be dragged.
+  for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.stylus]) {
+    testWidgets('desktop, ${kind.name}: a vertical swipe scrolls the list and a sideways one queues, no drag', (tester) async {
+      final h = await build(tester);
+      tester.view.physicalSize = const Size(400, 150); // 4 rows of 64: the list scrolls
+      await tester.pump();
+      final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      final g = await tester.startGesture(tester.getCenter(find.text('Song 1')), kind: kind);
+      for (var i = 0; i < 4; i++) {
+        await g.moveBy(const Offset(0, -20));
+        await tester.pump();
+        expect(find.byType(DragPill), findsNothing);
+      }
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(scroll.pixels, greaterThan(0));
+
+      final row = tester.getCenter(find.text('Song 2'));
+      await tester.dragFrom(Offset(100, row.dy), const Offset(250, 0), kind: kind);
+      await tester.pumpAndSettle();
+      expect(h.handler.queueIds, [tracks[2].id]);
+      await h.dispose(tester);
+    });
+  }
+
+  testWidgets('desktop, mouse: a row is dragged and dropped on a playlist', (tester) async {
+    _phone(tester);
+    final h = await Harness.create(tester, tracks: 2);
+    final ts = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
+    final dropped = <int>[];
+    await h.pump(
+      tester,
+      Scaffold(
+        body: Column(children: [
+          TrackDropTarget(onDrop: dropped.addAll, child: const SizedBox(height: 100, width: 400, child: Text('playlist'))),
+          for (final t in ts)
+            SizedBox(
+              height: 64,
+              child: LiveTrackRow(track: t, onTap: () {}, selection: RowSelection(listKey: _key, visibleIds: [for (final t in ts) t.id])),
+            ),
+        ]),
+      ),
+    );
+    final g = await tester.startGesture(tester.getCenter(find.text('Song 1')), kind: PointerDeviceKind.mouse);
+    await g.moveBy(const Offset(0, -20));
+    await tester.pump();
+    expect(find.byType(DragPill), findsOneWidget);
+    await g.moveTo(const Offset(200, 50));
+    await tester.pump();
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(dropped, [ts[1].id]);
+    expect(h.handler.queueIds, isEmpty);
+    await h.dispose(tester);
+  });
+
   testWidgets('a swipe starting at the left edge does not queue; one further in does',
       (tester) async {
     _phone(tester);
     final h = await Harness.create(tester, tracks: 2);
     final ts = (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!;
-    // No selection scope: on desktop a scoped row is a Draggable that wins the swipe.
     await h.pump(
       tester,
       Scaffold(
