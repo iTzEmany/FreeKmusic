@@ -292,10 +292,6 @@ void main() {
     'countAll': (_, t) => t.countAll(),
     'watchCount': (_, t) => t.watchCount().first,
     'filter counts': (d, _) => FilterCountsRepository(d).counts(FilterList.genres),
-    'stats listens': (d, t) async {
-      await _play(d, t);
-      return StatsQueries(d).listensSince(DateTime.fromMillisecondsSinceEpoch(0));
-    },
     'stats top artist cover': (d, t) async {
       await _play(d, t);
       final p = await StatsQueries(d).period(StatsPeriod.year(DateTime.now().year));

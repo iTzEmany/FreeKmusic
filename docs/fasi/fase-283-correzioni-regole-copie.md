@@ -19,7 +19,7 @@ Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/com
   - Passi: 1) campi intensità, voce, lingua; 2) BPM con la precedenza R-433; 3) una regola nuova letta da un'app vecchia non fa danni (come i campi aggiunti in passato).
   - Comando mirato: `flutter test test/data/rules` e i test UI delle playlist intelligenti
   - Fatto quando: R-436 verde; livelli uguali fra SQL e Dart sugli stessi 100 brani.
-- [ ] 283.3 La riga segue il brano
+- [x] 283.3 La riga segue il brano
   - File: `duplicate_repository.dart`, `stream_row_repository.dart`, `lib/services/library/{better_version,app_trash}.dart`, `test/data/traits_follow_test.dart`.
   - Passi: prima i test dei quattro casi, poi il codice; fra due righe con correzioni vince la più recente; la misura resta quella del file che rimane.
   - Comando mirato: `flutter test test/data/traits_follow_test.dart` e i test esistenti dei quattro file

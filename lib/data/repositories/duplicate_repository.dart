@@ -6,6 +6,7 @@ import '../library/duplicate_finder.dart';
 import '../db/app_database.dart';
 import 'credits_repository.dart';
 import 'track_marks_repository.dart';
+import 'track_traits_repository.dart';
 import '../db/tables.dart' show TombstoneKind;
 import 'stream_key.dart';
 import 'sync_tombstone_repository.dart';
@@ -74,6 +75,7 @@ class DuplicateRepository {
   /// * playlists: [keepId] takes the place of the first of the group in each
   ///   playlist, the others go (no doubles, positions renumbered);
   /// * listens and import rows move to [keepId];
+  /// * the hand correction of rhythm, voice and language: the newest of the group (`TrackTraitsRepository`);
   /// * the transliteration and the marks (hand-written, unsynced, review) move too (`track_user_marks`);
   /// * lyrics, curiosities, cover and the user's edits are copied only where
   ///   [keepId] has none; the transliteration and the hand-written/unsynced marks go with the lyrics.
@@ -110,6 +112,11 @@ class DuplicateRepository {
       );
       _step('credits');
       await CreditsRepository(_db).moveInto(keepId, drops);
+      _step('traits');
+      final traits = TrackTraitsRepository(_db);
+      for (final d in dups) {
+        await traits.followManual(from: d.id, to: keepId);
+      }
       _step('hide');
       await (_db.update(_db.tracks)..where((t) => t.id.isIn(drops)))
           .write(const TracksCompanion(ignored: Value(true)));
