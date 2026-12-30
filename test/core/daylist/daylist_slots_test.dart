@@ -1,8 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
-import 'package:codecore/core/daylist/mood_table.dart';
+import 'package:codecore/core/daylist/daylist_filters.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,7 +25,8 @@ void main() {
       [true, true, true, true, true, true, false, false],
     );
     expect(c.slots[5].prefer, {'lo-fi', 'jazz', 'soul'});
-    expect(c.slots[5].moods, {Mood.relaxing, Mood.calm, Mood.focus});
+    // R-416
+    expect([for (final s in c.slots) s.filters.active], everyElement(isEmpty));
   });
 
   test('slot boundaries', () {
@@ -89,7 +91,7 @@ void main() {
     store = await SettingsStore.open();
     expect(store.readDaylistConfig().slots[0].startHour, 5);
     expect(store.readDaylistConfig().slots.length, 8);
-    await store.resetDaylist();
+    await store.resetDaylistSlots();
     expect(store.readDaylistConfig().slots[1].startHour, 9);
   });
   test(
@@ -178,7 +180,7 @@ void main() {
     expect(back.slots[0].sharePercent, 25);
     expect(back.slots[0].prefer, d.slots[0].prefer);
     expect(back.slots[0].avoid, {'a'});
-    expect(back.slots[0].moods, isEmpty);
+    expect(back.slots[0].filters, const DaylistFilters());
     expect(back.slots[3].startHour, 16); // a junk slot is the default one
   });
 
@@ -194,5 +196,38 @@ void main() {
     }
     expect(c.nextEnabled(3), 3);
     expect(c.nextEnabled(5), 3);
+  });
+
+  // R-404: saved by 1.11.0 (start moved, slot 2 changed), moods ignored.
+  test('a 1.11.0 save opens with the same slots and no filters', () {
+    final raw = File('test/fixtures/daylist/slots_1.11.0.json').readAsStringSync();
+    final old = jsonDecode(raw) as List;
+    final back = DaylistConfig.fromJsonString(raw);
+    for (var i = 0; i < 8; i++) {
+      final o = old[i] as Map, s = back.slots[i];
+      expect(
+        [s.startHour, s.enabled, s.sharePercent, s.prefer.toList(), s.avoid.toList()],
+        [o['start'], o['on'], o['share'], o['prefer'], o['avoid']],
+        reason: 'slot $i',
+      );
+      expect(s.filters, const DaylistFilters(), reason: 'slot $i');
+    }
+  });
+
+  test('a slot with its filters round trips and they make it a different slot', () {
+    const f = DaylistFilters(
+      bpmMin: 90,
+      levels: {2},
+      decades: {1970},
+      sung: false,
+      langs: {'it'},
+      includeUnknown: {DaylistFilter.era},
+    );
+    final slot = c.slots[0].copyWith(filters: f);
+    final back = DaylistConfig.fromJsonString(c.withSlot(0, slot).toJsonString()).slots[0];
+    expect(back.filters, f);
+    expect(back, slot);
+    expect(back.hashCode, slot.hashCode);
+    expect(slot, isNot(c.slots[0]));
   });
 }

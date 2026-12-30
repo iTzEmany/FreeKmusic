@@ -5,7 +5,6 @@ library;
 import 'dart:io';
 import 'dart:math';
 
-import 'package:codecore/core/daylist/mood_table.dart';
 import 'package:codecore/core/genres/genre_pick.dart';
 import 'package:codecore/core/genres/genre_table.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -177,27 +176,10 @@ void main() {
     expect((await c.read(genreNamesByTrackProvider.future))[1], ['Pop', 'Indie pop']);
   });
 
-  test('daylist: style first, then genre; the tags and the user\'s table still count', () async {
+  test('daylist: style first, then genre; the tags still count', () async {
     final pick = (await picks.shownGenres())[1]!;
-    final table = MoodTable.defaults();
-    final taste = tasteOf(['pop'], pick, table);
-    expect(taste.genres, containsAll(['pop', 'indie pop']));
-    // «Indie pop» has no row of its own: the genre's moods.
-    expect(taste.moods, table.moodsOf('pop'));
-    final own = table.withMoods('indie pop', {Mood.focus});
-    expect(tasteOf(['pop'], pick, own).moods, {Mood.focus});
-    const trap = (genre: 'hiphop', style: 'hiphop.trap', genreName: null, styleName: null);
-    // The computed moods are added to the tags' ones.
-    expect(tasteOf(['pop'], trap, table).moods, {...table.moodsOf('pop'), ...table.moodsOf('hip hop')});
-    expect(tasteOf(['pop'], null, table).moods, isNull);
-  });
-
-  test('daylist: the user\'s entry wins on any name, and computed moods never take the tags\' ones away', () {
-    final table = MoodTable.defaults();
-    const rap = (genre: 'hiphop', style: null, genreName: null, styleName: null);
-    expect(tasteOf(['rap'], rap, table.withMoods('rap', {Mood.calm})).moods, {Mood.calm});
-    const rock = (genre: 'rock', style: null, genreName: null, styleName: null);
-    expect(tasteOf(['rock', 'ambient'], rock, table).moods, {...table.moodsOf('rock'), ...table.moodsOf('ambient')});
+    expect(tasteOf(['pop'], pick), containsAll(['pop', 'indie pop']));
+    expect(tasteOf(['pop'], null), ['pop']);
   });
 
   test('a failing query leaves the search without genre names, not broken', () async {

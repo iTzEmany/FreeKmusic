@@ -111,7 +111,7 @@ void main() {
       table[cells[1]] = av != null ? 'av$av' : (proposed == 'Daylist' ? 'avd' : pages[proposed]!);
     }
     // R5, R7, R8 are the subtitle of R6, O17 is part of O14 (F-1627); A13 (player bars) L19 (trash) and O24 (genre sources) are newer than the table.
-    table.removeWhere((id, _) => const {'R5', 'R7', 'R8', 'O17'}.contains(id));
+    table.removeWhere((id, _) => const {'R5', 'R7', 'R8', 'O17', 'O21'}.contains(id));
     table['A13'] = 'av1';
     table['L19'] = 'library';
     table['O24'] = 'online';
@@ -241,7 +241,6 @@ final _android = <String>[
   'L11 library/av4 › offline › Offline: spazio usato',
   'O25 daylist › daylistMeasure › Misura di ritmo e intensità',
   'O20 daylist › daylistSlots › Fasce del giorno',
-  'O21 daylist/avd › daylistMore › Genere e umore',
   'O22 daylist/avd › daylistMore › Ripristina i valori di serie',
   'O1 online › songData › Completa i dati di tutti i brani',
   'O3 online › songData › Completa da solo i brani nuovi',

@@ -10378,42 +10378,6 @@ abstract class AppLocalizations {
   /// **'Tarda notte'**
   String get daylistSlot7;
 
-  /// No description provided for @daylistMoodEnergetic.
-  ///
-  /// In it, this message translates to:
-  /// **'Energico'**
-  String get daylistMoodEnergetic;
-
-  /// No description provided for @daylistMoodCheerful.
-  ///
-  /// In it, this message translates to:
-  /// **'Allegro'**
-  String get daylistMoodCheerful;
-
-  /// No description provided for @daylistMoodCalm.
-  ///
-  /// In it, this message translates to:
-  /// **'Tranquillo'**
-  String get daylistMoodCalm;
-
-  /// No description provided for @daylistMoodRelaxing.
-  ///
-  /// In it, this message translates to:
-  /// **'Rilassante'**
-  String get daylistMoodRelaxing;
-
-  /// No description provided for @daylistMoodMelancholic.
-  ///
-  /// In it, this message translates to:
-  /// **'Malinconico'**
-  String get daylistMoodMelancholic;
-
-  /// No description provided for @daylistMoodFocus.
-  ///
-  /// In it, this message translates to:
-  /// **'Concentrazione'**
-  String get daylistMoodFocus;
-
   /// No description provided for @daylistTitle.
   ///
   /// In it, this message translates to:
@@ -10471,7 +10435,7 @@ abstract class AppLocalizations {
   /// No description provided for @daylistIntro.
   ///
   /// In it, this message translates to:
-  /// **'Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne generi e umori.'**
+  /// **'Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne i generi.'**
   String get daylistIntro;
 
   /// No description provided for @daylistSummaryPage.
@@ -10516,18 +10480,6 @@ abstract class AppLocalizations {
   /// **'{name}, spento'**
   String daylistSwitchOff(Object name);
 
-  /// No description provided for @daylistMoodTable.
-  ///
-  /// In it, this message translates to:
-  /// **'Genere e umore'**
-  String get daylistMoodTable;
-
-  /// No description provided for @daylistMoodTableSub.
-  ///
-  /// In it, this message translates to:
-  /// **'Come ogni genere si lega agli umori'**
-  String get daylistMoodTableSub;
-
   /// No description provided for @daylistResetAll.
   ///
   /// In it, this message translates to:
@@ -10543,7 +10495,7 @@ abstract class AppLocalizations {
   /// No description provided for @daylistResetBody.
   ///
   /// In it, this message translates to:
-  /// **'Orari, generi, umori e quote di tutte le fasce e la tabella genere e umore tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.'**
+  /// **'Orari, generi, filtri e quote di tutte le fasce tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.'**
   String get daylistResetBody;
 
   /// No description provided for @daylistResetGo.
@@ -10597,7 +10549,7 @@ abstract class AppLocalizations {
   /// No description provided for @daylistPrefer.
   ///
   /// In it, this message translates to:
-  /// **'Generi da preferire'**
+  /// **'Generi'**
   String get daylistPrefer;
 
   /// No description provided for @daylistAvoid.
@@ -10642,12 +10594,6 @@ abstract class AppLocalizations {
   /// **'{genre}, da evitare, tocca per rimuovere'**
   String daylistRemoveAvoid(Object genre);
 
-  /// No description provided for @daylistMoods.
-  ///
-  /// In it, this message translates to:
-  /// **'Umori'**
-  String get daylistMoods;
-
   /// No description provided for @daylistShare.
   ///
   /// In it, this message translates to:
@@ -10671,48 +10617,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riporta questa fascia ai valori di serie'**
   String get daylistResetSlot;
-
-  /// No description provided for @daylistMoodHelp.
-  ///
-  /// In it, this message translates to:
-  /// **'Gli umori di ogni genere. Servono a scegliere i brani delle fasce con un certo umore.'**
-  String get daylistMoodHelp;
-
-  /// No description provided for @daylistGenreSearch.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerca un genere'**
-  String get daylistGenreSearch;
-
-  /// No description provided for @daylistGenreCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{n} di {total} generi'**
-  String daylistGenreCount(Object n, Object total);
-
-  /// No description provided for @daylistNoMood.
-  ///
-  /// In it, this message translates to:
-  /// **'nessun umore'**
-  String get daylistNoMood;
-
-  /// No description provided for @daylistMoodCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 umore} other{{count} umori}}'**
-  String daylistMoodCount(num count);
-
-  /// No description provided for @daylistNoGenre.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun genere con «{query}». I generi nuovi della libreria compaiono qui senza umore.'**
-  String daylistNoGenre(Object query);
-
-  /// No description provided for @daylistGenreMoodLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'{genre}, {mood}'**
-  String daylistGenreMoodLabel(Object genre, Object mood);
 
   /// No description provided for @romanization.
   ///
@@ -17104,12 +17008,6 @@ abstract class AppLocalizations {
   /// **'playlist del giorno mattina sera'**
   String get settingsKwO20;
 
-  /// No description provided for @settingsKwO21.
-  ///
-  /// In it, this message translates to:
-  /// **'umore generi tabella'**
-  String get settingsKwO21;
-
   /// No description provided for @settingsKwO22.
   ///
   /// In it, this message translates to:
@@ -19216,18 +19114,6 @@ abstract class AppLocalizations {
   /// **'«{name}» esiste già. Per metterli insieme usa «Unisci».'**
   String genreRenameTaken(String name);
 
-  /// No description provided for @daylistMoodInherited.
-  ///
-  /// In it, this message translates to:
-  /// **'Ereditati da {genre}'**
-  String daylistMoodInherited(String genre);
-
-  /// No description provided for @daylistMoodRestore.
-  ///
-  /// In it, this message translates to:
-  /// **'Valori di serie'**
-  String get daylistMoodRestore;
-
   /// No description provided for @importHaveFile.
   ///
   /// In it, this message translates to:
@@ -19363,7 +19249,7 @@ abstract class AppLocalizations {
   /// No description provided for @daylistFewHelp.
   ///
   /// In it, this message translates to:
-  /// **'Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o gli umori di questa fascia.'**
+  /// **'Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o i filtri di questa fascia.'**
   String daylistFewHelp(int count);
 
   /// No description provided for @devicesReady.
@@ -20103,6 +19989,270 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'bpm ritmo intensità misurare'**
   String get settingsKwO25;
+
+  /// No description provided for @daylistPreferHint.
+  ///
+  /// In it, this message translates to:
+  /// **'uno basta'**
+  String get daylistPreferHint;
+
+  /// No description provided for @daylistAvoidChip.
+  ///
+  /// In it, this message translates to:
+  /// **'Evita'**
+  String get daylistAvoidChip;
+
+  /// No description provided for @daylistTempo.
+  ///
+  /// In it, this message translates to:
+  /// **'Ritmo'**
+  String get daylistTempo;
+
+  /// No description provided for @daylistTempoHint.
+  ///
+  /// In it, this message translates to:
+  /// **'battiti al minuto'**
+  String get daylistTempoHint;
+
+  /// No description provided for @daylistBpmSlow.
+  ///
+  /// In it, this message translates to:
+  /// **'Lento'**
+  String get daylistBpmSlow;
+
+  /// No description provided for @daylistBpmMedium.
+  ///
+  /// In it, this message translates to:
+  /// **'Medio'**
+  String get daylistBpmMedium;
+
+  /// No description provided for @daylistBpmFast.
+  ///
+  /// In it, this message translates to:
+  /// **'Veloce'**
+  String get daylistBpmFast;
+
+  /// No description provided for @daylistBpmAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get daylistBpmAll;
+
+  /// No description provided for @daylistBpmUpTo.
+  ///
+  /// In it, this message translates to:
+  /// **'fino a {max} BPM'**
+  String daylistBpmUpTo(int max);
+
+  /// No description provided for @daylistBpmFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'da {min} BPM'**
+  String daylistBpmFrom(int min);
+
+  /// No description provided for @daylistBpmLowEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'{value} o meno'**
+  String daylistBpmLowEnd(int value);
+
+  /// No description provided for @daylistBpmHighEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'{value} o più'**
+  String daylistBpmHighEnd(int value);
+
+  /// No description provided for @daylistBpmMinHandle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ritmo minimo'**
+  String get daylistBpmMinHandle;
+
+  /// No description provided for @daylistBpmMaxHandle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ritmo massimo'**
+  String get daylistBpmMaxHandle;
+
+  /// No description provided for @daylistBpmNoLimit.
+  ///
+  /// In it, this message translates to:
+  /// **'nessun limite'**
+  String get daylistBpmNoLimit;
+
+  /// No description provided for @daylistIntensityHint.
+  ///
+  /// In it, this message translates to:
+  /// **'anche più di una'**
+  String get daylistIntensityHint;
+
+  /// No description provided for @daylistEra.
+  ///
+  /// In it, this message translates to:
+  /// **'Epoca'**
+  String get daylistEra;
+
+  /// No description provided for @daylistLyricsLanguage.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua del testo'**
+  String get daylistLyricsLanguage;
+
+  /// No description provided for @daylistIncludeBpm.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Includi i brani senza BPM} one{Includi il brano senza BPM} other{Includi i {count} brani senza BPM}}'**
+  String daylistIncludeBpm(int count);
+
+  /// No description provided for @daylistIncludeLevel.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Includi i brani senza intensità} one{Includi il brano senza intensità} other{Includi i {count} brani senza intensità}}'**
+  String daylistIncludeLevel(int count);
+
+  /// No description provided for @daylistIncludeYear.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Includi i brani senza anno} one{Includi il brano senza anno} other{Includi i {count} brani senza anno}}'**
+  String daylistIncludeYear(int count);
+
+  /// No description provided for @daylistIncludeVoice.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Includi i brani senza dato sulla voce} one{Includi il brano senza dato sulla voce} other{Includi i {count} brani senza dato sulla voce}}'**
+  String daylistIncludeVoice(int count);
+
+  /// No description provided for @daylistIncludeLang.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Includi i brani senza lingua} one{Includi il brano senza lingua} other{Includi i {count} brani senza lingua}}'**
+  String daylistIncludeLang(int count);
+
+  /// No description provided for @daylistDatum.
+  ///
+  /// In it, this message translates to:
+  /// **'{filter, select, tempo{BPM} intensity{intensità} era{anno} voice{dato sulla voce} other{lingua}}'**
+  String daylistDatum(String filter);
+
+  /// No description provided for @daylistMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'+ {count} senza {what}'**
+  String daylistMissing(int count, String what);
+
+  /// No description provided for @daylistIncluded.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{compreso 1 senza {what}} other{compresi {count} senza {what}}}'**
+  String daylistIncluded(int count, String what);
+
+  /// No description provided for @daylistNoneMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'nessuno escluso per dati mancanti'**
+  String get daylistNoneMissing;
+
+  /// No description provided for @daylistSuitable.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{brano adatto} other{brani adatti}}'**
+  String daylistSuitable(int count);
+
+  /// No description provided for @daylistSuitableOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'apri l’elenco'**
+  String get daylistSuitableOpen;
+
+  /// No description provided for @daylistTooFewNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Troppo pochi: ne servono {min}, la daylist non si crea.'**
+  String daylistTooFewNow(int min);
+
+  /// No description provided for @daylistOneNotEnough.
+  ///
+  /// In it, this message translates to:
+  /// **'Togliere un solo filtro non basta.'**
+  String get daylistOneNotEnough;
+
+  /// No description provided for @daylistFilterName.
+  ///
+  /// In it, this message translates to:
+  /// **'{filter, select, tempo{Ritmo} intensity{Intensità} era{Epoca} voice{Voce} other{Lingua}}'**
+  String daylistFilterName(String filter);
+
+  /// No description provided for @daylistWithout.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza {name}: {count}'**
+  String daylistWithout(String name, int count);
+
+  /// No description provided for @daylistDrop.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli'**
+  String get daylistDrop;
+
+  /// No description provided for @daylistMeasured.
+  ///
+  /// In it, this message translates to:
+  /// **'Misurati {done} di {total}'**
+  String daylistMeasured(int done, int total);
+
+  /// No description provided for @daylistCopy.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia da un’altra fascia'**
+  String get daylistCopy;
+
+  /// No description provided for @daylistCopyNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituisce generi, evitati e filtri di {slot}. Orario, quota e acceso restano.'**
+  String daylistCopyNote(String slot);
+
+  /// No description provided for @daylistCopyOff.
+  ///
+  /// In it, this message translates to:
+  /// **'fascia spenta'**
+  String get daylistCopyOff;
+
+  /// No description provided for @daylistAllGenres.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i generi'**
+  String get daylistAllGenres;
+
+  /// No description provided for @daylistFilterIntensity.
+  ///
+  /// In it, this message translates to:
+  /// **'intensità {list}'**
+  String daylistFilterIntensity(String list);
+
+  /// No description provided for @daylistFilterEra.
+  ///
+  /// In it, this message translates to:
+  /// **'anni {list}'**
+  String daylistFilterEra(String list);
+
+  /// No description provided for @daylistAnd.
+  ///
+  /// In it, this message translates to:
+  /// **'{head} e {last}'**
+  String daylistAnd(String head, String last);
+
+  /// No description provided for @daylistNoSuitable.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano adatto'**
+  String get daylistNoSuitable;
+
+  /// No description provided for @daylistNoSuitableHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Allarga i filtri o i generi della fascia.'**
+  String get daylistNoSuitableHelp;
 }
 
 class _AppLocalizationsDelegate

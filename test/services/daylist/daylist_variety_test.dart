@@ -3,8 +3,9 @@
 import 'dart:math';
 
 import 'package:codecore/core/daylist/daylist_slots.dart';
-import 'package:codecore/core/daylist/mood_table.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
+import 'package:codecore/services/online/catalog/ytm_radio_parser.dart';
+import 'package:codecore/services/shuffle_plus/suggestion_pool.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'daylist_builder_test.dart' show cand, track;
@@ -14,26 +15,20 @@ const _genres = ['lo-fi', 'jazz', 'soul'];
 const _seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const _maxOverlap = 0.30;
 
-// Same data as the characterization test: tracks 1..90 with 91-i plays at
-// night (graded); 200..209 are metal (avoided).
+// Tracks 1..90 pass the slot; 200..209 are metal (avoided).
 final _lib = [
   for (var i = 1; i <= 90; i++) track(i, _genres[i % 3]),
   for (var i = 200; i < 210; i++) track(i, 'metal'),
 ];
 
-List<DaylistPlay> _plays({Set<int> extra = const {}}) => [
-  for (var i = 1; i <= 90; i++)
-    for (var k = 0; k < 91 - i + (extra.contains(i) ? 1 : 0); k++)
-      (trackId: i, playedAt: DateTime(2026, 11, 1, 23)),
-  for (var i = 200; i < 210; i++)
-    for (var k = 0; k < 200; k++)
-      (trackId: i, playedAt: DateTime(2026, 11, 1, 23)),
-];
-
 DaylistSuggest _fake() => (seeds, want, accept, inQueue) async* {
   var n = 0;
   for (var i = 0; i < 100 && n < want; i++) {
-    final c = cand('s$i', seeds[i % seeds.length].artist!);
+    final c = SuggestionCandidate(
+      cand('s$i', 'New $i').result,
+      seeds[i % seeds.length].title,
+      RadioKind.song,
+    );
     if (inQueue(c.result.id) || !accept(c)) continue;
     n++;
     yield c;
@@ -43,17 +38,14 @@ DaylistSuggest _fake() => (seeds, want, accept, inQueue) async* {
 Future<Set<int>> _daylist(
   int seed, {
   List<Set<int>> recent = const [],
-  Set<int> listened = const {},
   bool suggest = true,
 }) async {
   final r = await DaylistBuilder().build(
     DaylistInputs(
       config: DaylistConfig.defaults(),
-      moods: MoodTable.defaults(),
       now: () => _night,
       random: Random(seed),
       library: _lib,
-      plays: _plays(extra: listened),
       suggest: suggest ? _fake() : null,
       recent: recent,
     ),
@@ -75,22 +67,13 @@ void main() {
     }
   });
 
-  test('after listening to the first (+1 play each) the second stays under 30%', () async {
-    for (final seed in _seeds) {
-      final a = await _daylist(seed);
-      final b = await _daylist(seed + 100, recent: [a], listened: a);
-      expect(_overlap(a, b), lessThanOrEqualTo(_maxOverlap), reason: 'seed $seed');
-    }
-  });
-
   // Without suggestions the 90 songs fill all 50 places: 20% is the least possible (seen at 32-46% on a phone).
   for (final suggest in [true, false]) {
   test('a chain of 8 daylists with 5 kept sets: every step under 30%, ${suggest ? 'with' : 'without'} suggestions', () async {
     for (final seed in _seeds) {
       final recent = <Set<int>>[];
-      var listened = <int>{};
       for (var step = 0; step < 8; step++) {
-        final d = await _daylist(seed * 1000 + step, recent: recent, listened: listened, suggest: suggest);
+        final d = await _daylist(seed * 1000 + step, recent: recent, suggest: suggest);
         if (recent.isNotEmpty) {
           expect(
             _overlap(recent.first, d),
@@ -100,7 +83,6 @@ void main() {
         }
         recent.insert(0, d);
         if (recent.length > 5) recent.removeLast();
-        listened = {...listened, ...d};
       }
     }
   });

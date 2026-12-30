@@ -282,3 +282,4 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - Un testo segnaposto di NetEase per i brani strumentali («纯音乐，请欣赏») conta come testo: il brano risulta cantato. Non controllato su una risposta vera.
 - Riempitivi come «da da dum» possono aggiungere il portoghese come seconda lingua.
 - Ripristinare i tag da una copia, o sostituire il file fuori dall’app prima di una scansione, può tenere buona la misura di un audio diverso.
+- Titoli fatti solo di simboli («+», «÷») dello stesso artista contano come un brano solo nella Daylist (fase 282, c'era già prima).

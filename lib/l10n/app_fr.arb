@@ -3434,12 +3434,6 @@
   "daylistSlot5": "Fin de soirée",
   "daylistSlot6": "Nuit",
   "daylistSlot7": "Nuit profonde",
-  "daylistMoodEnergetic": "Énergique",
-  "daylistMoodCheerful": "Joyeux",
-  "daylistMoodCalm": "Calme",
-  "daylistMoodRelaxing": "Relaxant",
-  "daylistMoodMelancholic": "Mélancolique",
-  "daylistMoodFocus": "Concentration",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, maintenant",
   "daylistCardLabel": "Daylist : {name}. {count, plural, =0{0 titres} one{1 titre} other{{count} titres}}. Mise à jour à {time}",
@@ -3449,7 +3443,7 @@
   "daylistSuggestedCount": "{count, plural, =0{0 suggestions} one{1 suggestion} other{{count} suggestions}} de YouTube Music",
   "daylistSettingsOpen": "Réglages de la daylist",
   "settingsPageDaylist": "Daylist",
-  "daylistIntro": "Une playlist de 50 titres qui change à chaque moment de la journée. Touche un moment pour choisir ses genres et ses ambiances.",
+  "daylistIntro": "Une playlist de 50 titres qui change à chaque moment de la journée. Touche un moment pour choisir ses genres.",
   "daylistSummaryPage": "{count, plural, =0{0 moments actifs} one{1 moment actif} other{{count} moments actifs}}",
   "daylistSlotSummary": "{genres}, part {percent}%",
   "daylistSlotOff": "Éteinte",
@@ -3457,11 +3451,9 @@
   "daylistSlotRowLabel": "{name}, {time}, {summary}",
   "daylistSwitchOn": "{name}, active",
   "daylistSwitchOff": "{name}, inactive",
-  "daylistMoodTable": "Genre et ambiance",
-  "daylistMoodTableSub": "Comment chaque genre se lie aux ambiances",
   "daylistResetAll": "Rétablir les valeurs par défaut",
   "daylistResetTitle": "Tout rétablir ?",
-  "daylistResetBody": "Horaires, genres, ambiances et parts de tous les moments, ainsi que la table genre et ambiance, reviennent aux valeurs par défaut. Les daylists déjà créées restent jusqu’au prochain changement.",
+  "daylistResetBody": "Horaires, genres, filtres et parts de tous les moments reviennent aux valeurs par défaut. Les daylists déjà créées restent jusqu’au prochain changement.",
   "daylistResetGo": "Rétablir",
   "daylistSlotSwitch": "Daylist à ce moment",
   "daylistRegenAt": "Régénérée à {time}",
@@ -3470,7 +3462,7 @@
   "daylistEndsAt": "Finit à {time}",
   "daylistEarlier": "Une heure plus tôt",
   "daylistLater": "Une heure plus tard",
-  "daylistPrefer": "Genres à privilégier",
+  "daylistPrefer": "Genres",
   "daylistAvoid": "Genres à éviter",
   "daylistAdd": "Ajouter",
   "daylistAddPrefer": "Ajouter un genre à privilégier",
@@ -3478,18 +3470,10 @@
   "daylistAddNamed": "Ajouter {genre}",
   "daylistRemovePrefer": "{genre}, à privilégier, touche pour retirer",
   "daylistRemoveAvoid": "{genre}, à éviter, touche pour retirer",
-  "daylistMoods": "Ambiances",
   "daylistShare": "Part de suggestions en ligne",
   "daylistShareFrom": "Suggérés par YouTube Music",
   "daylistShareSplit": "{own} à moi + {suggested} suggérés",
   "daylistResetSlot": "Rétablir ce moment aux valeurs par défaut",
-  "daylistMoodHelp": "Les ambiances de chaque genre. Elles servent à choisir les titres des moments avec une certaine ambiance.",
-  "daylistGenreSearch": "Chercher un genre",
-  "daylistGenreCount": "{n} genres sur {total}",
-  "daylistNoMood": "aucune ambiance",
-  "daylistMoodCount": "{count, plural, =0{0 ambiances} one{1 ambiance} other{{count} ambiances}}",
-  "daylistNoGenre": "Aucun genre avec « {query} ». Les nouveaux genres de la bibliothèque apparaissent ici sans ambiance.",
-  "daylistGenreMoodLabel": "{genre}, {mood}",
   "romanization": "Translittération",
   "romanizationEdit": "Modifier la translittération",
   "romanizationDelete": "Supprimer la translittération",
@@ -6168,7 +6152,6 @@
   "settingsKwO18": "bande passante ralentir ko/s",
   "settingsKwO19": "effacer recherches résultats enregistrés",
   "settingsKwO20": "playlist du jour matin soir",
-  "settingsKwO21": "humeur genres tableau",
   "settingsKwO22": "réinitialiser daylist",
   "settingsKwO23": "traduction chinois karaoké modèles traduire",
   "settingsKwN1": "4g 5g wifi économie de données giga trafic",
@@ -7001,15 +6984,6 @@
       }
     }
   },
-  "daylistMoodInherited": "Hérités de {genre}",
-  "@daylistMoodInherited": {
-    "placeholders": {
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
-  "daylistMoodRestore": "Valeurs par défaut",
   "importHaveFile": "Vous avez déjà le fichier ?",
   "importFormats": "CSV d’Exportify, TuneMyMusic, Soundiiz ou Last.fm, playlists M3U, M3U8 ou XSPF, ou le ZIP avec toutes les playlists.",
   "importReading": "Lecture du fichier…",
@@ -7077,7 +7051,7 @@
       }
     }
   },
-  "daylistFewHelp": "La bibliothèque en compte moins de {count} adaptés. Changez les genres ou les humeurs de cette tranche.",
+  "daylistFewHelp": "La bibliothèque en compte moins de {count} adaptés. Changez les genres ou les filtres de cette tranche.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {
@@ -7696,5 +7670,211 @@
       }
     }
   },
-  "settingsKwO25": "bpm tempo intensité mesurer"
+  "settingsKwO25": "bpm tempo intensité mesurer",
+  "daylistPreferHint": "un seul suffit",
+  "daylistAvoidChip": "Éviter",
+  "daylistTempo": "Rythme",
+  "daylistTempoHint": "battements par minute",
+  "daylistBpmSlow": "Lent",
+  "daylistBpmMedium": "Moyen",
+  "daylistBpmFast": "Rapide",
+  "daylistBpmAll": "Tous",
+  "daylistBpmUpTo": "jusqu’à {max} BPM",
+  "@daylistBpmUpTo": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmFrom": "à partir de {min} BPM",
+  "@daylistBpmFrom": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmLowEnd": "{value} ou moins",
+  "@daylistBpmLowEnd": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmHighEnd": "{value} ou plus",
+  "@daylistBpmHighEnd": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmMinHandle": "Rythme minimal",
+  "daylistBpmMaxHandle": "Rythme maximal",
+  "daylistBpmNoLimit": "sans limite",
+  "daylistIntensityHint": "une ou plusieurs",
+  "daylistEra": "Époque",
+  "daylistLyricsLanguage": "Langue des paroles",
+  "daylistIncludeBpm": "{count, plural, =0{Inclure les titres sans BPM} one{Inclure le titre sans BPM} other{Inclure les {count} titres sans BPM}}",
+  "@daylistIncludeBpm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeLevel": "{count, plural, =0{Inclure les titres sans intensité} one{Inclure le titre sans intensité} other{Inclure les {count} titres sans intensité}}",
+  "@daylistIncludeLevel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeYear": "{count, plural, =0{Inclure les titres sans année} one{Inclure le titre sans année} other{Inclure les {count} titres sans année}}",
+  "@daylistIncludeYear": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeVoice": "{count, plural, =0{Inclure les titres sans information sur la voix} one{Inclure le titre sans information sur la voix} other{Inclure les {count} titres sans information sur la voix}}",
+  "@daylistIncludeVoice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeLang": "{count, plural, =0{Inclure les titres sans langue} one{Inclure le titre sans langue} other{Inclure les {count} titres sans langue}}",
+  "@daylistIncludeLang": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensité} era{année} voice{information sur la voix} other{langue}}",
+  "@daylistDatum": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistMissing": "+ {count} sans {what}",
+  "@daylistMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistIncluded": "{count, plural, one{1 sans {what} inclus} other{{count} sans {what} inclus}}",
+  "@daylistIncluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistNoneMissing": "aucun exclu pour données manquantes",
+  "daylistSuitable": "{count, plural, one{titre adapté} other{titres adaptés}}",
+  "@daylistSuitable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistSuitableOpen": "ouvrir la liste",
+  "daylistTooFewNow": "Trop peu : il en faut {min}, la daylist n’est pas créée.",
+  "@daylistTooFewNow": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistOneNotEnough": "Retirer un seul filtre ne suffit pas.",
+  "daylistFilterName": "{filter, select, tempo{Rythme} intensity{Intensité} era{Époque} voice{Voix} other{Langue}}",
+  "@daylistFilterName": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistWithout": "Sans {name} : {count}",
+  "@daylistWithout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistDrop": "Retirer",
+  "daylistMeasured": "{done} sur {total} mesurés",
+  "@daylistMeasured": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistCopy": "Copier d’une autre plage",
+  "daylistCopyNote": "Remplace les genres, les genres évités et les filtres de {slot}. L’heure, la part et l’activation restent.",
+  "@daylistCopyNote": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistCopyOff": "désactivée",
+  "daylistAllGenres": "Tous les genres",
+  "daylistFilterIntensity": "intensité {list}",
+  "@daylistFilterIntensity": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistFilterEra": "années {list}",
+  "@daylistFilterEra": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistAnd": "{head} et {last}",
+  "@daylistAnd": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistNoSuitable": "Aucun titre adapté",
+  "daylistNoSuitableHelp": "Élargissez les filtres ou les genres de la plage."
 }

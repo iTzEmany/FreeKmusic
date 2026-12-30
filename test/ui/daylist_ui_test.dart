@@ -7,8 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData, Provider
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
+import 'package:codecore/core/daylist/daylist_filters.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
-import 'package:codecore/core/daylist/mood_table.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart'
     show SuggestionCandidate;
@@ -111,7 +111,7 @@ class _FakeSuggest implements SuggestionActions {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-DaylistState _state(List<Track> tracks, {bool tooFew = false, int slot = 5}) =>
+DaylistState _state(List<Track> tracks, {bool tooFew = false, int slot = 5, DaylistFilters filters = const DaylistFilters()}) =>
     DaylistState(
       result: DaylistResult(
         slotIndex: slot,
@@ -119,7 +119,7 @@ DaylistState _state(List<Track> tracks, {bool tooFew = false, int slot = 5}) =>
         genres: const ['lo-fi', 'jazz', 'soul'],
         tooFew: tooFew,
       ),
-      slot: DaylistConfig.defaults().slots[slot],
+      slot: DaylistConfig.defaults().slots[slot].copyWith(filters: filters),
       slotIndex: slot,
       nextChange: DateTime(2026, 11, 9, 0),
     );
@@ -263,6 +263,20 @@ void main() {
     },
   );
 
+  testWidgets('R-418: the filters of the daylist on screen under the title, nothing without', (tester) async {
+    for (final (filters, text) in const [
+      (DaylistFilters(bpmMax: 120, sung: false), 'fino a 120 BPM · strumentale'),
+      (DaylistFilters(bpmMin: 120), 'da 120 BPM'),
+    ]) {
+      await pump(tester, const DaylistScreen(), (rows) => _state(rows, filters: filters));
+      expect(find.textContaining(text), findsOneWidget);
+      await h.dispose(tester);
+    }
+    await pump(tester, const DaylistScreen(), _state);
+    expect(find.textContaining('BPM'), findsNothing);
+    await h.dispose(tester);
+  });
+
   testWidgets(
     'screen: a suggested row has a clean label and a menu with Non mi piace',
     (tester) async {
@@ -393,71 +407,6 @@ void main() {
       await h.dispose(tester);
     });
 
-    testWidgets('mood table: search filters and a mood chip is saved', (
-      tester,
-    ) async {
-      await open(tester);
-      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Genere e umore'));
-      await tester.pumpAndSettle();
-      expect(find.text('17 di 17 generi'), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const ValueKey('daylist-genre-search')),
-        'jaz',
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('1 di 17 generi'), findsOneWidget);
-      await tester.tap(
-        find.byKey(const ValueKey('daylist-genre-jazz-energetic')),
-      );
-      await tester.pumpAndSettle();
-      expect(h.store.readMoodTable().moodsOf('jazz'), contains(Mood.energetic));
-      await h.dispose(tester);
-    });
-
-    testWidgets('mood table: a chip is a button TalkBack reads and toggles', (tester) async {
-      final handle = tester.ensureSemantics();
-      await open(tester);
-      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Genere e umore'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('daylist-genre-search')), 'jaz');
-      await tester.pumpAndSettle();
-      final chip = find.semantics.byLabel('Jazz, Energico');
-      expect(chip, findsOne);
-      expect(chip.evaluate().single, isSemantics(isButton: true, isSelected: false, hasTapAction: true));
-      tester.semantics.tap(chip);
-      await tester.pumpAndSettle();
-      expect(chip.evaluate().single, isSemantics(isSelected: true));
-      expect(h.store.readMoodTable().moodsOf('jazz'), contains(Mood.energetic));
-      handle.dispose();
-      await h.dispose(tester);
-    });
-
-    testWidgets('mood table: a style inherits its genre until it has its own moods', (tester) async {
-      await open(tester);
-      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Genere e umore'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('daylist-genre-search')), 'cool jazz');
-      await tester.pumpAndSettle();
-      expect(find.text('Ereditati da Jazz'), findsOneWidget);
-      expect(find.byKey(const ValueKey('daylist-genre-jazz.swing-calm')), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('daylist-genre-jazz.cool-calm')));
-      await tester.pumpAndSettle();
-      expect(find.text('Ereditati da Jazz'), findsNothing);
-      expect(h.store.readMoodTable().moodsOf('cool jazz'), contains(Mood.calm));
-      expect(h.store.readMoodTable().moodsOf('jazz'), isNot(contains(Mood.calm)));
-      await tester.tap(find.byKey(const ValueKey('daylist-genre-jazz.cool-restore')));
-      await tester.pumpAndSettle();
-      expect(find.text('Ereditati da Jazz'), findsOneWidget);
-      expect(h.store.readMoodTable().knows('cool jazz'), isFalse);
-      await h.dispose(tester);
-    });
-
     testWidgets('slot editor: the picker opens a big genre on its styles; an old saved choice keeps a name', (tester) async {
       await open(tester);
       await tester.tap(find.byKey(const ValueKey('daylist-slot-5')));
@@ -469,9 +418,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('daylist-add-prefer')));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Rock'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Rock'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Grunge'), 100, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Grunge'));
       await tester.pumpAndSettle();
       expect(h.store.readDaylistConfig().slots[5].prefer, {'lo-fi', 'jazz', 'soul', 'grunge'});

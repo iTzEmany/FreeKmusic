@@ -33,11 +33,10 @@ List<DaylistGenre> daylistGenreTree(AppLocalizations l, Map<String, GenreRule> r
 
 /// One big genre that opens on its styles, with the sign of its Libreria tile.
 class DaylistGenreAccordion extends StatelessWidget {
-  const DaylistGenreAccordion(this.genre, {super.key, required this.children, this.open = false});
+  const DaylistGenreAccordion(this.genre, {super.key, required this.children});
 
   final DaylistGenre genre;
   final List<Widget> children;
-  final bool open;
 
   @override
   Widget build(BuildContext context) => ExpansionTile(
@@ -46,7 +45,6 @@ class DaylistGenreAccordion extends StatelessWidget {
     subtitle: genre.styles.isEmpty
         ? null
         : Text(genre.styles.map((s) => s.name).join(', '), maxLines: 1, overflow: TextOverflow.ellipsis),
-    initiallyExpanded: open,
     expandedCrossAxisAlignment: CrossAxisAlignment.start,
     children: children,
   );

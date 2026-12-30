@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../app_log.dart';
-import 'mood_table.dart';
+import 'daylist_filters.dart';
 
 /// One of the 8 parts of the day (D-433, D-443). Index = position in
 /// [DaylistConfig.slots]; names come from the UI by index (0 mattina presto,
@@ -14,7 +14,7 @@ class DaylistSlot {
     required this.sharePercent,
     this.prefer = const {},
     this.avoid = const {},
-    this.moods = const {},
+    this.filters = const DaylistFilters(),
   });
 
   /// First hour (0-23) of the slot; it ends where the next one starts.
@@ -26,7 +26,7 @@ class DaylistSlot {
 
   /// Genres to prefer and to avoid, as the user wrote them.
   final Set<String> prefer, avoid;
-  final Set<Mood> moods;
+  final DaylistFilters filters;
 
   DaylistSlot copyWith({
     int? startHour,
@@ -34,14 +34,14 @@ class DaylistSlot {
     int? sharePercent,
     Set<String>? prefer,
     Set<String>? avoid,
-    Set<Mood>? moods,
+    DaylistFilters? filters,
   }) => DaylistSlot(
     startHour: startHour ?? this.startHour,
     enabled: enabled ?? this.enabled,
     sharePercent: sharePercent ?? this.sharePercent,
     prefer: prefer ?? this.prefer,
     avoid: avoid ?? this.avoid,
-    moods: moods ?? this.moods,
+    filters: filters ?? this.filters,
   );
 
   Map<String, Object?> toJson() => {
@@ -50,8 +50,28 @@ class DaylistSlot {
     'share': sharePercent,
     'prefer': prefer.toList(),
     'avoid': avoid.toList(),
-    'moods': [for (final m in moods) m.name],
+    'filters': filters.toJson(),
   };
+
+  @override
+  bool operator ==(Object other) =>
+      other is DaylistSlot &&
+      other.startHour == startHour &&
+      other.enabled == enabled &&
+      other.sharePercent == sharePercent &&
+      sameSet(other.prefer, prefer) &&
+      sameSet(other.avoid, avoid) &&
+      other.filters == filters;
+
+  @override
+  int get hashCode => Object.hash(
+    startHour,
+    enabled,
+    sharePercent,
+    Object.hashAllUnordered(prefer),
+    Object.hashAllUnordered(avoid),
+    filters,
+  );
 }
 
 /// The 8 slots, each ending where the next begins (cyclic). Immutable; only
@@ -63,7 +83,7 @@ class DaylistConfig {
 
   static const slotCount = 8;
 
-  /// Slots as shipped (D-443; genres and moods from the mockup).
+  /// Slots as shipped (D-443; genres from the mockup).
   factory DaylistConfig.defaults() => DaylistConfig(const [
     DaylistSlot(
       startHour: 5,
@@ -71,21 +91,18 @@ class DaylistConfig {
       sharePercent: 25,
       prefer: {'folk', 'cantautorato', 'jazz'},
       avoid: {'metal', 'punk'},
-      moods: {Mood.calm, Mood.relaxing},
     ),
     DaylistSlot(
       startHour: 9,
       enabled: true,
       sharePercent: 30,
       prefer: {'indie', 'pop', 'funk'},
-      moods: {Mood.cheerful, Mood.energetic},
     ),
     DaylistSlot(
       startHour: 13,
       enabled: true,
       sharePercent: 30,
       prefer: {'rock', 'blues', 'soul'},
-      moods: {Mood.energetic, Mood.focus},
     ),
     DaylistSlot(
       startHour: 16,
@@ -93,14 +110,12 @@ class DaylistConfig {
       sharePercent: 30,
       prefer: {'cantautorato', 'pop', 'folk'},
       avoid: {'metal'},
-      moods: {Mood.cheerful, Mood.calm},
     ),
     DaylistSlot(
       startHour: 19,
       enabled: true,
       sharePercent: 30,
       prefer: {'funk', 'soul', 'indie'},
-      moods: {Mood.cheerful, Mood.relaxing},
     ),
     DaylistSlot(
       startHour: 22,
@@ -108,21 +123,18 @@ class DaylistConfig {
       sharePercent: 30,
       prefer: {'lo-fi', 'jazz', 'soul'},
       avoid: {'metal', 'punk'},
-      moods: {Mood.relaxing, Mood.calm, Mood.focus},
     ),
     DaylistSlot(
       startHour: 0,
       enabled: false,
       sharePercent: 20,
       prefer: {'ambient', 'elettronica'},
-      moods: {Mood.relaxing, Mood.calm},
     ),
     DaylistSlot(
       startHour: 3,
       enabled: false,
       sharePercent: 20,
       prefer: {'classica', 'ambient'},
-      moods: {Mood.calm, Mood.relaxing},
     ),
   ]);
 
@@ -227,7 +239,6 @@ class DaylistConfig {
     Set<String>? strs(Object? v) =>
         v is List ? {for (final s in v) '$s'} : null;
     final start = j['start'], on = j['on'], share = j['share'];
-    final moods = strs(j['moods']);
     return DaylistSlot(
       startHour: start is int && start >= 0 && start <= 23
           ? start
@@ -236,13 +247,8 @@ class DaylistConfig {
       sharePercent: share is int ? share.clamp(0, 100) : d.sharePercent,
       prefer: strs(j['prefer']) ?? d.prefer,
       avoid: strs(j['avoid']) ?? d.avoid,
-      moods: moods == null
-          ? d.moods
-          : {
-              for (final n in moods)
-                for (final m in Mood.values)
-                  if (m.name == n) m,
-            },
+      // The «moods» key of older saves is ignored.
+      filters: DaylistFilters.fromJson(j['filters']),
     );
   }
 }

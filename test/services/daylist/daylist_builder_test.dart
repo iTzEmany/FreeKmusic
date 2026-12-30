@@ -1,10 +1,8 @@
 import 'dart:math';
 
 import 'package:codecore/data/db/app_database.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:codecore/services/daylist/daylist_builder.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
-import 'package:codecore/core/daylist/mood_table.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/catalog/ytm_radio_parser.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart';
@@ -52,7 +50,6 @@ const slot = 5;
 
 DaylistInputs inputs(
   List<Track> lib, {
-  List<DaylistPlay> plays = const [],
   DaylistSuggest? suggest,
   DaylistConfig? config,
   DateTime? at,
@@ -64,18 +61,12 @@ DaylistInputs inputs(
   recent: recent,
   genresOf: genresOf,
   config: config ?? DaylistConfig.defaults(),
-  moods: MoodTable.defaults(),
   now: () => at ?? night,
   random: Random(seed),
   library: lib,
-  plays: plays,
   suggest: suggest,
   genresOfSuggestion: genresOfSuggestion,
 );
-
-List<DaylistPlay> playsOf(Iterable<int> ids, {int hour = 23}) => [
-  for (final i in ids) (trackId: i, playedAt: DateTime(2026, 11, 1, hour)),
-];
 
 void main() {
   final builder = DaylistBuilder();
@@ -89,7 +80,12 @@ void main() {
         seedsSeen.add(seeds);
         var n = 0;
         for (var i = 0; i < available && n < want; i++) {
-          final c = cand('s$i', seeds[i % seeds.length].artist!);
+          // A new artist each time: it takes the genres of its seed.
+          final c = SuggestionCandidate(
+            cand('s$i', 'New $i').result,
+            seeds[i % seeds.length].title,
+            RadioKind.song,
+          );
           if (inQueue(c.result.id) || !accept(c)) continue;
           n++;
           yield c;
@@ -101,7 +97,6 @@ void main() {
     final r = await builder.build(
       inputs(
         lib,
-        plays: playsOf(List.generate(60, (i) => i + 1)),
         suggest: fake(),
       ),
     );
@@ -118,29 +113,16 @@ void main() {
     expect(r.isShort, isFalse);
   });
 
-  test('seeds are the songs most played in the slot hours, not those of other hours', () async {
-    final plays = [
-      ...playsOf([7, 7, 7, 3, 3], hour: 23),
-      ...playsOf([11, 11, 11, 11, 11, 11], hour: 10), // another slot
-    ];
-    await builder.build(inputs(lib, plays: plays, suggest: fake()));
-    final seeds = [for (final s in seedsSeen.first) s.id];
-    expect(seeds.toSet(), {7, 3});
-    expect(seeds, isNot(contains(11)));
-  });
-
   test('avoided genres and genres without taste match are out, also from suggestions', () async {
     final mixed = [
       ...lib,
       for (var i = 200; i < 230; i++) track(i, 'metal'),
       for (var i = 300; i < 310; i++) track(i, 'zouk'),
     ];
-    final plays = playsOf([...List.generate(60, (i) => i + 1), 200, 201, 300]);
     final r = await builder.build(
       inputs(
         mixed,
-        plays: plays,
-        suggest: fake(),
+              suggest: fake(),
         // the radio says every second suggestion is metal
         genresOfSuggestion: (c) =>
             c.result.id.hashCode.isEven ? ['Metal'] : ['jazz'],
@@ -177,7 +159,6 @@ void main() {
       final r = await builder.build(
         inputs(
           l,
-          plays: playsOf([1, 2, 3]),
           suggest: (s, w, accept, q) async* {
             for (final c in offered) {
               if (accept(c)) {
@@ -197,12 +178,11 @@ void main() {
     final c = DaylistConfig.defaults();
     final open = c.withSlot(
       slot,
-      c.slots[slot].copyWith(prefer: {}, avoid: {}, moods: {}),
+      c.slots[slot].copyWith(prefer: {}, avoid: {}),
     );
     final r = await builder.build(
       inputs(
         lib,
-        plays: playsOf([1]),
         config: open,
         suggest: (s, w, accept, q) async* {
           final c = cand('u1', 'Stranger');
@@ -223,7 +203,6 @@ void main() {
     final r = await builder.build(
       inputs(
         withTwin,
-        plays: playsOf([5, 600]),
         suggest: (s, w, accept, q) async* {
           final dupe = cand('d1', 'Band 5', title: 'Song 5');
           expect(accept(dupe), isFalse);
@@ -267,7 +246,6 @@ void main() {
     final r = await builder.build(
       inputs(
         folk,
-        plays: playsOf([1, 2, 3], hour: 6),
         at: DateTime(2026, 11, 9, 6),
         suggest: fake(),
       ),
@@ -281,7 +259,6 @@ void main() {
     final r = await builder.build(
       inputs(
         l,
-        plays: playsOf([1]),
         genresOf: {
           for (var i = 1; i <= 20; i++) i: ['Jazz'],
         },
@@ -290,61 +267,10 @@ void main() {
     expect(r.items.length, 20);
   });
 
-  test(
-    'at least 3 different genres among the own songs when the library has them',
-    () async {
-      final skew = [
-        for (var i = 1; i <= 60; i++) track(i, 'jazz'),
-        track(100, 'lo-fi'),
-        track(101, 'soul'),
-      ];
-      final twice =
-          playsOf(List.generate(60, (i) => i + 1)) +
-          playsOf(List.generate(60, (i) => i + 1));
-      final r = await builder.build(
-        inputs(
-          skew,
-          plays: [
-            ...twice,
-            ...playsOf([100, 101]),
-          ],
-        ),
-      );
-      final g = {for (final i in r.items) i.track!.genre};
-      expect(g, containsAll(['jazz', 'lo-fi', 'soul']));
-    },
-  );
-
-  test('genres missing from the candidates are completed from the other songs of the slot', () async {
-    final skew = [
-      for (var i = 1; i <= 60; i++) track(i, 'jazz'),
-      track(100, 'lo-fi', plays: 3),
-      track(101, 'soul', plays: 2),
-    ];
-    final r = await builder.build(
-      inputs(skew, plays: playsOf(List.generate(60, (i) => i + 1))),
-    );
-    expect({
-      for (final i in r.items) i.track!.genre,
-    }, containsAll(['jazz', 'lo-fi', 'soul']));
-  });
-
-  test('a slot without history uses its taste and the most played songs overall as seeds', () async {
-    final l = [
-      for (var i = 1; i <= 40; i++) track(i, genres[i % 3], plays: i),
-      track(99, 'metal', plays: 9999),
-    ];
-    final r = await builder.build(inputs(l, suggest: fake()));
-    expect(r.items.length, 50); // 35 own + 15 suggested
-    expect(seedsSeen.first.every((t) => t.id > 20), isTrue); // the 20 most played
-    expect([for (final i in r.items) i.track?.id], isNot(contains(99)));
-  });
-
   test('suggestions that fail leave the daylist with own songs only', () async {
     final r = await builder.build(
       inputs(
         lib,
-        plays: playsOf([1, 2, 3]),
         suggest: (a, b, c, d) => Stream.error(Exception('offline')),
       ),
     );
@@ -354,12 +280,12 @@ void main() {
 
   test('fewer than 50 shortens the list, fewer than 15 creates none', () async {
     final few = [for (var i = 1; i <= 20; i++) track(i, 'jazz')];
-    var r = await builder.build(inputs(few, plays: playsOf([1, 2])));
+    var r = await builder.build(inputs(few));
     expect(r.items.length, 20);
     expect(r.isShort, isTrue);
     expect(r.tooFew, isFalse);
     r = await builder.build(
-      inputs(few.take(14).toList(), plays: playsOf([1, 2])),
+      inputs(few.take(14).toList()),
     );
     expect(r.tooFew, isTrue);
     expect(r.items, isEmpty);
@@ -369,16 +295,15 @@ void main() {
     'a new artist takes the genres of its seed: it passes in a slot with taste',
     () async {
       final got = <String>[];
-      // track 1 (jazz) is the seed; «Song 1» is its title
+      // The new artist carries the title of one of the seeds.
       await builder.build(
         inputs(
           lib,
-          plays: playsOf([1]),
           suggest: (s, w, accept, q) async* {
             for (final c in [
               SuggestionCandidate(
                 cand('n1', 'Newcomer').result,
-                'Song 1',
+                s.first.title,
                 RadioKind.song,
               ),
               SuggestionCandidate(
@@ -403,7 +328,6 @@ void main() {
     final r = await builder.build(
       inputs(
         lib,
-        plays: playsOf([1]),
         suggest: (s, w, accept, q) async* {
           for (var i = 0; i < 15; i++) {
             final c = cand('dup$i', 'Band 1', title: 'Same Song');
@@ -421,13 +345,12 @@ void main() {
       final c = DaylistConfig.defaults();
       final open = c.withSlot(
         slot,
-        c.slots[slot].copyWith(prefer: {}, avoid: {'metal'}, moods: {}),
+        c.slots[slot].copyWith(prefer: {}, avoid: {'metal'}),
       );
       var accepted = true;
       await builder.build(
         inputs(
           lib,
-          plays: playsOf([1]),
           config: open,
           suggest: (s, w, accept, q) async* {
             accepted = accept(cand('m', 'Whoever'));
@@ -459,7 +382,6 @@ void main() {
       final r = await builder.build(
         inputs(
           lib,
-          plays: playsOf([1]),
           suggest: (s, w, accept, q) async* {
             yield cand('same', 'Band 1', title: 'One');
             yield cand('same', 'Band 1', title: 'Two');
@@ -481,11 +403,11 @@ void main() {
   test('exactly 15 songs make a daylist, 14 do not', () async {
     final l = [for (var i = 1; i <= 15; i++) track(i, 'jazz')];
     expect(
-      (await builder.build(inputs(l, plays: playsOf([1])))).tooFew,
+      (await builder.build(inputs(l))).tooFew,
       isFalse,
     );
     expect(
-      (await builder.build(inputs(l.take(14).toList(), plays: playsOf([1]))))
+      (await builder.build(inputs(l.take(14).toList())))
           .tooFew,
       isTrue,
     );
@@ -496,161 +418,36 @@ void main() {
       for (var i = 1; i <= 20; i++) track(i, 'jazz'),
       track(99, 'jazz;punk'),
     ];
-    final r = await builder.build(inputs(l, plays: playsOf([1, 2, 99])));
+    final r = await builder.build(inputs(l));
     final ids = [for (final i in r.items) i.track!.id];
     expect(ids, isNot(contains(99)));
     expect(ids.toSet().length, ids.length);
     expect(ids.length, 20);
   });
 
-  group('variety (phase 231)', () {
-    final played = playsOf([for (var i = 1; i <= 100; i++) ...List.filled(i, i)]);
+  group('variety', () {
     List<int> own(DaylistResult r) => [for (final i in r.items) if (i.track != null) i.track!.id];
-    Future<DaylistResult> run(int seed, {List<Track>? tracks, List<DaylistPlay>? plays, DaylistSuggest? suggest, List<Set<int>> recent = const []}) =>
-        builder.build(inputs(tracks ?? lib, plays: plays ?? played, suggest: suggest, seed: seed, recent: recent));
+    Future<DaylistResult> run(int seed) => builder.build(inputs(lib, suggest: fake(), seed: seed));
 
-    test('the same seed gives the same daylist, different seeds differ', () async {
-      expect(own(await run(3, suggest: fake())), own(await run(3, suggest: fake())));
-      expect(own(await run(3, suggest: fake())), isNot(own(await run(4, suggest: fake()))));
-    });
-
-    test('invariants hold with a seed drawn: 50, quota, no duplicates, no avoided genre', () async {
-      final mixed = [...lib, for (var i = 200; i < 230; i++) track(i, 'metal')];
-      final r = await run(9, tracks: mixed, plays: [...played, ...playsOf([200, 201, 202])], suggest: fake());
-      expect(r.items.length, 50);
-      expect(r.items.where((i) => i.suggestion != null).length, 15);
-      expect(own(r).toSet().length, own(r).length);
-      expect(own(r).where((id) => id >= 200), isEmpty);
-    });
-
-    test('seeds come from the first 20, vary with the seed, fewer than 20 use what there is', () async {
-      final sets = <Set<int>>{};
-      for (var s = 0; s < 10; s++) {
-        seedsSeen.clear();
-        await run(s, suggest: fake());
-        final ids = {for (final t in seedsSeen.first) t.id};
-        expect(ids.length, 5);
-        expect(ids.every((id) => id > 80), isTrue); // 81..100 are the 20 most played
-        sets.add(ids);
-      }
-      expect(sets.length, greaterThanOrEqualTo(2));
-      seedsSeen.clear();
-      await run(1, plays: playsOf([1, 2, 3]), suggest: fake());
-      expect({for (final t in seedsSeen.first) t.id}, {1, 2, 3});
-    });
-
-    // Songs 1..90 are played in the slot; 91..100 were played once, never in
-    // the slot, and are idle for 100 days (or not, when [idle] is false).
-    final ago = DateTime(2026, 11, 9).subtract(const Duration(days: 100)).millisecondsSinceEpoch;
-    final recentMs = DateTime(2026, 11, 8).millisecondsSinceEpoch;
-    List<Track> withIdle({required bool idle}) => [
-      for (final t in lib)
-        t.id <= 90 ? t : t.copyWith(playCount: 1, lastPlayedAt: Value(idle ? ago : recentMs)),
-    ];
-    final slotPlays = playsOf([for (var i = 1; i <= 90; i++) ...List.filled(20, i)]);
-    int idleIn(DaylistResult r) => own(r).where((id) => id > 90).length;
-
-    test('rediscovery: about 15% idle songs when there are some, fewer without', () async {
-      final r = await run(5, tracks: withIdle(idle: true), plays: slotPlays, suggest: fake());
-      expect(idleIn(r), inInclusiveRange(4, 6)); // 15% of 35
-      final none = await run(5, tracks: withIdle(idle: false), plays: slotPlays, suggest: fake());
-      expect(idleIn(none), lessThan(idleIn(r)));
-    });
-
-    test('rediscovery keeps its share when the suggestions fail and the own part is 50', () async {
-      final r = await run(5, tracks: withIdle(idle: true), plays: slotPlays);
-      expect(own(r).length, 50);
-      expect(idleIn(r), inInclusiveRange(6, 9)); // 15% of 50
-    });
-
-    test('songs of the last daylists come back less often', () async {
-      final last = {for (var i = 51; i <= 100; i++) i};
-      var back = 0, fresh = 0;
-      for (var s = 0; s < 5; s++) {
-        final plain = own(await run(s));
-        final pen = own(await run(s, recent: [last]));
-        back += pen.where(last.contains).length;
-        fresh += plain.where(last.contains).length;
-      }
-      expect(back, lessThan(fresh));
-    });
-
-    test('a title|artist of an idle copy and a library copy is listed once, for every seed', () async {
-      final twin = [
-        for (var i = 1; i <= 40; i++)
-          track(i, 'jazz', artist: 'A$i').copyWith(playCount: 5, lastPlayedAt: Value(recentMs)),
-        track(100, 'jazz', artist: 'A1').copyWith(title: 'Song 1', playCount: 5, lastPlayedAt: Value(ago)),
-      ];
-      for (var seed = 1; seed <= 30; seed++) {
-        final r = await builder.build(inputs(twin, seed: seed));
-        final keys = [for (final id in own(r)) twin.firstWhere((t) => t.id == id)].map((t) => '${t.title}|${t.artist}');
-        expect(keys.toSet().length, keys.length, reason: 'seed $seed');
-      }
-    });
-
-    test('exactly 5 idle songs in the first 35 own songs (15%)', () async {
-      for (var seed = 1; seed <= 5; seed++) {
-        final r = await run(seed, tracks: withIdle(idle: true), plays: slotPlays);
-        expect(own(r).take(35).where((id) => id > 90).length, 5, reason: 'seed $seed');
-      }
-    });
-
-    test('never played, or played without a known last listen, is not a rediscovery', () async {
-      final odd = [
-        for (final t in lib)
-          t.id <= 90 ? t : t.copyWith(playCount: t.id <= 95 ? 0 : 1, lastPlayedAt: Value(t.id <= 95 ? ago : null)),
-      ];
-      final r = await run(5, tracks: odd, plays: slotPlays);
-      // 91..100 are not in the slot history and not rediscoveries: no better than any other song.
-      expect(idleIn(r), lessThan(4));
-    });
-
-    test('the penalty grows with the age of the set: tiers for 3 to 5 sets, and more than 5', () async {
-      Future<List<int>> counts(List<Set<int>> sets) async {
-        final c = List.filled(sets.length + 1, 0);
-        for (var seed = 1; seed <= 40; seed++) {
-          final r = await run(seed, recent: sets);
-          for (final id in own(r)) {
-            final g = sets.indexWhere((s) => s.contains(id));
-            c[g < 0 ? sets.length : g]++;
-          }
-        }
-        return c;
-      }
-      Set<int> block(int n) => {for (var i = n * 10 + 1; i <= n * 10 + 10; i++) i};
-      final five = await counts([for (var n = 0; n < 5; n++) block(n)]);
-      expect(five[0], lessThan(five[1]));
-      expect(five[1], lessThan(five[2]));
-      expect(five[2], lessThan(five[4]));
-      expect(five[4], lessThan(five[5]));
-      final three = await counts([for (var n = 0; n < 3; n++) block(n)]);
-      expect(three[0], lessThan(three[1]));
-      expect(three[1], lessThan(three[2]));
-      // a 6th and 7th set weigh as the oldest tier (clamped), not less than the newest
-      final seven = await counts([for (var n = 0; n < 7; n++) block(n)]);
-      expect(seven[0], lessThan(seven[6]));
-      expect(seven[6], lessThan(seven[7]));
-    });
-
-    test('a play or a new song leaves the unsaved daylist nearly the same', () async {
+    test('a new song leaves the unsaved daylist nearly the same', () {
       final lib2 = [...lib, track(500, 'jazz')];
-      final plays2 = [...played, ...playsOf([50, 51, 52, 500])];
-      final overlaps = <double>[];
       for (var seed = 1; seed <= 10; seed++) {
-        List<int> top(List<Track> l, List<DaylistPlay> pl) => [
+        Set<int> top(List<Track> l) => {
           for (final t in DaylistBuilder.plan(
             config: DaylistConfig.defaults(),
-            moods: MoodTable.defaults(),
             now: night,
             random: Random(seed),
             library: l,
-            plays: pl,
           ).candidates.take(35)) t.id,
-        ];
-        final a = top(lib, played), b = top(lib2, plays2);
-        overlaps.add(a.toSet().intersection(b.toSet()).length / 35);
+        };
+        expect(top(lib).intersection(top(lib2)).length, greaterThanOrEqualTo(34));
       }
-      expect(overlaps.reduce(min), greaterThanOrEqualTo(0.9)); // measured min 0.97 over 10 seeds
     });
+
+    test('the same seed gives the same daylist, different seeds differ', () async {
+      expect(own(await run(3)), own(await run(3)));
+      expect(own(await run(3)), isNot(own(await run(4))));
+    });
+
   });
 }

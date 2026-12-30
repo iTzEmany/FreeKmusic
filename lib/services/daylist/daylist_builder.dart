@@ -1,11 +1,14 @@
 // What the provider passes in [DaylistInputs]: the user's non-missing library
-// tracks ([library]), every play with its time ([plays], from `plays` joined
-// by track id), the slots and mood table from SettingsStore, the clock, and
+// tracks ([library]), their measured data ([sounds], needed only when the slot
+// has filters), the slots from SettingsStore, the clock, and
 // [suggest]: a closure over a RadioFill (already under SuggestionGate and
 // RadioGate) that calls `fill.take(want, inQueue: .., accept: ..)` for the
 // given seed tracks, or null when offline. Optional: [DaylistInputs.genresOf]
 // (track id -> genres, from track_genres) replaces the tag in Track.genre.
+// Own songs are drawn at random among the suitable ones (R-419…R-422): the
+// order of the places is in docs/architettura/libreria-e-dati.md, «Estrazione».
 // The builder does no I/O and asks for no suggestions when the slot is off.
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:math';
 
@@ -17,86 +20,22 @@ import '../shuffle_plus/suggestion_pool.dart'
 import '../../core/tags/tag_reader.dart' show splitGenres;
 import '../../data/repositories/genre_pick_repository.dart' show ShownGenre;
 import 'daylist_genres.dart';
+import '../../core/daylist/daylist_filters.dart';
 import 'daylist_models.dart';
+import 'daylist_pick.dart';
 import 'daylist_taste.dart';
 import '../../core/daylist/daylist_slots.dart';
-import '../../core/daylist/mood_table.dart';
 
 export 'daylist_models.dart';
-
-/// What the pure part of the builder works out (ranking, seeds, candidates):
-/// plain data, so it can be made in an isolate (see [DaylistBuilder.planInIsolate])
-/// and finished on the main one, where the suggestions are asked.
-class DaylistPlan {
-  DaylistPlan._({
-    required this.slotIndex,
-    required this.slot,
-    required this.moods,
-    required this.off,
-    this.seeds = const [],
-    this.candidates = const [],
-    this.extra = const [],
-    this.genreOf = const {},
-    this.shownOf = const {},
-    this.artistShown = const {},
-    this.artistGenres = const {},
-    this.libraryKeys = const {},
-    this.spelled = const {},
-  });
-
-  final int slotIndex;
-  final DaylistSlot slot;
-  final MoodTable moods;
-  final bool off;
-  final List<Track> seeds, candidates, extra;
-  /// Tags by track, for suggestions; [shownOf] is what each song shows.
-  final Map<int, List<String>> genreOf;
-  final Map<int, List<GenreShown>> shownOf;
-  final Map<String, Set<GenreShown>> artistShown;
-  final Map<String, Set<String>> artistGenres;
-  final Set<String> libraryKeys;
-  final Map<String, String> spelled;
-
-  Set<String> get avoid => {for (final g in slot.avoid) matchKey(g)};
-
-  /// Avoided genre: out. Else the slot's taste: preferred genre or a mood of
-  /// the slot (no taste set = everything). A genre-less song only passes then.
-  /// [computed]: the moods of the song's style or genre; else those of [genres].
-  bool passes(Iterable<String> genres, [Set<Mood>? computed]) {
-    if (genres.any(avoid.contains)) return false;
-    final prefer = {for (final g in slot.prefer) matchKey(g)};
-    if (prefer.isEmpty && slot.moods.isEmpty) return true;
-    return genres.any(prefer.contains) ||
-        (computed ?? moods.moodsOfAll(genres)).any(slot.moods.contains);
-  }
-}
 
 class DaylistBuilder {
   static const size = kDaylistSize;
   static const minTracks = kDaylistMinTracks;
   static const _seedCount = 5;
 
-  /// Seeds are drawn among this many top songs, so the radio is not always
-  /// asked for the same five.
-  static const _seedPool = 20;
-
-  /// The draw looks at the first `_poolFactor * size` ranked songs; the rest
-  /// only fills in when the pool is not enough.
-  static const _poolFactor = 3;
-
-  /// Share of the own songs that are «rediscoveries» (liked once, idle now).
-  static const _rediscoveryPercent = 15;
-
-  /// A song idle for this long (60 days: about two months) can be rediscovered.
-  static const _rediscoveryIdleDays = 60;
-
-  /// Weight factor of a song of the last daylists, by the age of the newest
-  /// set holding it (0 = the previous daylist). Strongest on the newest; a flat
-  /// factor would saturate once every pool song sits in some kept set.
-  /// The first step is steep so that a small library (90 songs, 50 own) still
-  /// reuses little more than it must.
-  static const _recentPenalty = [0.002, 0.1, 0.3, 0.55, 0.8];
-  static const _minGenres = 3;
+  /// The time all the checks of the suggestions may take, and each of them.
+  static const suggestionCheckLimit = Duration(seconds: 20);
+  static const lookupLimit = Duration(seconds: 5);
 
   /// Genres of a tag value like «Rock; Pop»: normalized with [matchKey].
   static List<String> genresOf(String? tag) => [
@@ -104,45 +43,102 @@ class DaylistBuilder {
       if (matchKey(g).isNotEmpty) matchKey(g),
   ];
 
-  static String _key(String title, String artistKey) =>
+  /// Same title and artist = one song, for the draw and for the count of suitable songs.
+  static String songKey(String title, String artistKey) =>
       '${matchKey(title)}|$artistKey';
+
+  /// The songs a daylist of [slot] can be made of: in the library, of its
+  /// genres, passing its filters, each title and artist once.
+  static List<Track> suitable({
+    required DaylistSlot slot,
+    required List<Track> library,
+    Map<int, SongSound> sounds = const {},
+    Map<int, List<String>>? genresOf,
+    Map<int, ShownGenre> picks = const {},
+  }) => _suitable(slot, library, _taste(library, genresOf, picks), sounds);
+
+  static const SongSound _unknown = (
+    bpm: null,
+    level: null,
+    year: null,
+    sung: null,
+    langs: [],
+  );
+
+  /// By track id: the tags and what «preferiti» and «evitati» compare.
+  static Map<int, ({List<String> tags, List<String> taste})> _taste(
+    List<Track> library,
+    Map<int, List<String>>? genresOf,
+    Map<int, ShownGenre> picks,
+  ) => {
+    for (final t in library)
+      t.id: () {
+        final tags = switch (genresOf?[t.id]) {
+          final l? when l.isNotEmpty => [for (final g in l) matchKey(g)],
+          _ => DaylistBuilder.genresOf(t.genre),
+        };
+        return (tags: tags, taste: tasteOf(tags, picks[t.id]));
+      }(),
+  };
+
+  static List<Track> _suitable(
+    DaylistSlot slot,
+    List<Track> library,
+    Map<int, ({List<String> tags, List<String> taste})> taste,
+    Map<int, SongSound> sounds,
+  ) {
+    bool sounded(Track t) {
+      final m = slot.filters.match(sounds[t.id] ?? _unknown);
+      return !m.out && m.missing.isEmpty;
+    }
+
+    final passes = daylistGenreRule(slot);
+    return _distinct([
+      for (final t in library)
+        if (!t.missing &&
+            !t.ignored &&
+            !t.hiddenByFolder &&
+            passes(taste[t.id]!.taste) &&
+            sounded(t))
+          t,
+    ]);
+  }
 
   Future<DaylistResult> build(DaylistInputs inp) => finish(
     plan(
       config: inp.config,
-      moods: inp.moods,
       now: inp.now(),
       random: inp.random,
       library: inp.library,
-      plays: inp.plays,
+      sounds: inp.sounds,
       genresOf: inp.genresOf,
       picks: inp.picks,
       recent: inp.recent,
     ),
     suggest: inp.suggest,
     genresOfSuggestion: inp.genresOfSuggestion,
+    lookup: inp.lookup,
+    now: inp.now,
   );
 
-  /// [plan] in a worker isolate: the sorting of a whole library stays off the
+  /// [plan] in a worker isolate: going through a whole library stays off the
   /// UI thread. Only plain data goes in (the arguments are copied).
   static Future<DaylistPlan> planInIsolate({
     required DaylistConfig config,
-    required MoodTable moods,
     required DateTime now,
     required int randomSeed,
     required List<Track> library,
-    required List<DaylistPlay> plays,
+    Map<int, SongSound> sounds = const {},
     Map<int, List<String>>? genresOf,
     Map<int, ShownGenre> picks = const {},
     List<Set<int>> recent = const [],
   }) => Isolate.run(
     () => plan(
       config: config,
-      moods: moods,
       now: now,
       random: Random(randomSeed),
       library: library,
-      plays: plays,
+      sounds: sounds,
       genresOf: genresOf,
       picks: picks,
       recent: recent,
@@ -152,11 +148,10 @@ class DaylistBuilder {
   /// The pure part: which songs may be in the slot's daylist and in what order.
   static DaylistPlan plan({
     required DaylistConfig config,
-    required MoodTable moods,
     required DateTime now,
     required Random random,
     required List<Track> library,
-    required List<DaylistPlay> plays,
+    Map<int, SongSound> sounds = const {},
     Map<int, List<String>>? genresOf,
     Map<int, ShownGenre> picks = const {},
     List<Set<int>> recent = const [],
@@ -164,145 +159,76 @@ class DaylistBuilder {
     final slotIndex = config.slotAt(now);
     final slot = config.slots[slotIndex];
     if (!slot.enabled) {
-      return DaylistPlan._(
-        slotIndex: slotIndex,
-        slot: slot,
-        moods: moods,
-        off: true,
-      );
+      return DaylistPlan(slotIndex: slotIndex, slot: slot, off: true);
     }
-    final pl = DaylistPlan._(
-      slotIndex: slotIndex,
-      slot: slot,
-      moods: moods,
-      off: false,
-    );
 
-    final genreOf = {
-      for (final t in library)
-        t.id: switch (genresOf?[t.id]) {
-          final l? when l.isNotEmpty => [for (final g in l) matchKey(g)],
-          _ => DaylistBuilder.genresOf(t.genre),
-        },
-    };
-    final taste = {for (final t in library) t.id: tasteOf(genreOf[t.id]!, picks[t.id], moods)};
+    final taste = _taste(library, genresOf, picks);
     final canonical = canonicalGenreKeys(picks.values);
     final shownOf = {
-      for (final t in library) t.id: shownGenresOf(picks[t.id], genreOf[t.id]!, canonical),
+      for (final t in library)
+        t.id: shownGenresOf(picks[t.id], taste[t.id]!.tags, canonical),
     };
     final artistShown = <String, Set<GenreShown>>{};
     final artistGenres = <String, Set<String>>{};
     final libraryKeys = <String>{};
     final spelled = <String, String>{};
+    // Newest of the last daylists holding a song, whichever copy it was.
+    final keyAge = <String, int>{};
     for (final t in library) {
-      artistGenres
-          .putIfAbsent(artistKey(t.artist), () => {})
-          .addAll(taste[t.id]!.genres);
-      artistShown.putIfAbsent(artistKey(t.artist), () => {}).addAll(shownOf[t.id]!);
-      libraryKeys.add(_key(t.title, artistKey(t.artist)));
+      final artist = artistKey(t.artist);
+      final key = songKey(t.title, artist);
+      artistGenres.putIfAbsent(artist, () => {}).addAll(taste[t.id]!.taste);
+      artistShown.putIfAbsent(artist, () => {}).addAll(shownOf[t.id]!);
+      libraryKeys.add(key);
       for (final g in splitGenres([t.genre])) {
         spelled.putIfAbsent(matchKey(g), () => g);
       }
+      final age = recent.indexWhere((s) => s.contains(t.id));
+      if (age >= 0) keyAge[key] = min(age, keyAge[key] ?? age);
     }
-    final ok = [
-      for (final t in library)
-        if (pl.passes(taste[t.id]!.genres, taste[t.id]!.moods)) t,
-    ];
 
-    // Plays in the slot's hours, per track.
-    final inSlot = <int, int>{};
-    for (final p in plays) {
-      if (config.slotAt(p.playedAt) == slotIndex) {
-        inSlot[p.trackId] = (inSlot[p.trackId] ?? 0) + 1;
-      }
-    }
     // Every random key depends only on the seed and the track id (not on how
-    // many songs or plays came before), so a play or a new song does not
-    // reshuffle the whole daylist (D-474, unsaved daylists).
+    // many songs came before), so a new song does not reshuffle the whole
+    // daylist (D-474, unsaved daylists).
     final salt = random.nextInt(1 << 30);
     double unit(int id, int purpose) =>
         Random((salt * 31 + purpose) * 1000003 + id).nextDouble();
-    final noise = {for (final t in ok) t.id: unit(t.id, 0)};
-    int rank(Track a, Track b, int Function(Track) score) {
-      final c = score(b).compareTo(score(a));
-      return c != 0 ? c : noise[a.id]!.compareTo(noise[b.id]!);
+    List<Track> shuffled(List<Track> tracks, int purpose) {
+      final key = {for (final t in tracks) t.id: unit(t.id, purpose)};
+      return [...tracks]..sort((a, b) => key[a.id]!.compareTo(key[b.id]!));
     }
 
-    final played = [
-      for (final t in ok)
-        if ((inSlot[t.id] ?? 0) > 0) t,
-    ]..sort((a, b) => rank(a, b, (t) => inSlot[t.id]!));
-    final hasHistory = played.isNotEmpty;
-    final overall = [...ok]..sort((a, b) => rank(a, b, (t) => t.playCount));
-
-    // Seeds: drawn among the most played here (without history, anywhere).
-    final seeds = ((hasHistory ? played : overall).take(_seedPool).toList()
-          ..sort((a, b) => unit(a.id, 1).compareTo(unit(b.id, 1))))
-        .take(_seedCount)
-        .toList();
-
-    // Own songs: played here, then the seeds' artists and genres; without
-    // history, everything the slot's taste allows.
-    final seedArtists = {for (final s in seeds) artistKey(s.artist)};
-    final seedGenres = {for (final s in seeds) for (final g in shownOf[s.id]!) g.genre};
-    final playedIds = {for (final t in played) t.id};
-    final related = [
-      for (final t in overall)
-        if (!playedIds.contains(t.id) &&
-            (seedArtists.contains(artistKey(t.artist)) ||
-                shownOf[t.id]!.any((g) => seedGenres.contains(g.genre))))
-          t,
-    ];
-
-    // Weighted draw without replacement (key u^(1/w), as a
-    // logarithm because it underflows with small weights; biggest first). sqrt of
-    // the plays: the favourites stay likely but do not crowd out the rest.
-    double penalty(int id) {
-      final age = recent.indexWhere((s) => s.contains(id));
-      return age < 0 ? 1 : _recentPenalty[min(age, _recentPenalty.length - 1)];
-    }
-
-    List<Track> draw(List<Track> pool, double Function(Track) weight) {
-      final key = {
-        for (final t in pool)
-          t.id: log(1 - unit(t.id, 2)) / weight(t),
-      };
-      return [...pool]..sort((a, b) => key[b.id]!.compareTo(key[a.id]!));
-    }
-
-    // Rediscovery: songs of the slot's taste, played once but idle for a while.
-    final cutoff = now
-        .subtract(const Duration(days: _rediscoveryIdleDays))
-        .millisecondsSinceEpoch;
-    final idle = draw([
-      for (final t in overall)
-        if (t.playCount > 0 && (t.lastPlayedAt ?? cutoff) < cutoff) t,
-    ], (t) => penalty(t.id));
-    final idleIds = {for (final t in idle) t.id};
-    double weight(Track t) =>
-        sqrt((hasHistory ? inSlot[t.id] ?? 0 : t.playCount) + 1) *
-        penalty(t.id);
-    final base = [
-      for (final t in hasHistory ? [...played, ...related] : overall)
-        if (!idleIds.contains(t.id)) t,
-    ];
-    final poolSize = _poolFactor * size;
-    final drawn = [
-      ...draw(base.take(poolSize).toList(), weight),
-      ...base.skip(poolSize),
-    ];
-    // One list for the whole daylist: a title|artist twice (idle copy and
-    // base copy) keeps only its first place.
-    final candidates = _distinct(_withRediscovery(drawn, idle));
-    return DaylistPlan._(
+    final candidates = shuffled(_suitable(slot, library, taste, sounds), 0);
+    final prefer = {for (final g in slot.prefer) matchKey(g)};
+    final groupsOf = {
+      for (final t in candidates)
+        t.id: prefer.isNotEmpty
+            ? [
+                for (final g in prefer)
+                  if (taste[t.id]!.taste.contains(g)) g,
+              ]
+            // Songs without a genre share one.
+            : shownOf[t.id]!.isEmpty
+            ? const ['']
+            : [for (final g in shownOf[t.id]!) g.genre],
+    };
+    final groups = {for (final l in groupsOf.values) ...l}.toList()
+      ..sort()
+      ..shuffle(Random(salt));
+    return DaylistPlan(
       slotIndex: slotIndex,
       slot: slot,
-      moods: moods,
       off: false,
-      seeds: seeds,
+      seeds: shuffled(candidates, 1).take(_seedCount).toList(),
       candidates: candidates,
-      extra: _distinct(draw(overall, weight)),
-      genreOf: genreOf,
+      ageOf: {
+        if (keyAge.isNotEmpty)
+          for (final t in candidates)
+            t.id: ?keyAge[songKey(t.title, artistKey(t.artist))],
+      },
+      groupsOf: groupsOf,
+      groups: groups,
+      genreOf: {for (final t in library) t.id: taste[t.id]!.tags},
       shownOf: shownOf,
       artistShown: artistShown,
       artistGenres: artistGenres,
@@ -311,35 +237,22 @@ class DaylistBuilder {
     );
   }
 
-  /// [main] with the [idle] songs spread in, so any prefix keeps the share.
-  static List<Track> _withRediscovery(List<Track> main, List<Track> idle) {
-    final out = <Track>[];
-    var m = 0, r = 0;
-    while (m < main.length || r < idle.length) {
-      final i = out.length;
-      final wantIdle =
-          r < idle.length &&
-          (m >= main.length ||
-              (i + 1) * _rediscoveryPercent ~/ 100 >
-                  i * _rediscoveryPercent ~/ 100);
-      out.add(wantIdle ? idle[r++] : main[m++]);
-    }
-    return out;
-  }
-
   /// The suggestions and the final pick, on the isolate that holds [suggest].
+  /// [lookup] checks them against the tempo and era filters; [now] times it.
   Future<DaylistResult> finish(
     DaylistPlan pl, {
     DaylistSuggest? suggest,
     Iterable<String> Function(SuggestionCandidate c)? genresOfSuggestion,
+    DaylistLookup? lookup,
+    DateTime Function() now = DateTime.now,
   }) async {
-    if (pl.off) {
+    if (pl.off || pl.candidates.length < minTracks) {
       return DaylistResult(
         slotIndex: pl.slotIndex,
         items: const [],
         genres: const [],
         tooFew: true,
-        off: true,
+        off: pl.off,
       );
     }
     final wantSuggested = (size * pl.slot.sharePercent / 100).round();
@@ -348,25 +261,13 @@ class DaylistBuilder {
       suggest,
       genresOfSuggestion,
       wantSuggested,
+      lookup,
+      now,
     );
-    final own = _pickOwn(
-      pl.candidates,
-      pl.extra,
-      pl.shownOf,
-      size - suggested.length,
-    );
-    final items = _spread(own, suggested);
-    if (items.length < minTracks) {
-      return DaylistResult(
-        slotIndex: pl.slotIndex,
-        items: const [],
-        genres: const [],
-        tooFew: true,
-      );
-    }
+    final own = pickOwnSongs(pl, size - suggested.length, suggested);
     return DaylistResult(
       slotIndex: pl.slotIndex,
-      items: items,
+      items: daylistOrder(own, suggested),
       genres: [
         for (final g in daylistNameGenres([
           for (final t in own) pl.shownOf[t.id]!,
@@ -383,7 +284,7 @@ class DaylistBuilder {
     final seen = <String>{};
     return [
       for (final t in tracks)
-        if (seen.add(_key(t.title, artistKey(t.artist)))) t,
+        if (seen.add(songKey(t.title, artistKey(t.artist)))) t,
     ];
   }
 
@@ -428,16 +329,25 @@ class DaylistBuilder {
     DaylistSuggest? suggest,
     Iterable<String> Function(SuggestionCandidate c)? genresOfSuggestion,
     int want,
+    DaylistLookup? lookup,
+    DateTime Function() now,
   ) async {
     if (suggest == null || want <= 0 || pl.seeds.isEmpty) return const [];
     final avoid = pl.avoid;
+    final passes = daylistGenreRule(pl.slot);
     final taken = <String>{};
     final keys = <String>{};
+    final artists = <String, int>{};
     String keyOf(SuggestionCandidate c) =>
-        _key(c.result.title, suggestionArtistKey(c.result));
+        songKey(c.result.title, suggestionArtistKey(c.result));
     bool accept(SuggestionCandidate c) {
       final key = keyOf(c);
-      if (pl.libraryKeys.contains(key) || keys.contains(key)) return false;
+      final artist = suggestionArtistKey(c.result);
+      if (pl.libraryKeys.contains(key) ||
+          keys.contains(key) ||
+          (artist.isNotEmpty && (artists[artist] ?? 0) >= daylistPerArtist)) {
+        return false;
+      }
       final (:genres, :inherited) = _suggestionGenres(
         pl,
         genresOfSuggestion,
@@ -454,15 +364,56 @@ class DaylistBuilder {
       // ones exclude it. Unknown genres follow a song without genre: only a slot without taste.
       final ok = inherited && genres.isNotEmpty
           ? left.length == genres.length
-          : pl.passes(left);
-      if (ok) keys.add(key);
+          : passes(left);
+      if (ok) {
+        keys.add(key);
+        artists[artist] = (artists[artist] ?? 0) + 1;
+      }
       return ok;
     }
 
+    final filters = pl.slot.filters;
+    final check =
+        filters.isActive(DaylistFilter.tempo) ||
+            filters.isActive(DaylistFilter.era)
+        ? lookup
+        : null;
+    // With a check, twice as many are asked: some will be refused.
+    final ask = check == null ? want : want * 2;
     final out = <SuggestionCandidate>[];
+    var checked = 0;
+    DateTime? deadline;
     try {
-      await for (final c in suggest(pl.seeds, want, accept, taken.contains)) {
+      await for (final c in suggest(pl.seeds, ask, accept, taken.contains)) {
         if (!taken.add(c.result.id)) continue;
+        if (check != null) {
+          deadline ??= now().add(suggestionCheckLimit);
+          final left = deadline.difference(now());
+          if (left <= Duration.zero || ++checked > ask) break;
+          final limit = left < lookupLimit ? left : lookupLimit;
+          try {
+            final d = await check(c).timeout(limit);
+            if (d != null &&
+                filters.match((
+                  bpm: d.bpm,
+                  level: null,
+                  year: d.year,
+                  sung: null,
+                  langs: const [],
+                )).out) {
+              final artist = suggestionArtistKey(c.result);
+              artists[artist] = (artists[artist] ?? 1) - 1;
+              continue;
+            }
+          } on TimeoutException catch (e, st) {
+            AppLog.w('daylist suggestion check over time', e, st);
+            // All the time is gone: what was accepted stands. Else only this one goes unchecked.
+            if (limit == left) break;
+          } on Object catch (e, st) {
+            // Offline or a 429: in without a check.
+            AppLog.w('daylist suggestion not checked', e, st);
+          }
+        }
         out.add(c);
         if (out.length >= want) break;
       }
@@ -471,49 +422,5 @@ class DaylistBuilder {
       AppLog.w('daylist suggestions failed, own songs only', e, st);
     }
     return out;
-  }
-
-  /// [want] songs from [ranked], covering at least [_minGenres] genres when
-  /// the candidates have them.
-  List<Track> _pickOwn(
-    List<Track> ranked,
-    List<Track> extra,
-    Map<int, List<GenreShown>> shownOf,
-    int want,
-  ) {
-    final chosen = <Track>[];
-    final used = <int>{};
-    final genres = <String>{};
-    // New genres first from the ranked songs, then from any song the slot allows.
-    for (final t in [...ranked, ...extra]) {
-      if (genres.length >= _minGenres || chosen.length >= want) break;
-      if (used.contains(t.id)) continue;
-      if (shownOf[t.id]!.any((g) => !genres.contains(g.genre))) {
-        chosen.add(t);
-        used.add(t.id);
-        genres.addAll([for (final g in shownOf[t.id]!) g.genre]);
-      }
-    }
-    for (final t in ranked) {
-      if (chosen.length >= want) break;
-      if (used.add(t.id)) chosen.add(t);
-    }
-    return chosen;
-  }
-
-  /// Suggestions evenly among the own songs.
-  List<DaylistItem> _spread(List<Track> own, List<SuggestionCandidate> sug) {
-    final total = own.length + sug.length;
-    final items = <DaylistItem>[];
-    var o = 0, s = 0;
-    for (var i = 0; i < total; i++) {
-      final wantSug =
-          s < sug.length &&
-          (o >= own.length || (i + 1) * sug.length >= (s + 1) * total);
-      items.add(
-        wantSug ? DaylistItem.suggested(sug[s++]) : DaylistItem.own(own[o++]),
-      );
-    }
-    return items;
   }
 }

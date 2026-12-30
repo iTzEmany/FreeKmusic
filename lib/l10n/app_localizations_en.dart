@@ -6482,24 +6482,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get daylistSlot7 => 'Late night';
 
   @override
-  String get daylistMoodEnergetic => 'Energetic';
-
-  @override
-  String get daylistMoodCheerful => 'Cheerful';
-
-  @override
-  String get daylistMoodCalm => 'Calm';
-
-  @override
-  String get daylistMoodRelaxing => 'Relaxing';
-
-  @override
-  String get daylistMoodMelancholic => 'Melancholic';
-
-  @override
-  String get daylistMoodFocus => 'Focus';
-
-  @override
   String get daylistTitle => 'Daylist';
 
   @override
@@ -6555,7 +6537,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daylistIntro =>
-      'A 50-track playlist that changes with every part of the day. Tap a slot to choose its genres and moods.';
+      'A 50-track playlist that changes with every part of the day. Tap a slot to choose its genres.';
 
   @override
   String daylistSummaryPage(num count) {
@@ -6595,12 +6577,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get daylistMoodTable => 'Genre and mood';
-
-  @override
-  String get daylistMoodTableSub => 'How each genre maps to moods';
-
-  @override
   String get daylistResetAll => 'Restore the defaults';
 
   @override
@@ -6608,7 +6584,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daylistResetBody =>
-      'Times, genres, moods and shares of all slots and the genre and mood table go back to the defaults. Daylists already made stay until the next change.';
+      'Times, genres, filters and shares of all slots go back to the defaults. Daylists already made stay until the next change.';
 
   @override
   String get daylistResetGo => 'Restore';
@@ -6639,7 +6615,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get daylistLater => 'One hour later';
 
   @override
-  String get daylistPrefer => 'Genres to prefer';
+  String get daylistPrefer => 'Genres';
 
   @override
   String get daylistAvoid => 'Genres to avoid';
@@ -6669,9 +6645,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get daylistMoods => 'Moods';
-
-  @override
   String get daylistShare => 'Share of online suggestions';
 
   @override
@@ -6684,42 +6657,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daylistResetSlot => 'Restore this slot to the defaults';
-
-  @override
-  String get daylistMoodHelp =>
-      'The moods of each genre. They help pick tracks for slots with a given mood.';
-
-  @override
-  String get daylistGenreSearch => 'Search a genre';
-
-  @override
-  String daylistGenreCount(Object n, Object total) {
-    return '$n of $total genres';
-  }
-
-  @override
-  String get daylistNoMood => 'no mood';
-
-  @override
-  String daylistMoodCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count moods',
-      one: '1 mood',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String daylistNoGenre(Object query) {
-    return 'No genre matches “$query”. New genres of the library show up here without a mood.';
-  }
-
-  @override
-  String daylistGenreMoodLabel(Object genre, Object mood) {
-    return '$genre, $mood';
-  }
 
   @override
   String get romanization => 'Transliteration';
@@ -11041,9 +10978,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKwO20 => 'daily playlist morning evening';
 
   @override
-  String get settingsKwO21 => 'mood genres table';
-
-  @override
   String get settingsKwO22 => 'reset daylist';
 
   @override
@@ -12380,14 +12314,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String daylistMoodInherited(String genre) {
-    return 'Inherited from $genre';
-  }
-
-  @override
-  String get daylistMoodRestore => 'Default values';
-
-  @override
   String get importHaveFile => 'Already have the file?';
 
   @override
@@ -12472,7 +12398,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daylistFewHelp(int count) {
-    return 'Fewer than $count tracks in the library fit. Change the genres or moods of this slot.';
+    return 'Fewer than $count tracks in the library fit. Change the genres or the filters of this slot.';
   }
 
   @override
@@ -13137,4 +13063,240 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsKwO25 => 'bpm tempo intensity measuring';
+
+  @override
+  String get daylistPreferHint => 'one is enough';
+
+  @override
+  String get daylistAvoidChip => 'Avoid';
+
+  @override
+  String get daylistTempo => 'Tempo';
+
+  @override
+  String get daylistTempoHint => 'beats per minute';
+
+  @override
+  String get daylistBpmSlow => 'Slow';
+
+  @override
+  String get daylistBpmMedium => 'Medium';
+
+  @override
+  String get daylistBpmFast => 'Fast';
+
+  @override
+  String get daylistBpmAll => 'Any';
+
+  @override
+  String daylistBpmUpTo(int max) {
+    return 'up to $max BPM';
+  }
+
+  @override
+  String daylistBpmFrom(int min) {
+    return 'from $min BPM';
+  }
+
+  @override
+  String daylistBpmLowEnd(int value) {
+    return '$value or less';
+  }
+
+  @override
+  String daylistBpmHighEnd(int value) {
+    return '$value or more';
+  }
+
+  @override
+  String get daylistBpmMinHandle => 'Minimum tempo';
+
+  @override
+  String get daylistBpmMaxHandle => 'Maximum tempo';
+
+  @override
+  String get daylistBpmNoLimit => 'no limit';
+
+  @override
+  String get daylistIntensityHint => 'one or more';
+
+  @override
+  String get daylistEra => 'Era';
+
+  @override
+  String get daylistLyricsLanguage => 'Lyrics language';
+
+  @override
+  String daylistIncludeBpm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Include the $count tracks without BPM',
+      one: 'Include the track without BPM',
+      zero: 'Include the tracks without BPM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistIncludeLevel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Include the $count tracks without intensity',
+      one: 'Include the track without intensity',
+      zero: 'Include the tracks without intensity',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistIncludeYear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Include the $count tracks without year',
+      one: 'Include the track without year',
+      zero: 'Include the tracks without year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistIncludeVoice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Include the $count tracks with unknown vocals',
+      one: 'Include the track with unknown vocals',
+      zero: 'Include tracks with unknown vocals',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistIncludeLang(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Include the $count tracks without language',
+      one: 'Include the track without language',
+      zero: 'Include the tracks without language',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistDatum(String filter) {
+    String _temp0 = intl.Intl.selectLogic(filter, {
+      'tempo': 'BPM',
+      'intensity': 'intensity',
+      'era': 'year',
+      'voice': 'vocals info',
+      'other': 'language',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String daylistMissing(int count, String what) {
+    return '+ $count without $what';
+  }
+
+  @override
+  String daylistIncluded(int count, String what) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count without $what included',
+      one: '1 without $what included',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get daylistNoneMissing => 'none left out for missing data';
+
+  @override
+  String daylistSuitable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'suitable tracks',
+      one: 'suitable track',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get daylistSuitableOpen => 'open the list';
+
+  @override
+  String daylistTooFewNow(int min) {
+    return 'Too few: $min are needed, the daylist is not made.';
+  }
+
+  @override
+  String get daylistOneNotEnough => 'Removing one filter is not enough.';
+
+  @override
+  String daylistFilterName(String filter) {
+    String _temp0 = intl.Intl.selectLogic(filter, {
+      'tempo': 'Tempo',
+      'intensity': 'Intensity',
+      'era': 'Era',
+      'voice': 'Voice',
+      'other': 'Language',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String daylistWithout(String name, int count) {
+    return 'Without $name: $count';
+  }
+
+  @override
+  String get daylistDrop => 'Remove';
+
+  @override
+  String daylistMeasured(int done, int total) {
+    return 'Measured $done of $total';
+  }
+
+  @override
+  String get daylistCopy => 'Copy from another time slot';
+
+  @override
+  String daylistCopyNote(String slot) {
+    return 'Replaces genres, avoided genres and filters of $slot. Time, share and on/off stay.';
+  }
+
+  @override
+  String get daylistCopyOff => 'off';
+
+  @override
+  String get daylistAllGenres => 'All genres';
+
+  @override
+  String daylistFilterIntensity(String list) {
+    return '$list intensity';
+  }
+
+  @override
+  String daylistFilterEra(String list) {
+    return 'the $list decades';
+  }
+
+  @override
+  String daylistAnd(String head, String last) {
+    return '$head and $last';
+  }
+
+  @override
+  String get daylistNoSuitable => 'No suitable tracks';
+
+  @override
+  String get daylistNoSuitableHelp =>
+      'Loosen the filters or the genres of this time of day.';
 }

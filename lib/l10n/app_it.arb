@@ -4090,12 +4090,6 @@
   "daylistSlot5": "Tarda sera",
   "daylistSlot6": "Notte",
   "daylistSlot7": "Tarda notte",
-  "daylistMoodEnergetic": "Energico",
-  "daylistMoodCheerful": "Allegro",
-  "daylistMoodCalm": "Tranquillo",
-  "daylistMoodRelaxing": "Rilassante",
-  "daylistMoodMelancholic": "Malinconico",
-  "daylistMoodFocus": "Concentrazione",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, adesso",
   "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 brano} other{{count} brani}}. Si aggiorna alle {time}",
@@ -4105,7 +4099,7 @@
   "daylistSuggestedCount": "{count, plural, one{1 suggerito} other{{count} suggeriti}} da YouTube Music",
   "daylistSettingsOpen": "Impostazioni daylist",
   "settingsPageDaylist": "Daylist",
-  "daylistIntro": "Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne generi e umori.",
+  "daylistIntro": "Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne i generi.",
   "daylistSummaryPage": "{count, plural, one{1 fascia attiva} other{{count} fasce attive}}",
   "daylistSlotSummary": "{genres}, quota {percent}%",
   "daylistSlotOff": "Spenta",
@@ -4113,11 +4107,9 @@
   "daylistSlotRowLabel": "{name}, {time}, {summary}",
   "daylistSwitchOn": "{name}, acceso",
   "daylistSwitchOff": "{name}, spento",
-  "daylistMoodTable": "Genere e umore",
-  "daylistMoodTableSub": "Come ogni genere si lega agli umori",
   "daylistResetAll": "Ripristina i valori di serie",
   "daylistResetTitle": "Ripristinare tutto?",
-  "daylistResetBody": "Orari, generi, umori e quote di tutte le fasce e la tabella genere e umore tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.",
+  "daylistResetBody": "Orari, generi, filtri e quote di tutte le fasce tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.",
   "daylistResetGo": "Ripristina",
   "daylistSlotSwitch": "Daylist in questa fascia",
   "daylistRegenAt": "Si rigenera alle {time}",
@@ -4126,7 +4118,7 @@
   "daylistEndsAt": "Finisce alle {time}",
   "daylistEarlier": "Anticipa di un’ora",
   "daylistLater": "Posticipa di un’ora",
-  "daylistPrefer": "Generi da preferire",
+  "daylistPrefer": "Generi",
   "daylistAvoid": "Generi da evitare",
   "daylistAdd": "Aggiungi",
   "daylistAddPrefer": "Aggiungi un genere da preferire",
@@ -4134,18 +4126,10 @@
   "daylistAddNamed": "Aggiungi {genre}",
   "daylistRemovePrefer": "{genre}, da preferire, tocca per rimuovere",
   "daylistRemoveAvoid": "{genre}, da evitare, tocca per rimuovere",
-  "daylistMoods": "Umori",
   "daylistShare": "Quota di suggeriti online",
   "daylistShareFrom": "Suggeriti da YouTube Music",
   "daylistShareSplit": "{own} brani miei + {suggested} suggeriti",
   "daylistResetSlot": "Riporta questa fascia ai valori di serie",
-  "daylistMoodHelp": "Gli umori di ogni genere. Servono a scegliere i brani delle fasce con un certo umore.",
-  "daylistGenreSearch": "Cerca un genere",
-  "daylistGenreCount": "{n} di {total} generi",
-  "daylistNoMood": "nessun umore",
-  "daylistMoodCount": "{count, plural, one{1 umore} other{{count} umori}}",
-  "daylistNoGenre": "Nessun genere con «{query}». I generi nuovi della libreria compaiono qui senza umore.",
-  "daylistGenreMoodLabel": "{genre}, {mood}",
   "romanization": "Traslitterazione",
   "romanizationEdit": "Modifica traslitterazione",
   "romanizationDelete": "Elimina traslitterazione",
@@ -6980,7 +6964,6 @@
   "settingsKwO18": "banda rallentare kb/s",
   "settingsKwO19": "cancella ricerche risultati salvati",
   "settingsKwO20": "playlist del giorno mattina sera",
-  "settingsKwO21": "umore generi tabella",
   "settingsKwO22": "reimposta daylist",
   "settingsKwO23": "traduzione cinese karaoke modelli traduci",
   "settingsKwN1": "4g 5g wifi risparmio dati giga traffico",
@@ -7813,15 +7796,6 @@
       }
     }
   },
-  "daylistMoodInherited": "Ereditati da {genre}",
-  "@daylistMoodInherited": {
-    "placeholders": {
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
-  "daylistMoodRestore": "Valori di serie",
   "importHaveFile": "Hai già il file?",
   "importFormats": "CSV di Exportify, TuneMyMusic, Soundiiz o Last.fm, playlist M3U, M3U8 o XSPF, oppure lo ZIP con tutte le playlist.",
   "importReading": "Leggo il file…",
@@ -7889,7 +7863,7 @@
       }
     }
   },
-  "daylistFewHelp": "Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o gli umori di questa fascia.",
+  "daylistFewHelp": "Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o i filtri di questa fascia.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {
@@ -8508,5 +8482,211 @@
       }
     }
   },
-  "settingsKwO25": "bpm ritmo intensità misurare"
+  "settingsKwO25": "bpm ritmo intensità misurare",
+  "daylistPreferHint": "uno basta",
+  "daylistAvoidChip": "Evita",
+  "daylistTempo": "Ritmo",
+  "daylistTempoHint": "battiti al minuto",
+  "daylistBpmSlow": "Lento",
+  "daylistBpmMedium": "Medio",
+  "daylistBpmFast": "Veloce",
+  "daylistBpmAll": "Tutti",
+  "daylistBpmUpTo": "fino a {max} BPM",
+  "@daylistBpmUpTo": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmFrom": "da {min} BPM",
+  "@daylistBpmFrom": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmLowEnd": "{value} o meno",
+  "@daylistBpmLowEnd": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmHighEnd": "{value} o più",
+  "@daylistBpmHighEnd": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmMinHandle": "Ritmo minimo",
+  "daylistBpmMaxHandle": "Ritmo massimo",
+  "daylistBpmNoLimit": "nessun limite",
+  "daylistIntensityHint": "anche più di una",
+  "daylistEra": "Epoca",
+  "daylistLyricsLanguage": "Lingua del testo",
+  "daylistIncludeBpm": "{count, plural, =0{Includi i brani senza BPM} one{Includi il brano senza BPM} other{Includi i {count} brani senza BPM}}",
+  "@daylistIncludeBpm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeLevel": "{count, plural, =0{Includi i brani senza intensità} one{Includi il brano senza intensità} other{Includi i {count} brani senza intensità}}",
+  "@daylistIncludeLevel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeYear": "{count, plural, =0{Includi i brani senza anno} one{Includi il brano senza anno} other{Includi i {count} brani senza anno}}",
+  "@daylistIncludeYear": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeVoice": "{count, plural, =0{Includi i brani senza dato sulla voce} one{Includi il brano senza dato sulla voce} other{Includi i {count} brani senza dato sulla voce}}",
+  "@daylistIncludeVoice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeLang": "{count, plural, =0{Includi i brani senza lingua} one{Includi il brano senza lingua} other{Includi i {count} brani senza lingua}}",
+  "@daylistIncludeLang": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensità} era{anno} voice{dato sulla voce} other{lingua}}",
+  "@daylistDatum": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistMissing": "+ {count} senza {what}",
+  "@daylistMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistIncluded": "{count, plural, one{compreso 1 senza {what}} other{compresi {count} senza {what}}}",
+  "@daylistIncluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistNoneMissing": "nessuno escluso per dati mancanti",
+  "daylistSuitable": "{count, plural, one{brano adatto} other{brani adatti}}",
+  "@daylistSuitable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistSuitableOpen": "apri l’elenco",
+  "daylistTooFewNow": "Troppo pochi: ne servono {min}, la daylist non si crea.",
+  "@daylistTooFewNow": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistOneNotEnough": "Togliere un solo filtro non basta.",
+  "daylistFilterName": "{filter, select, tempo{Ritmo} intensity{Intensità} era{Epoca} voice{Voce} other{Lingua}}",
+  "@daylistFilterName": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistWithout": "Senza {name}: {count}",
+  "@daylistWithout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistDrop": "Togli",
+  "daylistMeasured": "Misurati {done} di {total}",
+  "@daylistMeasured": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistCopy": "Copia da un’altra fascia",
+  "daylistCopyNote": "Sostituisce generi, evitati e filtri di {slot}. Orario, quota e acceso restano.",
+  "@daylistCopyNote": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistCopyOff": "fascia spenta",
+  "daylistAllGenres": "Tutti i generi",
+  "daylistFilterIntensity": "intensità {list}",
+  "@daylistFilterIntensity": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistFilterEra": "anni {list}",
+  "@daylistFilterEra": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistAnd": "{head} e {last}",
+  "@daylistAnd": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistNoSuitable": "Nessun brano adatto",
+  "daylistNoSuitableHelp": "Allarga i filtri o i generi della fascia."
 }

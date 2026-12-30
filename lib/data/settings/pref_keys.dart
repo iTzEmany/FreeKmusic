@@ -292,6 +292,7 @@ const kSyncedKeys = {
 /// Keys of removed features (phase 182): removed from the preferences at every start and after a restore,
 /// so an old backup cannot bring them back. Never put a live key here.
 const kRetiredSettingKeys = <String>{
+  PrefKeys.daylistMoodTable, // 282.1: the genre -> mood table
   PrefKeys.shazamAutoDownload, // 182.2: «Scarica i brani da Shazam»
   PrefKeys.exportifyRemindDays, PrefKeys.exportifySnoozeUntil, PrefKeys.exportifyOpenedAt, // 182.3: the Exportify reminder
   PrefKeys.prefetchOnMobile, PrefKeys.enrichOnMetered, PrefKeys.shufflePlusUnmeteredOnly, PrefKeys.releasesUnmeteredOnly, // 185.1: became `mobileData.*`

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:codecore/core/daylist/daylist_filters.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/daylist_providers.dart';
@@ -70,6 +71,7 @@ void main() {
   late DislikeStore dislikes;
   late List<bool> forced;
   Completer<void>? holdFirst;
+  DaylistLookup lookup = (_) async => null;
   var settle = Duration.zero;
 
   Future<void> addTracks(int n, {String genre = 'Soul'}) async {
@@ -105,6 +107,7 @@ void main() {
         playerControllerProvider.overrideWithValue(player),
         daylistSettleProvider.overrideWithValue(settle),
         dislikeStoreProvider.overrideWithValue(dislikes),
+        daylistLookupProvider.overrideWithValue(lookup),
         daylistSuggestProvider.overrideWithValue((
           cancelled, {
           force = false,
@@ -159,6 +162,7 @@ void main() {
     );
     forced = [];
     holdFirst = null;
+    lookup = (_) async => null;
     settle = Duration.zero;
   });
 
@@ -261,13 +265,14 @@ void main() {
   DaylistStore history() => DaylistStore(() async => File(p.join(dir.path, 'daylist.json')));
   List<int> ownIds(DaylistState s) => [for (final i in s.result.items) if (i.track != null) i.track!.id];
 
-  test('regenerate() avoids the songs of the daylist it throws away (231)', () async {
+  test('regenerate() avoids the songs of the daylist it throws away (R-421)', () async {
     await addTracks(80);
     final c = open();
     final first = ownIds((await daylist(c))!);
     await c.read(daylistActionsProvider).regenerate();
     final second = ownIds((await daylist(c))!);
-    expect(first.toSet().intersection(second.toSet()).length, lessThanOrEqualTo(first.length * 0.3));
+    // 35 own of 80: the second finds 45 never used.
+    expect(first.toSet().intersection(second.toSet()), isEmpty);
     final kept = await history().recent();
     expect(kept.length, 2);
     expect(kept.first, second.toSet());
@@ -292,6 +297,67 @@ void main() {
     final other = (await daylist(open()))!;
     expect(other.slotIndex, 4);
     expect(await history().recent(), hasLength(2));
+  });
+
+  test('new measures and new songs do not change the running daylist (R-424)', () async {
+    await addTracks(120);
+    final slot = store.readDaylistConfig().slots[5];
+    final c = open();
+    await c.read(daylistConfigProvider.notifier).setSlot(
+      5,
+      slot.copyWith(filters: const DaylistFilters(bpmMax: 90, includeUnknown: {DaylistFilter.tempo})),
+    );
+    c.listen(daylistProvider, (_, _) {});
+    final first = ids((await daylist(c))!);
+    await db.customStatement('INSERT INTO track_traits (track_id, bpm) SELECT id, 150 FROM tracks WHERE id <= 100');
+    expect(ids((await daylist(c))!), first);
+    expect(ids((await daylist(open()))!), first);
+  });
+
+  test('the filters of the slot choose the songs, from the measures of the library', () async {
+    await addTracks(60);
+    await db.customStatement('INSERT INTO track_traits (track_id, bpm) SELECT id, 80 FROM tracks WHERE id <= 20');
+    final c = open();
+    offline = true;
+    await c.read(daylistConfigProvider.notifier).setSlot(
+      5,
+      c.read(daylistConfigProvider).slots[5].copyWith(filters: const DaylistFilters(bpmMax: 90)),
+    );
+    final s = (await daylist(c))!;
+    expect(ownIds(s).toSet(), {for (var i = 1; i <= 20; i++) i});
+  });
+
+  test('a suggestion that breaks the tempo is dropped, through the provider', () async {
+    await addTracks(60);
+    await db.customStatement('INSERT INTO track_traits (track_id, bpm) SELECT id, 80 FROM tracks');
+    lookup = (c) async => (bpm: c.result.id.endsWith('_0') ? 150.0 : 80.0, year: null);
+    final c = open();
+    await c.read(daylistConfigProvider.notifier).setSlot(
+      5,
+      c.read(daylistConfigProvider).slots[5].copyWith(filters: const DaylistFilters(bpmMax: 90)),
+    );
+    final got = ids((await daylist(c))!).whereType<String>().toList();
+    expect(got, isNotEmpty);
+    expect(got.where((id) => id.endsWith('_0')), isEmpty);
+  });
+
+  test('the filters are part of the key; the order of the genres is not', () async {
+    await addTracks(60);
+    await db.customStatement('INSERT INTO track_traits (track_id, bpm) SELECT id, 80 FROM tracks WHERE id <= 20');
+    final c = open();
+    c.listen(daylistProvider, (_, _) {});
+    final n = c.read(daylistConfigProvider.notifier);
+    final slot = c.read(daylistConfigProvider).slots[5].copyWith(prefer: {'lo-fi', 'jazz', 'soul'});
+    await n.setSlot(5, slot);
+    final first = ids((await daylist(c))!);
+    final asked = suggestAsked;
+    await n.setSlot(5, slot.copyWith(prefer: {'jazz', 'soul', 'lo-fi'}));
+    expect(ids((await daylist(c))!), first);
+    expect(ids((await daylist(open()))!), first);
+    expect(suggestAsked, asked);
+    await n.setSlot(5, slot.copyWith(filters: const DaylistFilters(bpmMax: 90)));
+    final slow = (await daylist(c))!;
+    expect(ownIds(slow).toSet(), {for (var i = 1; i <= 20; i++) i});
   });
 
   test('play: own songs and suggested ones as «suggerito» entries', () async {
@@ -517,21 +583,11 @@ void main() {
       5,
       c.read(daylistConfigProvider).slots[5].copyWith(sharePercent: 7),
     );
-    await c.read(moodTableProvider.notifier).setMoods('rock', {});
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey(daylistSlotsKey), isTrue);
-    expect(prefs.containsKey(moodTableKey), isTrue);
     await cfg.reset();
     expect(prefs.containsKey(daylistSlotsKey), isFalse);
-    expect(
-      prefs.containsKey(moodTableKey),
-      isTrue,
-      reason: 'the other one is not touched',
-    );
     expect(c.read(daylistConfigProvider).slots[5].sharePercent, 30);
-    await c.read(moodTableProvider.notifier).reset();
-    expect(prefs.containsKey(moodTableKey), isFalse);
-    expect(c.read(moodTableProvider).moodsOf('rock'), isNotEmpty);
   });
 
   test('daylist.json emptied (Memoria, «Svuota cache»): the daylist is made again, no error', () async {

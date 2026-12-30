@@ -10,6 +10,8 @@ const _langs = ['en', 'de', 'es', 'fr', 'pt'];
 const _sameAsItalian = {
   // A number with its unit, and a value with its source.
   'traitBpm', 'traitValue',
+  'daylistTempo', 'daylistBpmSlow', 'daylistBpmMedium', // «Ritmo», «Lento», «Medio» in es, pt
+  'daylistAnd', // «{head} e {last}» in pt
   'devicesStatusBoth', // «{ready}, {offline}»: two translated parts
   'devicesNameAt', // «{name}, {address}»
   'syncRemovedList', // «{removed}: {names}», all but fr
@@ -151,7 +153,6 @@ const _sameAsItalian = {
   'settingsPageDaylist',
   'themeSystem',
   'daylistSlotRowLabel',
-  'daylistGenreMoodLabel',
   'recogIdent',
   'recogCover',
   'jamBrokerPort',

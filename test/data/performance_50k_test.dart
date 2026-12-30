@@ -1,5 +1,9 @@
 import 'dart:io';
 
+import 'package:codecore/core/daylist/daylist_filters.dart';
+import 'package:codecore/core/daylist/daylist_slots.dart';
+import 'package:codecore/data/repositories/track_traits_repository.dart';
+import 'package:codecore/services/daylist/daylist_count.dart';
 import 'package:codecore/data/sort_spec.dart';
 import 'package:codecore/core/text_utils.dart';
 import 'package:codecore/data/db/app_database.dart';
@@ -113,6 +117,42 @@ void main() {
       expect(noPlaylist, lessThan(1500 * margin), reason: 'downloaded without playlist (whole list)');
       expect(lite, lessThan(400 * margin), reason: 'liteEntries (import)');
     });
+  });
+
+  test('daylist count: the sounds in one query, a slot change under the budget', () async {
+    final traits = TrackTraitsRepository(db);
+    await db.customStatement(
+        'INSERT INTO track_traits (track_id, bpm, intensity, lang) '
+        "SELECT id, 60 + id % 140, id % 101, CASE id % 3 WHEN 0 THEN 'it' WHEN 1 THEN 'en' END FROM tracks");
+    late Map<int, SongSound> sounds;
+    final query = await _ms(() async => sounds = await traits.allSounds());
+    final tracks = await TrackRepository(db).musicLight();
+    late List<CountSong> rows;
+    final prepare = await _ms(() async =>
+        rows = countSongs(tracks: tracks, genresOf: const {}, picks: const {}, sounds: sounds));
+    const slot = DaylistSlot(
+      startHour: 0,
+      enabled: true,
+      sharePercent: 0,
+      prefer: {'Genre 1', 'Genre 2', 'Genre 3'},
+      filters: DaylistFilters(bpmMax: 120, levels: {0, 1}, decades: {1970, 1980}, sung: true, langs: {'it'}),
+    );
+    // Every song goes through the five filters.
+    final wide = slot.copyWith(prefer: const {});
+    countSuitable(rows.sublist(0, 2500), wide); // warm up
+    final small = await _ms(() async => countSuitable(rows.sublist(0, 2500), wide));
+    final big = await _ms(() async => countSuitable(rows, wide));
+    // The genres of a slot as shipped: 3 preferred and 2 avoided.
+    final genred = await _ms(() async => countSuitable(rows, slot.copyWith(avoid: {'Genre 4', 'Genre 5'})));
+    // ignore: avoid_print
+    print('perf50k ms: allSounds=$query countRows=$prepare count2500=$small count50k=$big genred50k=$genred');
+    expect(genred, lessThan(300 * margin), reason: 'R-412: 50 000 songs, genres chosen');
+    expect(sounds, hasLength(_tracks));
+    expect(countSuitable(rows, slot).count.without, isNotEmpty);
+    expect(query, lessThan(1500 * margin), reason: 'sounds of the whole library');
+    expect(small, lessThan(300), reason: 'R-412: 2 500 songs');
+    expect(big, lessThan(300 * margin), reason: 'R-412: 50 000 songs');
+    await db.customStatement('DELETE FROM track_traits');
   });
 
   test('opening a 50 000-row database file and the first Home query', () async {

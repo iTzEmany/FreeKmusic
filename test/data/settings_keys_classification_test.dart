@@ -61,7 +61,7 @@ const _volatile = {
 
 /// User settings that travel in a backup but not in the sync: each device decides (the `stays` of settings_sync_test).
 const _backupOnly = {
-  'acoustId', 'blurredChrome', 'chartCountry', 'checkUpdatesOnStart', 'customThemes', 'daylistMoodTable',
+  'acoustId', 'blurredChrome', 'chartCountry', 'checkUpdatesOnStart', 'customThemes',
   'daylistSlots', 'downloadParallel', 'downloadRateLimitKBps', 'eqEnabled',
   'eqGains.headphones', 'eqGains.speaker', 'eqPreset.headphones', 'eqPreset.speaker',
   'iconFollow', 'jamAutoAcceptFriends', 'jamBrokers', 'jamNearbyScan', 'karaokeLevel', 'karaokeOn', 'offlineAuto',
@@ -78,7 +78,7 @@ const _mobileData = {'mobileData', 'mobileData.prefetch', 'mobileData.enrich', '
 
 /// Keys that phases 190/191 retire (the playback session moves into one key, F-1300/F-1301; the other four leave the code).
 const _retired = {
-  'shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt',
+  'daylistMoodTable', 'shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt',
   'lastQueueIds', 'lastQueueUser', 'lastIndex', 'lastPositionMs', 'volume', 'shuffle', 'repeat',
   'lastContextKind', 'lastContextName', 'lastListKey',
   'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly',
@@ -87,7 +87,7 @@ const _retired = {
 
 /// Removed in phase 182: no code reads them, `kRetiredSettingKeys` prunes them (a 1.9.0 backup still holds them).
 const _removed = {
-  'shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt',
+  'daylistMoodTable', 'shazamAutoDownload', 'exportifyRemindDays', 'exportifySnoozeUntil', 'exportifyOpenedAt',
   'prefetchOnMobile', 'enrichOnMetered', 'shufflePlusUnmeteredOnly', 'releasesUnmeteredOnly', // 185.1: migrated into `mobileData.*`
 };
 
@@ -171,8 +171,8 @@ void main() {
       'id-bound': 18,
       'skipped-in-merge': 4,
       'volatile': 7,
-      'backup-only': 53,
-      'removed': 8,
+      'backup-only': 52,
+      'removed': 9,
     });
     expect(_known.length, 170);
   });

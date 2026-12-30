@@ -34,7 +34,11 @@ Dal genere scritto nel file, da Apple e Deezer e da **MusicBrainz** (sempre). Co
 Lavora da sola in secondo piano (con «Completa da solo i brani nuovi», acceso di serie, o con «Completa i dati di tutti i brani»), dopo il resto del completamento, e rispetta le stesse regole sui dati mobili. Mentre lavora la pagina Generi lo dice («Sto cercando generi più precisi, N di M»). Se MusicBrainz è occupato si ferma 5 minuti e riprova. Con una libreria grande **può durare ore**: puoi continuare ad ascoltare, e se chiudi l'app riprende da dove era.
 
 ## Daylist
-Il nome della Daylist usa i generi che vedi qui (con le tue rinomine e unioni): fino a tre, i più presenti prima; se uno stile è almeno i due terzi dei brani del suo genere, compare lo stile al posto del genere. In **Impostazioni → Daylist** i generi da preferire o evitare e la tabella degli umori si aprono genere per genere sugli stili; uno stile senza umori suoi prende quelli del genere.
+Il nome della Daylist usa i generi che vedi qui (con le tue rinomine e unioni): fino a tre, i più presenti prima; se uno stile è almeno i due terzi dei brani del suo genere, compare lo stile al posto del genere. In **Impostazioni → Daylist** i generi da preferire o evitare di una fascia si aprono genere per genere sugli stili. Senza generi preferiti la fascia prende tutti quelli non evitati.
+
+Oltre ai generi, ogni fascia può avere dei filtri: ritmo (battiti al minuto), intensità, epoca, voce e lingua. Un brano deve rispettare tutti i filtri accesi; dentro un filtro basta una delle scelte. Senza filtri e senza generi vale tutto quello che non è evitato. La pagina Daylist scrive sotto il titolo i filtri usati.
+
+In fondo all'editor della fascia c'è il **numero dei brani adatti**, con quanti restano fuori perché manca un dato (puoi includerli). Toccandolo vedi l'elenco: sotto ogni brano genere, BPM, intensità, anno, voce e lingua, quelli che si conoscono. Ritmo e intensità li dà la **misura**, che l'app fa sul dispositivo leggendo i file: parte da sola quando il dispositivo è in carica e non lo usi, oppure con **Misura ora**. Finché non è finita l'editor scrive quanti brani sono misurati.
 
 ## Da sapere
 - Le scelte a mano, le rinomine e le unioni **non passano con la sincronizzazione fra dispositivi**. Il backup le porta.
