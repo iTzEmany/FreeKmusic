@@ -9,7 +9,7 @@ Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/com
 **Revisione**: 281.2 (migrazione) con `reviewer` su Opus; il resto Sonnet, effort high per 281.1 e 281.4.
 
 ## Task
-- [ ] 281.1 Calcolo in Rust
+- [x] 281.1 Calcolo in Rust
   - File: `third_party/metadata_god/rust/src/api/{spectrum,traits}.rs`, `Cargo.toml` (`whatlang` 0.18.0), codice generato dal ponte, `third_party/metadata_god/lib/`, test Rust accanto.
   - Passi: 1) decodifica comune con `spectrum.rs`, con salto ai 120 s centrali, comportamento di `spectrum` invariato; 2) `measure(path)`: ritmo dal prototipo (centro 125 BPM, larghezza 0,6), intensità dalla formula del documento, FFT già presente; 3) `languages(text)`: elenco chiuso en, it, es, fr, de, pt, ja, ko, zh, ru, ar, hi; lingua principale su tutto il testo, sconosciuta sotto confidenza 0,5; seconda lingua con finestre di 4 e di 8 righe, confidenza ≥ 0,5, almeno il 30 % dei caratteri.
   - Comando mirato: `cargo test` in `third_party/metadata_god/rust`

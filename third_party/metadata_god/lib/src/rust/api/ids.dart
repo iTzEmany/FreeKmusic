@@ -6,6 +6,8 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These functions are ignored because they are not marked as `pub`: `uuid`
+
 /// MusicBrainz recording id and ISRC of an mp3, flac, ogg or m4a file.
 Future<TrackIds> readIds({required String path}) =>
     RustLib.instance.api.crateApiIdsReadIds(path: path);
