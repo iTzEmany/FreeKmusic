@@ -10,7 +10,7 @@
     <string name="widget_next">Suivant</string>
     <string name="widget_description">Contrôlez FreeKmusic depuis l’écran d’accueil</string>
     <string name="tile_label">FreeKmusic</string>
-    <string name="channel_import">Importations et téléchargements</string>
+    <string name="channel_import">Importations, téléchargements et mesure</string>
     <string name="channel_share_service">Partage sur le réseau local</string>
     <string name="channel_share_offers">Demandes d’envoi</string>
 </resources>

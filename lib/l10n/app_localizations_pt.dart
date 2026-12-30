@@ -13245,4 +13245,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shortcutFullScreen => 'Tela cheia';
+
+  @override
+  String activityMeasure(int done, int total) {
+    return 'A medir $done de $total';
+  }
+
+  @override
+  String get measureNotificationText => 'Ritmo e intensidade';
 }

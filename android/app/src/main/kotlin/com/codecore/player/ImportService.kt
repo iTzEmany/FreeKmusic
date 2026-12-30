@@ -19,10 +19,11 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Keeps the process alive while an import or downloads run: without a
- * foreground service Android freezes the app a few seconds after it leaves the
- * screen, and everything stops. The notification says how far it is; «Pausa»
- * stops the import. Locks keep the CPU and the Wi-Fi awake with the screen off.
+ * Keeps the process alive while an import, downloads or the measuring of the
+ * songs run: without a foreground service Android freezes the app a few seconds
+ * after it leaves the screen, and everything stops. The notification says how
+ * far it is; «Pausa» stops that work. Locks keep the CPU (and, for the network
+ * work, the Wi-Fi) awake with the screen off.
  */
 class ImportService : Service() {
     private var wake: PowerManager.WakeLock? = null
@@ -38,22 +39,29 @@ class ImportService : Service() {
         } else {
             startForeground(ImportNotifications.ID, n)
         }
-        running = true
+        instance = this
         engine.take()
         if (wake == null) {
             wake = (getSystemService(POWER_SERVICE) as PowerManager)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "codecore:import")
                 .apply { setReferenceCounted(false); acquire(TimedWifiLock.TIMEOUT_MS) }
         }
-        if (wifi == null) {
-            wifi = TimedWifiLock(this, "codecore:import").also { it.acquire() }
-        }
+        holdWifi(ImportNotifications.last.wifi)
         // Not sticky: a restarted process would have no Dart side to run the import.
         return START_NOT_STICKY
     }
 
+    private fun holdWifi(on: Boolean) {
+        if (!on) {
+            wifi?.release()
+            wifi = null
+        } else if (wifi == null) {
+            wifi = TimedWifiLock(this, "codecore:import").also { it.acquire() }
+        }
+    }
+
     override fun onDestroy() {
-        running = false
+        instance = null
         wake?.takeIf { it.isHeld }?.release()
         wifi?.release()
         engine.drop()
@@ -62,11 +70,13 @@ class ImportService : Service() {
 
     companion object {
         @Volatile
-        var running = false
+        private var instance: ImportService? = null
 
         fun show(ctx: Context, p: ImportNotifications.Progress) {
             ImportNotifications.last = p
-            if (running) {
+            val service = instance
+            if (service != null) {
+                service.holdWifi(p.wifi)
                 ctx.getSystemService(NotificationManager::class.java)
                     .notify(ImportNotifications.ID, ImportNotifications.progress(ctx, p))
                 return
@@ -82,7 +92,7 @@ class ImportService : Service() {
     }
 }
 
-/** The import's notifications: the one that stays while it runs, the summary at the end. */
+/** The notification that stays while the service runs, and the import's summary at the end. */
 object ImportNotifications {
     const val CHANNEL = "import"
     const val ID = 4201
@@ -95,6 +105,7 @@ object ImportNotifications {
         val done: Int,
         val total: Int,
         val pauseLabel: String?,
+        val wifi: Boolean = true,
     )
 
     @Volatile
@@ -178,6 +189,7 @@ object ImportBridge {
                         call.argument<Int>("done") ?: 0,
                         call.argument<Int>("total") ?: 0,
                         call.argument<String>("pause"),
+                        call.argument<Boolean>("wifi") ?: true,
                     ))
                     result.success(null)
                 }

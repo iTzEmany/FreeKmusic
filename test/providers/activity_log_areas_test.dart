@@ -17,6 +17,7 @@ const _areas = {
   'artistCountries': LogArea.songs,
   'playbackFailed': LogArea.songs,
   'vanished': LogArea.songs,
+  'measure': LogArea.songs,
   'releases': LogArea.online,
   'podcastRefresh': LogArea.online,
   'radio': LogArea.online,

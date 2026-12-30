@@ -19,12 +19,12 @@ Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/com
   - Passi: 1) tabella con i tre gruppi di colonne (quelle a mano già qui, scritte dalla 283); 2) query «da misurare» e scrittura del risultato o dell'errore; 3) valori effettivi con precedenza R-433, voce R-430, livelli a terzi; 4) la scrittura dei tag aggiorna dimensione e mtime misurati.
   - Comando mirato: `flutter test test/data/migration_traits_test.dart test/data/migration_chain_test.dart test/data/migration_schema_equality_test.dart test/data/migration_idempotent_test.dart test/data/track_traits_repository_test.dart`
   - Fatto quando: migrazione dalla 33 con dati lascia intatte tutte le tabelle (conteggi e contenuto a confronto); R-428, R-430, R-433 verdi.
-- [ ] 281.3 Lingue dai testi
+- [x] 281.3 Lingue dai testi
   - File: `lib/services/traits/language_refresh.dart`, provider di avvio accanto a `genrePickStartProvider`, `test/services/traits/language_refresh_test.dart`.
   - Passi: 1) ricalcolo a blocchi dei brani con `text_version` vecchia, fuori dal thread dell'interfaccia; 2) tempi `[mm:ss]` e intestazioni LRC tolti prima.
   - Comando mirato: `flutter test test/services/traits/language_refresh_test.dart`
   - Fatto quando: testo cambiato → lingua ricalcolata; testo tolto → lingua sconosciuta; nessuna richiesta di rete.
-- [ ] 281.4 Misura in background
+- [x] 281.4 Misura in background
   - File: `lib/services/traits/traits_runner.dart`, `lib/providers/traits_providers.dart`, `activity_kind.dart`, canale della carica in `android/app/src/main/kotlin/com/codecore/player/`, `ImportService.kt` generalizzato (testo e azione della notifica), manifest, `test/services/traits/traits_runner_test.dart`.
   - Passi: 1) un brano per volta, scrittura dopo ogni brano, priorità bassa del thread; 2) regole di avvio e arresto R-426 e R-445 con carica, attività e orologio finti; 3) servizio in primo piano solo mentre lavora, avviato con l'app aperta; importazione e misura insieme non si tolgono il servizio a vicenda.
   - Comando mirato: `flutter test test/services/traits/traits_runner_test.dart` e i test esistenti dell'importazione in `test/services/import/`

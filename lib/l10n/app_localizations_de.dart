@@ -13107,4 +13107,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shortcutFullScreen => 'Vollbild';
+
+  @override
+  String activityMeasure(int done, int total) {
+    return 'Messung $done von $total';
+  }
+
+  @override
+  String get measureNotificationText => 'Tempo und Intensität';
 }

@@ -23,6 +23,12 @@ Future<UserActivity> _pump(WidgetTester t, Widget home) async {
 }
 
 void main() {
+  testWidgets('a tap touches the user activity', (t) async {
+    final activity = await _pump(t, Scaffold(body: _list()));
+    await t.tap(find.text('riga 1'));
+    expect(activity.lastActivityAt, isNotNull);
+  });
+
   testWidgets('dragging a list touches the user activity', (t) async {
     final activity = await _pump(t, Scaffold(body: _list()));
     expect(activity.lastActivityAt, isNull);

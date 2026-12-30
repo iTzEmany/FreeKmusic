@@ -7386,5 +7386,17 @@
   "sidebarExpand": "Seitenleiste ausklappen",
   "shortcutSidebar": "Seitenleiste ein- oder ausklappen",
   "shortcutQueue": "Warteschlange ein- oder ausblenden",
-  "shortcutFullScreen": "Vollbild"
+  "shortcutFullScreen": "Vollbild",
+  "activityMeasure": "Messung {done} von {total}",
+  "@activityMeasure": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "measureNotificationText": "Tempo und Intensität"
 }

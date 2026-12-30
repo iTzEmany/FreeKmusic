@@ -7386,5 +7386,17 @@
   "sidebarExpand": "Expandir la barra lateral",
   "shortcutSidebar": "Contraer o expandir la barra lateral",
   "shortcutQueue": "Mostrar u ocultar la cola",
-  "shortcutFullScreen": "Pantalla completa"
+  "shortcutFullScreen": "Pantalla completa",
+  "activityMeasure": "Midiendo {done} de {total}",
+  "@activityMeasure": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "measureNotificationText": "Ritmo e intensidad"
 }

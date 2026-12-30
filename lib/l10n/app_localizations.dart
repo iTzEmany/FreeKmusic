@@ -19935,6 +19935,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Schermo intero'**
   String get shortcutFullScreen;
+
+  /// No description provided for @activityMeasure.
+  ///
+  /// In it, this message translates to:
+  /// **'Misura {done} di {total}'**
+  String activityMeasure(int done, int total);
+
+  /// No description provided for @measureNotificationText.
+  ///
+  /// In it, this message translates to:
+  /// **'Ritmo e intensità'**
+  String get measureNotificationText;
 }
 
 class _AppLocalizationsDelegate

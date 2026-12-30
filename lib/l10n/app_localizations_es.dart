@@ -13080,4 +13080,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shortcutFullScreen => 'Pantalla completa';
+
+  @override
+  String activityMeasure(int done, int total) {
+    return 'Midiendo $done de $total';
+  }
+
+  @override
+  String get measureNotificationText => 'Ritmo e intensidad';
 }

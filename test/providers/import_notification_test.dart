@@ -58,4 +58,15 @@ void main() {
     expect(backgroundWork(l, imports: [_imp(done: 10, total: 10)], downloads: const []), isNull,
         reason: 'all rows done');
   });
+
+  test('measuring: shown only when nothing else runs, and comes back after it', () {
+    const m = (done: 800, total: 2400, unsupported: 0, unreadable: 0);
+    BackgroundWork work(List<ImportProgress> imports, [List<DownloadItem> downloads = const []]) =>
+        backgroundWork(l, imports: imports, downloads: downloads, measure: m)!;
+    expect((work(const []).title, work(const []).pause, work(const []).measure), ('Misura 800 di 2400', 'Pausa', true));
+    expect(work([_imp()]).measure, isFalse);
+    expect(work(const [], [_dl(DownloadStatus.queued)]).measure, isFalse);
+    // The import ends: the same call gives the measuring again, never null (the service is not stopped).
+    expect(work([_imp(done: 10, total: 10)]).measure, isTrue);
+  });
 }

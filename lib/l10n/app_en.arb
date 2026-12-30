@@ -7389,5 +7389,17 @@
   "sidebarExpand": "Expand the sidebar",
   "shortcutSidebar": "Collapse or expand the sidebar",
   "shortcutQueue": "Show or hide the queue",
-  "shortcutFullScreen": "Full screen"
+  "shortcutFullScreen": "Full screen",
+  "activityMeasure": "Measuring {done} of {total}",
+  "@activityMeasure": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "measureNotificationText": "Tempo and intensity"
 }

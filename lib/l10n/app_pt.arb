@@ -7596,5 +7596,17 @@
   "sidebarExpand": "Expandir a barra lateral",
   "shortcutSidebar": "Recolher ou expandir a barra lateral",
   "shortcutQueue": "Mostrar ou ocultar a fila",
-  "shortcutFullScreen": "Tela cheia"
+  "shortcutFullScreen": "Tela cheia",
+  "activityMeasure": "A medir {done} de {total}",
+  "@activityMeasure": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "measureNotificationText": "Ritmo e intensidade"
 }

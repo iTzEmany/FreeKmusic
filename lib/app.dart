@@ -22,6 +22,7 @@ import 'providers/settings_providers.dart';
 import 'providers/share_hub.dart';
 import 'providers/genre_pick_providers.dart';
 import 'providers/genre_reread_providers.dart';
+import 'providers/traits_providers.dart' show traitsStartProvider;
 import 'providers/artist_country_providers.dart';
 import 'providers/startup_providers.dart'
     show enrichCompleterStartProvider, mp3LengthFixStartProvider, permissionRescanProvider, autoBackupStartProvider;
@@ -119,6 +120,8 @@ class CodecoreApp extends ConsumerWidget {
     ref.watch(genreRereadStartProvider);
     // Computes big genre and style of the songs (phase 273, starts once settled).
     ref.watch(genrePickStartProvider);
+    // Languages of the lyrics and measuring of the songs (phase 281, starts once settled).
+    ref.watch(traitsStartProvider);
     // Looks up where the library's artists come from, only with the enrichment on (starts once settled).
     ref.watch(artistCountryStartProvider);
     // Empties the folder of downloaded updates (starts once settled).

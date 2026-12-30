@@ -23,7 +23,8 @@ LogArea areaOfKind(String kind) => switch (ActivityKind.values.asNameMap()[kind]
   ActivityKind.genreReread ||
   ActivityKind.artistCountries ||
   ActivityKind.playbackFailed ||
-  ActivityKind.vanished => LogArea.songs,
+  ActivityKind.vanished ||
+  ActivityKind.measure => LogArea.songs,
   ActivityKind.podcastRefresh || ActivityKind.radio || ActivityKind.releases || ActivityKind.offline => LogArea.online,
   ActivityKind.backup || ActivityKind.ytDlp => LogArea.system,
 };
@@ -46,6 +47,7 @@ IconData logKindIcon(String kind) => switch (ActivityKind.values.asNameMap()[kin
   ActivityKind.radio => Icons.radio_rounded,
   ActivityKind.releases => Icons.new_releases_outlined,
   ActivityKind.offline => Icons.cloud_outlined,
+  ActivityKind.measure => Icons.speed_rounded,
   ActivityKind.backup => Icons.file_upload_outlined,
   ActivityKind.ytDlp => Icons.link_rounded,
 };

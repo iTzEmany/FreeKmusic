@@ -18,4 +18,5 @@ enum ActivityKind {
   backup,
   vanished,
   offline,
+  measure,
 }

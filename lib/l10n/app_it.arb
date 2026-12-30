@@ -8408,5 +8408,17 @@
   "sidebarExpand": "Allarga la barra laterale",
   "shortcutSidebar": "Riduci o allarga la barra laterale",
   "shortcutQueue": "Mostra o nascondi la coda",
-  "shortcutFullScreen": "Schermo intero"
+  "shortcutFullScreen": "Schermo intero",
+  "activityMeasure": "Misura {done} di {total}",
+  "@activityMeasure": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "measureNotificationText": "Ritmo e intensità"
 }

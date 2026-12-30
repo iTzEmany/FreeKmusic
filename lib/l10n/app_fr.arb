@@ -7596,5 +7596,17 @@
   "sidebarExpand": "Agrandir la barre latérale",
   "shortcutSidebar": "Réduire ou agrandir la barre latérale",
   "shortcutQueue": "Afficher ou masquer la file d’attente",
-  "shortcutFullScreen": "Plein écran"
+  "shortcutFullScreen": "Plein écran",
+  "activityMeasure": "Mesure {done} sur {total}",
+  "@activityMeasure": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "measureNotificationText": "Tempo et intensité"
 }
