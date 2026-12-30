@@ -283,3 +283,8 @@ Già fatte (nominale): test `node` del Worker in CI e test di contratto dei limi
 - Riempitivi come «da da dum» possono aggiungere il portoghese come seconda lingua.
 - Ripristinare i tag da una copia, o sostituire il file fuori dall’app prima di una scansione, può tenere buona la misura di un audio diverso.
 - Titoli fatti solo di simboli («+», «÷») dello stesso artista contano come un brano solo nella Daylist (fase 282, c'era già prima).
+
+## Rimasti da filtri e correzioni (fasi 282 e 283)
+- Dopo v1: misura dei file Opus e WebM (R-442, quando symphonia li decodifica), voce riconosciuta dall'audio (R-443), misure ricevute da un altro proprio dispositivo (R-444).
+- Correzioni a mano: due dispositivi con la stessa data al millisecondo e valori diversi restano diversi finché non si ricorregge; la sincronizzazione porta le 20 000 più recenti; un file spostato fuori dall'app è un brano nuovo e perde la correzione, come gli altri dati dell'utente.
+- `trackIdsByBpm` (`enrich_filter_queries.dart`) legge solo Deezer e la usano solo i test: si può togliere.
