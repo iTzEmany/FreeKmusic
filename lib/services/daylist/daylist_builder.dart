@@ -28,57 +28,6 @@ import '../../core/daylist/daylist_slots.dart';
 
 export 'daylist_models.dart';
 
-/// What the pure part of the builder works out (suitable songs, their order,
-/// seeds): plain data, so it can be made in an isolate (see
-/// [DaylistBuilder.planInIsolate]) and finished on the main one, where the
-/// suggestions are asked.
-class DaylistPlan {
-  DaylistPlan._({
-    required this.slotIndex,
-    required this.slot,
-    required this.off,
-    this.seeds = const [],
-    this.candidates = const [],
-    this.ageOf = const {},
-    this.groupsOf = const {},
-    this.groups = const [],
-    this.genreOf = const {},
-    this.shownOf = const {},
-    this.artistShown = const {},
-    this.artistGenres = const {},
-    this.libraryKeys = const {},
-    this.spelled = const {},
-  });
-
-  final int slotIndex;
-  final DaylistSlot slot;
-  final bool off;
-
-  /// Some suitable songs at random; [candidates] are all of them, in random order.
-  final List<Track> seeds, candidates;
-
-  /// By track id, only for the songs of the last daylists: the newest one
-  /// holding it (0 = the previous daylist).
-  final Map<int, int> ageOf;
-
-  /// The genres each candidate can take a place for, and all of them in the
-  /// order the places are given.
-  final Map<int, List<String>> groupsOf;
-  final List<String> groups;
-
-  /// Tags by track, for suggestions; [shownOf] is what each song shows.
-  final Map<int, List<String>> genreOf;
-  final Map<int, List<GenreShown>> shownOf;
-  final Map<String, Set<GenreShown>> artistShown;
-  final Map<String, Set<String>> artistGenres;
-  final Set<String> libraryKeys;
-  final Map<String, String> spelled;
-
-  Set<String> get avoid => {for (final g in slot.avoid) matchKey(g)};
-
-  bool passes(Iterable<String> genres) => DaylistBuilder.passes(slot, genres);
-}
-
 class DaylistBuilder {
   static const size = kDaylistSize;
   static const minTracks = kDaylistMinTracks;
@@ -97,12 +46,7 @@ class DaylistBuilder {
   static String songKey(String title, String artistKey) =>
       '${matchKey(title)}|$artistKey';
 
-  /// Avoided genre: out. Else one of the preferred genres; none chosen = everything (a genre-less song too).
-  static bool passes(DaylistSlot slot, Iterable<String> genres) {
-    if (slot.avoid.any((g) => genres.contains(matchKey(g)))) return false;
-    return slot.prefer.isEmpty ||
-        slot.prefer.any((g) => genres.contains(matchKey(g)));
-  }
+  static bool passes(DaylistSlot slot, Iterable<String> genres) => daylistPasses(slot, genres);
 
   /// The songs a daylist of [slot] can be made of: in the library, of its
   /// genres, passing its filters, each title and artist once.
@@ -215,7 +159,7 @@ class DaylistBuilder {
     final slotIndex = config.slotAt(now);
     final slot = config.slots[slotIndex];
     if (!slot.enabled) {
-      return DaylistPlan._(slotIndex: slotIndex, slot: slot, off: true);
+      return DaylistPlan(slotIndex: slotIndex, slot: slot, off: true);
     }
 
     final taste = _taste(library, genresOf, picks);
@@ -271,7 +215,7 @@ class DaylistBuilder {
     final groups = {for (final l in groupsOf.values) ...l}.toList()
       ..sort()
       ..shuffle(Random(salt));
-    return DaylistPlan._(
+    return DaylistPlan(
       slotIndex: slotIndex,
       slot: slot,
       off: false,

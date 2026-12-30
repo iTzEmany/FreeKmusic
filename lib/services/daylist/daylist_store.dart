@@ -7,7 +7,7 @@ import '../../data/db/app_database.dart' show Track;
 import '../../core/online/yt_types.dart' show ytResultFromJson, ytResultToJson;
 import '../online/catalog/ytm_radio_parser.dart' show RadioKind;
 import '../shuffle_plus/suggestion_pool.dart' show SuggestionCandidate;
-import 'daylist_builder.dart';
+import 'daylist_models.dart';
 import '../../core/files/atomic_file.dart';
 
 /// Name of the saved daylist in the data folder.
@@ -116,7 +116,7 @@ class DaylistStore {
           );
         }
       }
-      if (items.length < DaylistBuilder.minTracks) return null;
+      if (items.length < kDaylistMinTracks) return null;
       return DaylistResult(
         slotIndex: slot,
         items: items,

@@ -6,7 +6,7 @@ import '../../core/artist_key.dart' show artistKey;
 import '../../data/db/app_database.dart' show Track;
 import '../shuffle_plus/suggestion_pool.dart'
     show SuggestionCandidate, suggestionArtistKey;
-import 'daylist_builder.dart';
+import 'daylist_models.dart';
 import 'daylist_store.dart';
 
 /// Songs of one artist, unless the daylist cannot be filled otherwise.
