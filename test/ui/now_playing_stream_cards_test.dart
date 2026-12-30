@@ -33,6 +33,7 @@ import '../support/app_harness.dart';
 import '../support/fake_stream_preparer.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 const _station = RadioStation(id: 'a', name: 'Radio Alfa', streamUrl: 'http://radio.test/a');
 
@@ -386,13 +387,15 @@ void main() {
     final (h, _, preparer, ref) = await _open(t, panel: const SidePanelView(panel: SidePanel.lyrics));
     final gate = preparer.gates['youtube:v1'] = Completer<void>();
     unawaited(ref().read(playerControllerProvider).playOnline(_r));
+    await pumpUntil(t, () => find.byType(StreamCardsWait).evaluate().isNotEmpty, reason: 'the skeleton');
     await _wait(t);
     expect(find.byType(StreamCardsWait), findsOneWidget);
     expect(find.byType(LyricsPanel), findsNothing);
     expect(find.text('Cerca testo'), findsNothing);
 
     gate.complete();
-    await _wait(t);
+    // The row is made after a real file stat: event-queue turns alone do not wait for it.
+    await pumpUntil(t, () => find.byType(LyricsPanel).evaluate().isNotEmpty, reason: 'the panel of the row');
     expect(find.byType(StreamCardsWait), findsNothing);
     expect(t.widget<LyricsPanel>(find.byType(LyricsPanel)).track.id, greaterThan(0));
 

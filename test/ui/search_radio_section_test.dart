@@ -87,9 +87,13 @@ void main() {
       ...extra,
     ]);
     await _settle(t);
-    // Real file I/O off thread: wait for the shelf itself.
+    // Real file I/O and one isolate per shelf, in any order: wait until neither shelf is still loading.
     if (extra.isEmpty) {
-      await pumpUntil(t, () => find.text('Radio Lontana').evaluate().isNotEmpty, reason: 'the country list');
+      await pumpUntil(
+        t,
+        () => find.text('Radio Lontana').evaluate().isNotEmpty && find.byType(Skeleton).evaluate().isEmpty,
+        reason: 'both shelves',
+      );
     }
   }
 

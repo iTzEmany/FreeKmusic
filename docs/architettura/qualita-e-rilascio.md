@@ -264,8 +264,7 @@ Le misure di base e i comandi per rifarle sono in [`misure.md`](../storico/refac
 - **`flutter pub add`** risolve le versioni compatibili con l'SDK in uso, che possono essere più vecchie di quelle lette sul sito (159: window_manager 0.6.0 invece di 0.7.1, desktop_drop 0.8.0 invece di 0.9.2).
 - `perf_device.py --only`: «Album» e «Apri album» vogliono anche «Tutti i brani» nell'elenco (è lo scenario che apre la scheda), altrimenti esce con `nothing on screen matches '^Album$'`.
 - `latestIs(x)` in `watch_with_countries_test.dart` ritorna subito se l'ultimo valore è già `x`: dopo una scrittura che deve dare lo stesso risultato, aspetta davvero la riesecuzione (contatore dello `_Spy` o attesa oltre i 300 ms).
-- Test instabili noti: `download_tagger_test`, `shuffle_plus_test`, `online_playback_test`, `smart_playlists_test`, `daylist_provider_test`, `seek_characterization`, `now_playing_loading`, `performance_backup`. Prima di dare la colpa al cambiamento, rilancia.
-- Su Windows sono instabili `stream_preparer_test` e i test di seek. `jam_gate_test` è rosso su Windows.
+- Test instabili: l'elenco è solo in [`flaky.md`](../flaky.md). La CI ripete i rossi da sola: per trovare quelli nascosti cerca `Retry: ` nei log. `flutter test` non ha `--retry`.
 - Lo script di attesa delle PR (`~/.claude/scripts/pr-wait.sh`) legge le esecuzioni duplicate annullate come rosse: controlla "Analyze and test" con `gh pr checks`. Accetta i minuti come `15m` o `15`; `~/.claude/scripts/watch.sh` vuole l'unità (`5m`).
 - `gradlew --stop` ferma anche le build degli altri.
 - Mai `dart format` su una cartella intera: riformatta file non toccati. Formatta i file che hai cambiato.

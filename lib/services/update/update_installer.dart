@@ -102,7 +102,7 @@ class UpdateInstaller {
         part = null;
         out.add(UpdateProgress(asset.size, asset.size, file: file));
       } on Object catch (e, st) {
-        if (part != null && await part.exists()) await part.delete();
+        if (part != null) await _discard(part);
         final kind = e is UpdateException
             ? e.kind
             : e is DioException && CancelToken.isCancel(e)
@@ -115,6 +115,20 @@ class UpdateInstaller {
       }
     }());
     return out.stream;
+  }
+
+  /// Deletes a leftover file, never throwing: after a cancel dio closes and deletes it on its own, not awaited, so
+  /// here it can vanish under us, or still be open (Windows refuses to delete it). A throw would replace the real error.
+  Future<void> _discard(File f) async {
+    for (var i = 0;; i++) {
+      try {
+        if (await f.exists()) await f.delete();
+        return;
+      } on FileSystemException catch (e, st) {
+        if (i == 50) return AppLog.w('update: ${p.basename(f.path)} not deleted', e, st);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
   }
 
   /// Downloads [url] to [dest]; more than [max] bytes (counted while streaming) throws [over].
@@ -164,7 +178,7 @@ class UpdateInstaller {
         throw const UpdateException(UpdateFailure.badSignature);
       }
     } finally {
-      if (await sigFile.exists()) await sigFile.delete();
+      await _discard(sigFile);
     }
   }
 }

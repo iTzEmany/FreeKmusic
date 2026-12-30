@@ -6,7 +6,7 @@ import 'package:codecore/core/share/share_fragment.dart';
 import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/data/repositories/stream_row_repository.dart' show StreamRowRepository;
-import 'package:codecore/providers/database_providers.dart' show streamRowRepositoryProvider;
+import 'package:codecore/providers/database_providers.dart' show databaseProvider, streamRowRepositoryProvider;
 import 'package:codecore/providers/online_collection_providers.dart' show SharedRef;
 import 'package:codecore/providers/shared_lookup_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show networkProbeProvider;
@@ -234,15 +234,23 @@ void main() {
 
   test('lite build: resolve() answers at once and leaves nothing waiting', () async {
     final page = SharedRef(_search(1));
+    var opened = false;
     final c = ProviderContainer(overrides: [
       youtubeServiceProvider.overrideWithValue(_Yt()),
       networkProbeProvider.overrideWithValue(_Net()),
       sharedYoutubeProvider.overrideWithValue(false),
       streamRowRepositoryProvider.overrideWithValue(_NoRows()), // the saved-rows preload must not open the real database
+      matcherOverride,
+      // Without it the page's real matcher opened the production database, whose open ran on after the test ended.
+      databaseProvider.overrideWith((ref) {
+        opened = true;
+        throw StateError('the real database');
+      }),
     ]);
     addTearDown(c.dispose);
     c.listen(sharedLookupProvider(page), (_, _) {});
     expect(await c.read(sharedLookupProvider(page).notifier).resolve(0), isA<TrackPending>());
+    expect(opened, isFalse);
   });
 }
 

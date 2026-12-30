@@ -5,13 +5,14 @@ import 'package:codecore/data/repositories/history_queries.dart';
 import 'package:codecore/data/repositories/stats_queries.dart';
 import 'package:codecore/data/repositories/track_repository.dart';
 import 'package:codecore/data/rules/rule_parser.dart';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show ApplyInterceptor, QueryExecutor, QueryInterceptor, Value, Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 20 000 tracks and 100 000 listens over a year (docs fase 20.10): the recap
-/// and the search with operators stay interactive. On a shared CI runner the
-/// budgets get a ×2 margin.
+/// and the search with operators stay interactive. The recap is guarded by the
+/// work it does (statements, rows, query plans), the rest by time budgets, with
+/// a ×2 margin on a shared CI runner.
 const _tracks = 20000;
 const _plays = 100000;
 
@@ -21,7 +22,20 @@ Future<int> _ms(Future<Object?> Function() f) async {
   return sw.elapsedMilliseconds;
 }
 
+/// Records each select: its SQL, its arguments and how many rows it returned.
+class _Reads extends QueryInterceptor {
+  final log = <({String sql, List<Object?> args, int rows})>[];
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(QueryExecutor executor, String statement, List<Object?> args) async {
+    final rows = await executor.runSelect(statement, args);
+    log.add((sql: statement, args: args, rows: rows.length));
+    return rows;
+  }
+}
+
 void main() {
+  final reads = _Reads();
   // ×2 by default: the suite runs these next to a hundred other test files, so
   // the clock includes the neighbours. CODECORE_PERF_MARGIN=1 for a quiet run.
   final margin = int.tryParse(Platform.environment['CODECORE_PERF_MARGIN'] ?? '') ?? 2;
@@ -30,7 +44,7 @@ void main() {
   final year = DateTime.now().year;
 
   setUpAll(() async {
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase(NativeDatabase.memory().interceptWith(reads));
     repo = TrackRepository(db);
     final genres = ['Rock', 'Jazz', 'Pop', 'Electronic', 'Classical', 'Folk'];
     await db.batch((b) {
@@ -71,18 +85,41 @@ void main() {
   });
   tearDownAll(() => db.close());
 
-  test('the yearly recap and the monthly one stay under budget', () async {
+  // No clock here: a loaded runner made the old millisecond budgets fail. What
+  // made the recap slow is checked instead: a statement per item, the listens
+  // read one by one into Dart, or a walk of `plays` without an index.
+  test('the yearly recap and the monthly one do bounded, indexed work', () async {
     final stats = StatsQueries(db);
-    final yearMs = await _ms(() => stats.period(StatsPeriod.year(year)));
-    final monthMs = await _ms(() => stats.period(StatsPeriod.month(year, 6)));
-    final cur = await stats.period(StatsPeriod.year(year));
-    // ignore: avoid_print
-    print('perf stats ms: year=$yearMs month=$monthMs (${cur.plays} listens)');
-    expect(cur.plays, _plays);
-    expect(cur.msPerBucket, hasLength(12));
-    expect(cur.msPerBucket.every((m) => m > 0), isTrue, reason: 'listens in every month');
-    expect(yearMs, lessThan(300 * margin), reason: 'annual recap');
-    expect(monthMs, lessThan(200 * margin), reason: 'monthly recap');
+    for (final (period, index) in [(StatsPeriod.year(year), 'plays_track'), (StatsPeriod.month(year, 6), 'plays_at')]) {
+      reads.log.clear();
+      final r = await stats.period(period);
+      final log = [...reads.log];
+      if (period.isYear) {
+        expect(r.plays, _plays);
+        expect(r.msPerBucket, hasLength(12));
+        expect(r.msPerBucket.every((m) => m > 0), isTrue, reason: 'listens in every month');
+      }
+      expect(log.length, lessThanOrEqualTo(12), reason: 'statements, $index');
+      for (final q in log) {
+        expect(q.rows, lessThan(_plays ~/ 2), reason: 'rows returned by ${q.sql}');
+        final plan = [
+          for (final row in await db.customSelect('EXPLAIN QUERY PLAN ${q.sql}', variables: [for (final a in q.args) Variable(a)]).get())
+            row.read<String>('detail'),
+        ];
+        // `p` is the alias of `plays`: each of its steps must name an index.
+        final steps = plan.where((d) => RegExp(r'^(SCAN|SEARCH) (p|plays)\b').hasMatch(d));
+        if (RegExp(r'\b(FROM|JOIN) plays\b').hasMatch(q.sql)) expect(steps, isNotEmpty, reason: 'alias of plays not recognised: ${q.sql}\n$plan');
+        expect(steps.where((d) => !d.contains('INDEX')), isEmpty, reason: '${q.sql}\n$plan');
+        // The rankings group the listens by track before joining the tracks; the
+        // rest reads only the range of the period.
+        if (q.sql.contains(') a JOIN tracks')) {
+          expect(steps.single, contains(index), reason: '$plan');
+        } else {
+          expect(steps, everyElement(allOf(startsWith('SEARCH'), contains('plays_at'))), reason: '${q.sql}\n$plan');
+        }
+      }
+      expect(log.where((q) => q.sql.contains(') a JOIN tracks')), hasLength(2), reason: 'ranking and comparison grouped first');
+    }
   });
 
   test('searching with operators stays under budget', () async {

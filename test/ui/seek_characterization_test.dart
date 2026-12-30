@@ -6,7 +6,7 @@ import 'dart:math' as math;
 
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/providers/player_providers.dart';
-import 'package:codecore/providers/player_streams.dart' show durationProvider, positionProvider;
+import 'package:codecore/providers/player_streams.dart' show durationProvider, isPlayingProvider, positionProvider;
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
 import 'package:codecore/ui/widgets/ring_progress.dart';
@@ -176,6 +176,8 @@ void main() {
         const AppShell(),
         extraOverrides: [
           playerControllerProvider.overrideWithValue(spy),
+          // Paused: while playing, the bar advances on a real clock and a slow start shows 0:01.
+          isPlayingProvider.overrideWith((_) => Stream.value(false)),
           positionProvider.overrideWith((_) => Stream.value(Duration.zero)),
           durationProvider.overrideWith(
             (_) => Stream.value(const Duration(seconds: 100)),
