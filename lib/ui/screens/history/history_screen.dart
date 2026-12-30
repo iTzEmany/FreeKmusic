@@ -245,7 +245,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   Widget _body(AsyncValue<HistoryBlocks> history) {
     final l = context.l10n;
     if (history.hasError && !history.isLoading) {
-      return PageFrame.list(
+      return PageFrame(
         child: LoadError(
           history.error!,
           history.stackTrace!,
@@ -260,7 +260,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     }
     final blocks = history.value;
     if (blocks != null && blocks.entries.isEmpty && blocks.query.isEmpty && blocks.until == null && _query.isEmpty) {
-      return PageFrame.list(child: _empty());
+      return PageFrame(child: _empty());
     }
     return LayoutBuilder(
       builder: (context, box) => box.maxWidth >= CcDims.wideBreakpoint ? _wide(blocks) : _narrow(blocks, box.maxWidth),

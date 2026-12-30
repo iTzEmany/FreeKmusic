@@ -274,6 +274,32 @@ class _MiniCard extends ConsumerWidget {
   /// The radio is down: the button tries again, as the full player's does.
   final bool lost;
 
+  /// A computer's row has the desktop bar's round button, the spinner over it: one button, the focus stays.
+  Widget _roundPlay(BuildContext context, {required bool loading, required String tooltip, required VoidCallback? onPressed}) => Stack(
+    alignment: Alignment.center,
+    children: [
+      PlayCircleButton(
+        size: CcDims.gap48 - CcDims.gap8,
+        playing: playing,
+        icon: lost ? Icons.replay_rounded : null,
+        tooltip: tooltip,
+        onPressed: onPressed,
+      ),
+      if (loading)
+        IgnorePointer(
+          child: SizedBox.square(
+            dimension: CcDims.gap32,
+            child: CircularProgressIndicator(
+              key: const ValueKey('mini-loading'),
+              strokeWidth: 2,
+              color: context.cc.onAccent,
+              semanticsLabel: context.l10n.playerLoading,
+            ),
+          ),
+        ),
+    ],
+  );
+
   Widget _cover(CcColors cc, double size) {
     if (inJam) {
       return RingProgress(
@@ -404,15 +430,8 @@ class _MiniCard extends ConsumerWidget {
                   onPressed: () => toggleFavorite(context, ref, track),
                 ),
               if (transport) previous,
-              // A computer's row has the desktop bar's round button.
-              if (desktop && !loading)
-                PlayCircleButton(
-                  size: CcDims.gap48 - CcDims.gap8,
-                  playing: playing,
-                  icon: lost ? Icons.replay_rounded : null,
-                  tooltip: playTip,
-                  onPressed: onPlay,
-                )
+              if (desktop)
+                _roundPlay(context, loading: loading, tooltip: playTip, onPressed: onPlay)
               else
                 _MiniButton(
                 iconWidget: loading

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'cc_app_bar.dart';
 import 'page_frame.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -172,7 +173,12 @@ class _CollectionScaffoldState extends ConsumerState<CollectionScaffold> {
             ),
           ),
           if (widget.selectionBar != null)
-            Positioned(top: 0, left: 0, right: 0, child: widget.selectionBar!),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: const CcAppBar(contentWidth: PageFrame.maxWidth).framed(widget.selectionBar!),
+            ),
         ],
       ),
     );

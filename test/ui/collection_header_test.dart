@@ -184,6 +184,28 @@ void main() {
       await h.dispose(tester);
     });
 
+    for (final (width, inset) in const [(800.0, 0.0), (1440.0, 168.0)]) {
+      testWidgets('at $width the selection bar sits in the header column', (tester) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final h = await Harness.create(tester, tracks: 0);
+        await h.pump(
+          tester,
+          const CollectionScaffold(
+            title: 'T',
+            name: 'Nome',
+            slivers: [],
+            selectionBar: SizedBox(key: ValueKey('sel'), height: 56, width: double.infinity),
+          ),
+        );
+        final bar = tester.getRect(find.byKey(const ValueKey('sel')));
+        expect(bar.left, inset);
+        expect(bar.right, width - inset);
+        await h.dispose(tester);
+      });
+    }
+
     testWidgets('scrollerCount changes keep the offset and toggle the bar', (tester) async {
       final h = await Harness.create(tester, tracks: 0);
       Future<void> show(int? n) => h.pump(

@@ -7,6 +7,7 @@ import '../../../data/sync/track_meta.dart' show TrackMeta;
 import '../../../l10n/l10n_ext.dart';
 import '../../theme/cover_tint.dart' show pageTintFor, fallbackPageTint, pageLayer, mutedOnLayer;
 import '../../theme/tokens.dart';
+import '../../widgets/cc_app_bar.dart';
 import '../../widgets/page_frame.dart';
 import '../../theme/colored_background.dart' show CoversBackground;
 
@@ -71,11 +72,13 @@ class SharedPageScaffold extends ConsumerWidget {
       data: base.copyWith(scaffoldBackgroundColor: page, extensions: [cc]),
       child: CoversBackground(active: true, child: Builder(
         builder: (context) => Scaffold(
-          appBar: AppBar(
-            centerTitle: false,
+          // In the column of the body; compact: the plain bar's title style.
+          appBar: CcAppBar(
+            contentWidth: CcDims.listWidth,
+            compactTitle: true,
             surfaceTintColor: Colors.transparent,
             backgroundColor: page,
-            title: Text(
+            titleWidget: Text(
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
