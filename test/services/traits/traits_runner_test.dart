@@ -145,7 +145,7 @@ void main() {
     });
   });
 
-  test('a battery batch that started small goes on to its end when it grows', () {
+  test('a small battery batch goes to its end; what arrived meanwhile waits for the charger', () {
     _run((a) {
       final repo = _Repo(15);
       final r = _Rig(a, repo);
@@ -153,7 +153,25 @@ void main() {
       repo.songs.addAll([for (var i = 16; i <= 45; i++) i]);
       r.runner.poke();
       r.pass(600);
+      expect(repo.measured, hasLength(15));
+      r.plug(true);
+      r.pass(600);
       expect(repo.measured, hasLength(45));
+      r.end();
+    });
+  });
+
+  test('the count of unreachable files goes away when songs that can be measured wait for the charger', () {
+    _run((a) {
+      final repo = _Repo(30);
+      final r = _Rig(a, repo, absent: {for (var i = 1; i <= 30; i++) i});
+      r.pass(60);
+      expect(r.unreachable, 30);
+      repo.songs.addAll([for (var i = 31; i <= 80; i++) i]);
+      r.runner.poke();
+      r.pass(60);
+      expect(repo.measured, isEmpty);
+      expect(r.unreachable, 0);
       r.end();
     });
   });

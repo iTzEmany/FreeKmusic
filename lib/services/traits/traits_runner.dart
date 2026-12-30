@@ -177,6 +177,7 @@ class TraitsRunner {
     while (!_halted) {
       if (queue.isEmpty) {
         queue = [...await repository.pendingSongs(skip: {..._unreachable, ...failed})];
+        small = false; // what arrived meanwhile goes through the rules again
         if (queue.isEmpty) {
           _set(manual: false);
           if (!_disposed) onUnreachable?.call(_unreachable.length);
@@ -195,7 +196,10 @@ class TraitsRunner {
         small = await _isSmall(failed);
         if (_halted) break;
         if (!small) {
-          if (_charging != true) break;
+          if (_charging != true) {
+            onUnreachable?.call(0); // songs that can be measured are left
+            break;
+          }
           _set(running: true, waiting: true);
           // No queries here: only the clock and the charger can change the answer.
           while (!_halted && !_state.manual && _charging == true && !idle()) {
