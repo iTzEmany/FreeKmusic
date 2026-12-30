@@ -61,6 +61,17 @@ mixin _PlaylistSyncTexts {
     };
   }
 
+  /// The library file downloaded from the video of [streamKey] (only downloads keep the id), else null.
+  Future<int?> _downloadedId(String? streamKey) async {
+    if (streamKey == null || !streamKey.startsWith('youtube:')) return null;
+    final rows = await (_db.select(_db.tracks)
+          ..where((t) => t.kind.equals(kMusicKind) & t.videoId.equals(streamKey.substring('youtube:'.length)))
+          ..orderBy([(t) => OrderingTerm.asc(t.missing), (t) => OrderingTerm.asc(t.id)])
+          ..limit(1))
+        .get();
+    return rows.firstOrNull?.id;
+  }
+
   /// [incoming]: stream keys this same plan saves or hearts: their row is made by the apply before the texts, so a
   /// text for one is kept although no row is here yet. Each kept entry is cut to the fields this device lacks.
   Future<List<TextEntry>> _newTexts(List<TextEntry> remote, Future<int?> Function(TrackRef) idOf, [Set<String> incoming = const {}]) async {
@@ -171,14 +182,19 @@ mixin _PlaylistSyncTexts {
       }
     }
     final trims = best.values.toList();
-    // Newest wins (TraitsEntry), one entry per song; a streamed one not here yet is kept when this plan saves it.
+    // Newest wins (TraitsEntry), one entry per song; a streamed one not here yet is kept when this plan saves it,
+    // else it goes to the downloaded file of that video, if any.
     final traits = <Object, TraitsEntry>{};
     if (remote.traits.isNotEmpty) {
       final here = await TrackTraitsRepository(_db).manualTraits();
+      final limit = manualDateLimit(nowMs());
       for (final e in remote.traits) {
-        final id = await idOf(e.ref);
-        final key = id ?? (incoming.contains(e.ref.streamKey) ? e.ref.streamKey : null);
-        if (key == null || e.manual.updatedAt <= (here[id]?.updatedAt ?? -1)) continue;
+        var id = await idOf(e.ref);
+        final saved = id == null && incoming.contains(e.ref.streamKey);
+        if (!saved) id ??= await _downloadedId(e.ref.streamKey);
+        final key = id ?? (saved ? e.ref.streamKey : null);
+        final mine = here[id]?.updatedAt ?? -1;
+        if (key == null || e.manual.updatedAt <= (mine > limit ? -1 : mine)) continue;
         if (e.manual.updatedAt > (traits[key]?.manual.updatedAt ?? -1)) traits[key] = e;
       }
     }

@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:codecore/core/clock.dart';
 import 'package:codecore/data/backup/user_data.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/backup_merge.dart';
 import 'package:codecore/data/repositories/backup_queries.dart';
 import 'package:codecore/data/repositories/playlist_sync_repository.dart';
+import 'package:codecore/data/repositories/track_kinds.dart' show kStreamKind;
 import 'package:codecore/data/repositories/track_traits_repository.dart';
 import 'package:codecore/services/backup/restore_service.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
@@ -100,12 +102,66 @@ void main() {
       'tracks': [
         entry('a', {'favorite': true, 'manual': {'bpm': 5000, 'updatedAt': 5}, 'measure': 'junk'}),
         entry('b', {'measure': {'size': 10, 'mtime': 20, 'version': 1, 'intensity': 500}, 'manual': {'level': 1, 'updatedAt': 5}}),
-        entry('c', {'manual': {'level': 1, 'updatedAt': DateTime(2099).millisecondsSinceEpoch}}),
+        entry('c', {'manual': {'level': 1, 'updatedAt': -5}}),
       ],
     })) as Map<String, dynamic>);
     await merge(to, data);
     expect((await rows(to)).keys, ['b']);
     expect((await rows(to))['b']!['my_level'], 1);
+  });
+
+  test('a date ahead of this clock: the values fill a song without a correction and never cover one', () async {
+    final to = await library();
+    Map<String, Object?> entry(String n, Object? at) => {
+      'ref': TrackRef(title: n, relPath: '$n.mp3', artist: 'Art', durationMs: 60000).toJson(),
+      'manual': {'bpm': 120, 'updatedAt': at},
+    };
+    final before = nowMs();
+    final data = UserData.fromJson(jsonDecode(jsonEncode({
+      'format': 1,
+      'tracks': [entry('a', before + const Duration(days: 30).inMilliseconds), entry('b', 0), entry('c', 'soon')],
+    })) as Map<String, dynamic>);
+    await merge(to, data);
+    final r = await rows(to);
+    expect(r.keys, ['a']);
+    expect(r['a']!['my_bpm'], 120.0);
+    final id = (await to.select(to.tracks).get()).firstWhere((t) => t.title == 'a').id;
+    await TrackTraitsRepository(to).editManual([id], (bpm: (90,), level: null, sung: null, langs: null), now: before);
+    await merge(to, data);
+    expect((await rows(to))['a']!['my_bpm'], 90.0, reason: 'the same backup again keeps the later edit');
+  });
+
+  test('a hostile measure group is refused whole', () {
+    const ok = {'size': 10, 'mtime': 20, 'version': 1, 'intensity': 4};
+    expect(TrackMeasureData.tryParse(ok), isNotNull);
+    expect(TrackMeasureData.tryParse({...ok, 'intensity': null}), isNull, reason: 'neither intensity nor error');
+    expect(TrackMeasureData.tryParse({...ok, 'bpm': 29}), isNull);
+    expect(TrackMeasureData.tryParse({...ok, 'bpm': 301}), isNull);
+  });
+
+  test('a measure is taken only by a library song with the same date and the current version', () async {
+    final to = await library();
+    await to.into(to.tracks).insert(TracksCompanion.insert(
+        path: 'stream:youtube:aaaaaaaaaaa', title: 's', albumKey: 'k', format: '', sizeBytes: 10, mtimeMs: 20,
+        addedAt: 1, kind: const Value(kStreamKind), saved: const Value(true)));
+    const stream = TrackRef(title: 's', streamKey: 'youtube:aaaaaaaaaaa');
+    TrackRef song(String n) => TrackRef(title: n, relPath: '$n.mp3', artist: 'Art', durationMs: 60000);
+    TrackMeasureData measure({int mtime = 20, int version = kMeasureVersion}) =>
+        TrackMeasureData(intensity: 4, size: 10, mtime: mtime, version: version);
+    await merge(to, UserData(createdAt: 1, tracks: [
+      TrackUserData(ref: stream, saved: true, measure: measure()),
+      TrackUserData(ref: song('a'), measure: measure(mtime: 21)),
+      TrackUserData(ref: song('b'), measure: measure(version: kMeasureVersion - 1)),
+      TrackUserData(ref: song('c'), measure: measure(version: kMeasureVersion + 1)),
+    ]));
+    expect(await rows(to), isEmpty);
+  });
+
+  test('a missing song with a correction and a measure is reported', () async {
+    final to = await library();
+    await (to.delete(to.tracks)..where((t) => t.title.equals('a'))).go();
+    final report = await merge(to, await backup(await source()));
+    expect(report.notFound.map((m) => m.title), ['a']);
   });
 
   test('a backup of an app without the fields merges with no errors and writes no traits', () async {

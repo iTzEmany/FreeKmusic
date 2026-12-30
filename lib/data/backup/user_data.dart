@@ -207,7 +207,7 @@ class TrackUserData {
         excludeFromStatsAt: sanePastDate(j['excludeFromStatsAt']),
         trim: TrackTrimData.tryParse(j['trim']),
         measure: TrackMeasureData.tryParse(j['measure']),
-        manual: parseManual(j['manual']),
+        manual: parseManual(j['manual'], keepFuture: true),
       );
 }
 

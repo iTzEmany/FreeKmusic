@@ -1,4 +1,5 @@
 import '../../core/app_log.dart';
+import '../../core/clock.dart';
 import '../manual_traits.dart';
 import 'track_trim_data.dart';
 
@@ -13,10 +14,13 @@ Map<String, Object?> manualToJson(ManualTraits m) => {
 };
 
 /// Null (the group is dropped whole, logged) for a wrong type or a value out of bounds: read as null it would
-/// mean «back to automatic».
-ManualTraits? parseManual(Object? j) {
+/// mean «back to automatic». With [keepFuture] (a backup: the values are the user's own) a date ahead of this
+/// clock becomes the oldest one, as for the trims: it fills a song without a correction and never covers one.
+/// A sync drops it.
+ManualTraits? parseManual(Object? j, {bool keepFuture = false}) {
   if (j == null) return null;
-  if (j case {'updatedAt': final int at}) {
+  if (j case {'updatedAt': final int sent}) {
+    final at = keepFuture && sent > manualDateLimit(nowMs()) ? 1 : sent;
     final bpm = j['bpm'], level = j['level'], sung = j['sung'], lang = j['lang'], lang2 = j['lang2'];
     if ((bpm == null || bpm is num) &&
         (level == null || level is int) &&

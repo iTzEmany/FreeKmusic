@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../core/daylist/daylist_filters.dart' show SongSound;
+import '../../core/clock.dart';
 import '../../core/fire_and_log.dart';
 import '../db/app_database.dart';
 import '../manual_traits.dart';
@@ -355,8 +356,14 @@ class TrackTraitsRepository {
       'WHERE $_correctableSql AND t.id IN (SELECT value FROM json_each(?)) '
       'ON CONFLICT(track_id) DO UPDATE SET ${[for (final c in touched.keys) '$c = excluded.$c'].join(', ')}, '
       // A date from a device whose clock is ahead must not make this newer edit look older.
-      'my_updated_at = MAX(excluded.my_updated_at, COALESCE(track_traits.my_updated_at + 1, 0))',
-      variables: [Variable<int>(now), ...touched.values, Variable<String>(jsonEncode([...trackIds]))],
+      'my_updated_at = CASE WHEN track_traits.my_updated_at > ? THEN excluded.my_updated_at '
+      'ELSE MAX(excluded.my_updated_at, COALESCE(track_traits.my_updated_at + 1, 0)) END',
+      variables: [
+        Variable<int>(now),
+        ...touched.values,
+        Variable<String>(jsonEncode([...trackIds])),
+        Variable<int>(manualDateLimit(now)),
+      ],
       updates: {_db.trackTraitsTable},
     );
   }
@@ -387,15 +394,17 @@ class TrackTraitsRepository {
     };
   }
 
-  /// Replaces the whole correction of [trackId] when [m] is newer than the stored one. True when written.
-  Future<bool> applyManual(int trackId, ManualTraits m) async =>
+  /// Replaces the whole correction of [trackId] when [m] is newer than the stored one, or the stored date is past
+  /// [manualDateLimit] of [now]. True when written.
+  Future<bool> applyManual(int trackId, ManualTraits m, {int? now}) async =>
       await _db.customUpdate(
         'INSERT INTO track_traits (track_id, my_bpm, my_level, my_voice, my_lang, my_lang2, my_updated_at) '
         'SELECT t.id, ?2, ?3, ?4, ?5, ?6, ?7 FROM tracks t WHERE t.id = ?1 AND $_correctableSql '
         'ON CONFLICT(track_id) DO UPDATE SET my_bpm = excluded.my_bpm, my_level = excluded.my_level, '
         'my_voice = excluded.my_voice, my_lang = excluded.my_lang, my_lang2 = excluded.my_lang2, '
         'my_updated_at = excluded.my_updated_at '
-        'WHERE track_traits.my_updated_at IS NULL OR track_traits.my_updated_at < excluded.my_updated_at',
+        'WHERE track_traits.my_updated_at IS NULL OR track_traits.my_updated_at < excluded.my_updated_at '
+        'OR track_traits.my_updated_at > ?8',
         variables: [
           Variable<int>(trackId),
           Variable<double>(m.bpm),
@@ -404,6 +413,7 @@ class TrackTraitsRepository {
           Variable<String>(m.lang),
           Variable<String>(m.lang2),
           Variable<int>(m.updatedAt),
+          Variable<int>(manualDateLimit(now ?? nowMs())),
         ],
         updates: {_db.trackTraitsTable},
       ) >

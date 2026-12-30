@@ -80,6 +80,14 @@ void main() {
     );
   }
 
+  test('merge of three copies: the newest correction wins, on the third too', () async {
+    final keep = await song('/keep.flac'), second = await song('/second.mp3'), third = await song('/third.mp3');
+    await correct(second, at: 10, bpm: 90);
+    await correct(third, at: 20, bpm: 100);
+    await DuplicateRepository(db).merge(keep, [second, third]);
+    expect((await row(keep))!.$1, 100);
+  });
+
   group('merge of duplicates', () {
     late int keep, drop;
     setUp(() async {

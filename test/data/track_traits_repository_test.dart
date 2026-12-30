@@ -1,3 +1,4 @@
+import 'package:codecore/core/clock.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -448,6 +449,17 @@ void main() {
       await repo.applyManual(id, const ManualTraits(bpm: 90, updatedAt: 500));
       await repo.editManual([id], (bpm: (100,), level: null, sung: null, langs: null), now: 400);
       expect(await hand(id), (100.0, null, null, null, null, 501));
+    });
+
+    test('a stored date far ahead of the clock counts as old: the edit writes now, an incoming one wins', () async {
+      final a = await song(), b = await song();
+      final ahead = nowMs() + const Duration(days: 365).inMilliseconds, now = nowMs();
+      await repo.applyManual(a, ManualTraits(bpm: 90, updatedAt: ahead));
+      await repo.applyManual(b, ManualTraits(bpm: 90, updatedAt: ahead));
+      await repo.editManual([a], (bpm: (100,), level: null, sung: null, langs: null), now: now);
+      expect(await hand(a), (100.0, null, null, null, null, now));
+      expect(await repo.applyManual(b, ManualTraits(bpm: 110, updatedAt: now)), isTrue);
+      expect(await hand(b), (110.0, null, null, null, null, now));
     });
 
     test('manualTraits gives only corrected songs, all fields', () async {

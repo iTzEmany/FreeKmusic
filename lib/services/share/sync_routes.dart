@@ -33,7 +33,8 @@ const kMaxWantedTracks = 500;
 /// * `GET /playlists` — every playlist in the portable format.
 /// * `GET /collections` — everything else but the lyrics, mine only: favourite albums and playlists, streamed tracks
 ///   saved or hearted (`StreamEntry`, with dates), deletions (`{kind, key, deletedAt}`), the settings that do not
-///   depend on the device ([syncedSettings]), the latest listens. Any other
+///   depend on the device ([syncedSettings]), the latest listens, the trims (`trims`),
+///   the hand corrections of rhythm, intensity, voice and language (`traits`, `TraitsEntry`). Any other
 ///   trusted caller gets every list empty (and the server reads nothing), so nothing is deleted there.
 /// * `GET /inventory` — the music this device holds (`{v: 1, at, tracks}`, at most [kMaxSyncItems]), mine only (403 to
 ///   any other trusted caller).
