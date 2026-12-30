@@ -29,7 +29,6 @@ Future<DaylistResult> _build(int songs, Map<int, ShownGenre> picks) => DaylistBu
     now: () => DateTime(2026, 11, 9, 22, 30),
     random: Random(1),
     library: [for (var i = 1; i <= songs; i++) track(i, 'Raw tag')],
-    plays: const [],
     picks: picks,
   ),
 );
@@ -94,7 +93,6 @@ void main() {
       now: DateTime(2026, 11, 9, 22),
       random: Random(1),
       library: const [],
-      plays: const [],
     );
     for (final g in ['pop', 'zouk', 'classica']) {
       expect(plan.passes([g]), isTrue, reason: g);

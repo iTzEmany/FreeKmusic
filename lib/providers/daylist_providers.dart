@@ -9,8 +9,10 @@ import 'package:path/path.dart' as p;
 
 import '../core/app_log.dart';
 import '../core/constants.dart';
+import '../core/daylist/daylist_filters.dart';
 import '../core/paths.dart';
 import '../services/daylist/daylist_builder.dart';
+import '../services/daylist/daylist_lookup.dart';
 import '../core/daylist/daylist_slots.dart';
 import '../services/daylist/daylist_store.dart';
 import '../core/online/yt_types.dart' show YtErrorKind, YtException;
@@ -19,14 +21,15 @@ import '../services/shuffle_plus/radio_fill.dart';
 import '../services/shuffle_plus/suggestion_pool.dart'
     show RadioSeed, SuggestionCandidate, inLibraryTest, suggestionArtistKey;
 import 'dislike_store_provider.dart';
-import 'history_providers.dart' show statsQueriesProvider;
 import 'jam_providers.dart';
 import 'library_providers.dart' show libraryIndexProvider;
+import 'online_providers.dart' show deezerClientProvider;
 import 'player_providers.dart';
 import 'player_streams.dart' show PlayContext;
 import 'seed_resolver_provider.dart';
 import 'settings_providers.dart';
 import 'shuffle_plus_providers.dart';
+import 'traits_providers.dart' show trackTraitsRepositoryProvider;
 import 'database_providers.dart';
 import 'youtube_providers.dart';
 
@@ -79,8 +82,10 @@ final daylistSettleProvider = Provider<Duration>(
   (_) => const Duration(seconds: 2),
 );
 
-/// How far back the listens of a slot are looked at.
-const daylistHistory = Duration(days: 90);
+/// BPM and year of a suggestion, from Deezer (a test overrides this).
+final daylistLookupProvider = Provider<DaylistLookup>(
+  (ref) => daylistDeezerLookup(ref.read(deezerClientProvider)),
+);
 
 /// The suggestions of the daylist, or null when the radio must not be asked
 /// (the same rules as the genre mix: Jam, no yt-dlp, offline, metered with
@@ -226,7 +231,6 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
 
     final store = DaylistStore(r.read(daylistFileProvider));
     final tracks = r.read(trackRepositoryProvider);
-    final stats = r.read(statsQueriesProvider);
     final saved = await store.load(
       key: slotKey,
       until: next,
@@ -236,7 +240,10 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
 
     final recent = await store.recent();
     final library = await tracks.musicLight();
-    final plays = await stats.listensSince(now.subtract(daylistHistory));
+    // Read only for the filters: a new measure never changes a made daylist.
+    final sounds = slot.filters.active.isEmpty
+        ? const <int, SongSound>{}
+        : await r.read(trackTraitsRepositoryProvider).allSounds();
     final genres = await r.read(trackGenreRepositoryProvider).musicGenres();
     final picks = await r.read(genrePickRepositoryProvider).shownGenres();
     final plan = await DaylistBuilder.planInIsolate(
@@ -248,7 +255,7 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
           ? Random().nextInt(1 << 30)
           : next.millisecondsSinceEpoch & ((1 << 30) - 1),
       library: library,
-      plays: plays,
+      sounds: sounds,
       genresOf: genres,
       picks: picks,
       recent: recent,
@@ -265,7 +272,14 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
         AppLog.w('daylist suggestions not available', e, st);
       }
     }
-    final result = await DaylistBuilder().finish(plan, suggest: suggest);
+    final lookup = r.read(daylistLookupProvider);
+    final result = await DaylistBuilder().finish(
+      plan,
+      suggest: suggest,
+      // Made again meanwhile: nothing left to ask.
+      lookup: (c) async => r.mounted ? await lookup(c) : null,
+      now: clock,
+    );
     // Not saved without the network when suggestions are wanted: the next
     // start tries again.
     final partial = suggest == null && slot.sharePercent > 0;

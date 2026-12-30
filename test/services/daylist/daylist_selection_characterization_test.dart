@@ -1,9 +1,10 @@
-// Characterization of how the daylist picks today's own songs (task 230.3).
-// Phase 231 (F-1515/F-1516, D-1060) made the pick a weighted draw.
+// Characterization of what a daylist of a graded library keeps (task 230.3).
 import 'dart:math';
 
 import 'package:codecore/core/daylist/daylist_slots.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
+import 'package:codecore/services/online/catalog/ytm_radio_parser.dart';
+import 'package:codecore/services/shuffle_plus/suggestion_pool.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'daylist_builder_test.dart' show cand, track;
@@ -11,25 +12,20 @@ import 'daylist_builder_test.dart' show cand, track;
 final _night = DateTime(2026, 11, 9, 22, 30); // slot 5: avoids metal, punk
 const _genres = ['lo-fi', 'jazz', 'soul'];
 
-// Tracks 1..90 pass the slot; track i has 91-i plays at night (graded, no
-// ties). 200..209 are metal (avoided) with the most plays of all.
+// Tracks 1..90 pass the slot; 200..209 are metal (avoided).
 final _lib = [
   for (var i = 1; i <= 90; i++) track(i, _genres[i % 3]),
   for (var i = 200; i < 210; i++) track(i, 'metal'),
-];
-final _plays = [
-  for (var i = 1; i <= 90; i++)
-    for (var k = 0; k < 91 - i; k++)
-      (trackId: i, playedAt: DateTime(2026, 11, 1, 23)),
-  for (var i = 200; i < 210; i++)
-    for (var k = 0; k < 200; k++)
-      (trackId: i, playedAt: DateTime(2026, 11, 1, 23)),
 ];
 
 DaylistSuggest _fake() => (seeds, want, accept, inQueue) async* {
   var n = 0;
   for (var i = 0; i < 100 && n < want; i++) {
-    final c = cand('s$i', seeds[i % seeds.length].artist!);
+    final c = SuggestionCandidate(
+      cand('s$i', 'New $i').result,
+      seeds[i % seeds.length].title,
+      RadioKind.song,
+    );
     if (inQueue(c.result.id) || !accept(c)) continue;
     n++;
     yield c;
@@ -47,7 +43,6 @@ Future<DaylistResult> _build(
     now: () => now ?? _night,
     random: Random(seed),
     library: lib.cast(),
-    plays: _plays,
     suggest: suggest ? _fake() : null,
   ),
 );
@@ -76,29 +71,5 @@ void main() {
     final ok = await _build(_lib.take(15).toList(), suggest: false);
     expect(ok.tooFew, isFalse);
     expect(ok.items.length, 15);
-  });
-
-  // Flipped in phase 231 (F-1515/F-1516): the own part is a weighted draw, not the top-N.
-  test('the own part is a draw from the wide pool, the seeds are among the first 20', () async {
-    final seen = <List<int>>[];
-    final base = _fake();
-    final r = await DaylistBuilder().build(
-      DaylistInputs(
-        config: DaylistConfig.defaults(),
-        now: () => _night,
-        random: Random(7),
-        library: _lib,
-        plays: _plays,
-        suggest: (s, w, a, q) {
-          seen.add([for (final t in s) t.id]);
-          return base(s, w, a, q);
-        },
-      ),
-    );
-    expect(seen.single.length, 5);
-    expect(seen.single.every((id) => id <= 20), isTrue);
-    expect(seen.single, isNot([1, 2, 3, 4, 5]));
-    expect(_ownIds(r).length, 35);
-    expect(_ownIds(r), isNot([for (var i = 1; i <= 35; i++) i]));
   });
 }

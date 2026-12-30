@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:codecore/core/daylist/daylist_filters.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/providers/daylist_providers.dart';
@@ -105,6 +106,7 @@ void main() {
         playerControllerProvider.overrideWithValue(player),
         daylistSettleProvider.overrideWithValue(settle),
         dislikeStoreProvider.overrideWithValue(dislikes),
+        daylistLookupProvider.overrideWithValue((_) async => null),
         daylistSuggestProvider.overrideWithValue((
           cancelled, {
           force = false,
@@ -261,13 +263,14 @@ void main() {
   DaylistStore history() => DaylistStore(() async => File(p.join(dir.path, 'daylist.json')));
   List<int> ownIds(DaylistState s) => [for (final i in s.result.items) if (i.track != null) i.track!.id];
 
-  test('regenerate() avoids the songs of the daylist it throws away (231)', () async {
+  test('regenerate() avoids the songs of the daylist it throws away (R-421)', () async {
     await addTracks(80);
     final c = open();
     final first = ownIds((await daylist(c))!);
     await c.read(daylistActionsProvider).regenerate();
     final second = ownIds((await daylist(c))!);
-    expect(first.toSet().intersection(second.toSet()).length, lessThanOrEqualTo(first.length * 0.3));
+    // 35 own of 80: the second finds 45 never used.
+    expect(first.toSet().intersection(second.toSet()), isEmpty);
     final kept = await history().recent();
     expect(kept.length, 2);
     expect(kept.first, second.toSet());
@@ -292,6 +295,34 @@ void main() {
     final other = (await daylist(open()))!;
     expect(other.slotIndex, 4);
     expect(await history().recent(), hasLength(2));
+  });
+
+  test('new measures and new songs do not change the running daylist (R-424)', () async {
+    await addTracks(120);
+    final slot = store.readDaylistConfig().slots[5];
+    final c = open();
+    await c.read(daylistConfigProvider.notifier).setSlot(
+      5,
+      slot.copyWith(filters: const DaylistFilters(bpmMax: 90, includeUnknown: {DaylistFilter.tempo})),
+    );
+    c.listen(daylistProvider, (_, _) {});
+    final first = ids((await daylist(c))!);
+    await db.customStatement('INSERT INTO track_traits (track_id, bpm) SELECT id, 150 FROM tracks WHERE id <= 100');
+    expect(ids((await daylist(c))!), first);
+    expect(ids((await daylist(open()))!), first);
+  });
+
+  test('the filters of the slot choose the songs, from the measures of the library', () async {
+    await addTracks(60);
+    await db.customStatement('INSERT INTO track_traits (track_id, bpm) SELECT id, 80 FROM tracks WHERE id <= 20');
+    final c = open();
+    offline = true;
+    await c.read(daylistConfigProvider.notifier).setSlot(
+      5,
+      c.read(daylistConfigProvider).slots[5].copyWith(filters: const DaylistFilters(bpmMax: 90)),
+    );
+    final s = (await daylist(c))!;
+    expect(ownIds(s).toSet(), {for (var i = 1; i <= 20; i++) i});
   });
 
   test('play: own songs and suggested ones as «suggerito» entries', () async {

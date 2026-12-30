@@ -3,6 +3,7 @@ library;
 
 import 'dart:math';
 
+import '../../core/daylist/daylist_filters.dart';
 import '../../core/daylist/daylist_slots.dart';
 import '../../data/db/app_database.dart' show Track;
 import '../../data/repositories/genre_pick_repository.dart' show ShownGenre;
@@ -11,8 +12,6 @@ import '../shuffle_plus/suggestion_pool.dart' show SuggestionCandidate;
 /// Songs of a full daylist, and the fewest that make one (D-473).
 const kDaylistSize = 50;
 const kDaylistMinTracks = 15;
-
-typedef DaylistPlay = ({int trackId, DateTime playedAt});
 
 /// Suggestions of the radios of [seeds]: at most [want], each only if
 /// [accept] says so (it is applied before a row counts, see RadioFill.take).
@@ -23,14 +22,21 @@ typedef DaylistSuggest = Stream<SuggestionCandidate> Function(
   bool Function(String videoId) inQueue,
 );
 
+/// BPM and year of a suggested song (each null when unknown); null when the
+/// song is not found.
+typedef DaylistLookup = Future<({double? bpm, int? year})?> Function(
+  SuggestionCandidate c,
+);
+
 class DaylistInputs {
   DaylistInputs({
     required this.config,
     required this.now,
     required this.random,
     required this.library,
-    required this.plays,
+    this.sounds = const {},
     this.suggest,
+    this.lookup,
     this.genresOfSuggestion,
     this.genresOf,
     this.picks = const {},
@@ -41,8 +47,10 @@ class DaylistInputs {
   final DateTime Function() now;
   final Random random;
   final List<Track> library;
-  final List<DaylistPlay> plays;
+  /// Measured data by track id, for the slot's filters.
+  final Map<int, SongSound> sounds;
   final DaylistSuggest? suggest;
+  final DaylistLookup? lookup;
 
   /// Genres of a suggested song when the caller knows them; by default those
   /// of the library songs by the same artist (none if the artist is unknown).

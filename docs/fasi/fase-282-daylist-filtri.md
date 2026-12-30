@@ -14,17 +14,17 @@ Aspetto (specifica visiva): [`../mockups/daylist-filtri/a-pagina.html`](../mocku
   - Passi: 1) `DaylistFilters` con JSON tollerante come le fasce (un campo sbagliato torna vuoto); 2) `match` pura con passa, fuori, dato mancante; 3) lettura dei salvataggi vecchi, anche da backup; 4) valori di serie senza filtri; 5) via umori, impostazioni e stringhe.
   - Comando mirato: `flutter test test/core/daylist test/l10n/no_unused_keys_test.dart`
   - Fatto quando: R-403, R-404, R-405, R-411, R-416 verdi; un JSON della 1.11.0 salvato come fixture si apre.
-- [ ] 282.2 Estrazione a caso e varia
+- [x] 282.2 Estrazione a caso e varia
   - File: `lib/services/daylist/daylist_builder.dart`, `daylist_models.dart`, `daylist_store.dart` se serve l'età delle ultime 5, `test/services/daylist/`.
   - Passi: 1) togliere pesi, storia della fascia e riscoperte; 2) ordine dei posti scritto nel documento d'area; 3) artisti uguali mai vicini, contando anche i suggeriti; 4) semi a caso.
   - Comando mirato: `flutter test test/services/daylist`
   - Fatto quando: R-419…R-422 e R-424 verdi con seme fisso, su librerie di 20, 60, 300 e 2500 brani; una modifica alla libreria non rimescola la daylist in corso.
-- [ ] 282.3 Suggeriti che rispettano i filtri
+- [x] 282.3 Suggeriti che rispettano i filtri
   - File: `daylist_builder.dart` (controllo asincrono dopo `accept`), `daylist_providers.dart`, `test/services/daylist/daylist_suggestions_test.dart`.
   - Passi: 1) solo con ritmo o epoca accesi, ricerca su `DeezerClient` con il limitatore di oggi; 2) al massimo il doppio dei candidati richiesti e 20 s in tutto, poi valgono i brani già accettati; 3) errore o 429 → dentro senza controllo, registrato con `AppLog`.
   - Comando mirato: `flutter test test/services/daylist/daylist_suggestions_test.dart`
   - Fatto quando: R-423 verde; senza filtri nessuna richiesta in più.
-- [ ] 282.4 Conteggio
+- [x] 282.4 Conteggio
   - File: `lib/providers/daylist_count_providers.dart`, `test/providers/daylist_count_test.dart`, misura in `test/perf/` come quelle di oggi.
   - Passi: 1) righe leggere tenute mentre l'editor è aperto; 2) un passaggio: adatti, senza dato per filtro, adatti senza ciascun filtro; 3) stesso `match` del costruttore.
   - Comando mirato: `flutter test test/providers/daylist_count_test.dart`
