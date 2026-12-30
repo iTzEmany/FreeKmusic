@@ -13,7 +13,6 @@ import '../core/paths.dart';
 import '../services/daylist/daylist_builder.dart';
 import '../core/daylist/daylist_slots.dart';
 import '../services/daylist/daylist_store.dart';
-import '../core/daylist/mood_table.dart';
 import '../core/online/yt_types.dart' show YtErrorKind, YtException;
 import '../services/shuffle_plus/dislike_store.dart';
 import '../services/shuffle_plus/radio_fill.dart';
@@ -64,33 +63,6 @@ final daylistConfigProvider =
     NotifierProvider<DaylistConfigNotifier, DaylistConfig>(
       DaylistConfigNotifier.new,
     );
-
-/// The genre -> mood table with the user's changes (D-439).
-class MoodTableNotifier extends Notifier<MoodTable> {
-  @override
-  MoodTable build() => ref.read(settingsStoreProvider).readMoodTable();
-
-  Future<void> _set(MoodTable t) async {
-    state = t;
-    await ref.read(settingsStoreProvider).writeMoodTable(t);
-  }
-
-  /// [also]: other names of the same genre, so an older entry under one of them cannot add to [moods].
-  Future<void> setMoods(String genre, Set<Mood> moods, [Iterable<String> also = const []]) =>
-      _set({genre, ...also}.fold(state, (t, g) => t.withMoods(g, moods)));
-
-  /// Back to the shipped entries (a style inherits again).
-  Future<void> restore(Iterable<String> genres) => _set(state.without(genres));
-
-  Future<void> reset() async {
-    state = MoodTable.defaults();
-    await ref.read(settingsStoreProvider).resetMoodTable();
-  }
-}
-
-final moodTableProvider = NotifierProvider<MoodTableNotifier, MoodTable>(
-  MoodTableNotifier.new,
-);
 
 /// The clock of the daylist (a test sets it).
 final daylistClockProvider = Provider<DateTime Function()>((_) => DateTime.now);
@@ -190,7 +162,7 @@ class DaylistState {
 }
 
 /// What of the settings makes the daylist of slot [i]: the slot as set (start,
-/// quota, genres, moods) and where it ends.
+/// quota, genres, filters) and where it ends.
 String _slotKey(DaylistConfig c, int i) =>
     '$i|${jsonEncode(c.slots[i].toJson())}|${c.slots[(i + 1) % DaylistConfig.slotCount].startHour}';
 
@@ -199,8 +171,7 @@ String _slotKey(DaylistConfig c, int i) =>
 /// the suggestions and the final pick run here. It is saved until the slot
 /// ends (D-474), made again when the slot changes (timer; on resume if the
 /// timer did not fire while suspended; at start if it changed while the app
-/// was closed) and, after a short wait, when the slots or the mood table
-/// change. The queue that is playing is never touched.
+/// was closed) and, after a short wait, when the slots change. The queue that is playing is never touched.
 class DaylistNotifier extends AsyncNotifier<DaylistState?> {
   bool _force = false;
   String? _lastKey;
@@ -228,7 +199,6 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
     final slotKey = r.watch(
       daylistConfigProvider.select((c) => _slotKey(c, c.slotAt(now))),
     );
-    final moods = r.watch(moodTableProvider);
     final next = config.nextChange(now);
     final timer = Timer(next.difference(now), r.invalidateSelf);
     r.onDispose(timer.cancel);
@@ -248,18 +218,17 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
       nextChange: next,
     );
 
-    final key = '$slotKey|${moods.toJsonString()}';
-    if (_lastKey != null && _lastKey != key) {
+    if (_lastKey != null && _lastKey != slotKey) {
       await Future<void>.delayed(r.read(daylistSettleProvider));
       if (!r.mounted) return null;
     }
-    _lastKey = key;
+    _lastKey = slotKey;
 
     final store = DaylistStore(r.read(daylistFileProvider));
     final tracks = r.read(trackRepositoryProvider);
     final stats = r.read(statsQueriesProvider);
     final saved = await store.load(
-      key: key,
+      key: slotKey,
       until: next,
       tracksOf: tracks.getByIdsLight,
     );
@@ -272,7 +241,6 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
     final picks = await r.read(genrePickRepositoryProvider).shownGenres();
     final plan = await DaylistBuilder.planInIsolate(
       config: config,
-      moods: moods,
       now: now,
       // Unsaved (offline) daylists must not change at every start inside the
       // slot (D-474): their seed comes from the slot end, unless forced.
@@ -302,7 +270,7 @@ class DaylistNotifier extends AsyncNotifier<DaylistState?> {
     // start tries again.
     final partial = suggest == null && slot.sharePercent > 0;
     if (r.mounted && !result.tooFew && !partial) {
-      await store.save(key: key, until: next, result: result);
+      await store.save(key: slotKey, until: next, result: result);
     }
     return of(result);
   }

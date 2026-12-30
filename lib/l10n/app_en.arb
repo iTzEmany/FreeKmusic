@@ -3224,12 +3224,6 @@
   "daylistSlot5": "Late evening",
   "daylistSlot6": "Night",
   "daylistSlot7": "Late night",
-  "daylistMoodEnergetic": "Energetic",
-  "daylistMoodCheerful": "Cheerful",
-  "daylistMoodCalm": "Calm",
-  "daylistMoodRelaxing": "Relaxing",
-  "daylistMoodMelancholic": "Melancholic",
-  "daylistMoodFocus": "Focus",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, now",
   "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 track} other{{count} tracks}}. Updates at {time}",
@@ -3239,7 +3233,7 @@
   "daylistSuggestedCount": "{count, plural, one{1 suggestion} other{{count} suggestions}} from YouTube Music",
   "daylistSettingsOpen": "Daylist settings",
   "settingsPageDaylist": "Daylist",
-  "daylistIntro": "A 50-track playlist that changes with every part of the day. Tap a slot to choose its genres and moods.",
+  "daylistIntro": "A 50-track playlist that changes with every part of the day. Tap a slot to choose its genres.",
   "daylistSummaryPage": "{count, plural, one{1 slot on} other{{count} slots on}}",
   "daylistSlotSummary": "{genres}, share {percent}%",
   "daylistSlotOff": "Off",
@@ -3247,11 +3241,9 @@
   "daylistSlotRowLabel": "{name}, {time}, {summary}",
   "daylistSwitchOn": "{name}, on",
   "daylistSwitchOff": "{name}, off",
-  "daylistMoodTable": "Genre and mood",
-  "daylistMoodTableSub": "How each genre maps to moods",
   "daylistResetAll": "Restore the defaults",
   "daylistResetTitle": "Restore everything?",
-  "daylistResetBody": "Times, genres, moods and shares of all slots and the genre and mood table go back to the defaults. Daylists already made stay until the next change.",
+  "daylistResetBody": "Times, genres, filters and shares of all slots go back to the defaults. Daylists already made stay until the next change.",
   "daylistResetGo": "Restore",
   "daylistSlotSwitch": "Daylist in this slot",
   "daylistRegenAt": "Rebuilt at {time}",
@@ -3268,18 +3260,10 @@
   "daylistAddNamed": "Add {genre}",
   "daylistRemovePrefer": "{genre}, preferred, tap to remove",
   "daylistRemoveAvoid": "{genre}, avoided, tap to remove",
-  "daylistMoods": "Moods",
   "daylistShare": "Share of online suggestions",
   "daylistShareFrom": "Suggested by YouTube Music",
   "daylistShareSplit": "{own} of mine + {suggested} suggested",
   "daylistResetSlot": "Restore this slot to the defaults",
-  "daylistMoodHelp": "The moods of each genre. They help pick tracks for slots with a given mood.",
-  "daylistGenreSearch": "Search a genre",
-  "daylistGenreCount": "{n} of {total} genres",
-  "daylistNoMood": "no mood",
-  "daylistMoodCount": "{count, plural, one{1 mood} other{{count} moods}}",
-  "daylistNoGenre": "No genre matches “{query}”. New genres of the library show up here without a mood.",
-  "daylistGenreMoodLabel": "{genre}, {mood}",
   "romanization": "Transliteration",
   "romanizationEdit": "Edit transliteration",
   "romanizationDelete": "Delete transliteration",
@@ -5961,7 +5945,6 @@
   "settingsKwO18": "bandwidth slow down throttle kb/s",
   "settingsKwO19": "clear searches saved results",
   "settingsKwO20": "daily playlist morning evening",
-  "settingsKwO21": "mood genres table",
   "settingsKwO22": "reset daylist",
   "settingsKwO23": "translation Chinese karaoke models translate",
   "settingsKwN1": "4g 5g wifi data saver gigabytes cellular traffic",
@@ -6794,15 +6777,6 @@
       }
     }
   },
-  "daylistMoodInherited": "Inherited from {genre}",
-  "@daylistMoodInherited": {
-    "placeholders": {
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
-  "daylistMoodRestore": "Default values",
   "importHaveFile": "Already have the file?",
   "importFormats": "CSV from Exportify, TuneMyMusic, Soundiiz or Last.fm, M3U, M3U8 or XSPF playlists, or the ZIP with all your playlists.",
   "importReading": "Reading the file…",
@@ -6870,7 +6844,7 @@
       }
     }
   },
-  "daylistFewHelp": "Fewer than {count} tracks in the library fit. Change the genres or moods of this slot.",
+  "daylistFewHelp": "Fewer than {count} tracks in the library fit. Change the genres of this slot.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {

@@ -11,7 +11,7 @@ Impostazioni è la quarta scheda della barra in basso. L'indice è a schede: **A
 2. Riproduzione: equalizzatore, «Tra un brano e l'altro», «Stesso volume per tutti i brani», karaoke, ripartenza con le cuffie. In Altre opzioni: Casuale+, «Brani e artisti esclusi», «Ricorda cosa ascolto», «Dopo un'azione mostra «Annulla»», «Rimetti velocità, ritardo e karaoke come all'inizio».
 3. Online e download: «Completa i dati di tutti i brani», «Completa da solo i brani nuovi», testi, paese delle classifiche della musica (podcast e radio scelgono il loro in Cerca), «Dove salvare i download» e «Qualità dei download» (una scelta sola, vedi [Download](download.md)). Il resto è in Altre opzioni (dati dei brani online, le [fonti dei generi](generi.md), [nuove uscite](nuove-uscite.md) e podcast, download da YouTube).
 4. Libreria: cartelle, «Cerca nuovi brani», dove tieni la musica, streaming, «Libera spazio», «Controllo libreria», «Cestino dell'app» (i file sostituiti, da ripristinare o svuotare). In Altre opzioni: offline, brani nascosti, scrittura dei tag e soglie d'importazione.
-5. Daylist: le fasce del giorno; in Altre opzioni genere e umore.
+5. Daylist: le fasce del giorno; in Altre opzioni «Ripristina i valori di serie».
 6. Rete e dispositivi: dati mobili, Dispositivi, continua qui, nome del dispositivo. In Altre opzioni: eccezioni dei dati mobili, «Collega a mano con indirizzo e PIN», «Jam via internet», «Dispositivi abbinati».
 7. Informazioni e aiuto: versione, licenze, «Esporta diagnostica», aggiornamenti (controllo all'avvio **spento** di serie).
 

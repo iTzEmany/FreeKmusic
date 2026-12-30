@@ -18,14 +18,6 @@ final daylistEntries = [
     builder: (_) => const DaylistSlotsTiles(),
   ),
   SettingsEntry(
-    id: 'O21',
-    page: SettingsPage.daylist,
-    section: SettingsSection.daylistMore,
-    advanced: SettingsAdvanced.avd,
-    title: (l) => l.daylistMoodTable,
-    builder: (_) => const DaylistMoodTile(),
-  ),
-  SettingsEntry(
     id: 'O22',
     page: SettingsPage.daylist,
     section: SettingsSection.daylistMore,

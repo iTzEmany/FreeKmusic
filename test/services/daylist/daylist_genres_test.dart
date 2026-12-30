@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:codecore/core/daylist/daylist_slots.dart';
-import 'package:codecore/core/daylist/mood_table.dart';
 import 'package:codecore/data/db/app_database.dart' show GenreRule;
 import 'package:codecore/data/repositories/genre_pick_repository.dart' show ShownGenre;
 import 'package:codecore/l10n/l10n_for.dart';
@@ -21,13 +20,12 @@ ShownGenre pick(String g, {String? style, String? genreName}) =>
 /// A slot without taste, so every song passes.
 DaylistConfig _open() {
   final d = DaylistConfig.defaults();
-  return d.withSlot(5, d.slots[5].copyWith(prefer: {}, avoid: {}, moods: {}, sharePercent: 0));
+  return d.withSlot(5, d.slots[5].copyWith(prefer: {}, avoid: {}, sharePercent: 0));
 }
 
 Future<DaylistResult> _build(int songs, Map<int, ShownGenre> picks) => DaylistBuilder().build(
   DaylistInputs(
     config: _open(),
-    moods: MoodTable.defaults(),
     now: () => DateTime(2026, 11, 9, 22, 30),
     random: Random(1),
     library: [for (var i = 1; i <= songs; i++) track(i, 'Raw tag')],
@@ -87,38 +85,29 @@ void main() {
     expect(genres, {'rock', 'jazz', 'latin'});
   });
 
-  test('a style with its own moods ignores its genre\'s; without, it takes the genre\'s', () {
-    final table = MoodTable.defaults().withMoods('rock', {Mood.calm});
-    final punk = pick('rock', style: 'punk');
-    expect(tasteOf(const [], punk, table).moods, {Mood.calm});
-    final own = table.withMoods('punk', {Mood.focus});
-    expect(tasteOf(const ['rock'], punk, own).moods, {Mood.focus});
-  });
-
-  test('a style can be given its shipped moods while its genre has its own', () {
-    final rock = genreNames('rock', null, MoodTable.defaults());
-    var table = MoodTable.defaults().withMoods('rock', {Mood.calm});
-    // As the settings do: add energetic to the inherited calm, then take calm off.
-    for (final chosen in [{Mood.calm, Mood.energetic}, {Mood.energetic}]) {
-      final punk = genreNames('rock.punk', null, table);
-      table = table.withMoods(punk.known ?? punk.all.first, chosen);
+  // R-404: what is left of a slot that had only moods.
+  test('a slot without preferred genres takes every genre that is not avoided', () {
+    final d = DaylistConfig.defaults();
+    final config = d.withSlot(5, d.slots[5].copyWith(prefer: {}, avoid: {'metal'}));
+    final plan = DaylistBuilder.plan(
+      config: config,
+      now: DateTime(2026, 11, 9, 22),
+      random: Random(1),
+      library: const [],
+      plays: const [],
+    );
+    for (final g in ['pop', 'zouk', 'classica']) {
+      expect(plan.passes([g]), isTrue, reason: g);
     }
-    table = MoodTable.fromJsonString(table.toJsonString());
-    final punk = genreNames('rock.punk', null, table);
-    final shown = moodsShown(table, rock, punk);
-    expect(shown.moods, {Mood.energetic});
-    expect(shown.inherited, isFalse);
-    expect(tasteOf(const [], pick('rock', style: 'punk'), table).moods, {Mood.energetic});
+    expect(plan.passes(const []), isTrue);
+    expect(plan.passes(['metal']), isFalse);
   });
 
-  test('moods and choices saved before the update still apply', () {
-    final table = MoodTable.fromJsonString('{"classica":["cheerful"],"soul":["energetic"]}');
-    expect(tasteOf(const [], pick('classical'), table).moods, {Mood.cheerful});
-    expect(tasteOf(const [], pick('rnb'), table).moods, {Mood.energetic});
-    expect(tasteOf(const [], pick('classical'), table).genres, contains('classica'));
+  test('choices saved before the update still apply', () {
+    expect(tasteOf(const [], pick('classical')), contains('classica'));
     final l = l10nFor('it');
-    expect(daylistChoiceLabel(l, 'classica', table, const {}), l.genreBigClassical);
-    expect(daylistChoiceLabel(l, 'cantautorato', table, const {}), l.genreBigSongwriters);
-    expect(daylistChoiceLabel(l, 'soul', table, const {}), 'Soul');
+    expect(daylistChoiceLabel(l, 'classica', const {}), l.genreBigClassical);
+    expect(daylistChoiceLabel(l, 'cantautorato', const {}), l.genreBigSongwriters);
+    expect(daylistChoiceLabel(l, 'soul', const {}), 'Soul');
   });
 }

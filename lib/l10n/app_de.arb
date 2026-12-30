@@ -3224,12 +3224,6 @@
   "daylistSlot5": "Später Abend",
   "daylistSlot6": "Nacht",
   "daylistSlot7": "Tiefe Nacht",
-  "daylistMoodEnergetic": "Energiegeladen",
-  "daylistMoodCheerful": "Fröhlich",
-  "daylistMoodCalm": "Ruhig",
-  "daylistMoodRelaxing": "Entspannend",
-  "daylistMoodMelancholic": "Melancholisch",
-  "daylistMoodFocus": "Konzentration",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, jetzt",
   "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 Titel} other{{count} Titel}}. Wird um {time} aktualisiert",
@@ -3239,7 +3233,7 @@
   "daylistSuggestedCount": "{count, plural, one{1 Vorschlag} other{{count} Vorschläge}} von YouTube Music",
   "daylistSettingsOpen": "Daylist-Einstellungen",
   "settingsPageDaylist": "Daylist",
-  "daylistIntro": "Eine Playlist mit 50 Titeln, die sich mit jeder Tageszeit ändert. Tippe auf eine Zeitspanne, um Genres und Stimmungen zu wählen.",
+  "daylistIntro": "Eine Playlist mit 50 Titeln, die sich mit jeder Tageszeit ändert. Tippe auf eine Zeitspanne, um Genres zu wählen.",
   "daylistSummaryPage": "{count, plural, one{1 Zeitspanne an} other{{count} Zeitspannen an}}",
   "daylistSlotSummary": "{genres}, Anteil {percent}%",
   "daylistSlotOff": "Aus",
@@ -3247,11 +3241,9 @@
   "daylistSlotRowLabel": "{name}, {time}, {summary}",
   "daylistSwitchOn": "{name}, an",
   "daylistSwitchOff": "{name}, aus",
-  "daylistMoodTable": "Genre und Stimmung",
-  "daylistMoodTableSub": "Wie jedes Genre zu Stimmungen passt",
   "daylistResetAll": "Standardwerte wiederherstellen",
   "daylistResetTitle": "Alles wiederherstellen?",
-  "daylistResetBody": "Zeiten, Genres, Stimmungen und Anteile aller Zeitspannen sowie die Tabelle Genre und Stimmung kehren zu den Standardwerten zurück. Bereits erstellte Daylists bleiben bis zum nächsten Wechsel.",
+  "daylistResetBody": "Zeiten, Genres, Filter und Anteile aller Zeitspannen kehren zu den Standardwerten zurück. Bereits erstellte Daylists bleiben bis zum nächsten Wechsel.",
   "daylistResetGo": "Wiederherstellen",
   "daylistSlotSwitch": "Daylist in dieser Zeitspanne",
   "daylistRegenAt": "Wird um {time} neu erstellt",
@@ -3268,18 +3260,10 @@
   "daylistAddNamed": "{genre} hinzufügen",
   "daylistRemovePrefer": "{genre}, bevorzugt, zum Entfernen tippen",
   "daylistRemoveAvoid": "{genre}, gemieden, zum Entfernen tippen",
-  "daylistMoods": "Stimmungen",
   "daylistShare": "Anteil Online-Vorschläge",
   "daylistShareFrom": "Vorschläge von YouTube Music",
   "daylistShareSplit": "{own} eigene + {suggested} vorgeschlagen",
   "daylistResetSlot": "Diese Zeitspanne auf Standardwerte zurücksetzen",
-  "daylistMoodHelp": "Die Stimmungen jedes Genres. Sie helfen, Titel für Zeitspannen mit einer bestimmten Stimmung zu wählen.",
-  "daylistGenreSearch": "Genre suchen",
-  "daylistGenreCount": "{n} von {total} Genres",
-  "daylistNoMood": "keine Stimmung",
-  "daylistMoodCount": "{count, plural, one{1 Stimmung} other{{count} Stimmungen}}",
-  "daylistNoGenre": "Kein Genre mit „{query}“. Neue Genres der Bibliothek erscheinen hier ohne Stimmung.",
-  "daylistGenreMoodLabel": "{genre}, {mood}",
   "romanization": "Transliteration",
   "romanizationEdit": "Transliteration bearbeiten",
   "romanizationDelete": "Transliteration löschen",
@@ -5958,7 +5942,6 @@
   "settingsKwO18": "Bandbreite drosseln verlangsamen kb/s",
   "settingsKwO19": "Suchen löschen gespeicherte Ergebnisse",
   "settingsKwO20": "Playlist des Tages Morgen Abend",
-  "settingsKwO21": "Stimmung Genres Tabelle",
   "settingsKwO22": "Daylist zurücksetzen",
   "settingsKwO23": "Übersetzung Chinesisch Karaoke Modelle übersetzen",
   "settingsKwN1": "4G 5G WLAN WiFi Datensparen Gigabyte Mobilfunk Datenverbrauch",
@@ -6791,15 +6774,6 @@
       }
     }
   },
-  "daylistMoodInherited": "Von {genre} übernommen",
-  "@daylistMoodInherited": {
-    "placeholders": {
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
-  "daylistMoodRestore": "Standardwerte",
   "importHaveFile": "Hast du die Datei schon?",
   "importFormats": "CSV von Exportify, TuneMyMusic, Soundiiz oder Last.fm, M3U-, M3U8- oder XSPF-Playlists oder die ZIP-Datei mit allen Playlists.",
   "importReading": "Datei wird gelesen…",
@@ -6867,7 +6841,7 @@
       }
     }
   },
-  "daylistFewHelp": "In der Bibliothek passen weniger als {count} Titel. Ändere die Genres oder Stimmungen dieses Zeitraums.",
+  "daylistFewHelp": "In der Bibliothek passen weniger als {count} Titel. Ändere die Genres dieses Zeitraums.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {

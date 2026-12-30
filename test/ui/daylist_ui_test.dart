@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
-import 'package:codecore/core/daylist/mood_table.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart'
     show SuggestionCandidate;
@@ -390,71 +389,6 @@ void main() {
       await tester.tap(find.text('Ripristina'));
       await tester.pumpAndSettle();
       expect(h.store.readDaylistConfig().slots[1].enabled, isTrue);
-      await h.dispose(tester);
-    });
-
-    testWidgets('mood table: search filters and a mood chip is saved', (
-      tester,
-    ) async {
-      await open(tester);
-      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Genere e umore'));
-      await tester.pumpAndSettle();
-      expect(find.text('17 di 17 generi'), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const ValueKey('daylist-genre-search')),
-        'jaz',
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('1 di 17 generi'), findsOneWidget);
-      await tester.tap(
-        find.byKey(const ValueKey('daylist-genre-jazz-energetic')),
-      );
-      await tester.pumpAndSettle();
-      expect(h.store.readMoodTable().moodsOf('jazz'), contains(Mood.energetic));
-      await h.dispose(tester);
-    });
-
-    testWidgets('mood table: a chip is a button TalkBack reads and toggles', (tester) async {
-      final handle = tester.ensureSemantics();
-      await open(tester);
-      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Genere e umore'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('daylist-genre-search')), 'jaz');
-      await tester.pumpAndSettle();
-      final chip = find.semantics.byLabel('Jazz, Energico');
-      expect(chip, findsOne);
-      expect(chip.evaluate().single, isSemantics(isButton: true, isSelected: false, hasTapAction: true));
-      tester.semantics.tap(chip);
-      await tester.pumpAndSettle();
-      expect(chip.evaluate().single, isSemantics(isSelected: true));
-      expect(h.store.readMoodTable().moodsOf('jazz'), contains(Mood.energetic));
-      handle.dispose();
-      await h.dispose(tester);
-    });
-
-    testWidgets('mood table: a style inherits its genre until it has its own moods', (tester) async {
-      await open(tester);
-      await tester.tap(find.byKey(const ValueKey('settings-more-avd')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Genere e umore'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('daylist-genre-search')), 'cool jazz');
-      await tester.pumpAndSettle();
-      expect(find.text('Ereditati da Jazz'), findsOneWidget);
-      expect(find.byKey(const ValueKey('daylist-genre-jazz.swing-calm')), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('daylist-genre-jazz.cool-calm')));
-      await tester.pumpAndSettle();
-      expect(find.text('Ereditati da Jazz'), findsNothing);
-      expect(h.store.readMoodTable().moodsOf('cool jazz'), contains(Mood.calm));
-      expect(h.store.readMoodTable().moodsOf('jazz'), isNot(contains(Mood.calm)));
-      await tester.tap(find.byKey(const ValueKey('daylist-genre-jazz.cool-restore')));
-      await tester.pumpAndSettle();
-      expect(find.text('Ereditati da Jazz'), findsOneWidget);
-      expect(h.store.readMoodTable().knows('cool jazz'), isFalse);
       await h.dispose(tester);
     });
 

@@ -4,7 +4,6 @@ library;
 import 'dart:math';
 
 import '../../core/daylist/daylist_slots.dart';
-import '../../core/daylist/mood_table.dart';
 import '../../data/db/app_database.dart' show Track;
 import '../../data/repositories/genre_pick_repository.dart' show ShownGenre;
 import '../shuffle_plus/suggestion_pool.dart' show SuggestionCandidate;
@@ -27,7 +26,6 @@ typedef DaylistSuggest = Stream<SuggestionCandidate> Function(
 class DaylistInputs {
   DaylistInputs({
     required this.config,
-    required this.moods,
     required this.now,
     required this.random,
     required this.library,
@@ -40,7 +38,6 @@ class DaylistInputs {
   });
 
   final DaylistConfig config;
-  final MoodTable moods;
   final DateTime Function() now;
   final Random random;
   final List<Track> library;

@@ -6502,24 +6502,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get daylistSlot7 => 'Tarda notte';
 
   @override
-  String get daylistMoodEnergetic => 'Energico';
-
-  @override
-  String get daylistMoodCheerful => 'Allegro';
-
-  @override
-  String get daylistMoodCalm => 'Tranquillo';
-
-  @override
-  String get daylistMoodRelaxing => 'Rilassante';
-
-  @override
-  String get daylistMoodMelancholic => 'Malinconico';
-
-  @override
-  String get daylistMoodFocus => 'Concentrazione';
-
-  @override
   String get daylistTitle => 'Daylist';
 
   @override
@@ -6574,7 +6556,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get daylistIntro =>
-      'Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne generi e umori.';
+      'Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne i generi.';
 
   @override
   String daylistSummaryPage(num count) {
@@ -6614,12 +6596,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get daylistMoodTable => 'Genere e umore';
-
-  @override
-  String get daylistMoodTableSub => 'Come ogni genere si lega agli umori';
-
-  @override
   String get daylistResetAll => 'Ripristina i valori di serie';
 
   @override
@@ -6627,7 +6603,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get daylistResetBody =>
-      'Orari, generi, umori e quote di tutte le fasce e la tabella genere e umore tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.';
+      'Orari, generi, filtri e quote di tutte le fasce tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.';
 
   @override
   String get daylistResetGo => 'Ripristina';
@@ -6688,9 +6664,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get daylistMoods => 'Umori';
-
-  @override
   String get daylistShare => 'Quota di suggeriti online';
 
   @override
@@ -6703,42 +6676,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get daylistResetSlot => 'Riporta questa fascia ai valori di serie';
-
-  @override
-  String get daylistMoodHelp =>
-      'Gli umori di ogni genere. Servono a scegliere i brani delle fasce con un certo umore.';
-
-  @override
-  String get daylistGenreSearch => 'Cerca un genere';
-
-  @override
-  String daylistGenreCount(Object n, Object total) {
-    return '$n di $total generi';
-  }
-
-  @override
-  String get daylistNoMood => 'nessun umore';
-
-  @override
-  String daylistMoodCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count umori',
-      one: '1 umore',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String daylistNoGenre(Object query) {
-    return 'Nessun genere con «$query». I generi nuovi della libreria compaiono qui senza umore.';
-  }
-
-  @override
-  String daylistGenreMoodLabel(Object genre, Object mood) {
-    return '$genre, $mood';
-  }
 
   @override
   String get romanization => 'Traslitterazione';
@@ -11089,9 +11026,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsKwO20 => 'playlist del giorno mattina sera';
 
   @override
-  String get settingsKwO21 => 'umore generi tabella';
-
-  @override
   String get settingsKwO22 => 'reimposta daylist';
 
   @override
@@ -12433,14 +12367,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String daylistMoodInherited(String genre) {
-    return 'Ereditati da $genre';
-  }
-
-  @override
-  String get daylistMoodRestore => 'Valori di serie';
-
-  @override
   String get importHaveFile => 'Hai già il file?';
 
   @override
@@ -12526,7 +12452,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String daylistFewHelp(int count) {
-    return 'Nella libreria ce ne sono meno di $count adatti. Cambia i generi o gli umori di questa fascia.';
+    return 'Nella libreria ce ne sono meno di $count adatti. Cambia i generi di questa fascia.';
   }
 
   @override

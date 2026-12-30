@@ -6606,24 +6606,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get daylistSlot7 => 'Nuit profonde';
 
   @override
-  String get daylistMoodEnergetic => 'Énergique';
-
-  @override
-  String get daylistMoodCheerful => 'Joyeux';
-
-  @override
-  String get daylistMoodCalm => 'Calme';
-
-  @override
-  String get daylistMoodRelaxing => 'Relaxant';
-
-  @override
-  String get daylistMoodMelancholic => 'Mélancolique';
-
-  @override
-  String get daylistMoodFocus => 'Concentration';
-
-  @override
   String get daylistTitle => 'Daylist';
 
   @override
@@ -6682,7 +6664,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get daylistIntro =>
-      'Une playlist de 50 titres qui change à chaque moment de la journée. Touche un moment pour choisir ses genres et ses ambiances.';
+      'Une playlist de 50 titres qui change à chaque moment de la journée. Touche un moment pour choisir ses genres.';
 
   @override
   String daylistSummaryPage(num count) {
@@ -6723,12 +6705,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get daylistMoodTable => 'Genre et ambiance';
-
-  @override
-  String get daylistMoodTableSub => 'Comment chaque genre se lie aux ambiances';
-
-  @override
   String get daylistResetAll => 'Rétablir les valeurs par défaut';
 
   @override
@@ -6736,7 +6712,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get daylistResetBody =>
-      'Horaires, genres, ambiances et parts de tous les moments, ainsi que la table genre et ambiance, reviennent aux valeurs par défaut. Les daylists déjà créées restent jusqu’au prochain changement.';
+      'Horaires, genres, filtres et parts de tous les moments reviennent aux valeurs par défaut. Les daylists déjà créées restent jusqu’au prochain changement.';
 
   @override
   String get daylistResetGo => 'Rétablir';
@@ -6797,9 +6773,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get daylistMoods => 'Ambiances';
-
-  @override
   String get daylistShare => 'Part de suggestions en ligne';
 
   @override
@@ -6812,43 +6785,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get daylistResetSlot => 'Rétablir ce moment aux valeurs par défaut';
-
-  @override
-  String get daylistMoodHelp =>
-      'Les ambiances de chaque genre. Elles servent à choisir les titres des moments avec une certaine ambiance.';
-
-  @override
-  String get daylistGenreSearch => 'Chercher un genre';
-
-  @override
-  String daylistGenreCount(Object n, Object total) {
-    return '$n genres sur $total';
-  }
-
-  @override
-  String get daylistNoMood => 'aucune ambiance';
-
-  @override
-  String daylistMoodCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ambiances',
-      one: '1 ambiance',
-      zero: '0 ambiances',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String daylistNoGenre(Object query) {
-    return 'Aucun genre avec « $query ». Les nouveaux genres de la bibliothèque apparaissent ici sans ambiance.';
-  }
-
-  @override
-  String daylistGenreMoodLabel(Object genre, Object mood) {
-    return '$genre, $mood';
-  }
 
   @override
   String get romanization => 'Translittération';
@@ -11290,9 +11226,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsKwO20 => 'playlist du jour matin soir';
 
   @override
-  String get settingsKwO21 => 'humeur genres tableau';
-
-  @override
   String get settingsKwO22 => 'réinitialiser daylist';
 
   @override
@@ -12655,14 +12588,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String daylistMoodInherited(String genre) {
-    return 'Hérités de $genre';
-  }
-
-  @override
-  String get daylistMoodRestore => 'Valeurs par défaut';
-
-  @override
   String get importHaveFile => 'Vous avez déjà le fichier ?';
 
   @override
@@ -12750,7 +12675,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String daylistFewHelp(int count) {
-    return 'La bibliothèque en compte moins de $count adaptés. Changez les genres ou les humeurs de cette tranche.';
+    return 'La bibliothèque en compte moins de $count adaptés. Changez les genres de cette tranche.';
   }
 
   @override

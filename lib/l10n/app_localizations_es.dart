@@ -6519,24 +6519,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get daylistSlot7 => 'Pasada la medianoche';
 
   @override
-  String get daylistMoodEnergetic => 'Enérgico';
-
-  @override
-  String get daylistMoodCheerful => 'Alegre';
-
-  @override
-  String get daylistMoodCalm => 'Tranquilo';
-
-  @override
-  String get daylistMoodRelaxing => 'Relajante';
-
-  @override
-  String get daylistMoodMelancholic => 'Melancólico';
-
-  @override
-  String get daylistMoodFocus => 'Concentración';
-
-  @override
   String get daylistTitle => 'Daylist';
 
   @override
@@ -6592,7 +6574,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get daylistIntro =>
-      'Una lista de 50 canciones que cambia en cada franja del día. Toca una franja para elegir sus géneros y estados de ánimo.';
+      'Una lista de 50 canciones que cambia en cada franja del día. Toca una franja para elegir sus géneros.';
 
   @override
   String daylistSummaryPage(num count) {
@@ -6633,13 +6615,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get daylistMoodTable => 'Género y estado de ánimo';
-
-  @override
-  String get daylistMoodTableSub =>
-      'Cómo se une cada género a los estados de ánimo';
-
-  @override
   String get daylistResetAll => 'Restaurar los valores de fábrica';
 
   @override
@@ -6647,7 +6622,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get daylistResetBody =>
-      'Horarios, géneros, estados de ánimo y cuotas de todas las franjas y la tabla de género y estado de ánimo vuelven a los valores de fábrica. Las daylists ya creadas siguen hasta el próximo cambio.';
+      'Horarios, géneros, filtros y cuotas de todas las franjas vuelven a los valores de fábrica. Las daylists ya creadas siguen hasta el próximo cambio.';
 
   @override
   String get daylistResetGo => 'Restaurar';
@@ -6708,9 +6683,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get daylistMoods => 'Estados de ánimo';
-
-  @override
   String get daylistShare => 'Cuota de sugerencias en línea';
 
   @override
@@ -6724,42 +6696,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get daylistResetSlot =>
       'Restaurar esta franja a los valores de fábrica';
-
-  @override
-  String get daylistMoodHelp =>
-      'Los estados de ánimo de cada género. Sirven para elegir canciones de las franjas con cierto estado de ánimo.';
-
-  @override
-  String get daylistGenreSearch => 'Buscar un género';
-
-  @override
-  String daylistGenreCount(Object n, Object total) {
-    return '$n de $total géneros';
-  }
-
-  @override
-  String get daylistNoMood => 'sin estado de ánimo';
-
-  @override
-  String daylistMoodCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count estados',
-      one: '1 estado',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String daylistNoGenre(Object query) {
-    return 'Ningún género con «$query». Los géneros nuevos de la biblioteca aparecen aquí sin estado de ánimo.';
-  }
-
-  @override
-  String daylistGenreMoodLabel(Object genre, Object mood) {
-    return '$genre, $mood';
-  }
 
   @override
   String get romanization => 'Transliteración';
@@ -11118,9 +11054,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsKwO20 => 'lista del día mañana noche';
 
   @override
-  String get settingsKwO21 => 'ánimo géneros tabla';
-
-  @override
   String get settingsKwO22 => 'restablecer daylist';
 
   @override
@@ -12466,14 +12399,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String daylistMoodInherited(String genre) {
-    return 'Heredados de $genre';
-  }
-
-  @override
-  String get daylistMoodRestore => 'Valores por defecto';
-
-  @override
   String get importHaveFile => '¿Ya tienes el archivo?';
 
   @override
@@ -12558,7 +12483,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String daylistFewHelp(int count) {
-    return 'En la biblioteca hay menos de $count adecuadas. Cambia los géneros o los estados de ánimo de esta franja.';
+    return 'En la biblioteca hay menos de $count adecuadas. Cambia los géneros de esta franja.';
   }
 
   @override

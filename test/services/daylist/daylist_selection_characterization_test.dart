@@ -3,7 +3,6 @@
 import 'dart:math';
 
 import 'package:codecore/core/daylist/daylist_slots.dart';
-import 'package:codecore/core/daylist/mood_table.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,7 +44,6 @@ Future<DaylistResult> _build(
 }) => DaylistBuilder().build(
   DaylistInputs(
     config: DaylistConfig.defaults(),
-    moods: MoodTable.defaults(),
     now: () => now ?? _night,
     random: Random(seed),
     library: lib.cast(),
@@ -87,7 +85,6 @@ void main() {
     final r = await DaylistBuilder().build(
       DaylistInputs(
         config: DaylistConfig.defaults(),
-        moods: MoodTable.defaults(),
         now: () => _night,
         random: Random(7),
         library: _lib,

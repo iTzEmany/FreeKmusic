@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/artist_key.dart' show matchKey;
 import '../../../../core/daylist/daylist_slots.dart';
-import '../../../../core/daylist/mood_table.dart';
 import '../../../../data/db/app_database.dart' show GenreRule;
 import '../../../../data/repositories/genre_pick_repository.dart' show GenreCount;
 import '../../../../l10n/l10n_ext.dart';
@@ -16,7 +15,7 @@ import '../../daylist/daylist_labels.dart';
 import 'daylist_genre_tree.dart';
 
 /// One slot: switch, start hour (1 h steps within [DaylistConfig.canStart]),
-/// genres to prefer or avoid, moods, share of suggestions, reset of the slot.
+/// genres to prefer or avoid, share of suggestions, reset of the slot.
 class DaylistSlotEditor extends ConsumerStatefulWidget {
   const DaylistSlotEditor(this.index, {super.key});
 
@@ -87,8 +86,6 @@ class _DaylistSlotEditorState extends ConsumerState<DaylistSlotEditor> {
           _genres(s, prefer: true),
           _GroupTitle(l.daylistAvoid),
           _genres(s, prefer: false),
-          _GroupTitle(l.daylistMoods),
-          _MoodChips(slot: s, onChanged: _set),
           _GroupTitle(l.daylistShare),
           _ShareSection(
             share: _share ?? s.sharePercent.toDouble(),
@@ -218,9 +215,8 @@ class _GenreChips extends ConsumerWidget {
     final s = slot;
     final chosen = prefer ? s.prefer : s.avoid;
     final key = prefer ? 'prefer' : 'avoid';
-    final table = ref.watch(moodTableProvider);
     final rules = ref.watch(genreRulesProvider).value ?? const <String, GenreRule>{};
-    String label(String g) => daylistChoiceLabel(l, g, table, rules);
+    String label(String g) => daylistChoiceLabel(l, g, rules);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -261,22 +257,22 @@ class _GenreChips extends ConsumerWidget {
             ],
           ),
         ),
-        if (pickerOpen) ..._picker(context, ref, table, rules),
+        if (pickerOpen) ..._picker(context, ref, rules),
       ],
     );
   }
 
   /// The big genres, each opening on a chip for itself and one per style not chosen yet.
-  List<Widget> _picker(BuildContext context, WidgetRef ref, MoodTable table, Map<String, GenreRule> rules) {
+  List<Widget> _picker(BuildContext context, WidgetRef ref, Map<String, GenreRule> rules) {
     final l = context.l10n;
     final chosen = prefer ? slot.prefer : slot.avoid;
     final taken = {for (final g in {...slot.prefer, ...slot.avoid}) matchKey(g)};
     final library = ref.watch(genreListProvider).value ?? const <GenreCount>[];
     Widget? chip(String id, String name) {
-      final of = genreNames(id, rules[id]?.name, table);
+      final of = genreNames(id, rules[id]?.name);
       if (of.names.any(taken.contains)) return null;
-      // The name the mood table already uses, as the saved choices do.
-      final saved = genreNames(id, null, table).known ?? of.all.first;
+      // Saved without the user's rename, as the older choices were.
+      final saved = genreNames(id, null).saved;
       void pick() {
         onUpdate({...chosen, saved});
         onPicked();
@@ -308,39 +304,6 @@ class _GenreChips extends ConsumerWidget {
           ],
         ),
     ];
-  }
-}
-
-class _MoodChips extends StatelessWidget {
-  const _MoodChips({required this.slot, required this.onChanged});
-
-  final DaylistSlot slot;
-  final void Function(DaylistSlot) onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final s = slot;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-      child: Wrap(
-        spacing: CcDims.gap8,
-        runSpacing: CcDims.gap4,
-        children: [
-          for (final m in Mood.values)
-            FilterChip(
-              key: ValueKey('daylist-mood-${m.name}'),
-              label: Text(daylistMoodName(l, m)),
-              selected: s.moods.contains(m),
-              onSelected: (v) => onChanged(
-                s.copyWith(
-                  moods: v ? {...s.moods, m} : ({...s.moods}..remove(m)),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
   }
 }
 

@@ -151,7 +151,6 @@ const _sameAsItalian = {
   'settingsPageDaylist',
   'themeSystem',
   'daylistSlotRowLabel',
-  'daylistGenreMoodLabel',
   'recogIdent',
   'recogCover',
   'jamBrokerPort',

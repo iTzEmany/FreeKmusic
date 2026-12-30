@@ -4090,12 +4090,6 @@
   "daylistSlot5": "Tarda sera",
   "daylistSlot6": "Notte",
   "daylistSlot7": "Tarda notte",
-  "daylistMoodEnergetic": "Energico",
-  "daylistMoodCheerful": "Allegro",
-  "daylistMoodCalm": "Tranquillo",
-  "daylistMoodRelaxing": "Rilassante",
-  "daylistMoodMelancholic": "Malinconico",
-  "daylistMoodFocus": "Concentrazione",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, adesso",
   "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 brano} other{{count} brani}}. Si aggiorna alle {time}",
@@ -4105,7 +4099,7 @@
   "daylistSuggestedCount": "{count, plural, one{1 suggerito} other{{count} suggeriti}} da YouTube Music",
   "daylistSettingsOpen": "Impostazioni daylist",
   "settingsPageDaylist": "Daylist",
-  "daylistIntro": "Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne generi e umori.",
+  "daylistIntro": "Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne i generi.",
   "daylistSummaryPage": "{count, plural, one{1 fascia attiva} other{{count} fasce attive}}",
   "daylistSlotSummary": "{genres}, quota {percent}%",
   "daylistSlotOff": "Spenta",
@@ -4113,11 +4107,9 @@
   "daylistSlotRowLabel": "{name}, {time}, {summary}",
   "daylistSwitchOn": "{name}, acceso",
   "daylistSwitchOff": "{name}, spento",
-  "daylistMoodTable": "Genere e umore",
-  "daylistMoodTableSub": "Come ogni genere si lega agli umori",
   "daylistResetAll": "Ripristina i valori di serie",
   "daylistResetTitle": "Ripristinare tutto?",
-  "daylistResetBody": "Orari, generi, umori e quote di tutte le fasce e la tabella genere e umore tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.",
+  "daylistResetBody": "Orari, generi, filtri e quote di tutte le fasce tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.",
   "daylistResetGo": "Ripristina",
   "daylistSlotSwitch": "Daylist in questa fascia",
   "daylistRegenAt": "Si rigenera alle {time}",
@@ -4134,18 +4126,10 @@
   "daylistAddNamed": "Aggiungi {genre}",
   "daylistRemovePrefer": "{genre}, da preferire, tocca per rimuovere",
   "daylistRemoveAvoid": "{genre}, da evitare, tocca per rimuovere",
-  "daylistMoods": "Umori",
   "daylistShare": "Quota di suggeriti online",
   "daylistShareFrom": "Suggeriti da YouTube Music",
   "daylistShareSplit": "{own} brani miei + {suggested} suggeriti",
   "daylistResetSlot": "Riporta questa fascia ai valori di serie",
-  "daylistMoodHelp": "Gli umori di ogni genere. Servono a scegliere i brani delle fasce con un certo umore.",
-  "daylistGenreSearch": "Cerca un genere",
-  "daylistGenreCount": "{n} di {total} generi",
-  "daylistNoMood": "nessun umore",
-  "daylistMoodCount": "{count, plural, one{1 umore} other{{count} umori}}",
-  "daylistNoGenre": "Nessun genere con «{query}». I generi nuovi della libreria compaiono qui senza umore.",
-  "daylistGenreMoodLabel": "{genre}, {mood}",
   "romanization": "Traslitterazione",
   "romanizationEdit": "Modifica traslitterazione",
   "romanizationDelete": "Elimina traslitterazione",
@@ -6980,7 +6964,6 @@
   "settingsKwO18": "banda rallentare kb/s",
   "settingsKwO19": "cancella ricerche risultati salvati",
   "settingsKwO20": "playlist del giorno mattina sera",
-  "settingsKwO21": "umore generi tabella",
   "settingsKwO22": "reimposta daylist",
   "settingsKwO23": "traduzione cinese karaoke modelli traduci",
   "settingsKwN1": "4g 5g wifi risparmio dati giga traffico",
@@ -7813,15 +7796,6 @@
       }
     }
   },
-  "daylistMoodInherited": "Ereditati da {genre}",
-  "@daylistMoodInherited": {
-    "placeholders": {
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
-  "daylistMoodRestore": "Valori di serie",
   "importHaveFile": "Hai già il file?",
   "importFormats": "CSV di Exportify, TuneMyMusic, Soundiiz o Last.fm, playlist M3U, M3U8 o XSPF, oppure lo ZIP con tutte le playlist.",
   "importReading": "Leggo il file…",
@@ -7889,7 +7863,7 @@
       }
     }
   },
-  "daylistFewHelp": "Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o gli umori di questa fascia.",
+  "daylistFewHelp": "Nella libreria ce ne sono meno di {count} adatti. Cambia i generi di questa fascia.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {

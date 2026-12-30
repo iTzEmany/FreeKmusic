@@ -3434,12 +3434,6 @@
   "daylistSlot5": "Fim da noite",
   "daylistSlot6": "Madrugada",
   "daylistSlot7": "Alta madrugada",
-  "daylistMoodEnergetic": "Enérgico",
-  "daylistMoodCheerful": "Alegre",
-  "daylistMoodCalm": "Tranquilo",
-  "daylistMoodRelaxing": "Relaxante",
-  "daylistMoodMelancholic": "Melancólico",
-  "daylistMoodFocus": "Concentração",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, agora",
   "daylistCardLabel": "Daylist: {name}. {count, plural, =0{0 faixas} one{1 faixa} other{{count} faixas}}. Atualiza às {time}",
@@ -3449,7 +3443,7 @@
   "daylistSuggestedCount": "{count, plural, =0{0 sugestões} one{1 sugestão} other{{count} sugestões}} do YouTube Music",
   "daylistSettingsOpen": "Definições da daylist",
   "settingsPageDaylist": "Daylist",
-  "daylistIntro": "Uma playlist de 50 faixas que muda em cada parte do dia. Toca numa parte para escolher géneros e estados de espírito.",
+  "daylistIntro": "Uma playlist de 50 faixas que muda em cada parte do dia. Toca numa parte para escolher géneros.",
   "daylistSummaryPage": "{count, plural, =0{0 partes ativas} one{1 parte ativa} other{{count} partes ativas}}",
   "daylistSlotSummary": "{genres}, parte {percent}%",
   "daylistSlotOff": "Desligada",
@@ -3457,11 +3451,9 @@
   "daylistSlotRowLabel": "{name}, {time}, {summary}",
   "daylistSwitchOn": "{name}, ativa",
   "daylistSwitchOff": "{name}, desligada",
-  "daylistMoodTable": "Género e estado de espírito",
-  "daylistMoodTableSub": "Como cada género se liga aos estados de espírito",
   "daylistResetAll": "Repor os valores de origem",
   "daylistResetTitle": "Repor tudo?",
-  "daylistResetBody": "Horários, géneros, estados de espírito e quotas de todas as partes e a tabela de género e estado de espírito voltam aos valores de origem. As daylists já criadas ficam até à próxima mudança.",
+  "daylistResetBody": "Horários, géneros, filtros e quotas de todas as partes voltam aos valores de origem. As daylists já criadas ficam até à próxima mudança.",
   "daylistResetGo": "Repor",
   "daylistSlotSwitch": "Daylist nesta parte",
   "daylistRegenAt": "Regenera às {time}",
@@ -3478,18 +3470,10 @@
   "daylistAddNamed": "Adicionar {genre}",
   "daylistRemovePrefer": "{genre}, preferido, toca para remover",
   "daylistRemoveAvoid": "{genre}, evitado, toca para remover",
-  "daylistMoods": "Estados de espírito",
   "daylistShare": "Quota de sugestões online",
   "daylistShareFrom": "Sugeridas pelo YouTube Music",
   "daylistShareSplit": "{own} minhas + {suggested} sugeridas",
   "daylistResetSlot": "Repor esta parte nos valores de origem",
-  "daylistMoodHelp": "Os estados de espírito de cada género. Servem para escolher faixas das partes com certo estado de espírito.",
-  "daylistGenreSearch": "Procurar um género",
-  "daylistGenreCount": "{n} de {total} géneros",
-  "daylistNoMood": "nenhum estado",
-  "daylistMoodCount": "{count, plural, =0{0 estados} one{1 estado} other{{count} estados}}",
-  "daylistNoGenre": "Nenhum género com «{query}». Os géneros novos da biblioteca aparecem aqui sem estado.",
-  "daylistGenreMoodLabel": "{genre}, {mood}",
   "romanization": "Transliteração",
   "romanizationEdit": "Editar transliteração",
   "romanizationDelete": "Eliminar transliteração",
@@ -6168,7 +6152,6 @@
   "settingsKwO18": "banda desacelerar kb/s",
   "settingsKwO19": "apagar pesquisas resultados salvos",
   "settingsKwO20": "playlist do dia manhã noite",
-  "settingsKwO21": "humor gêneros tabela",
   "settingsKwO22": "redefinir daylist",
   "settingsKwO23": "tradução chinês karaoke modelos traduzir",
   "settingsKwN1": "4g 5g wifi economia de dados gigas tráfego",
@@ -7001,15 +6984,6 @@
       }
     }
   },
-  "daylistMoodInherited": "Herdados de {genre}",
-  "@daylistMoodInherited": {
-    "placeholders": {
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
-  "daylistMoodRestore": "Valores padrão",
   "importHaveFile": "Já tem o ficheiro?",
   "importFormats": "CSV do Exportify, TuneMyMusic, Soundiiz ou Last.fm, playlists M3U, M3U8 ou XSPF, ou o ZIP com todas as playlists.",
   "importReading": "A ler o ficheiro…",
@@ -7077,7 +7051,7 @@
       }
     }
   },
-  "daylistFewHelp": "Na biblioteca há menos de {count} adequadas. Mude os géneros ou os humores deste período.",
+  "daylistFewHelp": "Na biblioteca há menos de {count} adequadas. Mude os géneros deste período.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {

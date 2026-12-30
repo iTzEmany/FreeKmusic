@@ -6525,24 +6525,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get daylistSlot7 => 'Tiefe Nacht';
 
   @override
-  String get daylistMoodEnergetic => 'Energiegeladen';
-
-  @override
-  String get daylistMoodCheerful => 'Fröhlich';
-
-  @override
-  String get daylistMoodCalm => 'Ruhig';
-
-  @override
-  String get daylistMoodRelaxing => 'Entspannend';
-
-  @override
-  String get daylistMoodMelancholic => 'Melancholisch';
-
-  @override
-  String get daylistMoodFocus => 'Konzentration';
-
-  @override
   String get daylistTitle => 'Daylist';
 
   @override
@@ -6597,7 +6579,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get daylistIntro =>
-      'Eine Playlist mit 50 Titeln, die sich mit jeder Tageszeit ändert. Tippe auf eine Zeitspanne, um Genres und Stimmungen zu wählen.';
+      'Eine Playlist mit 50 Titeln, die sich mit jeder Tageszeit ändert. Tippe auf eine Zeitspanne, um Genres zu wählen.';
 
   @override
   String daylistSummaryPage(num count) {
@@ -6638,12 +6620,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get daylistMoodTable => 'Genre und Stimmung';
-
-  @override
-  String get daylistMoodTableSub => 'Wie jedes Genre zu Stimmungen passt';
-
-  @override
   String get daylistResetAll => 'Standardwerte wiederherstellen';
 
   @override
@@ -6651,7 +6627,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get daylistResetBody =>
-      'Zeiten, Genres, Stimmungen und Anteile aller Zeitspannen sowie die Tabelle Genre und Stimmung kehren zu den Standardwerten zurück. Bereits erstellte Daylists bleiben bis zum nächsten Wechsel.';
+      'Zeiten, Genres, Filter und Anteile aller Zeitspannen kehren zu den Standardwerten zurück. Bereits erstellte Daylists bleiben bis zum nächsten Wechsel.';
 
   @override
   String get daylistResetGo => 'Wiederherstellen';
@@ -6712,9 +6688,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get daylistMoods => 'Stimmungen';
-
-  @override
   String get daylistShare => 'Anteil Online-Vorschläge';
 
   @override
@@ -6728,42 +6701,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get daylistResetSlot =>
       'Diese Zeitspanne auf Standardwerte zurücksetzen';
-
-  @override
-  String get daylistMoodHelp =>
-      'Die Stimmungen jedes Genres. Sie helfen, Titel für Zeitspannen mit einer bestimmten Stimmung zu wählen.';
-
-  @override
-  String get daylistGenreSearch => 'Genre suchen';
-
-  @override
-  String daylistGenreCount(Object n, Object total) {
-    return '$n von $total Genres';
-  }
-
-  @override
-  String get daylistNoMood => 'keine Stimmung';
-
-  @override
-  String daylistMoodCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Stimmungen',
-      one: '1 Stimmung',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String daylistNoGenre(Object query) {
-    return 'Kein Genre mit „$query“. Neue Genres der Bibliothek erscheinen hier ohne Stimmung.';
-  }
-
-  @override
-  String daylistGenreMoodLabel(Object genre, Object mood) {
-    return '$genre, $mood';
-  }
 
   @override
   String get romanization => 'Transliteration';
@@ -11131,9 +11068,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsKwO20 => 'Playlist des Tages Morgen Abend';
 
   @override
-  String get settingsKwO21 => 'Stimmung Genres Tabelle';
-
-  @override
   String get settingsKwO22 => 'Daylist zurücksetzen';
 
   @override
@@ -12485,14 +12419,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String daylistMoodInherited(String genre) {
-    return 'Von $genre übernommen';
-  }
-
-  @override
-  String get daylistMoodRestore => 'Standardwerte';
-
-  @override
   String get importHaveFile => 'Hast du die Datei schon?';
 
   @override
@@ -12578,7 +12504,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String daylistFewHelp(int count) {
-    return 'In der Bibliothek passen weniger als $count Titel. Ändere die Genres oder Stimmungen dieses Zeitraums.';
+    return 'In der Bibliothek passen weniger als $count Titel. Ändere die Genres dieses Zeitraums.';
   }
 
   @override

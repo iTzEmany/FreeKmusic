@@ -15,7 +15,7 @@ const daylistFileName = 'daylist.json';
 
 /// The daylist of the current slot on disk (D-474): reopening the app in the
 /// same slot gives the same one, without computing it or asking the network.
-/// [key] says what it was made with (slots and mood table), [until] is when
+/// [key] says what it was made with (the slot as set), [until] is when
 /// its slot ends; anything else means the saved one is stale.
 class DaylistStore {
   DaylistStore(this.file);

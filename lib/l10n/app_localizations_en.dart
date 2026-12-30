@@ -6482,24 +6482,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get daylistSlot7 => 'Late night';
 
   @override
-  String get daylistMoodEnergetic => 'Energetic';
-
-  @override
-  String get daylistMoodCheerful => 'Cheerful';
-
-  @override
-  String get daylistMoodCalm => 'Calm';
-
-  @override
-  String get daylistMoodRelaxing => 'Relaxing';
-
-  @override
-  String get daylistMoodMelancholic => 'Melancholic';
-
-  @override
-  String get daylistMoodFocus => 'Focus';
-
-  @override
   String get daylistTitle => 'Daylist';
 
   @override
@@ -6555,7 +6537,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daylistIntro =>
-      'A 50-track playlist that changes with every part of the day. Tap a slot to choose its genres and moods.';
+      'A 50-track playlist that changes with every part of the day. Tap a slot to choose its genres.';
 
   @override
   String daylistSummaryPage(num count) {
@@ -6595,12 +6577,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get daylistMoodTable => 'Genre and mood';
-
-  @override
-  String get daylistMoodTableSub => 'How each genre maps to moods';
-
-  @override
   String get daylistResetAll => 'Restore the defaults';
 
   @override
@@ -6608,7 +6584,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daylistResetBody =>
-      'Times, genres, moods and shares of all slots and the genre and mood table go back to the defaults. Daylists already made stay until the next change.';
+      'Times, genres, filters and shares of all slots go back to the defaults. Daylists already made stay until the next change.';
 
   @override
   String get daylistResetGo => 'Restore';
@@ -6669,9 +6645,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get daylistMoods => 'Moods';
-
-  @override
   String get daylistShare => 'Share of online suggestions';
 
   @override
@@ -6684,42 +6657,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daylistResetSlot => 'Restore this slot to the defaults';
-
-  @override
-  String get daylistMoodHelp =>
-      'The moods of each genre. They help pick tracks for slots with a given mood.';
-
-  @override
-  String get daylistGenreSearch => 'Search a genre';
-
-  @override
-  String daylistGenreCount(Object n, Object total) {
-    return '$n of $total genres';
-  }
-
-  @override
-  String get daylistNoMood => 'no mood';
-
-  @override
-  String daylistMoodCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count moods',
-      one: '1 mood',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String daylistNoGenre(Object query) {
-    return 'No genre matches “$query”. New genres of the library show up here without a mood.';
-  }
-
-  @override
-  String daylistGenreMoodLabel(Object genre, Object mood) {
-    return '$genre, $mood';
-  }
 
   @override
   String get romanization => 'Transliteration';
@@ -11041,9 +10978,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKwO20 => 'daily playlist morning evening';
 
   @override
-  String get settingsKwO21 => 'mood genres table';
-
-  @override
   String get settingsKwO22 => 'reset daylist';
 
   @override
@@ -12380,14 +12314,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String daylistMoodInherited(String genre) {
-    return 'Inherited from $genre';
-  }
-
-  @override
-  String get daylistMoodRestore => 'Default values';
-
-  @override
   String get importHaveFile => 'Already have the file?';
 
   @override
@@ -12472,7 +12398,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daylistFewHelp(int count) {
-    return 'Fewer than $count tracks in the library fit. Change the genres or moods of this slot.';
+    return 'Fewer than $count tracks in the library fit. Change the genres of this slot.';
   }
 
   @override

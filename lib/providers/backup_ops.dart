@@ -32,7 +32,6 @@ Future<void> reloadAfterMerge(Ref ref, MergeReport report) async {
   ref.invalidate(settingsProvider);
   ref.invalidate(customThemesProvider);
   ref.invalidate(daylistConfigProvider);
-  ref.invalidate(moodTableProvider);
   ref.invalidate(jamBrokersProvider);
   ref.invalidate(jamAutoAcceptFriendsProvider);
   ref.invalidate(jamNearbyScanProvider);

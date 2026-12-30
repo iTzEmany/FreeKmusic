@@ -10378,42 +10378,6 @@ abstract class AppLocalizations {
   /// **'Tarda notte'**
   String get daylistSlot7;
 
-  /// No description provided for @daylistMoodEnergetic.
-  ///
-  /// In it, this message translates to:
-  /// **'Energico'**
-  String get daylistMoodEnergetic;
-
-  /// No description provided for @daylistMoodCheerful.
-  ///
-  /// In it, this message translates to:
-  /// **'Allegro'**
-  String get daylistMoodCheerful;
-
-  /// No description provided for @daylistMoodCalm.
-  ///
-  /// In it, this message translates to:
-  /// **'Tranquillo'**
-  String get daylistMoodCalm;
-
-  /// No description provided for @daylistMoodRelaxing.
-  ///
-  /// In it, this message translates to:
-  /// **'Rilassante'**
-  String get daylistMoodRelaxing;
-
-  /// No description provided for @daylistMoodMelancholic.
-  ///
-  /// In it, this message translates to:
-  /// **'Malinconico'**
-  String get daylistMoodMelancholic;
-
-  /// No description provided for @daylistMoodFocus.
-  ///
-  /// In it, this message translates to:
-  /// **'Concentrazione'**
-  String get daylistMoodFocus;
-
   /// No description provided for @daylistTitle.
   ///
   /// In it, this message translates to:
@@ -10471,7 +10435,7 @@ abstract class AppLocalizations {
   /// No description provided for @daylistIntro.
   ///
   /// In it, this message translates to:
-  /// **'Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne generi e umori.'**
+  /// **'Una playlist da 50 brani che cambia a ogni fascia del giorno. Tocca una fascia per sceglierne i generi.'**
   String get daylistIntro;
 
   /// No description provided for @daylistSummaryPage.
@@ -10516,18 +10480,6 @@ abstract class AppLocalizations {
   /// **'{name}, spento'**
   String daylistSwitchOff(Object name);
 
-  /// No description provided for @daylistMoodTable.
-  ///
-  /// In it, this message translates to:
-  /// **'Genere e umore'**
-  String get daylistMoodTable;
-
-  /// No description provided for @daylistMoodTableSub.
-  ///
-  /// In it, this message translates to:
-  /// **'Come ogni genere si lega agli umori'**
-  String get daylistMoodTableSub;
-
   /// No description provided for @daylistResetAll.
   ///
   /// In it, this message translates to:
@@ -10543,7 +10495,7 @@ abstract class AppLocalizations {
   /// No description provided for @daylistResetBody.
   ///
   /// In it, this message translates to:
-  /// **'Orari, generi, umori e quote di tutte le fasce e la tabella genere e umore tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.'**
+  /// **'Orari, generi, filtri e quote di tutte le fasce tornano ai valori di serie. Le daylist già generate restano fino al prossimo cambio.'**
   String get daylistResetBody;
 
   /// No description provided for @daylistResetGo.
@@ -10642,12 +10594,6 @@ abstract class AppLocalizations {
   /// **'{genre}, da evitare, tocca per rimuovere'**
   String daylistRemoveAvoid(Object genre);
 
-  /// No description provided for @daylistMoods.
-  ///
-  /// In it, this message translates to:
-  /// **'Umori'**
-  String get daylistMoods;
-
   /// No description provided for @daylistShare.
   ///
   /// In it, this message translates to:
@@ -10671,48 +10617,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riporta questa fascia ai valori di serie'**
   String get daylistResetSlot;
-
-  /// No description provided for @daylistMoodHelp.
-  ///
-  /// In it, this message translates to:
-  /// **'Gli umori di ogni genere. Servono a scegliere i brani delle fasce con un certo umore.'**
-  String get daylistMoodHelp;
-
-  /// No description provided for @daylistGenreSearch.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerca un genere'**
-  String get daylistGenreSearch;
-
-  /// No description provided for @daylistGenreCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{n} di {total} generi'**
-  String daylistGenreCount(Object n, Object total);
-
-  /// No description provided for @daylistNoMood.
-  ///
-  /// In it, this message translates to:
-  /// **'nessun umore'**
-  String get daylistNoMood;
-
-  /// No description provided for @daylistMoodCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, one{1 umore} other{{count} umori}}'**
-  String daylistMoodCount(num count);
-
-  /// No description provided for @daylistNoGenre.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun genere con «{query}». I generi nuovi della libreria compaiono qui senza umore.'**
-  String daylistNoGenre(Object query);
-
-  /// No description provided for @daylistGenreMoodLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'{genre}, {mood}'**
-  String daylistGenreMoodLabel(Object genre, Object mood);
 
   /// No description provided for @romanization.
   ///
@@ -17104,12 +17008,6 @@ abstract class AppLocalizations {
   /// **'playlist del giorno mattina sera'**
   String get settingsKwO20;
 
-  /// No description provided for @settingsKwO21.
-  ///
-  /// In it, this message translates to:
-  /// **'umore generi tabella'**
-  String get settingsKwO21;
-
   /// No description provided for @settingsKwO22.
   ///
   /// In it, this message translates to:
@@ -19216,18 +19114,6 @@ abstract class AppLocalizations {
   /// **'«{name}» esiste già. Per metterli insieme usa «Unisci».'**
   String genreRenameTaken(String name);
 
-  /// No description provided for @daylistMoodInherited.
-  ///
-  /// In it, this message translates to:
-  /// **'Ereditati da {genre}'**
-  String daylistMoodInherited(String genre);
-
-  /// No description provided for @daylistMoodRestore.
-  ///
-  /// In it, this message translates to:
-  /// **'Valori di serie'**
-  String get daylistMoodRestore;
-
   /// No description provided for @importHaveFile.
   ///
   /// In it, this message translates to:
@@ -19363,7 +19249,7 @@ abstract class AppLocalizations {
   /// No description provided for @daylistFewHelp.
   ///
   /// In it, this message translates to:
-  /// **'Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o gli umori di questa fascia.'**
+  /// **'Nella libreria ce ne sono meno di {count} adatti. Cambia i generi di questa fascia.'**
   String daylistFewHelp(int count);
 
   /// No description provided for @devicesReady.

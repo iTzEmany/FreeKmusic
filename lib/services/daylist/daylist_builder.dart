@@ -1,6 +1,6 @@
 // What the provider passes in [DaylistInputs]: the user's non-missing library
 // tracks ([library]), every play with its time ([plays], from `plays` joined
-// by track id), the slots and mood table from SettingsStore, the clock, and
+// by track id), the slots from SettingsStore, the clock, and
 // [suggest]: a closure over a RadioFill (already under SuggestionGate and
 // RadioGate) that calls `fill.take(want, inQueue: .., accept: ..)` for the
 // given seed tracks, or null when offline. Optional: [DaylistInputs.genresOf]
@@ -20,7 +20,6 @@ import 'daylist_genres.dart';
 import 'daylist_models.dart';
 import 'daylist_taste.dart';
 import '../../core/daylist/daylist_slots.dart';
-import '../../core/daylist/mood_table.dart';
 
 export 'daylist_models.dart';
 
@@ -31,7 +30,6 @@ class DaylistPlan {
   DaylistPlan._({
     required this.slotIndex,
     required this.slot,
-    required this.moods,
     required this.off,
     this.seeds = const [],
     this.candidates = const [],
@@ -46,7 +44,6 @@ class DaylistPlan {
 
   final int slotIndex;
   final DaylistSlot slot;
-  final MoodTable moods;
   final bool off;
   final List<Track> seeds, candidates, extra;
   /// Tags by track, for suggestions; [shownOf] is what each song shows.
@@ -59,15 +56,11 @@ class DaylistPlan {
 
   Set<String> get avoid => {for (final g in slot.avoid) matchKey(g)};
 
-  /// Avoided genre: out. Else the slot's taste: preferred genre or a mood of
-  /// the slot (no taste set = everything). A genre-less song only passes then.
-  /// [computed]: the moods of the song's style or genre; else those of [genres].
-  bool passes(Iterable<String> genres, [Set<Mood>? computed]) {
+  /// Avoided genre: out. Else one of the preferred genres; none chosen = everything (a genre-less song too).
+  bool passes(Iterable<String> genres) {
     if (genres.any(avoid.contains)) return false;
     final prefer = {for (final g in slot.prefer) matchKey(g)};
-    if (prefer.isEmpty && slot.moods.isEmpty) return true;
-    return genres.any(prefer.contains) ||
-        (computed ?? moods.moodsOfAll(genres)).any(slot.moods.contains);
+    return prefer.isEmpty || genres.any(prefer.contains);
   }
 }
 
@@ -104,13 +97,13 @@ class DaylistBuilder {
       if (matchKey(g).isNotEmpty) matchKey(g),
   ];
 
-  static String _key(String title, String artistKey) =>
+  /// Same title and artist = one song, for the draw and for the count of suitable songs.
+  static String songKey(String title, String artistKey) =>
       '${matchKey(title)}|$artistKey';
 
   Future<DaylistResult> build(DaylistInputs inp) => finish(
     plan(
       config: inp.config,
-      moods: inp.moods,
       now: inp.now(),
       random: inp.random,
       library: inp.library,
@@ -127,7 +120,6 @@ class DaylistBuilder {
   /// UI thread. Only plain data goes in (the arguments are copied).
   static Future<DaylistPlan> planInIsolate({
     required DaylistConfig config,
-    required MoodTable moods,
     required DateTime now,
     required int randomSeed,
     required List<Track> library,
@@ -138,7 +130,6 @@ class DaylistBuilder {
   }) => Isolate.run(
     () => plan(
       config: config,
-      moods: moods,
       now: now,
       random: Random(randomSeed),
       library: library,
@@ -152,7 +143,6 @@ class DaylistBuilder {
   /// The pure part: which songs may be in the slot's daylist and in what order.
   static DaylistPlan plan({
     required DaylistConfig config,
-    required MoodTable moods,
     required DateTime now,
     required Random random,
     required List<Track> library,
@@ -167,14 +157,12 @@ class DaylistBuilder {
       return DaylistPlan._(
         slotIndex: slotIndex,
         slot: slot,
-        moods: moods,
-        off: true,
+          off: true,
       );
     }
     final pl = DaylistPlan._(
       slotIndex: slotIndex,
       slot: slot,
-      moods: moods,
       off: false,
     );
 
@@ -185,7 +173,7 @@ class DaylistBuilder {
           _ => DaylistBuilder.genresOf(t.genre),
         },
     };
-    final taste = {for (final t in library) t.id: tasteOf(genreOf[t.id]!, picks[t.id], moods)};
+    final taste = {for (final t in library) t.id: tasteOf(genreOf[t.id]!, picks[t.id])};
     final canonical = canonicalGenreKeys(picks.values);
     final shownOf = {
       for (final t in library) t.id: shownGenresOf(picks[t.id], genreOf[t.id]!, canonical),
@@ -197,16 +185,16 @@ class DaylistBuilder {
     for (final t in library) {
       artistGenres
           .putIfAbsent(artistKey(t.artist), () => {})
-          .addAll(taste[t.id]!.genres);
+          .addAll(taste[t.id]!);
       artistShown.putIfAbsent(artistKey(t.artist), () => {}).addAll(shownOf[t.id]!);
-      libraryKeys.add(_key(t.title, artistKey(t.artist)));
+      libraryKeys.add(songKey(t.title, artistKey(t.artist)));
       for (final g in splitGenres([t.genre])) {
         spelled.putIfAbsent(matchKey(g), () => g);
       }
     }
     final ok = [
       for (final t in library)
-        if (pl.passes(taste[t.id]!.genres, taste[t.id]!.moods)) t,
+        if (pl.passes(taste[t.id]!)) t,
     ];
 
     // Plays in the slot's hours, per track.
@@ -297,7 +285,6 @@ class DaylistBuilder {
     return DaylistPlan._(
       slotIndex: slotIndex,
       slot: slot,
-      moods: moods,
       off: false,
       seeds: seeds,
       candidates: candidates,
@@ -383,7 +370,7 @@ class DaylistBuilder {
     final seen = <String>{};
     return [
       for (final t in tracks)
-        if (seen.add(_key(t.title, artistKey(t.artist)))) t,
+        if (seen.add(songKey(t.title, artistKey(t.artist)))) t,
     ];
   }
 
@@ -434,7 +421,7 @@ class DaylistBuilder {
     final taken = <String>{};
     final keys = <String>{};
     String keyOf(SuggestionCandidate c) =>
-        _key(c.result.title, suggestionArtistKey(c.result));
+        songKey(c.result.title, suggestionArtistKey(c.result));
     bool accept(SuggestionCandidate c) {
       final key = keyOf(c);
       if (pl.libraryKeys.contains(key) || keys.contains(key)) return false;

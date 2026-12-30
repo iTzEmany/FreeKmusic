@@ -67,7 +67,6 @@ final Map<String, String Function(AppLocalizations)> settingsKeywords = {
   'O18': (l) => l.settingsKwO18,
   'O19': (l) => l.settingsKwO19,
   'O20': (l) => l.settingsKwO20,
-  'O21': (l) => l.settingsKwO21,
   'O22': (l) => l.settingsKwO22,
   'O23': (l) => l.settingsKwO23,
   'O25': (l) => l.settingsKwO25,

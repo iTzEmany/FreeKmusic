@@ -9,7 +9,7 @@ Aspetto (specifica visiva): [`../mockups/daylist-filtri/a-pagina.html`](../mocku
 **Revisione**: Sonnet, effort high per 282.1 e 282.2.
 
 ## Task
-- [ ] 282.1 Filtri nella fascia, via gli umori
+- [x] 282.1 Filtri nella fascia, via gli umori
   - File: `lib/core/daylist/{daylist_slots,daylist_filters}.dart`, `mood_table.dart` (cancellato), `lib/services/daylist/daylist_taste.dart`, `pref_keys.dart` (`daylistMoodTable` fra le ritirate), `settings_store.dart`, `daylist_providers.dart` (chiave della cache), ARB, guida; `test/core/daylist/`.
   - Passi: 1) `DaylistFilters` con JSON tollerante come le fasce (un campo sbagliato torna vuoto); 2) `match` pura con passa, fuori, dato mancante; 3) lettura dei salvataggi vecchi, anche da backup; 4) valori di serie senza filtri; 5) via umori, impostazioni e stringhe.
   - Comando mirato: `flutter test test/core/daylist test/l10n/no_unused_keys_test.dart`

@@ -12,6 +12,8 @@ const _desktopLite = SettingsContext(android: false, desktop: true, full: false)
 /// The three «Casuale+» notes (R5, R7, R8) are part of the R6 row, O17 (format) is part of O14; A13 (player bars) L19 (Cestino, F-1742) and O24 (genre sources, 273.6) are newer than the table.
 const _merged = {'R5', 'R7', 'R8', 'O17'};
 const _added = {'A13', 'L19', 'O24', 'O25'};
+/// O21 (genre and mood table) went with the moods (282.1).
+const _gone = {'O21'};
 
 List<SettingsEntry> _visible(SettingsContext ctx) => [
   for (final p in SettingsPage.values)
@@ -31,7 +33,7 @@ void main() {
     expect(ids.toSet(), hasLength(ids.length));
     final table = _tableIds();
     expect(table, hasLength(105));
-    expect(ids.toSet(), table.difference(_merged).union(_added));
+    expect(ids.toSet(), table.difference(_merged).difference(_gone).union(_added));
   });
 
   test('no «Altre opzioni» screen has more than 8 entries, and each belongs to its page', () {
@@ -39,7 +41,7 @@ void main() {
       for (final a in SettingsAdvanced.values) a: visibleEntries(a.page, a, _androidFull).length,
     };
     expect(counts.values, everyElement(lessThanOrEqualTo(8)));
-    expect(counts.values.toList(), [8, 7, 7, 5, 4, 6, 3, 4, 8, 2]);
+    expect(counts.values.toList(), [8, 7, 7, 5, 4, 6, 3, 4, 8, 1]);
     for (final e in settingsEntries) {
       if (e.advanced != null) expect(e.advanced!.page, e.page, reason: e.id);
     }
@@ -57,17 +59,17 @@ void main() {
       SettingsPage.about: 8,
       SettingsPage.shortcuts: 0,
     });
-    // 105 rows - 3 notes - O17 + 4 newer rows.
-    expect(settingsEntries, hasLength(105));
+    // 105 rows - 3 notes - O17 - O21 + 4 newer rows.
+    expect(settingsEntries, hasLength(104));
     expect(settingsEntries.where((e) => e.advanced == null), hasLength(51));
     // Android only: 11; desktop only: 2; YouTube only: 8.
     expect(settingsEntries.where((e) => e.platform == SettingsPlatform.android), hasLength(11));
     expect(settingsEntries.where((e) => e.platform == SettingsPlatform.desktop).map((e) => e.id), ['I1', 'S1']);
     expect(settingsEntries.where((e) => e.full), hasLength(8));
-    expect(_visible(_androidFull), hasLength(103));
-    expect(_visible(_desktopFull), hasLength(94));
-    expect(_visible(_androidLite), hasLength(95));
-    expect(_visible(_desktopLite), hasLength(86));
+    expect(_visible(_androidFull), hasLength(102));
+    expect(_visible(_desktopFull), hasLength(93));
+    expect(_visible(_androidLite), hasLength(94));
+    expect(_visible(_desktopLite), hasLength(85));
   });
 
   test('every entry has a title', () {

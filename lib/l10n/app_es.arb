@@ -3224,12 +3224,6 @@
   "daylistSlot5": "Noche cerrada",
   "daylistSlot6": "Medianoche",
   "daylistSlot7": "Pasada la medianoche",
-  "daylistMoodEnergetic": "Enérgico",
-  "daylistMoodCheerful": "Alegre",
-  "daylistMoodCalm": "Tranquilo",
-  "daylistMoodRelaxing": "Relajante",
-  "daylistMoodMelancholic": "Melancólico",
-  "daylistMoodFocus": "Concentración",
   "daylistTitle": "Daylist",
   "daylistNow": "Daylist, ahora",
   "daylistCardLabel": "Daylist: {name}. {count, plural, one{1 canción} other{{count} canciones}}. Se actualiza a las {time}",
@@ -3239,7 +3233,7 @@
   "daylistSuggestedCount": "{count, plural, one{1 sugerencia} other{{count} sugerencias}} de YouTube Music",
   "daylistSettingsOpen": "Ajustes de la daylist",
   "settingsPageDaylist": "Daylist",
-  "daylistIntro": "Una lista de 50 canciones que cambia en cada franja del día. Toca una franja para elegir sus géneros y estados de ánimo.",
+  "daylistIntro": "Una lista de 50 canciones que cambia en cada franja del día. Toca una franja para elegir sus géneros.",
   "daylistSummaryPage": "{count, plural, one{1 franja activa} other{{count} franjas activas}}",
   "daylistSlotSummary": "{genres}, cuota {percent}%",
   "daylistSlotOff": "Apagada",
@@ -3247,11 +3241,9 @@
   "daylistSlotRowLabel": "{name}, {time}, {summary}",
   "daylistSwitchOn": "{name}, activa",
   "daylistSwitchOff": "{name}, apagada",
-  "daylistMoodTable": "Género y estado de ánimo",
-  "daylistMoodTableSub": "Cómo se une cada género a los estados de ánimo",
   "daylistResetAll": "Restaurar los valores de fábrica",
   "daylistResetTitle": "¿Restaurar todo?",
-  "daylistResetBody": "Horarios, géneros, estados de ánimo y cuotas de todas las franjas y la tabla de género y estado de ánimo vuelven a los valores de fábrica. Las daylists ya creadas siguen hasta el próximo cambio.",
+  "daylistResetBody": "Horarios, géneros, filtros y cuotas de todas las franjas vuelven a los valores de fábrica. Las daylists ya creadas siguen hasta el próximo cambio.",
   "daylistResetGo": "Restaurar",
   "daylistSlotSwitch": "Daylist en esta franja",
   "daylistRegenAt": "Se regenera a las {time}",
@@ -3268,18 +3260,10 @@
   "daylistAddNamed": "Añadir {genre}",
   "daylistRemovePrefer": "{genre}, preferido, toca para quitar",
   "daylistRemoveAvoid": "{genre}, evitado, toca para quitar",
-  "daylistMoods": "Estados de ánimo",
   "daylistShare": "Cuota de sugerencias en línea",
   "daylistShareFrom": "Sugeridas por YouTube Music",
   "daylistShareSplit": "{own} mías + {suggested} sugeridas",
   "daylistResetSlot": "Restaurar esta franja a los valores de fábrica",
-  "daylistMoodHelp": "Los estados de ánimo de cada género. Sirven para elegir canciones de las franjas con cierto estado de ánimo.",
-  "daylistGenreSearch": "Buscar un género",
-  "daylistGenreCount": "{n} de {total} géneros",
-  "daylistNoMood": "sin estado de ánimo",
-  "daylistMoodCount": "{count, plural, one{1 estado} other{{count} estados}}",
-  "daylistNoGenre": "Ningún género con «{query}». Los géneros nuevos de la biblioteca aparecen aquí sin estado de ánimo.",
-  "daylistGenreMoodLabel": "{genre}, {mood}",
   "romanization": "Transliteración",
   "romanizationEdit": "Editar transliteración",
   "romanizationDelete": "Eliminar transliteración",
@@ -5958,7 +5942,6 @@
   "settingsKwO18": "ancho de banda ralentizar kb/s",
   "settingsKwO19": "borrar búsquedas resultados guardados",
   "settingsKwO20": "lista del día mañana noche",
-  "settingsKwO21": "ánimo géneros tabla",
   "settingsKwO22": "restablecer daylist",
   "settingsKwO23": "traducción chino karaoke modelos traducir",
   "settingsKwN1": "4g 5g wifi ahorro de datos gigas tráfico",
@@ -6791,15 +6774,6 @@
       }
     }
   },
-  "daylistMoodInherited": "Heredados de {genre}",
-  "@daylistMoodInherited": {
-    "placeholders": {
-      "genre": {
-        "type": "String"
-      }
-    }
-  },
-  "daylistMoodRestore": "Valores por defecto",
   "importHaveFile": "¿Ya tienes el archivo?",
   "importFormats": "CSV de Exportify, TuneMyMusic, Soundiiz o Last.fm, listas M3U, M3U8 o XSPF, o el ZIP con todas las listas.",
   "importReading": "Leyendo el archivo…",
@@ -6867,7 +6841,7 @@
       }
     }
   },
-  "daylistFewHelp": "En la biblioteca hay menos de {count} adecuadas. Cambia los géneros o los estados de ánimo de esta franja.",
+  "daylistFewHelp": "En la biblioteca hay menos de {count} adecuadas. Cambia los géneros de esta franja.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {

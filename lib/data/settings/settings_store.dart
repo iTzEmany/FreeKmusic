@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/app_log.dart';
 import '../../core/constants.dart' show kEnableYoutube;
 import '../../core/daylist/daylist_slots.dart';
-import '../../core/daylist/mood_table.dart';
 import '../repositories/track_identity.dart' show kRecogVersion;
 import '../../core/shuffle_mode.dart';
 import 'app_settings.dart';
@@ -37,10 +36,8 @@ const handWrittenLyricsKey = PrefKeys.handWrittenLyrics;
 /// Transliterations typed by hand, as JSON `{"trackId": "text"}` (D-475).
 const manualRomanizationKey = PrefKeys.manualRomanization;
 
-/// Daylist slots and the user's changes to the genre -> mood table. Not
-/// device-bound: they travel in the backup's settings.json.
+/// Daylist slots. Not device-bound: they travel in the backup's settings.json.
 const daylistSlotsKey = PrefKeys.daylistSlots;
-const moodTableKey = PrefKeys.daylistMoodTable;
 const recogPassAfterKey = PrefKeys.recogPassAfter;
 const recogPassDoneKey = PrefKeys.recogPassDone;
 const genreRereadAfterKey = PrefKeys.genreRereadAfter, genreRereadDoneKey = PrefKeys.genreRereadDone;
@@ -399,22 +396,8 @@ class SettingsStore {
   Future<void> writeDaylistConfig(DaylistConfig c) =>
       _prefs.setString(daylistSlotsKey, c.toJsonString());
 
-  MoodTable readMoodTable() =>
-      MoodTable.fromJsonString(_get<String>(moodTableKey));
-
-  Future<void> writeMoodTable(MoodTable t) =>
-      _prefs.setString(moodTableKey, t.toJsonString());
-
-  /// Slots, quotas and table back to the defaults.
-  Future<void> resetDaylist() async {
-    await resetDaylistSlots();
-    await resetMoodTable();
-  }
-
-  /// Only the slots: the key goes, so the backup does not carry the defaults.
+  /// The key goes, so the backup does not carry the defaults.
   Future<void> resetDaylistSlots() => _prefs.remove(daylistSlotsKey);
-
-  Future<void> resetMoodTable() => _prefs.remove(moodTableKey);
 
   late final _session = PlaybackSessionStore(_r, _prefs);
 

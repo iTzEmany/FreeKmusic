@@ -3,7 +3,6 @@ import '../../../core/genres/genre_table.dart';
 import '../../../data/db/app_database.dart' show GenreRule;
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/genre_names.dart';
-import '../../../core/daylist/mood_table.dart';
 import '../../../services/daylist/daylist_genres.dart' show kGenreKey;
 import '../../../services/daylist/daylist_taste.dart' show genreNames;
 
@@ -17,15 +16,6 @@ String daylistSlotName(AppLocalizations l, int i) => switch (i) {
   5 => l.daylistSlot5,
   6 => l.daylistSlot6,
   _ => l.daylistSlot7,
-};
-
-String daylistMoodName(AppLocalizations l, Mood m) => switch (m) {
-  Mood.energetic => l.daylistMoodEnergetic,
-  Mood.cheerful => l.daylistMoodCheerful,
-  Mood.calm => l.daylistMoodCalm,
-  Mood.relaxing => l.daylistMoodRelaxing,
-  Mood.melancholic => l.daylistMoodMelancholic,
-  Mood.focus => l.daylistMoodFocus,
 };
 
 /// «HH:00».
@@ -50,10 +40,10 @@ String daylistGenreLabel(AppLocalizations l, String g, [Map<String, GenreRule> r
 }
 
 /// A saved «preferito» or «evitato»: the genre's or style's name when it stands for one, else as written.
-String daylistChoiceLabel(AppLocalizations l, String saved, MoodTable table, Map<String, GenreRule> rules) {
+String daylistChoiceLabel(AppLocalizations l, String saved, Map<String, GenreRule> rules) {
   final key = matchKey(saved);
   final id = [...kBigGenres.keys, ...kStyles.keys]
-      .where((id) => id != kOtherGenre && genreNames(id, rules[id]?.name, table).names.contains(key))
+      .where((id) => id != kOtherGenre && genreNames(id, rules[id]?.name).names.contains(key))
       .firstOrNull;
   return id == null ? genreDisplay(saved) : genreLabelOf(l, id, rules[id]?.name);
 }

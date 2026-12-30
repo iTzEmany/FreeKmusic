@@ -517,21 +517,11 @@ void main() {
       5,
       c.read(daylistConfigProvider).slots[5].copyWith(sharePercent: 7),
     );
-    await c.read(moodTableProvider.notifier).setMoods('rock', {});
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey(daylistSlotsKey), isTrue);
-    expect(prefs.containsKey(moodTableKey), isTrue);
     await cfg.reset();
     expect(prefs.containsKey(daylistSlotsKey), isFalse);
-    expect(
-      prefs.containsKey(moodTableKey),
-      isTrue,
-      reason: 'the other one is not touched',
-    );
     expect(c.read(daylistConfigProvider).slots[5].sharePercent, 30);
-    await c.read(moodTableProvider.notifier).reset();
-    expect(prefs.containsKey(moodTableKey), isFalse);
-    expect(c.read(moodTableProvider).moodsOf('rock'), isNotEmpty);
   });
 
   test('daylist.json emptied (Memoria, «Svuota cache»): the daylist is made again, no error', () async {

@@ -4,7 +4,6 @@ import 'package:codecore/data/db/app_database.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/services/daylist/daylist_builder.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
-import 'package:codecore/core/daylist/mood_table.dart';
 import 'package:codecore/core/online/yt_types.dart';
 import 'package:codecore/services/online/catalog/ytm_radio_parser.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart';
@@ -64,7 +63,6 @@ DaylistInputs inputs(
   recent: recent,
   genresOf: genresOf,
   config: config ?? DaylistConfig.defaults(),
-  moods: MoodTable.defaults(),
   now: () => at ?? night,
   random: Random(seed),
   library: lib,
@@ -120,13 +118,13 @@ void main() {
 
   test('seeds are the songs most played in the slot hours, not those of other hours', () async {
     final plays = [
-      ...playsOf([7, 7, 7, 3, 3], hour: 23),
-      ...playsOf([11, 11, 11, 11, 11, 11], hour: 10), // another slot
+      ...playsOf([5, 5, 5, 2, 2], hour: 23),
+      ...playsOf([9, 9, 9, 9, 9, 9], hour: 10), // another slot
     ];
     await builder.build(inputs(lib, plays: plays, suggest: fake()));
     final seeds = [for (final s in seedsSeen.first) s.id];
-    expect(seeds.toSet(), {7, 3});
-    expect(seeds, isNot(contains(11)));
+    expect(seeds.toSet(), {5, 2});
+    expect(seeds, isNot(contains(9)));
   });
 
   test('avoided genres and genres without taste match are out, also from suggestions', () async {
@@ -197,7 +195,7 @@ void main() {
     final c = DaylistConfig.defaults();
     final open = c.withSlot(
       slot,
-      c.slots[slot].copyWith(prefer: {}, avoid: {}, moods: {}),
+      c.slots[slot].copyWith(prefer: {}, avoid: {}),
     );
     final r = await builder.build(
       inputs(
@@ -421,7 +419,7 @@ void main() {
       final c = DaylistConfig.defaults();
       final open = c.withSlot(
         slot,
-        c.slots[slot].copyWith(prefer: {}, avoid: {'metal'}, moods: {}),
+        c.slots[slot].copyWith(prefer: {}, avoid: {'metal'}),
       );
       var accepted = true;
       await builder.build(
@@ -530,13 +528,13 @@ void main() {
         await run(s, suggest: fake());
         final ids = {for (final t in seedsSeen.first) t.id};
         expect(ids.length, 5);
-        expect(ids.every((id) => id > 80), isTrue); // 81..100 are the 20 most played
+        expect(ids.every((id) => id >= 74), isTrue); // the 20 most played of the slot's genres
         sets.add(ids);
       }
       expect(sets.length, greaterThanOrEqualTo(2));
       seedsSeen.clear();
-      await run(1, plays: playsOf([1, 2, 3]), suggest: fake());
-      expect({for (final t in seedsSeen.first) t.id}, {1, 2, 3});
+      await run(1, plays: playsOf([1, 2, 4]), suggest: fake());
+      expect({for (final t in seedsSeen.first) t.id}, {1, 2, 4});
     });
 
     // Songs 1..90 are played in the slot; 91..100 were played once, never in
@@ -640,7 +638,6 @@ void main() {
         List<int> top(List<Track> l, List<DaylistPlay> pl) => [
           for (final t in DaylistBuilder.plan(
             config: DaylistConfig.defaults(),
-            moods: MoodTable.defaults(),
             now: night,
             random: Random(seed),
             library: l,

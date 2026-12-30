@@ -6588,24 +6588,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get daylistSlot7 => 'Alta madrugada';
 
   @override
-  String get daylistMoodEnergetic => 'Enérgico';
-
-  @override
-  String get daylistMoodCheerful => 'Alegre';
-
-  @override
-  String get daylistMoodCalm => 'Tranquilo';
-
-  @override
-  String get daylistMoodRelaxing => 'Relaxante';
-
-  @override
-  String get daylistMoodMelancholic => 'Melancólico';
-
-  @override
-  String get daylistMoodFocus => 'Concentração';
-
-  @override
   String get daylistTitle => 'Daylist';
 
   @override
@@ -6664,7 +6646,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get daylistIntro =>
-      'Uma playlist de 50 faixas que muda em cada parte do dia. Toca numa parte para escolher géneros e estados de espírito.';
+      'Uma playlist de 50 faixas que muda em cada parte do dia. Toca numa parte para escolher géneros.';
 
   @override
   String daylistSummaryPage(num count) {
@@ -6705,13 +6687,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get daylistMoodTable => 'Género e estado de espírito';
-
-  @override
-  String get daylistMoodTableSub =>
-      'Como cada género se liga aos estados de espírito';
-
-  @override
   String get daylistResetAll => 'Repor os valores de origem';
 
   @override
@@ -6719,7 +6694,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get daylistResetBody =>
-      'Horários, géneros, estados de espírito e quotas de todas as partes e a tabela de género e estado de espírito voltam aos valores de origem. As daylists já criadas ficam até à próxima mudança.';
+      'Horários, géneros, filtros e quotas de todas as partes voltam aos valores de origem. As daylists já criadas ficam até à próxima mudança.';
 
   @override
   String get daylistResetGo => 'Repor';
@@ -6780,9 +6755,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get daylistMoods => 'Estados de espírito';
-
-  @override
   String get daylistShare => 'Quota de sugestões online';
 
   @override
@@ -6795,43 +6767,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get daylistResetSlot => 'Repor esta parte nos valores de origem';
-
-  @override
-  String get daylistMoodHelp =>
-      'Os estados de espírito de cada género. Servem para escolher faixas das partes com certo estado de espírito.';
-
-  @override
-  String get daylistGenreSearch => 'Procurar um género';
-
-  @override
-  String daylistGenreCount(Object n, Object total) {
-    return '$n de $total géneros';
-  }
-
-  @override
-  String get daylistNoMood => 'nenhum estado';
-
-  @override
-  String daylistMoodCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count estados',
-      one: '1 estado',
-      zero: '0 estados',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String daylistNoGenre(Object query) {
-    return 'Nenhum género com «$query». Os géneros novos da biblioteca aparecem aqui sem estado.';
-  }
-
-  @override
-  String daylistGenreMoodLabel(Object genre, Object mood) {
-    return '$genre, $mood';
-  }
 
   @override
   String get romanization => 'Transliteração';
@@ -11250,9 +11185,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsKwO20 => 'playlist do dia manhã noite';
 
   @override
-  String get settingsKwO21 => 'humor gêneros tabela';
-
-  @override
   String get settingsKwO22 => 'redefinir daylist';
 
   @override
@@ -12610,14 +12542,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String daylistMoodInherited(String genre) {
-    return 'Herdados de $genre';
-  }
-
-  @override
-  String get daylistMoodRestore => 'Valores padrão';
-
-  @override
   String get importHaveFile => 'Já tem o ficheiro?';
 
   @override
@@ -12703,7 +12627,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String daylistFewHelp(int count) {
-    return 'Na biblioteca há menos de $count adequadas. Mude os géneros ou os humores deste período.';
+    return 'Na biblioteca há menos de $count adequadas. Mude os géneros deste período.';
   }
 
   @override
