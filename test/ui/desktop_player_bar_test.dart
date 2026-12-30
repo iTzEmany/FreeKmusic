@@ -1,6 +1,9 @@
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/ui/shell/desktop_player_bar.dart';
+import 'package:codecore/ui/widgets/quality_tag.dart';
+import 'package:codecore/ui/widgets/seek_bar.dart';
+import 'package:codecore/ui/widgets/speed_button.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:codecore/data/repositories/track_kinds.dart' show kStreamKind;
 import 'package:material_ui/material_ui.dart';
@@ -125,4 +128,20 @@ void main() {
     expect(h.backend.volumes.last, greaterThan(0));
     await h.dispose(t);
   });
+
+  for (final w in [840.0, 1000.0, 1100.0, 1199.0, 1200.0, 1440.0]) {
+    testWidgets('at $w px the seek line has room and every control is there', (t) async {
+      final h = await openBar(t, width: w);
+      expect(t.takeException(), isNull);
+      expect(t.getSize(find.byType(SeekBar)).width, greaterThanOrEqualTo(w < 1200 ? w - 130 : 260));
+      expect(t.getSize(find.byType(DesktopPlayerBar)).height, 80);
+      expect(find.byType(QualityTag), findsOneWidget);
+      expect(find.byType(SpeedButton), findsOneWidget);
+      for (final tip in ['Brano precedente', 'Brano successivo', 'Ripeti: spenta', 'Testo', 'Coda', 'Dispositivi']) {
+        expect(find.byTooltip(tip), findsOneWidget, reason: tip);
+      }
+      expect(find.byType(Slider), findsAtLeastNWidgets(1));
+      await h.dispose(t);
+    });
+  }
 }

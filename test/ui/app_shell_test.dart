@@ -493,6 +493,8 @@ void main() {
       'tracks listed in Library; tap plays and shows the mini-player: '
       'favourite, devices sheet, no nearby devices', (tester) async {
     _phone(tester);
+    debugIsDesktopOverride = false;
+    addTearDown(() => debugIsDesktopOverride = null);
     final h = await Harness.create(tester, tracks: 3);
     await h.pump(tester, const AppShell());
     await tester.tap(find.text('Libreria'));
@@ -866,6 +868,8 @@ void main() {
   testWidgets('phone: a root page is back at the top after other tabs',
       (tester) async {
     _phone(tester);
+    debugIsDesktopOverride = false;
+    addTearDown(() => debugIsDesktopOverride = null);
     final h = await Harness.create(tester, tracks: 40);
     // Enough albums for the Library list to scroll past one screen.
     for (var i = 0; i < 30; i++) {

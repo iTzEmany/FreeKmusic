@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeKmusic sul computer: due ritocchi</title>
+<style>
+@font-face{font-family:Figtree;src:url(../../../assets/fonts/Figtree-Variable.ttf);font-weight:300 900}
+@font-face{font-family:Unbounded;src:url(../../../assets/fonts/Unbounded-Variable.ttf);font-weight:200 900}
+:root{--bg:#07050C;--s1:#120E1C;--s2:#1D1630;--s3:#2A2140;--text:#F4F0FA;--mu:#B3AAC2;--ac:#A06BFF;--soft:#D9C8FF;--on:#12081F;--line:#ffffff1c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:var(--text);font:400 22px/1.35 Figtree,system-ui,sans-serif;padding:32px}
+h1{font:700 44px/1.2 Unbounded,sans-serif;margin-bottom:8px}
+h2{font:700 36px/1.2 Unbounded,sans-serif;margin:40px 0 8px}
+.lead{color:var(--mu);font-size:26px;margin-bottom:20px}
+.grid{display:grid;gap:28px;align-items:start}
+#ga{grid-template-columns:repeat(3,minmax(0,1fr))}#gb{grid-template-columns:repeat(4,minmax(0,1fr))}
+.head h3{font:800 38px/1.15 Figtree;margin-bottom:6px}.head h3 i{font-style:normal;color:var(--soft)}
+.head p{font-size:23px;margin-top:4px}.head p b{color:var(--soft);font-weight:700}
+.head .px{font:800 30px/1.3 Figtree;color:var(--text);font-variant-numeric:tabular-nums}
+.cap{font:700 24px Figtree;color:var(--mu);margin:14px 0 -16px}
+.box{overflow:hidden;border:2px solid #3a2f55;border-radius:10px}
+.f{position:relative;overflow:hidden;background:var(--bg);font:400 14px/20px Figtree,sans-serif}
+.f div,.f span{position:absolute;white-space:nowrap}
+.f svg{position:absolute;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.f .fill{fill:currentColor;stroke:none}
+.f .mu{color:var(--mu)}
+.f .t{font:700 15px/20px Figtree;overflow:hidden;text-overflow:ellipsis}
+.f .disp{font-family:Unbounded;font-weight:700}
+.f .ctr{display:grid;place-items:center}
+.f .cv{overflow:hidden;border-radius:8px}
+.f .guide{width:0;border-left:2px dashed #FFC857;top:0;bottom:80px;z-index:5;opacity:.8}
+</style>
+<h1>FreeKmusic sul computer: due ritocchi</h1>
+<p class="lead">«Oggi» a sinistra, poi le proposte. Scegli una lettera per A e una per B.</p>
+<section id="a">
+<h2>A. Intestazione nelle finestre larghe</h2>
+<p class="lead">La linea gialla tratteggiata segna dove comincia il contenuto (non fa parte dell'app).</p>
+<div class="grid" id="ga"></div>
+</section>
+<section id="b">
+<h2>B. Finestra del computer sotto i 600 px (qui 500 × 800)</h2>
+<p class="lead">Altezza = quanto la parte bassa copre della pagina, margine compreso.</p>
+<div class="grid" id="gb"></div>
+</section>
+<script>
+const I={back:'M19 12H5M11 6l-6 6 6 6',home:'M4 11l8-7 8 7v9h-5v-6h-6v6H4z',search:'M11 4a7 7 0 100 14 7 7 0 000-14M16 16l5 5',lib:'M8 3h13v13H8zM4 7v14h14M13 12.5a1.5 1.5 0 11-.1 0M14.5 12V7l3 1.5',gear:'M12 9a3 3 0 100 6 3 3 0 000-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
+heart:'M12 20S4 15 4 9a4.3 4.3 0 018-2 4.3 4.3 0 018 2c0 6-8 11-8 11z',play:'M8 5l11 7-11 7z',prev:'M6 5v14M19 5l-10 7 10 7z',next:'M18 5v14M5 5l10 7-10 7z',queue:'M3 6h12M3 11h12M3 16h8M19 17V8l3 2M17 15a2 2 0 100 4 2 2 0 000-4',vol:'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6',dev:'M3 17V5h12M3 19h10M16 9h6v11h-6z',shuf:'M3 6h3l11 12h4M3 18h3l11-12h4M18 3l3 3-3 3M18 15l3 3-3 3',rep:'M4 11V8h15M16 5l3 3-3 3M20 13v3H5M8 13l-3 3 3 3',
+share:'M17 5a2 2 0 110 .1M6 12a2 2 0 110 .1M17 19a2 2 0 110 .1M8 11l7-4M8 13l7 5',dots:'M12 5v.1M12 12v.1M12 19v.1',sort:'M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3',note:'M9 18V5l8 3M6 15a3 3 0 100 6 3 3 0 000-6',up:'M7 14l5-5 5 5',menu:'M4 6h16M4 12h10M4 18h16M19 9l-3 3 3 3',plus:'M12 5v14M5 12h14',list:'M8 6h13M8 12h13M8 18h13M3 6v.1M3 12v.1M3 18v.1'};
+const ic=(n,x,y,o='',s=24)=>`<svg viewBox="0 0 24 24" class="${o.includes('fill')?'fill':''}" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;${o.replace('fill','')}"><path d="${I[n]}"/></svg>`;
+const d=(x,y,w,h,st='',html='',c='')=>`<div class="${c}" style="left:${x}px;top:${y}px;${w?`width:${w}px;`:''}${h?`height:${h}px;`:''}${st}">${html}</div>`;
+const tx=(x,y,s,c='',st='')=>`<span class="${c}" style="left:${x}px;top:${y}px;${st}">${s}</span>`;
+const PAL={o:['#F0B67A','#6B3D12'],r:['#EFA9B0','#701A22'],g:['#DCCB95','#5E4A1C'],w:['#ffffff','#6E6E6E'],b:['#34508F','#0D1220'],c:['#8ADBE6','#175158'],v:['#96DDB0','#1C5535'],k:['#333333','#030303'],p:['#A06BFF','#4A2A86']};
+const cv=(x,y,s,p,r=8)=>d(x,y,s,s,`border-radius:${r}px;background:radial-gradient(circle at 25% 28%,#ffffff33 0 22%,#0000 23%),radial-gradient(circle at 68% 60%,#ffffff2a 0 26%,#0000 27%),linear-gradient(135deg,${PAL[p][0]},${PAL[p][0]}cc 50%,${PAL[p][1]} 50.5%)`,'','cv');
+const pill=(x,y,w,h,label,on,extra='')=>d(x,y,w,h,`border-radius:8px;background:${on?'var(--text)':'var(--s2)'};color:${on?'var(--on)':'var(--text)'};font-weight:700;${extra}`,label,'ctr');
+const playBtn=(cx,cy,s)=>d(cx-s/2,cy-s/2,s,s,'border-radius:99px;background:var(--ac)')+ic('play',cx+1,cy,'fill;color:var(--on)',s>44?24:20);
+
+/* ---------- wide shell ---------- */
+function shell(W,H){
+  let h=d(0,0,240,H-80,'background:var(--bg)');
+  [['menu','Riduci la barra laterale',36],['home','Home',84],['search','Cerca',132],['lib','La tua libreria',196]].forEach(([i,l,y])=>h+=ic(i,28,y,'color:var(--mu)')+tx(56,y-10,l,'t'));
+  h+=d(0,164,240,1,'background:var(--line)')+ic('plus',220,196);
+  [['p','Preferiti','Playlist di 6 brani'],['o','In macchina','Playlist di 12 brani'],['b','Notte','Playlist di 5 brani']].forEach(([p,a,b],n)=>{const y=228+n*56;h+=cv(12,y,40,p,4)+tx(64,y+1,a,'t')+tx(64,y+22,b,'mu','font-size:13px')});
+  h+=d(0,H-133,240,1,'background:var(--line)')+ic('gear',28,H-108,'color:var(--mu)')+tx(56,H-118,'Impostazioni','t');
+  const y=H-80,m=(W)/2;
+  h+=d(0,y,W,80,'background:var(--s1);border-top:1px solid var(--s3);z-index:6',
+    cv(20,20,40,'g',20)+tx(84,12,'Instant Crush','t')+tx(84,42,'Daft Punk','mu','font-size:13px')+ic('heart',W*.29,40,'color:var(--mu)')+
+    ic('shuf',m-78,22,'',18)+ic('prev',m-38,22,'',20)+playBtn(m,22,36)+ic('next',m+38,22,'',20)+ic('rep',m+78,22,'',18)+
+    tx(m-210,51,'0:43','mu')+d(m-170,59,340,5,'background:#ffffff45;border-radius:3px')+d(m-170,59,68,5,'background:var(--text);border-radius:3px')+d(m-108,55,12,12,'background:var(--text);border-radius:9px')+tx(m+182,51,'3:50','mu')+
+    ic('queue',W-244,40,'color:var(--mu)')+ic('dev',W-204,40,'color:var(--mu)')+ic('vol',W-164,40,'color:var(--mu)')+d(W-132,38,104,5,'background:var(--text);border-radius:3px'));
+  return h;
+}
+/* column x/width exactly as today: list page 1136 (songs), 960 (album list), 16/32 px margins */
+const col=(W,kind)=>{const w=kind==='songs'?1072:928;return[240+(W-240-w)/2,w]};
+function header(W,opt,kind,title){
+  const[x]=col(W,kind);
+  if(opt==='oggi')return ic('back',268,28)+(kind==='album'?tx(312,13,title,'','font:800 24px/30px Figtree'):'');
+  if(opt==='a1')return ic('back',x+12,28)+(kind==='album'?tx(x+44,13,title,'','font:800 24px/30px Figtree'):'');
+  return ic('back',x-28,kind==='album'?28:36)+(kind==='album'?tx(x,13,title,'','font:800 24px/30px Figtree'):'');
+}
+function filters(x,w,y,ph,count,sort){
+  return d(x,y,w,48,'border-radius:24px;background:var(--s2)')+ic('search',x+24,y+23,'color:var(--mu)',20)+tx(x+52,y+14,ph,'mu','font-size:15px')+
+  pill(x,y+56,79,41,'✓ Tutti',1)+pill(x+88,y+56,125,41,'Sul dispositivo')+pill(x+221,y+56,112,41,'In streaming')+
+  tx(x,y+119,count,'mu','font-size:13px')+tx(x+w-(sort?405:175),y+119,'Ordina per <b>'+(sort?'Ultimo ascolto':'Predefinito')+'</b>')+ic('sort',x+w-(sort?425:196),y+129,'color:var(--mu)',18);
+}
+const ALBUMS=[['o','Dalla','Lucio Dalla, 1980'],['r','Canzoni','Lucio Dalla, 1996'],['g','Random Access M…','Daft Punk, 2013'],['w','The Wall','Pink Floyd, 1979'],['b','Pastel Blues','Nina Simone, 1965'],['c','Discovery','Daft Punk, 2001'],['v','Estate italiana','Vari, 2019'],['k','Nightbook','L. Einaudi, 2009'],['p','I Giorni','L. Einaudi, 2001']];
+function albumList(W,H,opt){
+  const[x,w]=col(W,'album');let h=shell(W,H)+header(W,opt,'album','Album')+filters(x,w,60,'Cerca in Album','9 album',1);
+  h+=pill(x+w-220,233-60+60-16,64,40,'S',0,'top:173px')+pill(x+w-156,173,64,40,'M',1)+pill(x+w-92,173,64,40,'L')+ic('list',x+w-10,193);
+  ALBUMS.forEach(([p,a,b],n)=>{const cx=x+4+(n%6)*156.6,cy=229+Math.floor(n/6)*196;h+=cv(cx,cy,136,p,6)+tx(cx-4,cy+144,a,'t')+tx(cx-4,cy+165,b,'mu','font-size:13px')});
+  return h+d(x,0,0,0,'','','guide');
+}
+const SONGS=[['c','One More Time','Daft Punk','Discovery'],['c','Digital Love','Daft Punk','Discovery'],['c','Harder, Better, Faster, Stronger','Daft Punk','Discovery'],['g','Give Life Back to Music','Daft Punk','Random Access Memories'],['g','Instant Crush','Daft Punk','Random Access Memories'],['g','Get Lucky','Daft Punk','Random Access Memories'],['g','Lose Yourself to Dance','Daft Punk','Random Access Memories'],['r','Canzone','Lucio Dalla','Canzoni'],['r','Ciao','Lucio Dalla','Canzoni'],['r','Tu non mi basti mai','Lucio Dalla','Canzoni']];
+function songs(W,H,opt){
+  const[x,w]=col(W,'songs'),o=opt==='a2'?-48:0;
+  let h=shell(W,H)+header(W,opt,'songs')+tx(x,62+o,'Tutti i brani','disp','font-size:28px;line-height:34px')+tx(x,98+o,'2 h 7 min','mu','font-size:13px')+
+    playBtn(x+w-64,91+o,48)+ic('shuf',x+w-20,91+o)+filters(x,w,134+o,'Cerca in Tutti i brani','33 brani');
+  const c=[x+100,x+.446*w,x+.662*w,x+.877*w];
+  h+=tx(x+16,295+o,'#','t mu')+tx(c[0],295+o,'Titolo','t mu')+tx(c[1],295+o,'Artista','t mu')+tx(c[2],295+o,'Album','t mu')+tx(c[3],295+o,'Durata','t mu')+d(x-16,322+o,w+32,1,'background:var(--line)');
+  SONGS.forEach(([p,a,b,al],n)=>{const y=323+o+n*64;h+=tx(x+16,y+22,n===4?'•':n+1,'mu','font-size:'+(n===4?26:13)+'px'+(n===4?';color:var(--ac)':''))+cv(x+40,y+8,48,p,4)+tx(c[0],y+22,a,'t',n===4?'color:var(--ac)':'')+tx(c[1],y+22,b,'mu')+tx(c[2],y+22,al,'mu')+tx(c[3]+8,y+22,'3:50','mu')+d(x,y+63,w,1,'background:var(--line)')});
+  return h+d(x,0,0,0,'','','guide');
+}
+
+/* ---------- 500 x 800 ---------- */
+const TABS=[['home','Home'],['search','Cerca'],['lib','Libreria'],['gear','Impostazioni']];
+/* page content, centred between x0 and 500; tab = selected tab index */
+function album(x0){
+  const w=500-x0,m=x0+w/2;let h=ic('back',x0+28,28)+cv(m-100,64,200,'w')+d(x0,276,w,30,'text-align:center;font-size:22px;line-height:30px','The Wall','disp')+
+   d(x0,323,w,20,'text-align:center;color:var(--soft);font-weight:700;font-size:15px','<u>Pink Floyd</u>  ›')+d(x0,360,w,20,'text-align:center','1979, 5 brani, 20 min','mu')+d(x0,383,w,20,'text-align:center','Rock, Elettronica','mu')+
+   playBtn(m-104,447,56)+ic('shuf',m-48,447)+ic('heart',m+4,447)+ic('share',m+56,447)+ic('dots',m+108,447)+tx(x0+16,503,'Disco 1','t mu');
+  ['In the Flesh?','The Thin Ice','Another Brick in the Wall','Mother','Comfortably Numb'].forEach((s,n)=>{const y=531+n*56;h+=tx(x0+26,y+18,n+1,'mu','font-size:13px')+cv(x0+48,y+8,40,'w',4)+tx(x0+104,y+18,s,'t')+tx(500-92,y+18,'3:50','mu','font-size:13px')+ic('dots',500-40,y+28,'color:var(--mu)',20)+d(x0+104,y+55,500-x0-120,1,'background:var(--line)')});
+  return h;
+}
+function home(x0){
+  const w=500-x0-32,l=x0+16,cw=(w-16)/3;
+  let h=tx(l,24,'Buon pomeriggio','','font:800 24px/26px Figtree')+tx(l,72,'Casuale su tutto','disp','font-size:'+(x0?26:28)+'px;line-height:36px')+tx(l,125,'33 brani, 2 ore','mu','font-size:13px')+playBtn(416,135,48)+ic('shuf',462,133,'color:var(--ac)');
+  [['Preferiti','6 brani'],['Playlist','2 playlist'],['Radio','5 radio salvate']].forEach(([a,b],n)=>{const x=l+n*(cw+8);h+=d(x,171,cw,56,'background:var(--s1);border-radius:8px')+tx(x+10,180,a,'t')+tx(x+10,201,b,'mu','font-size:13px')});
+  h+=tx(l,265,'Riprendi','','font:800 18px/22px Figtree')+cv(l,299,196,'g')+tx(l,503,'Instant Crush','','font:700 18px/20px Figtree')+tx(l,522,'Brano 11 di 33','mu','font-size:13px')+d(l,544,196,4,'background:var(--s3)')+d(l,544,66,4,'background:var(--ac)');
+  [['o','Dalla','Album'],['p','In macchina','12 brani'],['r','Futura','Brano']].forEach(([p,a,b],n)=>{const x=l+208+n*128;h+=cv(x,299,116,p)+tx(x,420,a,'t')+tx(x,440,b,'mu','font-size:13px')});
+  h+=d(l,593,w,90,'background:var(--s1);border-radius:12px')+tx(l,696,'Il tuo mese','','font:800 18px/22px Figtree')+tx(l+112,699,'Dicembre','mu','font-size:13px')+tx(456,698,'Tutti','t mu');
+  [0,1,2,3,4,5,6,7,8,9,10,11,12,13].forEach(n=>h+=d(l+n*((w)/14),790-[20,35,12,48,30,55,22,40,62,28,45,18,52,33][n],w/14-6,[20,35,12,48,30,55,22,40,62,28,45,18,52,33][n],'background:var(--s3);border-radius:3px'));
+  return h;
+}
+const mini=(x,y,s=40)=>cv(x,y,s,'g',s/2)+d(x-3,y-3,s+6,s+6,'border:2px solid var(--s3);border-top-color:var(--ac);border-right-color:var(--ac);border-radius:99px');
+const tabs=(y,sel,x=12,w=476)=>TABS.map(([i,l],n)=>{const c=x+w*(n+.5)/4,col=n===sel?'var(--text)':'var(--mu)';return ic(i,c,y+19,`color:${col}`)+d(c-55,y+34,110,16,`text-align:center;font:600 12px/16px Figtree;color:${col}`,l)+(n===sel?d(c+10,y+6,6,6,'background:var(--ac);border-radius:9px'):'')}).join('');
+const edgeSeek=(x,y,w)=>d(x,y,w,4,'background:#ffffff45;border-radius:2px')+d(x,y,w*.19,4,'background:var(--ac);border-radius:2px')+d(x+w*.19-6,y-4,12,12,'background:var(--text);border-radius:9px');
+const card=(x,y,w,h,r=28)=>d(x,y,w,h,`background:var(--s2);border-radius:${r}px;box-shadow:0 0 0 1px #ffffff10`);
+
+const DOCK={
+ oggi:(page,sel)=>page(0)+card(12,603,476,181)+mini(28,621,44)+tx(86,624,'Instant Crush','t')+tx(86,643,'Daft Punk','mu','font-size:13px')+ic('dev',375,643,'color:var(--mu)')+ic('heart',413,643,'color:var(--mu)')+ic('play',455,643,'fill')+
+   ic('prev',40,695)+ic('next',80,695)+tx(116,686,'0:43','mu','font-size:13px')+d(156,693,180,5,'background:var(--s3);border-radius:3px')+d(156,693,34,5,'background:var(--text);border-radius:3px')+d(184,689,12,12,'background:var(--text);border-radius:9px')+tx(349,686,'3:50','mu','font-size:13px')+ic('queue',412,695)+ic('vol',456,695)+tabs(722,sel),
+ b1:(page,sel,pop)=>{const y=680;let h=page(0)+card(12,y,476,112,20)+edgeSeek(32,y-2,436)+mini(22,y+10,36)+d(66,y+9,122,20,'','Instant Crush','t')+tx(66,y+29,'Daft Punk','mu','font-size:13px');
+   ['heart','prev','play','next','queue','dev','vol'].forEach((n,i)=>{const c=212+i*41;h+=n==='play'?playBtn(c,y+28,40):ic(n,c,y+28,'color:'+(n==='prev'||n==='next'?'var(--text)':'var(--mu)'),22)});
+   h+=tabs(y+56,sel);
+   if(pop)h+=d(438,540,44,132,'background:var(--s3);border-radius:12px')+d(458,556,4,100,'background:#ffffff45;border-radius:2px')+d(458,586,4,70,'background:var(--text);border-radius:2px')+d(453,579,14,14,'background:var(--text);border-radius:9px')+d(438,y+8,40,40,'background:#ffffff18;border-radius:99px');
+   return h},
+ b2:(page,sel)=>{const y=704;let h=page(56)+d(0,0,56,704,'background:var(--s1)');
+   TABS.forEach(([i],n)=>{const cy=n<3?32+n*52:672;if(n===sel)h+=d(8,cy-20,40,40,'background:var(--s3);border-radius:12px');h+=ic(i,28,cy,'color:'+(n===sel?'var(--text)':'var(--mu)'))});
+   h+=d(0,y,500,96,'background:var(--s2)')+mini(10,y+8,36)+tx(56,y+7,'Instant Crush','t')+tx(56,y+27,'Daft Punk','mu','font-size:13px');
+   ['heart','queue','dev','vol'].forEach((n,i)=>h+=ic(n,352+i*42,y+26,'color:var(--mu)',22));
+   h+=ic('prev',28,y+70)+playBtn(72,y+70,40)+ic('next',116,y+70)+tx(146,y+60,'0:43','mu','font-size:13px')+d(186,y+68,262,5,'background:#ffffff45;border-radius:3px')+d(186,y+68,50,5,'background:var(--text);border-radius:3px')+d(230,y+64,13,13,'background:var(--text);border-radius:9px')+tx(458,y+60,'3:50','mu','font-size:13px');
+   return h},
+ b3:(page,sel,pop)=>{const y=728;let h=page(0)+card(8,y,484,64,32)+edgeSeek(40,y-2,420)+d(14,y+12,48,40,'background:var(--s3);border-radius:20px')+ic(TABS[sel][0],32,y+32,'',22)+ic('up',51,y+32,'color:var(--mu)',14)+mini(72,y+14,36)+d(116,y+13,94,20,'','Instant Crush','t')+tx(116,y+33,'Daft Punk','mu','font-size:13px');
+   ['heart','prev','play','next','queue','dev','vol'].forEach((n,i)=>{const c=231+i*40;h+=n==='play'?playBtn(c,y+32,40):ic(n,c,y+32,'color:'+(n==='prev'||n==='next'?'var(--text)':'var(--mu)'),22)});
+   if(pop){h+=card(8,526,208,192,16);TABS.forEach(([i,l],n)=>{const ry=534+n*44;if(n===sel)h+=d(14,ry,196,44,'background:var(--s3);border-radius:10px');h+=ic(i,38,ry+22,'',22)+tx(62,ry+12,l,'t')})}
+   return h}
+};
+
+/* ---------- page assembly ---------- */
+const frame=(W,H,html)=>`<div class="box" data-w="${W}"><div class="f" style="width:${W}px;height:${H}px">${html}</div></div>`;
+const head=(t,pro,con,px='')=>`<div class="head"><h3>${t}</h3>${px?`<p class="px">${px}</p>`:''}<p><b>Pro:</b> ${pro}</p><p><b>Contro:</b> ${con}</p></div>`;
+const A=[
+ ['oggi','Oggi','l\'intestazione è uguale in ogni pagina.','la freccia resta lontana dal contenuto, di più su schermi grandi.'],
+ ['a1','<i>A1</i> · Allineata al contenuto','come nelle pagine di album e playlist, l\'occhio segue un solo bordo.','il titolo è spostato a destra della freccia rispetto alla copertina sotto (solo Album).'],
+ ['a2','<i>A2</i> · Freccia nel margine','titolo a filo di ricerca e copertine; in Tutti i brani guadagna 48 px.','la freccia sta fuori dalla colonna: se il margine è sotto 48 px va rimessa come in A1.']];
+const B=[
+ ['oggi','Oggi','197 px coperti','tutto a portata, avanzamento con i tempi.','copre un quarto della finestra.'],
+ ['b1','<i>B1</i> · Una riga + schede','120 px · risparmi 77 px','stesse abitudini, tutti i comandi a un clic (volume in un piccolo riquadro).','l\'avanzamento è una linea sottile, senza tempi.'],
+ ['b2','<i>B2</i> · Schede a sinistra','96 px · risparmi 101 px','barra a filo, avanzamento grande con i tempi.','il binario toglie 56 px di larghezza e non somiglia al telefono.'],
+ ['b3','<i>B3</i> · Tutto in una riga','72 px · risparmi 125 px','lascia più pagina di tutte.','cambiare scheda richiede due clic; il titolo ha poco spazio.']];
+const VIEWS=[['Album · 1440',1440,900,albumList],['Tutti i brani · 1440',1440,900,songs],['Album · 1920',1920,1000,albumList],['Tutti i brani · 1920',1920,1000,songs]];
+ga.innerHTML=A.map(([,t,p,c])=>head(t,p,c)).join('')+VIEWS.map(([n,W,H,fn])=>A.map(([o])=>`<div><div class="cap" style="margin:0 0 6px">${o==='oggi'?'Oggi':o.toUpperCase()} · ${n}</div>${frame(W,H,fn(W,H,o))}</div>`).join('')).join('');
+gb.innerHTML=B.map(([,t,px,p,c])=>head(t,p,c,px)).join('')+
+  B.map(([o])=>`<div><div class="cap" style="margin:0 0 6px">${o==='oggi'?'Oggi':o.toUpperCase()} · Album${o==='b3'?' (schede aperte)':''}</div>${frame(500,800,DOCK[o](album,2,o==='b3'))}</div>`).join('')+
+  B.map(([o])=>`<div><div class="cap" style="margin:0 0 6px">${o==='oggi'?'Oggi':o.toUpperCase()} · Home${o==='b1'?' (volume aperto)':''}</div>${frame(500,800,DOCK[o](home,0,o==='b1'))}</div>`).join('');
+/* ?s=a or ?s=b shows one section only (used for the PNGs) */
+const only=new URLSearchParams(location.search).get('s');
+if(only){document.getElementById(only==='a'?'b':'a').remove();if(only==='b'){document.querySelector('h1').textContent='FreeKmusic: finestra stretta (B)'}}
+const fit=()=>document.querySelectorAll('.box').forEach(b=>b.firstChild.style.zoom=(b.clientWidth)/b.dataset.w);
+addEventListener('resize',fit);fit();document.fonts.ready.then(()=>{fit();document.title+=' h='+Math.ceil(document.body.getBoundingClientRect().height)});
+</script>
+</html>

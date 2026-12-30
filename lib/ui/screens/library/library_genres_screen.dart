@@ -179,12 +179,13 @@ class _LibraryGenresScreenState extends ConsumerState<LibraryGenresScreen> {
     final genres = ref.watch(genreListProvider);
     final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     return Scaffold(
-      appBar: CcAppBar(title: context.l10n.genresTitle),
+      appBar: CcAppBar(contentWidth: PageFrame.maxWidth, title: context.l10n.genresTitle),
       body: LayoutBuilder(
         builder: (context, box) {
           final list = genres.value ?? const <GenreCount>[];
           if (!wide || box.maxWidth < _listPane + _detailPane || list.isEmpty) {
-            return PageFrame.list(child: _scroll(genres, null));
+            // The bar is in the grid column: so are loading, empty and error, or the header would jump.
+            return list.isEmpty ? PageFrame(child: _scroll(genres, null)) : PageFrame.list(child: _scroll(genres, null));
           }
           final kept = _chosen != null && list.any((g) => g.id == _chosen!.genre);
           final selected = kept ? _chosen! : (genre: list.first.id, style: null);

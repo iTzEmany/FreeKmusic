@@ -193,6 +193,7 @@ class _ThemeEditorScreenState extends ConsumerState<ThemeEditorScreen> {
       },
       child: Scaffold(
         appBar: CcAppBar(
+          contentWidth: 760,
           compactTitle: true,
           title: l.themeEditorTitle,
           actions: [

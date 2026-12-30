@@ -42,6 +42,8 @@ import '../widgets/skip_icon.dart';
 import '../../providers/radio_providers.dart' show onAirProvider;
 import '../widgets/shuffle_button.dart';
 import 'player_bar_parts.dart';
+import '../widgets/quality_tag.dart';
+import '../widgets/speed_button.dart';
 import 'shell_layout.dart';
 import '../widgets/marquee_text.dart';
 import '../../data/repositories/track_kinds.dart';
@@ -59,7 +61,10 @@ class DesktopPlayerBar extends ConsumerWidget {
         ref.watch(currentTrackProvider).value;
     final inJam = jam.active;
     final live = track != null && radioOfTrack(ref, track) != null;
-    final compact = MediaQuery.sizeOf(context).width < CcDims.wideBreakpoint;
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < CcDims.wideBreakpoint;
+    // Below 1200 the seek line between the three columns would be too short (under 260 px).
+    final seekAbove = width < CcDims.xlBreakpoint;
     final info = inJam
         ? _JamInfo(state: jam)
         : track == null
@@ -72,13 +77,13 @@ class DesktopPlayerBar extends ConsumerWidget {
         children: [
           const ContinueSuggestionPill(),
           Container(
-            // The small bar's two text lines sit under the seek line: it grows with them.
-            height: CcDims.desktopPlayerBarHeight + (compact ? math.max(0, MediaQuery.textScalerOf(context).scale(32) - 32) : 0),
+            // The narrower bar's two text lines sit under the seek line: it grows with them.
+            height: CcDims.desktopPlayerBarHeight + (seekAbove ? math.max(0, MediaQuery.textScalerOf(context).scale(32) - 32) : 0),
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: cc.surface3)),
             ),
             padding: const EdgeInsets.symmetric(horizontal: CcDims.margin),
-            child: compact
+            child: seekAbove
                 ? Column(
                     children: [
                       SizedBox(height: 20, child: track == null || inJam || live ? null : BarSeek(track: track, slim: true)),
@@ -87,8 +92,8 @@ class DesktopPlayerBar extends ConsumerWidget {
                           children: [
                             Expanded(child: info),
                             const JamRequestsCounter(),
-                            inJam ? const _JamControls() : _Center(track: track, live: live, compact: true),
-                            const _Right(compact: true),
+                            inJam ? const _JamControls() : _Center(track: track, live: live, compact: compact, seekAbove: true),
+                            compact ? const _Right(compact: true) : const Expanded(child: _Right()),
                           ],
                         ),
                       ),
@@ -358,15 +363,18 @@ class _JamControls extends ConsumerWidget {
 
 /// Transport buttons and the seek line.
 class _Center extends ConsumerWidget {
-  const _Center({required this.track, this.live = false, this.compact = false});
+  const _Center({required this.track, this.live = false, this.compact = false, this.seekAbove = false});
 
   final Track? track;
 
   /// A radio: no shuffle, repeat or seek line, a «In diretta» mark instead.
   final bool live;
 
-  /// A small window: only previous, play and next; the seek line is elsewhere.
+  /// A small window: only previous, play and next.
   final bool compact;
+
+  /// The seek line runs along the top of the bar: no line under the buttons.
+  final bool seekAbove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -390,7 +398,7 @@ class _Center extends ConsumerWidget {
     final buttons = SizedBox(
           height: 40,
           child: Row(
-            mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+            mainAxisSize: seekAbove ? MainAxisSize.min : MainAxisSize.max,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (!live && !episode && !compact) const ShuffleModeButton(size: 20, dot: false),
@@ -441,14 +449,25 @@ class _Center extends ConsumerWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        buttons,
+        if (seekAbove && !live)
+          // The quality and speed chips of the seek line sit beside the buttons.
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              barSlot(track == null ? null : QualityTag(track!)),
+              buttons,
+              barSlot(const SpeedButton()),
+            ],
+          )
+        else
+          buttons,
         if (link != null)
           Text(
             radioState(l, link),
             style: Theme.of(context).textTheme.labelMedium
                 ?.copyWith(color: cc.accentText),
           )
-        else
+        else if (!seekAbove)
           BarSeek(track: track),
       ],
     );

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/repositories/release_repository.dart' show RecentRelease;
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/library_providers.dart';
 import '../../../providers/nav_providers.dart' show SearchSection;
@@ -101,6 +102,17 @@ class ShuffleHero extends ConsumerWidget {
   }
 }
 
+/// Label and second line of the three shortcuts, as [ShortcutsRow] shows them
+/// (the Home also measures them to choose its columns).
+List<(String, String)> shortcutTexts(AppLocalizations l, WidgetRef ref) {
+  final radios = ref.watch(savedRadiosProvider).value?.length ?? 0;
+  return [
+    (l.navFavorites, l.tracksCount(ref.watch(favoriteCountProvider).value ?? 0)),
+    (l.navPlaylists, l.playlistsCount(ref.watch(playlistTotalProvider))),
+    (l.radioTitle, radios == 0 ? l.homeRadioLive : l.radioLibrarySubtitle(radios)),
+  ];
+}
+
 /// Favourites, Playlist and Radio: the same tiles as the Library shortcuts
 /// ([LibraryShortcuts]), with the count and its unit in the subtitle.
 class ShortcutsRow extends ConsumerWidget {
@@ -109,25 +121,24 @@ class ShortcutsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    int count<T>(AsyncValue<List<T>> v) => v.value?.length ?? 0;
+    final [favorites, playlists, radio] = shortcutTexts(l, ref);
     void open(Widget page) => ShellNav.open<void>(context, page);
     final saved = ref.watch(savedRadiosProvider);
-    final radios = count(saved);
     return LibraryShortcuts(
       items: [
         LibraryShortcut(
-          label: l.navFavorites,
-          meta: l.tracksCount(ref.watch(favoriteCountProvider).value ?? 0),
+          label: favorites.$1,
+          meta: favorites.$2,
           onTap: () => open(const FavoritesScreen()),
         ),
         LibraryShortcut(
-          label: l.navPlaylists,
-          meta: l.playlistsCount(ref.watch(playlistTotalProvider)),
+          label: playlists.$1,
+          meta: playlists.$2,
           onTap: () => open(const PlaylistsScreen()),
         ),
         LibraryShortcut(
-          label: l.radioTitle,
-          meta: radios == 0 ? l.homeRadioLive : l.radioLibrarySubtitle(radios),
+          label: radio.$1,
+          meta: radio.$2,
           // With nothing saved there is only something to find.
           onTap: () => saved.value?.isEmpty ?? false
               ? ShellNav.showSearch(context, ref, section: SearchSection.radio)

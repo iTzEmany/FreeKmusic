@@ -98,6 +98,7 @@ class _LibraryCheckScreenState extends ConsumerState<LibraryCheckScreen> {
       preview: showEnrichPreview,
       child: Scaffold(
         appBar: CcAppBar(
+          contentWidth: wide ? PageFrame.maxWidth : CcDims.listWidth,
           title: l.lcheckTitle,
           actions: [
             if (job.log.isNotEmpty && !job.running)
@@ -118,15 +119,9 @@ class _LibraryCheckScreenState extends ConsumerState<LibraryCheckScreen> {
           data: (sql) {
             final counts = {...sql, LibraryCheckSection.duplicates: ?dups};
             final sections = _visible(counts);
-            return Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: wide ? PageFrame.maxWidth : CcDims.listWidth),
-                child: wide
-                    ? _wide(context, sections, counts)
-                    : _narrow(context, sections, counts),
-              ),
-            );
+            return wide
+                ? PageFrame(child: _wide(context, sections, counts))
+                : PageFrame.list(child: _narrow(context, sections, counts));
           },
         ),
       ),

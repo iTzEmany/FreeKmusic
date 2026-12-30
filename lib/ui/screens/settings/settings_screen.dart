@@ -256,7 +256,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Expanded(
               child: Align(
                 alignment: Alignment.topLeft,
-                child: TabFade(child: _pane()),
+                // The index starts 12 px down (its title row): so does the page.
+                child: Padding(padding: const EdgeInsets.only(top: CcDims.gap12), child: TabFade(child: _pane())),
               ),
             ),
           ],

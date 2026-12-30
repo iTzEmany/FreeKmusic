@@ -26,6 +26,7 @@ class StatsFullListScreen extends ConsumerWidget {
     final visit = ref.watch(artistPhotoVisitProvider);
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: PageFrame.maxWidth,
         title: switch (kind) {
           RankKind.artists => l.statsTopArtists,
           RankKind.tracks => l.statsTopTracks,

@@ -119,6 +119,7 @@ class _NewReleasesScreenState extends ConsumerState<NewReleasesScreen> {
         final pause = _pause(l);
         return Scaffold(
           appBar: CcAppBar(
+            contentWidth: CcDims.listWidth,
             title: l.newReleasesTitle,
             actions: [
               IconButton(

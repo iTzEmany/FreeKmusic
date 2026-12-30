@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
+import 'page_frame.dart';
 
 /// The one app bar. The title is the page title ([ccPageTitle]) on up to two
 /// lines; colours and elevation come from the theme.
@@ -18,6 +19,7 @@ class CcAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.surfaceTintColor,
     this.compactTitle = false,
     this.implyLeading = true,
+    this.contentWidth,
   });
 
   /// Plain text title; use [titleWidget] for anything else.
@@ -35,6 +37,22 @@ class CcAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// False: no back arrow (a page embedded beside its list).
   final bool implyLeading;
+
+  /// The width the body below is limited to ([CcDims.listWidth] or [PageFrame.maxWidth]): the bar
+  /// then lines up with it on wide pages. Null: a body as wide as the page.
+  final double? contentWidth;
+
+  /// [bar] in the same column as this bar.
+  Widget framed(Widget bar) {
+    final content = contentWidth;
+    if (content == null) return bar;
+    return LayoutBuilder(
+      builder: (_, box) => Padding(
+        padding: EdgeInsets.symmetric(horizontal: PageFrame.inset(box.maxWidth, content)),
+        child: bar,
+      ),
+    );
+  }
 
   /// AppBar never scales its title past this.
   static const _maxTitleScale = 1.34;
@@ -67,7 +85,9 @@ class CcAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => framed(Builder(builder: _column));
+
+  Widget _column(BuildContext context) {
     if (!_twoLines) return _bar(context, kToolbarHeight);
     return LayoutBuilder(
       builder: (context, box) {

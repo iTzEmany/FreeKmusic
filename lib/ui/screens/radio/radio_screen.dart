@@ -131,6 +131,7 @@ class _RadioScreenState extends ConsumerState<RadioScreen> {
     final rows = saved.value;
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: CcDims.listWidth,
         title: l.radioTitle,
         actions: [
           IconButton(

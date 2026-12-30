@@ -54,7 +54,7 @@ class ProposalsScreen extends ConsumerWidget {
     final list = found.value ?? const [];
     final fixes = ref.read(trackCorrectionsProvider);
     return Scaffold(
-      appBar: CcAppBar(title: l.recogTitle),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: l.recogTitle),
       body: AsyncBody(
         value: found,
         onRetry: () => ref.invalidate(proposalsProvider),

@@ -147,6 +147,7 @@ class _PodcastPreviewScreenState extends ConsumerState<PodcastPreviewScreen> {
     return Scaffold(
       // On failure the show's name stays in the bar (the user knows what they opened).
       appBar: CcAppBar(
+        contentWidth: PageFrame.maxWidth,
         title: preview.hasError ? listing.title : l.podcastsTitle,
       ),
       body: PageFrame(child: preview.when(

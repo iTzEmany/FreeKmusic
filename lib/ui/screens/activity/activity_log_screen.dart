@@ -126,6 +126,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
     final list = CustomScrollView(slivers: _slivers(log, sections, wide, sel));
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: PageFrame.maxWidth,
         title: l.activityLog,
         actions: [
           IconButton(

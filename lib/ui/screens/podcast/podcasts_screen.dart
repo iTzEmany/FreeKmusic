@@ -187,6 +187,7 @@ class _PodcastsScreenState extends ConsumerState<PodcastsScreen> {
     final offline = ref.watch(offlineProvider).value == true;
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: PageFrame.maxWidth,
         title: l.podcastsTitle,
         actions: [
           IconButton(

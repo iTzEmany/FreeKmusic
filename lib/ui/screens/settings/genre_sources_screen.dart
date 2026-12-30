@@ -95,7 +95,7 @@ class _GenreSourcesScreenState extends ConsumerState<GenreSourcesScreen> {
     final works = key != null && !key.refused;
     final last = key == null ? '' : key.token.substring(key.token.length < 4 ? 0 : key.token.length - 4);
     return Scaffold(
-      appBar: CcAppBar(compactTitle: true, title: l.genreSourcesTitle),
+      appBar: CcAppBar(contentWidth: 640, compactTitle: true, title: l.genreSourcesTitle),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(

@@ -13,14 +13,23 @@ import '../widgets/seek_bar.dart';
 import '../widgets/smooth_position.dart';
 import '../widgets/speed_button.dart';
 
+/// A fixed place for a chip of the desktop bar (quality, speed), filled or not.
+Widget barSlot(Widget? child) => SizedBox(
+  width: 56,
+  child: Center(child: child == null ? null : FittedBox(child: child)),
+);
+
 /// The seek line of the desktop bar.
 class BarSeek extends ConsumerStatefulWidget {
-  const BarSeek({super.key, required this.track, this.slim = false});
+  const BarSeek({super.key, required this.track, this.slim = false, this.bare = false});
 
   final Track? track;
 
   /// Only the line and its times: no quality and speed beside them.
   final bool slim;
+
+  /// Only a thin line, without times: the top edge of the narrow computer's dock.
+  final bool bare;
 
   @override
   ConsumerState<BarSeek> createState() => _BarSeekState();
@@ -54,14 +63,31 @@ class _BarSeekState extends ConsumerState<BarSeek> {
         ?.copyWith(color: cc.textMuted);
     final dur = ref.watch(durationProvider).value ?? Duration.zero;
 
-    // Equal side slots keep the slider centred.
-    Widget slot(Widget? child) => SizedBox(
-      width: 56,
-      child: Center(child: child == null ? null : FittedBox(child: child)),
+    final theme = SliderTheme.of(context).copyWith(
+      // The 5 s keyboard steps would show as a row of dots on a long line.
+      tickMarkShape: SliderTickMarkShape.noTickMark,
     );
+    final line = SliderTheme(
+      data: !widget.bare
+          ? theme
+          : theme.copyWith(
+              activeTrackColor: cc.accent,
+              trackHeight: CcDims.gap2,
+              padding: EdgeInsets.zero,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: CcDims.gap4),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: CcDims.gap10),
+            ),
+      child: SeekBar(
+        position: _smooth,
+        duration: dur,
+        onSeek: (d) => ref.read(playerControllerProvider).seek(d),
+      ),
+    );
+    if (widget.bare) return line;
+    // Equal side slots keep the slider centred.
     return Row(
       children: [
-        if (!widget.slim) slot(widget.track == null ? null : QualityTag(widget.track!)),
+        if (!widget.slim) barSlot(widget.track == null ? null : QualityTag(widget.track!)),
         SizedBox(
           width: 44,
           child: Align(
@@ -70,20 +96,13 @@ class _BarSeekState extends ConsumerState<BarSeek> {
           ),
         ),
         Expanded(
-          child: SizedBox(
-            height: 20,
-            child: SeekBar(
-              position: _smooth,
-              duration: dur,
-              onSeek: (d) => ref.read(playerControllerProvider).seek(d),
-            ),
-          ),
+          child: SizedBox(height: 20, child: line),
         ),
         SizedBox(
           width: 44,
           child: Text(formatDuration(dur.inMilliseconds), style: style),
         ),
-        if (!widget.slim) slot(const SpeedButton()),
+        if (!widget.slim) barSlot(const SpeedButton()),
       ],
     );
   }

@@ -20,7 +20,7 @@ class LogDetailPage extends ConsumerWidget {
     // When the heading below already is the title, the bar only names the screen.
     final title = group.isNotEmpty || logObject(l, shown, text) == text.title ? l.activityLog : text.title;
     return Scaffold(
-      appBar: CcAppBar(title: title),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: title),
       body: PageFrame.list(child: LogDetail(shown, group: group)),
     );
   }

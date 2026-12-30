@@ -122,7 +122,7 @@ class _ImportIntroPageState extends ConsumerState<ImportIntroPage> {
     final theme = Theme.of(context).textTheme;
     final muted = context.cc.textMuted;
     return Scaffold(
-      appBar: CcAppBar(title: l.csvImportIntroTitle),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: l.csvImportIntroTitle),
       body: SafeArea(
         child: PageFrame.list(
           child: ListView(

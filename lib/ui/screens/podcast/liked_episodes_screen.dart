@@ -138,7 +138,7 @@ class _LikedEpisodesScreenState extends ConsumerState<LikedEpisodesScreen> {
     final l = context.l10n;
     final liked = ref.watch(likedEpisodesProvider);
     return Scaffold(
-      appBar: CcAppBar(title: l.podcastLikedTitle),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: l.podcastLikedTitle),
       body: PageFrame.list(
         child: CustomScrollView(
           slivers: [

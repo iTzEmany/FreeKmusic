@@ -147,7 +147,7 @@ class _GenreScreenState extends ConsumerState<GenreScreen> {
   Widget _noList(String title, AsyncValue<List<Track>> value, GenreFilter filter) {
     final l = context.l10n;
     return Scaffold(
-      appBar: CcAppBar(title: title, implyLeading: !widget.embedded),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: title, implyLeading: !widget.embedded),
       body: PageFrame.list(
         child: AsyncBody(
           value: value,
@@ -194,6 +194,7 @@ class _GenreScreenState extends ConsumerState<GenreScreen> {
   PreferredSizeWidget _bar(String title, String? genre, String? style, List<Track> streams) {
     final l = context.l10n;
     return CcAppBar(
+      contentWidth: CcDims.listWidth,
       title: title,
       implyLeading: !widget.embedded,
       actions: [

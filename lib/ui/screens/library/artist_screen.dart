@@ -364,7 +364,7 @@ class ArtistTracksScreen extends ConsumerWidget {
       listKey: key,
       visibleIds: selection.visibleIds,
       child: Scaffold(
-        appBar: SelectableAppBar(listKey: key, tracks: shown, normal: CcAppBar(title: l.allTracks)),
+        appBar: SelectableAppBar(listKey: key, tracks: shown, normal: CcAppBar(contentWidth: CcDims.listWidth, title: l.allTracks)),
         body: PageFrame.list(
           child: AsyncBody(
             value: tracks,

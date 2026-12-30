@@ -239,7 +239,7 @@ class _LibraryListScreenState extends ConsumerState<LibraryListScreen> {
     final sort = ref.watch(listSortProvider(_screen));
     final narrowed = _screen != ListScreen.playlists && ref.watch(libraryFilterProvider(_screen)) != LibraryFilter.all;
     return Scaffold(
-      appBar: CcAppBar(title: _title(), actions: widget.actions),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: _title(), actions: widget.actions),
       body: PageFrame.list(
         child: Column(
           children: [
