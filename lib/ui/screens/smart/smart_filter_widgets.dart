@@ -57,11 +57,11 @@ String _groupLabel(AppLocalizations l, FilterGroup g) => switch (g) {
     };
 
 /// What a stored value looks like: a country code gets its name.
-String valueLabel(BuildContext context, RuleField field, String v) => switch (field) {
-      RuleField.country => countryNameIn(v, Localizations.localeOf(context).languageCode, v),
-      RuleField.intensity => context.l10n.traitLevel(switch (v) { 'bassa' => 'low', 'media' => 'medium', _ => 'high' }),
-      RuleField.voice => v == 'cantato' ? context.l10n.traitSung : context.l10n.traitInstrumental,
-      RuleField.language => context.l10n.traitLanguageName(v),
+String valueLabel(AppLocalizations l, RuleField field, String v) => switch (field) {
+      RuleField.country => countryNameIn(v, l.localeName, v),
+      RuleField.intensity => l.traitLevel(switch (v) { 'bassa' => 'low', 'media' => 'medium', _ => 'high' }),
+      RuleField.voice => v == 'cantato' ? l.traitSung : l.traitInstrumental,
+      RuleField.language => l.traitLanguageName(v),
       _ => v,
     };
 
@@ -161,7 +161,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
         key: ValueKey('value:$value'),
         value: _sel.contains(value),
         onChanged: (_) => _toggle(value),
-        title: Text(valueLabel(context, widget.field, value), maxLines: 2, overflow: TextOverflow.ellipsis),
+        title: Text(valueLabel(context.l10n, widget.field, value), maxLines: 2, overflow: TextOverflow.ellipsis),
         secondary: count == null ? null : Text(context.l10n.tracksCount(count)),
         controlAffinity: ListTileControlAffinity.leading,
       );
@@ -221,7 +221,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
                               if (!countries ||
                                   qn.isEmpty ||
                                   c.value.toLowerCase().contains(qn) ||
-                                  valueLabel(context, widget.field, c.value).toLowerCase().contains(qn))
+                                  valueLabel(context.l10n, widget.field, c.value).toLowerCase().contains(qn))
                                 c,
                           ];
                           // A saved value the list no longer offers (another spelling) stays, to be seen and removed.
@@ -364,7 +364,7 @@ class FilterCardView extends StatelessWidget {
         for (final v in card.values)
           Semantics(
             button: true,
-            label: l.smartRemoveValue(valueLabel(context, field, v)),
+            label: l.smartRemoveValue(valueLabel(context.l10n, field, v)),
             excludeSemantics: true,
             onTap: () {
               card.values.remove(v);
@@ -383,7 +383,7 @@ class FilterCardView extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        valueLabel(context, field, v),
+                        valueLabel(context.l10n, field, v),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

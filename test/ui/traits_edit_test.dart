@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:codecore/core/platform.dart';
@@ -23,6 +24,16 @@ class _FailingOps implements TraitsOps {
 
   @override
   Future<void> edit(Iterable<int> ids, ManualEdit edit) => Future.error(StateError('disk full'));
+}
+
+class _SlowOps implements TraitsOps {
+  final done = Completer<void>();
+
+  @override
+  Future<Never> sounds() => throw StateError('no');
+
+  @override
+  Future<void> edit(Iterable<int> ids, ManualEdit edit) => done.future;
 }
 
 const _title = 'Correggi ritmo, voce e lingua';
@@ -132,7 +143,98 @@ void main() {
     }
     await t.enterText(find.byKey(const ValueKey('traits-bpm')), '71');
     await _tap(t, 'traits-halve');
-    expect(_field(t), '35.5');
+    expect(_field(t), '35,5');
+    await h.dispose(t);
+  });
+
+  testWidgets('a hand tempo reopens exactly, in the app language; a measured one stays rounded', (t) async {
+    final h = await Harness.create(t, tracks: 1);
+    final id = (await _tracks(t, h)).single.id;
+    await t.runAsync(() => _measure(h, id, 71.4));
+    await _open(t, h);
+    expect(_field(t), '71');
+    expect(find.text('71 \u00B7 misurato'), findsOneWidget);
+    await _tap(t, 'traits-double');
+    expect(_field(t), '142', reason: 'the number shown is doubled');
+    await t.enterText(find.byKey(const ValueKey('traits-bpm')), '143');
+    await _tap(t, 'traits-halve');
+    await _tap(t, 'traits-save');
+    expect((await _manual(t))[id]!.bpm, 71.5);
+    await _reopen(t);
+    expect(_field(t), '71,5');
+    expect(find.text('71,5 \u00B7 a mano'), findsOneWidget);
+    await _tap(t, 'traits-double');
+    expect(_field(t), '143');
+    await h.dispose(t);
+  });
+
+  testWidgets('Infinity, NaN and 1e400 are invalid: no scaling, no exception', (t) async {
+    final h = await Harness.create(t, tracks: 1);
+    await _open(t, h);
+    for (final bad in ['Infinity', 'NaN', '1e400']) {
+      await t.enterText(find.byKey(const ValueKey('traits-bpm')), bad);
+      await _tap(t, 'traits-double');
+      await _tap(t, 'traits-halve');
+      expect(t.takeException(), isNull, reason: bad);
+      expect(_field(t), bad);
+      await _tap(t, 'traits-save');
+      expect(find.text('Scrivi un numero fra 30 e 300'), findsOneWidget, reason: bad);
+    }
+    expect(await _manual(t), isEmpty);
+    await h.dispose(t);
+  });
+
+  testWidgets('an emptied tempo is automatic for one song, «don\u2019t change» for several', (t) async {
+    final h = await Harness.create(t, tracks: 2);
+    final ids = [for (final r in await _tracks(t, h)) r.id];
+    await t.runAsync(() => TrackTraitsRepository(h.db)
+        .editManual(ids, (bpm: (150,), level: null, sung: null, langs: null), now: 1));
+    await _open(t, h);
+    await t.enterText(find.byKey(const ValueKey('traits-bpm')), '');
+    await t.pump();
+    expect(find.text('Automatico'), findsOneWidget);
+    await _tap(t, 'traits-save');
+    var m = await _manual(t);
+    expect((m[ids[0]]!.bpm, m[ids[1]]!.bpm), (null, 150.0));
+
+    await t.pumpWidget(const SizedBox());
+    await _open(t, h, pick: (all) => all);
+    await t.enterText(find.byKey(const ValueKey('traits-bpm')), '90');
+    await t.enterText(find.byKey(const ValueKey('traits-bpm')), '');
+    await _tap(t, 'traits-voice-true');
+    await _tap(t, 'traits-save');
+    m = await _manual(t);
+    expect((m[ids[0]]!.bpm, m[ids[1]]!.bpm), (null, 150.0));
+    await h.dispose(t);
+  });
+
+  testWidgets('one song: a tap on the chip already shown keeps it automatic', (t) async {
+    final h = await Harness.create(t, tracks: 1);
+    final id = (await _tracks(t, h)).single.id;
+    await t.runAsync(() => _measure(h, id, 71));
+    final results = <bool>[];
+    await _open(t, h, results: results);
+    final shown = [for (final c in t.widgetList<FilterChip>(find.byType(FilterChip))) if (c.selected) c.key];
+    expect(shown, hasLength(1), reason: 'the measured level');
+    await _tap(t, (shown.single! as ValueKey<String>).value);
+    await _tap(t, 'traits-save');
+    expect(results, [false]);
+    expect(await _manual(t), isEmpty);
+    await h.dispose(t);
+  });
+
+  testWidgets('Cancel while saving does not close the page under the sheet twice', (t) async {
+    final h = await Harness.create(t, tracks: 1);
+    final ops = _SlowOps();
+    await _open(t, h, extra: [traitsOpsProvider.overrideWithValue(ops)]);
+    await _tap(t, 'traits-voice-true');
+    await t.tap(find.byKey(const ValueKey('traits-save')));
+    await t.pump();
+    await t.tap(find.text('Annulla'));
+    await t.pump(const Duration(milliseconds: 20));
+    ops.done.complete();
+    await t.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
     await h.dispose(t);
   });
 
@@ -216,13 +318,14 @@ void main() {
   });
 
   testWidgets('menu and details offer it on library and saved streamed songs, not on episodes', (t) async {
-    final h = await Harness.create(t, tracks: 3);
+    final h = await Harness.create(t, tracks: 4);
     await t.runAsync(() async {
       final rows = await h.db.select(h.db.tracks).get();
       Future<void> set(Track r, TracksCompanion c) =>
           (h.db.update(h.db.tracks)..where((x) => x.id.equals(r.id))).write(c);
       await set(rows[1], const TracksCompanion(kind: Value(kStreamKind), saved: Value(true), path: Value('youtube:abc')));
       await set(rows[2], const TracksCompanion(kind: Value(kEpisodeKind)));
+      await set(rows[3], const TracksCompanion(kind: Value(kStreamKind), path: Value('youtube:def')));
     });
     final all = await _tracks(t, h);
     late BuildContext page;
@@ -240,6 +343,7 @@ void main() {
     expect(menu(all[0]), contains(_title));
     expect(menu(all[1]), contains(_title));
     expect(menu(all[2]), isNot(contains(_title)));
+    expect(menu(all[3]), isNot(contains(_title)), reason: 'streamed, not saved');
     expect(bulk(all), contains(_title));
     expect(bulk([all[2]]), isNot(contains(_title)));
     for (final (track, offered) in [(all[0], true), (all[1], true), (all[2], false)]) {

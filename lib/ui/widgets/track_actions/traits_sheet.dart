@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_log.dart';
@@ -32,22 +33,22 @@ Future<bool> showTraitsSheet(BuildContext context, List<Track> tracks) async {
     }
     if (!context.mounted) return false;
   }
+  final locale = context.l10n.localeName;
   return await showCcSheet<bool>(
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
-        builder: (_) => _TraitsSheet(tracks: tracks, differ: differ),
+        builder: (_) => _TraitsSheet(tracks: tracks, differ: differ, locale: locale),
       ) ??
       false;
 }
 
-String _bpmText(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
-
 class _TraitsSheet extends ConsumerStatefulWidget {
-  const _TraitsSheet({required this.tracks, required this.differ});
+  const _TraitsSheet({required this.tracks, required this.differ, required this.locale});
 
   final List<Track> tracks;
   final Set<String> differ;
+  final String locale;
 
   @override
   ConsumerState<_TraitsSheet> createState() => _TraitsSheetState();
@@ -67,6 +68,15 @@ class _TraitsSheetState extends ConsumerState<_TraitsSheet> {
 
   bool _bpmInvalid = false, _failed = false, _busy = false;
 
+  String _bpmText(double v) => NumberFormat('0.##########', widget.locale).format(v);
+
+  /// A hand tempo as saved; a measured or Deezer one rounded, as it is read elsewhere.
+  String? _shownBpm(TrackTraits t) =>
+      t.bpm == null ? null : _bpmText(t.bpmSource == TraitSource.manual ? t.bpm! : t.bpm!.roundToDouble());
+
+  /// Emptying the field: automatic for one song, «don't change» for several.
+  bool get _emptied => _bpmTouched && _bpm.text.trim().isEmpty;
+
   @override
   void initState() {
     super.initState();
@@ -77,7 +87,7 @@ class _TraitsSheetState extends ConsumerState<_TraitsSheet> {
       if (value == null) return;
       setState(() {
         _was = value;
-        if (!_bpmTouched && !_bpmAuto) _bpm.text = value.bpm == null ? '' : '${value.bpm!.round()}';
+        if (!_bpmTouched && !_bpmAuto) _bpm.text = _shownBpm(value) ?? '';
       });
     }, fireImmediately: true);
   }
@@ -88,7 +98,10 @@ class _TraitsSheetState extends ConsumerState<_TraitsSheet> {
     super.dispose();
   }
 
-  double? get _typed => double.tryParse(_bpm.text.trim().replaceAll(',', '.'));
+  double? get _typed {
+    final v = double.tryParse(_bpm.text.trim().replaceAll(',', '.'));
+    return v != null && v.isFinite ? v : null;
+  }
 
   void _scale(double factor) {
     final v = _typed;
@@ -115,9 +128,9 @@ class _TraitsSheetState extends ConsumerState<_TraitsSheet> {
   Future<void> _save() async {
     if (_busy) return;
     (double?,)? bpm;
-    if (_bpmAuto) {
+    if (_bpmAuto || (_single && _emptied)) {
       bpm = (null,);
-    } else if (_bpmTouched && _bpm.text.trim().isNotEmpty) {
+    } else if (_bpmTouched && !_emptied) {
       final v = _typed;
       if (v == null || checkManual(bpm: v, updatedAt: 1) == null) {
         setState(() => _bpmInvalid = true);
@@ -145,7 +158,8 @@ class _TraitsSheetState extends ConsumerState<_TraitsSheet> {
       }
       return;
     }
-    if (mounted) navigator.pop(true);
+    // Cancel or back during the write already closed it: a second pop would take the page under.
+    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) navigator.pop(true);
   }
 
   /// The right side of a field head: where the shown value comes from, or what will happen to it.
@@ -208,9 +222,15 @@ class _TraitsSheetState extends ConsumerState<_TraitsSheet> {
 
   List<Widget> _tempo() {
     final l = context.l10n;
-    final was = _was.bpm == null ? null : '${_was.bpm!.round()}';
     return [
-      _head(l.traitsBpmField, _status('bpm', touched: _bpmTouched, auto: _bpmAuto, value: was, source: _was.bpmSource)),
+      _head(
+        l.traitsBpmField,
+        _status('bpm',
+            touched: _bpmTouched && !_emptied,
+            auto: _bpmAuto || (_single && _emptied),
+            value: _shownBpm(_was),
+            source: _was.bpmSource),
+      ),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -260,7 +280,8 @@ class _TraitsSheetState extends ConsumerState<_TraitsSheet> {
       chips([
         for (var i = 0; i < 3; i++)
           _chip('traits-level-$i', daylistLevelName(l, i), level == i, () {
-            // With several songs a second tap takes the choice back.
+            // A tap on the value shown changes nothing for one song; with several it takes the choice back.
+            if (level == i && _single && _level == null) return;
             setState(() => _level = level == i && !_single ? null : (i,));
           }),
       ]),
@@ -269,6 +290,7 @@ class _TraitsSheetState extends ConsumerState<_TraitsSheet> {
       chips([
         for (final (value, label) in [(true, l.traitSung), (false, l.traitInstrumental)])
           _chip('traits-voice-$value', label, sung == value, () {
+            if (sung == value && _single && _sung == null) return;
             setState(() => _sung = sung == value && !_single ? null : (value,));
           }),
       ]),

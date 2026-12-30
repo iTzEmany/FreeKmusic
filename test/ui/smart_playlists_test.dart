@@ -1,3 +1,5 @@
+import 'package:codecore/l10n/app_localizations_en.dart';
+import 'package:codecore/ui/screens/smart/smart_preview.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/data/db/app_database.dart';
@@ -58,6 +60,14 @@ class _Trusted extends TrustedDevicesNotifier {
 }
 
 void main() {
+  test('preview chips say intensity, voice and language in the app language', () {
+    String chip(RuleField f, String v) => smartCardLabel(
+        AppLocalizationsEn(), FilterCard(FilterKind.list, field: f, values: [v]), (id) => id);
+    expect(chip(RuleField.voice, 'strumentale'), 'Voice: Instrumental');
+    expect(chip(RuleField.intensity, 'alta'), 'Intensity: High');
+    expect(chip(RuleField.language, 'ja'), 'Language: Japanese');
+  });
+
   late Harness h;
   late SmartPlaylistRepository repo;
   late List<Track> tracks;

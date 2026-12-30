@@ -22,7 +22,7 @@ String smartCardLabel(AppLocalizations l, FilterCard c, String Function(String i
   final v = switch (c.kind) {
     FilterKind.text => c.text.trim(),
     FilterKind.device => deviceName(c.text.trim()),
-    FilterKind.list => c.values.join(', '),
+    FilterKind.list => c.values.map((v) => valueLabel(l, c.field!, v)).join(', '),
     FilterKind.age => '${c.recent ? '<' : '>'} $f',
     FilterKind.number when f.isNotEmpty && t.isNotEmpty => '$f–$t',
     FilterKind.number when f.isNotEmpty => '${switch (c.op) { NumOp.eq => '=', NumOp.gt => '>', _ => '≥' }} $f',
