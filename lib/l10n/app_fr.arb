@@ -7874,5 +7874,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistNoSuitable": "Aucun titre adapté",
+  "daylistNoSuitableHelp": "Élargissez les filtres ou les genres de la plage."
 }

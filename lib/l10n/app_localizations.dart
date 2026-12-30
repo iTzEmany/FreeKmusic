@@ -20241,6 +20241,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{head} e {last}'**
   String daylistAnd(String head, String last);
+
+  /// No description provided for @daylistNoSuitable.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun brano adatto'**
+  String get daylistNoSuitable;
+
+  /// No description provided for @daylistNoSuitableHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Allarga i filtri o i generi della fascia.'**
+  String get daylistNoSuitableHelp;
 }
 
 class _AppLocalizationsDelegate

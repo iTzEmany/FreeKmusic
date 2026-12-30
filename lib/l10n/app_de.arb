@@ -7664,5 +7664,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistNoSuitable": "Keine passenden Titel",
+  "daylistNoSuitableHelp": "Lockere die Filter oder die Genres dieser Tageszeit."
 }

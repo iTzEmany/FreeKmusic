@@ -94,3 +94,22 @@ final daylistCountProvider = Provider.autoDispose.family<AsyncValue<DaylistCount
   ref.cacheFor(kFamilyCache);
   return ref.watch(daylistCountLibraryProvider).whenData((l) => countSuitable(l.songs, slot));
 });
+
+typedef DaylistSuitableRows = List<({Track track, CountSong song})>;
+
+/// The list rows of the suitable songs, read in one go (in chunks); a song gone meanwhile is left out.
+/// Null while the count is being made.
+final daylistSuitableRowsProvider = FutureProvider.autoDispose.family<DaylistSuitableRows?, DaylistSlot>((ref, slot) async {
+  final count = ref.watch(daylistCountProvider(slot));
+  final tracks = ref.watch(trackRepositoryProvider);
+  final songs = count.value?.songs;
+  if (songs == null) {
+    if (count.hasError) Error.throwWithStackTrace(count.error!, count.stackTrace!);
+    return null;
+  }
+  final byId = {for (final t in await tracks.getByIdsLight([for (final s in songs) s.id])) t.id: t};
+  return [
+    for (final s in songs)
+      if (byId[s.id] case final track?) (track: track, song: s),
+  ];
+});

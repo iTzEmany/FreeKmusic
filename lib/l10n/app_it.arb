@@ -8686,5 +8686,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistNoSuitable": "Nessun brano adatto",
+  "daylistNoSuitableHelp": "Allarga i filtri o i generi della fascia."
 }

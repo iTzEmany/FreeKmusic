@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData, Provider
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/providers/suggestion_actions.dart';
 import 'package:codecore/services/daylist/daylist_builder.dart';
+import 'package:codecore/core/daylist/daylist_filters.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
 import 'package:codecore/core/online/yt_types.dart' show YtResult;
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart'
@@ -110,7 +111,7 @@ class _FakeSuggest implements SuggestionActions {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-DaylistState _state(List<Track> tracks, {bool tooFew = false, int slot = 5}) =>
+DaylistState _state(List<Track> tracks, {bool tooFew = false, int slot = 5, DaylistFilters filters = const DaylistFilters()}) =>
     DaylistState(
       result: DaylistResult(
         slotIndex: slot,
@@ -118,7 +119,7 @@ DaylistState _state(List<Track> tracks, {bool tooFew = false, int slot = 5}) =>
         genres: const ['lo-fi', 'jazz', 'soul'],
         tooFew: tooFew,
       ),
-      slot: DaylistConfig.defaults().slots[slot],
+      slot: DaylistConfig.defaults().slots[slot].copyWith(filters: filters),
       slotIndex: slot,
       nextChange: DateTime(2026, 11, 9, 0),
     );
@@ -261,6 +262,20 @@ void main() {
       await h.dispose(tester);
     },
   );
+
+  testWidgets('R-418: the filters of the daylist on screen under the title, nothing without', (tester) async {
+    for (final (filters, text) in const [
+      (DaylistFilters(bpmMax: 120, sung: false), 'fino a 120 BPM · strumentale'),
+      (DaylistFilters(bpmMin: 120), 'da 120 BPM'),
+    ]) {
+      await pump(tester, const DaylistScreen(), (rows) => _state(rows, filters: filters));
+      expect(find.textContaining(text), findsOneWidget);
+      await h.dispose(tester);
+    }
+    await pump(tester, const DaylistScreen(), _state);
+    expect(find.textContaining('BPM'), findsNothing);
+    await h.dispose(tester);
+  });
 
   testWidgets(
     'screen: a suggested row has a clean label and a menu with Non mi piace',

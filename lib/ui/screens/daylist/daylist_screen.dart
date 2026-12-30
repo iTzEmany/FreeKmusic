@@ -210,6 +210,8 @@ class _DaylistPage extends ConsumerWidget {
       (a, i) => a + (i.track != null ? playedDurationMs(i.track!) : i.suggestion!.result.duration?.inMilliseconds ?? 0),
     );
     final extra = [
+      // R-418: the filters the daylist on screen was made with.
+      ?daylistFiltersText(l, d.slot.filters),
       if (suggested > 0) l.daylistSuggestedCount(suggested),
       // D-473: fewer than 50 songs says so under the title.
       if (r.isShort) l.daylistShortNote(r.items.length),

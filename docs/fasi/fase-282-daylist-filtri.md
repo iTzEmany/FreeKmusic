@@ -34,7 +34,7 @@ Aspetto (specifica visiva): [`../mockups/daylist-filtri/a-pagina.html`](../mocku
   - Passi: 1) pagina del mockup A con barra fissa del numero, due colonne sul PC; 2) cursore, tasti, decenni e lingue presenti in libreria (una scelta non più presente resta visibile e si può togliere); 3) avviso sotto 15 con rimedio; 4) riga «Misurati N di M»; 5) «Copia da un'altra fascia».
   - Comando mirato: `flutter test test/ui/daylist_ui_test.dart test/ui/daylist_filters_ui_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart`
   - Fatto quando: R-406…R-411, R-413, R-415, R-417, R-441 verdi a 360 e 1440, scala 1.0 e 2.0, tema chiaro e scuro.
-- [ ] 282.6 Elenco dei brani adatti e testata
+- [x] 282.6 Elenco dei brani adatti e testata
   - File: nuovo schermo in `lib/ui/screens/daylist/`, `daylist_screen.dart`, `daylist_labels.dart`, test UI.
   - Passi: 1) elenco pigro con le righe di oggi e i dati sotto; 2) filtri nella testata della Daylist.
   - Comando mirato: `flutter test test/ui/daylist_filters_ui_test.dart test/ui/daylist_ui_test.dart`

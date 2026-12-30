@@ -7874,5 +7874,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistNoSuitable": "Nenhuma música adequada",
+  "daylistNoSuitableHelp": "Alargue os filtros ou os géneros do período."
 }

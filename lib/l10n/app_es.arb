@@ -7664,5 +7664,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistNoSuitable": "Ninguna canción adecuada",
+  "daylistNoSuitableHelp": "Amplía los filtros o los géneros de la franja."
 }

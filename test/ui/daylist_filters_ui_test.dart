@@ -1,5 +1,6 @@
 import 'package:codecore/core/daylist/daylist_filters.dart';
 import 'package:codecore/core/daylist/daylist_slots.dart';
+import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/providers/daylist_count_providers.dart';
 import 'package:codecore/providers/traits_providers.dart';
@@ -7,6 +8,7 @@ import 'package:codecore/ui/screens/daylist/daylist_labels.dart';
 import 'package:codecore/l10n/app_localizations.dart';
 import 'package:codecore/ui/screens/daylist/suitable_songs_screen.dart';
 import 'package:codecore/ui/screens/settings/daylist_settings.dart';
+import 'package:codecore/ui/widgets/track_row.dart' show LiveTrackRow;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:flutter_test/flutter_test.dart';
@@ -300,6 +302,83 @@ void main() {
       }
     }
   }
+
+  group('suitable songs', () {
+    const known = (bpm: 70.6, level: 0, year: 1977, sung: true, langs: ['it']);
+    const nothing = (bpm: null, level: null, year: null, sung: null, langs: <String>[]);
+
+    Future<void> openList(WidgetTester tester, int tracks, {int? shown, Size size = const Size(400, 2600), double scale = 1}) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      h = await Harness.create(tester, tracks: tracks);
+      final ids = [for (final t in (await tester.runAsync(() => h.db.select(h.db.tracks).get()))!) t.id];
+      final songs = <CountSong>[
+        for (final (i, id) in ids.take(shown ?? tracks).indexed)
+          (id: id, key: '$id', taste: const [], tags: const ['soul'], pick: null, sound: i == 1 ? nothing : known),
+      ];
+      await h.pump(
+        tester,
+        const SuitableSongsScreen(_slot),
+        textScale: scale,
+        extraOverrides: [
+          daylistCountProvider.overrideWith((ref, slot) => AsyncData((count: _count(songs.length), songs: songs))),
+        ],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    String data(WidgetTester tester, int i) =>
+        tester.widgetList<Text>(find.byWidgetPredicate((w) => w.key.toString().contains('daylist-song-data-'))).elementAt(i).data!;
+
+    testWidgets('R-414: 20 songs, 20 rows with their data; the unknown is absent; the row opens the song menu', (tester) async {
+      await openList(tester, 20);
+      expect(find.text('20 brani adatti'), findsOneWidget);
+      expect(find.byType(LiveTrackRow), findsNWidgets(20));
+      expect(find.text('Artist, Soul'), findsNothing);
+      expect(find.textContaining('Soul'), findsNWidgets(20));
+      expect(data(tester, 0), '71 BPM · bassa · 1977 · cantato · italiano');
+      expect(data(tester, 1), '');
+      await tester.tap(find.byTooltip('Altre azioni').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Aggiungi in coda'), findsOneWidget);
+      await h.dispose(tester);
+    });
+
+    testWidgets('with 2500 songs only the visible rows are built', (tester) async {
+      await openList(tester, 2500, size: const Size(400, 800));
+      expect(find.byType(LiveTrackRow, skipOffstage: false).evaluate().length, lessThan(20));
+      await h.dispose(tester);
+    });
+
+    testWidgets('no suitable songs: said in words', (tester) async {
+      await openList(tester, 3, shown: 0);
+      expect(find.text('Nessun brano adatto'), findsOneWidget);
+      expect(find.byType(LiveTrackRow), findsNothing);
+      await h.dispose(tester);
+    });
+
+    for (final width in const [360.0, 1440.0]) {
+      testWidgets('layout $width at scale 2: the data stays under its own row', (tester) async {
+        await openList(tester, 3, size: Size(width, 800), scale: 2);
+        final data = tester.getRect(find.byWidgetPredicate((w) => w.key.toString().contains('daylist-song-data-')).first);
+        final rows = find.byType(LiveTrackRow);
+        expect(data.top, greaterThanOrEqualTo(tester.getRect(rows.at(0)).bottom));
+        expect(data.bottom, lessThanOrEqualTo(tester.getRect(rows.at(1)).top));
+        expect(tester.takeException(), isNull);
+        await h.dispose(tester);
+      });
+    }
+  });
+
+  testWidgets('on a desktop the editor content starts under its title', (tester) async {
+    debugIsDesktopOverride = true;
+    addTearDown(() => debugIsDesktopOverride = null);
+    await open(tester, size: const Size(1440, 900));
+    expect(tester.getRect(find.byKey(const ValueKey('daylist-editor-switch'))).left, 0);
+    await h.dispose(tester);
+    debugIsDesktopOverride = null;
+  });
 
   test('R-418: the filters in one line', () async {
     final l = await AppLocalizations.delegate.load(const Locale('it'));

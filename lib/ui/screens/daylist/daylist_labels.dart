@@ -97,10 +97,22 @@ String? daylistBpmText(AppLocalizations l, int? min, int? max) => switch ((min, 
 /// Level 0-2 by name.
 String daylistLevelName(AppLocalizations l, int level) => l.traitLevel(const ['low', 'medium', 'high'][level]);
 
+/// Inside a sentence: only the Romance languages of the app write these in lower case.
+String _inline(AppLocalizations l, String s) =>
+    const {'it', 'es', 'fr', 'pt'}.contains(l.localeName.split('_').first) ? s.toLowerCase() : s;
+
+/// «71 BPM · bassa · 1977 · cantato · italiano»: what is known of a song, the rest is left out.
+String daylistSongData(AppLocalizations l, SongSound s) => daylistDotted([
+  if (s.bpm case final bpm?) l.traitBpm(bpm.round()),
+  if (s.level case final level?) _inline(l, daylistLevelName(l, level)),
+  if (s.year case final year? when year > 0) '$year',
+  if (s.sung case final sung?) _inline(l, sung ? l.traitSung : l.traitInstrumental),
+  for (final c in s.langs) _inline(l, l.traitLanguageName(c)),
+]);
+
 /// The filters of a slot in one line («fino a 120 BPM», the decades, the language); null without filters.
 String? daylistFiltersText(AppLocalizations l, DaylistFilters f) {
-  // Inside a sentence: only the Romance languages of the app write these in lower case.
-  String inline(String s) => const {'it', 'es', 'fr', 'pt'}.contains(l.localeName.split('_').first) ? s.toLowerCase() : s;
+  String inline(String s) => _inline(l, s);
   final parts = [
     ?daylistBpmText(l, f.bpmMin, f.bpmMax),
     if (f.levels.isNotEmpty)

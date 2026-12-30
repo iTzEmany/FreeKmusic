@@ -13582,4 +13582,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String daylistAnd(String head, String last) {
     return '$head et $last';
   }
+
+  @override
+  String get daylistNoSuitable => 'Aucun titre adapté';
+
+  @override
+  String get daylistNoSuitableHelp =>
+      'Élargissez les filtres ou les genres de la plage.';
 }

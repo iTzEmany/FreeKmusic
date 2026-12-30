@@ -7667,5 +7667,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "daylistNoSuitable": "No suitable tracks",
+  "daylistNoSuitableHelp": "Loosen the filters or the genres of this time of day."
 }

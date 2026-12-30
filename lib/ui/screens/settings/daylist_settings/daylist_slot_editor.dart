@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/daylist/daylist_slots.dart';
+import '../../../../core/platform.dart' show isDesktop;
 import '../../../../l10n/l10n_ext.dart';
 import '../../../../providers/daylist_providers.dart';
 import '../../../theme/tokens.dart';
@@ -91,6 +92,15 @@ class _DaylistSlotEditorState extends ConsumerState<DaylistSlotEditor> {
     ];
   }
 
+  /// Desktop: from the left, under the title, as the other settings pages; else centred.
+  Widget _framed({required Widget child, double? heightFactor}) => isDesktop
+      ? Align(
+          alignment: Alignment.topLeft,
+          heightFactor: heightFactor,
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: CcDims.listWidth), child: child),
+        )
+      : PageFrame.list(heightFactor: heightFactor, child: child);
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -118,7 +128,7 @@ class _DaylistSlotEditorState extends ConsumerState<DaylistSlotEditor> {
           return Column(
             children: [
               Expanded(
-                child: PageFrame.list(
+                child: _framed(
                   child: ListView(
                     padding: const EdgeInsets.only(bottom: CcDims.gap24),
                     children: wide
@@ -144,7 +154,7 @@ class _DaylistSlotEditorState extends ConsumerState<DaylistSlotEditor> {
               // Never more than half the page: with large text the bar scrolls inside itself.
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: box.maxHeight / 2),
-                child: PageFrame.list(heightFactor: 1, child: DaylistCountBar(index: _i)),
+                child: _framed(heightFactor: 1, child: DaylistCountBar(index: _i)),
               ),
             ],
           );
