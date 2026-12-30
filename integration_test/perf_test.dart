@@ -1,5 +1,7 @@
 import 'package:codecore/core/frame_stats.dart';
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/ui/screens/library/library_big_shortcuts.dart';
+import 'package:codecore/ui/screens/library/library_body.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
@@ -87,25 +89,48 @@ Future<void> _tour(WidgetTester tester) async {
       expect(s.frames, greaterThan(0), reason: name);
     }
 
-    Future<void> flings() async {
+    // [of]: the page's own list; a search field has a Scrollable of its own.
+    Future<void> flings([Finder? of]) async {
+      final list = of ?? find.byType(Scrollable);
       await waitFor(
         tester,
-        () => find.byType(Scrollable).evaluate().isNotEmpty,
+        () => list.evaluate().isNotEmpty,
         // The emulator loads the 3 000-track lists slowly (a phone-size Linux run passes in 4 min).
         within: const Duration(seconds: 30),
         reason: 'no Scrollable to fling',
       );
       for (final dy in const <double>[-1200, -1200, -1200, 1200, 1200, 1200]) {
-        await tester.fling(find.byType(Scrollable).last, Offset(0, dy), 3000);
+        await tester.fling(list.last, Offset(0, dy), 3000);
         await settle(tester, by: const Duration(milliseconds: 900));
       }
     }
 
-    // Library tabs (the library is on the Album tab here).
-    Finder block(String label) => find.descendant(
-      of: find.byKey(const ValueKey('library-tabs')),
+    // The Library's big buttons: Playlist, Album and Artisti each open their own page.
+    Finder button(String label) => find.descendant(
+      of: find.byType(LibraryBigShortcuts),
       matching: find.text(label),
     );
+
+    Future<void> open(String label) async {
+      await waitFor(
+        tester,
+        () => button(label).evaluate().isNotEmpty,
+        within: const Duration(seconds: 30),
+        reason: 'no Library button «$label»',
+      );
+      await tester.tap(button(label));
+      await settle(tester, by: const Duration(milliseconds: 600));
+      await waitFor(
+        tester,
+        () => find.byType(BackButton).evaluate().isNotEmpty,
+        reason: 'no BackButton on «$label»',
+      );
+    }
+
+    Future<void> back() async {
+      await tester.tap(find.byType(BackButton).last);
+      await settle(tester, by: const Duration(milliseconds: 600));
+    }
 
     // The tab icon exists in both the phone dock and the desktop sidebar (the label does not).
     await tester.tap(find.byIcon(Icons.library_music_outlined).last);
@@ -118,62 +143,57 @@ Future<void> _tour(WidgetTester tester) async {
     );
     await tester.tap(find.text('Tutti i brani').first);
     await settle(tester);
-    await measure('Tutti i brani', flings);
+    await measure('Tutti i brani', () => flings(find.byType(CustomScrollView)));
 
     await waitFor(
       tester,
       () => find.byType(BackButton).evaluate().isNotEmpty,
       reason: 'no BackButton after «Tutti i brani»',
     );
-    await tester.tap(find.byType(BackButton).last);
-    await settle(tester);
-    await waitFor(
-      tester,
-      () => block('Album').evaluate().isNotEmpty,
-      reason: 'no library tabs after back',
-    );
-    await tester.tap(block('Album'));
-    await settle(tester);
-    await measure('Album', flings);
+    await back();
 
-    await measure('Libreria Tutto→Playlist→Album→Artisti', () async {
+    await open('Album');
+    await measure('Album', () => flings(find.byType(CustomScrollView)));
+    await back();
+
+    await measure('Libreria Playlist→Album→Artisti', () async {
       for (var round = 0; round < 3; round++) {
-        for (final label in const ['Tutto', 'Playlist', 'Album', 'Artisti']) {
-          await tester.tap(block(label));
-          await settle(tester, by: const Duration(milliseconds: 600));
+        for (final label in const ['Playlist', 'Album', 'Artisti']) {
+          await open(label);
+          await back();
         }
       }
     });
 
-    // The new surfaces of phase 87 (the library is on the Album tab: back to «Tutto»).
-    await tester.tap(block('Tutto'));
-    await settle(tester);
-    await measure('Scroll Libreria', flings);
+    // The page of buttons itself, only where it is taller than the screen.
+    final page = find.descendant(
+      of: find.byType(LibraryBody),
+      matching: find.byType(Scrollable),
+    ).first;
+    if (tester.state<ScrollableState>(page).position.maxScrollExtent > 0) {
+      await measure('Scroll Libreria', () => flings(page));
+    }
 
     await measure('Lente Libreria', () async {
       for (var i = 0; i < 4; i++) {
-        await tester.tap(
-          find.widgetWithIcon(IconButton, Icons.search_rounded).first,
-        );
+        // By tooltip: the dock and the fields have a search icon too.
+        await tester.tap(find.byTooltip('Cerca in tutta la libreria'));
         await settle(tester, by: const Duration(milliseconds: 800));
         await tester.tap(find.byTooltip('Chiudi la ricerca'));
         await settle(tester, by: const Duration(milliseconds: 800));
       }
     });
 
-    // The slow emulator may still show the Album list, scrolled: back to «Tutto», then up to the shortcut.
-    await tester.tap(block('Tutto'));
+    await waitFor(
+      tester,
+      () => find.text('Tutti i brani').evaluate().isNotEmpty,
+      within: const Duration(seconds: 30),
+      reason: 'no «Tutti i brani» on the Library page',
+    );
+    await tester.ensureVisible(find.text('Tutti i brani'));
     await settle(tester);
-    await tester.scrollUntilVisible(find.text('Tutti i brani'), -300,
-        scrollable: find.byType(Scrollable).last, maxScrolls: 200);
-    // The scrolled shortcut may sit under the tab bar and swallow the tap (the screen stayed on the library): bring it into view and retry until the BackButton shows.
-    for (var attempt = 0;
-        attempt < 5 && find.byType(BackButton).evaluate().isEmpty;
-        attempt++) {
-      await tester.ensureVisible(find.text('Tutti i brani').first);
-      await tester.tap(find.text('Tutti i brani').first, warnIfMissed: false);
-      await settle(tester);
-    }
+    await tester.tap(find.text('Tutti i brani'));
+    await settle(tester);
     await waitFor(
       tester,
       () => find.byType(BackButton).evaluate().isNotEmpty,
@@ -181,7 +201,7 @@ Future<void> _tour(WidgetTester tester) async {
     );
     await measure('Scroll Tutti i brani', () async {
       for (final dy in const <double>[-600, -600, -600, 600, 600, 600]) {
-        await tester.drag(find.byType(Scrollable).last, Offset(0, dy));
+        await tester.drag(find.byType(CustomScrollView).last, Offset(0, dy));
         await settle(tester, by: const Duration(milliseconds: 600));
       }
     });
