@@ -4,8 +4,8 @@
 L'app misura BPM e intensità dai file, ricava voce e lingua dai testi e li mostra nei dettagli del brano. Fuori: filtri della Daylist (282), correzioni a mano, regole, backup e sincronizzazione (283). La 1.12.0 con questa feature si pubblica solo a 283 chiusa.
 
 ## Riferimenti
-Requisiti R-425…R-433, R-440, R-445 in [`../feature/feature-daylist-filtri.md`](../feature/feature-daylist-filtri.md) (anche «Prova tecnica»). Architettura: ultima sezione di [`../architettura/libreria-e-dati.md`](../architettura/libreria-e-dati.md). Rischi R148, R150, R151, R152. Decisioni: D-1496…D-1515.
-Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/comune.html), riquadro 4. Prototipo: [`../feature/daylist-filtri-prototipo.rs`](../feature/daylist-filtri-prototipo.rs).
+Requisiti R-425…R-433, R-440, R-445 in [`../feature/feature-daylist-filtri.md`](../../feature/feature-daylist-filtri.md) (anche «Prova tecnica»). Architettura: ultima sezione di [`../architettura/libreria-e-dati.md`](../../architettura/libreria-e-dati.md). Rischi R148, R150, R151, R152. Decisioni: D-1496…D-1515.
+Aspetto: [`../mockups/daylist-filtri/comune.html`](../../mockups/daylist-filtri/comune.html), riquadro 4. Prototipo: [`../feature/daylist-filtri-prototipo.rs`](../../feature/daylist-filtri-prototipo.rs).
 **Revisione**: 281.2 (migrazione) con `reviewer` su Opus; il resto Sonnet, effort high per 281.1 e 281.4.
 
 ## Task
@@ -34,7 +34,7 @@ Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/com
   - Passi: 1) scheda «Misura di ritmo e intensità» come nel mockup, con motivi dei non misurabili; 2) quattro righe nei dettagli, con la fonte.
   - Comando mirato: `flutter test test/ui/traits_card_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart test/l10n/no_unused_keys_test.dart`
   - Fatto quando: R-427 e R-432 verdi, anche al 200 %.
-- [ ] 281.6 Prova sul Redmi
+- [x] 281.6 Prova sul Redmi
   - Passi: 1) build `--profile` `CODECORE_PERF=1`, 200 brani di prova copiati; 2) misura in carica con ascolto attivo a volume 0 e schermo spento; 3) `scripts/perf_device.py` con e senza misura.
   - Fatto quando: nessuna interruzione dell'audio nei log, fotogrammi lenti non peggiori di oggi (R-429), secondi per brano e temperatura scritti nelle note; sopra 3 s per brano fermarsi e scriverlo qui.
 
@@ -45,3 +45,8 @@ Comandi mirati verdi, `flutter analyze` pulito, CI verde (anche Windows, che com
 Aprire l'app in carica con la libreria vera e guardare il ritmo di una decina di brani che conosci bene, soprattutto lenti.
 
 ## Note di deviazione
+- 281.6 (2026-12-30, Redmi Note 9 Pro, build `--profile`, app `.perf`, 200 brani generati da 3–4 min in mp3, m4a e flac, in 3 copie; ascolto acceso, volume 0). Fotogrammi oltre 16,7 ms, 3 giri alternati, misura spenta e accesa: «Tutti i brani» 5,3 / 3,4 / 11,7 % e 1,1 / 1,8 / 1,3 %; «Album» 2,4 / 0,2 / 1,8 % e 0,2 / 0,4 / 0,2 %. R-429 rispettato.
+- Circa 1,1 s per brano (141 brani in 154 s a schermo spento); batteria da 27,8 a 28,4 °C negli ultimi 230 brani. Nessun «underrun» in logcat. «Pausa» dalla notifica, carica staccata e ricollegata, dettagli e scheda al 200 %: a posto.
+- Trovato e corretto: un file che la scansione non riesce a leggere restava da misurare per sempre.
+- Un brano sintetico a 70 BPM risulta 140 (R150): da guardare sui lenti veri.
+- «96 BPM · misurato» è diventato «96 BPM, misurato» (regola di casa sui separatori).

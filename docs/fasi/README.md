@@ -1,7 +1,7 @@
 # Fasi aperte
 
 Feature «Daylist: filtri al posto degli umori» ([`../feature/feature-daylist-filtri.md`](../feature/feature-daylist-filtri.md)), in quest'ordine:
-- [281](fase-281-misura-ritmo-intensita.md): misura di ritmo e intensità, voce e lingua.
+- [281](../storico/fasi/fase-281-misura-ritmo-intensita.md) (chiusa): misura di ritmo e intensità, voce e lingua.
 - [282](fase-282-daylist-filtri.md): filtri, numero di brani adatti, estrazione a caso.
 - [283](fase-283-correzioni-regole-copie.md): correzioni a mano, playlist intelligenti, backup e sincronizzazione.
 
