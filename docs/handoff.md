@@ -44,7 +44,7 @@ Aggiornato: 2026-12-30 · Stato: **1.11.0+20 pubblicata** (27/12); **fasi 273–
 - [ ] Fase 279 fra due dispositivi veri: Sincronizza (con un brano e una playlist tolti), Invia, «Continua qui», associazione col PIN (anche «Rifiuta»), un brano in due copie.
 
 **Dopo il refactor dell'interfaccia, prima di pubblicare la 1.12.0** (deciso dall'utente il 28/12)
-- [ ] Capire perché falliscono i test con l'emulatore Android (`integration-android.yml`): ultimo verde il 26/12 mattina (`d1059ab6`), poi rossi il 26 sera (`dbc146e1`), il 27 (`f6fac58d`) e il 28 (`0511bf0c`, fase 273). Causa non cercata; mai eseguiti sulle fasi 274 e 275. Per lanciarli: `gh workflow run integration-android.yml --ref master`.
+- [x] Test con l'emulatore Android (`integration-android.yml`) di nuovo verdi (30/12, PR #443, run 52739474986): `perf_test.dart` cercava ancora le schede della Libreria tolte nella fase 263; l'app non aveva difetti.
 
 **Rimasti da prima**
 - [ ] Test di YouTube dal PC prima di un rilascio ([`architettura/qualita-e-rilascio.md`](architettura/qualita-e-rilascio.md), «Test live»).
@@ -71,7 +71,7 @@ Aggiornato: 2026-12-30 · Stato: **1.11.0+20 pubblicata** (27/12); **fasi 273–
 
 ## Prossima sessione
 In ordine:
-1. **Preparare la 1.12.0** (consigliato): test con l'emulatore Android (sopra), prove sul telefono, numero di versione. Per i test: «trova perché `integration-android.yml` è rosso».
+1. **Preparare la 1.12.0** (consigliato): prove sul telefono, numero di versione (i test con l'emulatore Android sono a posto).
 2. **Impronte dell'associazione**: i due schermi mostrano impronte diverse e chiedono di confrontarle ([`prossimi-lavori.md`](prossimi-lavori.md)). `/kickoff feature impronte dell'associazione`.
 3. Debiti piccoli di questo giro, stessa pagina.
 
