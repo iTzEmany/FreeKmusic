@@ -7051,7 +7051,7 @@
       }
     }
   },
-  "daylistFewHelp": "La bibliothèque en compte moins de {count} adaptés. Changez les genres de cette tranche.",
+  "daylistFewHelp": "La bibliothèque en compte moins de {count} adaptés. Changez les genres ou les filtres de cette tranche.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {
@@ -7717,7 +7717,7 @@
   "daylistIntensityHint": "une ou plusieurs",
   "daylistEra": "Époque",
   "daylistLyricsLanguage": "Langue des paroles",
-  "daylistIncludeBpm": "{count, plural, one{Inclure le titre sans BPM} other{Inclure les {count} titres sans BPM}}",
+  "daylistIncludeBpm": "{count, plural, =0{Inclure les titres sans BPM} one{Inclure le titre sans BPM} other{Inclure les {count} titres sans BPM}}",
   "@daylistIncludeBpm": {
     "placeholders": {
       "count": {
@@ -7725,7 +7725,7 @@
       }
     }
   },
-  "daylistIncludeLevel": "{count, plural, one{Inclure le titre sans intensité} other{Inclure les {count} titres sans intensité}}",
+  "daylistIncludeLevel": "{count, plural, =0{Inclure les titres sans intensité} one{Inclure le titre sans intensité} other{Inclure les {count} titres sans intensité}}",
   "@daylistIncludeLevel": {
     "placeholders": {
       "count": {
@@ -7733,7 +7733,7 @@
       }
     }
   },
-  "daylistIncludeYear": "{count, plural, one{Inclure le titre sans année} other{Inclure les {count} titres sans année}}",
+  "daylistIncludeYear": "{count, plural, =0{Inclure les titres sans année} one{Inclure le titre sans année} other{Inclure les {count} titres sans année}}",
   "@daylistIncludeYear": {
     "placeholders": {
       "count": {
@@ -7741,7 +7741,7 @@
       }
     }
   },
-  "daylistIncludeVoice": "{count, plural, one{Inclure le titre sans voix} other{Inclure les {count} titres sans voix}}",
+  "daylistIncludeVoice": "{count, plural, =0{Inclure les titres sans information sur la voix} one{Inclure le titre sans information sur la voix} other{Inclure les {count} titres sans information sur la voix}}",
   "@daylistIncludeVoice": {
     "placeholders": {
       "count": {
@@ -7749,7 +7749,7 @@
       }
     }
   },
-  "daylistIncludeLang": "{count, plural, one{Inclure le titre sans langue} other{Inclure les {count} titres sans langue}}",
+  "daylistIncludeLang": "{count, plural, =0{Inclure les titres sans langue} one{Inclure le titre sans langue} other{Inclure les {count} titres sans langue}}",
   "@daylistIncludeLang": {
     "placeholders": {
       "count": {
@@ -7757,7 +7757,7 @@
       }
     }
   },
-  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensité} era{année} voice{voix} other{langue}}",
+  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensité} era{année} voice{information sur la voix} other{langue}}",
   "@daylistDatum": {
     "placeholders": {
       "filter": {
@@ -7776,7 +7776,7 @@
       }
     }
   },
-  "daylistIncluded": "{count} sans {what} inclus",
+  "daylistIncluded": "{count, plural, one{1 sans {what} inclus} other{{count} sans {what} inclus}}",
   "@daylistIncluded": {
     "placeholders": {
       "count": {

@@ -111,4 +111,17 @@ void main() {
   test('crossed tempo bounds are no bounds', () {
     expect(DaylistFilters.fromJson({'bpmMin': 150, 'bpmMax': 90, 'levels': [1]}), const DaylistFilters(levels: {1}));
   });
+
+  test('a year of 0 or less is no year; a tempo bound outside the slider is no bound', () {
+    const era = DaylistFilters(decades: {1970}, includeUnknown: {DaylistFilter.era});
+    for (final y in [0, -1]) {
+      final m = era.match((bpm: null, level: null, year: y, sung: null, langs: const []));
+      expect(m.out, isFalse, reason: '$y');
+      expect(m.missing, isEmpty, reason: '$y');
+    }
+    final f = DaylistFilters.fromJson({'bpmMin': -5, 'bpmMax': 9999});
+    expect(f.active, isEmpty);
+    final edge = DaylistFilters.fromJson({'bpmMin': 60, 'bpmMax': 200});
+    expect((edge.bpmMin, edge.bpmMax), (60, 200));
+  });
 }

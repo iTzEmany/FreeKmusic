@@ -71,6 +71,7 @@ void main() {
   late DislikeStore dislikes;
   late List<bool> forced;
   Completer<void>? holdFirst;
+  DaylistLookup lookup = (_) async => null;
   var settle = Duration.zero;
 
   Future<void> addTracks(int n, {String genre = 'Soul'}) async {
@@ -106,7 +107,7 @@ void main() {
         playerControllerProvider.overrideWithValue(player),
         daylistSettleProvider.overrideWithValue(settle),
         dislikeStoreProvider.overrideWithValue(dislikes),
-        daylistLookupProvider.overrideWithValue((_) async => null),
+        daylistLookupProvider.overrideWithValue(lookup),
         daylistSuggestProvider.overrideWithValue((
           cancelled, {
           force = false,
@@ -161,6 +162,7 @@ void main() {
     );
     forced = [];
     holdFirst = null;
+    lookup = (_) async => null;
     settle = Duration.zero;
   });
 
@@ -323,6 +325,39 @@ void main() {
     );
     final s = (await daylist(c))!;
     expect(ownIds(s).toSet(), {for (var i = 1; i <= 20; i++) i});
+  });
+
+  test('a suggestion that breaks the tempo is dropped, through the provider', () async {
+    await addTracks(60);
+    await db.customStatement('INSERT INTO track_traits (track_id, bpm) SELECT id, 80 FROM tracks');
+    lookup = (c) async => (bpm: c.result.id.endsWith('_0') ? 150.0 : 80.0, year: null);
+    final c = open();
+    await c.read(daylistConfigProvider.notifier).setSlot(
+      5,
+      c.read(daylistConfigProvider).slots[5].copyWith(filters: const DaylistFilters(bpmMax: 90)),
+    );
+    final got = ids((await daylist(c))!).whereType<String>().toList();
+    expect(got, isNotEmpty);
+    expect(got.where((id) => id.endsWith('_0')), isEmpty);
+  });
+
+  test('the filters are part of the key; the order of the genres is not', () async {
+    await addTracks(60);
+    await db.customStatement('INSERT INTO track_traits (track_id, bpm) SELECT id, 80 FROM tracks WHERE id <= 20');
+    final c = open();
+    c.listen(daylistProvider, (_, _) {});
+    final n = c.read(daylistConfigProvider.notifier);
+    final slot = c.read(daylistConfigProvider).slots[5].copyWith(prefer: {'lo-fi', 'jazz', 'soul'});
+    await n.setSlot(5, slot);
+    final first = ids((await daylist(c))!);
+    final asked = suggestAsked;
+    await n.setSlot(5, slot.copyWith(prefer: {'jazz', 'soul', 'lo-fi'}));
+    expect(ids((await daylist(c))!), first);
+    expect(ids((await daylist(open()))!), first);
+    expect(suggestAsked, asked);
+    await n.setSlot(5, slot.copyWith(filters: const DaylistFilters(bpmMax: 90)));
+    final slow = (await daylist(c))!;
+    expect(ownIds(slow).toSet(), {for (var i = 1; i <= 20; i++) i});
   });
 
   test('play: own songs and suggested ones as «suggerito» entries', () async {

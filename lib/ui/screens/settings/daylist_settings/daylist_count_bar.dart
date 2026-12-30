@@ -38,7 +38,8 @@ class _DaylistCountBarState extends ConsumerState<DaylistCountBar> {
   Widget build(BuildContext context) {
     final cc = context.cc;
     final slot = ref.watch(daylistConfigProvider).slots[widget.index];
-    final count = _last = ref.watch(daylistCountProvider(slot)).value?.count ?? _last;
+    final async = ref.watch(daylistCountProvider(slot));
+    final count = _last = async.value?.count ?? _last;
     final few = count != null && count.suitable < kDaylistMinTracks;
     return Material(
       color: cc.surface1,
@@ -49,7 +50,7 @@ class _DaylistCountBarState extends ConsumerState<DaylistCountBar> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (few) _warning(slot, count),
-            _number(slot, count, few),
+            _number(slot, count, few, failed: count == null && async.hasError),
             if (few) ?_remedy(slot, count),
           ],
         ),
@@ -87,19 +88,19 @@ class _DaylistCountBarState extends ConsumerState<DaylistCountBar> {
     );
   }
 
-  Widget _number(DaylistSlot slot, DaylistCount? count, bool few) {
+  Widget _number(DaylistSlot slot, DaylistCount? count, bool few, {required bool failed}) {
     final l = context.l10n;
     final cc = context.cc;
     final text = Theme.of(context).textTheme;
     final color = few ? cc.error : cc.text;
     final missing = [
       for (final f in slot.filters.active)
-        if (slot.filters.includeUnknown.contains(f))
-          l.daylistIncluded(watchDaylistUnknown(ref, slot, f), l.daylistDatum(f.name))
-        else if ((count?.missing[f] ?? 0) > 0)
+        if (slot.filters.includeUnknown.contains(f)) ...[
+          if ((count?.included[f] ?? 0) > 0) l.daylistIncluded(count!.included[f]!, l.daylistDatum(f.name)),
+        ] else if ((count?.missing[f] ?? 0) > 0)
           l.daylistMissing(count!.missing[f]!, l.daylistDatum(f.name)),
     ];
-    final note = missing.isEmpty ? l.daylistNoneMissing : missing.join(', ');
+    final note = failed ? l.loadFailed : (missing.isEmpty ? l.daylistNoneMissing : missing.join(', '));
     final word = l.daylistSuitable(count?.suitable ?? 0);
     void open() => openSuitableSongs(context, widget.index);
     return Semantics(
@@ -108,7 +109,7 @@ class _DaylistCountBarState extends ConsumerState<DaylistCountBar> {
       button: true,
       liveRegion: true,
       excludeSemantics: true,
-      label: count == null ? word : '${count.suitable} $word, $note',
+      label: count == null ? (failed ? '$word, $note' : word) : '${count.suitable} $word, $note',
       hint: l.daylistSuitableOpen,
       onTap: open,
       child: InkWell(
@@ -125,7 +126,7 @@ class _DaylistCountBarState extends ConsumerState<DaylistCountBar> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(word, style: text.titleSmall?.copyWith(color: color)),
-                    if (count != null) Text(note, style: text.bodySmall?.copyWith(color: cc.textMuted)),
+                    if (count != null || failed) Text(note, style: text.bodySmall?.copyWith(color: cc.textMuted)),
                   ],
                 ),
               ),

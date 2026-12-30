@@ -10,7 +10,7 @@ import 'package:codecore/ui/screens/daylist/suitable_songs_screen.dart';
 import 'package:codecore/ui/screens/settings/daylist_settings.dart';
 import 'package:codecore/ui/widgets/track_row.dart' show LiveTrackRow;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData, ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,9 +33,15 @@ class _FakeRunner extends TraitsRunnerNotifier {
 
 typedef _Count = DaylistCount Function(DaylistSlot slot);
 
-DaylistCount _count(int suitable, {Map<DaylistFilter, int> missing = const {}, Map<DaylistFilter, int> without = const {}}) =>
+DaylistCount _count(
+  int suitable, {
+  Map<DaylistFilter, int> missing = const {},
+  Map<DaylistFilter, int> without = const {},
+  Map<DaylistFilter, int> included = const {},
+}) =>
     (
       suitable: suitable,
+      included: {for (final f in DaylistFilter.values) f: included[f] ?? 0},
       missing: {for (final f in DaylistFilter.values) f: missing[f] ?? 0},
       without: {for (final f in DaylistFilter.values) f: without[f] ?? suitable},
     );
@@ -149,17 +155,23 @@ void main() {
     await open(
       tester,
       filters: const DaylistFilters(bpmMax: 90),
+      // Of the 4 songs without BPM, 1 lacks the intensity too: only 3 come in.
       count: (s) => s.filters.includeUnknown.contains(DaylistFilter.tempo)
-          ? _count(14)
+          ? _count(13, included: {DaylistFilter.tempo: 3})
           : _count(10, missing: {DaylistFilter.tempo: 4}),
     );
     expect(find.text('Includi i 4 brani senza BPM'), findsOneWidget);
     expect(find.text('+ 4 senza BPM'), findsOneWidget);
     await tap(tester, 'daylist-include-tempo');
     expect(saved().filters.includeUnknown, {DaylistFilter.tempo});
-    expect(find.text('14'), findsOneWidget);
+    expect(find.text('13'), findsOneWidget);
     expect(find.text('Includi i 4 brani senza BPM'), findsOneWidget);
-    expect(find.text('compresi 4 senza BPM'), findsOneWidget);
+    expect(find.text('compresi 3 senza BPM'), findsOneWidget);
+    await h.dispose(tester);
+
+    // Included, but every song without BPM is stopped by something else: nothing to say.
+    await open(tester, filters: const DaylistFilters(bpmMax: 90, includeUnknown: {DaylistFilter.tempo}));
+    expect(find.textContaining('compres'), findsNothing);
     await h.dispose(tester);
 
     await open(tester, filters: const DaylistFilters(bpmMax: 90));
@@ -191,6 +203,14 @@ void main() {
     expect(find.textContaining('Togliere un solo filtro non basta'), findsOneWidget);
     expect(find.byKey(const ValueKey('daylist-remedy')), findsNothing);
     await h.dispose(tester);
+  });
+
+  testWidgets('the bar warns at 14 songs, not at 15', (tester) async {
+    for (final (n, warns) in const [(15, false), (14, true)]) {
+      await open(tester, filters: const DaylistFilters(sung: true), count: (_) => _count(n));
+      expect(find.textContaining('Troppo pochi'), warns ? findsOneWidget : findsNothing, reason: '$n');
+      await h.dispose(tester);
+    }
   });
 
   testWidgets('R-415: «Misurati 800 di 2400» with «Misura ora», only under tempo or intensity', (tester) async {
@@ -322,7 +342,7 @@ void main() {
         const SuitableSongsScreen(_slot),
         textScale: scale,
         extraOverrides: [
-          daylistCountProvider.overrideWith((ref, slot) => AsyncData((count: _count(songs.length), songs: songs))),
+          daylistCountProvider.overrideWith((ref, slot) => AsyncData((count: _count(songs.length), songs: [...songs]))),
         ],
       );
       await tester.pumpAndSettle();
@@ -348,6 +368,25 @@ void main() {
     testWidgets('with 2500 songs only the visible rows are built', (tester) async {
       await openList(tester, 2500, size: const Size(400, 800));
       expect(find.byType(LiveTrackRow, skipOffstage: false).evaluate().length, lessThan(20));
+      await h.dispose(tester);
+    });
+
+    testWidgets('a second count keeps the rows and the scroll position', (tester) async {
+      await openList(tester, 40, size: const Size(400, 800));
+      final list = find.byType(Scrollable).first;
+      await tester.drag(list, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      final at = tester.state<ScrollableState>(list).position.pixels;
+      expect(at, greaterThan(0));
+      final c = ProviderScope.containerOf(tester.element(find.byType(SuitableSongsScreen)));
+      // What a re-read of the library does: the count is new, the rows are read again.
+      c.invalidate(daylistCountProvider);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump();
+        expect(find.byType(LiveTrackRow), findsWidgets);
+      }
+      await tester.pumpAndSettle();
+      expect(tester.state<ScrollableState>(list).position.pixels, at);
       await h.dispose(tester);
     });
 

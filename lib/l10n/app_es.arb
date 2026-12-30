@@ -6841,7 +6841,7 @@
       }
     }
   },
-  "daylistFewHelp": "En la biblioteca hay menos de {count} adecuadas. Cambia los géneros de esta franja.",
+  "daylistFewHelp": "En la biblioteca hay menos de {count} adecuadas. Cambia los géneros o los filtros de esta franja.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {
@@ -7507,7 +7507,7 @@
   "daylistIntensityHint": "una o varias",
   "daylistEra": "Época",
   "daylistLyricsLanguage": "Idioma de la letra",
-  "daylistIncludeBpm": "{count, plural, one{Incluir la canción sin BPM} other{Incluir las {count} canciones sin BPM}}",
+  "daylistIncludeBpm": "{count, plural, =0{Incluir las canciones sin BPM} one{Incluir la canción sin BPM} other{Incluir las {count} canciones sin BPM}}",
   "@daylistIncludeBpm": {
     "placeholders": {
       "count": {
@@ -7515,7 +7515,7 @@
       }
     }
   },
-  "daylistIncludeLevel": "{count, plural, one{Incluir la canción sin intensidad} other{Incluir las {count} canciones sin intensidad}}",
+  "daylistIncludeLevel": "{count, plural, =0{Incluir las canciones sin intensidad} one{Incluir la canción sin intensidad} other{Incluir las {count} canciones sin intensidad}}",
   "@daylistIncludeLevel": {
     "placeholders": {
       "count": {
@@ -7523,7 +7523,7 @@
       }
     }
   },
-  "daylistIncludeYear": "{count, plural, one{Incluir la canción sin año} other{Incluir las {count} canciones sin año}}",
+  "daylistIncludeYear": "{count, plural, =0{Incluir las canciones sin año} one{Incluir la canción sin año} other{Incluir las {count} canciones sin año}}",
   "@daylistIncludeYear": {
     "placeholders": {
       "count": {
@@ -7531,7 +7531,7 @@
       }
     }
   },
-  "daylistIncludeVoice": "{count, plural, one{Incluir la canción sin voz} other{Incluir las {count} canciones sin voz}}",
+  "daylistIncludeVoice": "{count, plural, =0{Incluir las canciones sin datos de voz} one{Incluir la canción sin datos de voz} other{Incluir las {count} canciones sin datos de voz}}",
   "@daylistIncludeVoice": {
     "placeholders": {
       "count": {
@@ -7539,7 +7539,7 @@
       }
     }
   },
-  "daylistIncludeLang": "{count, plural, one{Incluir la canción sin idioma} other{Incluir las {count} canciones sin idioma}}",
+  "daylistIncludeLang": "{count, plural, =0{Incluir las canciones sin idioma} one{Incluir la canción sin idioma} other{Incluir las {count} canciones sin idioma}}",
   "@daylistIncludeLang": {
     "placeholders": {
       "count": {
@@ -7547,7 +7547,7 @@
       }
     }
   },
-  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensidad} era{año} voice{voz} other{idioma}}",
+  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensidad} era{año} voice{datos de voz} other{idioma}}",
   "@daylistDatum": {
     "placeholders": {
       "filter": {
@@ -7566,7 +7566,7 @@
       }
     }
   },
-  "daylistIncluded": "incluidas {count} sin {what}",
+  "daylistIncluded": "{count, plural, one{incluida 1 sin {what}} other{incluidas {count} sin {what}}}",
   "@daylistIncluded": {
     "placeholders": {
       "count": {

@@ -12483,7 +12483,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String daylistFewHelp(int count) {
-    return 'En la biblioteca hay menos de $count adecuadas. Cambia los géneros de esta franja.';
+    return 'En la biblioteca hay menos de $count adecuadas. Cambia los géneros o los filtros de esta franja.';
   }
 
   @override
@@ -13220,6 +13220,7 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: 'Incluir las $count canciones sin BPM',
       one: 'Incluir la canción sin BPM',
+      zero: 'Incluir las canciones sin BPM',
     );
     return '$_temp0';
   }
@@ -13231,6 +13232,7 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: 'Incluir las $count canciones sin intensidad',
       one: 'Incluir la canción sin intensidad',
+      zero: 'Incluir las canciones sin intensidad',
     );
     return '$_temp0';
   }
@@ -13242,6 +13244,7 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: 'Incluir las $count canciones sin año',
       one: 'Incluir la canción sin año',
+      zero: 'Incluir las canciones sin año',
     );
     return '$_temp0';
   }
@@ -13251,8 +13254,9 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Incluir las $count canciones sin voz',
-      one: 'Incluir la canción sin voz',
+      other: 'Incluir las $count canciones sin datos de voz',
+      one: 'Incluir la canción sin datos de voz',
+      zero: 'Incluir las canciones sin datos de voz',
     );
     return '$_temp0';
   }
@@ -13264,6 +13268,7 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: 'Incluir las $count canciones sin idioma',
       one: 'Incluir la canción sin idioma',
+      zero: 'Incluir las canciones sin idioma',
     );
     return '$_temp0';
   }
@@ -13274,7 +13279,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'tempo': 'BPM',
       'intensity': 'intensidad',
       'era': 'año',
-      'voice': 'voz',
+      'voice': 'datos de voz',
       'other': 'idioma',
     });
     return '$_temp0';
@@ -13287,7 +13292,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String daylistIncluded(int count, String what) {
-    return 'incluidas $count sin $what';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'incluidas $count sin $what',
+      one: 'incluida 1 sin $what',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -10,6 +10,8 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'daylist_builder_test.dart' show track;
+
 var _next = 0;
 
 CountSong _song({
@@ -215,5 +217,33 @@ void main() {
         expect(r.count.without[f], naive(slot.filters.without(f)).length, reason: 'set $i without ${f.name}');
       }
     }
+  });
+
+  test('«included»: the suitable songs with no value, in only thanks to «include», once per key', () {
+    final songs = [
+      for (var i = 0; i < 10; i++) _song(bpm: 80, level: 0),
+      for (var i = 0; i < 4; i++) _song(),
+      _song(key: 'twin', level: 0),
+      _song(key: 'twin', level: 0),
+      // A copy with the value keeps this key in without «include».
+      _song(key: 'full', level: 0),
+      _song(key: 'full', bpm: 80, level: 0),
+    ];
+    const both = DaylistFilters(bpmMax: 90, levels: {0});
+    final one = _count(songs, both.copyWith(includeUnknown: {DaylistFilter.tempo})).count;
+    // The four lack the level too: still out.
+    expect((one.suitable, one.included[DaylistFilter.tempo], one.included[DaylistFilter.intensity]), (12, 1, 0));
+    final all = _count(songs, both.copyWith(includeUnknown: {DaylistFilter.tempo, DaylistFilter.intensity})).count;
+    expect((all.suitable, all.included[DaylistFilter.tempo], all.included[DaylistFilter.intensity]), (16, 5, 4));
+    expect(_count(songs, both).count.included.values.every((n) => n == 0), isTrue);
+  });
+
+  test('a computed genre counts as in the draw', () {
+    final tracks = [for (var i = 1; i <= 3; i++) track(i, 'Raw')];
+    const picks = {1: (genre: 'jazz', style: null, genreName: null, styleName: null)};
+    final slot = _slot(prefer: {'jazz'});
+    final rows = countSongs(tracks: tracks, genresOf: const {}, picks: picks, sounds: const {});
+    expect(countSuitable(rows, slot).count.suitable, 1);
+    expect(DaylistBuilder.suitable(slot: slot, library: tracks, picks: picks).map((t) => t.id), [1]);
   });
 }

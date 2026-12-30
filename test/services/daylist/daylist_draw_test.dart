@@ -144,6 +144,27 @@ void main() {
     expect(_ids(all).every((id) => id > 240), isTrue);
   });
 
+  test('R-420: repeats too keep 2 per artist while others are left', () async {
+    // 40 never used; of the used ones, 30 are one artist's and 30 are all different.
+    final lib = [..._songs(40), ..._songs(30, genre: 'soul', from: 100, perArtist: 30), ..._songs(30, genre: 'folk', from: 200)];
+    final used = {for (final t in lib.skip(40)) t.id};
+    for (var seed = 1; seed <= 10; seed++) {
+      final r = await _build(lib, seed: seed, recent: [used]);
+      expect(r.items.length, 50);
+      _expectVaried(r);
+    }
+  });
+
+  test('genre-less songs have their part; preferred genres, not shown ones, are the parts', () async {
+    final mixed = [..._songs(300), ..._songs(300, genre: '', from: 1000)];
+    final ids = _ids(await _build(mixed));
+    expect(ids.where((i) => i >= 1000).length, 25);
+    // «rock;pop» songs count for rock only when pop is not preferred.
+    final two = [..._songs(300, genre: 'rock;pop'), ..._songs(300, from: 1000)];
+    final got = _ids(await _build(two, config: _config(prefer: {'rock', 'jazz'})));
+    expect(got.where((i) => i >= 1000).length, 25);
+  });
+
   group('R-422: genres in equal parts', () {
     // 30 % of suggestions leave 35 places; 34 asks for 32 %.
     DaylistConfig config() => _config(prefer: {'rock', 'jazz'}, share: 32);

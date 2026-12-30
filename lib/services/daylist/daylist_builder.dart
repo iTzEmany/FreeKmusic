@@ -33,8 +33,9 @@ class DaylistBuilder {
   static const minTracks = kDaylistMinTracks;
   static const _seedCount = 5;
 
-  /// The time all the checks of the suggestions may take.
+  /// The time all the checks of the suggestions may take, and each of them.
   static const suggestionCheckLimit = Duration(seconds: 20);
+  static const lookupLimit = Duration(seconds: 5);
 
   /// Genres of a tag value like «Rock; Pop»: normalized with [matchKey].
   static List<String> genresOf(String? tag) => [
@@ -45,8 +46,6 @@ class DaylistBuilder {
   /// Same title and artist = one song, for the draw and for the count of suitable songs.
   static String songKey(String title, String artistKey) =>
       '${matchKey(title)}|$artistKey';
-
-  static bool passes(DaylistSlot slot, Iterable<String> genres) => daylistPasses(slot, genres);
 
   /// The songs a daylist of [slot] can be made of: in the library, of its
   /// genres, passing its filters, each title and artist once.
@@ -93,12 +92,13 @@ class DaylistBuilder {
       return !m.out && m.missing.isEmpty;
     }
 
+    final passes = daylistGenreRule(slot);
     return _distinct([
       for (final t in library)
         if (!t.missing &&
             !t.ignored &&
             !t.hiddenByFolder &&
-            passes(slot, taste[t.id]!.taste) &&
+            passes(taste[t.id]!.taste) &&
             sounded(t))
           t,
     ]);
@@ -334,6 +334,7 @@ class DaylistBuilder {
   ) async {
     if (suggest == null || want <= 0 || pl.seeds.isEmpty) return const [];
     final avoid = pl.avoid;
+    final passes = daylistGenreRule(pl.slot);
     final taken = <String>{};
     final keys = <String>{};
     final artists = <String, int>{};
@@ -363,7 +364,7 @@ class DaylistBuilder {
       // ones exclude it. Unknown genres follow a song without genre: only a slot without taste.
       final ok = inherited && genres.isNotEmpty
           ? left.length == genres.length
-          : pl.passes(left);
+          : passes(left);
       if (ok) {
         keys.add(key);
         artists[artist] = (artists[artist] ?? 0) + 1;
@@ -389,8 +390,9 @@ class DaylistBuilder {
           deadline ??= now().add(suggestionCheckLimit);
           final left = deadline.difference(now());
           if (left <= Duration.zero || ++checked > ask) break;
+          final limit = left < lookupLimit ? left : lookupLimit;
           try {
-            final d = await check(c).timeout(left);
+            final d = await check(c).timeout(limit);
             if (d != null &&
                 filters.match((
                   bpm: d.bpm,
@@ -405,7 +407,8 @@ class DaylistBuilder {
             }
           } on TimeoutException catch (e, st) {
             AppLog.w('daylist suggestion check over time', e, st);
-            break;
+            // All the time is gone: what was accepted stands. Else only this one goes unchecked.
+            if (limit == left) break;
           } on Object catch (e, st) {
             // Offline or a 429: in without a check.
             AppLog.w('daylist suggestion not checked', e, st);

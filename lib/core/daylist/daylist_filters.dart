@@ -64,7 +64,11 @@ class DaylistFilters {
           final b => (bpmMin == null || b >= bpmMin!) && (bpmMax == null || b <= bpmMax!),
         },
         DaylistFilter.intensity => s.level == null ? null : levels.contains(s.level),
-        DaylistFilter.era => s.year == null ? null : decades.contains(s.year! ~/ 10 * 10),
+        // A year of 0 or less is no year.
+        DaylistFilter.era => switch (s.year) {
+          final y? when y > 0 => decades.contains(y ~/ 10 * 10),
+          _ => null,
+        },
         DaylistFilter.voice => s.sung == null ? null : s.sung == sung,
         DaylistFilter.language => s.langs.isEmpty ? null : s.langs.any(langs.contains),
       };
@@ -116,7 +120,8 @@ class DaylistFilters {
   /// A wrong field (or a wrong entry of a list) is empty, the others stay.
   factory DaylistFilters.fromJson(Object? j) {
     if (j is! Map) return const DaylistFilters();
-    int? bound(Object? v) => v is int ? v : null;
+    // Outside the slider there is no bound.
+    int? bound(Object? v) => v is int && v >= kDaylistBpmMin && v <= kDaylistBpmMax ? v : null;
     Iterable<Object?> list(Object? v) => v is List ? v : const [];
     final voice = j['voice'];
     var (min, max) = (bound(j['bpmMin']), bound(j['bpmMax']));

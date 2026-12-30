@@ -152,12 +152,13 @@ class DaylistPlan {
 
   Set<String> get avoid => {for (final g in slot.avoid) matchKey(g)};
 
-  bool passes(Iterable<String> genres) => daylistPasses(slot, genres);
+  bool passes(Iterable<String> genres) => daylistGenreRule(slot)(genres);
 }
 
-/// Avoided genre: out. Else one of the preferred genres; none chosen = everything (a genre-less song too).
-bool daylistPasses(DaylistSlot slot, Iterable<String> genres) {
-  if (slot.avoid.any((g) => genres.contains(matchKey(g)))) return false;
-  return slot.prefer.isEmpty ||
-      slot.prefer.any((g) => genres.contains(matchKey(g)));
+/// The genre rule of a slot, its keys made once for a whole pass. Avoided genre: out. Else one of the preferred
+/// genres; none chosen = everything (a genre-less song too).
+bool Function(Iterable<String> genres) daylistGenreRule(DaylistSlot slot) {
+  final prefer = {for (final g in slot.prefer) matchKey(g)};
+  final avoid = {for (final g in slot.avoid) matchKey(g)};
+  return (genres) => !genres.any(avoid.contains) && (prefer.isEmpty || genres.any(prefer.contains));
 }

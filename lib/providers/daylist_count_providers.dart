@@ -63,8 +63,29 @@ final daylistCountLibraryProvider = StreamProvider.autoDispose<DaylistCountLibra
     }
   }
 
-  // One read at a time, so that an older one never arrives after a newer one.
-  var last = read();
+  // One read at a time, so that an older one never arrives after a newer one; the writes of its time ask for
+  // one more, not one each.
+  var reading = false, again = false;
+  void refresh() {
+    if (out.isClosed) return;
+    if (reading) {
+      again = true;
+      return;
+    }
+    reading = true;
+    fireAndLog(
+      read().whenComplete(() {
+        reading = false;
+        if (again) {
+          again = false;
+          refresh();
+        }
+      }),
+      'daylist count read',
+    );
+  }
+
+  refresh();
   Timer? timer;
   final writes = db
       .tableUpdates(
@@ -79,7 +100,7 @@ final daylistCountLibraryProvider = StreamProvider.autoDispose<DaylistCountLibra
       )
       .listen((_) => timer ??= Timer(settle, () {
         timer = null;
-        last = last.then((_) => read());
+        refresh();
       }));
   ref.onDispose(() {
     timer?.cancel();

@@ -14,8 +14,14 @@ import 'daylist_taste.dart';
 typedef CountSong = ({int id, String key, List<String> taste, List<String> tags, ShownGenre? pick, SongSound sound});
 
 /// [suitable] songs; [missing]: songs kept out only for data they lack, by filter; [without]: suitable songs with
-/// that filter off. All counted once per title and artist.
-typedef DaylistCount = ({int suitable, Map<DaylistFilter, int> missing, Map<DaylistFilter, int> without});
+/// that filter off; [included]: suitable songs with no value for it, in only because of «include». All counted once
+/// per title and artist.
+typedef DaylistCount = ({
+  int suitable,
+  Map<DaylistFilter, int> missing,
+  Map<DaylistFilter, int> without,
+  Map<DaylistFilter, int> included,
+});
 
 /// [songs]: the suitable ones, in the order given.
 typedef DaylistCountResult = ({DaylistCount count, List<CountSong> songs});
@@ -52,13 +58,21 @@ DaylistCountResult countSuitable(List<CountSong> songs, DaylistSlot slot) {
     for (final f in slot.filters.active)
       (f, slot.filters.active.where((o) => o != f).fold(slot.filters, (a, o) => a.without(o))),
   ];
+  // Matched with no «include», to tell the songs that are in only thanks to it.
+  final strict = [
+    for (final (f, only) in alone)
+      if (slot.filters.includeUnknown.contains(f)) (f, only.copyWith(includeUnknown: const {})),
+  ];
+  final lacks = {for (final f in DaylistFilter.values) f: <String>{}};
+  final has = {for (final f in DaylistFilter.values) f: <String>{}};
+  final passes = daylistGenreRule(slot);
   final keys = <String>{};
   final suitable = <CountSong>[];
   final missing = {for (final f in DaylistFilter.values) f: <String>{}};
   final without = {for (final f in DaylistFilter.values) f: <String>{}};
   for (final s in songs) {
     // The genre rule of the draw.
-    if (!DaylistBuilder.passes(slot, s.taste)) continue;
+    if (!passes(s.taste)) continue;
     var out = false;
     var stops = 0;
     DaylistFilter? stop;
@@ -73,6 +87,9 @@ DaylistCountResult countSuitable(List<CountSong> songs, DaylistSlot slot) {
     }
     if (stops == 0) {
       if (keys.add(s.key)) suitable.add(s);
+      for (final (f, only) in strict) {
+        (only.match(s.sound).missing.isEmpty ? has : lacks)[f]!.add(s.key);
+      }
       continue;
     }
     if (stops == 1) without[stop]!.add(s.key);
@@ -89,6 +106,7 @@ DaylistCountResult countSuitable(List<CountSong> songs, DaylistSlot slot) {
       suitable: keys.length,
       missing: {for (final f in DaylistFilter.values) f: extra(missing[f]!)},
       without: {for (final f in DaylistFilter.values) f: keys.length + extra(without[f]!)},
+      included: {for (final f in DaylistFilter.values) f: lacks[f]!.difference(has[f]!).length},
     ),
     songs: suitable,
   );

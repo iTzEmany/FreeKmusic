@@ -6844,7 +6844,7 @@
       }
     }
   },
-  "daylistFewHelp": "Fewer than {count} tracks in the library fit. Change the genres of this slot.",
+  "daylistFewHelp": "Fewer than {count} tracks in the library fit. Change the genres or the filters of this slot.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {
@@ -7510,7 +7510,7 @@
   "daylistIntensityHint": "one or more",
   "daylistEra": "Era",
   "daylistLyricsLanguage": "Lyrics language",
-  "daylistIncludeBpm": "{count, plural, one{Include the track without BPM} other{Include the {count} tracks without BPM}}",
+  "daylistIncludeBpm": "{count, plural, =0{Include the tracks without BPM} one{Include the track without BPM} other{Include the {count} tracks without BPM}}",
   "@daylistIncludeBpm": {
     "placeholders": {
       "count": {
@@ -7518,7 +7518,7 @@
       }
     }
   },
-  "daylistIncludeLevel": "{count, plural, one{Include the track without intensity} other{Include the {count} tracks without intensity}}",
+  "daylistIncludeLevel": "{count, plural, =0{Include the tracks without intensity} one{Include the track without intensity} other{Include the {count} tracks without intensity}}",
   "@daylistIncludeLevel": {
     "placeholders": {
       "count": {
@@ -7526,7 +7526,7 @@
       }
     }
   },
-  "daylistIncludeYear": "{count, plural, one{Include the track without year} other{Include the {count} tracks without year}}",
+  "daylistIncludeYear": "{count, plural, =0{Include the tracks without year} one{Include the track without year} other{Include the {count} tracks without year}}",
   "@daylistIncludeYear": {
     "placeholders": {
       "count": {
@@ -7534,7 +7534,7 @@
       }
     }
   },
-  "daylistIncludeVoice": "{count, plural, one{Include the track without vocals} other{Include the {count} tracks without vocals}}",
+  "daylistIncludeVoice": "{count, plural, =0{Include tracks with unknown vocals} one{Include the track with unknown vocals} other{Include the {count} tracks with unknown vocals}}",
   "@daylistIncludeVoice": {
     "placeholders": {
       "count": {
@@ -7542,7 +7542,7 @@
       }
     }
   },
-  "daylistIncludeLang": "{count, plural, one{Include the track without language} other{Include the {count} tracks without language}}",
+  "daylistIncludeLang": "{count, plural, =0{Include the tracks without language} one{Include the track without language} other{Include the {count} tracks without language}}",
   "@daylistIncludeLang": {
     "placeholders": {
       "count": {
@@ -7550,7 +7550,7 @@
       }
     }
   },
-  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensity} era{year} voice{vocals} other{language}}",
+  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensity} era{year} voice{vocals info} other{language}}",
   "@daylistDatum": {
     "placeholders": {
       "filter": {
@@ -7569,7 +7569,7 @@
       }
     }
   },
-  "daylistIncluded": "{count} without {what} included",
+  "daylistIncluded": "{count, plural, one{1 without {what} included} other{{count} without {what} included}}",
   "@daylistIncluded": {
     "placeholders": {
       "count": {
@@ -7649,7 +7649,7 @@
       }
     }
   },
-  "daylistFilterEra": "{list} years",
+  "daylistFilterEra": "the {list} decades",
   "@daylistFilterEra": {
     "placeholders": {
       "list": {

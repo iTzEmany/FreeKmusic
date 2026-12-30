@@ -168,8 +168,12 @@ class DaylistState {
 
 /// What of the settings makes the daylist of slot [i]: the slot as set (start,
 /// quota, genres, filters) and where it ends.
-String _slotKey(DaylistConfig c, int i) =>
-    '$i|${jsonEncode(c.slots[i].toJson())}|${c.slots[(i + 1) % DaylistConfig.slotCount].startHour}';
+String _slotKey(DaylistConfig c, int i) {
+  // Sorted: a genre switched off and on again is the same slot.
+  final slot = c.slots[i];
+  final json = {...slot.toJson(), 'prefer': [...slot.prefer]..sort(), 'avoid': [...slot.avoid]..sort()};
+  return '$i|${jsonEncode(json)}|${c.slots[(i + 1) % DaylistConfig.slotCount].startHour}';
+}
 
 /// The current daylist; null when the slot is switched off. The reads run in
 /// the DB isolate and the ranking in a worker isolate (`planInIsolate`); only

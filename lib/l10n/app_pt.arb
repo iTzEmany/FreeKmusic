@@ -7051,7 +7051,7 @@
       }
     }
   },
-  "daylistFewHelp": "Na biblioteca há menos de {count} adequadas. Mude os géneros deste período.",
+  "daylistFewHelp": "Na biblioteca há menos de {count} adequadas. Mude os géneros ou os filtros deste período.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {
@@ -7717,7 +7717,7 @@
   "daylistIntensityHint": "uma ou várias",
   "daylistEra": "Época",
   "daylistLyricsLanguage": "Língua da letra",
-  "daylistIncludeBpm": "{count, plural, one{Incluir a música sem BPM} other{Incluir as {count} músicas sem BPM}}",
+  "daylistIncludeBpm": "{count, plural, =0{Incluir as músicas sem BPM} one{Incluir a música sem BPM} other{Incluir as {count} músicas sem BPM}}",
   "@daylistIncludeBpm": {
     "placeholders": {
       "count": {
@@ -7725,7 +7725,7 @@
       }
     }
   },
-  "daylistIncludeLevel": "{count, plural, one{Incluir a música sem intensidade} other{Incluir as {count} músicas sem intensidade}}",
+  "daylistIncludeLevel": "{count, plural, =0{Incluir as músicas sem intensidade} one{Incluir a música sem intensidade} other{Incluir as {count} músicas sem intensidade}}",
   "@daylistIncludeLevel": {
     "placeholders": {
       "count": {
@@ -7733,7 +7733,7 @@
       }
     }
   },
-  "daylistIncludeYear": "{count, plural, one{Incluir a música sem ano} other{Incluir as {count} músicas sem ano}}",
+  "daylistIncludeYear": "{count, plural, =0{Incluir as músicas sem ano} one{Incluir a música sem ano} other{Incluir as {count} músicas sem ano}}",
   "@daylistIncludeYear": {
     "placeholders": {
       "count": {
@@ -7741,7 +7741,7 @@
       }
     }
   },
-  "daylistIncludeVoice": "{count, plural, one{Incluir a música sem voz} other{Incluir as {count} músicas sem voz}}",
+  "daylistIncludeVoice": "{count, plural, =0{Incluir as músicas sem dados de voz} one{Incluir a música sem dados de voz} other{Incluir as {count} músicas sem dados de voz}}",
   "@daylistIncludeVoice": {
     "placeholders": {
       "count": {
@@ -7749,7 +7749,7 @@
       }
     }
   },
-  "daylistIncludeLang": "{count, plural, one{Incluir a música sem língua} other{Incluir as {count} músicas sem língua}}",
+  "daylistIncludeLang": "{count, plural, =0{Incluir as músicas sem língua} one{Incluir a música sem língua} other{Incluir as {count} músicas sem língua}}",
   "@daylistIncludeLang": {
     "placeholders": {
       "count": {
@@ -7757,7 +7757,7 @@
       }
     }
   },
-  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensidade} era{ano} voice{voz} other{língua}}",
+  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensidade} era{ano} voice{dados de voz} other{língua}}",
   "@daylistDatum": {
     "placeholders": {
       "filter": {
@@ -7776,7 +7776,7 @@
       }
     }
   },
-  "daylistIncluded": "incluídas {count} sem {what}",
+  "daylistIncluded": "{count, plural, one{incluída 1 sem {what}} other{incluídas {count} sem {what}}}",
   "@daylistIncluded": {
     "placeholders": {
       "count": {

@@ -142,8 +142,11 @@ void main() {
     countSuitable(rows.sublist(0, 2500), wide); // warm up
     final small = await _ms(() async => countSuitable(rows.sublist(0, 2500), wide));
     final big = await _ms(() async => countSuitable(rows, wide));
+    // The genres of a slot as shipped: 3 preferred and 2 avoided.
+    final genred = await _ms(() async => countSuitable(rows, slot.copyWith(avoid: {'Genre 4', 'Genre 5'})));
     // ignore: avoid_print
-    print('perf50k ms: allSounds=$query countRows=$prepare count2500=$small count50k=$big');
+    print('perf50k ms: allSounds=$query countRows=$prepare count2500=$small count50k=$big genred50k=$genred');
+    expect(genred, lessThan(300 * margin), reason: 'R-412: 50 000 songs, genres chosen');
     expect(sounds, hasLength(_tracks));
     expect(countSuitable(rows, slot).count.without, isNotEmpty);
     expect(query, lessThan(1500 * margin), reason: 'sounds of the whole library');

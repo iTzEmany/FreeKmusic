@@ -32,9 +32,10 @@ class _DaylistTempoFilterState extends State<DaylistTempoFilter> {
       widget.onChanged(v.start <= _lo ? null : v.start.round(), v.end >= _hi ? null : v.end.round());
 
   /// One thumb for a screen reader: Flutter's own two have no name.
-  Widget _thumb(String label, double value, double min, double max, RangeValues Function(double) moved) {
+  Widget _thumb(String label, double value, double min, double max, int open, RangeValues Function(double) moved) {
     final l = context.l10n;
-    String say(double v) => v <= _lo || v >= _hi ? l.daylistBpmNoLimit : '${v.round()} BPM';
+    // Only at its own end ([open]) is a handle without a limit: 60 as a maximum is a real bound.
+    String say(double v) => v == open ? l.daylistBpmNoLimit : '${v.round()} BPM';
     final up = (value + _step).clamp(min, max), down = (value - _step).clamp(min, max);
     return Expanded(
       child: Semantics(
@@ -94,8 +95,8 @@ class _DaylistTempoFilterState extends State<DaylistTempoFilter> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _thumb(l.daylistBpmMinHandle, v.start, _lo.toDouble(), v.end, (n) => RangeValues(n, v.end)),
-                    _thumb(l.daylistBpmMaxHandle, v.end, v.start, _hi.toDouble(), (n) => RangeValues(v.start, n)),
+                    _thumb(l.daylistBpmMinHandle, v.start, _lo.toDouble(), v.end, _lo, (n) => RangeValues(n, v.end)),
+                    _thumb(l.daylistBpmMaxHandle, v.end, v.start, _hi.toDouble(), _hi, (n) => RangeValues(v.start, n)),
                   ],
                 ),
               ),

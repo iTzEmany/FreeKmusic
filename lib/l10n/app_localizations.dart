@@ -19249,7 +19249,7 @@ abstract class AppLocalizations {
   /// No description provided for @daylistFewHelp.
   ///
   /// In it, this message translates to:
-  /// **'Nella libreria ce ne sono meno di {count} adatti. Cambia i generi di questa fascia.'**
+  /// **'Nella libreria ce ne sono meno di {count} adatti. Cambia i generi o i filtri di questa fascia.'**
   String daylistFewHelp(int count);
 
   /// No description provided for @devicesReady.
@@ -20101,37 +20101,37 @@ abstract class AppLocalizations {
   /// No description provided for @daylistIncludeBpm.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{Includi il brano senza BPM} other{Includi i {count} brani senza BPM}}'**
+  /// **'{count, plural, =0{Includi i brani senza BPM} one{Includi il brano senza BPM} other{Includi i {count} brani senza BPM}}'**
   String daylistIncludeBpm(int count);
 
   /// No description provided for @daylistIncludeLevel.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{Includi il brano senza intensità} other{Includi i {count} brani senza intensità}}'**
+  /// **'{count, plural, =0{Includi i brani senza intensità} one{Includi il brano senza intensità} other{Includi i {count} brani senza intensità}}'**
   String daylistIncludeLevel(int count);
 
   /// No description provided for @daylistIncludeYear.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{Includi il brano senza anno} other{Includi i {count} brani senza anno}}'**
+  /// **'{count, plural, =0{Includi i brani senza anno} one{Includi il brano senza anno} other{Includi i {count} brani senza anno}}'**
   String daylistIncludeYear(int count);
 
   /// No description provided for @daylistIncludeVoice.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{Includi il brano senza voce} other{Includi i {count} brani senza voce}}'**
+  /// **'{count, plural, =0{Includi i brani senza dato sulla voce} one{Includi il brano senza dato sulla voce} other{Includi i {count} brani senza dato sulla voce}}'**
   String daylistIncludeVoice(int count);
 
   /// No description provided for @daylistIncludeLang.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, one{Includi il brano senza lingua} other{Includi i {count} brani senza lingua}}'**
+  /// **'{count, plural, =0{Includi i brani senza lingua} one{Includi il brano senza lingua} other{Includi i {count} brani senza lingua}}'**
   String daylistIncludeLang(int count);
 
   /// No description provided for @daylistDatum.
   ///
   /// In it, this message translates to:
-  /// **'{filter, select, tempo{BPM} intensity{intensità} era{anno} voice{voce} other{lingua}}'**
+  /// **'{filter, select, tempo{BPM} intensity{intensità} era{anno} voice{dato sulla voce} other{lingua}}'**
   String daylistDatum(String filter);
 
   /// No description provided for @daylistMissing.
@@ -20143,7 +20143,7 @@ abstract class AppLocalizations {
   /// No description provided for @daylistIncluded.
   ///
   /// In it, this message translates to:
-  /// **'compresi {count} senza {what}'**
+  /// **'{count, plural, one{compreso 1 senza {what}} other{compresi {count} senza {what}}}'**
   String daylistIncluded(int count, String what);
 
   /// No description provided for @daylistNoneMissing.

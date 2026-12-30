@@ -1,4 +1,5 @@
 // Suggestions against the tempo and era filters (R-423), with a fake Deezer.
+import 'dart:async';
 import 'dart:math';
 
 import 'package:codecore/core/daylist/daylist_filters.dart';
@@ -10,6 +11,8 @@ import 'package:codecore/services/online/catalog/deezer_client.dart';
 import 'package:codecore/services/net/web_client.dart';
 import 'package:codecore/services/shuffle_plus/suggestion_pool.dart';
 import 'package:dio/dio.dart' show CancelToken;
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'daylist_builder_test.dart' show cand, slot, track;
@@ -176,5 +179,63 @@ void main() {
       cand('a', 'Band').kind,
     );
     expect(await lookup(other), isNull);
+  });
+
+  test('a found suggestion with no BPM is in', () async {
+    expect(await suggested(slow, radio(['a']), lookup: (_) async => (bpm: null, year: 1975)), ['a']);
+  });
+
+  test('a lookup that hangs costs 5 s: that song is in unchecked, the others are checked', () {
+    fakeAsync((time) {
+      List<String>? got;
+      unawaited(
+        suggested(
+          slow,
+          radio(['a', 'b', 'c']),
+          now: () => _now.add(time.elapsed),
+          lookup: (c) => c.result.id == 'a'
+              ? Completer<({double? bpm, int? year})?>().future
+              : Future.value((bpm: c.result.id == 'b' ? 150.0 : 80.0, year: null)),
+        ).then((v) => got = v),
+      );
+      time.elapse(const Duration(seconds: 4));
+      expect(got, isNull);
+      time.elapse(const Duration(seconds: 2));
+      expect(got, unorderedEquals(['a', 'c']));
+    });
+  });
+
+  test('when every lookup hangs, the 20 s end it', () {
+    fakeAsync((time) {
+      List<String>? got;
+      unawaited(
+        suggested(
+          slow,
+          radio([for (var i = 0; i < 10; i++) 'x$i']),
+          now: () => _now.add(time.elapsed),
+          lookup: (_) => Completer<({double? bpm, int? year})?>().future,
+        ).then((v) => got = v),
+      );
+      time.elapse(const Duration(seconds: 21));
+      // Three timed out one by one; the fourth met the end of the time.
+      expect(got, hasLength(3));
+    });
+  });
+
+  test('the date of a compilation and «0000-00-00» are no year', () async {
+    for (final (date, type) in [('1998-01-01', 'compile'), ('0000-00-00', 'album')]) {
+      final web = _Web((url, _) {
+        if (url.endsWith('/search')) {
+          return {
+            'data': [
+              {'id': 5, 'title': 'Ta', 'duration': 200, 'artist': {'name': 'Band'}},
+            ],
+          };
+        }
+        if (url.contains('/album/')) return {'id': 9, 'title': 'x', 'record_type': type, 'release_date': date};
+        return {'bpm': 80, 'release_date': date, 'album': {'id': 9}};
+      });
+      expect(await daylistDeezerLookup(DeezerClient(web, now: () => _now))(cand('a', 'Band')), (bpm: 80.0, year: null));
+    }
   });
 }

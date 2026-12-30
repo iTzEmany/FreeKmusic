@@ -6841,7 +6841,7 @@
       }
     }
   },
-  "daylistFewHelp": "In der Bibliothek passen weniger als {count} Titel. Ändere die Genres dieses Zeitraums.",
+  "daylistFewHelp": "In der Bibliothek passen weniger als {count} Titel. Ändere die Genres oder die Filter dieses Zeitraums.",
   "@daylistFewHelp": {
     "placeholders": {
       "count": {
@@ -7507,7 +7507,7 @@
   "daylistIntensityHint": "auch mehrere",
   "daylistEra": "Epoche",
   "daylistLyricsLanguage": "Sprache des Textes",
-  "daylistIncludeBpm": "{count, plural, one{Den Titel ohne BPM einbeziehen} other{Die {count} Titel ohne BPM einbeziehen}}",
+  "daylistIncludeBpm": "{count, plural, =0{Die Titel ohne BPM einbeziehen} one{Den Titel ohne BPM einbeziehen} other{Die {count} Titel ohne BPM einbeziehen}}",
   "@daylistIncludeBpm": {
     "placeholders": {
       "count": {
@@ -7515,7 +7515,7 @@
       }
     }
   },
-  "daylistIncludeLevel": "{count, plural, one{Den Titel ohne Intensität einbeziehen} other{Die {count} Titel ohne Intensität einbeziehen}}",
+  "daylistIncludeLevel": "{count, plural, =0{Die Titel ohne Intensität einbeziehen} one{Den Titel ohne Intensität einbeziehen} other{Die {count} Titel ohne Intensität einbeziehen}}",
   "@daylistIncludeLevel": {
     "placeholders": {
       "count": {
@@ -7523,7 +7523,7 @@
       }
     }
   },
-  "daylistIncludeYear": "{count, plural, one{Den Titel ohne Jahr einbeziehen} other{Die {count} Titel ohne Jahr einbeziehen}}",
+  "daylistIncludeYear": "{count, plural, =0{Die Titel ohne Jahr einbeziehen} one{Den Titel ohne Jahr einbeziehen} other{Die {count} Titel ohne Jahr einbeziehen}}",
   "@daylistIncludeYear": {
     "placeholders": {
       "count": {
@@ -7531,7 +7531,7 @@
       }
     }
   },
-  "daylistIncludeVoice": "{count, plural, one{Den Titel ohne Stimmangabe einbeziehen} other{Die {count} Titel ohne Stimmangabe einbeziehen}}",
+  "daylistIncludeVoice": "{count, plural, =0{Die Titel ohne Stimmangabe einbeziehen} one{Den Titel ohne Stimmangabe einbeziehen} other{Die {count} Titel ohne Stimmangabe einbeziehen}}",
   "@daylistIncludeVoice": {
     "placeholders": {
       "count": {
@@ -7539,7 +7539,7 @@
       }
     }
   },
-  "daylistIncludeLang": "{count, plural, one{Den Titel ohne Sprache einbeziehen} other{Die {count} Titel ohne Sprache einbeziehen}}",
+  "daylistIncludeLang": "{count, plural, =0{Die Titel ohne Sprache einbeziehen} one{Den Titel ohne Sprache einbeziehen} other{Die {count} Titel ohne Sprache einbeziehen}}",
   "@daylistIncludeLang": {
     "placeholders": {
       "count": {
@@ -7566,7 +7566,7 @@
       }
     }
   },
-  "daylistIncluded": "inklusive {count} ohne {what}",
+  "daylistIncluded": "{count, plural, one{inklusive 1 ohne {what}} other{inklusive {count} ohne {what}}}",
   "@daylistIncluded": {
     "placeholders": {
       "count": {

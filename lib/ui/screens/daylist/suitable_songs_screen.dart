@@ -34,6 +34,8 @@ class SuitableSongsScreen extends ConsumerWidget {
     final config = ref.watch(daylistConfigProvider).slots[slot];
     final count = ref.watch(daylistCountProvider(config)).value?.count;
     final rows = ref.watch(daylistSuitableRowsProvider(config));
+    // A re-read (a play, a heart, a measure) keeps the list and its scroll position.
+    final shown = rows.value;
     final note = [
       daylistSlotName(l, slot),
       if (count != null)
@@ -61,7 +63,7 @@ class SuitableSongsScreen extends ConsumerWidget {
       ),
       body: PageFrame.list(
         child: AsyncBody<DaylistSuitableRows?>(
-          value: rows,
+          value: shown == null ? rows : AsyncData(shown),
           onRetry: () => ref.invalidate(daylistCountLibraryProvider),
           data: (list) {
             if (list == null) return const RowsLoading();

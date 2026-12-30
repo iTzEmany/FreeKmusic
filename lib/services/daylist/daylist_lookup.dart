@@ -17,7 +17,8 @@ DaylistLookup daylistDeezerLookup(DeezerClient client) => (c) async {
   if (hit == null) return null;
   final d = await client.trackDetails(hit.id);
   if (d == null) return null;
-  // Deezer writes «0000-00-00» for a date it does not have.
-  final year = int.tryParse(d.digitalReleaseDate?.split('-').first ?? '') ?? 0;
+  // A compilation's date is not the song's. Deezer writes «0000-00-00» for a date it does not have.
+  final date = d.recordType == 'compile' ? null : d.digitalReleaseDate;
+  final year = int.tryParse(date?.split('-').first ?? '') ?? 0;
   return (bpm: d.bpm, year: year > 0 ? year : null);
 };
