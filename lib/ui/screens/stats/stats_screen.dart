@@ -110,7 +110,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final shown = cur ?? (stats.isLoading ? _shown : null);
     final stale = cur == null && shown != null;
     return Scaffold(
-      appBar: CcAppBar(title: l.statsTitle),
+      appBar: CcAppBar(contentWidth: PageFrame.maxWidth, title: l.statsTitle),
       body: PageFrame(
         child: LayoutBuilder(
           builder: (context, box) {

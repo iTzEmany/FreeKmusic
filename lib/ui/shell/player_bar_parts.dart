@@ -21,12 +21,15 @@ Widget barSlot(Widget? child) => SizedBox(
 
 /// The seek line of the desktop bar.
 class BarSeek extends ConsumerStatefulWidget {
-  const BarSeek({super.key, required this.track, this.slim = false});
+  const BarSeek({super.key, required this.track, this.slim = false, this.bare = false});
 
   final Track? track;
 
   /// Only the line and its times: no quality and speed beside them.
   final bool slim;
+
+  /// Only a thin line, without times: the top edge of the narrow computer's dock.
+  final bool bare;
 
   @override
   ConsumerState<BarSeek> createState() => _BarSeekState();
@@ -60,6 +63,22 @@ class _BarSeekState extends ConsumerState<BarSeek> {
         ?.copyWith(color: cc.textMuted);
     final dur = ref.watch(durationProvider).value ?? Duration.zero;
 
+    final line = SeekBar(
+      position: _smooth,
+      duration: dur,
+      onSeek: (d) => ref.read(playerControllerProvider).seek(d),
+    );
+    if (widget.bare) {
+      return SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: CcDims.gap2,
+          padding: EdgeInsets.zero,
+          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: CcDims.gap4),
+          overlayShape: const RoundSliderOverlayShape(overlayRadius: CcDims.gap10),
+        ),
+        child: line,
+      );
+    }
     // Equal side slots keep the slider centred.
     return Row(
       children: [
@@ -72,14 +91,7 @@ class _BarSeekState extends ConsumerState<BarSeek> {
           ),
         ),
         Expanded(
-          child: SizedBox(
-            height: 20,
-            child: SeekBar(
-              position: _smooth,
-              duration: dur,
-              onSeek: (d) => ref.read(playerControllerProvider).seek(d),
-            ),
-          ),
+          child: SizedBox(height: 20, child: line),
         ),
         SizedBox(
           width: 44,

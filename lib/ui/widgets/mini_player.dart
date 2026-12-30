@@ -18,12 +18,16 @@ import '../screens/jam/jam_requests_counter.dart';
 import '../screens/jam/jam_screen.dart';
 import '../screens/now_playing/now_playing_screen.dart';
 import '../shell/bottom_bar.dart' show DockLayers;
+import '../shell/player_bar_parts.dart' show VolumeControl;
+import 'action_catalog.dart';
+import '../../core/theme/cc_colors.dart';
 import '../theme/app_theme.dart' show ccIconDensity;
 import '../theme/tokens.dart';
 import 'empty_player.dart';
 import 'favorite_actions.dart';
 import 'grow_route.dart';
 import 'motion.dart';
+import 'play_buttons.dart';
 import 'radio_now.dart';
 import 'radio_song.dart';
 import '../../services/radio/icy_title.dart';
@@ -53,7 +57,11 @@ const _flingDuration = CcMotion.enter;
 /// swipe sideways to change track, up or tap to open Now Playing. With a Jam
 /// active it shows the Jam's track and controls.
 class MiniPlayer extends ConsumerStatefulWidget {
-  const MiniPlayer({super.key});
+  const MiniPlayer({super.key, this.desktop = false, this.onQueue});
+
+  /// A narrow computer window: previous, next, queue and volume join the row.
+  final bool desktop;
+  final VoidCallback? onQueue;
 
   @override
   ConsumerState<MiniPlayer> createState() => _MiniPlayerState();
@@ -194,6 +202,8 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer>
       // «+» takes the place of the heart while a song is on air.
       song: radio == null || !ref.watch(searchHasMusicProvider) ? null : splitIcyTitle(onAir, radio.name),
       lost: link?.retryAt != null,
+      desktop: widget.desktop,
+      onQueue: widget.onQueue,
     );
 
     return RiseIn(
@@ -243,7 +253,12 @@ class _MiniCard extends ConsumerWidget {
     required this.playing,
     required this.song,
     required this.lost,
+    required this.desktop,
+    required this.onQueue,
   });
+
+  final bool desktop;
+  final VoidCallback? onQueue;
 
   final bool inJam;
 
@@ -259,6 +274,36 @@ class _MiniCard extends ConsumerWidget {
   /// The radio is down: the button tries again, as the full player's does.
   final bool lost;
 
+  Widget _cover(CcColors cc, double size) {
+    if (inJam) {
+      return RingProgress(
+        size: size,
+        live: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: cc.surface3, shape: BoxShape.circle),
+          child: Icon(Icons.queue_music_rounded, color: cc.accent),
+        ),
+      );
+    }
+    final track = this.track;
+    if (empty || track == null) return EmptyPlayerDisc(size: size);
+    return TrackMark(
+      track: track,
+      quiet: true,
+      readOnly: true,
+      child: RingProgress(
+        size: size,
+        live: radio != null,
+        child: TrackArt(
+          track: track,
+          size: RingProgress.innerSize(size),
+          radius: RingProgress.innerSize(size) / 2,
+          heroTag: kMiniCoverHero,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cc = context.cc;
@@ -269,139 +314,141 @@ class _MiniCard extends ConsumerWidget {
     final radio = this.radio;
     // An episode: pause and «Avanti 30», without devices and heart (the player has them).
     final episode = !inJam && isEpisodeTrack(track);
+    final coverSize = desktop ? CcDims.gap48 - CcDims.gap8 : 52.0;
+    // Previous, next, queue and volume: what a phone leaves to gestures and side keys.
+    final transport = desktop && !inJam && !empty;
     return FocusTraversalGroup(
       child: ConstrainedBox(
         // Grows with the text so nothing overflows at 200 %.
-        constraints: const BoxConstraints(minHeight: CcDims.miniPlayerHeight),
-        child: Row(
-          children: [
-            const SizedBox(width: CcDims.gap4),
-            if (inJam)
-              RingProgress(
-                size: 52,
-                live: true,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: cc.surface3,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.queue_music_rounded, color: cc.accent),
-                ),
-              )
-            else if (empty)
-              const EmptyPlayerDisc(size: 52)
-            else
-              TrackMark(
-                track: track!,
-                quiet: true,
-                readOnly: true,
-                child: RingProgress(
-                  size: 52,
-                  live: radio != null,
-                  child: TrackArt(
-                    track: track,
-                    size: RingProgress.innerSize(52),
-                    radius: RingProgress.innerSize(52) / 2,
-                    heroTag: kMiniCoverHero,
-                  ),
-                ),
-              ),
-            const SizedBox(width: CcDims.gap10),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  () {
-                    final style = theme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: empty ? cc.textMuted : null);
-                    // Nothing playing: a static label, no endless animation.
-                    return empty
-                        ? Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: style)
-                        : MarqueeText(title, style: style);
-                  }(),
-                  Row(
-                    children: [
-                      if (inJam)
-                        Padding(
-                          padding: const EdgeInsets.only(right: CcDims.gap6),
-                          child: Icon(Icons.circle, size: 8, color: cc.accent),
+        constraints: BoxConstraints(minHeight: desktop ? CcDims.gap48 - CcDims.gap8 : CcDims.miniPlayerHeight),
+        child: LayoutBuilder(builder: (context, box) {
+          // A narrow row drops devices first, then the queue (both are in the full player), so the
+          // title keeps 96 px (times the text size).
+          final titleRoom = MediaQuery.textScalerOf(context).scale(CcDims.gap48 * 2);
+          final fixed = CcDims.gap4 + coverSize + CcDims.gap8 + CcDims.gap48 - CcDims.gap8;
+          // Heart or «+», previous, play, next, volume; an episode has «30» and no heart.
+          final base = fixed + 4 * (CcDims.gap48 - CcDims.gap8);
+          final showQueue = !transport || box.maxWidth - base - (CcDims.gap48 - CcDims.gap8) >= titleRoom;
+          final devices = !empty && !episode && radio == null;
+          final showDevices = devices && (!transport || box.maxWidth - base - 2 * (CcDims.gap48 - CcDims.gap8) >= titleRoom);
+          final previous = _MiniButton(icon: Icons.skip_previous_rounded, size: desktop ? 24 : 22, tooltip: l.previousTrack, onPressed: ctrl.previous);
+          final devicesButton = _MiniButton(
+            icon: Icons.devices_rounded,
+            tooltip: l.devicesTitle,
+            onPressed: () => DevicesSheet.show(context),
+          );
+          final loading = !inJam && (ref.watch(streamLoadingProvider).value ?? false);
+          final playTip = empty
+              ? emptyPlayerAction(l, ref.watch(lastQueueProvider).value)
+              : lost ? l.retry : playing ? l.pause : l.play;
+          final onPlay = lost
+              ? ref.read(audioHandlerProvider).play // not the toggle: during the wait that one pauses
+              : empty
+              ? ref.read(trackOpsProvider).playWhenEmpty
+              : inJam
+              ? () => ref.read(jamProvider.notifier).send(playing ? const JamCommand.pause() : const JamCommand.play())
+              : ctrl.togglePlayPause;
+          return Row(
+            children: [
+              const SizedBox(width: CcDims.gap4),
+              _cover(context.cc, coverSize),
+              SizedBox(width: desktop ? CcDims.gap8 : CcDims.gap10),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    () {
+                      final style = theme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: empty ? cc.textMuted : null);
+                      // Nothing playing: a static label, no endless animation.
+                      return empty
+                          ? Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: style)
+                          : MarqueeText(title, style: style);
+                    }(),
+                    Row(
+                      children: [
+                        if (inJam)
+                          Padding(
+                            padding: const EdgeInsets.only(right: CcDims.gap6),
+                            child: Icon(Icons.circle, size: 8, color: cc.accent),
+                          ),
+                        Expanded(
+                          child: Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.bodyMedium,
+                          ),
                         ),
-                      Expanded(
-                        child: Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.bodyMedium,
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const JamRequestsCounter(),
+              // A computer has them after the queue.
+              if (devices && !transport) devicesButton,
+              if (song case final s?)
+                RadioSongMark(key: ValueKey(s), song: s)
+              else if (radio != null)
+                RadioHeartButton(station: radio, color: cc.textMuted)
+              else if (!inJam && !episode && track != null)
+                _MiniButton(
+                  icon: Icons.favorite_rounded,
+                  iconWidget: HeartIcon(favorite: track.isFavorite),
+                  color: track.isFavorite ? cc.accent : null,
+                  tooltip: track.isFavorite ? l.removeFromFavorites : l.bulkAddToFavorites,
+                  onPressed: () => toggleFavorite(context, ref, track),
+                ),
+              if (transport) previous,
+              // A computer's row has the desktop bar's round button.
+              if (desktop && !loading)
+                PlayCircleButton(
+                  size: CcDims.gap48 - CcDims.gap8,
+                  playing: playing,
+                  icon: lost ? Icons.replay_rounded : null,
+                  tooltip: playTip,
+                  onPressed: onPlay,
+                )
+              else
+                _MiniButton(
+                iconWidget: loading
+                    ? SizedBox.square(
+                        dimension: 24,
+                        child: CircularProgressIndicator(
+                          key: const ValueKey('mini-loading'),
+                          semanticsLabel: l.playerLoading,
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      )
+                    : null,
+                icon: lost ? Icons.replay_rounded : playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                color: empty ? cc.accent : cc.text,
+                size: 28,
+                tooltip: playTip,
+                onPressed: onPlay,
               ),
-            ),
-            const JamRequestsCounter(),
-            if (!empty && !episode && radio == null)
-              _MiniButton(
-                icon: Icons.devices_rounded,
-                tooltip: l.devicesTitle,
-                onPressed: () => DevicesSheet.show(context),
-              ),
-            if (song case final s?)
-              RadioSongMark(key: ValueKey(s), song: s)
-            else if (radio != null)
-              RadioHeartButton(station: radio, color: cc.textMuted)
-            else if (!inJam && !episode && track != null)
-              _MiniButton(
-                icon: Icons.favorite_rounded,
-                iconWidget: HeartIcon(favorite: track.isFavorite),
-                color: track.isFavorite ? cc.accent : null,
-                tooltip: track.isFavorite ? l.removeFromFavorites : l.bulkAddToFavorites,
-                onPressed: () => toggleFavorite(context, ref, track),
-              ),
-            _MiniButton(
-              iconWidget: !inJam && (ref.watch(streamLoadingProvider).value ?? false)
-                  ? SizedBox.square(
-                      dimension: 24,
-                      child: CircularProgressIndicator(
-                        key: const ValueKey('mini-loading'),
-                        semanticsLabel: l.playerLoading,
-                      ),
-                    )
-                  : null,
-              icon: lost ? Icons.replay_rounded : playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-              color: empty ? cc.accent : cc.text,
-              size: 28,
-              tooltip: empty
-                  ? emptyPlayerAction(l, ref.watch(lastQueueProvider).value)
-                  : lost ? l.retry : playing ? l.pause : l.play,
-              onPressed: lost
-                  ? ref.read(audioHandlerProvider).play // not the toggle: during the wait that one pauses
-                  : empty
-                  ? ref.read(trackOpsProvider).playWhenEmpty
-                  : inJam
-                  ? () => ref
-                        .read(jamProvider.notifier)
-                        .send(
-                          playing
-                              ? const JamCommand.pause()
-                              : const JamCommand.play(),
-                        )
-                  : ctrl.togglePlayPause,
-            ),
-            if (episode)
-              _MiniButton(
-                icon: Icons.forward_30_rounded,
-                iconWidget: const SkipIcon(forward: true, size: 28),
-                color: cc.text,
-                tooltip: l.skipAhead30,
-                onPressed: () => ref.read(audioHandlerProvider).fastForward(),
-              ),
-            const SizedBox(width: CcDims.gap4),
-          ],
-        ),
+              if (episode)
+                _MiniButton(
+                  icon: Icons.forward_30_rounded,
+                  iconWidget: const SkipIcon(forward: true, size: 28),
+                  color: cc.text,
+                  tooltip: l.skipAhead30,
+                  onPressed: () => ref.read(audioHandlerProvider).fastForward(),
+                ),
+              if (transport) ...[
+                _MiniButton(icon: Icons.skip_next_rounded, size: 24, tooltip: l.nextTrack, onPressed: ctrl.next),
+                if (showQueue)
+                  _MiniButton(icon: CatalogAction.queuePanel.icon, tooltip: CatalogAction.queuePanel.label(l), onPressed: onQueue),
+                if (showDevices) devicesButton,
+                const SizedBox.square(dimension: CcDims.gap48 - CcDims.gap8, child: VolumeControl()),
+              ] else
+                const SizedBox(width: CcDims.gap4),
+            ],
+          );
+        }),
       ),
     );
   }
@@ -422,7 +469,7 @@ class _MiniButton extends StatelessWidget {
   /// In place of [icon] (the heart that beats).
   final Widget? iconWidget;
   final String tooltip;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? color;
   final double size;
 

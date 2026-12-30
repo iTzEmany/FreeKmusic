@@ -6,13 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/platform.dart' show isDesktop;
 import '../../providers/jam_providers.dart';
 import '../../providers/nav_providers.dart';
-import '../../providers/player_providers.dart' show playerControllerProvider;
 import '../../providers/player_streams.dart' show currentTrackProvider, liveCurrentTrackProvider;
-import '../../l10n/l10n_ext.dart';
 import '../screens/devices/continue_ui.dart' show ContinueSuggestionPill;
 import '../widgets/blurred_chrome.dart';
 import '../theme/tokens.dart';
-import '../widgets/action_catalog.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/radio_now.dart';
 import 'player_bar_parts.dart';
@@ -25,7 +22,8 @@ class BottomBarItem {
 }
 
 const _iconSize = 24.0;
-const _tabTop = 8.0; // the icon sits at a fixed height, whatever the text scale
+// The icon sits at a fixed height, whatever the text scale; a computer's tabs are shorter.
+double get _tabTop => isDesktop ? CcDims.gap4 : CcDims.gap8;
 const _dotSize = 6.0;
 // Small enough that the apex stays inside the dock's clip when the tabs are
 // its top edge (no track playing).
@@ -49,7 +47,7 @@ class ShellDock extends ConsumerWidget {
   final ValueChanged<int> onSelect;
   final bool showPlayer;
 
-  /// Opens the queue from [DockTransport].
+  /// Opens the queue from the computer's mini player.
   final VoidCallback? onQueue;
 
   @override
@@ -64,17 +62,20 @@ class ShellDock extends ConsumerWidget {
             // The mini player stays with nothing playing (D-364): the dock does not jump.
             if (showPlayer) ...[
               const ContinueSuggestionPill(),
-              const MiniPlayer(),
-              if (isDesktop && !ref.watch(jamProvider.select((j) => j.active))) DockTransport(onQueue: onQueue),
+              // A computer: one row with the transport, under its seek line (D-1547).
+              if (isDesktop) const DockSeek(),
+              MiniPlayer(desktop: isDesktop, onQueue: onQueue),
               // 1 dp rule between the two layers of the dock.
-              Divider(
-                height: 1,
-                thickness: 1,
-                indent: CcDims.gap8,
-                endIndent: CcDims.gap8,
-                color: cc.separator,
-              ),
-              const SizedBox(height: CcDims.gap4),
+              if (!isDesktop) ...[
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: CcDims.gap8,
+                  endIndent: CcDims.gap8,
+                  color: cc.separator,
+                ),
+                const SizedBox(height: CcDims.gap4),
+              ],
             ],
             _Tabs(
               items: items,
@@ -88,33 +89,18 @@ class ShellDock extends ConsumerWidget {
   }
 }
 
-/// A computer window as narrow as a phone: the dock keeps the controls a phone
-/// leaves to gestures and side keys. Nothing without a track.
-class DockTransport extends ConsumerWidget {
-  const DockTransport({super.key, required this.onQueue});
-
-  final VoidCallback? onQueue;
+/// A computer window as narrow as a phone: the seek line on the dock's top edge,
+/// reachable by pointer and keyboard. A radio, a Jam or nothing playing keep the room.
+class DockSeek extends ConsumerWidget {
+  const DockSeek({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value;
-    if (track == null) return const SizedBox.shrink();
-    final l = context.l10n;
-    final ctrl = ref.read(playerControllerProvider);
-    return Row(
-      children: [
-        IconButton(tooltip: l.previousTrack, onPressed: ctrl.previous, icon: const Icon(Icons.skip_previous_rounded)),
-        IconButton(tooltip: l.nextTrack, onPressed: ctrl.next, icon: const Icon(Icons.skip_next_rounded)),
-        Expanded(
-          child: radioOfTrack(ref, track) == null ? BarSeek(track: track, slim: true) : const SizedBox.shrink(),
-        ),
-        IconButton(
-          tooltip: CatalogAction.queuePanel.label(l),
-          onPressed: onQueue,
-          icon: Icon(CatalogAction.queuePanel.icon),
-        ),
-        const SizedBox(width: CcDims.gap48, child: VolumeControl()),
-      ],
+    final line = track != null && !ref.watch(jamProvider.select((j) => j.active)) && radioOfTrack(ref, track) == null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: CcDims.gap20),
+      child: SizedBox(height: CcDims.gap20, child: line ? BarSeek(track: track, bare: true) : null),
     );
   }
 }
@@ -150,20 +136,21 @@ class _DockFrame extends StatelessWidget {
         child: TickerMode(
           enabled: !hide,
           child: Padding(
+            // A computer: no top margin and half the bottom one, the pages keep that room.
             padding: EdgeInsets.fromLTRB(
               m,
+              isDesktop ? 0 : m,
               m,
-              m,
-              CcDims.dockBottom + MediaQuery.paddingOf(context).bottom,
+              (isDesktop ? CcDims.gap8 : CcDims.dockBottom) + MediaQuery.paddingOf(context).bottom,
             ),
             child: BlurredChrome(
               radius: CcDims.dockRadius,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   CcDims.gap8,
+                  isDesktop ? 0 : CcDims.gap8,
                   CcDims.gap8,
-                  CcDims.gap8,
-                  CcDims.gap6,
+                  isDesktop ? CcDims.gap2 : CcDims.gap6,
                 ),
                 child: layers,
               ),
@@ -208,11 +195,11 @@ class _Tabs extends StatelessWidget {
                     child: InkWell(
                       onTap: () => onSelect(i),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: CcDims.bottomBarHeight,
+                        constraints: BoxConstraints(
+                          minHeight: isDesktop ? CcDims.gap48 : CcDims.bottomBarHeight,
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: CcDims.gap2,
                             vertical: _tabTop,
                           ),

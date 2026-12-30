@@ -10,6 +10,7 @@ import '../theme/tokens.dart';
 import 'bulk_actions.dart';
 import 'track_actions.dart';
 import 'action_catalog.dart';
+import 'cc_app_bar.dart';
 
 /// The bar that takes the place of a page's header while tracks are picked:
 /// «N selezionati», select all, ✕, the quick actions and the full menu.
@@ -222,7 +223,10 @@ class SelectableAppBar extends ConsumerWidget implements PreferredSizeWidget {
         ),
         if (active)
           Positioned.fill(
-            child: SelectionBar(listKey: listKey, tracks: tracks, bulk: bulk),
+            child: switch (normal) {
+              final CcAppBar page => page.framed(SelectionBar(listKey: listKey, tracks: tracks, bulk: bulk)),
+              _ => SelectionBar(listKey: listKey, tracks: tracks, bulk: bulk),
+            },
           ),
       ],
     );

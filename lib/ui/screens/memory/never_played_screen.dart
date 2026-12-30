@@ -44,7 +44,7 @@ class NeverPlayedScreen extends ConsumerWidget {
         appBar: SelectableAppBar(
           listKey: _key,
           tracks: shown,
-          normal: CcAppBar(compactTitle: true, title: l.memoryNeverPlayed),
+          normal: CcAppBar(contentWidth: CcDims.listWidth, compactTitle: true, title: l.memoryNeverPlayed),
         ),
         body: PageFrame.list(
           child: AsyncBody(

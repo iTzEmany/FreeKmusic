@@ -412,6 +412,7 @@ class _SmartPlaylistEditorState extends ConsumerState<SmartPlaylistEditor> {
       },
       child: Scaffold(
         appBar: CcAppBar(
+          contentWidth: CcDims.listWidth,
           title: widget.existing == null
               ? l.smartPlaylistNew
               : l.smartPlaylistEdit,

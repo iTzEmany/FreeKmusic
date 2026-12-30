@@ -197,7 +197,7 @@ class _AllTracksScreenState extends ConsumerState<AllTracksScreen> {
         appBar: SelectableAppBar(
           listKey: _selectionKey,
           tracks: shown,
-          normal: const CcAppBar(),
+          normal: const CcAppBar(contentWidth: PageFrame.maxWidth),
         ),
         body: PageFrame(child: LayoutBuilder(builder: (context, box) {
           final short = shortViewport(context, box.maxHeight);

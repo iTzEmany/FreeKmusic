@@ -15,7 +15,7 @@ class PodcastCategoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: CcAppBar(title: podcastGenreName(context.l10n, genre)),
+    appBar: CcAppBar(contentWidth: PageFrame.maxWidth, title: podcastGenreName(context.l10n, genre)),
     body: PageFrame(child: PodcastChartView(genreId: genre.id)),
   );
 }

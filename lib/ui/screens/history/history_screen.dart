@@ -226,6 +226,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final history = ref.watch(historyBlocksProvider);
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: PageFrame.maxWidth,
         title: l.historyTitle,
         actions: [
           IconButton(

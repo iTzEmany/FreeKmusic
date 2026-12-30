@@ -53,7 +53,7 @@ class SecondOpinionLogScreen extends ConsumerWidget {
     final log = ref.watch(secondOpinionJobProvider.select((s) => s.log));
     final time = DateFormat.Hm(Localizations.localeOf(context).toLanguageTag());
     return Scaffold(
-      appBar: CcAppBar(title: l.secondOpinionLogTitle),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: l.secondOpinionLogTitle),
       body: PageFrame.list(
         child: log.isEmpty
             ? EmptyState(

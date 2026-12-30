@@ -18,6 +18,14 @@ class PageFrame extends StatelessWidget {
   final bool _list;
   final double? heightFactor;
 
+  /// The side space a frame of [contentWidth] leaves in [width]: what a header above a framed body
+  /// takes to line up with it. [maxWidth] is the grid frame, any other width a centred column.
+  static double inset(double width, double contentWidth) {
+    if (contentWidth != maxWidth) return width > contentWidth ? (width - contentWidth) / 2 : 0;
+    if (width < CcDims.wideBreakpoint) return 0;
+    return (width > maxWidth ? (width - maxWidth) / 2 : 0) + (width >= maxWidth + 2 * CcDims.gap16 ? CcDims.gap16 : 0);
+  }
+
   @override
   Widget build(BuildContext context) => _list ? _listFrame() : _gridFrame();
 

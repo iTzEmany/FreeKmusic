@@ -105,7 +105,7 @@ class _HiddenTracksScreenState extends ConsumerState<HiddenTracksScreen> {
                   ],
                 ),
               )
-            : CcAppBar(compactTitle: true, title: l.hiddenTracksTitle),
+            : CcAppBar(contentWidth: CcDims.listWidth, compactTitle: true, title: l.hiddenTracksTitle),
         body: PageFrame.list(
           child: AsyncBody(
             value: hidden,

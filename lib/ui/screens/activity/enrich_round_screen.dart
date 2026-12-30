@@ -35,6 +35,7 @@ class EnrichRoundScreen extends ConsumerWidget {
     final extent = trackRowExtentOf(context, compact);
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: CcDims.listWidth,
         title: l.enrichRoundTitle,
         actions: [
           if (entry.failed || entry.stopped)

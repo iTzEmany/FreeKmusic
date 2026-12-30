@@ -84,7 +84,7 @@ class _RadioGenreScreenState extends ConsumerState<RadioGenreScreen> {
     }
     final genre = radioGenreProvider(key);
     return Scaffold(
-      appBar: CcAppBar(title: name),
+      appBar: CcAppBar(contentWidth: PageFrame.maxWidth, title: name),
       body: PageFrame(
         child: NotificationListener<ScrollMetricsNotification>(
           onNotification: (n) => _near(n.metrics, n.depth),

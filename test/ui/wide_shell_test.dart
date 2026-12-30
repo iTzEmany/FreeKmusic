@@ -93,8 +93,8 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('400 px on a computer: the dock has previous, next, queue and volume', (t) async {
-    final h = await _open(t, 400);
+  testWidgets('440 px on a computer: the dock has previous, next, queue and volume', (t) async {
+    final h = await _open(t, 440);
     for (final tip in ['Brano precedente', 'Brano successivo', 'Coda', 'Volume']) {
       expect(find.byTooltip(tip), findsOneWidget, reason: tip);
     }

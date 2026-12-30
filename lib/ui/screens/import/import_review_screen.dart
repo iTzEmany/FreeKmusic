@@ -60,6 +60,7 @@ class ImportReviewScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: CcDims.listWidth,
         title: l.csvImportReviewTitle,
         actions: [
           IconButton(

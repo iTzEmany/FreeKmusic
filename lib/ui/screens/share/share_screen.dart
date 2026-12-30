@@ -92,7 +92,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       ),
     ];
     return Scaffold(
-      appBar: CcAppBar(title: l.shareTitle),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: l.shareTitle),
       body: PageFrame.list(
         child: LayoutBuilder(
           builder: (context, box) {

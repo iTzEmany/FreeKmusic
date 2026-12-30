@@ -179,7 +179,7 @@ class _LibraryGenresScreenState extends ConsumerState<LibraryGenresScreen> {
     final genres = ref.watch(genreListProvider);
     final wide = MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint;
     return Scaffold(
-      appBar: CcAppBar(title: context.l10n.genresTitle),
+      appBar: CcAppBar(contentWidth: PageFrame.maxWidth, title: context.l10n.genresTitle),
       body: LayoutBuilder(
         builder: (context, box) {
           final list = genres.value ?? const <GenreCount>[];

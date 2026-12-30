@@ -45,6 +45,7 @@ class SuitableSongsScreen extends ConsumerWidget {
     ];
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: CcDims.listWidth,
         compactTitle: true,
         titleWidget: count == null
             ? Text(daylistSlotName(l, slot))

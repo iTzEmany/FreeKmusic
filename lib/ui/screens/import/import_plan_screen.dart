@@ -103,7 +103,7 @@ class _ImportPlanScreenState extends ConsumerState<ImportPlanScreen> {
     void openFix() => ShellNav.open<void>(context, widget.reviewPage(toFix.first.importId));
 
     return Scaffold(
-      appBar: CcAppBar(title: l.csvImportPlanTitle),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: l.csvImportPlanTitle),
       body: AsyncBody(
         value: found,
         onRetry: () => ref.invalidate(importItemsProvider(importId)),

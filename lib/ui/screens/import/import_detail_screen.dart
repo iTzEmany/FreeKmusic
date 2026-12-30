@@ -109,6 +109,7 @@ class _ImportDetailScreenState extends ConsumerState<ImportDetailScreen> {
     final finished = p != null && !unfinished && toChoose == 0;
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: CcDims.listWidth,
         titleWidget: Text(
           p?.name ?? '',
           maxLines: 1,

@@ -121,7 +121,7 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
     final valid = _valid;
     final sent = _sentUrl;
     return Scaffold(
-      appBar: CcAppBar(compactTitle: true, title: l.reportIssue),
+      appBar: CcAppBar(contentWidth: _kMaxWidth, compactTitle: true, title: l.reportIssue),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(

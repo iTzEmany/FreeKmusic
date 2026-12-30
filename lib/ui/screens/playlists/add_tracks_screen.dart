@@ -56,7 +56,7 @@ class _AddTracksScreenState extends ConsumerState<AddTracksScreen> {
         t.id,
     };
     return Scaffold(
-      appBar: CcAppBar(title: l.addSongs),
+      appBar: CcAppBar(contentWidth: CcDims.listWidth, title: l.addSongs),
       bottomNavigationBar: !picked.active
           ? null
           : SafeArea(

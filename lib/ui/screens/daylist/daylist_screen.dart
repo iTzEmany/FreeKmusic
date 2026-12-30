@@ -107,7 +107,7 @@ class _DaylistScreenState extends ConsumerState<DaylistScreen> {
       body = _empty(context, l.daylistSlotOffTitle(daylistSlotName(l, slot)), l.daylistSlotOffHelp);
     }
     return Scaffold(
-      appBar: CcAppBar(title: l.daylistTitle, actions: [_settingsButton(context)]),
+      appBar: CcAppBar(contentWidth: PageFrame.maxWidth, title: l.daylistTitle, actions: [_settingsButton(context)]),
       body: PageFrame(
         child: ListView(padding: EdgeInsets.zero.withDock(context), children: [body]),
       ),

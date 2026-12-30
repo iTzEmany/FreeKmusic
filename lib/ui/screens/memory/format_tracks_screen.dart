@@ -72,7 +72,7 @@ class _FormatTracksScreenState extends ConsumerState<FormatTracksScreen> {
         appBar: SelectableAppBar(
           listKey: key,
           tracks: shown,
-          normal: CcAppBar(compactTitle: true, title: title),
+          normal: CcAppBar(contentWidth: CcDims.listWidth, compactTitle: true, title: title),
         ),
         body: PageFrame.list(
           child: AsyncBody(

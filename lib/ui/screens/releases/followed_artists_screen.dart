@@ -128,6 +128,7 @@ class _FollowedArtistsScreenState extends ConsumerState<FollowedArtistsScreen> {
     ];
     return Scaffold(
       appBar: CcAppBar(
+        contentWidth: CcDims.listWidth,
         title: l.releasesFollowedLibrary,
         actions: [
           // The page is also the way to «Controlla ora» when the shelf is hidden.
