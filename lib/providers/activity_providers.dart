@@ -15,6 +15,7 @@ import 'radio_providers.dart' show radioCheckingProvider;
 import 'releases_providers.dart' show manualReleaseCheckProvider;
 import 'second_opinion_providers.dart';
 import 'share_hub.dart';
+import 'traits_providers.dart';
 import 'youtube_providers.dart';
 import 'yt_dlp_update_providers.dart';
 import '../services/import/playlist_import_service.dart';
@@ -164,6 +165,7 @@ ActivityState buildActivity({
   double? ytDlp,
   EnrichBackgroundProgress? enrichBackground,
   bool offline = false,
+  CleanupProgress? measure,
 }) {
   final running = <ActivityItem>[];
   final completed = <ActivityItem>[];
@@ -231,6 +233,18 @@ ActivityState buildActivity({
   }
   if (offline) {
     running.add(const ActivityItem(kind: ActivityKind.offline, key: 'offline', name: null));
+  }
+  if (measure != null) {
+    running.add(
+      ActivityItem(
+        kind: ActivityKind.measure,
+        key: 'measure',
+        name: null,
+        done: measure.done,
+        total: measure.total,
+        progress: measure.total == 0 ? null : measure.done / measure.total,
+      ),
+    );
   }
   if (ytDlp != null) {
     running.add(ActivityItem(
@@ -334,6 +348,9 @@ final activityProvider = Provider<ActivityState>((ref) {
     podcastRefresh: ref.watch(podcastRefreshingProvider),
     radio: ref.watch(radioCheckingProvider),
     offline: ref.watch(offlineFetchingProvider),
+    measure: ref.watch(traitsRunnerProvider.select((s) => s.running))
+        ? ref.watch(measureProgressProvider.select((p) => p.value == null ? null : CleanupProgress(p.value!.done, p.value!.total)))
+        : null,
     ytDlp: ref.watch(ytDlpUpdateProvider.select(
         (s) => s.phase == YtDlpUpdatePhase.working ? s.progress : null)),
     secondOpinion: ref.watch(

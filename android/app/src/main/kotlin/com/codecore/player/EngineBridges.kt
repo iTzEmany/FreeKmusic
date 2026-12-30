@@ -28,6 +28,7 @@ class EngineBridges : FlutterPlugin {
         SaveFileBridge.register(messenger)
         StorageBridge.register(ctx, messenger)
         NetworkBridge.register(messenger, ctx)
+        PowerBridge.register(messenger, ctx)
         VolumeBridge.register(messenger, ctx)
         NotifyBridge.register(messenger, ctx)
         LinkBridge.register(messenger, ctx)
@@ -52,6 +53,7 @@ class EngineBridges : FlutterPlugin {
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         // Nothing may keep pushing to the engine that is going away.
         NetworkBridge.unregister()
+        PowerBridge.unregister()
         audio?.close()
         audio = null
         ShareBridge.channel = null

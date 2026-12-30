@@ -24,10 +24,13 @@ Il controllo `scripts/check_forks.sh` fallisce se un file diverso dalla base non
 ## Funzioni aggiunte (fase 249: barre di frequenza)
 - `rust/src/api/spectrum.rs`, `lib/src/rust/api/spectrum.dart`: livelli per banda nel tempo (FFT scritta a mano) e binding Dart.
 
+## Funzioni aggiunte (fase 281: misura di ritmo, intensità e lingua)
+- `rust/src/api/traits.rs`, `lib/src/rust/api/traits.dart`: `measure` (BPM e intensità, decodifica comune con `spectrum.rs`) e `languages` (dipendenza `whatlang`).
+
 ## Tolto rispetto alla base
 - `example/`, `test/`, `test_driver/`: non servono nella copia.
 
 ## Come riallineare a un aggiornamento
-1. Copiare la nuova versione da `~/.pub-cache/hosted/pub.dev/metadata_god-<versione>` sopra questa cartella, tenendo `rust/src/api/{fingerprint,ids,spectrum}.rs`, `rust/tests/` e questo file.
+1. Copiare la nuova versione da `~/.pub-cache/hosted/pub.dev/metadata_god-<versione>` sopra questa cartella, tenendo `rust/src/api/{fingerprint,ids,spectrum,traits}.rs`, `rust/tests/` e questo file.
 2. Rifare le patch sopra (le due in `docs/patches/`, le dipendenze Rust, i moduli in `mod.rs`/`api.rs`), rigenerare con flutter_rust_bridge.
 3. Aggiornare la riga `Base:` e lanciare `bash scripts/check_forks.sh`. Se upstream ha già la patch Gradle 9, toglierla da qui.

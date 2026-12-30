@@ -16382,6 +16382,939 @@ class GenreRulesCompanion extends UpdateCompanion<GenreRule> {
   }
 }
 
+class $TrackTraitsTableTable extends TrackTraitsTable
+    with TableInfo<$TrackTraitsTableTable, TrackTraitsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrackTraitsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<int> trackId = GeneratedColumn<int>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracks (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _bpmMeta = const VerificationMeta('bpm');
+  @override
+  late final GeneratedColumn<double> bpm = GeneratedColumn<double>(
+    'bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _intensityMeta = const VerificationMeta(
+    'intensity',
+  );
+  @override
+  late final GeneratedColumn<double> intensity = GeneratedColumn<double>(
+    'intensity',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _measuredSizeMeta = const VerificationMeta(
+    'measuredSize',
+  );
+  @override
+  late final GeneratedColumn<int> measuredSize = GeneratedColumn<int>(
+    'measured_size',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _measuredMtimeMeta = const VerificationMeta(
+    'measuredMtime',
+  );
+  @override
+  late final GeneratedColumn<int> measuredMtime = GeneratedColumn<int>(
+    'measured_mtime',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _measureVersionMeta = const VerificationMeta(
+    'measureVersion',
+  );
+  @override
+  late final GeneratedColumn<int> measureVersion = GeneratedColumn<int>(
+    'measure_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _measureErrorMeta = const VerificationMeta(
+    'measureError',
+  );
+  @override
+  late final GeneratedColumn<String> measureError = GeneratedColumn<String>(
+    'measure_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _langMeta = const VerificationMeta('lang');
+  @override
+  late final GeneratedColumn<String> lang = GeneratedColumn<String>(
+    'lang',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lang2Meta = const VerificationMeta('lang2');
+  @override
+  late final GeneratedColumn<String> lang2 = GeneratedColumn<String>(
+    'lang2',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _textVersionMeta = const VerificationMeta(
+    'textVersion',
+  );
+  @override
+  late final GeneratedColumn<int> textVersion = GeneratedColumn<int>(
+    'text_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _myBpmMeta = const VerificationMeta('myBpm');
+  @override
+  late final GeneratedColumn<double> myBpm = GeneratedColumn<double>(
+    'my_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _myLevelMeta = const VerificationMeta(
+    'myLevel',
+  );
+  @override
+  late final GeneratedColumn<int> myLevel = GeneratedColumn<int>(
+    'my_level',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _myVoiceMeta = const VerificationMeta(
+    'myVoice',
+  );
+  @override
+  late final GeneratedColumn<int> myVoice = GeneratedColumn<int>(
+    'my_voice',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _myLangMeta = const VerificationMeta('myLang');
+  @override
+  late final GeneratedColumn<String> myLang = GeneratedColumn<String>(
+    'my_lang',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _myLang2Meta = const VerificationMeta(
+    'myLang2',
+  );
+  @override
+  late final GeneratedColumn<String> myLang2 = GeneratedColumn<String>(
+    'my_lang2',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _myUpdatedAtMeta = const VerificationMeta(
+    'myUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> myUpdatedAt = GeneratedColumn<int>(
+    'my_updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    trackId,
+    bpm,
+    intensity,
+    measuredSize,
+    measuredMtime,
+    measureVersion,
+    measureError,
+    lang,
+    lang2,
+    textVersion,
+    myBpm,
+    myLevel,
+    myVoice,
+    myLang,
+    myLang2,
+    myUpdatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'track_traits';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrackTraitsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    }
+    if (data.containsKey('bpm')) {
+      context.handle(
+        _bpmMeta,
+        bpm.isAcceptableOrUnknown(data['bpm']!, _bpmMeta),
+      );
+    }
+    if (data.containsKey('intensity')) {
+      context.handle(
+        _intensityMeta,
+        intensity.isAcceptableOrUnknown(data['intensity']!, _intensityMeta),
+      );
+    }
+    if (data.containsKey('measured_size')) {
+      context.handle(
+        _measuredSizeMeta,
+        measuredSize.isAcceptableOrUnknown(
+          data['measured_size']!,
+          _measuredSizeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('measured_mtime')) {
+      context.handle(
+        _measuredMtimeMeta,
+        measuredMtime.isAcceptableOrUnknown(
+          data['measured_mtime']!,
+          _measuredMtimeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('measure_version')) {
+      context.handle(
+        _measureVersionMeta,
+        measureVersion.isAcceptableOrUnknown(
+          data['measure_version']!,
+          _measureVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('measure_error')) {
+      context.handle(
+        _measureErrorMeta,
+        measureError.isAcceptableOrUnknown(
+          data['measure_error']!,
+          _measureErrorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lang')) {
+      context.handle(
+        _langMeta,
+        lang.isAcceptableOrUnknown(data['lang']!, _langMeta),
+      );
+    }
+    if (data.containsKey('lang2')) {
+      context.handle(
+        _lang2Meta,
+        lang2.isAcceptableOrUnknown(data['lang2']!, _lang2Meta),
+      );
+    }
+    if (data.containsKey('text_version')) {
+      context.handle(
+        _textVersionMeta,
+        textVersion.isAcceptableOrUnknown(
+          data['text_version']!,
+          _textVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('my_bpm')) {
+      context.handle(
+        _myBpmMeta,
+        myBpm.isAcceptableOrUnknown(data['my_bpm']!, _myBpmMeta),
+      );
+    }
+    if (data.containsKey('my_level')) {
+      context.handle(
+        _myLevelMeta,
+        myLevel.isAcceptableOrUnknown(data['my_level']!, _myLevelMeta),
+      );
+    }
+    if (data.containsKey('my_voice')) {
+      context.handle(
+        _myVoiceMeta,
+        myVoice.isAcceptableOrUnknown(data['my_voice']!, _myVoiceMeta),
+      );
+    }
+    if (data.containsKey('my_lang')) {
+      context.handle(
+        _myLangMeta,
+        myLang.isAcceptableOrUnknown(data['my_lang']!, _myLangMeta),
+      );
+    }
+    if (data.containsKey('my_lang2')) {
+      context.handle(
+        _myLang2Meta,
+        myLang2.isAcceptableOrUnknown(data['my_lang2']!, _myLang2Meta),
+      );
+    }
+    if (data.containsKey('my_updated_at')) {
+      context.handle(
+        _myUpdatedAtMeta,
+        myUpdatedAt.isAcceptableOrUnknown(
+          data['my_updated_at']!,
+          _myUpdatedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {trackId};
+  @override
+  TrackTraitsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrackTraitsRow(
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}track_id'],
+      )!,
+      bpm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}bpm'],
+      ),
+      intensity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}intensity'],
+      ),
+      measuredSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}measured_size'],
+      ),
+      measuredMtime: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}measured_mtime'],
+      ),
+      measureVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}measure_version'],
+      ),
+      measureError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}measure_error'],
+      ),
+      lang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lang'],
+      ),
+      lang2: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lang2'],
+      ),
+      textVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}text_version'],
+      )!,
+      myBpm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}my_bpm'],
+      ),
+      myLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}my_level'],
+      ),
+      myVoice: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}my_voice'],
+      ),
+      myLang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_lang'],
+      ),
+      myLang2: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_lang2'],
+      ),
+      myUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}my_updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $TrackTraitsTableTable createAlias(String alias) {
+    return $TrackTraitsTableTable(attachedDatabase, alias);
+  }
+}
+
+class TrackTraitsRow extends DataClass implements Insertable<TrackTraitsRow> {
+  final int trackId;
+
+  /// Measure (the measuring service only). [intensity] 0-100, raw.
+  final double? bpm;
+  final double? intensity;
+
+  /// Size and mtime of the file that was measured: different from the track's = to measure again.
+  final int? measuredSize;
+  final int? measuredMtime;
+  final int? measureVersion;
+
+  /// Null = measured.
+  final String? measureError;
+
+  /// Text (the language refresh only): ISO 639-1. [textVersion] 0 = to compute again, -1 = being computed.
+  final String? lang;
+  final String? lang2;
+  final int textVersion;
+
+  /// By hand (the user's corrections, restore and sync only). [myLevel] 0-2, [myVoice] 0 instrumental, 1 sung.
+  final double? myBpm;
+  final int? myLevel;
+  final int? myVoice;
+  final String? myLang;
+  final String? myLang2;
+  final int? myUpdatedAt;
+  const TrackTraitsRow({
+    required this.trackId,
+    this.bpm,
+    this.intensity,
+    this.measuredSize,
+    this.measuredMtime,
+    this.measureVersion,
+    this.measureError,
+    this.lang,
+    this.lang2,
+    required this.textVersion,
+    this.myBpm,
+    this.myLevel,
+    this.myVoice,
+    this.myLang,
+    this.myLang2,
+    this.myUpdatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['track_id'] = Variable<int>(trackId);
+    if (!nullToAbsent || bpm != null) {
+      map['bpm'] = Variable<double>(bpm);
+    }
+    if (!nullToAbsent || intensity != null) {
+      map['intensity'] = Variable<double>(intensity);
+    }
+    if (!nullToAbsent || measuredSize != null) {
+      map['measured_size'] = Variable<int>(measuredSize);
+    }
+    if (!nullToAbsent || measuredMtime != null) {
+      map['measured_mtime'] = Variable<int>(measuredMtime);
+    }
+    if (!nullToAbsent || measureVersion != null) {
+      map['measure_version'] = Variable<int>(measureVersion);
+    }
+    if (!nullToAbsent || measureError != null) {
+      map['measure_error'] = Variable<String>(measureError);
+    }
+    if (!nullToAbsent || lang != null) {
+      map['lang'] = Variable<String>(lang);
+    }
+    if (!nullToAbsent || lang2 != null) {
+      map['lang2'] = Variable<String>(lang2);
+    }
+    map['text_version'] = Variable<int>(textVersion);
+    if (!nullToAbsent || myBpm != null) {
+      map['my_bpm'] = Variable<double>(myBpm);
+    }
+    if (!nullToAbsent || myLevel != null) {
+      map['my_level'] = Variable<int>(myLevel);
+    }
+    if (!nullToAbsent || myVoice != null) {
+      map['my_voice'] = Variable<int>(myVoice);
+    }
+    if (!nullToAbsent || myLang != null) {
+      map['my_lang'] = Variable<String>(myLang);
+    }
+    if (!nullToAbsent || myLang2 != null) {
+      map['my_lang2'] = Variable<String>(myLang2);
+    }
+    if (!nullToAbsent || myUpdatedAt != null) {
+      map['my_updated_at'] = Variable<int>(myUpdatedAt);
+    }
+    return map;
+  }
+
+  TrackTraitsTableCompanion toCompanion(bool nullToAbsent) {
+    return TrackTraitsTableCompanion(
+      trackId: Value(trackId),
+      bpm: bpm == null && nullToAbsent ? const Value.absent() : Value(bpm),
+      intensity: intensity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intensity),
+      measuredSize: measuredSize == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measuredSize),
+      measuredMtime: measuredMtime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measuredMtime),
+      measureVersion: measureVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measureVersion),
+      measureError: measureError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measureError),
+      lang: lang == null && nullToAbsent ? const Value.absent() : Value(lang),
+      lang2: lang2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lang2),
+      textVersion: Value(textVersion),
+      myBpm: myBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myBpm),
+      myLevel: myLevel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myLevel),
+      myVoice: myVoice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myVoice),
+      myLang: myLang == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myLang),
+      myLang2: myLang2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myLang2),
+      myUpdatedAt: myUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myUpdatedAt),
+    );
+  }
+
+  factory TrackTraitsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrackTraitsRow(
+      trackId: serializer.fromJson<int>(json['trackId']),
+      bpm: serializer.fromJson<double?>(json['bpm']),
+      intensity: serializer.fromJson<double?>(json['intensity']),
+      measuredSize: serializer.fromJson<int?>(json['measuredSize']),
+      measuredMtime: serializer.fromJson<int?>(json['measuredMtime']),
+      measureVersion: serializer.fromJson<int?>(json['measureVersion']),
+      measureError: serializer.fromJson<String?>(json['measureError']),
+      lang: serializer.fromJson<String?>(json['lang']),
+      lang2: serializer.fromJson<String?>(json['lang2']),
+      textVersion: serializer.fromJson<int>(json['textVersion']),
+      myBpm: serializer.fromJson<double?>(json['myBpm']),
+      myLevel: serializer.fromJson<int?>(json['myLevel']),
+      myVoice: serializer.fromJson<int?>(json['myVoice']),
+      myLang: serializer.fromJson<String?>(json['myLang']),
+      myLang2: serializer.fromJson<String?>(json['myLang2']),
+      myUpdatedAt: serializer.fromJson<int?>(json['myUpdatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'trackId': serializer.toJson<int>(trackId),
+      'bpm': serializer.toJson<double?>(bpm),
+      'intensity': serializer.toJson<double?>(intensity),
+      'measuredSize': serializer.toJson<int?>(measuredSize),
+      'measuredMtime': serializer.toJson<int?>(measuredMtime),
+      'measureVersion': serializer.toJson<int?>(measureVersion),
+      'measureError': serializer.toJson<String?>(measureError),
+      'lang': serializer.toJson<String?>(lang),
+      'lang2': serializer.toJson<String?>(lang2),
+      'textVersion': serializer.toJson<int>(textVersion),
+      'myBpm': serializer.toJson<double?>(myBpm),
+      'myLevel': serializer.toJson<int?>(myLevel),
+      'myVoice': serializer.toJson<int?>(myVoice),
+      'myLang': serializer.toJson<String?>(myLang),
+      'myLang2': serializer.toJson<String?>(myLang2),
+      'myUpdatedAt': serializer.toJson<int?>(myUpdatedAt),
+    };
+  }
+
+  TrackTraitsRow copyWith({
+    int? trackId,
+    Value<double?> bpm = const Value.absent(),
+    Value<double?> intensity = const Value.absent(),
+    Value<int?> measuredSize = const Value.absent(),
+    Value<int?> measuredMtime = const Value.absent(),
+    Value<int?> measureVersion = const Value.absent(),
+    Value<String?> measureError = const Value.absent(),
+    Value<String?> lang = const Value.absent(),
+    Value<String?> lang2 = const Value.absent(),
+    int? textVersion,
+    Value<double?> myBpm = const Value.absent(),
+    Value<int?> myLevel = const Value.absent(),
+    Value<int?> myVoice = const Value.absent(),
+    Value<String?> myLang = const Value.absent(),
+    Value<String?> myLang2 = const Value.absent(),
+    Value<int?> myUpdatedAt = const Value.absent(),
+  }) => TrackTraitsRow(
+    trackId: trackId ?? this.trackId,
+    bpm: bpm.present ? bpm.value : this.bpm,
+    intensity: intensity.present ? intensity.value : this.intensity,
+    measuredSize: measuredSize.present ? measuredSize.value : this.measuredSize,
+    measuredMtime: measuredMtime.present
+        ? measuredMtime.value
+        : this.measuredMtime,
+    measureVersion: measureVersion.present
+        ? measureVersion.value
+        : this.measureVersion,
+    measureError: measureError.present ? measureError.value : this.measureError,
+    lang: lang.present ? lang.value : this.lang,
+    lang2: lang2.present ? lang2.value : this.lang2,
+    textVersion: textVersion ?? this.textVersion,
+    myBpm: myBpm.present ? myBpm.value : this.myBpm,
+    myLevel: myLevel.present ? myLevel.value : this.myLevel,
+    myVoice: myVoice.present ? myVoice.value : this.myVoice,
+    myLang: myLang.present ? myLang.value : this.myLang,
+    myLang2: myLang2.present ? myLang2.value : this.myLang2,
+    myUpdatedAt: myUpdatedAt.present ? myUpdatedAt.value : this.myUpdatedAt,
+  );
+  TrackTraitsRow copyWithCompanion(TrackTraitsTableCompanion data) {
+    return TrackTraitsRow(
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+      bpm: data.bpm.present ? data.bpm.value : this.bpm,
+      intensity: data.intensity.present ? data.intensity.value : this.intensity,
+      measuredSize: data.measuredSize.present
+          ? data.measuredSize.value
+          : this.measuredSize,
+      measuredMtime: data.measuredMtime.present
+          ? data.measuredMtime.value
+          : this.measuredMtime,
+      measureVersion: data.measureVersion.present
+          ? data.measureVersion.value
+          : this.measureVersion,
+      measureError: data.measureError.present
+          ? data.measureError.value
+          : this.measureError,
+      lang: data.lang.present ? data.lang.value : this.lang,
+      lang2: data.lang2.present ? data.lang2.value : this.lang2,
+      textVersion: data.textVersion.present
+          ? data.textVersion.value
+          : this.textVersion,
+      myBpm: data.myBpm.present ? data.myBpm.value : this.myBpm,
+      myLevel: data.myLevel.present ? data.myLevel.value : this.myLevel,
+      myVoice: data.myVoice.present ? data.myVoice.value : this.myVoice,
+      myLang: data.myLang.present ? data.myLang.value : this.myLang,
+      myLang2: data.myLang2.present ? data.myLang2.value : this.myLang2,
+      myUpdatedAt: data.myUpdatedAt.present
+          ? data.myUpdatedAt.value
+          : this.myUpdatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackTraitsRow(')
+          ..write('trackId: $trackId, ')
+          ..write('bpm: $bpm, ')
+          ..write('intensity: $intensity, ')
+          ..write('measuredSize: $measuredSize, ')
+          ..write('measuredMtime: $measuredMtime, ')
+          ..write('measureVersion: $measureVersion, ')
+          ..write('measureError: $measureError, ')
+          ..write('lang: $lang, ')
+          ..write('lang2: $lang2, ')
+          ..write('textVersion: $textVersion, ')
+          ..write('myBpm: $myBpm, ')
+          ..write('myLevel: $myLevel, ')
+          ..write('myVoice: $myVoice, ')
+          ..write('myLang: $myLang, ')
+          ..write('myLang2: $myLang2, ')
+          ..write('myUpdatedAt: $myUpdatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    trackId,
+    bpm,
+    intensity,
+    measuredSize,
+    measuredMtime,
+    measureVersion,
+    measureError,
+    lang,
+    lang2,
+    textVersion,
+    myBpm,
+    myLevel,
+    myVoice,
+    myLang,
+    myLang2,
+    myUpdatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrackTraitsRow &&
+          other.trackId == this.trackId &&
+          other.bpm == this.bpm &&
+          other.intensity == this.intensity &&
+          other.measuredSize == this.measuredSize &&
+          other.measuredMtime == this.measuredMtime &&
+          other.measureVersion == this.measureVersion &&
+          other.measureError == this.measureError &&
+          other.lang == this.lang &&
+          other.lang2 == this.lang2 &&
+          other.textVersion == this.textVersion &&
+          other.myBpm == this.myBpm &&
+          other.myLevel == this.myLevel &&
+          other.myVoice == this.myVoice &&
+          other.myLang == this.myLang &&
+          other.myLang2 == this.myLang2 &&
+          other.myUpdatedAt == this.myUpdatedAt);
+}
+
+class TrackTraitsTableCompanion extends UpdateCompanion<TrackTraitsRow> {
+  final Value<int> trackId;
+  final Value<double?> bpm;
+  final Value<double?> intensity;
+  final Value<int?> measuredSize;
+  final Value<int?> measuredMtime;
+  final Value<int?> measureVersion;
+  final Value<String?> measureError;
+  final Value<String?> lang;
+  final Value<String?> lang2;
+  final Value<int> textVersion;
+  final Value<double?> myBpm;
+  final Value<int?> myLevel;
+  final Value<int?> myVoice;
+  final Value<String?> myLang;
+  final Value<String?> myLang2;
+  final Value<int?> myUpdatedAt;
+  const TrackTraitsTableCompanion({
+    this.trackId = const Value.absent(),
+    this.bpm = const Value.absent(),
+    this.intensity = const Value.absent(),
+    this.measuredSize = const Value.absent(),
+    this.measuredMtime = const Value.absent(),
+    this.measureVersion = const Value.absent(),
+    this.measureError = const Value.absent(),
+    this.lang = const Value.absent(),
+    this.lang2 = const Value.absent(),
+    this.textVersion = const Value.absent(),
+    this.myBpm = const Value.absent(),
+    this.myLevel = const Value.absent(),
+    this.myVoice = const Value.absent(),
+    this.myLang = const Value.absent(),
+    this.myLang2 = const Value.absent(),
+    this.myUpdatedAt = const Value.absent(),
+  });
+  TrackTraitsTableCompanion.insert({
+    this.trackId = const Value.absent(),
+    this.bpm = const Value.absent(),
+    this.intensity = const Value.absent(),
+    this.measuredSize = const Value.absent(),
+    this.measuredMtime = const Value.absent(),
+    this.measureVersion = const Value.absent(),
+    this.measureError = const Value.absent(),
+    this.lang = const Value.absent(),
+    this.lang2 = const Value.absent(),
+    this.textVersion = const Value.absent(),
+    this.myBpm = const Value.absent(),
+    this.myLevel = const Value.absent(),
+    this.myVoice = const Value.absent(),
+    this.myLang = const Value.absent(),
+    this.myLang2 = const Value.absent(),
+    this.myUpdatedAt = const Value.absent(),
+  });
+  static Insertable<TrackTraitsRow> custom({
+    Expression<int>? trackId,
+    Expression<double>? bpm,
+    Expression<double>? intensity,
+    Expression<int>? measuredSize,
+    Expression<int>? measuredMtime,
+    Expression<int>? measureVersion,
+    Expression<String>? measureError,
+    Expression<String>? lang,
+    Expression<String>? lang2,
+    Expression<int>? textVersion,
+    Expression<double>? myBpm,
+    Expression<int>? myLevel,
+    Expression<int>? myVoice,
+    Expression<String>? myLang,
+    Expression<String>? myLang2,
+    Expression<int>? myUpdatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (trackId != null) 'track_id': trackId,
+      if (bpm != null) 'bpm': bpm,
+      if (intensity != null) 'intensity': intensity,
+      if (measuredSize != null) 'measured_size': measuredSize,
+      if (measuredMtime != null) 'measured_mtime': measuredMtime,
+      if (measureVersion != null) 'measure_version': measureVersion,
+      if (measureError != null) 'measure_error': measureError,
+      if (lang != null) 'lang': lang,
+      if (lang2 != null) 'lang2': lang2,
+      if (textVersion != null) 'text_version': textVersion,
+      if (myBpm != null) 'my_bpm': myBpm,
+      if (myLevel != null) 'my_level': myLevel,
+      if (myVoice != null) 'my_voice': myVoice,
+      if (myLang != null) 'my_lang': myLang,
+      if (myLang2 != null) 'my_lang2': myLang2,
+      if (myUpdatedAt != null) 'my_updated_at': myUpdatedAt,
+    });
+  }
+
+  TrackTraitsTableCompanion copyWith({
+    Value<int>? trackId,
+    Value<double?>? bpm,
+    Value<double?>? intensity,
+    Value<int?>? measuredSize,
+    Value<int?>? measuredMtime,
+    Value<int?>? measureVersion,
+    Value<String?>? measureError,
+    Value<String?>? lang,
+    Value<String?>? lang2,
+    Value<int>? textVersion,
+    Value<double?>? myBpm,
+    Value<int?>? myLevel,
+    Value<int?>? myVoice,
+    Value<String?>? myLang,
+    Value<String?>? myLang2,
+    Value<int?>? myUpdatedAt,
+  }) {
+    return TrackTraitsTableCompanion(
+      trackId: trackId ?? this.trackId,
+      bpm: bpm ?? this.bpm,
+      intensity: intensity ?? this.intensity,
+      measuredSize: measuredSize ?? this.measuredSize,
+      measuredMtime: measuredMtime ?? this.measuredMtime,
+      measureVersion: measureVersion ?? this.measureVersion,
+      measureError: measureError ?? this.measureError,
+      lang: lang ?? this.lang,
+      lang2: lang2 ?? this.lang2,
+      textVersion: textVersion ?? this.textVersion,
+      myBpm: myBpm ?? this.myBpm,
+      myLevel: myLevel ?? this.myLevel,
+      myVoice: myVoice ?? this.myVoice,
+      myLang: myLang ?? this.myLang,
+      myLang2: myLang2 ?? this.myLang2,
+      myUpdatedAt: myUpdatedAt ?? this.myUpdatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (trackId.present) {
+      map['track_id'] = Variable<int>(trackId.value);
+    }
+    if (bpm.present) {
+      map['bpm'] = Variable<double>(bpm.value);
+    }
+    if (intensity.present) {
+      map['intensity'] = Variable<double>(intensity.value);
+    }
+    if (measuredSize.present) {
+      map['measured_size'] = Variable<int>(measuredSize.value);
+    }
+    if (measuredMtime.present) {
+      map['measured_mtime'] = Variable<int>(measuredMtime.value);
+    }
+    if (measureVersion.present) {
+      map['measure_version'] = Variable<int>(measureVersion.value);
+    }
+    if (measureError.present) {
+      map['measure_error'] = Variable<String>(measureError.value);
+    }
+    if (lang.present) {
+      map['lang'] = Variable<String>(lang.value);
+    }
+    if (lang2.present) {
+      map['lang2'] = Variable<String>(lang2.value);
+    }
+    if (textVersion.present) {
+      map['text_version'] = Variable<int>(textVersion.value);
+    }
+    if (myBpm.present) {
+      map['my_bpm'] = Variable<double>(myBpm.value);
+    }
+    if (myLevel.present) {
+      map['my_level'] = Variable<int>(myLevel.value);
+    }
+    if (myVoice.present) {
+      map['my_voice'] = Variable<int>(myVoice.value);
+    }
+    if (myLang.present) {
+      map['my_lang'] = Variable<String>(myLang.value);
+    }
+    if (myLang2.present) {
+      map['my_lang2'] = Variable<String>(myLang2.value);
+    }
+    if (myUpdatedAt.present) {
+      map['my_updated_at'] = Variable<int>(myUpdatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackTraitsTableCompanion(')
+          ..write('trackId: $trackId, ')
+          ..write('bpm: $bpm, ')
+          ..write('intensity: $intensity, ')
+          ..write('measuredSize: $measuredSize, ')
+          ..write('measuredMtime: $measuredMtime, ')
+          ..write('measureVersion: $measureVersion, ')
+          ..write('measureError: $measureError, ')
+          ..write('lang: $lang, ')
+          ..write('lang2: $lang2, ')
+          ..write('textVersion: $textVersion, ')
+          ..write('myBpm: $myBpm, ')
+          ..write('myLevel: $myLevel, ')
+          ..write('myVoice: $myVoice, ')
+          ..write('myLang: $myLang, ')
+          ..write('myLang2: $myLang2, ')
+          ..write('myUpdatedAt: $myUpdatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -16431,6 +17364,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GenrePicksTable genrePicks = $GenrePicksTable(this);
   late final $GenreLabelsTable genreLabels = $GenreLabelsTable(this);
   late final $GenreRulesTable genreRules = $GenreRulesTable(this);
+  late final $TrackTraitsTableTable trackTraitsTable = $TrackTraitsTableTable(
+    this,
+  );
   late final Index tracksAlbumKey = Index(
     'tracks_album_key',
     'CREATE INDEX tracks_album_key ON tracks (album_key)',
@@ -16556,6 +17492,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     genrePicks,
     genreLabels,
     genreRules,
+    trackTraitsTable,
     tracksAlbumKey,
     tracksArtist,
     tracksFavorite,
@@ -16699,6 +17636,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('genre_picks', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tracks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('track_traits', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -16994,6 +17938,26 @@ final class $$TracksTableReferences
     ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_genrePicksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TrackTraitsTableTable, List<TrackTraitsRow>>
+  _trackTraitsTableRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.trackTraitsTable,
+    aliasName: 'tracks__id__track_traits__track_id',
+  );
+
+  $$TrackTraitsTableTableProcessedTableManager get trackTraitsTableRefs {
+    final manager = $$TrackTraitsTableTableTableManager(
+      $_db,
+      $_db.trackTraitsTable,
+    ).filter((f) => f.trackId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _trackTraitsTableRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -17495,6 +18459,31 @@ class $$TracksTableFilterComposer
           }) => $$GenrePicksTableFilterComposer(
             $db: $db,
             $table: $db.genrePicks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> trackTraitsTableRefs(
+    Expression<bool> Function($$TrackTraitsTableTableFilterComposer f) f,
+  ) {
+    final $$TrackTraitsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.trackTraitsTable,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackTraitsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.trackTraitsTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -18212,6 +19201,31 @@ class $$TracksTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> trackTraitsTableRefs<T extends Object>(
+    Expression<T> Function($$TrackTraitsTableTableAnnotationComposer a) f,
+  ) {
+    final $$TrackTraitsTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.trackTraitsTable,
+      getReferencedColumn: (t) => t.trackId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackTraitsTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trackTraitsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TracksTableTableManager
@@ -18238,6 +19252,7 @@ class $$TracksTableTableManager
             bool deviceTracksRefs,
             bool trackUserMarksRefs,
             bool genrePicksRefs,
+            bool trackTraitsTableRefs,
           })
         > {
   $$TracksTableTableManager(_$AppDatabase db, $TracksTable table)
@@ -18475,6 +19490,7 @@ class $$TracksTableTableManager
                 deviceTracksRefs = false,
                 trackUserMarksRefs = false,
                 genrePicksRefs = false,
+                trackTraitsTableRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -18489,6 +19505,7 @@ class $$TracksTableTableManager
                     if (deviceTracksRefs) db.deviceTracks,
                     if (trackUserMarksRefs) db.trackUserMarks,
                     if (genrePicksRefs) db.genrePicks,
+                    if (trackTraitsTableRefs) db.trackTraitsTable,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -18689,6 +19706,26 @@ class $$TracksTableTableManager
                           referencedColumn: 'track_id',
                           typedResults: items,
                         ),
+                      if (trackTraitsTableRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Track,
+                          $TracksTable,
+                          TrackTraitsRow,
+                          $TrackTraitsTableTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TracksTableReferences
+                              ._trackTraitsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TracksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).trackTraitsTableRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'track_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -18720,6 +19757,7 @@ typedef $$TracksTableProcessedTableManager =
         bool deviceTracksRefs,
         bool trackUserMarksRefs,
         bool genrePicksRefs,
+        bool trackTraitsTableRefs,
       })
     >;
 typedef $$FoldersTableCreateCompanionBuilder = FoldersCompanion Function({
@@ -28440,6 +29478,543 @@ typedef $$GenreRulesTableProcessedTableManager =
       GenreRule,
       PrefetchHooks Function()
     >;
+typedef $$TrackTraitsTableTableCreateCompanionBuilder =
+    TrackTraitsTableCompanion Function({
+      Value<int> trackId,
+      Value<double?> bpm,
+      Value<double?> intensity,
+      Value<int?> measuredSize,
+      Value<int?> measuredMtime,
+      Value<int?> measureVersion,
+      Value<String?> measureError,
+      Value<String?> lang,
+      Value<String?> lang2,
+      Value<int> textVersion,
+      Value<double?> myBpm,
+      Value<int?> myLevel,
+      Value<int?> myVoice,
+      Value<String?> myLang,
+      Value<String?> myLang2,
+      Value<int?> myUpdatedAt,
+    });
+typedef $$TrackTraitsTableTableUpdateCompanionBuilder =
+    TrackTraitsTableCompanion Function({
+      Value<int> trackId,
+      Value<double?> bpm,
+      Value<double?> intensity,
+      Value<int?> measuredSize,
+      Value<int?> measuredMtime,
+      Value<int?> measureVersion,
+      Value<String?> measureError,
+      Value<String?> lang,
+      Value<String?> lang2,
+      Value<int> textVersion,
+      Value<double?> myBpm,
+      Value<int?> myLevel,
+      Value<int?> myVoice,
+      Value<String?> myLang,
+      Value<String?> myLang2,
+      Value<int?> myUpdatedAt,
+    });
+
+final class $$TrackTraitsTableTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $TrackTraitsTableTable, TrackTraitsRow> {
+  $$TrackTraitsTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TracksTable _trackIdTable(_$AppDatabase db) =>
+      db.tracks.createAlias('track_traits__track_id__tracks__id');
+
+  $$TracksTableProcessedTableManager get trackId {
+    final $_column = $_itemColumn<int>('track_id')!;
+
+    final manager = $$TracksTableTableManager(
+      $_db,
+      $_db.tracks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TrackTraitsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $TrackTraitsTableTable> {
+  $$TrackTraitsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<double> get bpm => $composableBuilder(
+    column: $table.bpm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get measuredSize => $composableBuilder(
+    column: $table.measuredSize,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get measuredMtime => $composableBuilder(
+    column: $table.measuredMtime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get measureVersion => $composableBuilder(
+    column: $table.measureVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get measureError => $composableBuilder(
+    column: $table.measureError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lang2 => $composableBuilder(
+    column: $table.lang2,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get textVersion => $composableBuilder(
+    column: $table.textVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get myBpm => $composableBuilder(
+    column: $table.myBpm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get myLevel => $composableBuilder(
+    column: $table.myLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get myVoice => $composableBuilder(
+    column: $table.myVoice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myLang => $composableBuilder(
+    column: $table.myLang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myLang2 => $composableBuilder(
+    column: $table.myLang2,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get myUpdatedAt => $composableBuilder(
+    column: $table.myUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TracksTableFilterComposer get trackId {
+    final $$TracksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableFilterComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TrackTraitsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrackTraitsTableTable> {
+  $$TrackTraitsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<double> get bpm => $composableBuilder(
+    column: $table.bpm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get measuredSize => $composableBuilder(
+    column: $table.measuredSize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get measuredMtime => $composableBuilder(
+    column: $table.measuredMtime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get measureVersion => $composableBuilder(
+    column: $table.measureVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get measureError => $composableBuilder(
+    column: $table.measureError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lang2 => $composableBuilder(
+    column: $table.lang2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get textVersion => $composableBuilder(
+    column: $table.textVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get myBpm => $composableBuilder(
+    column: $table.myBpm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get myLevel => $composableBuilder(
+    column: $table.myLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get myVoice => $composableBuilder(
+    column: $table.myVoice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myLang => $composableBuilder(
+    column: $table.myLang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myLang2 => $composableBuilder(
+    column: $table.myLang2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get myUpdatedAt => $composableBuilder(
+    column: $table.myUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TracksTableOrderingComposer get trackId {
+    final $$TracksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableOrderingComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TrackTraitsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrackTraitsTableTable> {
+  $$TrackTraitsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<double> get bpm =>
+      $composableBuilder(column: $table.bpm, builder: (column) => column);
+
+  GeneratedColumn<double> get intensity =>
+      $composableBuilder(column: $table.intensity, builder: (column) => column);
+
+  GeneratedColumn<int> get measuredSize => $composableBuilder(
+    column: $table.measuredSize,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get measuredMtime => $composableBuilder(
+    column: $table.measuredMtime,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get measureVersion => $composableBuilder(
+    column: $table.measureVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get measureError => $composableBuilder(
+    column: $table.measureError,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lang =>
+      $composableBuilder(column: $table.lang, builder: (column) => column);
+
+  GeneratedColumn<String> get lang2 =>
+      $composableBuilder(column: $table.lang2, builder: (column) => column);
+
+  GeneratedColumn<int> get textVersion => $composableBuilder(
+    column: $table.textVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get myBpm =>
+      $composableBuilder(column: $table.myBpm, builder: (column) => column);
+
+  GeneratedColumn<int> get myLevel =>
+      $composableBuilder(column: $table.myLevel, builder: (column) => column);
+
+  GeneratedColumn<int> get myVoice =>
+      $composableBuilder(column: $table.myVoice, builder: (column) => column);
+
+  GeneratedColumn<String> get myLang =>
+      $composableBuilder(column: $table.myLang, builder: (column) => column);
+
+  GeneratedColumn<String> get myLang2 =>
+      $composableBuilder(column: $table.myLang2, builder: (column) => column);
+
+  GeneratedColumn<int> get myUpdatedAt => $composableBuilder(
+    column: $table.myUpdatedAt,
+    builder: (column) => column,
+  );
+
+  $$TracksTableAnnotationComposer get trackId {
+    final $$TracksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackId,
+      referencedTable: $db.tracks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TracksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tracks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TrackTraitsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrackTraitsTableTable,
+          TrackTraitsRow,
+          $$TrackTraitsTableTableFilterComposer,
+          $$TrackTraitsTableTableOrderingComposer,
+          $$TrackTraitsTableTableAnnotationComposer,
+          $$TrackTraitsTableTableCreateCompanionBuilder,
+          $$TrackTraitsTableTableUpdateCompanionBuilder,
+          (TrackTraitsRow, $$TrackTraitsTableTableReferences),
+          TrackTraitsRow,
+          PrefetchHooks Function({bool trackId})
+        > {
+  $$TrackTraitsTableTableTableManager(
+    _$AppDatabase db,
+    $TrackTraitsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrackTraitsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrackTraitsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TrackTraitsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> trackId = const Value.absent(),
+                Value<double?> bpm = const Value.absent(),
+                Value<double?> intensity = const Value.absent(),
+                Value<int?> measuredSize = const Value.absent(),
+                Value<int?> measuredMtime = const Value.absent(),
+                Value<int?> measureVersion = const Value.absent(),
+                Value<String?> measureError = const Value.absent(),
+                Value<String?> lang = const Value.absent(),
+                Value<String?> lang2 = const Value.absent(),
+                Value<int> textVersion = const Value.absent(),
+                Value<double?> myBpm = const Value.absent(),
+                Value<int?> myLevel = const Value.absent(),
+                Value<int?> myVoice = const Value.absent(),
+                Value<String?> myLang = const Value.absent(),
+                Value<String?> myLang2 = const Value.absent(),
+                Value<int?> myUpdatedAt = const Value.absent(),
+              }) => TrackTraitsTableCompanion(
+                trackId: trackId,
+                bpm: bpm,
+                intensity: intensity,
+                measuredSize: measuredSize,
+                measuredMtime: measuredMtime,
+                measureVersion: measureVersion,
+                measureError: measureError,
+                lang: lang,
+                lang2: lang2,
+                textVersion: textVersion,
+                myBpm: myBpm,
+                myLevel: myLevel,
+                myVoice: myVoice,
+                myLang: myLang,
+                myLang2: myLang2,
+                myUpdatedAt: myUpdatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> trackId = const Value.absent(),
+                Value<double?> bpm = const Value.absent(),
+                Value<double?> intensity = const Value.absent(),
+                Value<int?> measuredSize = const Value.absent(),
+                Value<int?> measuredMtime = const Value.absent(),
+                Value<int?> measureVersion = const Value.absent(),
+                Value<String?> measureError = const Value.absent(),
+                Value<String?> lang = const Value.absent(),
+                Value<String?> lang2 = const Value.absent(),
+                Value<int> textVersion = const Value.absent(),
+                Value<double?> myBpm = const Value.absent(),
+                Value<int?> myLevel = const Value.absent(),
+                Value<int?> myVoice = const Value.absent(),
+                Value<String?> myLang = const Value.absent(),
+                Value<String?> myLang2 = const Value.absent(),
+                Value<int?> myUpdatedAt = const Value.absent(),
+              }) => TrackTraitsTableCompanion.insert(
+                trackId: trackId,
+                bpm: bpm,
+                intensity: intensity,
+                measuredSize: measuredSize,
+                measuredMtime: measuredMtime,
+                measureVersion: measureVersion,
+                measureError: measureError,
+                lang: lang,
+                lang2: lang2,
+                textVersion: textVersion,
+                myBpm: myBpm,
+                myLevel: myLevel,
+                myVoice: myVoice,
+                myLang: myLang,
+                myLang2: myLang2,
+                myUpdatedAt: myUpdatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TrackTraitsTableTable, TrackTraitsRow>(table),
+                  $$TrackTraitsTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.trackId,
+                        referencedTable: $$TrackTraitsTableTableReferences
+                            ._trackIdTable(db),
+                        referencedColumn: $$TrackTraitsTableTableReferences
+                            ._trackIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TrackTraitsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrackTraitsTableTable,
+      TrackTraitsRow,
+      $$TrackTraitsTableTableFilterComposer,
+      $$TrackTraitsTableTableOrderingComposer,
+      $$TrackTraitsTableTableAnnotationComposer,
+      $$TrackTraitsTableTableCreateCompanionBuilder,
+      $$TrackTraitsTableTableUpdateCompanionBuilder,
+      (TrackTraitsRow, $$TrackTraitsTableTableReferences),
+      TrackTraitsRow,
+      PrefetchHooks Function({bool trackId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -28508,4 +30083,6 @@ class $AppDatabaseManager {
       $$GenreLabelsTableTableManager(_db, _db.genreLabels);
   $$GenreRulesTableTableManager get genreRules =>
       $$GenreRulesTableTableManager(_db, _db.genreRules);
+  $$TrackTraitsTableTableTableManager get trackTraitsTable =>
+      $$TrackTraitsTableTableTableManager(_db, _db.trackTraitsTable);
 }

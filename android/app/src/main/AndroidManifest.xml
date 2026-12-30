@@ -364,7 +364,7 @@
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Import a playlist the user chose: search and download its songs while the app is in the background" />
+                android:value="Import a playlist the user chose: search and download its songs while the app is in the background; or read the tempo of the songs of the library while the phone charges or when the user asks for it" />
         </service>
         <receiver android:name=".ImportActionReceiver" android:exported="false" />
         <receiver android:name=".NowPlayingWidget4x1" android:exported="true"

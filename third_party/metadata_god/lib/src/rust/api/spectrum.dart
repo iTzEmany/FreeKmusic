@@ -6,8 +6,8 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `fft`, `id3v2_len`, `new`, `push`, `to_levels`
-// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Analyzer`
+// These functions are ignored because they are not marked as `pub`: `advance`, `check`, `decode`, `fft`, `finish`, `id3v2_len`, `new`, `new`, `peak`, `push_frame`, `silence`, `start`, `tables`, `to_levels`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Analyzer`, `Block`, `Timeline`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `byte_len`, `is_seekable`, `read`, `seek`
 
 /// Levels of `bands` log-spaced bands (40 Hz - 16 kHz), `fps` times a second.

@@ -68,6 +68,7 @@ void main() {
     await row('backup', 'Backup automatico', 'Salvato nella cartella scelta.');
     await row('vanished', 'Brano sostituito: N', '');
     await row('offline', l.offlineSection, '');
+    await row('measure', 'Ritmo e intensità', '');
     for (final (event, title, sub) in [
       ('completed', 'Playlist «N» importata', ''),
       ('planned', 'Playlist «N» pronta', l.csvImportPlanned),

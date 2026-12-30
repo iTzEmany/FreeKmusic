@@ -4,9 +4,10 @@ use std::fs::File;
 use symphonia::core::codecs::audio::AudioDecoderOptions;
 use symphonia::core::errors::Error as SymError;
 use symphonia::core::formats::probe::Hint;
-use symphonia::core::formats::{FormatOptions, TrackType};
+use symphonia::core::formats::{FormatOptions, SeekMode, SeekTo, TrackType};
 use symphonia::core::io::MediaSourceStream;
 use symphonia::core::meta::MetadataOptions;
+use symphonia::core::units::Time;
 
 /// Counted on the decoded samples: a header may state no duration, or a false one.
 const MAX_SECS: u64 = 30 * 60;
@@ -32,11 +33,48 @@ pub fn spectrum(path: String, bands: u8, fps: u8) -> Result<Spectrum> {
     if !(1..=64).contains(&bands) || !(1..=30).contains(&fps) {
         bail!("bands must be 1..=64 and fps 1..=30, got {bands} and {fps}");
     }
-    let mut file = File::open(&path).with_context(|| format!("cannot open {path}"))?;
+    let mut timeline = Timeline::new(bands, fps);
+    decode(&path, None, &mut |rate, block| {
+        timeline.rate = rate;
+        match block {
+            Block::Silence(samples) => timeline.silence(samples)?,
+            Block::Audio(mono) => {
+                timeline.mono.extend_from_slice(mono);
+                timeline.advance(mono.len() as u64)?;
+            }
+        }
+        Ok(true)
+    })?;
+    timeline.finish();
+
+    Ok(Spectrum {
+        bands,
+        fps,
+        frames: to_levels(&timeline.db),
+        duration_ms: (timeline.total * 1000 / timeline.rate) as u32,
+    })
+}
+
+/// A piece of the decoded track, mono in -1..=1.
+pub(crate) enum Block<'a> {
+    Audio(&'a [f32]),
+    /// Stands for this many samples that failed to decode.
+    Silence(u64),
+}
+
+/// Decodes `path` into `sink` with the sample rate (the same for every block), until the
+/// end or until `sink` returns false. With `middle_secs`, a longer track is entered where
+/// its middle `middle_secs` begin; a refused seek is an error.
+pub(crate) fn decode(
+    path: &str,
+    middle_secs: Option<u64>,
+    sink: &mut dyn FnMut(u64, Block) -> Result<bool>,
+) -> Result<()> {
+    let mut file = File::open(path).with_context(|| format!("cannot open {path}"))?;
     let off = id3v2_len(&mut file)?;
     let mss = MediaSourceStream::new(Box::new(FromOffset { file, off }), Default::default());
     let mut hint = Hint::new();
-    if let Some(ext) = std::path::Path::new(&path).extension().and_then(|e| e.to_str()) {
+    if let Some(ext) = std::path::Path::new(path).extension().and_then(|e| e.to_str()) {
         hint.with_extension(ext);
     }
     let mut format = symphonia::default::get_probe()
@@ -55,8 +93,30 @@ pub fn spectrum(path: String, bands: u8, fps: u8) -> Result<Spectrum> {
     let track_id = track.id;
     let time_base = track.time_base;
 
-    let mut timeline = Timeline::new(bands, fps, params.sample_rate.unwrap_or(0));
+    if let Some(len) = middle_secs {
+        let full = u64::from(params.sample_rate.unwrap_or(0));
+        let secs = match (track.num_frames, track.duration, time_base) {
+            (Some(n), _, _) if full > 0 => n / full,
+            (_, Some(d), Some(tb)) => {
+                d.get().saturating_mul(u64::from(tb.numer.get())) / u64::from(tb.denom.get())
+            }
+            _ => 0,
+        };
+        if secs > len {
+            let time = Time::from_millis_u64((secs - len).saturating_mul(500));
+            format
+                .seek(SeekMode::Accurate, SeekTo::Time { time, track_id: Some(track_id) })
+                .context("seek refused")?;
+            decoder.reset();
+        }
+    }
+
+    let mut out_rate = u64::from(params.sample_rate.unwrap_or(0));
+    let mut total = 0u64;
+    // Remainder of the rate conversion.
+    let mut carry = 0u64;
     let mut buf: Vec<f32> = Vec::new();
+    let mut mono: Vec<f32> = Vec::new();
     let mut decoded = false;
 
     loop {
@@ -85,9 +145,13 @@ pub fn spectrum(path: String, bands: u8, fps: u8) -> Result<Spectrum> {
                 // Silence in its place, so that what follows stays on time.
                 if let Some(tb) = time_base {
                     let ticks = u128::from(packet.dur.get()) + u128::from(trim_end.get());
-                    let samples = ticks * u128::from(tb.numer.get()) * u128::from(timeline.rate)
+                    let samples = ticks * u128::from(tb.numer.get()) * u128::from(out_rate)
                         / u128::from(tb.denom.get());
-                    timeline.silence(u64::try_from(samples).unwrap_or(u64::MAX))?;
+                    let samples = u64::try_from(samples).unwrap_or(u64::MAX);
+                    total = total.saturating_add(samples);
+                    if samples > 0 && !sink(out_rate, Block::Silence(samples))? {
+                        break;
+                    }
                 }
                 continue;
             }
@@ -99,42 +163,33 @@ pub fn spectrum(path: String, bands: u8, fps: u8) -> Result<Spectrum> {
         if rate == 0 || channels == 0 {
             continue;
         }
-        if timeline.total == 0 {
-            timeline.rate = rate;
+        if total == 0 {
+            out_rate = rate;
         }
         decoded = true;
         buf.resize(audio.samples_interleaved(), 0.0);
         audio.copy_to_slice_interleaved(&mut buf);
-        let mono = buf.chunks_exact(channels).map(|c| {
+        mono.clear();
+        mono.extend(buf.chunks_exact(channels).map(|c| {
             let v = c.iter().sum::<f32>() / channels as f32;
             if v.is_finite() { v.clamp(-1.0, 1.0) } else { 0.0 }
-        });
-        if rate == timeline.rate {
-            timeline.mono.extend(mono);
-            timeline.advance(audio.frames() as u64)?;
-        } else {
+        }));
+        if rate != out_rate {
             // A later stream at another rate is brought to the first one (nearest sample).
-            let mono: Vec<f32> = mono.collect();
-            let ticks = mono.len() as u64 * timeline.rate + timeline.carry;
+            let ticks = mono.len() as u64 * out_rate + carry;
             let n = ticks / rate;
-            timeline.carry = ticks % rate;
-            timeline
-                .mono
-                .extend((0..n).map(|i| mono[(i * mono.len() as u64 / n) as usize]));
-            timeline.advance(n)?;
+            carry = ticks % rate;
+            mono = (0..n).map(|i| mono[(i * mono.len() as u64 / n) as usize]).collect();
+        }
+        total = total.saturating_add(mono.len() as u64);
+        if !sink(out_rate, Block::Audio(&mono))? {
+            break;
         }
     }
     if !decoded {
         bail!("no decodable audio");
     }
-    timeline.finish();
-
-    Ok(Spectrum {
-        bands,
-        fps,
-        frames: to_levels(&timeline.db),
-        duration_ms: (timeline.total * 1000 / timeline.rate) as u32,
-    })
+    Ok(())
 }
 
 /// The mono samples of the track, analysed frame by frame as they arrive.
@@ -147,22 +202,19 @@ struct Timeline {
     base: u64,
     mono: Vec<f32>,
     frame: u64,
-    /// Remainder of the rate conversion.
-    carry: u64,
     db: Vec<f32>,
 }
 
 impl Timeline {
-    fn new(bands: u8, fps: u8, rate: u32) -> Self {
+    fn new(bands: u8, fps: u8) -> Self {
         Timeline {
             analyzer: Analyzer::new(bands),
             fps: fps.into(),
-            rate: rate.into(),
+            rate: 0,
             total: 0,
             base: 0,
             mono: Vec::new(),
             frame: 0,
-            carry: 0,
             db: Vec::new(),
         }
     }
@@ -257,11 +309,11 @@ struct Analyzer {
 
 impl Analyzer {
     fn new(bands: u8) -> Self {
-        let turn = |i: usize| std::f32::consts::TAU * i as f32 / WINDOW as f32;
+        let (hann, twiddles) = tables(WINDOW);
         Analyzer {
             bands: bands.into(),
-            hann: (0..WINDOW).map(|i| 0.5 - 0.5 * turn(i).cos()).collect(),
-            twiddles: (0..WINDOW / 2).map(|i| (turn(i).cos(), -turn(i).sin())).collect(),
+            hann,
+            twiddles,
             re: vec![0.0; WINDOW],
             im: vec![0.0; WINDOW],
         }
@@ -293,8 +345,17 @@ impl Analyzer {
     }
 }
 
-/// In-place radix-2 FFT; the length is a power of two, `twiddles` has half of it.
-fn fft(re: &mut [f32], im: &mut [f32], twiddles: &[(f32, f32)]) {
+/// Hann window of `n` samples and the twiddles of its FFT.
+pub(crate) fn tables(n: usize) -> (Vec<f32>, Vec<(f32, f32)>) {
+    let turn = |i: usize| std::f32::consts::TAU * i as f32 / n as f32;
+    (
+        (0..n).map(|i| 0.5 - 0.5 * turn(i).cos()).collect(),
+        (0..n / 2).map(|i| (turn(i).cos(), -turn(i).sin())).collect(),
+    )
+}
+
+/// In-place radix-2 FFT, unnormalised; the length is a power of two, `twiddles` has half of it.
+pub(crate) fn fft(re: &mut [f32], im: &mut [f32], twiddles: &[(f32, f32)]) {
     let n = re.len();
     let shift = usize::BITS - n.trailing_zeros();
     for i in 0..n {

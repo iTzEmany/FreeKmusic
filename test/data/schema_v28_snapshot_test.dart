@@ -19,13 +19,24 @@ Map<String, String> _entries(String dump) => {
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('a fresh database has exactly the v33 sqlite_master', () async {
+  test('a fresh database has exactly the v34 sqlite_master', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final dump = await dumpSqliteMaster(db);
-    expect(await userVersion(db), 33);
+    expect(await userVersion(db), 34);
     await db.close();
     // By entry: a migrated database (the file) lists the new tables after the old indexes, a fresh one before.
-    expect(_entries(dump), _entries(File('test/fixtures/db/schema_v33.sql').readAsStringSync()));
+    expect(_entries(dump), _entries(File('test/fixtures/db/schema_v34.sql').readAsStringSync()));
+  });
+
+  test('v33 -> v34: only track_traits and its trigger are added', () {
+    final v33 = _entries(File('test/fixtures/db/schema_v33.sql').readAsStringSync());
+    final v34 = _entries(File('test/fixtures/db/schema_v34.sql').readAsStringSync());
+    expect(v33.keys.toSet().difference(v34.keys.toSet()), isEmpty);
+    expect({for (final k in v33.keys) if (v33[k] != v34[k]) k}, isEmpty);
+    expect(v34.keys.toSet().difference(v33.keys.toSet()), {
+      '-- table track_traits (track_traits)',
+      '-- trigger traits_stale_text (tracks)',
+    });
   });
 
   test('v32 -> v33: only three tables, their indexes and five triggers are added', () {

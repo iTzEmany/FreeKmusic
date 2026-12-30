@@ -37,7 +37,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.11.1";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1109819593;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1598117076;
 
 // Section: executor
 
@@ -110,6 +110,74 @@ fn wire__crate__api__api__init_app_impl(
                     })?;
                     Ok(output_ok)
                 })())
+            }
+        },
+    )
+}
+fn wire__crate__api__traits__languages_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "languages",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_text = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Result::<_, ()>::Ok(crate::api::traits::languages(api_text))?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__traits__measure_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "measure",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::traits::measure(api_path)?;
+                        Ok(output_ok)
+                    })(),
+                )
             }
         },
     )
@@ -303,6 +371,18 @@ impl SseDecode for i32 {
     }
 }
 
+impl SseDecode for crate::api::traits::Languages {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_main = <Option<String>>::sse_decode(deserializer);
+        let mut var_second = <Option<String>>::sse_decode(deserializer);
+        return crate::api::traits::Languages {
+            main: var_main,
+            second: var_second,
+        };
+    }
+}
+
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -312,6 +392,18 @@ impl SseDecode for Vec<u8> {
             ans_.push(<u8>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for crate::api::traits::Measure {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_bpm = <Option<f64>>::sse_decode(deserializer);
+        let mut var_intensity = <f64>::sse_decode(deserializer);
+        return crate::api::traits::Measure {
+            bpm: var_bpm,
+            intensity: var_intensity,
+        };
     }
 }
 
@@ -510,10 +602,12 @@ fn pde_ffi_dispatcher_primary_impl(
     match func_id {
         1 => wire__crate__api__fingerprint__fingerprint_impl(port, ptr, rust_vec_len, data_len),
         2 => wire__crate__api__api__init_app_impl(port, ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__ids__read_ids_impl(port, ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__api__read_metadata_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__spectrum__spectrum_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__api__write_metadata_impl(port, ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__traits__languages_impl(port, ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__traits__measure_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__ids__read_ids_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__api__read_metadata_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__spectrum__spectrum_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__api__write_metadata_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -550,6 +644,42 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::fingerprint::Fingerprint>
     for crate::api::fingerprint::Fingerprint
 {
     fn into_into_dart(self) -> crate::api::fingerprint::Fingerprint {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::traits::Languages {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.main.into_into_dart().into_dart(),
+            self.second.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::traits::Languages {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::traits::Languages>
+    for crate::api::traits::Languages
+{
+    fn into_into_dart(self) -> crate::api::traits::Languages {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::traits::Measure {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.bpm.into_into_dart().into_dart(),
+            self.intensity.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::traits::Measure {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::traits::Measure>
+    for crate::api::traits::Measure
+{
+    fn into_into_dart(self) -> crate::api::traits::Measure {
         self
     }
 }
@@ -674,6 +804,14 @@ impl SseEncode for i32 {
     }
 }
 
+impl SseEncode for crate::api::traits::Languages {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.main, serializer);
+        <Option<String>>::sse_encode(self.second, serializer);
+    }
+}
+
 impl SseEncode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -681,6 +819,14 @@ impl SseEncode for Vec<u8> {
         for item in self {
             <u8>::sse_encode(item, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::api::traits::Measure {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<f64>>::sse_encode(self.bpm, serializer);
+        <f64>::sse_encode(self.intensity, serializer);
     }
 }
 

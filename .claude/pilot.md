@@ -12,13 +12,14 @@
 | Livello | Comando | Stima |
 |---|---|---|
 | guardie (ogni commit; direttamente, mai dentro `watch.sh`: usa già il turno pesante) | `bash scripts/guardie.sh` (anche `.githooks/pre-push`; clone nuovo: `git config core.hooksPath .githooks`) | 10s |
+| (nota) i test Flutter vogliono `/usr/lib64/ccache` fuori dal PATH; test Rust del fork: `CARGO_PROFILE_DEV_OPT_LEVEL=2 cargo test` | — | — |
 | mirata (toccando `lib/ui` aggiungi `test/ui/architecture_test.dart` e `test/ui/no_separator_literals_test.dart`) | `flutter test <file…>` | 2m |
 | coverage (per `risk-map.sh`) | `bash scripts/coverage.sh <file…>` → `build/coverage/lcov.info` | 3m |
 | statica | `flutter analyze` | 2m |
 | generato | `dart run build_runner build --delete-conflicting-outputs` (drift) · `flutter gen-l10n` (ARB) | 4m · 1m |
 | suite completa (solo la CI) | `flutter test` | 32m |
-| build | `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug` · `flutter build linux` | 8m · 10m |
-| perf sul Redmi | `JAVA_HOME=~/.jdks/jbr-17.0.14 PATH=$JAVA_HOME/bin:$PATH python3 scripts/perf_device.py 8bbad1cd --label <l> --playback` (dopo i test mirati, mai con implementer al lavoro) | 40m |
+| build | `JAVA_HOME=/usr/lib/jvm/temurin-17-jdk PATH=$JAVA_HOME/bin:$PATH flutter build apk --debug` · `flutter build linux` | 8m · 10m |
+| perf sul Redmi | `JAVA_HOME=/usr/lib/jvm/temurin-17-jdk PATH=$JAVA_HOME/bin:$PATH python3 scripts/perf_device.py 8bbad1cd --label <l> --playback` (dopo i test mirati, mai con implementer al lavoro) | 40m |
 | attesa CI (`pr-wait.sh`; suite in 3 parti parallele: controllo obbligatorio ~15m, Windows ~20m) | — | 20m |
 
 ## Parallelismo

@@ -11,6 +11,7 @@ import 'api/api.dart';
 import 'api/fingerprint.dart';
 import 'api/ids.dart';
 import 'api/spectrum.dart';
+import 'api/traits.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
@@ -51,7 +52,11 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
 
 @protected int dco_decode_i_32(dynamic raw);
 
+@protected Languages dco_decode_languages(dynamic raw);
+
 @protected Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+@protected Measure dco_decode_measure(dynamic raw);
 
 @protected Metadata dco_decode_metadata(dynamic raw);
 
@@ -105,7 +110,11 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
 
 @protected int sse_decode_i_32(SseDeserializer deserializer);
 
+@protected Languages sse_decode_languages(SseDeserializer deserializer);
+
 @protected Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+@protected Measure sse_decode_measure(SseDeserializer deserializer);
 
 @protected Metadata sse_decode_metadata(SseDeserializer deserializer);
 
@@ -161,7 +170,11 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
 
 @protected void sse_encode_i_32(int self, SseSerializer serializer);
 
+@protected void sse_encode_languages(Languages self, SseSerializer serializer);
+
 @protected void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer);
+
+@protected void sse_encode_measure(Measure self, SseSerializer serializer);
 
 @protected void sse_encode_metadata(Metadata self, SseSerializer serializer);
 

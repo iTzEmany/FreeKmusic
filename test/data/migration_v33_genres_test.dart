@@ -25,7 +25,7 @@ void main() {
       addTearDown(fresh.close);
       addTearDown(db.close);
       expect(await triggers(db), await triggers(fresh));
-      expect(await triggers(db), hasLength(5));
+      expect(await triggers(db), hasLength(6));
       final before = await dumpRows(db);
       final music = before['tracks']!.where((t) => t['kind'] != 1).length;
       expect(await GenrePickRepository(db).refresh(), music);
@@ -42,7 +42,7 @@ void main() {
   test('the migrated schema is the one of the snapshot', () async {
     final db = openFixture(31);
     addTearDown(db.close);
-    final file = File('test/fixtures/db/schema_v33.sql');
+    final file = File('test/fixtures/db/schema_v34.sql');
     final dump = await dumpSqliteMaster(db);
     expect(dump, file.readAsStringSync());
   });

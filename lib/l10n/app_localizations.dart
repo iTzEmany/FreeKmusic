@@ -19935,6 +19935,174 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Schermo intero'**
   String get shortcutFullScreen;
+
+  /// No description provided for @activityMeasure.
+  ///
+  /// In it, this message translates to:
+  /// **'Misura {done} di {total}'**
+  String activityMeasure(int done, int total);
+
+  /// No description provided for @measureNotificationText.
+  ///
+  /// In it, this message translates to:
+  /// **'Ritmo e intensità'**
+  String get measureNotificationText;
+
+  /// No description provided for @measureCardTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Misura di ritmo e intensità'**
+  String get measureCardTitle;
+
+  /// No description provided for @measureCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total}'**
+  String measureCount(int done, int total);
+
+  /// No description provided for @measureProgressLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Brani misurati'**
+  String get measureProgressLabel;
+
+  /// No description provided for @measureNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Misura ora'**
+  String get measureNow;
+
+  /// No description provided for @measureRunning.
+  ///
+  /// In it, this message translates to:
+  /// **'Misura in corso.'**
+  String get measureRunning;
+
+  /// No description provided for @measurePaused.
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa. Il conto resta.'**
+  String get measurePaused;
+
+  /// No description provided for @measureWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte da sola quando il dispositivo è in carica. Puoi avviarla subito.'**
+  String get measureWaiting;
+
+  /// No description provided for @measureDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i brani misurabili sono misurati.'**
+  String get measureDone;
+
+  /// No description provided for @measureEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ci sono brani da misurare.'**
+  String get measureEmpty;
+
+  /// No description provided for @measureImpossible.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 brano non si può misurare} other{{count} brani non si possono misurare}}'**
+  String measureImpossible(int count);
+
+  /// No description provided for @measureBadFormat.
+  ///
+  /// In it, this message translates to:
+  /// **'Formato non supportato (Opus, WebM)'**
+  String get measureBadFormat;
+
+  /// No description provided for @measureBadFile.
+  ///
+  /// In it, this message translates to:
+  /// **'File non leggibile'**
+  String get measureBadFile;
+
+  /// No description provided for @traitIntensity.
+  ///
+  /// In it, this message translates to:
+  /// **'Intensità'**
+  String get traitIntensity;
+
+  /// No description provided for @traitVoice.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce'**
+  String get traitVoice;
+
+  /// No description provided for @traitLanguage.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua'**
+  String get traitLanguage;
+
+  /// No description provided for @traitLevel.
+  ///
+  /// In it, this message translates to:
+  /// **'{level, select, low{Bassa} medium{Media} other{Alta}}'**
+  String traitLevel(String level);
+
+  /// No description provided for @traitSung.
+  ///
+  /// In it, this message translates to:
+  /// **'Cantato'**
+  String get traitSung;
+
+  /// No description provided for @traitInstrumental.
+  ///
+  /// In it, this message translates to:
+  /// **'Strumentale'**
+  String get traitInstrumental;
+
+  /// No description provided for @traitSource.
+  ///
+  /// In it, this message translates to:
+  /// **'{source, select, manual{a mano} measured{misurato} deezer{Deezer} lyrics{dal testo} other{segnalato}}'**
+  String traitSource(String source);
+
+  /// No description provided for @traitValue.
+  ///
+  /// In it, this message translates to:
+  /// **'{value}, {source}'**
+  String traitValue(String value, String source);
+
+  /// No description provided for @traitBpm.
+  ///
+  /// In it, this message translates to:
+  /// **'{bpm} BPM'**
+  String traitBpm(int bpm);
+
+  /// No description provided for @traitLanguageName.
+  ///
+  /// In it, this message translates to:
+  /// **'{code, select, en{Inglese} it{Italiano} es{Spagnolo} fr{Francese} de{Tedesco} pt{Portoghese} ja{Giapponese} ko{Coreano} zh{Cinese} ru{Russo} ar{Arabo} hi{Hindi} other{{code}}}'**
+  String traitLanguageName(String code);
+
+  /// No description provided for @measureIdleWait.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte quando lasci stare il telefono. Puoi avviarla subito.'**
+  String get measureIdleWait;
+
+  /// No description provided for @measureIdleWaitDesktop.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte quando non usi il computer. Puoi avviarla subito.'**
+  String get measureIdleWaitDesktop;
+
+  /// No description provided for @measureUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file non è raggiungibile ora.} other{{count} file non sono raggiungibili ora.}}'**
+  String measureUnreachable(int count);
+
+  /// No description provided for @settingsKwO25.
+  ///
+  /// In it, this message translates to:
+  /// **'bpm ritmo intensità misurare'**
+  String get settingsKwO25;
 }
 
 class _AppLocalizationsDelegate

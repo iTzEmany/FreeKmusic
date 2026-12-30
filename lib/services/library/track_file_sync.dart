@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/app_log.dart';
 import '../../data/db/app_database.dart';
+import '../../data/repositories/track_traits_repository.dart';
 import '../tags/safe_tag_writer.dart';
 import '../tags/tag_backups.dart';
 import '../tags/tag_writer.dart';
@@ -87,12 +88,17 @@ class TrackFileSync {
   }
 }
 
-/// Records the new size and date of a file we replaced.
-Future<void> stampTrack(AppDatabase db, String path, FileStamp s) =>
-    (db.update(db.tracks)..where((t) => t.path.equals(path))).write(
-      TracksCompanion(
-        sizeBytes: Value(s.sizeBytes),
-        mtimeMs: Value(s.mtimeMs),
-        sha256: const Value(null), // the bytes changed
-      ),
-    );
+/// Records the new size and date of a file we rewrote the tags of: the audio is the same, so a fresh
+/// measure stays fresh.
+Future<void> stampTrack(AppDatabase db, String path, FileStamp s) async {
+  // Before the track row changes: only a measure that matched it moves along. No transaction needed: cut
+  // between the two writes, the song is just measured again.
+  await TrackTraitsRepository(db).restamp(path, sizeBytes: s.sizeBytes, mtimeMs: s.mtimeMs);
+  await (db.update(db.tracks)..where((t) => t.path.equals(path))).write(
+    TracksCompanion(
+      sizeBytes: Value(s.sizeBytes),
+      mtimeMs: Value(s.mtimeMs),
+      sha256: const Value(null), // the bytes changed
+    ),
+  );
+}

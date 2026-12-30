@@ -8408,5 +8408,105 @@
   "sidebarExpand": "Allarga la barra laterale",
   "shortcutSidebar": "Riduci o allarga la barra laterale",
   "shortcutQueue": "Mostra o nascondi la coda",
-  "shortcutFullScreen": "Schermo intero"
+  "shortcutFullScreen": "Schermo intero",
+  "activityMeasure": "Misura {done} di {total}",
+  "@activityMeasure": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "measureNotificationText": "Ritmo e intensità",
+  "measureCardTitle": "Misura di ritmo e intensità",
+  "measureCount": "{done} di {total}",
+  "@measureCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "measureProgressLabel": "Brani misurati",
+  "measureNow": "Misura ora",
+  "measureRunning": "Misura in corso.",
+  "measurePaused": "In pausa. Il conto resta.",
+  "measureWaiting": "Parte da sola quando il dispositivo è in carica. Puoi avviarla subito.",
+  "measureDone": "Tutti i brani misurabili sono misurati.",
+  "measureEmpty": "Non ci sono brani da misurare.",
+  "measureImpossible": "{count, plural, one{1 brano non si può misurare} other{{count} brani non si possono misurare}}",
+  "@measureImpossible": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "measureBadFormat": "Formato non supportato (Opus, WebM)",
+  "measureBadFile": "File non leggibile",
+  "traitIntensity": "Intensità",
+  "traitVoice": "Voce",
+  "traitLanguage": "Lingua",
+  "traitLevel": "{level, select, low{Bassa} medium{Media} other{Alta}}",
+  "@traitLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "traitSung": "Cantato",
+  "traitInstrumental": "Strumentale",
+  "traitSource": "{source, select, manual{a mano} measured{misurato} deezer{Deezer} lyrics{dal testo} other{segnalato}}",
+  "@traitSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "traitValue": "{value}, {source}",
+  "@traitValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "traitBpm": "{bpm} BPM",
+  "@traitBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "traitLanguageName": "{code, select, en{Inglese} it{Italiano} es{Spagnolo} fr{Francese} de{Tedesco} pt{Portoghese} ja{Giapponese} ko{Coreano} zh{Cinese} ru{Russo} ar{Arabo} hi{Hindi} other{{code}}}",
+  "@traitLanguageName": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "measureIdleWait": "Parte quando lasci stare il telefono. Puoi avviarla subito.",
+  "measureIdleWaitDesktop": "Parte quando non usi il computer. Puoi avviarla subito.",
+  "measureUnreachable": "{count, plural, one{1 file non è raggiungibile ora.} other{{count} file non sono raggiungibili ora.}}",
+  "@measureUnreachable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwO25": "bpm ritmo intensità misurare"
 }

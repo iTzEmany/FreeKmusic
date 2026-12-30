@@ -6,7 +6,9 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `base64_url`
+// These functions are ignored because they are not marked as `pub`: `base64_url`, `id3v2_len`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `FromOffset`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `byte_len`, `is_seekable`, `read`, `seek`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `fingerprint_raw`
 
 /// Chromaprint of an audio file (mp3, aac/m4a, flac, ogg vorbis, wav).

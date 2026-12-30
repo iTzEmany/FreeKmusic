@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/user_activity_provider.dart';
 
-/// Any scroll counts as the user being active (read by the enrichment). Sits
+/// Any tap or scroll counts as the user being active (read by the background jobs). Sits
 /// above the Navigator, so also the sheets and routes over the shell count.
 class UserActivityScope extends ConsumerWidget {
   const UserActivityScope({super.key, required this.child});
@@ -17,6 +17,7 @@ class UserActivityScope extends ConsumerWidget {
     // the value never changes, so nothing rebuilds.
     final activity = ref.watch(userActivityProvider);
     return Listener(
+      onPointerDown: (_) => activity.touch(),
       // Mouse wheel and trackpad (desktop) scroll without a drag.
       onPointerSignal: (e) {
         if (e is PointerScrollEvent) activity.touch();

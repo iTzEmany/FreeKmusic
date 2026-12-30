@@ -56,6 +56,7 @@ enum SettingsSection {
   newReleases,
   podcast,
   downloader,
+  daylistMeasure,
   daylistSlots,
   daylistMore,
   mobileData,

@@ -13080,4 +13080,149 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shortcutFullScreen => 'Pantalla completa';
+
+  @override
+  String activityMeasure(int done, int total) {
+    return 'Midiendo $done de $total';
+  }
+
+  @override
+  String get measureNotificationText => 'Ritmo e intensidad';
+
+  @override
+  String get measureCardTitle => 'Medición de ritmo e intensidad';
+
+  @override
+  String measureCount(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get measureProgressLabel => 'Canciones medidas';
+
+  @override
+  String get measureNow => 'Medir ahora';
+
+  @override
+  String get measureRunning => 'Midiendo.';
+
+  @override
+  String get measurePaused => 'En pausa. El recuento se conserva.';
+
+  @override
+  String get measureWaiting =>
+      'Empieza sola cuando el dispositivo se está cargando. También puedes iniciarla ya.';
+
+  @override
+  String get measureDone =>
+      'Todas las canciones que se pueden medir están medidas.';
+
+  @override
+  String get measureEmpty => 'No hay canciones que medir.';
+
+  @override
+  String measureImpossible(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count canciones no se pueden medir',
+      one: '1 canción no se puede medir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get measureBadFormat => 'Formato no compatible (Opus, WebM)';
+
+  @override
+  String get measureBadFile => 'Archivo ilegible';
+
+  @override
+  String get traitIntensity => 'Intensidad';
+
+  @override
+  String get traitVoice => 'Voz';
+
+  @override
+  String get traitLanguage => 'Idioma';
+
+  @override
+  String traitLevel(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Baja',
+      'medium': 'Media',
+      'other': 'Alta',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get traitSung => 'Cantada';
+
+  @override
+  String get traitInstrumental => 'Instrumental';
+
+  @override
+  String traitSource(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'manual': 'a mano',
+      'measured': 'medido',
+      'deezer': 'Deezer',
+      'lyrics': 'de la letra',
+      'other': 'marcada',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String traitValue(String value, String source) {
+    return '$value, $source';
+  }
+
+  @override
+  String traitBpm(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String traitLanguageName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'en': 'Inglés',
+      'it': 'Italiano',
+      'es': 'Español',
+      'fr': 'Francés',
+      'de': 'Alemán',
+      'pt': 'Portugués',
+      'ja': 'Japonés',
+      'ko': 'Coreano',
+      'zh': 'Chino',
+      'ru': 'Ruso',
+      'ar': 'Árabe',
+      'hi': 'Hindi',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get measureIdleWait =>
+      'Empieza cuando dejas el teléfono. Puedes iniciarla ahora.';
+
+  @override
+  String get measureIdleWaitDesktop =>
+      'Empieza cuando no usas el ordenador. Puedes iniciarla ahora.';
+
+  @override
+  String measureUnreachable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos no están accesibles ahora.',
+      one: '1 archivo no está accesible ahora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwO25 => 'bpm ritmo intensidad medir';
 }

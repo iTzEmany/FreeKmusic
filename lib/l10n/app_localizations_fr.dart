@@ -13293,4 +13293,150 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shortcutFullScreen => 'Plein écran';
+
+  @override
+  String activityMeasure(int done, int total) {
+    return 'Mesure $done sur $total';
+  }
+
+  @override
+  String get measureNotificationText => 'Tempo et intensité';
+
+  @override
+  String get measureCardTitle => 'Mesure du tempo et de l’intensité';
+
+  @override
+  String measureCount(int done, int total) {
+    return '$done sur $total';
+  }
+
+  @override
+  String get measureProgressLabel => 'Morceaux mesurés';
+
+  @override
+  String get measureNow => 'Mesurer maintenant';
+
+  @override
+  String get measureRunning => 'Mesure en cours.';
+
+  @override
+  String get measurePaused => 'En pause. Le compte est conservé.';
+
+  @override
+  String get measureWaiting =>
+      'Elle démarre toute seule quand l’appareil est en charge. Vous pouvez aussi la lancer maintenant.';
+
+  @override
+  String get measureDone => 'Tous les morceaux mesurables sont mesurés.';
+
+  @override
+  String get measureEmpty => 'Aucun morceau à mesurer.';
+
+  @override
+  String measureImpossible(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count morceaux ne peuvent pas être mesurés',
+      one: '1 morceau ne peut pas être mesuré',
+      zero: '$count morceau ne peut pas être mesuré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get measureBadFormat => 'Format non pris en charge (Opus, WebM)';
+
+  @override
+  String get measureBadFile => 'Fichier illisible';
+
+  @override
+  String get traitIntensity => 'Intensité';
+
+  @override
+  String get traitVoice => 'Voix';
+
+  @override
+  String get traitLanguage => 'Langue';
+
+  @override
+  String traitLevel(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Faible',
+      'medium': 'Moyenne',
+      'other': 'Élevée',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get traitSung => 'Chanté';
+
+  @override
+  String get traitInstrumental => 'Instrumental';
+
+  @override
+  String traitSource(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'manual': 'à la main',
+      'measured': 'mesuré',
+      'deezer': 'Deezer',
+      'lyrics': 'd’après les paroles',
+      'other': 'signalé',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String traitValue(String value, String source) {
+    return '$value, $source';
+  }
+
+  @override
+  String traitBpm(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String traitLanguageName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'en': 'Anglais',
+      'it': 'Italien',
+      'es': 'Espagnol',
+      'fr': 'Français',
+      'de': 'Allemand',
+      'pt': 'Portugais',
+      'ja': 'Japonais',
+      'ko': 'Coréen',
+      'zh': 'Chinois',
+      'ru': 'Russe',
+      'ar': 'Arabe',
+      'hi': 'Hindi',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get measureIdleWait =>
+      'Démarre quand vous laissez le téléphone tranquille. Vous pouvez la lancer tout de suite.';
+
+  @override
+  String get measureIdleWaitDesktop =>
+      'Démarre quand vous n’utilisez pas l’ordinateur. Vous pouvez la lancer tout de suite.';
+
+  @override
+  String measureUnreachable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichiers sont inaccessibles pour le moment.',
+      one: '1 fichier est inaccessible pour le moment.',
+      zero: '$count fichier est inaccessible pour le moment.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwO25 => 'bpm tempo intensité mesurer';
 }
