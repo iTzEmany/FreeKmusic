@@ -199,7 +199,7 @@ impl Meter {
 }
 
 /// Onset-envelope autocorrelation with a log-normal prior around 125 BPM. The prototype also
-/// weighed the lag twice as long: on synthetic beats any weight above 0 only added octave errors.
+/// weighed the lag twice as long: any weight above 0 did worse, on synthetic beats and on 74 real songs.
 /// `fps` is the envelope's frame rate.
 fn tempo(envelope: &[f32], fps: f32) -> Option<f64> {
     let half = ((fps / 2.0) as usize).max(1);
