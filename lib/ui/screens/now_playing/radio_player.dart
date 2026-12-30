@@ -110,7 +110,7 @@ class _LiveRing extends CustomPainter {
 }
 
 /// Station name, quality, website and heart: what belongs to the radio. [state]: where the cover
-/// does not say it (large text, desktop window).
+/// does not say it (large text).
 class RadioHeading extends ConsumerWidget {
   const RadioHeading({super.key, required this.station, required this.inset, this.state = false});
 

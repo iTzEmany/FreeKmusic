@@ -18,6 +18,8 @@ import '../../widgets/spectrum_bars_painter.dart';
 const _halo = 44.0;
 const _shortHalo = 30.0; // 360 x 640
 const _shortScreen = 700.0;
+// The smallest ring side worth framing with rays: a 64 dp picture inside the player ring.
+const _minRayedSide = 96.0;
 const _low = RayLooks.silence;
 // About 30 frames a second: 1/30 s less the slack that lands the request before the right vsync (60, 90, 120 Hz).
 const _wait = Duration(microseconds: 1000000 ~/ 30 - 9000);
@@ -30,7 +32,6 @@ class SpectrumBars extends ConsumerStatefulWidget {
   const SpectrumBars({
     super.key,
     required this.track,
-    required this.square,
     required this.box,
     required this.cap,
     required this.builder,
@@ -50,7 +51,6 @@ class SpectrumBars extends ConsumerStatefulWidget {
   final double speed;
   final int startMs;
 
-  final bool square;
   /// The room of the cover zone, inside the player's side margins.
   final Size box;
   final double cap;
@@ -308,17 +308,19 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> {
     final id = widget.track?.id;
     final data = id == null ? null : ref.watch(spectrumProvider(id));
     final loading = on && id != null && data == null && ref.watch(spectrumStatusProvider(id)) == SpectrumStatus.running;
-    _take(data, loading: loading, still: MediaQuery.disableAnimationsOf(context), rays: SpectrumBarsPainter.raysFor(square: widget.square));
+    _take(data, loading: loading, still: MediaQuery.disableAnimationsOf(context), rays: SpectrumBarsPainter.rayCount);
     // A sheet or a dialog on top leaves `TickerMode` on: the route says it (and rebuilds us).
     _covered = !(ModalRoute.isCurrentOf(context) ?? true);
     // `TickerMode` off (a Ticker would mute itself).
     _visible = TickerMode.valuesOf(context).enabled;
     _sync();
-    final halo = !widget.square && MediaQuery.sizeOf(context).height < _shortScreen ? _shortHalo : _halo;
     // The rays may use the side margins of the player.
-    final room = on
-        ? math.min(widget.box.width + 2 * CcDims.margin, widget.box.height) - 2 * halo
-        : widget.box.shortestSide;
+    final across = math.min(widget.box.width + 2 * CcDims.margin, widget.box.height);
+    var halo = MediaQuery.sizeOf(context).height < _shortScreen ? _shortHalo : _halo;
+    // A tiny window: shorter rays, then none. The box alone decides, so nothing moves when the analysis arrives.
+    if (across - 2 * halo < _minRayedSide) halo = _shortHalo;
+    final rayed = on && across - 2 * halo >= _minRayedSide;
+    final room = rayed ? across - 2 * halo : widget.box.shortestSide;
     final side = room.clamp(80.0, math.max(80.0, widget.cap)).toDouble();
     return Center(
       child: Stack(
@@ -329,7 +331,7 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> {
             top: -halo,
             right: -halo,
             bottom: -halo,
-            child: !on
+            child: !rayed
                 ? const SizedBox.shrink()
                 : IgnorePointer(
                     child: ExcludeSemantics(
@@ -338,7 +340,6 @@ class _SpectrumBarsState extends ConsumerState<SpectrumBars> {
                           painter: SpectrumBarsPainter(
                             looks: _looks,
                             halo: halo,
-                            square: widget.square,
                             color: context.cc.accent,
                             offColor: context.cc.text,
                             repaint: _repaint,

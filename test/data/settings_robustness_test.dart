@@ -1,5 +1,6 @@
 // Phase 190 fix round: first save stores everything, a damaged value is tolerated and healed, unknown enum values
 // survive a save, and the invariants of AppSettings hold one field at a time.
+import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/services/backup/backup_service.dart' show pruneRetiredSettings, settingsToJson, applySettingsJson;
 import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
@@ -130,5 +131,18 @@ void main() {
       expect(high.importThresholds.sure, 0.98);
       expect(base().copyWith(importThresholds: const MatchThresholds(sure: 0.6, review: 0.55)).importThresholds.review, 0.55);
     });
+  });
+
+  test('D-1549: a restored `playerBars` is ignored on a computer and applied on Android', () async {
+    addTearDown(() => debugIsDesktopOverride = null);
+    SharedPreferences.setMockInitialValues({'playerBars': true});
+    final prefs = await SharedPreferences.getInstance();
+    const backup = {'playerBars': {'t': 'bool', 'v': false}};
+    debugIsDesktopOverride = true;
+    await applySettingsJson(prefs, backup);
+    expect(prefs.getBool('playerBars'), isTrue);
+    debugIsDesktopOverride = false;
+    await applySettingsJson(prefs, backup);
+    expect(prefs.getBool('playerBars'), isFalse);
   });
 }

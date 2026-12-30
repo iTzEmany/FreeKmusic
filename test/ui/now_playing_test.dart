@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/providers/player_providers.dart';
 import 'package:codecore/providers/player_streams.dart' show durationProvider, positionProvider;
+import 'package:codecore/ui/widgets/track_art.dart';
 import 'package:codecore/ui/screens/library/artist_screen.dart';
 import 'package:codecore/ui/screens/lyrics/lyrics_panel.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
@@ -561,7 +562,7 @@ void main() {
     return h;
   }
 
-  testWidgets('desktop window: linear bar with times and no ring (F-111); the phone keeps the ring', (tester) async {
+  testWidgets('desktop window: linear bar with times (F-111); the cover is round at every width (D-1548)', (tester) async {
     final h = await openPlayer(tester, desktop: true);
     expect(find.byType(RingProgress), findsOneWidget, reason: '400 px wide: still the phone layout');
     await h.dispose(tester);
@@ -570,7 +571,10 @@ void main() {
     final rows = await tester.runAsync(() => w.db.select(w.db.tracks).get());
     await tester.runAsync(() => w.handler.playQueue([QueueId(rows!.first.id)], 0));
     await w.pump(tester, const NowPlayingScreen(desktop: true));
-    expect(find.byType(RingProgress), findsNothing);
+    final cover = find.descendant(of: find.byType(NowPlayingScreen), matching: find.byType(RingProgress));
+    expect(cover, findsOneWidget);
+    final size = tester.getSize(cover).width;
+    expect(tester.widget<TrackArt>(find.descendant(of: cover, matching: find.byType(TrackArt))).radius, RingProgress.innerSize(size, stroke: CcDims.playerRingStroke) / 2);
     expect(find.byType(SeekBar), findsOneWidget);
     expect(find.byType(SeekTime), findsWidgets);
     await w.dispose(tester);

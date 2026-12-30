@@ -65,7 +65,7 @@ _Spec _whole(
 /// `blurredChrome`, `pauseOnZeroVolume`, the equalizer, `karaokeOn`/`karaokeLevel`, `streamCacheMb`,
 /// `downloadParallel`, `downloadRateLimitKBps`, `mobileData` and `mobileData.*`),
 /// the storage mode, the files written to (`writeTagsToFiles`, `tagsAlsoInFile`, `writeTagsAfterDownload`), the
-/// launcher icon, the layout (`libraryGrid`), places (`radioCountry`, `radioRegion`, `chartCountry`, `podcastChartCountry`, `radioOnlyCountry`),
+/// launcher icon, the layout (`libraryGrid`), `playerBars` (its default differs between phone and computer, D-1549), places (`radioCountry`, `radioRegion`, `chartCountry`, `podcastChartCountry`, `radioOnlyCountry`),
 /// ids of this library (`playlistSorts`, `playlistShuffles`, `smartMixOff`) and the state of this install (`onboardingFinished`, `ytNoticeSeen`,
 /// `recentSearches`, `recentLibrarySearches`, `recordHistory`), the Offline area (`offlineAuto`, `offlineLists`, `offlineCapMb`, `offlinePlaylists`, `offlineBatteryNoticeSeen`:
 /// storage and battery, each device decides, D-790), and `acoustId` (it sends audio fingerprints to an outside service: each device decides). A custom theme (`custom:…`) is not a valid `theme` value: its colours stay here.
@@ -101,7 +101,6 @@ final Map<String, _Spec> _synced = {
     (s, v) => s.copyWith(reducedMotion: v),
   ),
   PrefKeys.spinCover: _flag((s) => s.spinCover, (s, v) => s.copyWith(spinCover: v)),
-  PrefKeys.playerBars: _flag((s) => s.playerBars, (s, v) => s.copyWith(playerBars: v)),
   PrefKeys.language: _choice(
     (s) => s.language,
     (s, v) => s.copyWith(language: v),

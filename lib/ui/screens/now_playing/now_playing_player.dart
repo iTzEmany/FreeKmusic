@@ -7,7 +7,7 @@ class _Player extends ConsumerWidget {
     required this.edge,
     required this.onQueue,
     required this.desktop,
-    required this.linearBar,
+    required this.bigDesktop,
     required this.onDragUpdate,
     required this.onDragEnd,
     required this.onChapters,
@@ -22,8 +22,8 @@ class _Player extends ConsumerWidget {
   final bool edge;
   final VoidCallback onQueue;
   final bool desktop;
-  /// Desktop window: no ring; the linear bar is the one slider.
-  final bool linearBar;
+  /// Desktop window (from 840): panels docked beside the player, a larger cover cap.
+  final bool bigDesktop;
   final GestureDragUpdateCallback onDragUpdate;
   final GestureDragEndCallback onDragEnd;
 
@@ -36,7 +36,7 @@ class _Player extends ConsumerWidget {
     final source = this.source ?? LocalNpSource(radio: radio != null, episode: episode);
     return NpPlayerColumn(
       source: source,
-      scrollInfo: (episode || radio != null) && !linearBar && largeEpisodeText(context),
+      scrollInfo: (episode || radio != null) && !bigDesktop && largeEpisodeText(context),
       header: _PlayerHeader(
         track: track,
         desktop: desktop,
@@ -46,7 +46,7 @@ class _Player extends ConsumerWidget {
       cover: _PlayerCover(
         track: track,
         radio: radio,
-        linearBar: linearBar,
+        bigDesktop: bigDesktop,
         onDragUpdate: onDragUpdate,
         onDragEnd: onDragEnd,
         source: source,
@@ -56,13 +56,13 @@ class _Player extends ConsumerWidget {
           RadioHeading(
             station: radio,
             inset: npEdge,
-            state: linearBar || largeEpisodeText(context),
+            state: !bigDesktop && largeEpisodeText(context),
           ),
           RadioOnAirCard(station: radio, onAir: onAir),
         ] else ...[
           _TitleRow(track: track, source: source),
           // With the panels docked beside the player the chip would repeat them.
-          if (episode && !linearBar) EpisodeChapterChip(track: track, onOpen: onChapters),
+          if (episode && !bigDesktop) EpisodeChapterChip(track: track, onOpen: onChapters),
           if (online) SuggestedInfo(track: track),
         ],
       ],
@@ -191,7 +191,7 @@ class _PlayerCover extends ConsumerWidget {
   const _PlayerCover({
     required this.track,
     required this.radio,
-    required this.linearBar,
+    required this.bigDesktop,
     required this.onDragUpdate,
     required this.onDragEnd,
     required this.source,
@@ -200,7 +200,7 @@ class _PlayerCover extends ConsumerWidget {
   final NpSource source;
   final Track track;
   final RadioStation? radio;
-  final bool linearBar;
+  final bool bigDesktop;
   final GestureDragUpdateCallback onDragUpdate;
   final GestureDragEndCallback onDragEnd;
 
@@ -236,7 +236,7 @@ class _PlayerCover extends ConsumerWidget {
         child: LayoutBuilder(
           builder: (_, c) {
             // The phone cover is a share of the screen height (F-710, F-1575).
-            final cap = linearBar ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.42);
+            final cap = bigDesktop ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.42);
             if (video) {
               return Center(
                 child: KaraokeVideoView(track: track, width: c.maxWidth),
@@ -244,21 +244,10 @@ class _PlayerCover extends ConsumerWidget {
             }
             Widget art(double s) {
               if (radio != null) {
-                return linearBar
-                    ? StationDisc(station: radio!, size: s, circle: false)
-                    : RadioCover(station: radio!, size: s);
+                return RadioCover(station: radio!, size: s);
               }
               const stroke = CcDims.playerRingStroke;
               final inner = RingProgress.innerSize(s, stroke: stroke);
-              if (linearBar) {
-                return TrackArt(
-                  track: track,
-                  size: s,
-                  radius: CcDims.rSheet,
-                  semanticLabel: track.album ?? track.title,
-                  heroTag: coverHeroTagFor(MediaQuery.sizeOf(context).width),
-                );
-              }
               return RingProgress(
                 size: s,
                 stroke: stroke,
@@ -295,7 +284,6 @@ class _PlayerCover extends ConsumerWidget {
             // An episode or a radio is never analyzed: with «Barre» on its rays stay off and still.
             return SpectrumBars(
               track: isEpisodeTrack(track) || radio != null ? null : track,
-              square: linearBar,
               box: c.biggest,
               cap: cap,
               builder: art,

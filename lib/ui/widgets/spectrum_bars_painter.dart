@@ -82,15 +82,13 @@ class RayLooks {
 /// [looks] says how long and how lit each one is; [repaint] says it changed.
 /// The canvas is the cover grown by [halo] on every side.
 class SpectrumBarsPainter extends CustomPainter {
-  SpectrumBarsPainter({required this.looks, required this.halo, required this.square, required this.color, required this.offColor, super.repaint});
+  SpectrumBarsPainter({required this.looks, required this.halo, required this.color, required this.offColor, super.repaint});
 
   final RayLooks looks;
   final double halo;
-  /// Desktop square cover: rays on the four sides instead of around the ring.
-  final bool square;
   final Color color, offColor;
 
-  static int raysFor({required bool square}) => square ? 48 : 60;
+  static const rayCount = 60;
 
   int get rays => looks.rays;
 
@@ -104,26 +102,11 @@ class SpectrumBarsPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = square ? 5 : 3.4;
+      ..strokeWidth = 3.4;
     for (var k = 0; k < rays; k++) {
-      final Offset from, dir;
-      if (square) {
-        // 12 per side, clockwise from the top left, 12 dp off the edge.
-        final p = (k + 0.5) / rays * 4;
-        final side = p.floor(), u = p - side;
-        final (Offset at, Offset out) = switch (side) {
-          0 => (Offset(cover.left + u * cover.width, cover.top), const Offset(0, -1)),
-          1 => (Offset(cover.right, cover.top + u * cover.height), const Offset(1, 0)),
-          2 => (Offset(cover.right - u * cover.width, cover.bottom), const Offset(0, 1)),
-          _ => (Offset(cover.left, cover.bottom - u * cover.height), const Offset(-1, 0)),
-        };
-        from = at + out * 12;
-        dir = out;
-      } else {
-        final a = (k + 0.5) / rays * 2 * math.pi;
-        dir = Offset(math.sin(a), -math.cos(a));
-        from = cover.center + dir * (cover.width / 2 - 1 + 8);
-      }
+      final a = (k + 0.5) / rays * 2 * math.pi;
+      final dir = Offset(math.sin(a), -math.cos(a));
+      final from = cover.center + dir * (cover.width / 2 - 1 + 8);
       paint.color = Color.lerp(offColor, color, looks.tone[k])!.withValues(alpha: looks.alpha[k]);
       canvas.drawLine(from, from + dir * (3 + looks.level[k] * (halo - 14)), paint);
     }
@@ -131,5 +114,5 @@ class SpectrumBarsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(SpectrumBarsPainter old) =>
-      old.looks != looks || old.halo != halo || old.square != square || old.color != color || old.offColor != offColor;
+      old.looks != looks || old.halo != halo || old.color != color || old.offColor != offColor;
 }

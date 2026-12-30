@@ -1,3 +1,4 @@
+import '../../../core/platform.dart';
 import '../app_settings.dart';
 import '../pref_keys.dart';
 import 'settings_reader.dart';
@@ -11,7 +12,7 @@ abstract final class AppearanceCodec {
     compactMode: r.get<bool>(PrefKeys.compactMode) ?? false,
     reducedMotion: r.get<bool>(PrefKeys.reducedMotion) ?? false,
     spinCover: r.get<bool>(PrefKeys.spinCover) ?? false,
-    playerBars: r.get<bool>(PrefKeys.playerBars) ?? false,
+    playerBars: r.get<bool>(PrefKeys.playerBars) ?? isDesktop,
     blurredChrome: r.get<bool>(PrefKeys.blurredChrome) ?? false,
     language: r.get<String>(PrefKeys.language) ?? 'it',
     showUndoSnackbar: r.get<bool>(PrefKeys.showUndoSnackbar) ?? true,

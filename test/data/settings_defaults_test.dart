@@ -1,3 +1,4 @@
+import 'package:codecore/core/platform.dart' show isDesktop;
 import 'package:codecore/core/play_repeat.dart';
 import 'package:codecore/data/settings/codecs/app_settings_codec.dart';
 import 'package:codecore/data/settings/codecs/settings_reader.dart';
@@ -13,7 +14,7 @@ void main() {
   test('every default read from empty prefs encodes like const AppSettings()', () {
     final a = AppSettingsCodec.encode(_read({})), b = AppSettingsCodec.encode(
         // closeToTray's default depends on the platform (on by default on Windows).
-        const AppSettings().copyWith(closeToTray: closeToTrayDefault()));
+        const AppSettings().copyWith(closeToTray: closeToTrayDefault(), playerBars: isDesktop));
     for (final k in {...a.keys, ...b.keys}) {
       expect(a[k], b[k], reason: k);
     }

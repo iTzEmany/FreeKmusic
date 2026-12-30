@@ -17,6 +17,7 @@ import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/screens/now_playing/np_source_local.dart';
 import 'package:codecore/ui/screens/now_playing/panel_ids.dart';
 import 'package:codecore/ui/widgets/panel_shell.dart';
+import 'package:codecore/ui/widgets/ring_progress.dart';
 import 'package:codecore/ui/widgets/speed_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -170,6 +171,14 @@ void main() {
     final (_, h) = await _open(tester, _jam(syncErrorMs: -40));
     expect(find.text('Suona da qui', findRichText: true), findsOneWidget);
     expect(find.textContaining('ritardo', findRichText: true), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('desktop 1440: the Jam cover is round too (D-1548)', (tester) async {
+    final (_, h) = await _open(tester, _jam());
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.descendant(of: find.byType(JamScreen), matching: find.byType(RingProgress)), findsOneWidget);
     await h.dispose(tester);
   });
 

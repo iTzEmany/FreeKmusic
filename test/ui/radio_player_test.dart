@@ -411,13 +411,13 @@ void main() {
     ('200 %', const Size(411, 850), 2.0),
     ('360x640', const Size(360, 640), 1.0),
     ('360x640 at 200 %', const Size(360, 640), 2.0),
-    ('desktop', const Size(1200, 800), 1.0),
+    ('desktop', const Size(1440, 900), 1.0),
   ]) {
     testWidgets('no overflow: $name', (t) async {
       final f = await _open(t, size: size, textScale: scale, screen: NowPlayingScreen(desktop: name == 'desktop'));
       expect(t.takeException(), isNull);
       // Large text hides the disc; the state is then written under the name.
-      expect(find.byType(RadioCover), scale > 1 || name == 'desktop' ? findsNothing : findsOneWidget);
+      expect(find.byType(RadioCover), scale > 1 ? findsNothing : findsOneWidget);
       expect(find.textContaining('In diretta'), findsOneWidget);
       if (name == 'desktop') expect(find.byType(StationDisc), findsOneWidget);
       await f.h.dispose(t);

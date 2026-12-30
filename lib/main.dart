@@ -270,6 +270,7 @@ Future<void> main(List<String> args) async {
   Future<SettingsStore> openSettings() async {
     final store = await SettingsStore.open();
     await store.migrateStorageModeD665();
+    await store.migratePlayerBarsD1549();
     // F-306: per-track preferences into the database, before anything reads them (the queries run on drift's isolate).
     await LegacyIdPrefsImport(db, prefs).run(force: db.v29StepRan);
     if (kPerfBuild) await PerfProbe.prepareSettings(store);

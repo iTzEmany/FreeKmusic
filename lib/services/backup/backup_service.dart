@@ -7,6 +7,7 @@ import 'package:archive/archive_io.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/platform.dart';
 import '../../core/app_info.dart';
 import '../../core/app_log.dart';
 import '../../core/files/part_file.dart';
@@ -78,6 +79,8 @@ Future<void> applySettingsJson(
   for (final e in json.entries) {
     final v = e.value;
     if (isDeviceBound(e.key) || v is! Map) continue;
+    // D-1549: a computer keeps its own «Barre»; a phone's backup stored off by default.
+    if (e.key == PrefKeys.playerBars && isDesktop) continue;
     final value = v['v'];
     switch (v['t']) {
       case 'bool' when value is bool:

@@ -1,4 +1,5 @@
 // Shared by the settings tests of phase 181.4 (prefs fixtures of v1.9.0).
+import 'package:codecore/core/platform.dart' show isDesktop;
 import 'dart:convert';
 import 'dart:io';
 
@@ -113,7 +114,7 @@ Map<String, Object> loadPrefsFixture({bool android = false}) {
 
 /// What a 1.9.0 install reads once `migrateMobileData` ran: the four old values are the same as [kNonDefaultSettings]'s exceptions,
 /// but not all four allow mobile data, so the general switch is off.
-AppSettings migratedFromFixture() => kNonDefaultSettings.copyWith(mobileData: false, recentLibrarySearches: const [], playerBars: false, listSorts: const {}, podcastChartCountry: ''); // not in a 1.9.0 file
+AppSettings migratedFromFixture() => kNonDefaultSettings.copyWith(mobileData: false, recentLibrarySearches: const [], playerBars: isDesktop, listSorts: const {}, podcastChartCountry: ''); // not in a 1.9.0 file
 
 /// Keys `writeSettings` leaves for a full AppSettings (frozen: a new field must be added to kNonDefaultSettings).
 const kWrittenKeyCount = 85;
