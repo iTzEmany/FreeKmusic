@@ -34,7 +34,6 @@ import 'radio_player.dart';
 import '../../widgets/show_msg.dart';
 import '../../../providers/radio_providers.dart' show onAirProvider;
 import '../../widgets/radio_now.dart';
-import '../../widgets/station_disc.dart';
 import '../../widgets/favorite_actions.dart';
 import '../../widgets/mini_player.dart' show coverHeroTagFor;
 import '../../widgets/library_mark.dart';
@@ -274,7 +273,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           ? () => setState(() => _panel = PlayerPanel.queue)
                           : () => showPlayerPanels(context, PlayerPanel.queue),
                       desktop: widget.desktop ?? isDesktop,
-                      linearBar: bigDesktop,
+                      bigDesktop: bigDesktop,
                       onChapters: wide
                           ? () => setState(() => _panel = PlayerPanel.chapters)
                           : () => showPlayerPanels(context, PlayerPanel.chapters),

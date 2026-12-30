@@ -3,6 +3,7 @@
 import 'dart:math';
 
 import 'package:codecore/core/audio/queue_id.dart';
+import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/ui/screens/lyrics/lyrics_panel.dart';
 import 'package:codecore/ui/screens/now_playing/now_playing_screen.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
@@ -82,6 +83,8 @@ void main() {
       (const Size(640, 360), 2.0),
     ]) {
       testWidgets('${size.width.toInt()}x${size.height.toInt()}, text x$scale: no overflow, cover >= 64 dp', (tester) async {
+        debugIsDesktopOverride = false; // a phone: «Barre» off by default (D-1549)
+        addTearDown(() => debugIsDesktopOverride = null);
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final h = await open(tester, size: size);

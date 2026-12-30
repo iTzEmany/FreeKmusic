@@ -48,7 +48,6 @@ class _Host {
     Track? track,
     SpectrumData? data,
     bool bars = true,
-    bool square = false,
     bool play = true,
     bool still = false,
     bool visible = true,
@@ -83,7 +82,6 @@ class _Host {
               enabled: visible,
               child: SpectrumBars(
                 track: t,
-                square: square,
                 box: box,
                 cap: 460,
                 builder: (s) => SizedBox.square(key: _coverKey, dimension: s),
@@ -347,7 +345,7 @@ void main() {
     expect(_painter(tester)!.looks.level.every((v) => (v - 0.04).abs() < 0.001), isTrue);
   });
 
-  testWidgets('60 rays around the ring, 48 on the square cover; shorter rays on a short screen', (tester) async {
+  testWidgets('60 rays around the ring; shorter rays on a short screen', (tester) async {
     await host.pump(tester, data: _data, play: false);
     expect(_painter(tester)!.halo, 30); // the default test screen is 600 high
     tester.view.physicalSize = const Size(400, 900);
@@ -356,8 +354,6 @@ void main() {
     await host.pump(tester, data: _data, play: false);
     expect(_painter(tester)!.rays, 60);
     expect(_painter(tester)!.halo, 44);
-    await host.pump(tester, data: _data, play: false, square: true);
-    expect(_painter(tester)!.rays, 48);
   });
 
   /// Every frame of [ms] at 60 Hz, checked against the one before: no ray jumps.

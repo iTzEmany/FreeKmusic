@@ -1,3 +1,4 @@
+import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/data/library/track_matcher.dart' show MatchThresholds;
 import 'package:codecore/services/shuffle_plus/shuffle_mode.dart';
 import 'package:codecore/data/settings/settings_store.dart';
@@ -55,6 +56,41 @@ void main() {
     await store.writeSettings(store.readSettings().copyWith(storageMode: StorageMode.device));
     await store.migrateStorageModeD665();
     expect(store.readSettings().storageMode, StorageMode.device);
+  });
+
+  test('D-1549: bars on by default on a computer, off on Android', () async {
+    addTearDown(() => debugIsDesktopOverride = null);
+    SharedPreferences.setMockInitialValues({});
+    final store = await SettingsStore.open();
+    debugIsDesktopOverride = true;
+    expect(store.readSettings().playerBars, isTrue);
+    debugIsDesktopOverride = false;
+    expect(store.readSettings().playerBars, isFalse);
+  });
+
+  test('D-1549 one-off step: a stored off turns on once on a computer, a later off stays; Android untouched', () async {
+    addTearDown(() => debugIsDesktopOverride = null);
+    SharedPreferences.setMockInitialValues({'playerBars': false});
+    var store = await SettingsStore.open();
+    debugIsDesktopOverride = false;
+    await store.migratePlayerBarsD1549();
+    expect(store.readSettings().playerBars, isFalse);
+    expect((await SharedPreferences.getInstance()).containsKey(playerBarsD1549Key), isFalse);
+    debugIsDesktopOverride = true;
+    await store.migratePlayerBarsD1549();
+    expect(store.readSettings().playerBars, isTrue);
+    await store.writeSettings(store.readSettings().copyWith(playerBars: false));
+    store = await SettingsStore.open();
+    await store.migratePlayerBarsD1549();
+    expect(store.readSettings().playerBars, isFalse);
+  });
+
+  test('D-1549: a fresh computer install is marked done too', () async {
+    addTearDown(() => debugIsDesktopOverride = null);
+    debugIsDesktopOverride = true;
+    SharedPreferences.setMockInitialValues({});
+    await (await SettingsStore.open()).migratePlayerBarsD1549();
+    expect((await SharedPreferences.getInstance()).getBool(playerBarsD1549Key), isTrue);
   });
 
   test('qualities: High when absent, round trip', () async {

@@ -255,7 +255,7 @@ class _JamPlayerViewState extends ConsumerState<JamPlayerView> {
     final player = NpPlayerColumn(
       source: source,
       header: header,
-      cover: JamPlayerCover(jam: jam, source: source, linearBar: bigDesktop),
+      cover: JamPlayerCover(jam: jam, source: source, bigDesktop: bigDesktop),
       info: [JamTitleRow(item: jam.current)],
       // The ring is decoration only: the bar is the one slider (F-1564).
       seek: NpSeekRow(accessible: true, source: source),

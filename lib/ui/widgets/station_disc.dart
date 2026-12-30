@@ -6,21 +6,20 @@ import '../theme/tokens.dart';
 /// From this size a station without a logo shows its whole name, not an initial.
 const _nameFrom = 120.0;
 
-/// A station's logo on a round (or, [circle] false, square) disc. A transparent logo sits on a
+/// A station's logo on a round disc. A transparent logo sits on a
 /// light ground in every theme; without one the disc carries the station's name.
 class StationDisc extends StatelessWidget {
-  const StationDisc({super.key, required this.station, required this.size, this.circle = true});
+  const StationDisc({super.key, required this.station, required this.size});
 
   final RadioStation station;
   final double size;
-  final bool circle;
 
   @override
   Widget build(BuildContext context) {
     final plain = _Plain(station: station, size: size);
     final url = station.faviconUrl;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(circle ? size / 2 : CcDims.rSheet),
+      borderRadius: BorderRadius.circular(size / 2),
       child: SizedBox.square(
         dimension: size,
         child: url.isEmpty

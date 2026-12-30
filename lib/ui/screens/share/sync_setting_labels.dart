@@ -22,7 +22,6 @@ final Map<String, String Function(AppLocalizations)> syncSettingLabels = {
   'compactMode': (l) => l.settingsCompact,
   'reducedMotion': (l) => l.settingsReducedMotion,
   'spinCover': (l) => l.settingsSpinCover,
-  'playerBars': (l) => l.settingsPlayerBars,
   'language': (l) => l.settingsLanguage,
   'autoEnrich': (l) => l.autoEnrich,
   'autoLyrics': (l) => l.autoLyrics,

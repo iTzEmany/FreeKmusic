@@ -4,14 +4,14 @@ part of 'jam_player.dart';
 const _closeDistance = 120.0;
 const _closeVelocity = 700.0;
 
-/// The player's cover for the Jam: ring (decoration only) or square on a
-/// desktop window, or the karaoke video; swipe to change track, drag down to close.
+/// The player's cover for the Jam: ring (decoration only) or the karaoke video; swipe to change track, drag down to close.
 class JamPlayerCover extends ConsumerStatefulWidget {
-  const JamPlayerCover({super.key, required this.jam, required this.source, required this.linearBar});
+  const JamPlayerCover({super.key, required this.jam, required this.source, required this.bigDesktop});
 
   final JamState jam;
   final NpSource source;
-  final bool linearBar;
+  /// Desktop window from 840: a larger cover cap.
+  final bool bigDesktop;
 
   @override
   ConsumerState<JamPlayerCover> createState() => _JamPlayerCoverState();
@@ -67,9 +67,8 @@ class _JamPlayerCoverState extends ConsumerState<JamPlayerCover> {
                 ),
               );
             }
-            final cap = widget.linearBar ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.42);
+            final cap = widget.bigDesktop ? 640.0 : math.min(460.0, MediaQuery.sizeOf(context).height * 0.42);
             Widget art(double s) {
-              if (widget.linearBar) return JamCover(item: cur, size: s, radius: CcDims.rSheet);
               const stroke = CcDims.playerRingStroke;
               final inner = RingProgress.innerSize(s, stroke: stroke);
               return RingProgress(
@@ -91,7 +90,6 @@ class _JamPlayerCoverState extends ConsumerState<JamPlayerCover> {
             }
             return SpectrumBars(
               track: row,
-              square: widget.linearBar,
               box: c.biggest,
               cap: cap,
               position: widget.source.position,
