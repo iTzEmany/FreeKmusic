@@ -1,12 +1,16 @@
 import '../../core/app_log.dart';
 import '../../core/share/track_ref.dart';
-import '../repositories/favorite_collections_repository.dart'
-    show favoriteAlbumKey;
+import '../manual_traits.dart';
+import 'collection_data.dart';
 import '../../core/online/credits.dart';
 
 export '../../core/share/track_ref.dart' show TrackRef, kMaxKeyLength;
 import 'track_trim_data.dart';
 export 'track_trim_data.dart';
+import 'track_traits_data.dart';
+export '../manual_traits.dart' show ManualTraits;
+export 'collection_data.dart' hide nonNull;
+export 'track_traits_data.dart';
 
 /// A backup restore never fails for one bad entry: a malformed ref is skipped and logged (no length caps: the
 /// app wrote the backup from uncapped tags).
@@ -35,9 +39,6 @@ TrackUserData? _trackOrLog(Object? t) {
 /// relative path + title/artist/duration instead of the local DB id.
 const kUserDataFormat = 1;
 
-Map<String, Object?> _nonNull(Map<String, Object?> m) =>
-    {for (final e in m.entries) if (e.value != null) e.key: e.value};
-
 /// Title and tags the user changed by hand (`userEdited`).
 class TrackEditData {
   const TrackEditData({
@@ -54,7 +55,7 @@ class TrackEditData {
   final String? artist, album, albumArtist, genre;
   final int? year, trackNumber;
 
-  Map<String, Object?> toJson() => _nonNull({
+  Map<String, Object?> toJson() => nonNull({
         'title': title,
         'artist': artist,
         'album': album,
@@ -100,6 +101,8 @@ class TrackUserData {
     this.excludeFromStats = false,
     this.excludeFromStatsAt,
     this.trim,
+    this.measure,
+    this.manual,
   });
 
   final TrackRef ref;
@@ -144,7 +147,14 @@ class TrackUserData {
   /// The trim (v31), or its removal when both points are null; absent in older backups = nothing to say.
   final TrackTrimData? trim;
 
-  Map<String, Object?> toJson() => _nonNull({
+  /// The measure of the file and the hand corrections (v34); absent in older backups.
+  final TrackMeasureData? measure;
+  final ManualTraits? manual;
+
+  /// Only the measure of a file: nothing the user made, so a track missing here is no loss to report.
+  bool get measureOnly => measure != null && toJson().keys.every((k) => k == 'ref' || k == 'measure');
+
+  Map<String, Object?> toJson() => nonNull({
         'ref': ref.toJson(),
         'favorite': favorite ? true : null,
         'saved': saved ? true : null,
@@ -168,6 +178,8 @@ class TrackUserData {
         'excludeFromStats': excludeFromStats ? true : null,
         'excludeFromStatsAt': excludeFromStatsAt,
         'trim': trim?.toJson(),
+        'measure': measure?.toJson(),
+        'manual': manual == null ? null : manualToJson(manual!),
       });
 
   factory TrackUserData.fromJson(Map<String, dynamic> j) => TrackUserData(
@@ -194,6 +206,8 @@ class TrackUserData {
         excludeFromStats: j['excludeFromStats'] == true,
         excludeFromStatsAt: sanePastDate(j['excludeFromStatsAt']),
         trim: TrackTrimData.tryParse(j['trim']),
+        measure: TrackMeasureData.tryParse(j['measure']),
+        manual: parseManual(j['manual'], keepFuture: true),
       );
 }
 
@@ -221,7 +235,7 @@ class PlaylistData {
   /// In playlist order.
   final List<TrackRef> items;
 
-  Map<String, Object?> toJson() => _nonNull({
+  Map<String, Object?> toJson() => nonNull({
         'name': name,
         'createdAt': createdAt,
         'coverKey': coverKey,
@@ -293,7 +307,7 @@ class ImportRowData {
   final String? album, isrc, videoId;
   final int? durationMs;
 
-  Map<String, Object?> toJson() => _nonNull({
+  Map<String, Object?> toJson() => nonNull({
         'rowIndex': rowIndex,
         'title': title,
         'artists': artists,
@@ -314,184 +328,6 @@ class ImportRowData {
         isrc: j['isrc'] as String?,
         videoId: j['videoId'] as String?,
       );
-}
-
-/// A saved radio station («Le mie radio»); the backup lists them in order.
-class RadioData {
-  const RadioData({
-    required this.stationId,
-    required this.name,
-    required this.streamUrl,
-    this.homepage = '',
-    this.faviconUrl = '',
-    this.countryCode = '',
-    this.state = '',
-    this.tags = '',
-    this.codec = '',
-    this.bitrate = 0,
-    this.hls = false,
-    this.addedAt,
-    this.lastPlayedAt,
-  });
-
-  final String stationId, name, streamUrl;
-  final String homepage, faviconUrl, countryCode, state, tags, codec;
-  final int bitrate;
-  final bool hls;
-  final int? addedAt, lastPlayedAt;
-
-  bool get isManual => stationId.startsWith('manual:');
-
-  Map<String, Object?> toJson() => _nonNull({
-        'stationId': stationId,
-        'name': name,
-        'streamUrl': streamUrl,
-        'homepage': homepage.isEmpty ? null : homepage,
-        'faviconUrl': faviconUrl.isEmpty ? null : faviconUrl,
-        'countryCode': countryCode.isEmpty ? null : countryCode,
-        'state': state.isEmpty ? null : state,
-        'tags': tags.isEmpty ? null : tags,
-        'codec': codec.isEmpty ? null : codec,
-        'bitrate': bitrate == 0 ? null : bitrate,
-        'hls': hls ? true : null,
-        'addedAt': addedAt,
-        'lastPlayedAt': lastPlayedAt,
-      });
-
-  factory RadioData.fromJson(Map<String, dynamic> j) => RadioData(
-        stationId: j['stationId'] as String? ?? '',
-        name: j['name'] as String? ?? '',
-        streamUrl: j['streamUrl'] as String? ?? '',
-        homepage: j['homepage'] as String? ?? '',
-        faviconUrl: j['faviconUrl'] as String? ?? '',
-        countryCode: j['countryCode'] as String? ?? '',
-        state: j['state'] as String? ?? '',
-        tags: j['tags'] as String? ?? '',
-        codec: j['codec'] as String? ?? '',
-        bitrate: (j['bitrate'] as num?)?.toInt() ?? 0,
-        hls: j['hls'] as bool? ?? false,
-        addedAt: (j['addedAt'] as num?)?.toInt(),
-        lastPlayedAt: (j['lastPlayedAt'] as num?)?.toInt(),
-      );
-}
-
-/// A followed artist of «Nuove uscite» (releases are not exported: after a
-/// merge the first check stores them as seen).
-class FollowedArtistData {
-  const FollowedArtistData({
-    required this.ytmId,
-    required this.name,
-    this.thumbUrl,
-    this.origin = 0,
-    this.excluded = false,
-    this.muted = false,
-  });
-
-  /// `UC…` channel id of the YouTube Music artist page.
-  final String ytmId, name;
-  final String? thumbUrl;
-
-  /// 0 followed by hand, 1 followed automatically (most listened).
-  final int origin;
-  final bool excluded, muted;
-
-  Map<String, Object?> toJson() => _nonNull({
-        'ytmId': ytmId,
-        'name': name,
-        'thumbUrl': thumbUrl,
-        'origin': origin == 0 ? null : origin,
-        'excluded': excluded ? true : null,
-        'muted': muted ? true : null,
-      });
-
-  factory FollowedArtistData.fromJson(Map<String, dynamic> j) => FollowedArtistData(
-        ytmId: j['ytmId'] as String? ?? '',
-        name: j['name'] as String? ?? '',
-        thumbUrl: j['thumbUrl'] as String?,
-        origin: (j['origin'] as num?)?.toInt() ?? 0,
-        excluded: j['excluded'] as bool? ?? false,
-        muted: j['muted'] as bool? ?? false,
-      );
-}
-
-/// The country found for an artist (`artist_countries`); [country] null means
-/// "searched, not found".
-class ArtistCountryData {
-  const ArtistCountryData({required this.artistKey, this.country, this.source, required this.checkedAt});
-
-  final String artistKey;
-  final String? country, source;
-  final int checkedAt;
-
-  Map<String, Object?> toJson() =>
-      _nonNull({'artistKey': artistKey, 'country': country, 'source': source, 'checkedAt': checkedAt});
-
-  factory ArtistCountryData.fromJson(Map<String, dynamic> j) => ArtistCountryData(
-        artistKey: j['artistKey'] as String? ?? '',
-        country: j['country'] as String?,
-        source: j['source'] as String?,
-        checkedAt: (j['checkedAt'] as num?)?.toInt() ?? 0,
-      );
-}
-
-/// A second profile of an artist: [aliasId] shows the page of [mainId] (`artist_aliases`).
-class ArtistAliasData {
-  const ArtistAliasData({required this.aliasId, required this.mainId, this.createdAt});
-
-  final String aliasId, mainId;
-
-  /// When the profiles were merged; null in backups without it.
-  final int? createdAt;
-
-  Map<String, Object?> toJson() => _nonNull({'aliasId': aliasId, 'mainId': mainId, 'createdAt': createdAt});
-
-  /// Null when the ids are not strings: the entry is dropped, the backup still reads.
-  static ArtistAliasData? tryParse(Object? j) => j is Map && j['aliasId'] is String && j['mainId'] is String
-      ? ArtistAliasData(
-          aliasId: j['aliasId'] as String, mainId: j['mainId'] as String, createdAt: (j['createdAt'] as num?)?.toInt())
-      : null;
-}
-
-/// An artist image picked by hand (D-566): [artistKey] is the library artist key,
-/// [coverKey] the file in the covers folder.
-class ArtistImageData {
-  const ArtistImageData({required this.artistKey, required this.coverKey});
-
-  final String artistKey, coverKey;
-
-  Map<String, Object?> toJson() => {'artistKey': artistKey, 'coverKey': coverKey};
-
-  static ArtistImageData? tryParse(Object? j) => j is Map && j['artistKey'] is String && j['coverKey'] is String
-      ? ArtistImageData(artistKey: j['artistKey'] as String, coverKey: j['coverKey'] as String)
-      : null;
-}
-
-/// A favourite album (`kind` 'album', [key] = album key), playlist ('playlist', uuid) or podcast ('podcast', feed address).
-class FavoriteCollectionData {
-  const FavoriteCollectionData({required this.kind, required this.key, this.addedAt});
-
-  final String kind, key;
-  final int? addedAt;
-
-  Map<String, Object?> toJson() => _nonNull({'kind': kind, 'key': key, 'addedAt': addedAt});
-
-  /// Null for a malformed entry or an unknown kind: it is dropped, the backup still reads.
-  /// An album key is the canonical one ([favoriteAlbumKey]: `stream|x` is `x`), so both forms are one favourite.
-  static FavoriteCollectionData? tryParse(Object? j) {
-    if (j is! Map || !const {'album', 'playlist', 'podcast'}.contains(j['kind'])) {
-      return null;
-    }
-    final raw = j['key'], kind = j['kind'] as String;
-    if (raw is! String || raw.length > kMaxKeyLength) return null;
-    final key = kind == 'album' ? favoriteAlbumKey(raw) : raw;
-    return key.isEmpty
-        ? null
-        : FavoriteCollectionData(
-            kind: kind,
-            key: key,
-            addedAt: sanePastDate(j['addedAt']),
-          );
-  }
 }
 
 class UserData {

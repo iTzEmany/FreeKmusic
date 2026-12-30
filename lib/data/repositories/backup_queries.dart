@@ -9,6 +9,7 @@ import 'credits_repository.dart';
 import 'hidden_playlists.dart';
 import 'track_kinds.dart';
 import 'track_marks_repository.dart';
+import 'track_traits_repository.dart';
 
 /// Reads everything the user created into the portable format, in one
 /// read transaction and without a query per row.
@@ -34,6 +35,19 @@ Future<UserData> collectUserData(
     for (final g in await (db.select(db.trackGenres)..orderBy([(g) => OrderingTerm.asc(g.position)])).get()) {
       (genresOf[g.trackId] ??= []).add(g.genre);
     }
+    final manual = await TrackTraitsRepository(db).manualTraits();
+    final measures = {
+      for (final r in await (db.select(db.trackTraitsTable)..where((r) => r.measureVersion.isNotNull())).get())
+        if (r.measuredSize != null && r.measuredMtime != null)
+          r.trackId: TrackMeasureData(
+            bpm: r.bpm,
+            intensity: r.intensity,
+            size: r.measuredSize!,
+            mtime: r.measuredMtime!,
+            version: r.measureVersion!,
+            error: r.measureError,
+          ),
+    };
     final refs = <int, TrackRef>{};
     final userData = <TrackUserData>[];
     for (final t in tracks) {
@@ -57,6 +71,10 @@ Future<UserData> collectUserData(
           portable[t.id]!.credits.isNotEmpty ||
           portable[t.id]!.details != null ||
           (t.coverSource > 0 && t.coverKey != null))) {
+        // Traits alone: nothing else of the row goes in the backup.
+        if (measures[t.id] != null || manual[t.id] != null) {
+          userData.add(TrackUserData(ref: ref, measure: measures[t.id], manual: manual[t.id]));
+        }
         continue;
       }
       userData.add(
@@ -96,6 +114,8 @@ Future<UserData> collectUserData(
           trim: t.trimUpdatedAt != null || t.trimStartMs != null || t.trimEndMs != null
               ? TrackTrimData(startMs: t.trimStartMs, endMs: t.trimEndMs, updatedAt: t.trimUpdatedAt ?? 0)
               : null,
+          measure: measures[t.id],
+          manual: manual[t.id],
         ),
       );
     }

@@ -31,6 +31,9 @@ String filterFieldLabel(AppLocalizations l, RuleField f) => switch (f) {
       RuleField.duration => l.detailDuration,
       RuleField.added => l.smartFieldAdded,
       RuleField.bitrate => l.smartFieldBitrate,
+      RuleField.intensity => l.traitIntensity,
+      RuleField.voice => l.traitVoice,
+      RuleField.language => l.traitLanguage,
       RuleField.format => l.detailFormat,
       RuleField.folder => l.smartFieldFolder,
       RuleField.device => l.smartFieldDevice,
@@ -54,10 +57,13 @@ String _groupLabel(AppLocalizations l, FilterGroup g) => switch (g) {
     };
 
 /// What a stored value looks like: a country code gets its name.
-String valueLabel(BuildContext context, RuleField field, String v) {
-  if (field != RuleField.country) return v;
-  return countryNameIn(v, Localizations.localeOf(context).languageCode, v);
-}
+String valueLabel(AppLocalizations l, RuleField field, String v) => switch (field) {
+      RuleField.country => countryNameIn(v, l.localeName, v),
+      RuleField.intensity => l.traitLevel(switch (v) { 'bassa' => 'low', 'media' => 'medium', _ => 'high' }),
+      RuleField.voice => v == 'cantato' ? l.traitSung : l.traitInstrumental,
+      RuleField.language => l.traitLanguageName(v),
+      _ => v,
+    };
 
 FilterList? _listOf(RuleField f) => switch (f) {
       RuleField.artist => FilterList.artists,
@@ -155,7 +161,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
         key: ValueKey('value:$value'),
         value: _sel.contains(value),
         onChanged: (_) => _toggle(value),
-        title: Text(valueLabel(context, widget.field, value), maxLines: 2, overflow: TextOverflow.ellipsis),
+        title: Text(valueLabel(context.l10n, widget.field, value), maxLines: 2, overflow: TextOverflow.ellipsis),
         secondary: count == null ? null : Text(context.l10n.tracksCount(count)),
         controlAffinity: ListTileControlAffinity.leading,
       );
@@ -164,6 +170,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final list = _listOf(widget.field);
+    final fixed = widget.field.fixedValues;
     final countries = widget.field == RuleField.country;
     final counts = list == null
         ? null
@@ -187,7 +194,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
                   ),
                 ),
               ),
-              Padding(
+              if (fixed == null) Padding(
                 padding: const EdgeInsets.all(CcDims.margin),
                 child: Row(
                   children: [
@@ -206,7 +213,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
               ),
               Expanded(
                 child: counts == null
-                    ? ListView(children: [for (final v in _sel) _row(v, null)])
+                    ? ListView(children: [for (final v in fixed ?? _sel) _row(v, null)])
                     : counts.when(
                         data: (all) {
                           final shown = [
@@ -214,7 +221,7 @@ class _ValueSheetState extends ConsumerState<_ValueSheet> {
                               if (!countries ||
                                   qn.isEmpty ||
                                   c.value.toLowerCase().contains(qn) ||
-                                  valueLabel(context, widget.field, c.value).toLowerCase().contains(qn))
+                                  valueLabel(context.l10n, widget.field, c.value).toLowerCase().contains(qn))
                                 c,
                           ];
                           // A saved value the list no longer offers (another spelling) stays, to be seen and removed.
@@ -357,7 +364,7 @@ class FilterCardView extends StatelessWidget {
         for (final v in card.values)
           Semantics(
             button: true,
-            label: l.smartRemoveValue(valueLabel(context, field, v)),
+            label: l.smartRemoveValue(valueLabel(context.l10n, field, v)),
             excludeSemantics: true,
             onTap: () {
               card.values.remove(v);
@@ -376,7 +383,7 @@ class FilterCardView extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        valueLabel(context, field, v),
+                        valueLabel(context.l10n, field, v),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

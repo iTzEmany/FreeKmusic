@@ -14,6 +14,7 @@ import '../sync/track_meta.dart' show kMaxMetaCredits;
 import '../../core/online/credits.dart' show TrackCredit, TrackDetails;
 import '../../core/online/yt_types.dart' show YtResult;
 import 'stream_key.dart';
+import '../manual_traits.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show TombstoneKind, kLocalTombstoneKinds, kTombstoneKinds, kTombstoneMaxFuture;
 import 'backup_merge.dart' show mergeUserData;
@@ -26,6 +27,7 @@ import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
 import 'stream_row_repository.dart';
 import 'track_repository.dart';
+import 'track_traits_repository.dart';
 import 'track_trim.dart';
 import 'trim_policy.dart';
 import '../db/chunked.dart';
@@ -243,6 +245,21 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
     ];
   }
 
+  /// What `GET /sync/collections` sends under `traits`: the hand corrections, the latest ones first.
+  Future<List<TraitsEntry>> traits() async {
+    final rows = (await TrackTraitsRepository(_db).manualTraits()).entries.toList()
+      ..sort((a, b) => b.value.updatedAt.compareTo(a.value.updatedAt));
+    if (rows.length > kMaxExcludedTracks) {
+      AppLog.w('sync: ${rows.length - kMaxExcludedTracks} older corrections are not sent');
+    }
+    final sent = rows.take(kMaxExcludedTracks).toList();
+    final refs = await _refsOf({for (final r in sent) r.key});
+    return [
+      for (final r in sent)
+        if (refs[r.key] case final ref?) TraitsEntry(ref: ref, manual: r.value),
+    ];
+  }
+
   /// This device's side of a sync besides the playlists, for [planSync]; [settings] are the allowed ones (`syncedSettings`).
   Future<SyncSide> side({Map<String, Object> settings = const {}}) async => SyncSide(
         favorites: await favorites(),
@@ -272,24 +289,29 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
     required bool history,
     bool Function(String key)? hasFile,
   }) async {
+    final here = await local(), localSide = await this.side(settings: settings);
+    final noRow = await _noRow(hasFile);
+    // The streams this plan really saves or hearts: not the ones already a file, an episode or deleted here.
+    final coming = planCollections(localSide, side,
+        mine: mine, playlistDates: {for (final l in here) l.uuid: l.updatedAt}, hasFile: noRow);
     return planSync(
-      await local(),
+      here,
       remote,
       resolver.resolve,
       equalCopies: resolver.equalCopies,
-      localSide: await this.side(settings: settings),
+      localSide: localSide,
       remoteSide: SyncSide(
         favorites: side.favorites,
         streams: side.streams,
         tombstones: side.tombstones,
         settings: side.settings,
-        tables: mine ? await newTables(side.tables, resolver, plays: history, incoming: {
-          for (final e in side.streams)
-            if (e.saved || e.favorite) e.key,
-        }) : const TablesBundle(),
+        tables: mine
+            ? await newTables(side.tables, resolver,
+                plays: history, incoming: {for (final e in [...coming.saves, ...coming.hearts]) e.key})
+            : const TablesBundle(),
       ),
       mine: mine,
-      hasFile: await _noRow(hasFile),
+      hasFile: noRow,
     );
   }
 
@@ -407,6 +429,12 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
             await (_db.update(_db.tracks)
                   ..where((t) => t.id.equals(id) & (t.trimUpdatedAt.isNull() | t.trimUpdatedAt.isSmallerThanValue(e.at))))
                 .write(TracksCompanion(trimStartMs: Value(e.startMs), trimEndMs: Value(e.endMs), trimUpdatedAt: Value(e.at)));
+          }
+          final traits = TrackTraitsRepository(_db);
+          for (final e in tables.traits) {
+            final id = await idOf(e.ref) ?? await _downloadedId(e.ref.streamKey);
+            // Newest wins here too: the user may have corrected while the preview was open.
+            if (id != null) await traits.applyManual(id, e.manual);
           }
           await mergeUserData(
             _db,

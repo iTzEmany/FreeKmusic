@@ -1,3 +1,5 @@
+import 'package:codecore/l10n/app_localizations_en.dart';
+import 'package:codecore/ui/screens/smart/smart_preview.dart';
 import 'package:codecore/core/audio/queue_id.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:codecore/data/db/app_database.dart';
@@ -16,6 +18,7 @@ import 'package:codecore/data/rules/rule_parser.dart';
 import 'package:codecore/ui/screens/smart/smart_filter_model.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_editor.dart';
 import 'package:codecore/ui/screens/smart/smart_playlist_screen.dart';
+import 'package:codecore/ui/widgets/cc_search_field.dart';
 import 'package:codecore/ui/widgets/smart_cover.dart';
 import 'package:codecore/ui/widgets/track_row.dart';
 import 'dart:io';
@@ -57,6 +60,14 @@ class _Trusted extends TrustedDevicesNotifier {
 }
 
 void main() {
+  test('preview chips say intensity, voice and language in the app language', () {
+    String chip(RuleField f, String v) => smartCardLabel(
+        AppLocalizationsEn(), FilterCard(FilterKind.list, field: f, values: [v]), (id) => id);
+    expect(chip(RuleField.voice, 'strumentale'), 'Voice: Instrumental');
+    expect(chip(RuleField.intensity, 'alta'), 'Intensity: High');
+    expect(chip(RuleField.language, 'ja'), 'Language: Japanese');
+  });
+
   late Harness h;
   late SmartPlaylistRepository repo;
   late List<Track> tracks;
@@ -326,7 +337,7 @@ void main() {
 
   group('the editor', () {
     // Opens the editor as a pushed page (so «Salva» can close it); [rules] makes an existing playlist first.
-    Future<int?> openEditor(WidgetTester tester, {String? rules, SmartSort sort = SmartSort.title, int? limit, List<Override> overrides = const []}) async {
+    Future<int?> openEditor(WidgetTester tester, {String? rules, SmartSort sort = SmartSort.title, int? limit, List<Override> overrides = const [], double textScale = 1}) async {
       h = await Harness.create(tester, tracks: 4);
       repo = SmartPlaylistRepository(h.db, TrackRepository(h.db));
       tester.view.physicalSize = const Size(400, 2400); // tall: every card is built
@@ -341,7 +352,7 @@ void main() {
       }
       await h.pump(tester, Scaffold(body: Builder(builder: (c) => TextButton(
           onPressed: () => Navigator.of(c).push(MaterialPageRoute<bool>(builder: (_) => SmartPlaylistEditor(existing: existing))),
-          child: const Text('open')))), extraOverrides: overrides);
+          child: const Text('open')))), extraOverrides: overrides, textScale: textScale);
       await tester.tap(find.text('open'));
       await _settle(tester);
       return id;
@@ -428,6 +439,32 @@ void main() {
       await addFilter(tester, 'Disponibile offline');
       await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Locali');
       expect(await savedRules(tester), 'solo-streaming scaricato-qui in-offline');
+      await h.dispose(tester);
+    });
+
+    testWidgets('intensity, voice and language offer fixed choices and save them, at 360 dp and 200% (R-436)', (tester) async {
+      await openEditor(tester, textScale: 2);
+      tester.view.physicalSize = const Size(360, 4000);
+      await tester.pump();
+      for (final (field, values) in [
+        ('Intensità', ['Alta']),
+        ('Voce', ['Strumentale']),
+        ('Lingua', ['Italiano']),
+      ]) {
+        await addFilter(tester, field);
+        await tester.ensureVisible(find.text('Scegli i valori').last);
+        await tester.tap(find.text('Scegli i valori').last);
+        await _settle(tester);
+        expect(find.byType(CcSearchField), findsNothing, reason: 'only the fixed choices');
+        for (final v in values) {
+          await tester.tap(find.widgetWithText(CheckboxListTile, v));
+        }
+        await tester.tap(find.text('Fatto'));
+        await _settle(tester);
+      }
+      await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Tratti');
+      expect(await savedRules(tester), 'intensita:"alta", voce:"strumentale", lingua:"it",');
+      expect(tester.takeException(), isNull);
       await h.dispose(tester);
     });
 

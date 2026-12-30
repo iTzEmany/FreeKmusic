@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../repositories/enrich_filter_queries.dart';
+import '../repositories/track_traits_repository.dart' show traitsFromSql, traitsSql;
 import '../../core/tags/tag_reader.dart' show splitGenres;
 import '../../l10n/genre_names.dart' show genreIdsNamed;
 import 'rule_ast.dart';
@@ -97,6 +98,25 @@ String _jsonList(List<String> values, List<Variable> vars) {
   return '(SELECT value FROM json_each(?))';
 }
 
+/// The songs whose effective value (R-433) meets [predicate]. Not correlated to the outer row, so it and the
+/// level bounds inside are worked out once per statement. An unknown value is never in the set: the term is
+/// false and its negation true, like every other field without data.
+String _traitSet(String predicate) => 'tracks.id IN (SELECT t.id FROM $traitsFromSql WHERE $predicate)';
+
+/// «intensità», «voce», «lingua»: one of [values]; a language matches either of the two of a song.
+String _trait(RuleField field, List<String> values, List<Variable> vars) {
+  if (field == RuleField.language) {
+    final first = _jsonList(values, vars), second = _jsonList(values, vars);
+    return _traitSet('(${traitsSql.lang}) IN $first OR (${traitsSql.lang2}) IN $second');
+  }
+  // Numbers of the app's own, never the text of the rule.
+  final codes = [
+    for (final v in values)
+      if (field == RuleField.intensity) field.fixedValues!.indexOf(v) else if (v == 'cantato') 1 else 0,
+  ].join(',');
+  return _traitSet('${field == RuleField.intensity ? traitsSql.level : traitsSql.voice} IN ($codes)');
+}
+
 /// Integer for a SQL variable; never throws on huge or non-finite values.
 int _int(double x) => x.isNaN ? 0 : x.clamp(-9e15, 9e15).round();
 
@@ -153,6 +173,8 @@ String? _joinedGenres(String s) {
 String _in(RuleIn e, List<Variable> vars, Map<String, List<String>> ca) {
   final values = e.values;
   switch (e.field) {
+    case RuleField.intensity || RuleField.voice || RuleField.language:
+      return _trait(e.field, values, vars);
     case RuleField.device:
       return values.map((v) => '(${_onDevice(v, vars)})').join(' OR ');
     case RuleField.country:
@@ -193,6 +215,8 @@ String _in(RuleIn e, List<Variable> vars, Map<String, List<String>> ca) {
 
 String _contains(RuleContains e, List<Variable> vars, Map<String, List<String>> ca) {
   switch (e.field) {
+    case RuleField.intensity || RuleField.voice || RuleField.language:
+      return _trait(e.field, [e.value], vars);
     case RuleField.device:
       return _onDevice(e.value, vars);
     case RuleField.country:
@@ -269,14 +293,12 @@ String _number(RuleNumber e, int now, List<Variable> vars) {
   }
 }
 
-/// BPM is a real number read from the enrichment JSON; only enriched tracks
-/// have one. Same comparisons as the other numbers, on `track_enrich`.
+/// BPM in the order of R-433 (hand, measured, Deezer), rounded as the Daylist does: the number the user reads.
 String _bpm(RuleNumber e, List<Variable> vars) {
-  final col = bpmSql();
+  final col = 'ROUND(${traitsSql.bpm})';
   final parts = <String>[];
   void cmp(String op, double x) {
-    // Equality rounds both sides: `bpm:120` finds a stored 120.4.
-    parts.add(op == '=' ? 'ROUND($col) = ROUND(?)' : '$col $op ?');
+    parts.add(op == '=' ? '$col = ROUND(?)' : '$col $op ?');
     vars.add(Variable<double>(x));
   }
 
@@ -295,10 +317,7 @@ String _bpm(RuleNumber e, List<Variable> vars) {
     case NumOp.le:
       cmp('<=', e.a!);
   }
-  return _leaf(
-    'EXISTS (SELECT 1 FROM track_enrich e WHERE e.track_id = tracks.id AND '
-    '${parts.isEmpty ? '$col IS NOT NULL' : parts.join(' AND ')})',
-  );
+  return _traitSet(parts.isEmpty ? '$col IS NOT NULL' : parts.join(' AND '));
 }
 
 /// «aggiunto» speaks of age: `<30g` is newer than 30 days, so `added_at` is

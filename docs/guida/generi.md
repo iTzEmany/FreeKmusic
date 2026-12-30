@@ -38,7 +38,7 @@ Il nome della Daylist usa i generi che vedi qui (con le tue rinomine e unioni): 
 
 Oltre ai generi, ogni fascia può avere dei filtri: ritmo (battiti al minuto), intensità, epoca, voce e lingua. Un brano deve rispettare tutti i filtri accesi; dentro un filtro basta una delle scelte. Senza filtri e senza generi vale tutto quello che non è evitato. La pagina Daylist scrive sotto il titolo i filtri usati.
 
-In fondo all'editor della fascia c'è il **numero dei brani adatti**, con quanti restano fuori perché manca un dato (puoi includerli). Toccandolo vedi l'elenco: sotto ogni brano genere, BPM, intensità, anno, voce e lingua, quelli che si conoscono. Ritmo e intensità li dà la **misura**, che l'app fa sul dispositivo leggendo i file: parte da sola quando il dispositivo è in carica e non lo usi, oppure con **Misura ora**. Finché non è finita l'editor scrive quanti brani sono misurati.
+In fondo all'editor della fascia c'è il **numero dei brani adatti**, con quanti restano fuori perché manca un dato (puoi includerli). Toccandolo vedi l'elenco: sotto ogni brano genere, BPM, intensità, anno, voce e lingua, quelli che si conoscono. Ritmo e intensità li dà la **misura**, che l'app fa sul dispositivo leggendo i file: parte da sola quando il dispositivo è in carica e non lo usi, oppure con **Misura ora**. Finché non è finita l'editor scrive quanti brani sono misurati. Un valore sbagliato si corregge a mano: vedi [Correggi ritmo, voce e lingua](libreria.md#correggi-ritmo-voce-e-lingua).
 
 ## Da sapere
 - Le scelte a mano, le rinomine e le unioni **non passano con la sincronizzazione fra dispositivi**. Il backup le porta.

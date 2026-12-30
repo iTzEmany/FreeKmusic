@@ -1,6 +1,9 @@
+import 'package:codecore/core/clock.dart';
 import 'dart:async';
 
 import 'package:codecore/data/db/app_database.dart';
+import 'package:codecore/core/song_languages.dart';
+import 'package:codecore/data/manual_traits.dart';
 import 'package:codecore/data/repositories/track_traits_repository.dart';
 import 'package:codecore/services/library/track_file_sync.dart';
 import 'package:codecore/services/tags/fingerprinter.dart';
@@ -403,5 +406,122 @@ void main() {
     final bad = await measure(failed);
     await repo.saveMeasureError(bad, 'unreadable');
     expect(await repo.watchProgress().first, (done: 2, total: 3, unsupported: 1, unreadable: 1));
+  });
+
+  group('hand corrections', () {
+    Future<(Object?, Object?, Object?, Object?, Object?, Object?)> hand(int id) async {
+      final r = await row(id);
+      return (r['my_bpm'], r['my_level'], r['my_voice'], r['my_lang'], r['my_lang2'], r['my_updated_at']);
+    }
+
+    test('only the touched columns are written, on new and existing rows', () async {
+      final a = await song(), b = await song(kind: 2);
+      await measure(a, bpm: 80);
+      await repo.editManual([a], (bpm: null, level: (2,), sung: null, langs: ('it', 'en')), now: 10);
+      await repo.editManual([a, b], (bpm: null, level: null, sung: (false,), langs: null), now: 20);
+      expect(await hand(a), (null, 2, 0, 'it', 'en', 20));
+      expect(await hand(b), (null, null, 0, null, null, 20));
+      expect((await row(a))['bpm'], 80.0);
+    });
+
+    test('12 songs, voice only: languages and bpm stay', () async {
+      final ids = [for (var i = 0; i < 12; i++) await song()];
+      await repo.editManual(ids, (bpm: (90,), level: null, sung: null, langs: ('fr', null)), now: 10);
+      await repo.editManual(ids, (bpm: null, level: null, sung: (false,), langs: null), now: 20);
+      for (final id in ids) {
+        expect(await hand(id), (90.0, null, 0, 'fr', null, 20));
+      }
+    });
+
+    test('x2 style edit of the bpm; back to automatic keeps the date', () async {
+      final id = await song();
+      await measure(id, bpm: 71);
+      final doubled = (await traits(id)).bpm! * 2;
+      await repo.editManual([id], (bpm: (doubled,), level: null, sung: null, langs: null), now: 10);
+      expect((await traits(id)).bpm, 142);
+      await repo.editManual([id], (bpm: (null,), level: null, sung: null, langs: null), now: 20);
+      expect((await traits(id)).bpm, 71);
+      final m = (await repo.manualTraits([id]))[id]!;
+      expect((m.isEmpty, m.updatedAt), (true, 20));
+    });
+
+    test('a stored date ahead of the clock does not make a new edit older', () async {
+      final id = await song();
+      await repo.applyManual(id, const ManualTraits(bpm: 90, updatedAt: 500));
+      await repo.editManual([id], (bpm: (100,), level: null, sung: null, langs: null), now: 400);
+      expect(await hand(id), (100.0, null, null, null, null, 501));
+    });
+
+    test('a stored date far ahead of the clock counts as old: the edit writes now, an incoming one wins', () async {
+      final a = await song(), b = await song();
+      final ahead = nowMs() + const Duration(days: 365).inMilliseconds, now = nowMs();
+      await repo.applyManual(a, ManualTraits(bpm: 90, updatedAt: ahead));
+      await repo.applyManual(b, ManualTraits(bpm: 90, updatedAt: ahead));
+      await repo.editManual([a], (bpm: (100,), level: null, sung: null, langs: null), now: now);
+      expect(await hand(a), (100.0, null, null, null, null, now));
+      expect(await repo.applyManual(b, ManualTraits(bpm: 110, updatedAt: now)), isTrue);
+      expect(await hand(b), (110.0, null, null, null, null, now));
+    });
+
+    test('manualTraits gives only corrected songs, all fields', () async {
+      final a = await song(), b = await song();
+      await measure(b);
+      await repo.applyManual(a, const ManualTraits(bpm: 90, level: 1, sung: true, lang: 'it', lang2: 'en', updatedAt: 5));
+      final all = await repo.manualTraits();
+      expect(all.keys, [a]);
+      final m = all[a]!;
+      expect((m.bpm, m.level, m.sung, m.lang, m.lang2, m.updatedAt), (90.0, 1, true, 'it', 'en', 5));
+      expect(await repo.manualTraits([b]), isEmpty);
+    });
+
+    test('applyManual: older and equal write nothing, newer replaces the whole group', () async {
+      final id = await song();
+      expect(await repo.applyManual(id, const ManualTraits(bpm: 90, lang: 'it', updatedAt: 10)), isTrue);
+      expect(await repo.applyManual(id, const ManualTraits(bpm: 100, updatedAt: 9)), isFalse);
+      expect(await repo.applyManual(id, const ManualTraits(bpm: 100, updatedAt: 10)), isFalse);
+      expect(await hand(id), (90.0, null, null, 'it', null, 10));
+      expect(await repo.applyManual(id, const ManualTraits(level: 0, updatedAt: 11)), isTrue);
+      expect(await hand(id), (null, 0, null, null, null, 11));
+    });
+
+    test('episodes and unknown ids are refused', () async {
+      final ep = await song(kind: 1);
+      await repo.editManual([ep, 999], (bpm: (90,), level: null, sung: null, langs: null), now: 10);
+      expect(await repo.applyManual(ep, const ManualTraits(bpm: 90, updatedAt: 10)), isFalse);
+      expect(await repo.applyManual(999, const ManualTraits(bpm: 90, updatedAt: 10)), isFalse);
+      expect(await db.customSelect('SELECT * FROM track_traits').get(), isEmpty);
+    });
+
+    test('an invalid edit throws and writes nothing', () async {
+      final id = await song();
+      await expectLater(
+        repo.editManual([id], (bpm: (12,), level: null, sung: null, langs: null), now: 10),
+        throwsArgumentError,
+      );
+      expect(await db.customSelect('SELECT * FROM track_traits').get(), isEmpty);
+    });
+
+    test('validator limits', () {
+      ManualTraits? check({num? bpm, int? level, String? lang, String? lang2, int at = 10}) =>
+          checkManual(bpm: bpm, level: level, lang: lang, lang2: lang2, updatedAt: at);
+      expect(check(bpm: 29), isNull);
+      expect(check(bpm: 30)!.bpm, 30);
+      expect(check(bpm: 300)!.bpm, 300);
+      expect(check(bpm: 301), isNull);
+      expect(check(bpm: double.nan), isNull);
+      expect(check(level: 2), isNotNull);
+      expect(check(level: 3), isNull);
+      expect(check(level: -1), isNull);
+      expect(check(lang: 'it', lang2: 'en'), isNotNull);
+      expect(check(lang: 'xx'), isNull);
+      expect(check(lang: 'it', lang2: 'xx'), isNull);
+      expect(check(lang2: 'en'), isNull);
+      expect(check(lang: 'it', lang2: 'it'), isNull);
+      expect(check()!.isEmpty, isTrue);
+      expect(check(at: 0), isNull);
+      // A date far beyond any clock.
+      expect(check(at: 1 << 52), isNull);
+      expect(kSongLanguages, hasLength(12));
+    });
   });
 }

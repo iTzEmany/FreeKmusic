@@ -7876,5 +7876,41 @@
     }
   },
   "daylistNoSuitable": "Nenhuma música adequada",
-  "daylistNoSuitableHelp": "Alargue os filtros ou os géneros do período."
+  "daylistNoSuitableHelp": "Alargue os filtros ou os géneros do período.",
+  "traitsEditTitle": "Corrigir ritmo, voz e idioma",
+  "traitsSongs": "{n, plural, =0{0 músicas escolhidas} one{{n} música escolhida} other{{n} músicas escolhidas}}",
+  "@traitsSongs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "traitsBpmField": "Ritmo (BPM)",
+  "traitsDouble": "Duplicar",
+  "traitsHalve": "Reduzir à metade",
+  "traitsLangTwo": "Idioma, no máximo dois",
+  "traitsBackToAuto": "Voltar ao automático",
+  "traitsAutomatic": "Automático",
+  "traitsKeep": "Não alterar",
+  "traitsDiffer": "Valores diferentes",
+  "traitsUnknown": "Desconhecido",
+  "traitsBpmError": "Escreva um número entre 30 e 300",
+  "traitsSaveFailed": "Correção não salva, tente novamente",
+  "traitsSaveMany": "Salvar em {n}",
+  "@traitsSaveMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTraits": "{n, plural, =0{0 correções de ritmo, voz e idioma} one{{n} correção de ritmo, voz e idioma} other{{n} correções de ritmo, voz e idioma}}",
+  "@syncTraits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

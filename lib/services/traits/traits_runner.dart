@@ -25,8 +25,8 @@ class TraitsRunner {
     this.prepare,
     this.onState,
     this.onUnreachable,
-    DiskStamp? Function(String path)? stamp,
-    bool Function(String path)? canRead,
+    Future<DiskStamp?> Function(String path)? stamp,
+    Future<bool> Function(String path)? canRead,
   }) : _stamp = stamp ?? _diskStamp,
        _canRead = canRead ?? _opens;
 
@@ -49,21 +49,24 @@ class TraitsRunner {
 
   /// How many songs are left only because their files cannot be reached now (0 while others are measured).
   final void Function(int count)? onUnreachable;
-  final DiskStamp? Function(String path) _stamp;
-  final bool Function(String path) _canRead;
+  final Future<DiskStamp?> Function(String path) _stamp;
+  final Future<bool> Function(String path) _canRead;
 
-  static DiskStamp? _diskStamp(String path) {
-    final s = FileStat.statSync(path);
+  static Future<DiskStamp?> _diskStamp(String path) async {
+    final s = await FileStat.stat(path);
     return s.type == FileSystemEntityType.notFound
         ? null
         : (size: s.size, mtimeMs: s.modified.millisecondsSinceEpoch);
   }
 
-  static bool _opens(String path) {
+  static Future<bool> _opens(String path) async {
     try {
-      File(path).openSync()
-        ..readSync(1)
-        ..closeSync();
+      final file = await File(path).open();
+      try {
+        await file.read(1);
+      } finally {
+        await file.close();
+      }
       return true;
     } on FileSystemException catch (e, st) {
       AppLog.w('file cannot be opened now', e, st);
@@ -77,6 +80,9 @@ class TraitsRunner {
   /// Songs whose file is absent or cannot be opened (SD card out): left alone until [recheck], a new plug-in or
   /// «Misura ora»; never saved as unreadable.
   final _unreachable = <int>{};
+
+  /// Times [_unreachable] was emptied: what a file looked like before that is not noted after it.
+  var _forgets = 0;
 
   StreamSubscription<bool>? _sub;
   bool? _charging;
@@ -135,6 +141,7 @@ class TraitsRunner {
   }
 
   void _forget() {
+    _forgets++;
     _unreachable.clear();
     if (!_disposed) onUnreachable?.call(0);
   }
@@ -186,10 +193,15 @@ class TraitsRunner {
         continue;
       }
       final next = queue.first;
-      final before = _stamp(next.path);
+      var forgets = _forgets;
+      final before = await _stamp(next.path);
+      if (_halted) break;
       if (before == null) {
-        queue.removeAt(0);
-        _unreachable.add(next.id);
+        // Asked to look again meanwhile: the same song is looked at once more.
+        if (forgets == _forgets) {
+          queue.removeAt(0);
+          _unreachable.add(next.id);
+        }
         continue;
       }
       if (!(_state.manual || small || (_charging == true && idle()))) {
@@ -225,9 +237,12 @@ class TraitsRunner {
       }
       if (_disposed) break;
       queue.removeAt(0);
-      final after = _stamp(next.path);
-      if (after == null || (error != null && !_canRead(next.path))) {
-        _unreachable.add(next.id);
+      forgets = _forgets;
+      final after = await _stamp(next.path);
+      final gone = after == null || (error != null && !await _canRead(next.path));
+      if (_disposed) break;
+      if (gone) {
+        if (forgets == _forgets) _unreachable.add(next.id);
         continue;
       }
       // Rewritten meanwhile: neither the result nor the error is of this file.
@@ -258,8 +273,11 @@ class TraitsRunner {
       if (block.isEmpty) return true;
       for (final song in block) {
         seen.add(song.id);
-        if (_stamp(song.path) == null) {
-          _unreachable.add(song.id);
+        final forgets = _forgets;
+        final stamp = await _stamp(song.path);
+        if (_halted) return false;
+        if (stamp == null) {
+          if (forgets == _forgets) _unreachable.add(song.id);
         } else if (++n > smallBatch) {
           return false;
         }

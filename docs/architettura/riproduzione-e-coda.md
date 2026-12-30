@@ -157,7 +157,7 @@ Gli id di coda sono `QueueId` (`core/audio/queue_id.dart`; negativo = voce onlin
 
 ### Equalizzatore, preset per genere e Daylist più varia (fasi 231 e 237, D-1050, D-1051)
 `EqPreset` (`core/audio/audio_prefs.dart`) ha i preset piatto, bassi, voce, acuti, una decina per genere e `custom` per ultimo; si salva per **nome** dell'enum (`eqPreset.*`), quindi i nomi sono permanenti. Un nome sconosciuto ricade su `flat`. Le curve a 10 punti (`_curves` in `equalizer.dart`) si interpolano sulle bande del dispositivo e sono un punto di partenza, non misurate; i chip stanno in `settings/eq_preset_chips.dart`. Sul computer l'equalizzatore non c'è: la schermata lo dice (`eqUnavailableDesktop`).
-`DaylistBuilder` sceglie i brani propri da un bacino di 150 con peso radice di (ascolti + 1), penalizza i brani delle ultime 5 daylist (0,002 · 0,1 · 0,3 · 0,55 · 0,8 dalla più recente), riserva una quota di «riscoperta» (brani fermi da più di 60 giorni) ed estrae i semi della radio a caso fra i primi 20; `random` e `now` sono iniettati. Senza rete la daylist non si salva e il seme viene dalla fine della fascia (D-1076). «Salva come playlist» sta in `providers/daylist_save_provider.dart`.
+`DaylistBuilder` estrae i brani propri a caso fra quelli adatti ai filtri della fascia (R-419…R-422, vedi [«Daylist: filtri al posto degli umori»](libreria-e-dati.md#daylist-filtri-al-posto-degli-umori-kickoff-del-2912), «Estrazione»); `random` e `now` sono iniettati. Senza rete la daylist non si salva e il seme viene dalla fine della fascia (D-1076). «Salva come playlist» sta in `providers/daylist_save_provider.dart`.
 
 ### Timer di spegnimento
 

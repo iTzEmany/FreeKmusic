@@ -287,12 +287,10 @@ void main() {
       expect((await stats.topArtistsSince(DateTime(2026, 1, 1))).map((a) => a.key), isNot(contains('bruno')));
     });
 
-    test('Highlights top tracks skip the excluded; Daylist listens and Resume do not', () async {
+    test('Highlights top tracks skip the excluded; Resume does not', () async {
       final lib = LibraryQueries(db);
       await setExcluded('Alpha', true);
       expect([for (final t in await lib.watchTopTracks().first) t.title], isNot(contains('Alpha')));
-      final listens = await stats.listensSince(DateTime(2026, 1, 1));
-      expect(listens.where((l) => l.trackId == id['Alpha']), isNotEmpty);
       await listen('Alpha', _ms(2026, 11, 1), 1000); // latest play overall
       // Resume's SQL (fixed `since`, no real clock).
       final resume = await db.customSelect(lastPlayPerContextSql, variables: [Variable.withInt(0)]).get();

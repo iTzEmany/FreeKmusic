@@ -8688,5 +8688,41 @@
     }
   },
   "daylistNoSuitable": "Nessun brano adatto",
-  "daylistNoSuitableHelp": "Allarga i filtri o i generi della fascia."
+  "daylistNoSuitableHelp": "Allarga i filtri o i generi della fascia.",
+  "traitsEditTitle": "Correggi ritmo, voce e lingua",
+  "traitsSongs": "{n, plural, one{1 brano scelto} other{{n} brani scelti}}",
+  "@traitsSongs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "traitsBpmField": "Ritmo (BPM)",
+  "traitsDouble": "Raddoppia",
+  "traitsHalve": "Dimezza",
+  "traitsLangTwo": "Lingua, al massimo due",
+  "traitsBackToAuto": "Torna automatico",
+  "traitsAutomatic": "Automatico",
+  "traitsKeep": "Non cambiare",
+  "traitsDiffer": "Valori diversi",
+  "traitsUnknown": "Non noto",
+  "traitsBpmError": "Scrivi un numero fra 30 e 300",
+  "traitsSaveFailed": "Correzione non salvata, riprova",
+  "traitsSaveMany": "Salva su {n}",
+  "@traitsSaveMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTraits": "{n, plural, one{1 correzione di ritmo, voce e lingua} other{{n} correzioni di ritmo, voce e lingua}}",
+  "@syncTraits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -24,6 +24,7 @@ import 'genre_pick_repository.dart';
 import 'sync_tombstone_repository.dart';
 import 'track_genre_repository.dart';
 import 'track_kinds.dart';
+import 'track_traits_repository.dart';
 import 'track_trim.dart';
 import 'trim_policy.dart';
 import './stream_row_repository.dart';
@@ -126,6 +127,7 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
   bool isEpisode(TrackRef r) => r.streamKey == null && episodes.contains((r.folder, r.relPath));
 
   return db.transaction(() async {
+    final traits = TrackTraitsRepository(db);
     final genreRepo = TrackGenreRepository(db);
     final newFavorites = <int>[]; // hearts go through setFavoriteMany: dated, and the favoriteStream tombstone goes
     for (final u in data.tracks) {
@@ -156,12 +158,15 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
           ? resolver.resolve(u.ref)
           : await _resolveItem(streamRows, resolver, u.ref);
       if (id == null) {
-        missing(u.ref);
+        if (!u.measureOnly) missing(u.ref);
         continue;
       }
       final t = await (db.select(db.tracks)..where((r) => r.id.equals(id))).getSingleOrNull();
       if (t == null) continue;
-      report.recognized++;
+      if (!u.measureOnly) report.recognized++;
+      if (u.measure case final measure?) await _takeMeasure(db, traits, t, measure);
+      // Newest wins, «back to automatic» included.
+      if (u.manual case final manual?) await traits.applyManual(id, manual);
       var upd = const TracksCompanion();
       if (u.favorite && !t.isFavorite) {
         newFavorites.add(id);
@@ -349,6 +354,25 @@ Future<MergeReport> mergeUserData(AppDatabase db, UserData data, TrackResolver r
     await _mergeFavoriteCollections(db, data.favoriteCollections);
     return report;
   });
+}
+
+/// The measure belongs to one file: taken only for a library song with the same size and date, by the current
+/// measure, and never over a measure here that is still valid.
+Future<void> _takeMeasure(AppDatabase db, TrackTraitsRepository traits, Track t, TrackMeasureData m) async {
+  if (t.kind != kMusicKind || m.version != kMeasureVersion || m.size != t.sizeBytes || m.mtime != t.mtimeMs) return;
+  final here = await (db.select(db.trackTraitsTable)..where((r) => r.trackId.equals(t.id))).getSingleOrNull();
+  if (here != null &&
+      here.measuredSize == t.sizeBytes &&
+      here.measuredMtime == t.mtimeMs &&
+      (here.measureVersion ?? 0) >= kMeasureVersion) {
+    return;
+  }
+  final song = (id: t.id, path: t.path, sizeBytes: t.sizeBytes, mtimeMs: t.mtimeMs);
+  if (m.error case final error?) {
+    await traits.saveMeasureError(song, error);
+  } else {
+    await traits.saveMeasure(song, bpm: m.bpm, intensity: m.intensity!);
+  }
 }
 
 /// The local track of a playlist item. A streamed one (D-524) has no file to find: its

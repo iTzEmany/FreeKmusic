@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/library/track_file_sync.dart' show stampTrack;
+import '../services/library/track_file_sync.dart' show recordStamp;
 import '../services/tags/safe_tag_writer.dart';
 import '../services/tags/tag_backups.dart';
 import '../services/tags/tag_writer.dart';
@@ -16,7 +16,7 @@ class TagBackupOps {
 
   Future<void> restore(TagBackup b) async {
     final stamp = await (await _ref.read(safeTagWriterProvider.future)).restoreBackup(b);
-    await stampTrack(_ref.read(databaseProvider), b.path, stamp);
+    await recordStamp(_ref.read(databaseProvider), b.path, stamp);
   }
 }
 

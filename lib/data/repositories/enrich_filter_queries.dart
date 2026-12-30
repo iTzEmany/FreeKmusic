@@ -1,5 +1,3 @@
-import 'package:drift/drift.dart';
-
 import '../../core/text_utils.dart';
 import '../db/app_database.dart';
 
@@ -13,17 +11,6 @@ String bpmSql([String e = 'e']) =>
 /// Same as [bpmSql], for the label. Not folded: SQLite has no accent folding.
 String labelSql([String e = 'e']) =>
     "(CASE WHEN json_valid($e.details) THEN json_extract($e.details, '\$.label') END)";
-
-/// Ids of enriched tracks with BPM in [min]..[max] (either bound optional).
-Future<Set<int>> trackIdsByBpm(AppDatabase db, {double? min, double? max}) async {
-  final rows = await db.customSelect(
-    'SELECT e.track_id AS id FROM track_enrich e WHERE ${bpmSql()} IS NOT NULL '
-    'AND ${bpmSql()} >= ?1 AND ${bpmSql()} <= ?2',
-    variables: [Variable<double>(min ?? 0), Variable<double>(max ?? 1e9)],
-    readsFrom: {db.trackEnrich},
-  ).get();
-  return {for (final r in rows) r.read<int>('id')};
-}
 
 /// Ids of enriched tracks whose label is any of [labels], compared with
 /// [normalize] (case, accents, spaces). shortcut: folded in Dart over the

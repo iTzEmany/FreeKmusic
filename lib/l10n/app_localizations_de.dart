@@ -13414,4 +13414,68 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get daylistNoSuitableHelp =>
       'Lockere die Filter oder die Genres dieser Tageszeit.';
+
+  @override
+  String get traitsEditTitle => 'Tempo, Gesang und Sprache korrigieren';
+
+  @override
+  String traitsSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Titel ausgewählt',
+      one: '1 Titel ausgewählt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get traitsBpmField => 'Tempo (BPM)';
+
+  @override
+  String get traitsDouble => 'Verdoppeln';
+
+  @override
+  String get traitsHalve => 'Halbieren';
+
+  @override
+  String get traitsLangTwo => 'Sprache, höchstens zwei';
+
+  @override
+  String get traitsBackToAuto => 'Zurück zu automatisch';
+
+  @override
+  String get traitsAutomatic => 'Automatisch';
+
+  @override
+  String get traitsKeep => 'Nicht ändern';
+
+  @override
+  String get traitsDiffer => 'Verschiedene Werte';
+
+  @override
+  String get traitsUnknown => 'Unbekannt';
+
+  @override
+  String get traitsBpmError => 'Gib eine Zahl zwischen 30 und 300 ein';
+
+  @override
+  String get traitsSaveFailed =>
+      'Korrektur nicht gespeichert, erneut versuchen';
+
+  @override
+  String traitsSaveMany(int n) {
+    return 'Für $n speichern';
+  }
+
+  @override
+  String syncTraits(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Korrekturen von Tempo, Gesang und Sprache',
+      one: '1 Korrektur von Tempo, Gesang und Sprache',
+    );
+    return '$_temp0';
+  }
 }

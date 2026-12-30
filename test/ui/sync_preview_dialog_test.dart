@@ -177,6 +177,17 @@ void main() {
     await h.dispose(tester);
   });
 
+  testWidgets('a plan whose only change is one correction names it and is not «up to date»', (tester) async {
+    final h = await Harness.create(tester);
+    final only = SyncPlan([], CollectionPlan(tables: const TablesBundle(traits: [
+      TraitsEntry(ref: TrackRef(title: 't'), manual: ManualTraits(bpm: 120, updatedAt: 5)),
+    ])));
+    await open(tester, h, only, (c) {});
+    expect(find.text('In arrivo: 1 correzione di ritmo, voce e lingua'), findsOneWidget);
+    expect(find.text('Le playlist sono già allineate'), findsNothing);
+    await h.dispose(tester);
+  });
+
   testWidgets('settings: none picked by default, only the ticked ones are returned', (tester) async {
     final h = await Harness.create(tester);
     SyncChoice? result;

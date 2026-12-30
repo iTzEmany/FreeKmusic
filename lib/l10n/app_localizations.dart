@@ -20253,6 +20253,96 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Allarga i filtri o i generi della fascia.'**
   String get daylistNoSuitableHelp;
+
+  /// No description provided for @traitsEditTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Correggi ritmo, voce e lingua'**
+  String get traitsEditTitle;
+
+  /// No description provided for @traitsSongs.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 brano scelto} other{{n} brani scelti}}'**
+  String traitsSongs(int n);
+
+  /// No description provided for @traitsBpmField.
+  ///
+  /// In it, this message translates to:
+  /// **'Ritmo (BPM)'**
+  String get traitsBpmField;
+
+  /// No description provided for @traitsDouble.
+  ///
+  /// In it, this message translates to:
+  /// **'Raddoppia'**
+  String get traitsDouble;
+
+  /// No description provided for @traitsHalve.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimezza'**
+  String get traitsHalve;
+
+  /// No description provided for @traitsLangTwo.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua, al massimo due'**
+  String get traitsLangTwo;
+
+  /// No description provided for @traitsBackToAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna automatico'**
+  String get traitsBackToAuto;
+
+  /// No description provided for @traitsAutomatic.
+  ///
+  /// In it, this message translates to:
+  /// **'Automatico'**
+  String get traitsAutomatic;
+
+  /// No description provided for @traitsKeep.
+  ///
+  /// In it, this message translates to:
+  /// **'Non cambiare'**
+  String get traitsKeep;
+
+  /// No description provided for @traitsDiffer.
+  ///
+  /// In it, this message translates to:
+  /// **'Valori diversi'**
+  String get traitsDiffer;
+
+  /// No description provided for @traitsUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non noto'**
+  String get traitsUnknown;
+
+  /// No description provided for @traitsBpmError.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un numero fra 30 e 300'**
+  String get traitsBpmError;
+
+  /// No description provided for @traitsSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Correzione non salvata, riprova'**
+  String get traitsSaveFailed;
+
+  /// No description provided for @traitsSaveMany.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva su {n}'**
+  String traitsSaveMany(int n);
+
+  /// No description provided for @syncTraits.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, one{1 correzione di ritmo, voce e lingua} other{{n} correzioni di ritmo, voce e lingua}}'**
+  String syncTraits(int n);
 }
 
 class _AppLocalizationsDelegate

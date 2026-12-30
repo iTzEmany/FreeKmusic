@@ -8,6 +8,8 @@ import 'package:codecore/data/repositories/playlist_repository.dart';
 import 'package:codecore/data/repositories/playlist_sync_repository.dart';
 import 'package:codecore/data/repositories/track_kinds.dart' show kStreamKind;
 import 'package:codecore/data/repositories/track_repository.dart';
+import 'package:codecore/data/repositories/track_traits_repository.dart';
+import 'package:codecore/data/manual_traits.dart';
 import 'package:codecore/data/repositories/trim_policy.dart';
 import 'package:codecore/data/settings/settings_store.dart';
 import 'package:codecore/core/online/yt_types.dart';
@@ -24,6 +26,13 @@ import 'package:codecore/core/share/track_ref.dart';
 import 'package:codecore/data/sync/tables_sync.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:codecore/providers/database_providers.dart';
+import 'package:codecore/providers/hub_routes.dart';
+import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/services/share/pairing.dart';
+import 'package:codecore/services/share/trusted_devices.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:codecore/data/repositories/stream_row_repository.dart';
@@ -192,6 +201,7 @@ Future<SyncPlan> _plan(_Dev me, _Dev other, {required bool mine}) async {
             plays: [for (final x in await other.sync.plays()) ?PlayEntry.tryParse(wire(x.toJson()))],
             excluded: parseExcluded(wire([for (final e in await other.sync.excluded()) e.toJson()])),
             trims: parseTrims(wire([for (final e in await other.sync.trims()) e.toJson()])),
+            traits: parseTraits(wire([for (final e in await other.sync.traits()) e.toJson()])),
           ),
         );
   return me.sync.plan(
@@ -532,6 +542,7 @@ void main() {
           exportPlays: b.sync.plays,
           exportExcluded: b.sync.excluded,
           exportTrims: b.sync.trims,
+          exportTraits: b.sync.traits,
           exportTexts: b.sync.texts,
           isTrusted: (fp) => fp == idA.fingerprint,
           isMine: (fp) => mine && fp == idA.fingerprint,
@@ -546,12 +557,184 @@ void main() {
             pin: idB.fingerprint, mine: asMine, keepTexts: (page) async => page))
         .tables
         .trims;
+    await TrackTraitsRepository(b.db).editManual(
+        [await b.id('b')], (bpm: (100,), level: null, sung: null, langs: null), now: 6000);
+    Future<List<TraitsEntry>> traits(bool asMine) async =>
+        (await client.collections('127.0.0.1', node.tlsPort!, pin: idB.fingerprint, mine: asMine, keepTexts: (page) async => page))
+            .tables
+            .traits;
+    mine = true;
+    expect((await traits(true)).single.manual.bpm, 100);
+    mine = false;
+    expect(await traits(false), isEmpty);
+    expect(await traits(true), isEmpty);
     mine = true;
     final got = await fetch(true);
     expect([for (final e in got) (e.ref.title, e.startMs, e.endMs, e.at)], [('b', 10000, 100000, 5000)]);
     mine = false;
     expect(await fetch(false), isEmpty);
     expect(await fetch(true), isEmpty, reason: 'the server does not trust it as «mine»: empty trims');
+  });
+
+  group('traits (R-438)', () {
+    Future<ManualTraits?> manual(_Dev d, String n) async =>
+        (await TrackTraitsRepository(d.db).manualTraits([await d.id(n)])).values.firstOrNull;
+    Future<void> edit(_Dev d, String n, ManualEdit e) => d.at(
+        () async => TrackTraitsRepository(d.db).editManual([await d.id(n)], e, now: _clock));
+    const ManualEdit bpm120 = (bpm: (120,), level: null, sung: null, langs: null);
+    const ManualEdit auto = (bpm: (null,), level: null, sung: null, langs: null);
+
+    for (final (label, first, later) in [('A corrects, B goes back to automatic', bpm120, auto), ('the other way round', auto, bpm120)]) {
+      test('$label: the later one wins on both', () async {
+        await edit(a, 'b', first);
+        await edit(b, 'b', later);
+        await _round(a, b);
+        final expected = later.bpm!.$1;
+        expect((await manual(a, 'b'))!.bpm, expected);
+        expect((await manual(b, 'b'))!.bpm, expected);
+        expect((await manual(a, 'b'))!.updatedAt, (await manual(b, 'b'))!.updatedAt);
+        expect(await _round(a, b), isFalse);
+      });
+    }
+
+    test('a saved streamed track takes its correction in the same sync that saves it', () async {
+      await a.at(() async {
+        await a.save(_s1);
+        final row = (await a.streamRows.streamRow('youtube:$_s1'))!;
+        await TrackTraitsRepository(a.db).editManual([row.id], bpm120, now: _clock);
+      });
+      await _pull(b, a);
+      final row = (await b.streamRows.streamRow('youtube:$_s1'))!;
+      expect((await TrackTraitsRepository(b.db).manualTraits([row.id]))[row.id]!.bpm, 120);
+    });
+
+    /// [d] downloaded [_s1] as the file [n] (as the app does: the video id stays on the row).
+    Future<void> download(_Dev d, String n) async => d.streamRows.setVideoId(await d.id(n), 'youtube:$_s1');
+    Future<void> saveAndCorrect(_Dev d) => d.at(() async {
+      await d.save(_s1);
+      final row = (await d.streamRows.streamRow('youtube:$_s1'))!;
+      await TrackTraitsRepository(d.db).editManual([row.id], bpm120, now: _clock);
+    });
+    Future<SyncPlan> syncWithFile(_Dev me, _Dev other) async {
+      _clock += 1000;
+      bool has(String k) => k == 'youtube:$_s1';
+      final side = SyncSide(
+        streams: await other.sync.streams(),
+        tables: TablesBundle(traits: await other.sync.traits()),
+      );
+      _current = me.i;
+      final plan = await me.sync.plan(await other.sync.export(), side,
+          resolver: await me.sync.resolver(), settings: const {}, mine: true, history: true, hasFile: has);
+      await me.sync.apply(plan, applyCollections: true, hasFile: has, resolver: await me.sync.resolver());
+      return plan;
+    }
+
+    test('saved stream there, downloaded file here: the file row takes it, then nothing is left', () async {
+      await saveAndCorrect(a);
+      await download(b, 'c');
+      await syncWithFile(b, a);
+      expect((await manual(b, 'c'))!.bpm, 120);
+      expect((await syncWithFile(b, a)).collections.tables.traits, isEmpty);
+    });
+
+    test('a stream the plan refuses to save does not stay in the plan for ever', () async {
+      await saveAndCorrect(a);
+      // The file is here but its row cannot be found (no video id), and the lyrics travel the same way.
+      expect((await syncWithFile(b, a)).collections.tables.traits, isEmpty);
+    });
+
+    test('a date stored far ahead here does not keep the other device out', () async {
+      await edit(a, 'b', bpm120);
+      await TrackTraitsRepository(b.db).applyManual(await b.id('b'),
+          ManualTraits(bpm: 90, updatedAt: _clock + const Duration(days: 365).inMilliseconds));
+      expect(await _pull(b, a), isTrue);
+      expect((await manual(b, 'b'))!.bpm, 120);
+    });
+
+    test('over the cap the newest corrections are the ones sent', () async {
+      await a.db.customStatement(
+          'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${kMaxExcludedTracks + 1}) '
+          'INSERT INTO tracks (path, title, album_key, format, size_bytes, mtime_ms, added_at) '
+          "SELECT '/x/' || i || '.mp3', 'x' || i, 'k', 'mp3', 1, 1, 1 FROM n");
+      await a.db.customStatement(
+          "INSERT INTO track_traits (track_id, my_updated_at) SELECT id, id FROM tracks WHERE path LIKE '/x/%'");
+      final sent = await a.sync.traits();
+      expect(sent.length, kMaxExcludedTracks);
+      expect(sent.map((e) => e.ref.title), isNot(contains('x1')));
+      expect(sent.first.ref.title, 'x${kMaxExcludedTracks + 1}');
+    });
+
+    test('the app routes send the corrections', () async {
+      SharedPreferences.setMockInitialValues({});
+      final container = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(b.db),
+        settingsStoreProvider.overrideWithValue(SettingsStore(await SharedPreferences.getInstance())),
+      ]);
+      addTearDown(container.dispose);
+      final ids = Directory(p.join(dir.path, 'ids3'));
+      final idA = await DeviceIdentity.loadOrCreate(Directory(p.join(ids.path, 'a')));
+      final idB = await DeviceIdentity.loadOrCreate(Directory(p.join(ids.path, 'b')));
+      await edit(b, 'b', bpm120);
+      final node = OfferNode(
+        OfferService(deviceId: 'b', deviceName: 'B', allowLoopback: true),
+        allowLoopback: true,
+        identity: idB,
+        secureRoutes: hubSecureRoutes(
+          read: container.read,
+          trusted: () => TrustedDevices(
+              [TrustedDevice(id: 'a', name: 'A', fingerprint: idA.fingerprint, pairedAt: 1, mine: true)]),
+          pairing: PairingServer(ownFingerprint: idB.fingerprint, ownId: 'b', ownName: 'B'),
+          onWant: (host, fp, req) async => 0,
+          continueHost: () => null,
+          hostOf: () => throw UnimplementedError(),
+          move: (request) => throw UnimplementedError(),
+        ),
+      );
+      await node.start();
+      addTearDown(node.stop);
+      final side = await SyncClient(LanClient(identity: idA))
+          .collections('127.0.0.1', node.tlsPort!, pin: idB.fingerprint, mine: true, keepTexts: (page) async => page);
+      expect(side.tables.traits.single.manual.bpm, 120);
+    });
+
+    test('a not «mine» device neither sends nor takes them', () async {
+      await edit(a, 'b', bpm120);
+      expect((await _plan(b, a, mine: false)).collections.tables.traits, isEmpty);
+    });
+
+    test('absurd entries are dropped one by one, the rest of the packet goes on', () async {
+      const r = TrackRef(title: 'b', relPath: 'b.mp3', artist: 'Art', durationMs: 180000);
+      final at = _clock;
+      Map<String, Object?> e(Map<String, Object?> m) => {'ref': r.toJson(), 'updatedAt': at, ...m};
+      final bad = [
+        e({'bpm': 5000}), e({'level': 9}), e({'lang': 'xx'}), e({'lang2': 'it'}), e({'bpm': '120'}), e({'sung': 1}),
+        e({'level': 1.5}), e({'bpm': 100, 'updatedAt': DateTime(2099).millisecondsSinceEpoch}),
+        e({'updatedAt': 'now'}), {'ref': r.toJson(), 'bpm': 100}, {'updatedAt': at}, 'junk', null,
+      ];
+      expect(parseTraits(jsonDecode(jsonEncode(bad))), isEmpty);
+      expect(parseTraits({'not': 'a list'}), isEmpty);
+      expect(parseTraits(null), isEmpty, reason: 'an older app sends no list');
+      expect(parseTraits([...bad, e({'bpm': 90})]).single.manual.bpm, 90);
+      expect(parseTraits(List.filled(kMaxExcludedTracks + 5, e({'bpm': 90}))).length, kMaxExcludedTracks);
+      // Only the good entry of a song of this library is applied; an unknown song is ignored.
+      final news = await b.sync.newTables(
+          TablesBundle(traits: parseTraits([
+            e({'bpm': 90}),
+            {'ref': const TrackRef(title: 'zz', relPath: 'zz.mp3').toJson(), 'bpm': 90, 'updatedAt': at},
+          ])),
+          await b.sync.resolver());
+      expect(news.traits.single.ref.title, 'b');
+      expect(news.isEmpty, isFalse);
+    });
+
+    test('a correction made after the preview survives the apply', () async {
+      await edit(a, 'b', bpm120);
+      final plan = await _plan(b, a, mine: true);
+      await edit(b, 'b', (bpm: (80,), level: null, sung: null, langs: null));
+      _current = b.i;
+      await b.sync.apply(plan, applyCollections: true, resolver: await b.sync.resolver());
+      expect((await manual(b, 'b'))!.bpm, 80);
+    });
   });
 
   test('a device that is not «mine» gets no tombstone and no deletion, only playlists are added', () async {

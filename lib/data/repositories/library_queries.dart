@@ -139,7 +139,7 @@ class LastPlay {
 }
 
 /// [LibraryQueries.watchLastPlayPerContext]. SQLite gives the bare columns (t.*, p.context_name) of the row
-/// holding the MAX. `CROSS JOIN` fixes the order: the period first through `plays_at` (as in `listensSinceSql`).
+/// holding the MAX. `CROSS JOIN` fixes the order: the period first through `plays_at` (as in the stats queries).
 final lastPlayPerContextSql =
     'SELECT p.context AS context, p.context_name AS context_name, p.context_uuid AS context_uuid, MAX(p.played_at) AS at, t.* FROM plays p '
     'CROSS JOIN tracks t ON t.id = p.track_id '

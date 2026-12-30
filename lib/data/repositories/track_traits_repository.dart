@@ -1,11 +1,13 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
 import '../../core/daylist/daylist_filters.dart' show SongSound;
-import '../../core/fire_and_log.dart';
+import '../../core/clock.dart';
 import '../db/app_database.dart';
+import '../manual_traits.dart';
+import 'watch_paced.dart';
+import 'enrich_parts.dart' show instrumentalTitleSql;
 import 'enrich_filter_queries.dart';
 import 'track_kinds.dart';
 
@@ -63,6 +65,9 @@ String _librarySongSql(String a) =>
 /// The SQL of `Fingerprinter.supports` (same decoder): a test keeps the two in step.
 const _measurableSql = "(t.path NOT LIKE '%.opus' AND t.path NOT LIKE '%.webm')";
 
+/// The songs a correction can be written on: library and streamed ones, never episodes.
+const _correctableSql = 't.kind IN ($kMusicKind, $kStreamKind)';
+
 /// Needs a `LEFT JOIN track_traits r`. NULL-safe: no row, or a row made by the text part only, is stale.
 /// `mtime_ms = 0` = unknown until the next scan («Svuota cache copertine»): not compared then.
 const _staleMeasureSql =
@@ -92,7 +97,8 @@ const traitsFromSql =
 final traitsSql = (
   bpm: "COALESCE(r.my_bpm, r.bpm, ${bpmSql()})",
   level: 'COALESCE(r.my_level, ${_levelSql()})',
-  voice: 'COALESCE(r.my_voice, CASE WHEN ${_hasTextSql('t')} THEN 1 WHEN e.instrumental = 1 THEN 0 END)',
+  voice: 'COALESCE(r.my_voice, CASE WHEN ${_hasTextSql('t')} THEN 1 '
+      'WHEN e.instrumental = 1 OR $instrumentalTitleSql THEN 0 END)',
   lang: 'CASE WHEN r.my_lang IS NULL THEN r.lang ELSE r.my_lang END',
   lang2: 'CASE WHEN r.my_lang IS NULL THEN r.lang2 ELSE r.my_lang2 END',
 );
@@ -135,46 +141,8 @@ class TrackTraitsRepository {
     ];
   }
 
-  /// [query] now, then after the writes of [tables], at most once every [_refresh]; the last write is always read.
-  Stream<T> _watchSlowly<T>(Future<T> Function() query, List<ResultSetImplementation> tables) {
-    late final StreamController<T> out;
-    StreamSubscription<Object?>? writes;
-    Timer? cooling;
-    var dirty = false;
-
-    Future<void> read() async {
-      cooling = Timer(_refresh, () {
-        cooling = null;
-        if (!dirty) return;
-        dirty = false;
-        fireAndLog(read(), 'traits watch');
-      });
-      try {
-        final value = await query();
-        if (!out.isClosed && out.hasListener) out.add(value);
-      } on Object catch (e, st) {
-        if (!out.isClosed && out.hasListener) out.addError(e, st);
-      }
-    }
-
-    out = StreamController<T>(
-      onListen: () {
-        writes = _db.tableUpdates(TableUpdateQuery.onAllTables(tables)).listen((_) {
-          if (cooling != null) {
-            dirty = true;
-          } else {
-            fireAndLog(read(), 'traits watch');
-          }
-        });
-        fireAndLog(read(), 'traits watch');
-      },
-      onCancel: () async {
-        cooling?.cancel();
-        await writes?.cancel();
-      },
-    );
-    return out.stream;
-  }
+  Stream<T> _watchSlowly<T>(Future<T> Function() query, List<ResultSetImplementation> tables) =>
+      watchPaced(_db.tableUpdates(TableUpdateQuery.onAllTables(tables)), query, every: _refresh);
 
   Future<void> saveMeasure(PendingMeasure t, {required double? bpm, required double intensity}) =>
       _saveMeasure(t, bpm, intensity, null);
@@ -330,4 +298,94 @@ class TrackTraitsRepository {
           langsSource: langs.isEmpty ? null : (r.data['my_lang'] != null ? TraitSource.manual : TraitSource.lyrics),
         );
       });
+
+  /// Writes the touched columns of [edit] and `my_updated_at` on the songs among [trackIds] (episodes are left
+  /// out), creating the missing rows. One statement for any number of songs. Throws on an invalid value.
+  Future<void> editManual(Iterable<int> trackIds, ManualEdit edit, {required int now}) async {
+    final (:bpm, :level, :sung, :langs) = edit;
+    if (checkManual(bpm: bpm?.$1, level: level?.$1, lang: langs?.$1, lang2: langs?.$2, updatedAt: 1) == null) {
+      throw ArgumentError.value(edit, 'edit');
+    }
+    final touched = <String, Variable>{
+      if (bpm != null) 'my_bpm': Variable<double>(bpm.$1),
+      if (level != null) 'my_level': Variable<int>(level.$1),
+      if (sung != null) 'my_voice': Variable<int>(switch (sung.$1) { null => null, final v => v ? 1 : 0 }),
+      if (langs != null) ...{'my_lang': Variable<String>(langs.$1), 'my_lang2': Variable<String>(langs.$2)},
+    };
+    if (touched.isEmpty) return;
+    await _db.customUpdate(
+      'INSERT INTO track_traits (track_id, my_updated_at, ${touched.keys.join(', ')}) '
+      'SELECT t.id, ?, ${List.filled(touched.length, '?').join(', ')} FROM tracks t '
+      'WHERE $_correctableSql AND t.id IN (SELECT value FROM json_each(?)) '
+      'ON CONFLICT(track_id) DO UPDATE SET ${[for (final c in touched.keys) '$c = excluded.$c'].join(', ')}, '
+      // A date from a device whose clock is ahead must not make this newer edit look older.
+      'my_updated_at = CASE WHEN track_traits.my_updated_at > ? THEN excluded.my_updated_at '
+      'ELSE MAX(excluded.my_updated_at, COALESCE(track_traits.my_updated_at + 1, 0)) END',
+      variables: [
+        Variable<int>(now),
+        ...touched.values,
+        Variable<String>(jsonEncode([...trackIds])),
+        Variable<int>(manualDateLimit(now)),
+      ],
+      updates: {_db.trackTraitsTable},
+    );
+  }
+
+  /// The corrections of [ids] (all songs when null); a song never corrected has no entry.
+  Future<Map<int, ManualTraits>> manualTraits([Iterable<int>? ids]) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT track_id, my_bpm, my_level, my_voice, my_lang, my_lang2, my_updated_at FROM track_traits '
+          'WHERE my_updated_at IS NOT NULL'
+          '${ids == null ? '' : ' AND track_id IN (SELECT value FROM json_each(?1))'}',
+          variables: [if (ids != null) Variable<String>(jsonEncode([...ids]))],
+        )
+        .get();
+    return {
+      for (final r in rows)
+        r.read<int>('track_id'): ManualTraits(
+          bpm: r.readNullable<double>('my_bpm'),
+          level: r.readNullable<int>('my_level'),
+          sung: switch (r.readNullable<int>('my_voice')) {
+            null => null,
+            final v => v == 1,
+          },
+          lang: r.readNullable<String>('my_lang'),
+          lang2: r.readNullable<String>('my_lang2'),
+          updatedAt: r.read<int>('my_updated_at'),
+        ),
+    };
+  }
+
+  /// Replaces the whole correction of [trackId] when [m] is newer than the stored one, or the stored date is past
+  /// [manualDateLimit] of [now]. True when written.
+  Future<bool> applyManual(int trackId, ManualTraits m, {int? now}) async =>
+      await _db.customUpdate(
+        'INSERT INTO track_traits (track_id, my_bpm, my_level, my_voice, my_lang, my_lang2, my_updated_at) '
+        'SELECT t.id, ?2, ?3, ?4, ?5, ?6, ?7 FROM tracks t WHERE t.id = ?1 AND $_correctableSql '
+        'ON CONFLICT(track_id) DO UPDATE SET my_bpm = excluded.my_bpm, my_level = excluded.my_level, '
+        'my_voice = excluded.my_voice, my_lang = excluded.my_lang, my_lang2 = excluded.my_lang2, '
+        'my_updated_at = excluded.my_updated_at '
+        'WHERE track_traits.my_updated_at IS NULL OR track_traits.my_updated_at < excluded.my_updated_at '
+        'OR track_traits.my_updated_at > ?8',
+        variables: [
+          Variable<int>(trackId),
+          Variable<double>(m.bpm),
+          Variable<int>(m.level),
+          Variable<int>(switch (m.sung) { null => null, final v => v ? 1 : 0 }),
+          Variable<String>(m.lang),
+          Variable<String>(m.lang2),
+          Variable<int>(m.updatedAt),
+          Variable<int>(manualDateLimit(now ?? nowMs())),
+        ],
+        updates: {_db.trackTraitsTable},
+      ) >
+      0;
+
+  /// The correction of [from] goes to [to] when newer; [from] keeps its own (a merged copy can be restored).
+  /// The measure never moves: it belongs to the file.
+  Future<void> followManual({required int from, required int to}) async {
+    final m = (await manualTraits([from]))[from];
+    if (m != null) await applyManual(to, m);
+  }
 }

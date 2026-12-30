@@ -11,6 +11,7 @@ import '../../providers/traits_providers.dart';
 import '../theme/tokens.dart';
 import 'cc_sheet.dart';
 import 'quality_tag.dart';
+import 'track_actions/traits_sheet.dart';
 
 /// The «Dettagli» of any track row: the fields follow the kind of row, so a streamed song
 /// shows no file path, format or size and a result not in the library no counters.
@@ -63,6 +64,12 @@ class TrackDetailsSheet extends StatelessWidget {
               _row(context, l.detailPlays, '${track.playCount}'),
             ],
             if (track.kind != kEpisodeKind) _TraitRows(track.id),
+            if (track.kind != kEpisodeKind && inLibrary && track.id > 0)
+              TextButton.icon(
+                onPressed: () => showTraitsSheet(context, [track]),
+                icon: const Icon(Icons.speed_rounded),
+                label: Text(l.traitsEditTitle),
+              ),
           ],
         ),
       ),

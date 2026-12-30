@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'track_trim.dart';
 import 'package:drift/drift.dart';
 
@@ -10,6 +8,7 @@ import '../rules/rule_sql.dart';
 import '../db/app_database.dart';
 import '../sort_spec.dart';
 import 'track_order_sql.dart';
+import 'watch_paced.dart';
 import 'artist_info_repository.dart' show ArtistInfoRepository;
 import 'hidden_playlists.dart';
 import 'light_tracks.dart';
@@ -27,6 +26,9 @@ class TrackRepository {
   TrackRepository(this._db);
 
   final AppDatabase _db;
+
+  /// A rule on a trait is read again at most this often while the songs are measured.
+  static const _traitsRefresh = Duration(seconds: 5);
 
   /// The database this repository reads (for siblings built over the same one).
   AppDatabase get db => _db;
@@ -180,8 +182,10 @@ class TrackRepository {
     return {
       _db.tracks,
       if (f.contains(RuleField.genre)) ...[_db.trackGenres, _db.genrePicks, _db.genreRules],
-      if (f.contains(RuleField.bpm) || f.contains(RuleField.recordLabel))
+      if (f.contains(RuleField.bpm) || f.contains(RuleField.recordLabel) || f.contains(RuleField.voice))
         _db.trackEnrich,
+      if (f.any(const {RuleField.bpm, RuleField.intensity, RuleField.voice, RuleField.language}.contains))
+        _db.trackTraitsTable,
       if (f.contains(RuleField.country)) _db.artistCountries,
       if (usesOfflineFlag(rules)) _db.offlineFiles,
       if (f.contains(RuleField.device)) ...[_db.deviceInventories, _db.deviceTracks],
@@ -200,50 +204,52 @@ class TrackRepository {
     DateTime? now,
   }) {
     final nowMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
-    Stream<List<Track>> query(Map<String, List<String>> ca) {
-      final q = _byRules(
-        rules,
-        sort,
-        limit,
-        randomSeed,
-        nowMs,
-        ca,
-        mostPlayed: mostPlayed,
-      );
+    final tables = _ruleTables(rules);
+    ({String sql, List<Variable> vars}) built(Map<String, List<String>> ca) =>
+        _byRules(rules, sort, limit, randomSeed, nowMs, ca, mostPlayed: mostPlayed);
+    Future<List<Track>> read(Map<String, List<String>> ca) async {
+      final q = built(ca);
+      final rows = await _db.customSelect(q.sql, variables: q.vars).get();
+      return [for (final r in rows) _db.tracks.map(r.data)];
+    }
+
+    final byCountry = countriesOf(rules).isNotEmpty || artistsAsked(rules).isNotEmpty;
+    if (!byCountry && !tables.contains(_db.trackTraitsTable)) {
+      final q = built(const {});
       return _db
-          .customSelect(q.sql, variables: q.vars, readsFrom: _ruleTables(rules))
+          .customSelect(q.sql, variables: q.vars, readsFrom: tables)
           .watch()
           .map((rows) => [for (final r in rows) _db.tracks.map(r.data)]);
     }
-
-    if (countriesOf(rules).isEmpty && artistsAsked(rules).isEmpty) return query(const {});
     // The country -> artists map depends on tracks and countries: the query is redone
     // at most every 300 ms after a change of either (rules with «nazionalita» or «artist is»).
     // The map is reused while artist_countries is untouched (`version`) and no new
     // artist arrived (a smaller set is covered): the key resolution is the costly part.
     ({int version, Set<String> artists, Map<String, List<String>> map})? cache;
-    return _watchWithCountries(rules, (version) async {
-      final artists = await distinctArtists(_db);
-      final c = cache;
-      if (c == null ||
-          c.version != version ||
-          !c.artists.containsAll(artists)) {
-        final map = await countryArtistsOf(_db, rules, artists: artists);
-        cache = (version: version, artists: artists, map: map);
-      }
-      final ca = cache!.map;
-      final q = _byRules(
-        rules,
-        sort,
-        limit,
-        randomSeed,
-        nowMs,
-        ca,
-        mostPlayed: mostPlayed,
-      );
-      final rows = await _db.customSelect(q.sql, variables: q.vars).get();
-      return [for (final r in rows) _db.tracks.map(r.data)];
+    var version = 0; // bumped by every write on artist_countries
+    final writes = _db.tableUpdates(TableUpdateQuery.onAllTables(tables)).map((u) {
+      if (u.any((t) => t.table == _db.artistCountries.actualTableName)) version++;
+      return u;
     });
+    return watchPaced(
+      writes,
+      () async {
+        if (!byCountry) return read(const {});
+        final seen = version;
+        final artists = await distinctArtists(_db);
+        var c = cache;
+        if (c == null || c.version != seen || !c.artists.containsAll(artists)) {
+          final map = await countryArtistsOf(_db, rules, artists: artists);
+          c = cache = (version: seen, artists: artists, map: map);
+        }
+        return read(c.map);
+      },
+      every: _traitsRefresh,
+      // The measuring saves a song about once a second (its writes carry a kind): those wait. A hand
+      // correction (no kind) and any other table do not.
+      slow: (u) => u.every((t) => t.table == _db.trackTraitsTable.actualTableName && t.kind != null),
+      delay: byCountry ? const Duration(milliseconds: 300) : Duration.zero,
+    );
   }
 
   /// The first [limit] tracks of a rule, once: the editor's preview. Same filter, order and
@@ -269,54 +275,6 @@ class TrackRepository {
           cards: [for (var i = 0; i < cards.length; i++) if (r.read<int>('card_$i') == 1) i],
         ),
     ];
-  }
-
-  Stream<List<Track>> _watchWithCountries(
-    RuleExpr rules,
-    Future<List<Track>> Function(int countriesVersion) run,
-  ) {
-    late final StreamController<List<Track>> c;
-    StreamSubscription<Set<TableUpdate>>? sub;
-    Timer? debounce;
-    var gen = 0;
-    var countriesVersion = 0; // bumped by every write on artist_countries
-    Future<void> refresh() async {
-      final mine = ++gen;
-      try {
-        final r = await run(countriesVersion);
-        if (mine == gen && !c.isClosed) {
-          c.add(r); // only the latest answer counts
-        }
-      } catch (e, st) {
-        if (!c.isClosed) c.addError(e, st);
-      }
-    }
-
-    c = StreamController<List<Track>>(
-      onListen: () {
-        refresh();
-        sub = _db
-            .tableUpdates(TableUpdateQuery.onAllTables(_ruleTables(rules)))
-            .listen((u) {
-              if (u.any(
-                (t) => t.table == _db.artistCountries.actualTableName,
-              )) {
-                countriesVersion++;
-              }
-              // not restarted by later events: a steady stream of writes still re-runs every 300 ms
-              debounce ??= Timer(const Duration(milliseconds: 300), () {
-                debounce = null;
-                refresh();
-              });
-            });
-      },
-      onCancel: () async {
-        gen++;
-        debounce?.cancel();
-        await sub?.cancel();
-      },
-    );
-    return c.stream;
   }
 
   /// How many tracks match (for the «37 brani» of the editor).

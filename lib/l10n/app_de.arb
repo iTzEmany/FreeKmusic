@@ -7666,5 +7666,41 @@
     }
   },
   "daylistNoSuitable": "Keine passenden Titel",
-  "daylistNoSuitableHelp": "Lockere die Filter oder die Genres dieser Tageszeit."
+  "daylistNoSuitableHelp": "Lockere die Filter oder die Genres dieser Tageszeit.",
+  "traitsEditTitle": "Tempo, Gesang und Sprache korrigieren",
+  "traitsSongs": "{n, plural, one{1 Titel ausgewählt} other{{n} Titel ausgewählt}}",
+  "@traitsSongs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "traitsBpmField": "Tempo (BPM)",
+  "traitsDouble": "Verdoppeln",
+  "traitsHalve": "Halbieren",
+  "traitsLangTwo": "Sprache, höchstens zwei",
+  "traitsBackToAuto": "Zurück zu automatisch",
+  "traitsAutomatic": "Automatisch",
+  "traitsKeep": "Nicht ändern",
+  "traitsDiffer": "Verschiedene Werte",
+  "traitsUnknown": "Unbekannt",
+  "traitsBpmError": "Gib eine Zahl zwischen 30 und 300 ein",
+  "traitsSaveFailed": "Korrektur nicht gespeichert, erneut versuchen",
+  "traitsSaveMany": "Für {n} speichern",
+  "@traitsSaveMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTraits": "{n, plural, one{1 Korrektur von Tempo, Gesang und Sprache} other{{n} Korrekturen von Tempo, Gesang und Sprache}}",
+  "@syncTraits": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

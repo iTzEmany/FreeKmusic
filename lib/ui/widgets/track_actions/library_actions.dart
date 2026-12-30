@@ -164,6 +164,10 @@ List<TrackActionGroup> trackActions(
       ),
       if (track.kind != kEpisodeKind && track.id > 0)
         TrackAction(Icons.sell_outlined, l.fieldGenre, () async => showGenreSheet(outer, [track])),
+      // Songs only, streamed saved ones too (R-434).
+      if (track.kind != kEpisodeKind && track.id > 0 && (track.kind != kStreamKind || track.saved))
+        TrackAction(Icons.speed_rounded, l.traitsEditTitle, () async => showTraitsSheet(outer, [track]),
+            onOnlineEntry: true),
       // Songs only (not episodes), and only where the file's length is known (R-381).
       if (track.kind != kEpisodeKind && track.id > 0 && track.durationMs > 0)
         TrackAction(Icons.content_cut_rounded, l.trimMenuEntry, () async => showTrimSheet(outer, track)),

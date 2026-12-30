@@ -121,6 +121,7 @@ class SyncClient {
         plays: [for (final p in _list(body, 'plays')) ?PlayEntry.tryParse(p)],
         excluded: parseExcluded(body['excluded']),
         trims: parseTrims(body['trims']),
+        traits: parseTraits(body['traits']),
       ),
     );
   }

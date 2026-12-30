@@ -1,5 +1,5 @@
 # Handoff
-Aggiornato: 2026-12-29 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fasi 273 (generi), 274 (artisti separati, Daylist, intestazioni) e 275 («Riprendi», «Nuove uscite», importa ed esporta) fatte**, schema DB **33** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)); non ancora rilasciata. Flutter 3.50.2 / Dart 3.14. **Fasi 276 (album, artista e raccolte), 277 (Daylist), 278 (importazione e pulizia), 279 (dispositivi e condivisione) e 280 (controllo finale) fatte.** **Aperta la feature «Daylist: filtri al posto degli umori»** ([requisiti](feature/feature-daylist-filtri.md)), fasi [281](storico/fasi/fase-281-misura-ritmo-intensita.md), [282](storico/fasi/fase-282-daylist-filtri.md) e [283](fasi/fase-283-correzioni-regole-copie.md), da iniziare con `/pilot fase 281`; la 1.12.0 esce dopo la 283, insieme ai generi. L'ultimo refactor è in [`storico/refactor/album-daylist-importa-dispositivi/`](storico/refactor/album-daylist-importa-dispositivi/analisi.md). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md).
+Aggiornato: 2026-12-30 · Stato: **1.11.0+20 pubblicata** (27/12); **fasi 273–283 fatte e non ancora rilasciate**, usciranno come 1.12.0. Schema DB **34** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)). Flutter 3.50.2 / Dart 3.14. L'ultima feature è «Daylist: filtri al posto degli umori» ([requisiti](feature/feature-daylist-filtri.md)), fasi [281](storico/fasi/fase-281-misura-ritmo-intensita.md), [282](storico/fasi/fase-282-daylist-filtri.md) e [283](storico/fasi/fase-283-correzioni-regole-copie.md). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md). Nessuna fase aperta.
 
 ## Cosa cambia per l'utente
 **Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note pronte in `release-notes/1.12.0.md` (il numero è da confermare).
@@ -18,9 +18,17 @@ Aggiornato: 2026-12-29 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 
 **Con la fase 280**: schermate controllate col testo al 200 % e nel tema chiaro; rispondere a un'associazione non chiude più l'app; un brano in due copie non risulta più mancante.
 
+**Con le fasi 281–283**: l'app misura da sola ritmo e intensità dei file mentre il telefono è in carica; la Daylist si regola con ritmo, intensità, epoca, voce e lingua al posto degli umori, mostra quanti brani sono adatti ed estrae a caso; i valori si correggono a mano, anche su più brani; nuove regole nelle playlist intelligenti; correzioni nel backup e fra i propri dispositivi.
+
 ## Tocca a te
+**Daylist e correzioni**
+- [ ] Lasciare il telefono in carica una notte con la libreria vera: tutti i brani devono risultare misurati (circa 1 s l'uno).
+- [ ] Scegliere i filtri di una fascia e ascoltare la Daylist: ritmo e intensità corrispondono? Se un brano è letto al doppio o alla metà, correggerlo con ×2 o ÷2.
+- [ ] Correggere due o tre brani sul telefono, sincronizzare col PC e guardare che arrivino.
+- [ ] Sul telefono: Impostazioni, Backup, scegliere un file di backup e provare «Unisci» (unico passo non provato dal vivo: il selettore file non rispondeva ai tocchi automatici).
+
 **Generi**
-- [ ] **Prima di aggiornare fai un backup**: database e backup con schema 33 non si aprono con la 1.11.0 o precedenti.
+- [ ] **Prima di aggiornare fai un backup**: database e backup con schema 34 non si aprono con la 1.11.0 o precedenti.
 - [ ] Crea la chiave gratuita su discogs.com e provala ([come](guida/generi.md)): con una chiave vera non è mai stata provata. Non mandarla a nessuno.
 - [ ] Guardare i generi con la libreria vera (elenco, pagina, qualche correzione, un'unione).
 - [ ] Decidere il numero di versione del rilascio con i generi (`pubspec.yaml`, `kAppVersion` e il nome del file delle note).
@@ -31,7 +39,7 @@ Aggiornato: 2026-12-29 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 
 - [ ] Fasi 274 e 275 sul telefono: scorrimento del carosello, Cronologia con uno sfondo, artisti dei duetti con la libreria vera, «Nuove uscite» con uscite vere, importa un CSV.
 - [ ] Fase 276 sul telefono: scorrimento di album e playlist lunghi, artista con foto vera, «Segui» dalla libreria, TalkBack su «Separa».
-- [ ] Fase 277 sul telefono: Daylist con la libreria vera, passaggio a una fascia spenta, umori con TalkBack nelle impostazioni.
+- [ ] Fase 277 sul telefono: Daylist con la libreria vera, passaggio a una fascia spenta.
 - [ ] Fase 278 sul telefono: importare un CSV con brani dubbi e non trovati, «Sincronizza da Spotify», unire un doppione e ripristinarlo.
 - [ ] Fase 279 fra due dispositivi veri: Sincronizza (con un brano e una playlist tolti), Invia, «Continua qui», associazione col PIN (anche «Rifiuta»), un brano in due copie.
 
@@ -46,7 +54,8 @@ Aggiornato: 2026-12-29 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 - [ ] Un solo registro per le vecchie stringhe fr e pt, pt-PT o pt-BR; decidere sulle dipendenze di `flutter pub outdated`; APK lite e RSS del desktop mai misurati.
 
 ## Limiti noti
-- **Schema 33**: vedi sopra. Dalla 1.11.0 (schema 32) le Etichette non si recuperano.
+- **Schema 34**: vedi sopra. Dalla 1.11.0 (schema 32) le Etichette non si recuperano.
+- Ritmo: un brano molto lento può essere letto al doppio (e viceversa); i file Opus e WebM non si misurano; una Daylist fatta offline può cambiare al riavvio (D-474).
 - Generi: scelte a mano, rinomine e unioni non passano con la sincronizzazione fra dispositivi; la ricerca online parte dopo il completamento e su librerie grandi dura ore; quando MusicBrainz riposa la pagina non lo dice; un file «Rock; Ambient» finisce in Elettronica.
 - Apertura del lettore con sfondo animato e barre accesi: 2,3 % di fotogrammi lenti contro un limite di 2,0 % (D-1414).
 - La copia su disco delle classifiche dei podcast dura 6 ore.
@@ -62,8 +71,7 @@ Aggiornato: 2026-12-29 · Stato: **1.10.0 e 1.11.0+20 pubblicate** (27/12). **Fa
 
 ## Prossima sessione
 In ordine:
-0. **Fase 281**: `/pilot fase 281`, poi 282 e 283.
-1. **Dopo la 283, preparare la 1.12.0**: test con l'emulatore Android (sopra), prove sul telefono, numero di versione. Per i test: «trova perché `integration-android.yml` è rosso».
+1. **Preparare la 1.12.0** (consigliato): test con l'emulatore Android (sopra), prove sul telefono, numero di versione. Per i test: «trova perché `integration-android.yml` è rosso».
 2. **Impronte dell'associazione**: i due schermi mostrano impronte diverse e chiedono di confrontarle ([`prossimi-lavori.md`](prossimi-lavori.md)). `/kickoff feature impronte dell'associazione`.
 3. Debiti piccoli di questo giro, stessa pagina.
 

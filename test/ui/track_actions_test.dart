@@ -816,6 +816,8 @@ void main() {
     await tester.runAsync(
       () => h.db.customStatement("UPDATE tracks SET kind = 2, saved = 1, path = 'stream:youtube:abc' WHERE id = (SELECT MIN(id) FROM tracks)"),
     );
+    await tester.ensureVisible(find.text('Rimuovi dalla libreria'));
+    await _settle(tester);
     await tester.tap(find.text('Rimuovi dalla libreria'));
     await _settle(tester);
     final row = (await tester.runAsync(() => TrackRepository(h.db).byPath('stream:youtube:abc')))!;

@@ -47,8 +47,8 @@ final _instrumentalTitle = RegExp(
 /// Fallback when LRCLIB did not say: the title announces an instrumental (D-684).
 bool isInstrumentalTitle(String title) => _instrumentalTitle.hasMatch(title);
 
-/// [isInstrumentalTitle] in SQL (LIKE has no regex): same patterns, no spaces inside brackets.
-final _instrumentalSql = [
+/// [isInstrumentalTitle] in SQL over `tracks t` (LIKE has no regex): same patterns, no spaces inside brackets.
+final instrumentalTitleSql = [
   "LOWER(t.title) LIKE '%(instrumental)%'",
   "LOWER(t.title) LIKE '%[instrumental]%'",
   "LOWER(t.title) LIKE '%instrumental version%'",
@@ -142,7 +142,7 @@ String dueSql(Set<EnrichPart> parts, AskMode mode) {
       : '($empty)';
   // The title heuristic is approximate here; [isDue] and the engine decide again.
   final askable = "COALESCE(e.lyrics_by_user, 0) = 0 ${force ? '' : 'AND COALESCE(e.instrumental, 0) = 0'} "
-      "AND NOT (${force ? '0' : _instrumentalSql})";
+      "AND NOT (${force ? '0' : instrumentalTitleSql})";
   return [
     for (final p in parts)
       switch (p) {
