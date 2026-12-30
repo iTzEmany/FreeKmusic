@@ -13,6 +13,12 @@ import '../widgets/seek_bar.dart';
 import '../widgets/smooth_position.dart';
 import '../widgets/speed_button.dart';
 
+/// A fixed place for a chip of the desktop bar (quality, speed), filled or not.
+Widget barSlot(Widget? child) => SizedBox(
+  width: 56,
+  child: Center(child: child == null ? null : FittedBox(child: child)),
+);
+
 /// The seek line of the desktop bar.
 class BarSeek extends ConsumerStatefulWidget {
   const BarSeek({super.key, required this.track, this.slim = false});
@@ -55,13 +61,9 @@ class _BarSeekState extends ConsumerState<BarSeek> {
     final dur = ref.watch(durationProvider).value ?? Duration.zero;
 
     // Equal side slots keep the slider centred.
-    Widget slot(Widget? child) => SizedBox(
-      width: 56,
-      child: Center(child: child == null ? null : FittedBox(child: child)),
-    );
     return Row(
       children: [
-        if (!widget.slim) slot(widget.track == null ? null : QualityTag(widget.track!)),
+        if (!widget.slim) barSlot(widget.track == null ? null : QualityTag(widget.track!)),
         SizedBox(
           width: 44,
           child: Align(
@@ -83,7 +85,7 @@ class _BarSeekState extends ConsumerState<BarSeek> {
           width: 44,
           child: Text(formatDuration(dur.inMilliseconds), style: style),
         ),
-        if (!widget.slim) slot(const SpeedButton()),
+        if (!widget.slim) barSlot(const SpeedButton()),
       ],
     );
   }

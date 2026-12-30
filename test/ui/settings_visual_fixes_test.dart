@@ -8,7 +8,8 @@ import 'package:codecore/ui/screens/settings/cleanup_tiles.dart';
 import 'package:codecore/ui/screens/settings/icon_follow_tile.dart';
 import 'package:codecore/ui/screens/settings/network_tiles.dart';
 import 'package:codecore/ui/screens/settings/report_issue_tile.dart';
-import 'package:codecore/ui/screens/settings/settings_pages.dart';
+import 'package:codecore/ui/screens/settings/settings_screen.dart';
+import 'package:codecore/ui/screens/settings/settings_section_chips.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,6 +63,17 @@ void main() {
     final h = await Harness.create(t);
     await h.pump(t, const Scaffold(body: SettingsPageView(SettingsPage.playback, advanced: SettingsAdvanced.av2)));
     expect(t.getTopLeft(find.byType(SingleChildScrollView).last).dy, 0);
+    await h.dispose(t);
+  });
+
+  testWidgets('wide settings: the page on the right starts no higher than the title row', (t) async {
+    _view(t, const Size(1280, 800));
+    final h = await Harness.create(t);
+    await h.pump(t, const SettingsScreen());
+    final row = find.ancestor(of: find.text('Impostazioni'), matching: find.byType(ConstrainedBox)).first;
+    expect(t.getTopLeft(find.byType(SettingsPageView)).dy, greaterThanOrEqualTo(t.getTopLeft(row).dy));
+    final chip = find.descendant(of: find.byType(SettingsSections), matching: find.byType(InkWell)).first;
+    expect(t.getTopLeft(chip).dy, greaterThanOrEqualTo(t.getTopLeft(row).dy));
     await h.dispose(t);
   });
 }
