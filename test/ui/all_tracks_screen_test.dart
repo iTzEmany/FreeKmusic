@@ -257,7 +257,6 @@ void main() {
     await h.dispose(tester);
   });
 
-  // Rows are Draggables on desktop, so a touch drag would not scroll: use the wheel.
   Future<void> wheel(WidgetTester t, double dy) async {
     final p = TestPointer(1, PointerDeviceKind.mouse);
     await t.sendEventToBinding(p.hover(const Offset(200, 600)));

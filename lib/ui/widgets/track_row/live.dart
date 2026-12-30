@@ -158,7 +158,7 @@ class LiveTrackRow extends ConsumerWidget {
       albumArtist: albumArtist,
       reorderIndex: reorderIndex,
     );
-    // On a desktop a row can be dragged onto a playlist of the sidebar: the
+    // On a desktop the mouse can drag a row onto a playlist of the sidebar: the
     // whole selection (in the order of the picks) when the row is part of it,
     // otherwise just this track.
     Widget draggable(Widget child) {
@@ -168,9 +168,8 @@ class LiveTrackRow extends ConsumerWidget {
         return s.active && s.contains(track.id) ? s.orderedIds : [track.id];
       }
 
-      return Draggable<TrackDragData>(
+      return TrackDraggable(
         data: TrackDragData(ids),
-        dragAnchorStrategy: pointerDragAnchorStrategy,
         feedback: DragPill(countOf: () => ids().length),
         child: child,
       );
