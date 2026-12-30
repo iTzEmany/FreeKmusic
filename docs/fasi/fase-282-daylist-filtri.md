@@ -29,7 +29,7 @@ Aspetto (specifica visiva): [`../mockups/daylist-filtri/a-pagina.html`](../mocku
   - Passi: 1) righe leggere tenute mentre l'editor è aperto; 2) un passaggio: adatti, senza dato per filtro, adatti senza ciascun filtro; 3) stesso `match` del costruttore.
   - Comando mirato: `flutter test test/providers/daylist_count_test.dart`
   - Fatto quando: R-412 e R-413 (calcolo) verdi; il numero è uguale ai brani che il costruttore considera adatti, su 200 combinazioni di filtri a caso; sotto 300 ms con 2500 brani, e con 50 000 l'interfaccia non si blocca.
-- [ ] 282.5 Editor della fascia
+- [x] 282.5 Editor della fascia
   - File: `daylist_slot_editor.dart` diviso in widget piccoli in `daylist_settings/`, ARB in 6 lingue, `test/ui/daylist_ui_test.dart`, nuovo `test/ui/daylist_filters_ui_test.dart`.
   - Passi: 1) pagina del mockup A con barra fissa del numero, due colonne sul PC; 2) cursore, tasti, decenni e lingue presenti in libreria (una scelta non più presente resta visibile e si può togliere); 3) avviso sotto 15 con rimedio; 4) riga «Misurati N di M»; 5) «Copia da un'altra fascia».
   - Comando mirato: `flutter test test/ui/daylist_ui_test.dart test/ui/daylist_filters_ui_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart`

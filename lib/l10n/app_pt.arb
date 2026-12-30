@@ -3462,7 +3462,7 @@
   "daylistEndsAt": "Termina às {time}",
   "daylistEarlier": "Uma hora mais cedo",
   "daylistLater": "Uma hora mais tarde",
-  "daylistPrefer": "Géneros preferidos",
+  "daylistPrefer": "Géneros",
   "daylistAvoid": "Géneros a evitar",
   "daylistAdd": "Adicionar",
   "daylistAddPrefer": "Adicionar um género preferido",
@@ -7670,5 +7670,209 @@
       }
     }
   },
-  "settingsKwO25": "bpm ritmo intensidade medir"
+  "settingsKwO25": "bpm ritmo intensidade medir",
+  "daylistPreferHint": "basta um",
+  "daylistAvoidChip": "Evitar",
+  "daylistTempo": "Ritmo",
+  "daylistTempoHint": "batidas por minuto",
+  "daylistBpmSlow": "Lento",
+  "daylistBpmMedium": "Médio",
+  "daylistBpmFast": "Rápido",
+  "daylistBpmAll": "Todos",
+  "daylistBpmUpTo": "até {max} BPM",
+  "@daylistBpmUpTo": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmFrom": "a partir de {min} BPM",
+  "@daylistBpmFrom": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmLowEnd": "{value} ou menos",
+  "@daylistBpmLowEnd": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmHighEnd": "{value} ou mais",
+  "@daylistBpmHighEnd": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistBpmMinHandle": "Ritmo mínimo",
+  "daylistBpmMaxHandle": "Ritmo máximo",
+  "daylistBpmNoLimit": "sem limite",
+  "daylistIntensityHint": "uma ou várias",
+  "daylistEra": "Época",
+  "daylistLyricsLanguage": "Língua da letra",
+  "daylistIncludeBpm": "{count, plural, one{Incluir a música sem BPM} other{Incluir as {count} músicas sem BPM}}",
+  "@daylistIncludeBpm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeLevel": "{count, plural, one{Incluir a música sem intensidade} other{Incluir as {count} músicas sem intensidade}}",
+  "@daylistIncludeLevel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeYear": "{count, plural, one{Incluir a música sem ano} other{Incluir as {count} músicas sem ano}}",
+  "@daylistIncludeYear": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeVoice": "{count, plural, one{Incluir a música sem voz} other{Incluir as {count} músicas sem voz}}",
+  "@daylistIncludeVoice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistIncludeLang": "{count, plural, one{Incluir a música sem língua} other{Incluir as {count} músicas sem língua}}",
+  "@daylistIncludeLang": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistDatum": "{filter, select, tempo{BPM} intensity{intensidade} era{ano} voice{voz} other{língua}}",
+  "@daylistDatum": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistMissing": "+ {count} sem {what}",
+  "@daylistMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistIncluded": "incluídas {count} sem {what}",
+  "@daylistIncluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistNoneMissing": "nenhuma excluída por falta de dados",
+  "daylistSuitable": "{count, plural, one{música adequada} other{músicas adequadas}}",
+  "@daylistSuitable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistSuitableOpen": "abrir a lista",
+  "daylistTooFewNow": "Poucas demais: são precisas {min}, a daylist não é criada.",
+  "@daylistTooFewNow": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistOneNotEnough": "Retirar um só filtro não basta.",
+  "daylistFilterName": "{filter, select, tempo{Ritmo} intensity{Intensidade} era{Época} voice{Voz} other{Língua}}",
+  "@daylistFilterName": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistWithout": "Sem {name}: {count}",
+  "@daylistWithout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistDrop": "Retirar",
+  "daylistMeasured": "Medidas {done} de {total}",
+  "@daylistMeasured": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "daylistCopy": "Copiar de outra faixa",
+  "daylistCopyNote": "Substitui géneros, evitados e filtros de {slot}. A hora, a quota e o ligado ficam.",
+  "@daylistCopyNote": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistCopyOff": "desligada",
+  "daylistAllGenres": "Todos os géneros",
+  "daylistFilterIntensity": "intensidade {list}",
+  "@daylistFilterIntensity": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistFilterEra": "anos {list}",
+  "@daylistFilterEra": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "daylistAnd": "{head} e {last}",
+  "@daylistAnd": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  }
 }

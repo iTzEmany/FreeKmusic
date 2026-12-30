@@ -1,4 +1,5 @@
 import '../../../core/artist_key.dart' show matchKey;
+import '../../../core/daylist/daylist_filters.dart';
 import '../../../core/genres/genre_table.dart';
 import '../../../data/db/app_database.dart' show GenreRule;
 import '../../../l10n/app_localizations.dart';
@@ -72,4 +73,44 @@ String genreDisplay(String g) {
     );
   }
   return out[0].toUpperCase() + out.substring(1);
+}
+
+/// The house dot between the parts of a filter line (the mockup's).
+String daylistDotted(Iterable<String> parts) => parts.join(' \u00B7 ');
+
+/// «a, b e c».
+String daylistListed(AppLocalizations l, List<String> parts) => parts.length < 2
+    ? parts.join()
+    : l.daylistAnd(parts.sublist(0, parts.length - 1).join(', '), parts.last);
+
+/// «'70», «2000».
+String daylistDecade(int decade) => decade >= 1900 && decade < 2000 ? "'${decade % 100 ~/ 10}0" : '$decade';
+
+/// «60–90 BPM», «fino a 120 BPM», «da 120 BPM»; null = the whole slider.
+String? daylistBpmText(AppLocalizations l, int? min, int? max) => switch ((min, max)) {
+  (null, null) => null,
+  (null, final max?) => l.daylistBpmUpTo(max),
+  (final min?, null) => l.daylistBpmFrom(min),
+  (final min?, final max?) => '$min–$max BPM',
+};
+
+/// Level 0-2 by name.
+String daylistLevelName(AppLocalizations l, int level) => l.traitLevel(const ['low', 'medium', 'high'][level]);
+
+/// The filters of a slot in one line («fino a 120 BPM», the decades, the language); null without filters.
+String? daylistFiltersText(AppLocalizations l, DaylistFilters f) {
+  // Inside a sentence: only the Romance languages of the app write these in lower case.
+  String inline(String s) => const {'it', 'es', 'fr', 'pt'}.contains(l.localeName.split('_').first) ? s.toLowerCase() : s;
+  final parts = [
+    ?daylistBpmText(l, f.bpmMin, f.bpmMax),
+    if (f.levels.isNotEmpty)
+      l.daylistFilterIntensity(
+        daylistListed(l, [for (final i in f.levels.toList()..sort()) inline(daylistLevelName(l, i))]),
+      ),
+    if (f.decades.isNotEmpty)
+      l.daylistFilterEra(daylistListed(l, [for (final d in f.decades.toList()..sort()) daylistDecade(d)])),
+    if (f.sung case final sung?) inline(sung ? l.traitSung : l.traitInstrumental),
+    if (f.langs.isNotEmpty) daylistListed(l, [for (final c in f.langs.toList()..sort()) inline(l.traitLanguageName(c))]),
+  ];
+  return parts.isEmpty ? null : daylistDotted(parts);
 }

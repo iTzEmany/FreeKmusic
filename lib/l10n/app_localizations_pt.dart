@@ -6725,7 +6725,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get daylistLater => 'Uma hora mais tarde';
 
   @override
-  String get daylistPrefer => 'Géneros preferidos';
+  String get daylistPrefer => 'Géneros';
 
   @override
   String get daylistAvoid => 'Géneros a evitar';
@@ -13315,4 +13315,222 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsKwO25 => 'bpm ritmo intensidade medir';
+
+  @override
+  String get daylistPreferHint => 'basta um';
+
+  @override
+  String get daylistAvoidChip => 'Evitar';
+
+  @override
+  String get daylistTempo => 'Ritmo';
+
+  @override
+  String get daylistTempoHint => 'batidas por minuto';
+
+  @override
+  String get daylistBpmSlow => 'Lento';
+
+  @override
+  String get daylistBpmMedium => 'Médio';
+
+  @override
+  String get daylistBpmFast => 'Rápido';
+
+  @override
+  String get daylistBpmAll => 'Todos';
+
+  @override
+  String daylistBpmUpTo(int max) {
+    return 'até $max BPM';
+  }
+
+  @override
+  String daylistBpmFrom(int min) {
+    return 'a partir de $min BPM';
+  }
+
+  @override
+  String daylistBpmLowEnd(int value) {
+    return '$value ou menos';
+  }
+
+  @override
+  String daylistBpmHighEnd(int value) {
+    return '$value ou mais';
+  }
+
+  @override
+  String get daylistBpmMinHandle => 'Ritmo mínimo';
+
+  @override
+  String get daylistBpmMaxHandle => 'Ritmo máximo';
+
+  @override
+  String get daylistBpmNoLimit => 'sem limite';
+
+  @override
+  String get daylistIntensityHint => 'uma ou várias';
+
+  @override
+  String get daylistEra => 'Época';
+
+  @override
+  String get daylistLyricsLanguage => 'Língua da letra';
+
+  @override
+  String daylistIncludeBpm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Incluir as $count músicas sem BPM',
+      one: 'Incluir a música sem BPM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistIncludeLevel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Incluir as $count músicas sem intensidade',
+      one: 'Incluir a música sem intensidade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistIncludeYear(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Incluir as $count músicas sem ano',
+      one: 'Incluir a música sem ano',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistIncludeVoice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Incluir as $count músicas sem voz',
+      one: 'Incluir a música sem voz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistIncludeLang(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Incluir as $count músicas sem língua',
+      one: 'Incluir a música sem língua',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daylistDatum(String filter) {
+    String _temp0 = intl.Intl.selectLogic(filter, {
+      'tempo': 'BPM',
+      'intensity': 'intensidade',
+      'era': 'ano',
+      'voice': 'voz',
+      'other': 'língua',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String daylistMissing(int count, String what) {
+    return '+ $count sem $what';
+  }
+
+  @override
+  String daylistIncluded(int count, String what) {
+    return 'incluídas $count sem $what';
+  }
+
+  @override
+  String get daylistNoneMissing => 'nenhuma excluída por falta de dados';
+
+  @override
+  String daylistSuitable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'músicas adequadas',
+      one: 'música adequada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get daylistSuitableOpen => 'abrir a lista';
+
+  @override
+  String daylistTooFewNow(int min) {
+    return 'Poucas demais: são precisas $min, a daylist não é criada.';
+  }
+
+  @override
+  String get daylistOneNotEnough => 'Retirar um só filtro não basta.';
+
+  @override
+  String daylistFilterName(String filter) {
+    String _temp0 = intl.Intl.selectLogic(filter, {
+      'tempo': 'Ritmo',
+      'intensity': 'Intensidade',
+      'era': 'Época',
+      'voice': 'Voz',
+      'other': 'Língua',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String daylistWithout(String name, int count) {
+    return 'Sem $name: $count';
+  }
+
+  @override
+  String get daylistDrop => 'Retirar';
+
+  @override
+  String daylistMeasured(int done, int total) {
+    return 'Medidas $done de $total';
+  }
+
+  @override
+  String get daylistCopy => 'Copiar de outra faixa';
+
+  @override
+  String daylistCopyNote(String slot) {
+    return 'Substitui géneros, evitados e filtros de $slot. A hora, a quota e o ligado ficam.';
+  }
+
+  @override
+  String get daylistCopyOff => 'desligada';
+
+  @override
+  String get daylistAllGenres => 'Todos os géneros';
+
+  @override
+  String daylistFilterIntensity(String list) {
+    return 'intensidade $list';
+  }
+
+  @override
+  String daylistFilterEra(String list) {
+    return 'anos $list';
+  }
+
+  @override
+  String daylistAnd(String head, String last) {
+    return '$head e $last';
+  }
 }

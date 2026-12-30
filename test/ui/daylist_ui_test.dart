@@ -403,9 +403,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('daylist-add-prefer')));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Rock'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Rock'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Grunge'), 100, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Grunge'));
       await tester.pumpAndSettle();
       expect(h.store.readDaylistConfig().slots[5].prefer, {'lo-fi', 'jazz', 'soul', 'grunge'});
