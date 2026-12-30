@@ -10,6 +10,7 @@ const _langs = ['en', 'de', 'es', 'fr', 'pt'];
 const _sameAsItalian = {
   // A number with its unit, and a value with its source.
   'traitBpm', 'traitValue',
+  'traitsBpmField', // «Ritmo (BPM)» in es, pt
   'daylistTempo', 'daylistBpmSlow', 'daylistBpmMedium', // «Ritmo», «Lento», «Medio» in es, pt
   'daylistAnd', // «{head} e {last}» in pt
   'devicesStatusBoth', // «{ready}, {offline}»: two translated parts

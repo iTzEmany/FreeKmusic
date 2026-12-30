@@ -9,7 +9,7 @@ Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/com
 **Revisione**: 283.3 e 283.4 con `reviewer` su Opus (dati salvati e ripristino); il resto Sonnet.
 
 ## Task
-- [ ] 283.1 Foglio «Correggi ritmo, voce e lingua»
+- [x] 283.1 Foglio «Correggi ritmo, voce e lingua»
   - File: nuovo foglio in `lib/ui/widgets/track_actions/`, `menu.dart`, `bulk_actions.dart`, `selection_bar.dart`, `track_traits_repository.dart` (scritture a mano), ARB in 6 lingue, `test/ui/traits_edit_test.dart`.
   - Passi: 1) un brano: valori di oggi, ×2, ÷2, «Torna automatico» per dato; 2) più brani: si scrive solo ciò che si tocca, in una transazione; 3) presente sui brani di libreria, anche in streaming salvati; assente sugli episodi.
   - Comando mirato: `flutter test test/ui/traits_edit_test.dart test/ui/track_actions_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart`

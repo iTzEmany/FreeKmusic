@@ -51,6 +51,7 @@ Origine: «D-NN» è la decisione in `docs/decisioni.md` quando è stata trovata
 | FE-341 | Rinomina e unione di generi e stili | `lib/ui/screens/search/genre_manage.dart (showGenreMenu)` | Dai tre puntini del genere: «Rinomina», «Torna al nome originale», «Unisci», «Separa»; valgono anche per i brani che arrivano dopo | fase 273 |  |
 | FE-342 | Generi e stili online | `lib/services/online/enrich/genre_enricher.dart` | In background, dopo il completamento: MusicBrainz (brano, album, artista) e, con la chiave, Discogs; se una fonte riposa riprova dopo 5 minuti | fase 273 | autoEnrich |
 | FE-343 | Fonti dei generi (chiave Discogs) | `lib/ui/screens/settings/genre_sources_screen.dart (GenreSourcesScreen)` | Online e download: incolla, «Prova la chiave», «Rimuovi»; la chiave resta sul dispositivo (mai in backup, sincronizzazione, registro) | fase 273 |  |
+| FE-344 | Correggi ritmo, voce e lingua | `lib/ui/widgets/track_actions/traits_sheet.dart (showTraitsSheet)` | Dal menu di un brano, da Dettagli o da una selezione: BPM (×2, ÷2), intensità, voce e fino a due lingue a mano, «Torna automatico» sul brano singolo; si scrive solo ciò che si tocca; non sugli episodi. Dettagli mostra i valori con la fonte | R-432, R-434, R-435 · fase 283 |  |
 
 ## Riproduzione e coda
 

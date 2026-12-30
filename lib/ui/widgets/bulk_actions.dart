@@ -22,6 +22,7 @@ import 'share_collection.dart';
 import '../screens/playlists/playlist_picker.dart';
 import 'keep_offline_action.dart';
 import 'track_actions.dart';
+import 'track_actions/traits_sheet.dart';
 import 'show_msg.dart';
 import 'action_catalog.dart';
 
@@ -162,6 +163,12 @@ List<TrackActionGroup> bulkActions(
       if (t.kind == kStreamKind && t.saved) t,
   ];
 
+  // Library songs and saved streamed ones, never episodes (R-435).
+  final correctable = [
+    for (final t in playable)
+      if (t.kind == kMusicKind || (t.kind == kStreamKind && t.saved)) t,
+  ];
+
   Future<void> removeSavedStreams() async {
     final n = await ref.read(trackOpsProvider).removeSavedStreams(savedStreams);
     if (outer.mounted) snack(l.removedManyFromLibrary(n));
@@ -217,6 +224,10 @@ List<TrackActionGroup> bulkActions(
         favorites,
       ),
       TrackAction(CatalogAction.playlist.icon, CatalogAction.playlist.label(l), addToPlaylist),
+      if (correctable.isNotEmpty)
+        TrackAction(Icons.speed_rounded, l.traitsEditTitle, () async {
+          if (await showTraitsSheet(outer, correctable)) done();
+        }),
       if (tracks.isNotEmpty)
         TrackAction(
           Icons.visibility_off_outlined,

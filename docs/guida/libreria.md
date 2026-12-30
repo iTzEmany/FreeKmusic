@@ -36,4 +36,13 @@ Dal menu ⋮ di un ascolto: **«Rimuovi dalla cronologia»** lo cancella, anche 
 ## Modifica dati e Dettagli
 Dal menu di un brano: **«Modifica dati»** cambia titolo, artista, album e il resto; **«Dettagli»** mostra a sola lettura ciò che sappiamo del brano. Un brano su disco mostra percorso, formato, dimensione, qualità e contatori; uno in streaming salvato non ha percorso né dimensione; un risultato online non salvato solo artista, album e durata; un episodio podcast ha il percorso solo se scaricato.
 
+In Dettagli un brano mostra anche ritmo (BPM), intensità, voce e lingua che si conoscono, con la fonte: **misurato**, **Deezer**, **dal testo** o **a mano**.
+
+## Correggi ritmo, voce e lingua
+Dal menu di un brano, da Dettagli o da una selezione (**«Correggi ritmo, voce e lingua»**) correggi il ritmo (un numero fra 30 e 300, con **×2** e **÷2**), l'intensità, la voce e una o due lingue. Vale per i brani della libreria, anche quelli in streaming salvati; non per gli episodi.
+
+- Si scrive **solo ciò che tocchi**: il resto resta com'è, anche se salvi su molti brani insieme.
+- Su un brano solo, **«Torna automatico»** toglie la tua correzione di quel dato.
+- La correzione vale più della misura e di Deezer, entra nel backup e nella sincronizzazione fra i tuoi dispositivi (vince la più recente). Il file non cambia.
+
 [← Indice](README.md)

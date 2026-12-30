@@ -179,6 +179,7 @@ class _SyncPreviewSheetState extends ConsumerState<SyncPreviewSheet> {
       if (t.plays.isNotEmpty) l.syncPlays(t.plays.length),
       if (t.excluded.isNotEmpty) l.syncExcluded(t.excluded.length),
       if (t.trims.isNotEmpty) l.syncTrims(t.trims.length),
+      if (t.traits.isNotEmpty) l.syncTraits(t.traits.length),
     ];
     final removed = [
       if (dropped.isNotEmpty)

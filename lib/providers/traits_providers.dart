@@ -1,20 +1,38 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/daylist/daylist_filters.dart' show SongSound;
 import '../core/fire_and_log.dart';
 import '../core/platform.dart';
+import '../data/manual_traits.dart';
 import '../data/repositories/track_traits_repository.dart';
 import '../services/tags/metadata_god_init.dart';
 import '../services/traits/bridge_traits.dart';
 import '../services/traits/traits_runner.dart';
 import 'database_providers.dart';
 
+export '../data/manual_traits.dart' show ManualEdit, checkManual, kSongLanguages;
 export '../data/repositories/track_traits_repository.dart' show MeasureProgress, TraitSource, TrackTraits;
 export '../services/traits/traits_runner.dart' show TraitsRunnerState;
 
 final trackTraitsRepositoryProvider = Provider<TrackTraitsRepository>(
   (ref) => TrackTraitsRepository(ref.watch(databaseProvider)),
 );
+
+/// The hand corrections (R-434): what the sheet shows and what it writes.
+class TraitsOps {
+  TraitsOps(this._repository);
+
+  final TrackTraitsRepository _repository;
+
+  /// Effective values of the library songs, to tell whether a selection agrees.
+  Future<Map<int, SongSound>> sounds() => _repository.allSounds();
+
+  Future<void> edit(Iterable<int> ids, ManualEdit edit) =>
+      _repository.editManual(ids, edit, now: DateTime.now().millisecondsSinceEpoch);
+}
+
+final traitsOpsProvider = Provider<TraitsOps>((ref) => TraitsOps(ref.watch(trackTraitsRepositoryProvider)));
 
 /// Android: the charger (`codecore/power`); a computer counts as always charging.
 final chargingProvider = Provider<Stream<bool>>(
