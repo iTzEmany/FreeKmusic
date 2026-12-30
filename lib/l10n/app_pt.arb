@@ -7608,5 +7608,82 @@
       }
     }
   },
-  "measureNotificationText": "Ritmo e intensidade"
+  "measureNotificationText": "Ritmo e intensidade",
+  "measureCardTitle": "Medição de ritmo e intensidade",
+  "measureCount": "{done} de {total}",
+  "@measureCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "measureProgressLabel": "Músicas medidas",
+  "measureNow": "Medir agora",
+  "measureRunning": "Medição em andamento.",
+  "measurePaused": "Em pausa. A contagem é mantida.",
+  "measureWaiting": "Começa sozinha quando o dispositivo está carregando. Você também pode iniciar agora.",
+  "measureDone": "Todas as músicas mensuráveis já foram medidas.",
+  "measureEmpty": "Não há músicas para medir.",
+  "measureImpossible": "{count, plural, one{1 música não pode ser medida} other{{count} músicas não podem ser medidas}}",
+  "@measureImpossible": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "measureBadFormat": "Formato não compatível (Opus, WebM)",
+  "measureBadFile": "Arquivo ilegível",
+  "traitIntensity": "Intensidade",
+  "traitVoice": "Voz",
+  "traitLanguage": "Idioma",
+  "traitLevel": "{level, select, low{Baixa} medium{Média} other{Alta}}",
+  "@traitLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "traitSung": "Cantada",
+  "traitInstrumental": "Instrumental",
+  "traitSource": "{source, select, manual{à mão} measured{medido} deezer{Deezer} lyrics{da letra} other{marcada}}",
+  "@traitSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "traitValue": "{value} · {source}",
+  "@traitValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "traitBpm": "{bpm} BPM",
+  "@traitBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "traitLanguageName": "{code, select, en{Inglês} it{Italiano} es{Espanhol} fr{Francês} de{Alemão} pt{Português} ja{Japonês} ko{Coreano} zh{Chinês} ru{Russo} ar{Árabe} hi{Híndi} other{{code}}}",
+  "@traitLanguageName": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

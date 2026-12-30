@@ -11,6 +11,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../daylist/daylist_labels.dart';
 export 'daylist_settings/daylist_slot_editor.dart';
+import 'daylist_settings/daylist_measure_card.dart';
 import 'daylist_settings/daylist_slot_editor.dart';
 import '../../../core/daylist/mood_table.dart';
 import '../../../core/text_utils.dart';
@@ -32,7 +33,7 @@ String _summary(BuildContext context, WidgetRef ref, DaylistSlot s) {
 }
 
 /// Settings > Daylist: intro and the 8 slots (tap opens the editor, the
-/// switch turns the slot on or off).
+/// switch turns the slot on or off), then the measure card.
 class DaylistSlotsTiles extends ConsumerWidget {
   const DaylistSlotsTiles({super.key});
 
@@ -61,6 +62,8 @@ class DaylistSlotsTiles extends ConsumerWidget {
             hourWidth: hourWidth,
             warn: now != null && now.slotIndex == i && now.result.tooFew,
           ),
+        const Divider(height: 1, indent: CcDims.gap16, endIndent: CcDims.gap16),
+        const DaylistMeasureCard(),
       ],
     );
   }

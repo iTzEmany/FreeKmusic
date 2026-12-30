@@ -13001,4 +13001,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get measureNotificationText => 'Tempo and intensity';
+
+  @override
+  String get measureCardTitle => 'Tempo and intensity measurement';
+
+  @override
+  String measureCount(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get measureProgressLabel => 'Songs measured';
+
+  @override
+  String get measureNow => 'Measure now';
+
+  @override
+  String get measureRunning => 'Measuring.';
+
+  @override
+  String get measurePaused => 'Paused. The count is kept.';
+
+  @override
+  String get measureWaiting =>
+      'It starts by itself when the device is charging. You can also start it now.';
+
+  @override
+  String get measureDone => 'All measurable songs have been measured.';
+
+  @override
+  String get measureEmpty => 'There are no songs to measure.';
+
+  @override
+  String measureImpossible(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs cannot be measured',
+      one: '1 song cannot be measured',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get measureBadFormat => 'Unsupported format (Opus, WebM)';
+
+  @override
+  String get measureBadFile => 'Unreadable file';
+
+  @override
+  String get traitIntensity => 'Intensity';
+
+  @override
+  String get traitVoice => 'Voice';
+
+  @override
+  String get traitLanguage => 'Language';
+
+  @override
+  String traitLevel(String level) {
+    String _temp0 = intl.Intl.selectLogic(level, {
+      'low': 'Low',
+      'medium': 'Medium',
+      'other': 'High',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get traitSung => 'Vocal';
+
+  @override
+  String get traitInstrumental => 'Instrumental';
+
+  @override
+  String traitSource(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'manual': 'set by hand',
+      'measured': 'measured',
+      'deezer': 'Deezer',
+      'lyrics': 'from lyrics',
+      'other': 'flagged',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String traitValue(String value, String source) {
+    return '$value · $source';
+  }
+
+  @override
+  String traitBpm(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String traitLanguageName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'en': 'English',
+      'it': 'Italian',
+      'es': 'Spanish',
+      'fr': 'French',
+      'de': 'German',
+      'pt': 'Portuguese',
+      'ja': 'Japanese',
+      'ko': 'Korean',
+      'zh': 'Chinese',
+      'ru': 'Russian',
+      'ar': 'Arabic',
+      'hi': 'Hindi',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
 }

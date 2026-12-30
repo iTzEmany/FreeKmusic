@@ -29,7 +29,7 @@ Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/com
   - Passi: 1) un brano per volta, scrittura dopo ogni brano, priorità bassa del thread; 2) regole di avvio e arresto R-426 e R-445 con carica, attività e orologio finti; 3) servizio in primo piano solo mentre lavora, avviato con l'app aperta; importazione e misura insieme non si tolgono il servizio a vicenda.
   - Comando mirato: `flutter test test/services/traits/traits_runner_test.dart` e i test esistenti dell'importazione in `test/services/import/`
   - Fatto quando: R-426 e R-445 verdi; chiusura forzata a metà → riparte dal brano dopo; 20 a batteria sì, 21 no.
-- [ ] 281.5 Scheda della misura e dettagli del brano
+- [x] 281.5 Scheda della misura e dettagli del brano
   - File: `lib/ui/screens/settings/daylist_settings.dart` e nuovo widget in `daylist_settings/`, `lib/ui/widgets/track_details_sheet.dart`, ARB in 6 lingue con `scripts/arb_add.py`, `test/ui/traits_card_test.dart`, test dei dettagli.
   - Passi: 1) scheda «Misura di ritmo e intensità» come nel mockup, con motivi dei non misurabili; 2) quattro righe nei dettagli, con la fonte.
   - Comando mirato: `flutter test test/ui/traits_card_test.dart test/ui/architecture_test.dart test/ui/no_separator_literals_test.dart test/l10n/no_unused_keys_test.dart`
