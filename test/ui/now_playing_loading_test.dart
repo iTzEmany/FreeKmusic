@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/app_harness.dart';
 import '../support/fake_stream_preparer.dart';
 import '../support/temp_dir.dart';
+import '../support/wait_until.dart';
 
 const _r = YtResult(
   id: 'v1',
@@ -69,8 +70,14 @@ void main() {
       expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
 
       gate.complete();
-      await _settle(t);
-      await t.pump(const Duration(milliseconds: 300));
+      await pumpUntil(
+        t,
+        () =>
+            find.byKey(const ValueKey('np-cover-loading')).evaluate().isEmpty &&
+            find.byKey(const ValueKey('np-controls-loading')).evaluate().isEmpty,
+        step: const Duration(milliseconds: 50),
+        reason: 'the loading rings go',
+      );
       expect(find.byKey(const ValueKey('np-cover-loading')), findsNothing);
       expect(find.byKey(const ValueKey('np-controls-loading')), findsNothing);
 

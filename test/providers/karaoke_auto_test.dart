@@ -506,8 +506,8 @@ void main() {
     await t.runAsync(() async {
       await s.h.handler.playQueue([QueueId(s.ids[0])], 0);
       s.h.handler.addToQueue(QueueId(s.ids[1]));
-      await until(() => s.sep.inputs.length == 2);
-      await Future<void>.delayed(const Duration(milliseconds: 100)); // negative wait: nothing more must happen
+      // «ready» comes after the stems are in the cache: the trim's own short pin is gone by then.
+      await until(() => s.svc.stateOf(s.keys[1]).phase == SeparationPhase.ready);
     });
     final queued = karaokeFileKey('base', s.keys[1]);
     final current = karaokeFileKey('base', s.keys[0]);

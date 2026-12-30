@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -13,6 +14,33 @@ import 'package:codecore/core/app_info.dart' show kUpdatePublicKey;
 import 'package:codecore/services/update/update_signature.dart' show verifyUpdateSignature;
 
 import '../../support/temp_dir.dart';
+
+/// The real file, except that [held] makes a delete fail as Windows does on an open file.
+class _HeldFile implements File {
+  _HeldFile(this.f, this.held);
+  final File f;
+  final bool Function() held;
+
+  @override
+  String get path => f.path;
+  @override
+  Future<bool> exists() => f.exists();
+  @override
+  bool existsSync() => f.existsSync();
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) =>
+      held() ? Future.error(FileSystemException('held open', path, const OSError('sharing violation', 32))) : f.delete();
+  @override
+  void createSync({bool recursive = false, bool exclusive = false}) => f.createSync(recursive: recursive, exclusive: exclusive);
+  @override
+  RandomAccessFile openSync({FileMode mode = FileMode.read}) => f.openSync(mode: mode);
+  @override
+  Future<Uint8List> readAsBytes() => f.readAsBytes();
+  @override
+  Future<File> rename(String newPath) => f.rename(newPath);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+}
 
 void main() {
   final body = List<int>.generate(200000, (i) => i % 251);
@@ -210,6 +238,22 @@ void main() {
       await expectLater(installer.download(big, CancelToken()), emitsThrough(emitsError(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateFailure.corrupt))));
       expect(hits, isEmpty);
     });
+  });
+
+  test('a .sig still held open when the delete runs (Windows) stays «badSignature» and is removed', () async {
+    sigBody = List.filled(5000, 1);
+    final s = UpdateAsset(name: 'a.apk.sig', url: Uri.parse('http://127.0.0.1:${server.port}/a.apk.sig'), size: 64);
+    var refusals = 2; // each .part: the first delete meets the handle dio has not closed yet
+    final refused = <String>{};
+    await IOOverrides.runZoned(
+      () => expectLater(
+        installer.download(asset(sha256.convert(body).toString()), CancelToken(), sig: s, signed: true),
+        emitsThrough(emitsError(isA<UpdateException>().having((e) => e.kind, 'kind', UpdateFailure.badSignature))),
+      ),
+      createFile: (path) => _HeldFile(Zone.root.run(() => File(path)), () => path.endsWith('.part') && refused.add(path) && refusals-- > 0),
+    );
+    expect(refused, hasLength(2));
+    expect(Directory('${tmp.path}/updates').listSync(), isEmpty);
   });
 
   test('a .sig larger than the cap is refused while streaming', () async {

@@ -252,7 +252,6 @@ Dalle vecchie trappole (archivio `../storico/gotchas.md`):
 - Un `TextScaler` custom deve avere `==` e `hashCode`.
 - `Semantics(excludeSemantics: true)` toglie il tap.
 - Movimento ridotto via adb: servono 3 impostazioni di scala.
-- Test instabili noti: `online_playback_test`, `smart_playlists_test`, `daylist_provider_test`, `shuffle_plus_test`, `seek_characterization`.
 - **Hook del karaoke in `TrackLoader.loadCurrent`**: va dopo la pubblicazione dello stato di caricamento, dentro il `try`; nessun `await` prima del ramo dello stream (`LoadState.waitingStream`), altrimenti `online_playback_test` si rompe (fase 128).
 - Il `done` di `mqtt_client` può dare errore dentro `runZonedGuarded` (Jam).
 - **`waitUntilFirstFrameRendered` di un `VideoController` si completa una volta sola per tutta la sua vita**: Player e VideoController nuovi a ogni caricamento.

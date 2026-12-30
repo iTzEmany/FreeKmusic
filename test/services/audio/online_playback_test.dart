@@ -26,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_backend.dart';
 import '../../support/fake_stream_preparer.dart';
+import '../../support/wait_until.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
 
@@ -194,9 +195,10 @@ void main() {
     await handler.playQueue([id], 0);
     await listenTo(100);
     backend.stateC.add(BackendState.completed);
-    await settle();
-    final row = await StreamRowRepository(db).streamRow('youtube:v1');
-    expect(row!.playCount, 1);
+    await waitUntil(() async => (await StreamRowRepository(db).streamRow('youtube:v1'))?.playCount == 1,
+        reason: 'the play counted on the shadow row');
+    await settle(); // nothing more is counted or loaded after it
+    expect((await StreamRowRepository(db).streamRow('youtube:v1'))!.playCount, 1);
     expect(backend.loaded, isEmpty);
   });
 

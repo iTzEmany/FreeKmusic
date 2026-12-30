@@ -10,6 +10,8 @@ import 'package:codecore/providers/duplicate_providers.dart' show duplicateHashe
 import 'package:codecore/providers/second_opinion_providers.dart';
 import 'package:codecore/providers/shuffle_plus_providers.dart' show smartMixProvider;
 import 'package:codecore/providers/player_streams.dart' show audioHandlerProvider;
+import 'package:codecore/providers/radio_providers.dart' show radioAiredStoreProvider;
+import 'package:codecore/services/radio/radio_aired.dart' show AiredSong, RadioAiredStore;
 
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/l10n/app_localizations.dart';
@@ -42,6 +44,20 @@ import 'fake_backend.dart';
 import 'package:codecore/data/repositories/stream_row_repository.dart';
 import 'package:codecore/data/repositories/track_write_repository.dart';
 import 'package:codecore/ui/screens/settings/registry/settings_registry.dart';
+
+/// Nothing aired and nothing kept: the real store reads the app support folder (no plugin in tests).
+class _NoAired implements RadioAiredStore {
+  @override
+  Stream<List<AiredSong>> watch() => Stream.value(const []);
+  @override
+  Future<List<AiredSong>> all() async => const [];
+  @override
+  Future<void> clear() async {}
+  @override
+  Future<void> close() async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
 
 class Harness {
   Harness._(this.db, this.handler, this.backend, this.store);
@@ -118,6 +134,7 @@ class Harness {
         romanizationProvider.overrideWith(
           (ref, id) => AsyncData(romanization),
         ),
+        radioAiredStoreProvider.overrideWithValue(_NoAired()),
         // The hostname differs between machines and CI runners (golden phone_150 settings).
         systemDeviceNameProvider.overrideWithValue('Test PC'),
         // No photo downloads nor their state file.
