@@ -16,7 +16,7 @@ Impostazioni → Backup → «Backup automatico». Una volta a settimana salva u
 ## Ripristino
 - «Sostituisci» riporta tutto, «Unisci» aggiunge ciò che manca.
 - Un backup fatto con una versione vecchia si apre sempre; se aveva le etichette, si ignorano (non esistono più).
-- Dalla 1.11.0 database e backup **non** si aprono con la 1.10.0 o precedenti: per tornare indietro serve un backup fatto prima di aggiornare.
+- Database e backup della 1.12.0 **non** si aprono con la 1.11.0 o precedenti (né quelli della 1.11.0 con la 1.10.0): per tornare indietro serve un backup fatto prima di aggiornare.
 - «Aggiorna l'app»: il backup viene da una versione più nuova dell'app.
 - «Non è un backup»: il file non è uno zip di FreeKmusic (anche i backup nuovi non si aprono con la 1.9.0).
 - Prima di sostituire, l'app tiene una copia dei dati di prima (Memoria): si cancella da sola dopo 3 avvii riusciti.
