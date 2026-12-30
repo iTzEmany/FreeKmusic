@@ -63,22 +63,27 @@ class _BarSeekState extends ConsumerState<BarSeek> {
         ?.copyWith(color: cc.textMuted);
     final dur = ref.watch(durationProvider).value ?? Duration.zero;
 
-    final line = SeekBar(
-      position: _smooth,
-      duration: dur,
-      onSeek: (d) => ref.read(playerControllerProvider).seek(d),
+    final theme = SliderTheme.of(context).copyWith(
+      // The 5 s keyboard steps would show as a row of dots on a long line.
+      tickMarkShape: SliderTickMarkShape.noTickMark,
     );
-    if (widget.bare) {
-      return SliderTheme(
-        data: SliderTheme.of(context).copyWith(
-          trackHeight: CcDims.gap2,
-          padding: EdgeInsets.zero,
-          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: CcDims.gap4),
-          overlayShape: const RoundSliderOverlayShape(overlayRadius: CcDims.gap10),
-        ),
-        child: line,
-      );
-    }
+    final line = SliderTheme(
+      data: !widget.bare
+          ? theme
+          : theme.copyWith(
+              activeTrackColor: cc.accent,
+              trackHeight: CcDims.gap2,
+              padding: EdgeInsets.zero,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: CcDims.gap4),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: CcDims.gap10),
+            ),
+      child: SeekBar(
+        position: _smooth,
+        duration: dur,
+        onSeek: (d) => ref.read(playerControllerProvider).seek(d),
+      ),
+    );
+    if (widget.bare) return line;
     // Equal side slots keep the slider centred.
     return Row(
       children: [

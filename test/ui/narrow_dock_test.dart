@@ -6,6 +6,7 @@ import 'package:codecore/core/platform.dart' show debugIsDesktopOverride;
 import 'package:codecore/providers/player_streams.dart' show durationProvider, streamLoadingProvider;
 import 'package:codecore/ui/shell/app_shell.dart';
 import 'package:codecore/ui/shell/bottom_bar.dart';
+import 'package:codecore/ui/theme/tokens.dart';
 import 'package:codecore/ui/widgets/play_buttons.dart';
 import 'package:codecore/ui/widgets/seek_bar.dart';
 import 'package:flutter/services.dart';
@@ -64,6 +65,9 @@ void main() {
     final h = await open(t, const Size(500, 800));
     final line = inDock(find.byType(Slider)).first;
     expect(t.getSize(line).height, 20);
+    final look = SliderTheme.of(t.element(line));
+    expect(look.activeTrackColor, t.element(line).cc.accent);
+    expect(look.tickMarkShape, SliderTickMarkShape.noTickMark);
     await t.tapAt(t.getCenter(line));
     await pumpUntil(t, () => h.backend.seeks.isNotEmpty);
     expect(h.backend.seeks.last.inSeconds, inInclusiveRange(45, 55));
