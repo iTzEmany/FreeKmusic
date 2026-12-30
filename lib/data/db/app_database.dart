@@ -7,12 +7,13 @@ import '../../core/paths.dart';
 import '../../core/uuid.dart';
 import 'genre_triggers.dart';
 import 'tables.dart';
+import 'traits_triggers.dart';
 import 'package:codecore/data/db/chunked.dart';
 
 part 'app_database.g.dart';
 
 /// Bump with every migration step below.
-const kSchemaVersion = 33;
+const kSchemaVersion = 34;
 
 /// A tombstone older than this is dropped: longer than the time between two manual syncs of own devices.
 const kTombstoneKeep = Duration(days: 180);
@@ -62,6 +63,7 @@ class NewerSchemaException implements Exception {
     GenrePicks,
     GenreLabels,
     GenreRules,
+    TrackTraitsTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -98,6 +100,7 @@ class AppDatabase extends _$AppDatabase {
     onCreate: (m) async {
       await m.createAll();
       await _createGenreTriggers();
+      await _createTraitsTriggers();
     },
     onUpgrade: (m, from, to) async {
       // D-892: no step runs and nothing is written (user_version included); drift keeps the error.
@@ -363,6 +366,11 @@ class AppDatabase extends _$AppDatabase {
         await customStatement('CREATE INDEX IF NOT EXISTS genre_picks_version ON genre_picks (table_version)');
         await _createGenreTriggers();
       }
+      // Additive and empty (phase 281): rows are made by the measure and the language refresh. Repeatable.
+      if (from < 34) {
+        await m.createTable(trackTraitsTable);
+        await _createTraitsTriggers();
+      }
       // In the same transaction, so a migrated schema is never left with the old version (drift sets it again later).
       await customStatement('PRAGMA user_version = $to');
       });
@@ -383,6 +391,14 @@ class AppDatabase extends _$AppDatabase {
     if (!cols.containsAll(['genre', 'artist', 'album', 'album_key', 'user_edited'])) return;
     if ((await _columns('track_genres')).isEmpty) return;
     for (final sql in kGenreTriggers) {
+      await customStatement(sql);
+    }
+  }
+
+  /// Skipped on the partial schemas of old test fixtures, like [_createGenreTriggers].
+  Future<void> _createTraitsTriggers() async {
+    if (!(await _columns('tracks')).containsAll(['lyrics_plain', 'lyrics_synced'])) return;
+    for (final sql in kTraitsTriggers) {
       await customStatement(sql);
     }
   }
