@@ -26,6 +26,7 @@ import 'sync_tombstone_repository.dart';
 import 'track_kinds.dart';
 import 'stream_row_repository.dart';
 import 'track_repository.dart';
+import 'track_traits_repository.dart';
 import 'track_trim.dart';
 import 'trim_policy.dart';
 import '../db/chunked.dart';
@@ -243,6 +244,18 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
     ];
   }
 
+  /// What `GET /sync/collections` sends under `traits`: the hand corrections, the latest ones first.
+  Future<List<TraitsEntry>> traits() async {
+    final rows = (await TrackTraitsRepository(_db).manualTraits()).entries.toList()
+      ..sort((a, b) => b.value.updatedAt.compareTo(a.value.updatedAt));
+    final sent = rows.take(kMaxExcludedTracks).toList();
+    final refs = await _refsOf({for (final r in sent) r.key});
+    return [
+      for (final r in sent)
+        if (refs[r.key] case final ref?) TraitsEntry(ref: ref, manual: r.value),
+    ];
+  }
+
   /// This device's side of a sync besides the playlists, for [planSync]; [settings] are the allowed ones (`syncedSettings`).
   Future<SyncSide> side({Map<String, Object> settings = const {}}) async => SyncSide(
         favorites: await favorites(),
@@ -407,6 +420,12 @@ class PlaylistSyncRepository with _PlaylistSyncTexts {
             await (_db.update(_db.tracks)
                   ..where((t) => t.id.equals(id) & (t.trimUpdatedAt.isNull() | t.trimUpdatedAt.isSmallerThanValue(e.at))))
                 .write(TracksCompanion(trimStartMs: Value(e.startMs), trimEndMs: Value(e.endMs), trimUpdatedAt: Value(e.at)));
+          }
+          final traits = TrackTraitsRepository(_db);
+          for (final e in tables.traits) {
+            final id = await idOf(e.ref);
+            // Newest wins here too: the user may have corrected while the preview was open.
+            if (id != null) await traits.applyManual(id, e.manual);
           }
           await mergeUserData(
             _db,

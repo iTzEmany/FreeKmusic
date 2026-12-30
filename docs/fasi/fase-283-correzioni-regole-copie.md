@@ -24,7 +24,7 @@ Aspetto: [`../mockups/daylist-filtri/comune.html`](../mockups/daylist-filtri/com
   - Passi: prima i test dei quattro casi, poi il codice; fra due righe con correzioni vince la più recente; la misura resta quella del file che rimane.
   - Comando mirato: `flutter test test/data/traits_follow_test.dart` e i test esistenti dei quattro file
   - Fatto quando: R-439 verde, compreso l'annullamento di «versione migliore».
-- [ ] 283.4 Backup e sincronizzazione
+- [x] 283.4 Backup e sincronizzazione
   - File: `lib/data/backup/user_data.dart` e lettori, `backup_queries.dart`, `backup_merge.dart`, `lib/data/sync/tables_sync.dart`, `playlist_sync_repository.dart`, test di backup e sync, fixture di backup senza il campo.
   - Passi: 1) campo facoltativo nel backup, `kBackupFormat` invariato; 2) lista `traits` nel pacchetto, letta con controlli su ogni valore (BPM 30–300, livello 0–2, lingua dell'elenco, data non futura); 3) solo fra dispositivi propri.
   - Comando mirato: `flutter test test/data/backup test/data/sync test/data/backup_merge_test.dart test/data/backup_queries_test.dart test/data/playlist_sync_repository_test.dart`

@@ -181,6 +181,27 @@ List<TrimEntry> parseTrims(Object? j) => [
   if (j is List) for (final e in j.take(kMaxExcludedTracks)) ?TrimEntry.tryParse(e),
 ];
 
+/// The hand corrections of one song (R-438), library or saved streamed one: the whole group, newest wins, «back to
+/// automatic» (no values, only the date) included. A wrong value drops the entry.
+class TraitsEntry {
+  const TraitsEntry({required this.ref, required this.manual});
+
+  final TrackRef ref;
+  final ManualTraits manual;
+
+  Map<String, Object?> toJson() => {'ref': ref.toJson(), ...manualToJson(manual)};
+
+  static TraitsEntry? tryParse(Object? j) {
+    if (j is! Map) return null;
+    final ref = _ref(j['ref'], stream: true), manual = parseManual(j);
+    return ref == null || manual == null ? null : TraitsEntry(ref: ref, manual: manual);
+  }
+}
+
+List<TraitsEntry> parseTraits(Object? j) => [
+  if (j is List) for (final e in j.take(kMaxExcludedTracks)) ?TraitsEntry.tryParse(e),
+];
+
 /// What a device sends besides playlists and collections, or what a sync would add here (the plan keeps only the
 /// news): lyrics and curiosities and listens. Merged with the rules of a backup's merge: nothing is lost.
 class TablesBundle {
@@ -189,6 +210,7 @@ class TablesBundle {
     this.plays = const [],
     this.excluded = const [],
     this.trims = const [],
+    this.traits = const [],
   });
 
   /// Tracks excluded from or re-admitted to the statistics (v30, D-1047); last write wins ([ExcludeEntry]).
@@ -196,11 +218,14 @@ class TablesBundle {
 
   /// Trims set or removed on a library track, newest wins ([TrimEntry]).
   final List<TrimEntry> trims;
+
+  /// Hand corrections of rhythm, voice and language ([TraitsEntry]).
+  final List<TraitsEntry> traits;
   final List<TextEntry> texts;
   final List<PlayEntry> plays;
 
   bool get isEmpty =>
-      texts.isEmpty && plays.isEmpty && excluded.isEmpty && trims.isEmpty;
+      texts.isEmpty && plays.isEmpty && excluded.isEmpty && trims.isEmpty && traits.isEmpty;
 
   /// The listens as the rows of a backup's database, so `mergeTablesData` can merge them.
   BackupDbData toBackupData() {

@@ -171,8 +171,20 @@ mixin _PlaylistSyncTexts {
       }
     }
     final trims = best.values.toList();
+    // Newest wins (TraitsEntry), one entry per song; a streamed one not here yet is kept when this plan saves it.
+    final traits = <Object, TraitsEntry>{};
+    if (remote.traits.isNotEmpty) {
+      final here = await TrackTraitsRepository(_db).manualTraits();
+      for (final e in remote.traits) {
+        final id = await idOf(e.ref);
+        final key = id ?? (incoming.contains(e.ref.streamKey) ? e.ref.streamKey : null);
+        if (key == null || e.manual.updatedAt <= (here[id]?.updatedAt ?? -1)) continue;
+        if (e.manual.updatedAt > (traits[key]?.manual.updatedAt ?? -1)) traits[key] = e;
+      }
+    }
     return TablesBundle(
       trims: trims,
+      traits: traits.values.toList(),
       excluded: excluded,
       texts: texts,
       plays: newPlays,
