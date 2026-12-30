@@ -106,7 +106,9 @@ class TrackTraitsRepository {
   static const _refresh = Duration(seconds: 1);
 
   static final _pendingFrom = 'FROM tracks t LEFT JOIN track_traits r ON r.track_id = t.id '
-      'WHERE ${_librarySongSql('t')} AND $_measurableSql AND t.mtime_ms <> 0 AND $_staleMeasureSql';
+      'WHERE ${_librarySongSql('t')} AND $_measurableSql '
+      // Size 0 too = the scan could not read the file: tried once, so that it is listed as unreadable.
+      'AND (t.mtime_ms <> 0 OR t.size_bytes = 0) AND $_staleMeasureSql';
 
   Future<int> pendingCount() async =>
       (await _db.customSelect('SELECT COUNT(*) AS n $_pendingFrom').getSingle()).read<int>('n');

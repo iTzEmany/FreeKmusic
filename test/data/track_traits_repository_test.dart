@@ -92,6 +92,17 @@ void main() {
       }
     });
 
+    test('a file the scan could not read (size and mtime 0) is tried once, then listed as unreadable', () async {
+      final id = await song();
+      await sql('UPDATE tracks SET size_bytes = 0, mtime_ms = 0 WHERE id = $id');
+      await repo.saveMeasureError((await first())!, 'cannot decode');
+      expect(await repo.pendingCount(), 0);
+      final p = await repo.watchProgress().first;
+      expect((p.done, p.total, p.unreadable), (1, 1, 1));
+      await sql('UPDATE tracks SET size_bytes = 100, mtime_ms = 1000 WHERE id = $id');
+      expect(await repo.pendingCount(), 1);
+    });
+
     test('missing, hidden, episodes, streams and unsupported formats are not pending', () async {
       await song(missing: true);
       await song(ignored: true);
