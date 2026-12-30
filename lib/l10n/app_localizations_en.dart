@@ -13011,7 +13011,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get measureProgressLabel => 'Songs measured';
+  String get measureProgressLabel => 'Tracks measured';
 
   @override
   String get measureNow => 'Measure now';
@@ -13027,18 +13027,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'It starts by itself when the device is charging. You can also start it now.';
 
   @override
-  String get measureDone => 'All measurable songs have been measured.';
+  String get measureDone => 'All measurable tracks have been measured.';
 
   @override
-  String get measureEmpty => 'There are no songs to measure.';
+  String get measureEmpty => 'There are no tracks to measure.';
 
   @override
   String measureImpossible(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs cannot be measured',
-      one: '1 song cannot be measured',
+      other: '$count tracks cannot be measured',
+      one: '1 track cannot be measured',
     );
     return '$_temp0';
   }
@@ -13088,7 +13088,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String traitValue(String value, String source) {
-    return '$value · $source';
+    return '$value, $source';
   }
 
   @override
@@ -13115,4 +13115,26 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get measureIdleWait =>
+      'Starts when you leave the phone alone. You can start it now.';
+
+  @override
+  String get measureIdleWaitDesktop =>
+      'Starts when you are not using the computer. You can start it now.';
+
+  @override
+  String measureUnreachable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files cannot be reached now.',
+      one: '1 file cannot be reached now.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwO25 => 'bpm tempo intensity measuring';
 }

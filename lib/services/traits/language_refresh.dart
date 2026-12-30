@@ -15,12 +15,15 @@ final _lrc = RegExp(
 
 String stripLrc(String text) => text.replaceAll(_lrc, '');
 
-/// Reads again the languages of every changed text, block by block. Returns how many songs were written.
+/// Reads again the languages of every changed text, block by block. Returns how many songs were written. A
+/// failing [prepare] leaves every text stale.
 Future<int> refreshLanguages(
   TrackTraitsRepository repository,
   DetectLanguages detect, {
+  Future<void> Function()? prepare,
   bool Function()? cancelled,
 }) async {
+  await prepare?.call();
   var n = 0;
   while (!(cancelled?.call() ?? false)) {
     final block = await repository.staleTexts();

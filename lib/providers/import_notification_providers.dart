@@ -104,8 +104,7 @@ final importNotificationProvider = Provider<void>((ref) {
   // A measuring run worth a service: more than a small batch when it was first seen, shown to its end.
   var longMeasure = false;
 
-  Future<void> send() async {
-    timer = null;
+  Future<void> push() async {
     final progress = ref.read(measureProgressProvider).value;
     if (!ref.read(traitsRunnerProvider).running) {
       longMeasure = false;
@@ -121,16 +120,22 @@ final importNotificationProvider = Provider<void>((ref) {
     // Android 12+ refuses to start the service from the background: the resume tries again.
     final life = WidgetsBinding.instance.lifecycleState;
     if (shown == null && (work?.measure ?? false) && life != null && life != AppLifecycleState.resumed) return;
+    if (work != null && !asked) {
+      asked = true;
+      // Without it the notification is hidden; the service runs anyway.
+      try {
+        await Permission.notification.request();
+      } on Object catch (e, st) {
+        AppLog.w('notification permission not asked', e, st);
+      }
+      // The dialog may have stayed open long: what runs now is looked at again.
+      return push();
+    }
     shown = work;
     try {
       if (work == null) {
         await _channel.invokeMethod<void>('stop');
         return;
-      }
-      if (!asked) {
-        asked = true;
-        // Without it the notification is hidden; the service runs anyway.
-        await Permission.notification.request();
       }
       await _channel.invokeMethod<void>('show', {
         'title': work.title,
@@ -143,6 +148,21 @@ final importNotificationProvider = Provider<void>((ref) {
     } on Object catch (e, st) {
       AppLog.w('import notification not updated', e, st);
     }
+  }
+
+  var sending = false, stale = false;
+
+  // One at a time: a «show» still under way must not land after a later «stop».
+  Future<void> send() async {
+    timer = null;
+    stale = true;
+    if (sending) return;
+    sending = true;
+    while (stale) {
+      stale = false;
+      await push();
+    }
+    sending = false;
   }
 
   void schedule() => timer ??= Timer(const Duration(seconds: 1), () => unawaited(send()));

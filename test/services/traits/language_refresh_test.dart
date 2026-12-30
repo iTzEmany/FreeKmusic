@@ -68,6 +68,17 @@ void main() {
     expect(await refreshLanguages(repo, detect), 0);
   });
 
+  test('a bridge that does not load leaves every text to read', () async {
+    final id = await song(1, synced: 'ciao');
+    await expectLater(
+      refreshLanguages(repo, detect, prepare: () async => throw Exception('no library')),
+      throwsException,
+    );
+    expect(asked, isEmpty);
+    expect(await refreshLanguages(repo, detect), 1);
+    expect(await langs(id), ['it']);
+  });
+
   test('more songs than a block are all read; one failing text does not stop the rest', () async {
     for (var i = 0; i < 205; i++) {
       await song(i, synced: i == 0 ? 'boom' : 'ciao');

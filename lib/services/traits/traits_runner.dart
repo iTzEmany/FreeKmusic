@@ -2,16 +2,20 @@ import 'dart:async';
 import 'dart:io';
 
 import '../../core/app_log.dart';
+import '../../core/fire_and_log.dart';
 import '../../data/repositories/track_traits_repository.dart';
 
 typedef Measured = ({double? bpm, double intensity});
 
-/// [running] = there is work and the rules let it go on (also while it waits for the user to stop touching).
-typedef TraitsRunnerState = ({bool running, bool manual, bool paused});
+/// [running] = there is work and the rules let it go on; [waiting] = it only waits for the user to stop touching.
+typedef TraitsRunnerState = ({bool running, bool manual, bool paused, bool waiting});
+
+/// Size and date of a file on disk.
+typedef DiskStamp = ({int size, int mtimeMs});
 
 /// Measures tempo and intensity, one song at a time, saved after each (R-426, R-427, R-445). A pass starts on
-/// «Misura ora», with at most [smallBatch] songs left, or on charge with the user idle; the rules are checked
-/// again between songs.
+/// «Misura ora», with at most [smallBatch] reachable songs left, or on charge with the user idle; the rules are
+/// checked again between songs, but a batch that started small goes on to its end.
 class TraitsRunner {
   TraitsRunner({
     required this.repository,
@@ -20,8 +24,11 @@ class TraitsRunner {
     required this.idle,
     this.prepare,
     this.onState,
-    bool Function(String path)? exists,
-  }) : _exists = exists ?? ((p) => File(p).existsSync());
+    this.onUnreachable,
+    DiskStamp? Function(String path)? stamp,
+    bool Function(String path)? canRead,
+  }) : _stamp = stamp ?? _diskStamp,
+       _canRead = canRead ?? _opens;
 
   static const smallBatch = 20;
   static const idleSpan = Duration(seconds: 5);
@@ -39,10 +46,37 @@ class TraitsRunner {
   /// Loads what [measure] needs: a failure here is not the song's fault, nothing is saved.
   final Future<void> Function()? prepare;
   final void Function(TraitsRunnerState state)? onState;
-  final bool Function(String path) _exists;
 
-  TraitsRunnerState _state = (running: false, manual: false, paused: false);
+  /// How many songs are left only because their files cannot be reached now (0 while others are measured).
+  final void Function(int count)? onUnreachable;
+  final DiskStamp? Function(String path) _stamp;
+  final bool Function(String path) _canRead;
+
+  static DiskStamp? _diskStamp(String path) {
+    final s = FileStat.statSync(path);
+    return s.type == FileSystemEntityType.notFound
+        ? null
+        : (size: s.size, mtimeMs: s.modified.millisecondsSinceEpoch);
+  }
+
+  static bool _opens(String path) {
+    try {
+      File(path).openSync()
+        ..readSync(1)
+        ..closeSync();
+      return true;
+    } on FileSystemException catch (e, st) {
+      AppLog.w('file cannot be opened now', e, st);
+      return false;
+    }
+  }
+
+  TraitsRunnerState _state = (running: false, manual: false, paused: false, waiting: false);
   TraitsRunnerState get state => _state;
+
+  /// Songs whose file is absent or cannot be opened (SD card out): left alone until [recheck], a new plug-in or
+  /// «Misura ora»; never saved as unreadable.
+  final _unreachable = <int>{};
 
   StreamSubscription<bool>? _sub;
   bool? _charging;
@@ -56,7 +90,10 @@ class TraitsRunner {
     _sub = charging.listen(
       (on) {
         // A new plug-in ends a «Pausa».
-        if (on && _charging == false) _set(paused: false);
+        if (on && _charging == false) {
+          _set(paused: false);
+          _forget();
+        }
         _charging = on;
         poke();
       },
@@ -70,17 +107,24 @@ class TraitsRunner {
     if (!_started || _disposed) return;
     _again = true;
     _wake();
-    if (!_looping) unawaited(_run());
+    if (!_looping) fireAndLog(_run(), 'measure');
+  }
+
+  /// Unreachable files may be back.
+  void recheck() {
+    _forget();
+    poke();
   }
 
   void measureNow() {
+    _forget();
     _set(manual: true, paused: false);
     poke();
   }
 
   /// Stops after the current song; automatic starts too, until a new plug-in or [measureNow].
   void pause() {
-    _set(running: false, manual: false, paused: true);
+    _set(running: false, manual: false, paused: true, waiting: false);
     _wake();
   }
 
@@ -90,11 +134,17 @@ class TraitsRunner {
     await _sub?.cancel();
   }
 
-  void _set({bool? running, bool? manual, bool? paused}) {
+  void _forget() {
+    _unreachable.clear();
+    if (!_disposed) onUnreachable?.call(0);
+  }
+
+  void _set({bool? running, bool? manual, bool? paused, bool? waiting}) {
     final next = (
       running: running ?? _state.running,
       manual: manual ?? _state.manual,
       paused: paused ?? _state.paused,
+      waiting: waiting ?? _state.waiting,
     );
     if (next == _state || _disposed) return;
     _state = next;
@@ -113,32 +163,50 @@ class TraitsRunner {
       _set(manual: false);
     } finally {
       _looping = false;
-      _set(running: false);
+      _set(running: false, waiting: false);
     }
   }
 
+  bool get _halted => _disposed || _state.paused;
+
   Future<void> _pass() async {
-    // Absent files (SD card out): left alone for this pass, never saved as unreadable.
-    final skip = <int>{};
-    var ready = false;
-    while (!_disposed && !_state.paused) {
-      final next = await repository.nextPending(skip: skip);
-      if (next == null) {
-        _set(manual: false);
-        break;
-      }
-      final free = _state.manual || await repository.pendingCount() - skip.length <= smallBatch;
-      if (!free && _charging != true) break;
-      if (!_exists(next.path)) {
-        skip.add(next.id);
+    // Left for the next pass: changed while measured, or not saved.
+    final failed = <int>{};
+    var queue = <PendingMeasure>[];
+    var small = false, ready = false;
+    while (!_halted) {
+      if (queue.isEmpty) {
+        queue = [...await repository.pendingSongs(skip: {..._unreachable, ...failed})];
+        if (queue.isEmpty) {
+          _set(manual: false);
+          if (!_disposed) onUnreachable?.call(_unreachable.length);
+          break;
+        }
         continue;
       }
-      if (_disposed || _state.paused) break;
+      final next = queue.first;
+      final before = _stamp(next.path);
+      if (before == null) {
+        queue.removeAt(0);
+        _unreachable.add(next.id);
+        continue;
+      }
+      if (!(_state.manual || small || (_charging == true && idle()))) {
+        small = await _isSmall(failed);
+        if (_halted) break;
+        if (!small) {
+          if (_charging != true) break;
+          _set(running: true, waiting: true);
+          // No queries here: only the clock and the charger can change the answer.
+          while (!_halted && !_state.manual && _charging == true && !idle()) {
+            await _sleep();
+          }
+          _set(waiting: false);
+        }
+        continue;
+      }
       _set(running: true);
-      if (!free && !idle()) {
-        await _sleep();
-        continue;
-      }
+      onUnreachable?.call(0);
       if (!ready) {
         await prepare?.call();
         ready = true;
@@ -148,14 +216,21 @@ class TraitsRunner {
       try {
         result = await measure(next.path);
       } on Object catch (e, st) {
-        if (!_exists(next.path)) {
-          skip.add(next.id);
-          continue;
-        }
         AppLog.w('song ${next.id} not measured', e, st);
         error = e;
       }
       if (_disposed) break;
+      queue.removeAt(0);
+      final after = _stamp(next.path);
+      if (after == null || (error != null && !_canRead(next.path))) {
+        _unreachable.add(next.id);
+        continue;
+      }
+      // Rewritten meanwhile: neither the result nor the error is of this file.
+      if (after != before) {
+        failed.add(next.id);
+        continue;
+      }
       try {
         if (result != null) {
           await repository.saveMeasure(next, bpm: result.bpm, intensity: result.intensity);
@@ -164,10 +239,29 @@ class TraitsRunner {
         }
       } on Object catch (e, st) {
         AppLog.w('measure of song ${next.id} not saved', e, st);
-        skip.add(next.id);
+        failed.add(next.id);
       }
     }
-    _set(running: false);
+    _set(running: false, waiting: false);
+  }
+
+  /// At most [smallBatch] reachable songs left. Reads only as far as needed to know.
+  Future<bool> _isSmall(Set<int> failed) async {
+    final seen = {..._unreachable, ...failed};
+    var n = 0;
+    while (!_disposed) {
+      final block = await repository.pendingSongs(skip: seen);
+      if (block.isEmpty) return true;
+      for (final song in block) {
+        seen.add(song.id);
+        if (_stamp(song.path) == null) {
+          _unreachable.add(song.id);
+        } else if (++n > smallBatch) {
+          return false;
+        }
+      }
+    }
+    return false;
   }
 
   Future<void> _sleep() {

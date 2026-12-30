@@ -115,6 +115,7 @@ void main() {
     table['A13'] = 'av1';
     table['L19'] = 'library';
     table['O24'] = 'online';
+    table['O25'] = 'daylist';
     expect({for (final e in settingsEntries) e.id: e.advanced?.name ?? e.page.name}, table);
   });
 
@@ -238,6 +239,7 @@ final _android = <String>[
   'L9 library/av4 › offline › Spazio per l’Offline',
   'L10 library/av4 › offline › Scarica ora',
   'L11 library/av4 › offline › Offline: spazio usato',
+  'O25 daylist › daylistMeasure › Misura di ritmo e intensità',
   'O20 daylist › daylistSlots › Fasce del giorno',
   'O21 daylist/avd › daylistMore › Genere e umore',
   'O22 daylist/avd › daylistMore › Ripristina i valori di serie',

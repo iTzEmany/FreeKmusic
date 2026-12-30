@@ -93,7 +93,7 @@ void main() {
 
   testWidgets('tempo, intensity, voice and languages with their source', (tester) async {
     final h = await _open(tester, _row(), traits: measured);
-    for (final t in ['96 BPM · misurato', 'Media · misurato', 'Cantato · dal testo', 'Italiano, Inglese · dal testo']) {
+    for (final t in ['96 BPM, misurato', 'Media, misurato', 'Cantato, dal testo', 'Italiano, Inglese, dal testo']) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.text('BPM'), findsOneWidget);
@@ -113,7 +113,7 @@ void main() {
         voiceSource: TraitSource.flag,
       ),
     );
-    for (final t in ['140 BPM · Deezer', 'Alta · a mano', 'Strumentale · segnalato']) {
+    for (final t in ['140 BPM, Deezer', 'Alta, a mano', 'Strumentale, segnalato']) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.text('Lingua'), findsNothing);
@@ -138,7 +138,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final h = await _open(tester, _row(), traits: measured, scale: 2);
-    expect(find.text('Italiano, Inglese · dal testo'), findsOneWidget);
+    expect(find.text('Italiano, Inglese, dal testo'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await h.dispose(tester);
   });

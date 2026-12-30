@@ -56,6 +56,7 @@ String? settingsSectionTitle(AppLocalizations l, SettingsSection s, List<Setting
   SettingsSection.newReleases => l.newReleasesTitle,
   SettingsSection.podcast => l.settingsSecPodcast,
   SettingsSection.downloader => l.ytDlpTitle,
+  SettingsSection.daylistMeasure => l.measureCardTitle,
   SettingsSection.daylistSlots => l.daylistSlotsTitle,
   SettingsSection.daylistMore => l.settingsMoreOptions,
   SettingsSection.mobileData => l.settingsSecMobileData,

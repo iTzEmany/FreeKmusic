@@ -7628,7 +7628,7 @@
   "measureWaiting": "Começa sozinha quando o dispositivo está carregando. Você também pode iniciar agora.",
   "measureDone": "Todas as músicas mensuráveis já foram medidas.",
   "measureEmpty": "Não há músicas para medir.",
-  "measureImpossible": "{count, plural, one{1 música não pode ser medida} other{{count} músicas não podem ser medidas}}",
+  "measureImpossible": "{count, plural, =0{{count} música não pode ser medida} one{1 música não pode ser medida} other{{count} músicas não podem ser medidas}}",
   "@measureImpossible": {
     "placeholders": {
       "count": {
@@ -7659,7 +7659,7 @@
       }
     }
   },
-  "traitValue": "{value} · {source}",
+  "traitValue": "{value}, {source}",
   "@traitValue": {
     "placeholders": {
       "value": {
@@ -7685,5 +7685,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "measureIdleWait": "Começa quando você deixar o celular em paz. Você pode iniciar agora.",
+  "measureIdleWaitDesktop": "Começa quando você não estiver usando o computador. Você pode iniciar agora.",
+  "measureUnreachable": "{count, plural, =0{{count} arquivo não está acessível agora.} one{1 arquivo não está acessível agora.} other{{count} arquivos não estão acessíveis agora.}}",
+  "@measureUnreachable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwO25": "bpm ritmo intensidade medir"
 }

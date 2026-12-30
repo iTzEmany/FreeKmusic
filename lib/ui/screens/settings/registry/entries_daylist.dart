@@ -1,7 +1,15 @@
 import '../daylist_settings.dart';
+import '../daylist_settings/daylist_measure_card.dart';
 import 'settings_entry.dart';
 
 final daylistEntries = [
+  SettingsEntry(
+    id: 'O25',
+    page: SettingsPage.daylist,
+    section: SettingsSection.daylistMeasure,
+    title: (l) => l.measureCardTitle,
+    builder: (_) => const DaylistMeasureCard(),
+  ),
   SettingsEntry(
     id: 'O20',
     page: SettingsPage.daylist,

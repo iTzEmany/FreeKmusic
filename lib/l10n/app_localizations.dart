@@ -20065,7 +20065,7 @@ abstract class AppLocalizations {
   /// No description provided for @traitValue.
   ///
   /// In it, this message translates to:
-  /// **'{value} · {source}'**
+  /// **'{value}, {source}'**
   String traitValue(String value, String source);
 
   /// No description provided for @traitBpm.
@@ -20079,6 +20079,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{code, select, en{Inglese} it{Italiano} es{Spagnolo} fr{Francese} de{Tedesco} pt{Portoghese} ja{Giapponese} ko{Coreano} zh{Cinese} ru{Russo} ar{Arabo} hi{Hindi} other{{code}}}'**
   String traitLanguageName(String code);
+
+  /// No description provided for @measureIdleWait.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte quando lasci stare il telefono. Puoi avviarla subito.'**
+  String get measureIdleWait;
+
+  /// No description provided for @measureIdleWaitDesktop.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte quando non usi il computer. Puoi avviarla subito.'**
+  String get measureIdleWaitDesktop;
+
+  /// No description provided for @measureUnreachable.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, one{1 file non è raggiungibile ora.} other{{count} file non sono raggiungibili ora.}}'**
+  String measureUnreachable(int count);
+
+  /// No description provided for @settingsKwO25.
+  ///
+  /// In it, this message translates to:
+  /// **'bpm ritmo intensità misurare'**
+  String get settingsKwO25;
 }
 
 class _AppLocalizationsDelegate

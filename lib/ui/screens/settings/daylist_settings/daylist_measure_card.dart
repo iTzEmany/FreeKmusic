@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/platform.dart';
 import '../../../../l10n/l10n_ext.dart';
 import '../../../../providers/traits_providers.dart';
 import '../../../theme/tokens.dart';
 
 /// «Misura di ritmo e intensità» (R-427): count, progress, «Misura ora»/«Pausa» and what cannot be measured.
+/// The panel around it has the title.
 class DaylistMeasureCard extends ConsumerWidget {
   const DaylistMeasureCard({super.key});
 
@@ -18,15 +20,20 @@ class DaylistMeasureCard extends ConsumerWidget {
     final p = ref.watch(measureProgressProvider).value;
     if (p == null) return const SizedBox.shrink();
     final left = p.total - p.done;
-    final active = left > 0 && !runner.paused && (runner.running || runner.manual);
+    final away = left > 0 && !runner.manual && ref.watch(unreachableSongsProvider) >= left;
+    final active = left > 0 && !runner.paused && !runner.waiting && (runner.running || runner.manual);
     final status = p.total == 0
         ? l.measureEmpty
         : left <= 0
         ? l.measureDone
+        : away
+        ? l.measureUnreachable(left)
         : active
         ? l.measureRunning
         : runner.paused
         ? l.measurePaused
+        : runner.waiting
+        ? (isDesktop ? l.measureIdleWaitDesktop : l.measureIdleWait)
         : l.measureWaiting;
     final impossible = p.unsupported + p.unreadable;
     const style = ButtonStyle(
@@ -50,7 +57,6 @@ class DaylistMeasureCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: CcDims.gap8,
         children: [
-          Semantics(header: true, child: Text(l.measureCardTitle, style: text.titleSmall)),
           if (p.total > 0) ...[
             Text(l.measureCount(p.done, p.total), style: text.headlineSmall),
             LinearProgressIndicator(
@@ -60,7 +66,7 @@ class DaylistMeasureCard extends ConsumerWidget {
             ),
           ],
           Semantics(liveRegion: true, child: Text(status, style: muted)),
-          if (left > 0)
+          if (left > 0 && !away)
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: active

@@ -13143,7 +13143,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String traitValue(String value, String source) {
-    return '$value · $source';
+    return '$value, $source';
   }
 
   @override
@@ -13170,4 +13170,26 @@ class AppLocalizationsIt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get measureIdleWait =>
+      'Parte quando lasci stare il telefono. Puoi avviarla subito.';
+
+  @override
+  String get measureIdleWaitDesktop =>
+      'Parte quando non usi il computer. Puoi avviarla subito.';
+
+  @override
+  String measureUnreachable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file non sono raggiungibili ora.',
+      one: '1 file non è raggiungibile ora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwO25 => 'bpm ritmo intensità misurare';
 }

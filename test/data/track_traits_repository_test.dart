@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codecore/data/db/app_database.dart';
 import 'package:codecore/data/repositories/track_traits_repository.dart';
 import 'package:codecore/services/library/track_file_sync.dart';
@@ -5,6 +7,8 @@ import 'package:codecore/services/tags/fingerprinter.dart';
 import 'package:codecore/services/tags/tag_backups.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -59,6 +63,8 @@ void main() {
     return t;
   }
 
+  Future<PendingMeasure?> first({Set<int> skip = const {}}) async =>
+      (await repo.pendingSongs(skip: skip)).firstOrNull;
   Future<TrackTraits> traits(int id) => repo.watchTraits(id).first;
   Future<void> sql(String s) async {
     await db.customStatement(s);
@@ -71,10 +77,10 @@ void main() {
   group('pending', () {
     test('no row, changed size, changed mtime and old measure_version are pending', () async {
       final id = await song();
-      expect((await repo.nextPending())?.id, id);
+      expect((await first())?.id, id);
       await measure(id);
       expect(await repo.pendingCount(), 0);
-      expect(await repo.nextPending(), isNull);
+      expect(await first(), isNull);
       for (final change in [
         'UPDATE tracks SET size_bytes = 101',
         'UPDATE tracks SET mtime_ms = 1001',
@@ -105,16 +111,35 @@ void main() {
       }
       final found = <String>{};
       final skip = <int>{};
-      for (var t = await repo.nextPending(); t != null; t = await repo.nextPending(skip: skip)) {
+      for (var t = await first(); t != null; t = await first(skip: skip)) {
         found.add(t.path);
         skip.add(t.id);
       }
       expect(found, paths.where(Fingerprinter.supports).toSet());
     });
 
+    test('songs come in blocks, by id, without the skipped ones', () async {
+      final ids = [for (var i = 0; i < 5; i++) await song()];
+      final block = await repo.pendingSongs(limit: 2, skip: {ids[0], ids[2]});
+      expect(block.map((t) => t.id), [ids[1], ids[3]]);
+    });
+
+    test('mtime 0 (cover cache emptied) is not pending and the measures stay', () async {
+      final measured = await song(), unmeasured = await song();
+      await measure(measured);
+      await sql('UPDATE tracks SET mtime_ms = 0');
+      expect(await repo.pendingCount(), 0);
+      expect(await repo.watchProgress().first, (done: 1, total: 2, unsupported: 0, unreadable: 0));
+      // A tag write meanwhile keeps it fresh.
+      await stampTrack(db, '/m/0.mp3', const FileStamp(200, 1000));
+      expect((await row(measured))['measured_size'], 200);
+      await sql('UPDATE tracks SET mtime_ms = 1000');
+      expect((await repo.pendingSongs()).map((t) => t.id), [unmeasured]);
+    });
+
     test('a saved error is not retried until the file changes', () async {
       final id = await song();
-      await repo.saveMeasureError((await repo.nextPending())!, 'unreadable');
+      await repo.saveMeasureError((await first())!, 'unreadable');
       expect(await repo.pendingCount(), 0);
       await sql('UPDATE tracks SET mtime_ms = 2000 WHERE id = $id');
       expect(await repo.pendingCount(), 1);
@@ -136,7 +161,7 @@ void main() {
 
     test('a measure of a deleted track is dropped', () async {
       final id = await song();
-      final t = (await repo.nextPending())!;
+      final t = (await first())!;
       await sql('DELETE FROM tracks WHERE id = $id');
       await repo.saveMeasure(t, bpm: 1, intensity: 1);
       expect(await db.select(db.trackTraitsTable).get(), isEmpty);
@@ -195,6 +220,12 @@ void main() {
       expect(await repo.staleTexts(), [(id: id, text: '')]);
       await readAll(main: null);
       expect((await traits(id)).langs, isEmpty);
+    });
+
+    test('texts handed out and never saved (app killed) are handed out again', () async {
+      final id = await song(lyrics: 'hello');
+      expect(await repo.staleTexts(), [(id: id, text: 'hello')]);
+      expect(await repo.staleTexts(), [(id: id, text: 'hello')]);
     });
 
     test('a text changed between staleTexts and saveLanguages stays stale', () async {
@@ -256,13 +287,73 @@ void main() {
       expect((await traits(ids.first)).levelSource, TraitSource.manual);
     });
 
+    test('ties at the ends stay at the ends', () async {
+      final ids = [for (var i = 0; i < 6; i++) await song()];
+      Future<List<int?>> levels(List<double> scores) async {
+        for (var i = 0; i < ids.length; i++) {
+          await measure(ids[i], intensity: scores[i]);
+        }
+        return [for (final id in ids) (await traits(id)).level];
+      }
+
+      expect(await levels([0, 0, 0, 0, 40, 60]), [0, 0, 0, 0, 2, 2]);
+      expect(await levels([10, 20, 100, 100, 100, 100]), [0, 0, 2, 2, 2, 2]);
+    });
+
+    test('with no visible measured song the level is unknown', () async {
+      final id = await song();
+      await measure(id, intensity: 10);
+      await sql('UPDATE tracks SET hidden_by_folder = 1');
+      expect((await traits(id)).level, isNull);
+    });
+
+    test('a hand voice wins over the lyrics', () async {
+      final id = await song(lyrics: 'la');
+      await sql('INSERT INTO track_traits (track_id, my_voice) VALUES ($id, 0)');
+      final t = await traits(id);
+      expect([t.sung, t.voiceSource], [false, TraitSource.manual]);
+    });
+
     test('levels with 0, 1 and 2 measured songs', () async {
       final a = await song(), b = await song();
       expect((await traits(a)).level, isNull);
       await measure(a, intensity: 10);
-      expect((await traits(a)).level, 2);
+      expect((await traits(a)).level, 0);
       await measure(b, intensity: 20);
-      expect([(await traits(a)).level, (await traits(b)).level], [1, 2]);
+      expect([(await traits(a)).level, (await traits(b)).level], [0, 2]);
+    });
+  });
+
+  test('while writes keep coming the watched values are read once a second, the last one too', () {
+    fakeAsync((async) {
+      // Its own database: the streams and timers must live in the fake zone.
+      final own = AppDatabase(NativeDatabase.memory());
+      final seen = <int>[];
+      final sub = TrackTraitsRepository(own).watchProgress().listen((p) => seen.add(p.total));
+      async.flushMicrotasks();
+      for (var i = 0; i < 5; i++) {
+        unawaited(
+          own.into(own.tracks).insert(
+            TracksCompanion.insert(
+              path: '/m/$i.mp3',
+              title: 't',
+              albumKey: 'k',
+              format: 'mp3',
+              sizeBytes: 1,
+              mtimeMs: 1,
+              addedAt: 1,
+            ),
+          ),
+        );
+        async.elapse(const Duration(milliseconds: 100));
+      }
+      expect(seen, [0], reason: 'writes within a second of a read wait');
+      async.elapse(const Duration(seconds: 2));
+      expect(seen, [0, 5]);
+      unawaited(sub.cancel());
+      unawaited(own.close());
+      async.elapse(const Duration(seconds: 2));
+      expect(async.pendingTimers, isEmpty);
     });
   });
 

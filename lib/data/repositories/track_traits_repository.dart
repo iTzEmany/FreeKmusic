@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../core/fire_and_log.dart';
 import '../db/app_database.dart';
 import 'enrich_filter_queries.dart';
 import 'track_kinds.dart';
@@ -61,17 +63,23 @@ String _librarySongSql(String a) =>
 const _measurableSql = "(t.path NOT LIKE '%.opus' AND t.path NOT LIKE '%.webm')";
 
 /// Needs a `LEFT JOIN track_traits r`. NULL-safe: no row, or a row made by the text part only, is stale.
+/// `mtime_ms = 0` = unknown until the next scan («Svuota cache copertine»): not compared then.
 const _staleMeasureSql =
-    '(r.measured_size IS NOT t.size_bytes OR r.measured_mtime IS NOT t.mtime_ms '
+    '(r.measured_size IS NOT t.size_bytes OR (t.mtime_ms <> 0 AND r.measured_mtime IS NOT t.mtime_ms) '
     'OR COALESCE(r.measure_version, 0) < $kMeasureVersion)';
 
 String _hasTextSql(String a) => "(COALESCE($a.lyrics_plain, '') <> '' OR COALESCE($a.lyrics_synced, '') <> '')";
 
-/// The intensity [third] thirds up the measured library songs: a level bound, computed at every read, never saved.
-String _boundSql(int third) {
+/// The level of `r.intensity` against the measured library songs, computed at every read, never saved: with n of
+/// them sorted and k = max(n / 3, 1), up to item k - 1 is low, from item n - k up is high; NULL with none.
+String _levelSql() {
   final from = 'FROM track_traits m JOIN tracks s ON s.id = m.track_id '
       'WHERE m.intensity IS NOT NULL AND ${_librarySongSql('s')}';
-  return '(SELECT m.intensity $from ORDER BY m.intensity LIMIT 1 OFFSET (SELECT COUNT(*) $from) * $third / 3)';
+  String item(String offset) => '(SELECT m.intensity $from ORDER BY m.intensity LIMIT 1 OFFSET (SELECT $offset $from))';
+  final low = item('MAX(COUNT(*) / 3, 1) - 1');
+  final high = item('COUNT(*) - MAX(COUNT(*) / 3, 1)');
+  return 'CASE WHEN r.intensity IS NULL THEN NULL WHEN r.intensity <= $low THEN 0 '
+      'WHEN r.intensity >= $high THEN 2 WHEN $low IS NOT NULL THEN 1 END';
 }
 
 /// The tables [traitsSql] reads, with the aliases it expects.
@@ -82,8 +90,7 @@ const traitsFromSql =
 /// Deezer), voice and levels. `voice` is 0 instrumental, 1 sung; a hand `lang` replaces the whole pair.
 final traitsSql = (
   bpm: "COALESCE(r.my_bpm, r.bpm, ${bpmSql()})",
-  level: 'COALESCE(r.my_level, CASE WHEN r.intensity IS NULL THEN NULL '
-      'WHEN r.intensity < ${_boundSql(1)} THEN 0 WHEN r.intensity < ${_boundSql(2)} THEN 1 ELSE 2 END)',
+  level: 'COALESCE(r.my_level, ${_levelSql()})',
   voice: 'COALESCE(r.my_voice, CASE WHEN ${_hasTextSql('t')} THEN 1 WHEN e.instrumental = 1 THEN 0 END)',
   lang: 'CASE WHEN r.my_lang IS NULL THEN r.lang ELSE r.my_lang END',
   lang2: 'CASE WHEN r.my_lang IS NULL THEN r.lang2 ELSE r.my_lang2 END',
@@ -95,29 +102,75 @@ class TrackTraitsRepository {
 
   final AppDatabase _db;
 
+  /// While writes keep coming the watched values are read once in this time.
+  static const _refresh = Duration(seconds: 1);
+
   static final _pendingFrom = 'FROM tracks t LEFT JOIN track_traits r ON r.track_id = t.id '
-      'WHERE ${_librarySongSql('t')} AND $_measurableSql AND $_staleMeasureSql';
+      'WHERE ${_librarySongSql('t')} AND $_measurableSql AND t.mtime_ms <> 0 AND $_staleMeasureSql';
 
   Future<int> pendingCount() async =>
       (await _db.customSelect('SELECT COUNT(*) AS n $_pendingFrom').getSingle()).read<int>('n');
 
-  /// The first song to measure that is not in [skip].
-  Future<PendingMeasure?> nextPending({Set<int> skip = const {}}) async {
-    final r = await _db
+  /// The first [limit] songs to measure that are not in [skip].
+  Future<List<PendingMeasure>> pendingSongs({int limit = 50, Set<int> skip = const {}}) async {
+    final rows = await _db
         .customSelect(
           'SELECT t.id, t.path, t.size_bytes, t.mtime_ms $_pendingFrom '
           // One variable whatever the size of [skip].
-          'AND t.id NOT IN (SELECT value FROM json_each(?1)) ORDER BY t.id LIMIT 1',
-          variables: [Variable<String>(jsonEncode([...skip]))],
+          'AND t.id NOT IN (SELECT value FROM json_each(?1)) ORDER BY t.id LIMIT ?2',
+          variables: [Variable<String>(jsonEncode([...skip])), Variable<int>(limit)],
         )
-        .getSingleOrNull();
-    if (r == null) return null;
-    return (
-      id: r.read<int>('id'),
-      path: r.read<String>('path'),
-      sizeBytes: r.read<int>('size_bytes'),
-      mtimeMs: r.read<int>('mtime_ms'),
+        .get();
+    return [
+      for (final r in rows)
+        (
+          id: r.read<int>('id'),
+          path: r.read<String>('path'),
+          sizeBytes: r.read<int>('size_bytes'),
+          mtimeMs: r.read<int>('mtime_ms'),
+        ),
+    ];
+  }
+
+  /// [query] now, then after the writes of [tables], at most once every [_refresh]; the last write is always read.
+  Stream<T> _watchSlowly<T>(Future<T> Function() query, List<ResultSetImplementation> tables) {
+    late final StreamController<T> out;
+    StreamSubscription<Object?>? writes;
+    Timer? cooling;
+    var dirty = false;
+
+    Future<void> read() async {
+      cooling = Timer(_refresh, () {
+        cooling = null;
+        if (!dirty) return;
+        dirty = false;
+        fireAndLog(read(), 'traits watch');
+      });
+      try {
+        final value = await query();
+        if (!out.isClosed && out.hasListener) out.add(value);
+      } on Object catch (e, st) {
+        if (!out.isClosed && out.hasListener) out.addError(e, st);
+      }
+    }
+
+    out = StreamController<T>(
+      onListen: () {
+        writes = _db.tableUpdates(TableUpdateQuery.onAllTables(tables)).listen((_) {
+          if (cooling != null) {
+            dirty = true;
+          } else {
+            fireAndLog(read(), 'traits watch');
+          }
+        });
+        fireAndLog(read(), 'traits watch');
+      },
+      onCancel: () async {
+        cooling?.cancel();
+        await writes?.cancel();
+      },
     );
+    return out.stream;
   }
 
   Future<void> saveMeasure(PendingMeasure t, {required double? bpm, required double intensity}) =>
@@ -146,32 +199,34 @@ class TrackTraitsRepository {
   /// The tags of [path] were rewritten: a measure of the old file is now one of the new. Call before updating
   /// `tracks`; a measure that was already stale stays stale.
   Future<void> restamp(String path, {required int sizeBytes, required int mtimeMs}) => _db.customUpdate(
-    'UPDATE track_traits SET measured_size = ?2, measured_mtime = ?3 WHERE EXISTS (SELECT 1 FROM tracks t '
-    'WHERE t.id = track_traits.track_id AND t.path = ?1 AND t.size_bytes = track_traits.measured_size '
-    'AND t.mtime_ms = track_traits.measured_mtime)',
+    'UPDATE track_traits SET measured_size = ?2, measured_mtime = ?3 '
+    // Both lookups by key: `tracks.path` and the primary key.
+    'WHERE track_id IN (SELECT id FROM tracks WHERE path = ?1) '
+    'AND measured_size = (SELECT size_bytes FROM tracks WHERE id = track_traits.track_id) '
+    'AND measured_mtime = (SELECT CASE WHEN mtime_ms = 0 THEN track_traits.measured_mtime ELSE mtime_ms END '
+    'FROM tracks WHERE id = track_traits.track_id)',
     variables: [Variable<String>(path), Variable<int>(sizeBytes), Variable<int>(mtimeMs)],
     updates: {_db.trackTraitsTable},
     updateKind: UpdateKind.update,
   );
 
-  Stream<MeasureProgress> watchProgress() => _db
-      .customSelect(
-        'SELECT COUNT(CASE WHEN $_measurableSql THEN 1 END) AS total, '
-        'COUNT(CASE WHEN $_measurableSql AND NOT $_staleMeasureSql THEN 1 END) AS done, '
-        'COUNT(CASE WHEN NOT $_measurableSql THEN 1 END) AS unsupported, '
-        'COUNT(CASE WHEN $_measurableSql AND NOT $_staleMeasureSql AND r.measure_error IS NOT NULL THEN 1 END) '
-        'AS unreadable FROM tracks t LEFT JOIN track_traits r ON r.track_id = t.id WHERE ${_librarySongSql('t')}',
-        readsFrom: {_db.tracks, _db.trackTraitsTable},
-      )
-      .watchSingle()
-      .map(
-        (r) => (
-          done: r.read<int>('done'),
-          total: r.read<int>('total'),
-          unsupported: r.read<int>('unsupported'),
-          unreadable: r.read<int>('unreadable'),
-        ),
-      );
+  Stream<MeasureProgress> watchProgress() => _watchSlowly(() async {
+    final r = await _db
+        .customSelect(
+          'SELECT COUNT(CASE WHEN $_measurableSql THEN 1 END) AS total, '
+          'COUNT(CASE WHEN $_measurableSql AND NOT $_staleMeasureSql THEN 1 END) AS done, '
+          'COUNT(CASE WHEN NOT $_measurableSql THEN 1 END) AS unsupported, '
+          'COUNT(CASE WHEN $_measurableSql AND NOT $_staleMeasureSql AND r.measure_error IS NOT NULL THEN 1 END) '
+          'AS unreadable FROM tracks t LEFT JOIN track_traits r ON r.track_id = t.id WHERE ${_librarySongSql('t')}',
+        )
+        .getSingle();
+    return (
+      done: r.read<int>('done'),
+      total: r.read<int>('total'),
+      unsupported: r.read<int>('unsupported'),
+      unreadable: r.read<int>('unreadable'),
+    );
+  }, [_db.tracks, _db.trackTraitsTable]);
 
   /// The texts whose languages are to compute (empty = removed). Each row is marked, so that a text changed
   /// before [saveLanguages] loses the mark (the trigger) and stays stale.
@@ -210,16 +265,15 @@ class TrackTraitsRepository {
     }
   });
 
-  Stream<TrackTraits> watchTraits(int trackId) => _db
-      .customSelect(
+  Stream<TrackTraits> watchTraits(int trackId) => _watchSlowly(
+    () => _db.customSelect(
         'SELECT ${traitsSql.bpm} AS bpm, r.my_bpm, r.bpm AS measured_bpm, ${traitsSql.level} AS level, r.my_level, '
         '${traitsSql.voice} AS voice, r.my_voice, ${_hasTextSql('t')} AS has_text, '
         '${traitsSql.lang} AS lang, ${traitsSql.lang2} AS lang2, r.my_lang FROM $traitsFromSql WHERE t.id = ?1',
         variables: [Variable<int>(trackId)],
-        readsFrom: {_db.tracks, _db.trackTraitsTable, _db.trackEnrich},
-      )
-      .watchSingleOrNull()
-      .map((r) {
+      ).getSingleOrNull(),
+    [_db.tracks, _db.trackTraitsTable, _db.trackEnrich],
+  ).map((r) {
         if (r == null) return const TrackTraits();
         final bpm = r.readNullable<double>('bpm');
         final level = r.readNullable<int>('level');

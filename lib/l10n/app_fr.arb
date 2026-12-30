@@ -7609,7 +7609,7 @@
     }
   },
   "measureNotificationText": "Tempo et intensité",
-  "measureCardTitle": "Mesure du tempo et de l'intensité",
+  "measureCardTitle": "Mesure du tempo et de l’intensité",
   "measureCount": "{done} sur {total}",
   "@measureCount": {
     "placeholders": {
@@ -7625,10 +7625,10 @@
   "measureNow": "Mesurer maintenant",
   "measureRunning": "Mesure en cours.",
   "measurePaused": "En pause. Le compte est conservé.",
-  "measureWaiting": "Elle démarre toute seule quand l'appareil est en charge. Vous pouvez aussi la lancer maintenant.",
+  "measureWaiting": "Elle démarre toute seule quand l’appareil est en charge. Vous pouvez aussi la lancer maintenant.",
   "measureDone": "Tous les morceaux mesurables sont mesurés.",
   "measureEmpty": "Aucun morceau à mesurer.",
-  "measureImpossible": "{count, plural, one{1 morceau ne peut pas être mesuré} other{{count} morceaux ne peuvent pas être mesurés}}",
+  "measureImpossible": "{count, plural, =0{{count} morceau ne peut pas être mesuré} one{1 morceau ne peut pas être mesuré} other{{count} morceaux ne peuvent pas être mesurés}}",
   "@measureImpossible": {
     "placeholders": {
       "count": {
@@ -7651,7 +7651,7 @@
   },
   "traitSung": "Chanté",
   "traitInstrumental": "Instrumental",
-  "traitSource": "{source, select, manual{à la main} measured{mesuré} deezer{Deezer} lyrics{d'après les paroles} other{signalé}}",
+  "traitSource": "{source, select, manual{à la main} measured{mesuré} deezer{Deezer} lyrics{d’après les paroles} other{signalé}}",
   "@traitSource": {
     "placeholders": {
       "source": {
@@ -7659,7 +7659,7 @@
       }
     }
   },
-  "traitValue": "{value} · {source}",
+  "traitValue": "{value}, {source}",
   "@traitValue": {
     "placeholders": {
       "value": {
@@ -7685,5 +7685,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "measureIdleWait": "Démarre quand vous laissez le téléphone tranquille. Vous pouvez la lancer tout de suite.",
+  "measureIdleWaitDesktop": "Démarre quand vous n’utilisez pas l’ordinateur. Vous pouvez la lancer tout de suite.",
+  "measureUnreachable": "{count, plural, =0{{count} fichier est inaccessible pour le moment.} one{1 fichier est inaccessible pour le moment.} other{{count} fichiers sont inaccessibles pour le moment.}}",
+  "@measureUnreachable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwO25": "bpm tempo intensité mesurer"
 }

@@ -1,6 +1,8 @@
+import 'package:codecore/core/platform.dart';
 import 'package:codecore/providers/traits_providers.dart';
 import 'package:codecore/ui/screens/settings/daylist_settings.dart';
 import 'package:codecore/ui/screens/settings/daylist_settings/daylist_measure_card.dart';
+import 'package:codecore/ui/screens/settings/settings_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,30 +19,42 @@ class _FakeRunner extends TraitsRunnerNotifier {
   @override
   void measureNow() {
     measured++;
-    state = (running: true, manual: true, paused: false);
+    state = (running: true, manual: true, paused: false, waiting: false);
   }
 
   @override
-  void pause() => state = (running: false, manual: false, paused: true);
+  void pause() => state = (running: false, manual: false, paused: true, waiting: false);
 }
 
-const _idle = (running: false, manual: false, paused: false);
+class _Unreachable extends UnreachableSongs {
+  _Unreachable(this.initial);
+  final int initial;
+
+  @override
+  int build() => initial;
+}
+
+const _idle = (running: false, manual: false, paused: false, waiting: false);
 
 Future<(Harness, _FakeRunner)> _open(
   WidgetTester tester,
   MeasureProgress progress, {
   TraitsRunnerState state = _idle,
-  Widget child = const DaylistMeasureCard(),
+  bool page = false,
   double scale = 1,
+  int unreachable = 0,
 }) async {
   final h = await Harness.create(tester);
   final runner = _FakeRunner(state);
   await h.pump(
     tester,
-    Scaffold(body: SingleChildScrollView(child: child)),
+    Scaffold(
+      body: page ? const SettingsPageView(SettingsPage.daylist) : const SingleChildScrollView(child: DaylistMeasureCard()),
+    ),
     textScale: scale,
     extraOverrides: [
       traitsRunnerProvider.overrideWith(() => runner),
+      unreachableSongsProvider.overrideWith(() => _Unreachable(unreachable)),
       measureProgressProvider.overrideWith((ref) => Stream.value(progress)),
     ],
   );
@@ -96,13 +110,42 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('in the Daylist settings, at 360 dp and text scale 2.0, with a 48 dp button', (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
+  testWidgets('waiting for the user to stop: it says so and offers «Misura ora», no «Pausa»', (tester) async {
+    const waiting = (running: true, manual: false, paused: false, waiting: true);
+    debugIsDesktopOverride = false;
+    addTearDown(() => debugIsDesktopOverride = null);
+    var (h, runner) = await _open(tester, _some, state: waiting);
+    expect(find.textContaining('lasci stare il telefono'), findsOneWidget);
+    expect(find.text('Pausa'), findsNothing);
+    await tester.tap(find.text('Misura ora'));
+    await tester.pump();
+    expect(runner.measured, 1);
+    expect(find.text('Pausa'), findsOneWidget);
+    await h.dispose(tester);
+    debugIsDesktopOverride = true;
+    (h, _) = await _open(tester, _some, state: waiting);
+    expect(find.textContaining('non usi il computer'), findsOneWidget);
+    await h.dispose(tester);
+    debugIsDesktopOverride = null;
+  });
+
+  testWidgets('only unreachable files left: how many, and no button', (tester) async {
+    final (h, _) = await _open(tester, (done: 5, total: 8, unsupported: 0, unreadable: 0), unreachable: 3);
+    expect(find.text('3 file non sono raggiungibili ora.'), findsOneWidget);
+    expect(find.text('Misura ora'), findsNothing);
+    expect(find.text('Pausa'), findsNothing);
+    await h.dispose(tester);
+  });
+
+  testWidgets('first in the Daylist settings, at 360 dp and text scale 2.0, with a 48 dp button', (tester) async {
+    tester.view.physicalSize = const Size(360, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final (h, _) = await _open(tester, _some, child: const DaylistSlotsTiles(), scale: 2);
-    expect(find.byType(DaylistMeasureCard), findsOneWidget);
+    final (h, _) = await _open(tester, _some, page: true, scale: 2);
+    expect(find.text('Misura di ritmo e intensità'), findsWidgets);
     expect(find.text('800 di 2400'), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(DaylistMeasureCard)).dy,
+        lessThan(tester.getTopLeft(find.byType(DaylistSlotsTiles)).dy));
     expect(tester.getSize(find.byType(FilledButton)).height, greaterThanOrEqualTo(48));
     expect(tester.takeException(), isNull);
     await h.dispose(tester);

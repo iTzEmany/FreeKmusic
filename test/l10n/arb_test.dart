@@ -8,6 +8,8 @@ const _langs = ['en', 'de', 'es', 'fr', 'pt'];
 /// Strings that may read the same as the Italian: names, formats, units and
 /// words that are the same in the other languages.
 const _sameAsItalian = {
+  // A number with its unit, and a value with its source.
+  'traitBpm', 'traitValue',
   'devicesStatusBoth', // «{ready}, {offline}»: two translated parts
   'devicesNameAt', // «{name}, {address}»
   'syncRemovedList', // «{removed}: {names}», all but fr
@@ -190,10 +192,10 @@ Set<String> _keys(Map<String, dynamic> arb) => {
 
 /// Names inside {…} that are not plural/select branches.
 Set<String> _placeholders(String s) => {
-  // «=0{Vuota}» is text, not a placeholder.
-  for (final m in RegExp(
-    r'\{(\w+)(?=[,}])',
-  ).allMatches(s.replaceAll(RegExp(r'=\d+\{[^{}]*\}'), '')))
+  // «=0{Vuota}» is text, not a placeholder; so is «low{Bassa}» of a select.
+  for (final m in RegExp(r'\{(\w+)(?=[,}])').allMatches(
+    s.replaceAll(RegExp(s.contains(', select,') ? r'(=\d+|\b\w+)\{[^{}]*\}' : r'=\d+\{[^{}]*\}'), ''),
+  ))
     if (!const {'one', 'other', 'zero', 'two', 'few', 'many'}.contains(m[1]))
       m[1]!,
 };

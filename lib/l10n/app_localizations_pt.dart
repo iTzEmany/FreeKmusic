@@ -13291,6 +13291,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas não podem ser medidas',
       one: '1 música não pode ser medida',
+      zero: '$count música não pode ser medida',
     );
     return '$_temp0';
   }
@@ -13340,7 +13341,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String traitValue(String value, String source) {
-    return '$value · $source';
+    return '$value, $source';
   }
 
   @override
@@ -13367,4 +13368,27 @@ class AppLocalizationsPt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get measureIdleWait =>
+      'Começa quando você deixar o celular em paz. Você pode iniciar agora.';
+
+  @override
+  String get measureIdleWaitDesktop =>
+      'Começa quando você não estiver usando o computador. Você pode iniciar agora.';
+
+  @override
+  String measureUnreachable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos não estão acessíveis agora.',
+      one: '1 arquivo não está acessível agora.',
+      zero: '$count arquivo não está acessível agora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwO25 => 'bpm ritmo intensidade medir';
 }

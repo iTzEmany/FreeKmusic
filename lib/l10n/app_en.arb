@@ -7414,14 +7414,14 @@
       }
     }
   },
-  "measureProgressLabel": "Songs measured",
+  "measureProgressLabel": "Tracks measured",
   "measureNow": "Measure now",
   "measureRunning": "Measuring.",
   "measurePaused": "Paused. The count is kept.",
   "measureWaiting": "It starts by itself when the device is charging. You can also start it now.",
-  "measureDone": "All measurable songs have been measured.",
-  "measureEmpty": "There are no songs to measure.",
-  "measureImpossible": "{count, plural, one{1 song cannot be measured} other{{count} songs cannot be measured}}",
+  "measureDone": "All measurable tracks have been measured.",
+  "measureEmpty": "There are no tracks to measure.",
+  "measureImpossible": "{count, plural, one{1 track cannot be measured} other{{count} tracks cannot be measured}}",
   "@measureImpossible": {
     "placeholders": {
       "count": {
@@ -7452,7 +7452,7 @@
       }
     }
   },
-  "traitValue": "{value} · {source}",
+  "traitValue": "{value}, {source}",
   "@traitValue": {
     "placeholders": {
       "value": {
@@ -7478,5 +7478,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "measureIdleWait": "Starts when you leave the phone alone. You can start it now.",
+  "measureIdleWaitDesktop": "Starts when you are not using the computer. You can start it now.",
+  "measureUnreachable": "{count, plural, one{1 file cannot be reached now.} other{{count} files cannot be reached now.}}",
+  "@measureUnreachable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwO25": "bpm tempo intensity measuring"
 }

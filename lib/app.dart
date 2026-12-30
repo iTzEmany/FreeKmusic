@@ -22,7 +22,7 @@ import 'providers/settings_providers.dart';
 import 'providers/share_hub.dart';
 import 'providers/genre_pick_providers.dart';
 import 'providers/genre_reread_providers.dart';
-import 'providers/traits_providers.dart' show traitsStartProvider;
+import 'providers/traits_start_provider.dart';
 import 'providers/artist_country_providers.dart';
 import 'providers/startup_providers.dart'
     show enrichCompleterStartProvider, mp3LengthFixStartProvider, permissionRescanProvider, autoBackupStartProvider;

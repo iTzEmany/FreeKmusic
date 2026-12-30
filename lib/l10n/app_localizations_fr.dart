@@ -13303,7 +13303,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get measureNotificationText => 'Tempo et intensité';
 
   @override
-  String get measureCardTitle => 'Mesure du tempo et de l\'intensité';
+  String get measureCardTitle => 'Mesure du tempo et de l’intensité';
 
   @override
   String measureCount(int done, int total) {
@@ -13324,7 +13324,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get measureWaiting =>
-      'Elle démarre toute seule quand l\'appareil est en charge. Vous pouvez aussi la lancer maintenant.';
+      'Elle démarre toute seule quand l’appareil est en charge. Vous pouvez aussi la lancer maintenant.';
 
   @override
   String get measureDone => 'Tous les morceaux mesurables sont mesurés.';
@@ -13339,6 +13339,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count morceaux ne peuvent pas être mesurés',
       one: '1 morceau ne peut pas être mesuré',
+      zero: '$count morceau ne peut pas être mesuré',
     );
     return '$_temp0';
   }
@@ -13380,7 +13381,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'manual': 'à la main',
       'measured': 'mesuré',
       'deezer': 'Deezer',
-      'lyrics': 'd\'après les paroles',
+      'lyrics': 'd’après les paroles',
       'other': 'signalé',
     });
     return '$_temp0';
@@ -13388,7 +13389,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String traitValue(String value, String source) {
-    return '$value · $source';
+    return '$value, $source';
   }
 
   @override
@@ -13415,4 +13416,27 @@ class AppLocalizationsFr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get measureIdleWait =>
+      'Démarre quand vous laissez le téléphone tranquille. Vous pouvez la lancer tout de suite.';
+
+  @override
+  String get measureIdleWaitDesktop =>
+      'Démarre quand vous n’utilisez pas l’ordinateur. Vous pouvez la lancer tout de suite.';
+
+  @override
+  String measureUnreachable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichiers sont inaccessibles pour le moment.',
+      one: '1 fichier est inaccessible pour le moment.',
+      zero: '$count fichier est inaccessible pour le moment.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKwO25 => 'bpm tempo intensité mesurer';
 }

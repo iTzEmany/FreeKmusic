@@ -7449,7 +7449,7 @@
       }
     }
   },
-  "traitValue": "{value} · {source}",
+  "traitValue": "{value}, {source}",
   "@traitValue": {
     "placeholders": {
       "value": {
@@ -7475,5 +7475,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "measureIdleWait": "Startet, sobald du das Telefon in Ruhe lässt. Du kannst sie auch sofort starten.",
+  "measureIdleWaitDesktop": "Startet, wenn du den Computer nicht benutzt. Du kannst sie auch sofort starten.",
+  "measureUnreachable": "{count, plural, one{1 Datei ist gerade nicht erreichbar.} other{{count} Dateien sind gerade nicht erreichbar.}}",
+  "@measureUnreachable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKwO25": "bpm tempo intensität messung"
 }

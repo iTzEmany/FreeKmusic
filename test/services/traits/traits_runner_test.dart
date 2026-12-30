@@ -18,13 +18,12 @@ class _Repo extends Fake implements TrackTraitsRepository {
   Iterable<int> get _pending => songs.where((id) => !measured.contains(id) && !errors.containsKey(id));
 
   @override
-  Future<int> pendingCount() async => _pending.length;
-
-  @override
-  Future<PendingMeasure?> nextPending({Set<int> skip = const {}}) async {
+  Future<List<PendingMeasure>> pendingSongs({int limit = 50, Set<int> skip = const {}}) async {
     queries++;
-    final id = _pending.where((id) => !skip.contains(id)).firstOrNull;
-    return id == null ? null : (id: id, path: '$id', sizeBytes: 1, mtimeMs: 1);
+    return [
+      for (final id in _pending.where((id) => !skip.contains(id)).take(limit))
+        (id: id, path: '$id', sizeBytes: 1, mtimeMs: 1),
+    ];
   }
 
   @override
@@ -38,8 +37,18 @@ class _Repo extends Fake implements TrackTraitsRepository {
 /// One song takes [song]; [started] lists the paths asked.
 const song = Duration(seconds: 10);
 
+const _off = (running: false, manual: false, paused: false, waiting: false);
+
 class _Rig {
-  _Rig(this.async, this.repo, {bool charging = false, this.absent = const {}, this.broken = const {}}) {
+  _Rig(
+    this.async,
+    this.repo, {
+    bool charging = false,
+    Set<int> absent = const {},
+    this.broken = const {},
+    this.locked = const {},
+    this.failPrepare = false,
+  }) : absent = {...absent} {
     final clock = async.getClock(DateTime(2026, 6, 15, 12));
     activity = UserActivity(now: clock.now);
     runner = TraitsRunner(
@@ -52,14 +61,22 @@ class _Rig {
       },
       charging: _power.stream,
       idle: () => activity.idleFor(TraitsRunner.idleSpan),
-      exists: (p) => !absent.contains(int.parse(p)),
+      prepare: () async {
+        if (failPrepare) throw Exception('no library');
+      },
+      onUnreachable: (n) => unreachable = n,
+      stamp: (p) => this.absent.contains(int.parse(p)) ? null : (size: sizes[int.parse(p)] ?? 1, mtimeMs: 1),
+      canRead: (p) => !locked.contains(int.parse(p)),
     )..start();
     plug(charging);
   }
 
   final FakeAsync async;
   final _Repo repo;
-  final Set<int> absent, broken;
+  final Set<int> absent, broken, locked;
+  final bool failPrepare;
+  final sizes = <int, int>{};
+  var unreachable = 0;
   final started = <int>[];
   final _power = StreamController<bool>();
   late final UserActivity activity;
@@ -91,8 +108,9 @@ void main() {
       expect(r.runner.state.running, isTrue);
       r.pass(400);
       expect(r.repo.measured, hasLength(30));
-      expect(r.runner.state, (running: false, manual: false, paused: false));
+      expect(r.runner.state, _off);
       final queries = r.repo.queries;
+      expect(queries, lessThan(5), reason: 'songs are read in blocks');
       r.pass(600);
       expect(r.repo.queries, queries, reason: 'nothing pending: no polling');
       r.end();
@@ -127,6 +145,36 @@ void main() {
     });
   });
 
+  test('a battery batch that started small goes on to its end when it grows', () {
+    _run((a) {
+      final repo = _Repo(15);
+      final r = _Rig(a, repo);
+      r.pass(25);
+      repo.songs.addAll([for (var i = 16; i <= 45; i++) i]);
+      r.runner.poke();
+      r.pass(600);
+      expect(repo.measured, hasLength(45));
+      r.end();
+    });
+  });
+
+  test('«Misura ora» and a small batch do not wait for the user to stop', () {
+    _run((a) {
+      final big = _Rig(a, _Repo(30), charging: true);
+      final small = _Rig(a, _Repo(30));
+      big.activity.touch();
+      small.activity.touch();
+      big.runner.measureNow();
+      small.repo.songs.removeRange(3, 30);
+      small.runner.poke();
+      a.flushMicrotasks();
+      expect(big.started, [1]);
+      expect(small.started, [1]);
+      big.end();
+      small.end();
+    });
+  });
+
   test('«Misura ora» on battery runs to the end', () {
     _run((a) {
       final r = _Rig(a, _Repo(25));
@@ -147,7 +195,7 @@ void main() {
       r.runner.poke();
       r.pass(60);
       expect(r.repo.measured, [1]);
-      expect(r.runner.state, (running: false, manual: false, paused: true));
+      expect(r.runner.state, (running: false, manual: false, paused: true, waiting: false));
       r.runner.measureNow();
       r.pass(20);
       expect(r.repo.measured, [1, 2, 3]);
@@ -155,11 +203,13 @@ void main() {
     });
   });
 
-  test('a new plug-in ends the pause', () {
+  test('a new plug-in ends the pause, a repeated «charging» does not', () {
     _run((a) {
       final r = _Rig(a, _Repo(30), charging: true);
       r.runner.pause();
-      r.pass(60);
+      r.plug(true);
+      r.pass(30);
+      expect(r.runner.state.paused, isTrue);
       r.plug(false);
       r.plug(true);
       r.pass(30);
@@ -169,18 +219,24 @@ void main() {
     });
   });
 
-  test('a touch while waiting delays the start by the idle time', () {
+  test('waiting for the user to stop: it says so and reads nothing', () {
     _run((a) {
       final r = _Rig(a, _Repo(30));
       r.activity.touch();
       r.plug(true);
-      r.pass(3);
-      r.activity.touch();
-      r.pass(4);
+      a.flushMicrotasks();
+      expect(r.runner.state, (running: true, manual: false, paused: false, waiting: true),
+          reason: 'the service starts while the app is still in front');
+      final queries = r.repo.queries;
+      for (var i = 0; i < 10; i++) {
+        r.activity.touch();
+        r.pass(3);
+      }
       expect(r.started, isEmpty);
-      expect(r.runner.state.running, isTrue, reason: 'the service starts while the app is still in front');
-      r.pass(2);
+      expect(r.repo.queries, queries);
+      r.pass(6);
       expect(r.started, [1]);
+      expect(r.runner.state.waiting, isFalse);
       r.end();
     });
   });
@@ -195,14 +251,61 @@ void main() {
     });
   });
 
-  test('an absent file is skipped, not saved, and does not loop', () {
+  test('a library that does not load saves nothing', () {
     _run((a) {
-      final r = _Rig(a, _Repo(3), absent: {1});
-      r.runner.measureNow();
+      final r = _Rig(a, _Repo(3), failPrepare: true);
       r.pass(60);
-      expect(r.started, [2, 3]);
+      expect(r.started, isEmpty);
       expect(r.repo.errors, isEmpty);
-      expect(r.runner.state, (running: false, manual: false, paused: false));
+      expect(r.repo.measured, isEmpty);
+      expect(r.runner.state, _off);
+      r.end();
+    });
+  });
+
+  test('a file that cannot be opened now is skipped, not saved as unreadable', () {
+    _run((a) {
+      final r = _Rig(a, _Repo(3), broken: {1}, locked: {1});
+      r.pass(60);
+      expect(r.repo.errors, isEmpty);
+      expect(r.repo.measured, [2, 3]);
+      expect(r.unreachable, 1);
+      r.end();
+    });
+  });
+
+  test('removed or rewritten during the measure: neither result nor error is saved', () {
+    _run((a) {
+      final r = _Rig(a, _Repo(3), broken: {1});
+      r.pass(5);
+      r.absent.add(1);
+      r.pass(10);
+      r.sizes[2] = 2;
+      r.pass(60);
+      expect(r.repo.errors, isEmpty);
+      expect(r.started, [1, 2, 3, 2], reason: 'the rewritten one is measured again, as it is now');
+      expect(r.repo.measured, [3, 2]);
+      r.end();
+    });
+  });
+
+  test('absent files are skipped once, do not count towards the 20 and are looked at again on request', () {
+    _run((a) {
+      final repo = _Repo(4003);
+      final r = _Rig(a, repo, absent: {for (var i = 1; i <= 4000; i++) i});
+      r.pass(60);
+      expect(repo.measured, [4001, 4002, 4003]);
+      expect(repo.errors, isEmpty);
+      expect(r.unreachable, 4000);
+      expect(repo.queries, lessThan(200));
+      final queries = repo.queries;
+      r.runner.poke();
+      r.pass(1);
+      expect(repo.queries, queries + 1, reason: 'a write does not walk the absent files again');
+      r.absent.remove(1);
+      r.runner.recheck();
+      r.pass(30);
+      expect(repo.measured.last, 1);
       r.end();
     });
   });
@@ -213,8 +316,7 @@ void main() {
       final first = _Rig(a, repo);
       first.pass(25);
       first.end();
-      final done = [...repo.measured];
-      expect(done, [1, 2]);
+      expect(repo.measured, [1, 2]);
       final second = _Rig(a, repo);
       second.pass(11);
       expect(second.started.first, 3);
