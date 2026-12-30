@@ -74,6 +74,31 @@ void main() {
   Future<Map<String, Object?>> row(int id) async =>
       (await db.customSelect('SELECT * FROM track_traits WHERE track_id = $id').getSingle()).data;
 
+  group('allSounds', () {
+    test('9 measured songs give 3 per level; hand values, voice, languages and year', () async {
+      final ids = [for (var i = 0; i < 9; i++) await song()];
+      for (var i = 0; i < 9; i++) {
+        await measure(ids[i], intensity: i.toDouble());
+      }
+      var all = await repo.allSounds();
+      expect([for (final id in ids) all[id]!.level], [0, 0, 0, 1, 1, 1, 2, 2, 2]);
+
+      final bare = await song(lyrics: 'la la');
+      final gone = await song(missing: true);
+      await sql('UPDATE tracks SET year = 1974 WHERE id = $bare');
+      await sql("UPDATE track_traits SET my_bpm = 66, my_level = 2, my_lang = 'it', lang = 'en', lang2 = 'fr' "
+          'WHERE track_id = ${ids.first}');
+      all = await repo.allSounds();
+      expect(all.containsKey(gone), isFalse);
+      final s = all[ids.first]!;
+      expect((s.bpm, s.level, s.sung, s.year), (66.0, 2, null, null));
+      expect(s.langs, ['it']);
+      final b = all[bare]!;
+      expect((b.bpm, b.level, b.sung, b.year), (null, null, true, 1974));
+      expect(b.langs, isEmpty);
+    });
+  });
+
   group('pending', () {
     test('no row, changed size, changed mtime and old measure_version are pending', () async {
       final id = await song();

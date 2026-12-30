@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../core/daylist/daylist_filters.dart' show SongSound;
 import '../../core/fire_and_log.dart';
 import '../db/app_database.dart';
 import 'enrich_filter_queries.dart';
@@ -211,6 +212,31 @@ class TrackTraitsRepository {
     updates: {_db.trackTraitsTable},
     updateKind: UpdateKind.update,
   );
+
+  /// The effective values of every library song, in one statement: the level bounds in [traitsSql] do not depend
+  /// on the row, so SQLite works them out once.
+  Future<Map<int, SongSound>> allSounds() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT t.id, t.year, ${traitsSql.bpm} AS bpm, ${traitsSql.level} AS level, ${traitsSql.voice} AS voice, '
+          '${traitsSql.lang} AS lang, ${traitsSql.lang2} AS lang2 FROM $traitsFromSql '
+          'WHERE ${libraryRowSql('t')} AND t.missing = 0 AND t.ignored = 0',
+        )
+        .get();
+    return {
+      for (final r in rows)
+        r.read<int>('id'): (
+          bpm: r.readNullable<double>('bpm'),
+          level: r.readNullable<int>('level'),
+          year: r.readNullable<int>('year'),
+          sung: switch (r.readNullable<int>('voice')) {
+            null => null,
+            final v => v == 1,
+          },
+          langs: [?r.readNullable<String>('lang'), ?r.readNullable<String>('lang2')],
+        ),
+    };
+  }
 
   Stream<MeasureProgress> watchProgress() => _watchSlowly(() async {
     final r = await _db
