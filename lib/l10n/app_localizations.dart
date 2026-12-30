@@ -15439,7 +15439,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPlayerBars.
   ///
   /// In it, this message translates to:
-  /// **'Barre'**
+  /// **'Barre di frequenza'**
   String get settingsPlayerBars;
 
   /// No description provided for @settingsPlayerBarsHint.
@@ -16675,7 +16675,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKwA13.
   ///
   /// In it, this message translates to:
-  /// **'barre onde player animazione musica'**
+  /// **'barre onde player animazione musica spettro copertina'**
   String get settingsKwA13;
 
   /// No description provided for @settingsKwR1.

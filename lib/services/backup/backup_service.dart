@@ -79,7 +79,7 @@ Future<void> applySettingsJson(
   for (final e in json.entries) {
     final v = e.value;
     if (isDeviceBound(e.key) || v is! Map) continue;
-    // D-1549: a computer keeps its own «Barre»; a phone's backup stored off by default.
+    // D-1549: a computer keeps its own «Barre di frequenza»; a phone's backup stored off by default.
     if (e.key == PrefKeys.playerBars && isDesktop) continue;
     final value = v['v'];
     switch (v['t']) {

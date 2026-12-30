@@ -112,7 +112,8 @@ void main() {
     }
     // R5, R7, R8 are the subtitle of R6, O17 is part of O14 (F-1627); A13 (player bars) L19 (trash) and O24 (genre sources) are newer than the table.
     table.removeWhere((id, _) => const {'R5', 'R7', 'R8', 'O17', 'O21'}.contains(id));
-    table['A13'] = 'av1';
+    table['A11'] = 'appearance'; // D-1550: both moved to the first page
+    table['A13'] = 'appearance';
     table['L19'] = 'library';
     table['O24'] = 'online';
     table['O25'] = 'daylist';
@@ -195,11 +196,11 @@ final _android = <String>[
   'A8 appearance › textLanguage › Dimensione testo',
   'A12 appearance › textLanguage › Lingua',
   'A10 appearance › motion › Animazioni ridotte',
+  'A11 appearance › motion › Copertina che ruota',
+  'A13 appearance › motion › Barre di frequenza',
   'A6 appearance/av1 › barsIcon › Barre sfocate',
   'A7 appearance/av1 › barsIcon › L’icona dell’app cambia colore',
   'A9 appearance/av1 › lists › Elenchi più stretti',
-  'A11 appearance/av1 › lists › Copertina che ruota',
-  'A13 appearance/av1 › lists › Barre',
   'A2 appearance/av1 › myThemes › Crea un tema tuo',
   'A3 appearance/av1 › myThemes › Tema personalizzato',
   'A4 appearance/av1 › myThemes › Importa tema',

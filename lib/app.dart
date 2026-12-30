@@ -93,7 +93,7 @@ class CodecoreApp extends ConsumerWidget {
     // Enriches a streamed track as soon as it has its row (D-351).
     ref.listen(streamEnrichTriggerProvider, (_, _) {});
     ref.watch(outputRouteSyncProvider);
-    // «Barre»: the track that plays is analyzed, player open or not (D-1095).
+    // «Barre di frequenza»: the track that plays is analyzed, player open or not (D-1095).
     ref.watch(spectrumWarmupProvider);
     // A chosen Bluetooth device connects: the queue plays on (Android, R-340).
     ref.watch(resumeOnConnectProvider);

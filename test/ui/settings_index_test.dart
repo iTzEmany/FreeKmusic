@@ -168,7 +168,7 @@ void main() {
   testWidgets('F-1630: with reduced motion the spinning cover is off and says why; the saved value stays', (t) async {
     _size(t, 400, 1600);
     final h = await Harness.create(t);
-    await h.pump(t, const Scaffold(body: SettingsPageView(SettingsPage.appearance, advanced: SettingsAdvanced.av1)));
+    await h.pump(t, const Scaffold(body: SettingsPageView(SettingsPage.appearance)));
     final notifier = ProviderScope.containerOf(t.element(find.byType(SettingsPageView))).read(settingsProvider.notifier);
     notifier.update((s) => s.copyWith(spinCover: true, reducedMotion: true));
     await t.pumpAndSettle();

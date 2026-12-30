@@ -103,6 +103,13 @@ void main() {
     expect(_search('aspetto').where((h) => h.score == 1).map((h) => h.foundAs), everyElement(isNull));
   });
 
+  test('D-1550: the frequency bars are found by what they look like', () {
+    for (final q in ['barre', 'frequenza', 'spettro', 'copertina']) {
+      expect(_ids(q), contains('A13'), reason: q);
+    }
+    expect(_ids('copertina'), contains('A11'));
+  });
+
   test('entries of another platform or flavour are not found', () {
     expect(_search('cuffie', ctx: _desktop), isEmpty);
     expect(_ids('yt-dlp'), contains('O15'));
