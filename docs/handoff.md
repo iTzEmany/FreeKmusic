@@ -1,8 +1,8 @@
 # Handoff
-Aggiornato: 2026-12-30 · Stato: **1.11.0+20 pubblicata** (27/12); **fasi 273–283 fatte e non ancora rilasciate**, usciranno come 1.12.0. Schema DB **34** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)). Flutter 3.50.2 / Dart 3.14. L'ultima feature è «Daylist: filtri al posto degli umori» ([requisiti](feature/feature-daylist-filtri.md)), fasi [281](storico/fasi/fase-281-misura-ritmo-intensita.md), [282](storico/fasi/fase-282-daylist-filtri.md) e [283](storico/fasi/fase-283-correzioni-regole-copie.md). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md). Nessuna fase aperta.
+Aggiornato: 2026-12-30 · Stato: **1.12.0+21** (fasi 273–283 e ritocchi del computer, D-1544..D-1550), pubblicata dal tag `v1.12.0`; la 1.11.0 è del 27/12. Schema DB **34** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)). Flutter 3.50.2 / Dart 3.14. L'ultima feature è «Daylist: filtri al posto degli umori» ([requisiti](feature/feature-daylist-filtri.md)), fasi [281](storico/fasi/fase-281-misura-ritmo-intensita.md), [282](storico/fasi/fase-282-daylist-filtri.md) e [283](storico/fasi/fase-283-correzioni-regole-copie.md). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md). Nessuna fase aperta.
 
 ## Cosa cambia per l'utente
-**Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note pronte in `release-notes/1.12.0.md` (il numero è da confermare).
+**Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note in `release-notes/1.12.0.md`.
 
 **1.11.0 (259–272)**: Cerca in tre sezioni, Libreria a pulsanti, Cronologia a calendario, podcast e radio salvati con player nuovi; le Etichette non ci sono più.
 
@@ -31,7 +31,6 @@ Aggiornato: 2026-12-30 · Stato: **1.11.0+20 pubblicata** (27/12); **fasi 273–
 - [ ] **Prima di aggiornare fai un backup**: database e backup con schema 34 non si aprono con la 1.11.0 o precedenti.
 - [ ] Crea la chiave gratuita su discogs.com e provala ([come](guida/generi.md)): con una chiave vera non è mai stata provata. Non mandarla a nessuno.
 - [ ] Guardare i generi con la libreria vera (elenco, pagina, qualche correzione, un'unione).
-- [ ] Decidere il numero di versione del rilascio con i generi (`pubspec.yaml`, `kAppVersion` e il nome del file delle note).
 
 **Mai provato**
 - [ ] Sui generi, sul telefono: riga «Sto cercando generi più precisi», precedenza ai brani nuovi, «Genere» su più brani, rinomina di uno stile, pagina «Senza genere», TalkBack, carattere di sistema al 200 %.
@@ -71,7 +70,7 @@ Aggiornato: 2026-12-30 · Stato: **1.11.0+20 pubblicata** (27/12); **fasi 273–
 
 ## Prossima sessione
 In ordine:
-1. **Preparare la 1.12.0** (consigliato): prove sul telefono, numero di versione (i test con l'emulatore Android sono a posto).
+1. **Prove sul telefono della 1.12.0** (consigliato): le voci di «Tocca a te», non fatte prima del rilascio.
 2. **Impronte dell'associazione**: i due schermi mostrano impronte diverse e chiedono di confrontarle ([`prossimi-lavori.md`](prossimi-lavori.md)). `/kickoff feature impronte dell'associazione`.
 3. Debiti piccoli di questo giro, stessa pagina.
 
