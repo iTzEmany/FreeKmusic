@@ -1,7 +1,9 @@
 # Handoff
-Aggiornato: 2026-12-30 · Stato: **1.12.0+21** (fasi 273–283 e ritocchi del computer, D-1544..D-1550), pubblicata dal tag `v1.12.0`; la 1.11.0 è del 27/12. Schema DB **34** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)). Flutter 3.50.2 / Dart 3.14. L'ultima feature è «Daylist: filtri al posto degli umori» ([requisiti](feature/feature-daylist-filtri.md)), fasi [281](storico/fasi/fase-281-misura-ritmo-intensita.md), [282](storico/fasi/fase-282-daylist-filtri.md) e [283](storico/fasi/fase-283-correzioni-regole-copie.md). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md). Nessuna fase aperta.
+Aggiornato: 2026-12-31 · Stato: **1.13.0+22** (completamento in background, generi, tema «Sfondo del PC», D-1551..D-1559), pubblicata dal tag `v1.13.0`; la 1.12.0 (fasi 273–283) è del 30/12. Schema DB **34** ([`architettura/libreria-e-dati.md`](architettura/libreria-e-dati.md)). Flutter 3.50.2 / Dart 3.14. L'ultima feature è «Daylist: filtri al posto degli umori» ([requisiti](feature/feature-daylist-filtri.md)), fasi [281](storico/fasi/fase-281-misura-ritmo-intensita.md), [282](storico/fasi/fase-282-daylist-filtri.md) e [283](storico/fasi/fase-283-correzioni-regole-copie.md). Fasi chiuse in [`storico/fasi/`](storico/fasi/), tabella in [`storico/README.md`](storico/README.md). Nessuna fase aperta.
 
 ## Cosa cambia per l'utente
+**1.13.0**: su Android il completamento continua in background e riparte in carica ([guida](guida/completamento.md)); i generi vengono prima delle curiosità, con «Ricontrolla i generi»; su Linux il tema «Sfondo del PC» e niente più chiusure per un'impronta audio non riuscita. Note in `release-notes/1.13.0.md`.
+
 **Con i generi (273)**: pochi generi grandi con dentro gli stili; si rinominano, uniscono, separano e correggono senza toccare i file; stili da MusicBrainz e, con una chiave personale, da Discogs ([guida](guida/generi.md)). Note in `release-notes/1.12.0.md`.
 
 **1.11.0 (259–272)**: Cerca in tre sezioni, Libreria a pulsanti, Cronologia a calendario, podcast e radio salvati con player nuovi; le Etichette non ci sono più.
@@ -33,6 +35,7 @@ Aggiornato: 2026-12-30 · Stato: **1.12.0+21** (fasi 273–283 e ritocchi del co
 - [ ] Guardare i generi con la libreria vera (elenco, pagina, qualche correzione, un'unione).
 
 **Mai provato**
+- [ ] Completamento in background su Android 12 o successivo, con Android Auto, dopo un riavvio, e con una chiave Discogs vera (provato solo su Android 10 con brani finti).
 - [ ] Sui generi, sul telefono: riga «Sto cercando generi più precisi», precedenza ai brani nuovi, «Genere» su più brani, rinomina di uno stile, pagina «Senza genere», TalkBack, carattere di sistema al 200 %.
 - [ ] Di prima ([`misure.md`](storico/refactor/libreria-e-ricerca/misure.md)): salto a un mese lontano in Cronologia; aggiornamento di una 1.9.2 con dati veri; due dispositivi col tablet (dopo «Svuota cronologia»); «Riprova» di un download; riordino delle radio col dito; S1 e S3 sulla 1.9.2; cuore dopo aver rimosso un brano in streaming; TalkBack e testo al 200 % dal vivo.
 
@@ -55,7 +58,7 @@ Aggiornato: 2026-12-30 · Stato: **1.12.0+21** (fasi 273–283 e ritocchi del co
 ## Limiti noti
 - **Schema 34**: vedi sopra. Dalla 1.11.0 (schema 32) le Etichette non si recuperano.
 - Ritmo: un brano molto lento può essere letto al doppio (e viceversa); i file Opus e WebM non si misurano; una Daylist fatta offline può cambiare al riavvio (D-474).
-- Generi: scelte a mano, rinomine e unioni non passano con la sincronizzazione fra dispositivi; la ricerca online parte dopo il completamento e su librerie grandi dura ore; quando MusicBrainz riposa la pagina non lo dice; un file «Rock; Ambient» finisce in Elettronica.
+- Generi: scelte a mano, rinomine e unioni non passano con la sincronizzazione fra dispositivi; la ricerca online viene prima delle curiosità e su librerie grandi dura ore; quando MusicBrainz riposa la pagina non lo dice; un file «Rock; Ambient» finisce in Elettronica.
 - Apertura del lettore con sfondo animato e barre accesi: 2,3 % di fotogrammi lenti contro un limite di 2,0 % (D-1414).
 - La copia su disco delle classifiche dei podcast dura 6 ore.
 - Ritorno alla 1.9.0 sul PC: si ritrovano le impostazioni del giorno dell'aggiornamento.
