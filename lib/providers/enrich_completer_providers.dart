@@ -35,6 +35,7 @@ class EnrichCompleterState {
     this.complete = 0,
     this.total = 0,
     this.genres,
+    this.resting = false,
   });
 
   /// A run is going (also while it ends after a pause: the track in hand is aborted).
@@ -52,6 +53,9 @@ class EnrichCompleterState {
   /// Progress of the genre pass (phase 273.3); null while it does not run.
   final ({int done, int total})? genres;
 
+  /// A genre source rests: the pass is queued for [EnrichCompleterNotifier.genreRetryAfter].
+  final bool resting;
+
   /// Shown in the Activity centre.
   bool get visible => running || paused;
 
@@ -61,6 +65,7 @@ class EnrichCompleterState {
     bool? waiting,
     int? complete,
     int? total,
+    bool? resting,
   }) => EnrichCompleterState(
     running: running ?? this.running,
     paused: paused ?? this.paused,
@@ -68,6 +73,7 @@ class EnrichCompleterState {
     complete: complete ?? this.complete,
     total: total ?? this.total,
     genres: genres,
+    resting: resting ?? this.resting,
   );
 
   EnrichCompleterState withGenres(({int done, int total})? g) => EnrichCompleterState(
@@ -77,6 +83,7 @@ class EnrichCompleterState {
     complete: complete,
     total: total,
     genres: g,
+    resting: resting,
   );
 }
 
@@ -122,6 +129,12 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
             AppLog.w('completion: mark not saved', e, st);
           }),
     ),
+    loadCurioMark: () => ref.read(settingsStoreProvider).enrichCurioMark,
+    saveCurioMark: (id) => unawaited(
+      ref.read(settingsStoreProvider).writeEnrichCurioMark(id).catchError((Object e, StackTrace st) {
+        AppLog.w('completion: curiosities mark not saved', e, st);
+      }),
+    ),
     recogQuery: recogPassQuery(ref.read(databaseProvider)),
     recogNeeds: recogPassNeeds(ref.read(databaseProvider)),
     yieldPass: () => _again,
@@ -146,7 +159,22 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     onGenres: (g) {
       if (ref.mounted) state = state.withGenres(g);
     },
+    onGenrePass: _genrePassEnded,
   );
+
+  /// The Registro line and the retry do not wait for the curiosities round, which can last hours.
+  Future<void> _genrePassEnded(EnrichRound genres) async {
+    if (genres.limited && !_halt && ref.mounted) {
+      state = state.copyWith(resting: true);
+      _genreRetry?.cancel();
+      // During a run, start() only asks for another one: the curiosities round gives way to it.
+      _genreRetry = Timer(genreRetryAfter, () {
+        state = state.copyWith(resting: false);
+        fireAndLog(start(), 'genre pass retried');
+      });
+    }
+    if (genres.worked > 0 || genres.failed) await _log(genres, stopped: _halt, failed: genres.failed);
+  }
 
   /// How long after a resting source the genre pass is tried again (503 is common on MusicBrainz).
   static const genreRetryAfter = Duration(minutes: 5);
@@ -256,13 +284,6 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
       );
       _genreRetry?.cancel();
       final round = await _completer.run();
-      final genres = _completer.genrePass;
-      if (genres != null && (genres.worked > 0 || genres.failed)) {
-        await _log(genres, stopped: _halt, failed: genres.failed);
-      }
-      if (genres != null && genres.limited && !_halt && ref.mounted) {
-        _genreRetry = Timer(genreRetryAfter, () => fireAndLog(start(), 'genre pass retried'));
-      }
       if (round.worked > 0 || round.failed) {
         await _log(round, stopped: _halt, failed: round.failed);
       }
@@ -287,6 +308,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
   /// bookmark stays before it. The Registro gets the line of the round so far.
   void pause() {
     _genreRetry?.cancel();
+    state = state.copyWith(resting: false);
     if (!state.running) return;
     state = state.copyWith(paused: true);
     _halt = true;
@@ -305,7 +327,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
   /// (or a change of the switches) carries on.
   void cancel() {
     _genreRetry?.cancel();
-    state = state.copyWith(paused: false);
+    state = state.copyWith(paused: false, resting: false);
     _halt = true;
     _again = false;
     if (_current != null) _completer.cancel();

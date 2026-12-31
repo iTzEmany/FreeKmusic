@@ -261,6 +261,9 @@ class FakeChain extends LyricsChain {
 class FakeFinder implements CuriosityFinder {
   int calls = 0;
 
+  /// Runs while a search is «on the network».
+  Future<void> Function()? during;
+
   /// `title|artist|isrc|durationMs` of every search.
   final askedFor = <String>[];
 
@@ -290,6 +293,7 @@ class FakeFinder implements CuriosityFinder {
   }) async {
     calls++;
     askedFor.add('$title|$artist|$isrc|$durationMs');
+    await during?.call();
     if (error != null) throw error!;
     return pair;
   }

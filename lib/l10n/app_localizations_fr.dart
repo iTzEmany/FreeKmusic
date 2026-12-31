@@ -12342,6 +12342,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get genreStyleChristmas => 'Noël';
 
   @override
+  String get genreRecheck => 'Revérifier les genres';
+
+  @override
+  String get genreRecheckHelp =>
+      'Interroge à nouveau MusicBrainz et Discogs pour tous les morceaux ; vos choix sont conservés.';
+
+  @override
+  String get genreWaitOff => 'La complétion automatique est désactivée';
+
+  @override
+  String get genreWaitOffline => 'Pas de réseau';
+
+  @override
+  String get genreWaitIdle =>
+      'J’attends que vous laissiez l’application tranquille un instant';
+
+  @override
+  String get genreWaitOtherFirst => 'Je complète d’abord les autres données';
+
+  @override
+  String get genreWaitResting =>
+      'Une source fait une pause, je réessaie dans quelques minutes';
+
+  @override
   String get genreSourcesTitle => 'Sources des genres';
 
   @override

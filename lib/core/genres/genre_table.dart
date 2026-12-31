@@ -5,7 +5,7 @@ library;
 import '../text_utils.dart';
 
 /// Bump on every change of the table or of the rule in `genre_pick.dart`: all songs are computed again.
-const kGenreTableVersion = 1;
+const kGenreTableVersion = 2;
 
 /// Genre of a label nothing here knows.
 const kOtherGenre = 'other';

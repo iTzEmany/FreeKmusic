@@ -390,11 +390,14 @@ class EnrichEngine {
         mbid: (known != null && known.sure ? identity?.mbid : null) ?? (t.userEdited ? null : enrich?.mbid) ?? g.credits?.mbid,
         cancel: cancel,
       );
-      out[EnrichPart.genres] = r.failed
-          ? lostOutcome(r.limited)
+      // One source resting with the other alive is no sign of offline: skipped, not silent.
+      out[EnrichPart.genres] = r.limited
+          ? PartOutcome.limited
           : r.found
           ? PartOutcome.found
-          : r.waiting
+          : r.broken
+          ? PartOutcome.failed
+          : r.failed || r.waiting
           ? PartOutcome.skipped
           : PartOutcome.none;
     }

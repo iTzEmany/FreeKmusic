@@ -11,6 +11,7 @@ import '../../shell/shell_nav.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cc_app_bar.dart';
 import '../../widgets/show_msg.dart';
+import 'genre_recheck_section.dart';
 
 const discogsDevelopersUrl = 'https://www.discogs.com/settings/developers';
 
@@ -155,6 +156,8 @@ class _GenreSourcesScreenState extends ConsumerState<GenreSourcesScreen> {
                     ),
                 ],
               ),
+              const Divider(height: CcDims.gap16 * 2),
+              const GenreRecheckSection(),
             ],
           ),
         ),

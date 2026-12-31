@@ -27,6 +27,7 @@ export 'mobile_data_migration.dart';
 
 
 const enrichMarkKey = PrefKeys.enrichMark;
+const enrichCurioMarkKey = PrefKeys.enrichCurioMark;
 
 /// Tracks whose synced lyrics are switched off (track ids, D-472).
 const unsyncedLyricsKey = PrefKeys.unsyncedLyrics;
@@ -265,6 +266,10 @@ class SettingsStore {
   /// Device-bound, never in a backup.
   int get enrichMark => _get<int>(enrichMarkKey) ?? 0;
   Future<void> writeEnrichMark(int id) => _prefs.setInt(enrichMarkKey, id);
+
+  /// The bookmark of the curiosities round (D-1551).
+  int get enrichCurioMark => _get<int>(enrichCurioMarkKey) ?? 0;
+  Future<void> writeEnrichCurioMark(int id) => _prefs.setInt(enrichCurioMarkKey, id);
 
   /// Recognition re-pass (R-176): the bookmark is kept as `version:id` and only
   /// holds for [kRecogVersion]; [recogPassDone] is the version it finished for.
