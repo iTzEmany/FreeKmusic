@@ -124,7 +124,7 @@ void main() {
     await h.dispose(t);
   });
 
-  testWidgets('a spinner in a hidden tab does not tick; in the shown tab it does',
+  testWidgets('work in progress never ticks, on any tab (D-1560)',
       (t) async {
     _phone(t);
     final h = await Harness.create(t, tracks: 2);
@@ -139,14 +139,13 @@ void main() {
     ]);
     await _settle(t);
     expect(find.byType(CircularProgressIndicator), findsWidgets);
-    expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0));
-    await t.tap(_bar('Impostazioni'));
-    await _settle(t);
-    await _settle(t); // late queries ask for one more frame
-    expect(SchedulerBinding.instance.transientCallbackCount, 0);
-    await t.tap(_bar('Home'));
-    await _settle(t);
-    expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0));
+    expect(SchedulerBinding.instance.transientCallbackCount, 0, reason: 'the activity ring is still');
+    for (final tab in ['Impostazioni', 'Home']) {
+      await t.tap(_bar(tab));
+      await _settle(t);
+      await _settle(t); // late queries ask for one more frame
+      expect(SchedulerBinding.instance.transientCallbackCount, 0, reason: tab);
+    }
     await h.dispose(t);
   });
 

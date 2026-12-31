@@ -6,6 +6,7 @@ import 'package:media_kit/media_kit.dart' hide Track;
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../core/app_log.dart';
+import '../../core/platform.dart' show isAndroid;
 import '../../data/db/app_database.dart' show Track;
 import 'karaoke_video.dart';
 import 'karaoke_video_gate.dart';
@@ -377,7 +378,8 @@ class KaraokeVideoController implements KaraokeVideoGate {
       _videoPlaying = false;
       final port = _port;
       if (port != null) unawaited(_guard(port.pause(), 'pause'));
-    } else if (s == AppLifecycleState.resumed && _background) {
+    } else if (_background && (s == AppLifecycleState.resumed || (!isAndroid && s == AppLifecycleState.inactive))) {
+      // A computer window back without the focus stays «inactive» (D-1560).
       _background = false;
       final port = _port;
       if (port == null || _status != KaraokeVideoStatus.ready) return;

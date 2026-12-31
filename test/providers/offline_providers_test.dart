@@ -1,3 +1,5 @@
+import 'dart:ui' show AppLifecycleState;
+import 'package:codecore/core/platform.dart' show debugIsAndroidOverride;
 import 'package:codecore/core/audio/queue_id.dart';
 import 'dart:io';
 
@@ -148,6 +150,24 @@ void main() {
     expect(await c.read(offlineStoreProvider).fileFor(key), isNotNull);
     expect(yt.seen.single.format, DownloadFormat.mp3High);
   });
+
+  // D-1560: a computer window on another workspace is «hidden»; only Android's background stops Offline.
+  for (final android in [false, true]) {
+    test('hidden and paused on ${android ? 'Android: waits' : 'a computer: goes on'}', () async {
+      debugIsAndroidOverride = android;
+      final binding = TestWidgetsFlutterBinding.instance;
+      addTearDown(() {
+        debugIsAndroidOverride = null;
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      });
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      final c = make(_Net(const NetworkKind()));
+      await c.read(offlineRunnerProvider).poke();
+      expect(yt.seen.length, android ? 0 : 1);
+    });
+  }
 
   test('metered: stopped; Wi-Fi back: resumed (R-331); «Scarica ora» on metered: started (R-332)', () async {
     final net = _Net(const NetworkKind(metered: true));

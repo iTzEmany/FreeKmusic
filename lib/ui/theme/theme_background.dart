@@ -41,12 +41,16 @@ class AppBackground extends StatefulWidget {
     required this.background,
     required this.child,
     this.blurrer = blurredBackground,
+    this.drift = true,
   });
 
   final CcColors colors;
   final ThemeBackground background;
   final Widget child;
   final BackgroundBlurrer blurrer;
+
+  /// An animated background may move; false holds it where it is.
+  final bool drift;
 
   @override
   State<AppBackground> createState() => _AppBackgroundState();
@@ -112,8 +116,9 @@ class _AppBackgroundState extends State<AppBackground> {
         key: _painted,
         colors: widget.colors,
         background: background,
+        drift: widget.drift,
       ),
-      ThemeBackgroundKind.cover => _CoverLayer(painted: _painted, colors: widget.colors, background: background),
+      ThemeBackgroundKind.cover => _CoverLayer(painted: _painted, colors: widget.colors, background: background, drift: widget.drift),
     };
   }
 
@@ -121,7 +126,7 @@ class _AppBackgroundState extends State<AppBackground> {
     final path = background.blur.round() > 0 ? _blurred : background.imagePath;
     // A new picture is shown from a copy held within the legibility limit.
     if (background.clamped) {
-      return ColoredBackground(key: _painted, colors: widget.colors, background: background, picture: path);
+      return ColoredBackground(key: _painted, colors: widget.colors, background: background, picture: path, drift: widget.drift);
     }
     if (path == null) return const SizedBox.shrink();
     return Stack(
@@ -166,18 +171,19 @@ class ThemeBackdrop extends StatelessWidget {
 
 /// The background made from the cover of the track playing; plain without one.
 class _CoverLayer extends ConsumerWidget {
-  const _CoverLayer({required this.painted, required this.colors, required this.background});
+  const _CoverLayer({required this.painted, required this.colors, required this.background, required this.drift});
 
   final GlobalKey painted;
   final CcColors colors;
   final ThemeBackground background;
+  final bool drift;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final key = (ref.watch(liveCurrentTrackProvider).value ?? ref.watch(currentTrackProvider).value)?.coverKey;
     if (background.variant == 1) {
       final file = key == null ? null : ref.watch(coverThumbProvider(key));
-      return ColoredBackground(key: painted, colors: colors, background: background, picture: file?.path);
+      return ColoredBackground(key: painted, colors: colors, background: background, picture: file?.path, drift: drift);
     }
     final palette = key == null ? const <Color>[] : ref.watch(coverPaletteProvider(key)).value;
     return ColoredBackground(
@@ -186,6 +192,7 @@ class _CoverLayer extends ConsumerWidget {
       background: background,
       cover: palette ?? const [],
       waiting: palette == null,
+      drift: drift,
     );
   }
 }

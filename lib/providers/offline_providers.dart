@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 
 import '../core/app_log.dart';
 import '../core/paths.dart' show appSupportDir;
+import '../core/platform.dart' show isAndroid;
 import '../data/db/app_database.dart';
 import '../data/playlist_ref.dart';
 import '../data/repositories/favorite_collections_repository.dart' show favoriteAlbumKey;
@@ -212,7 +213,9 @@ final offlineRunnerProvider = Provider<OfflineRunner>((ref) {
         i.status == DownloadStatus.downloading ||
         i.status == DownloadStatus.waitingRetry),
     active: () =>
-        settings().offlineAuto && (_foreground(WidgetsBinding.instance.lifecycleState) || ref.read(isPlayingProvider).value == true),
+        // Android only: a computer window nobody sees is «hidden» too (D-1560), its downloads go on.
+        settings().offlineAuto &&
+            (!isAndroid || _foreground(WidgetsBinding.instance.lifecycleState) || ref.read(isPlayingProvider).value == true),
     options: () {
       final s = settings();
       return DownloadOptions(rateLimitKBps: s.downloadRateLimitKBps, format: s.downloadFormat, quality: s.downloadQuality);

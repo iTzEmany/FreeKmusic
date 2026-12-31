@@ -13,6 +13,10 @@ struct _MyApplication {
   FlMethodChannel* channel;  // 'freekmusic/window', set once the view exists
   GPtrArray* pending_files;  // paths received while running, taken by Dart
   gboolean shown_once;       // the first frame was drawn and the window shown
+  FlBasicMessageChannel* lifecycle;  // 'flutter/lifecycle'
+  guint visibility_timer;            // Wayland only
+  gboolean paint_pending;            // a repaint was asked and not drawn yet
+  gboolean hidden;                   // the last visibility told to Dart
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -52,10 +56,63 @@ static void channel_cb(FlMethodChannel* channel, FlMethodCall* call,
   fl_method_call_respond(call, response, nullptr);
 }
 
+// GTK 3 has no signal for a window nobody sees on Wayland (xdg «suspended» is
+// ignored). What is standard: the compositor stops sending frame callbacks, so a
+// repaint asked for is not drawn until the window is back. Told to Dart as the
+// app lifecycle: «hidden» stops every frame there (D-1560).
+static void tell_lifecycle(MyApplication* self, gboolean hidden) {
+  GList* windows = gtk_application_get_windows(GTK_APPLICATION(self));
+  if (windows == nullptr) return;
+  self->hidden = hidden;
+  const gchar* state =
+      hidden ? "AppLifecycleState.hidden"
+      : gtk_window_is_active(GTK_WINDOW(windows->data))
+          ? "AppLifecycleState.resumed"
+          : "AppLifecycleState.inactive";
+  g_autoptr(FlValue) value = fl_value_new_string(state);
+  fl_basic_message_channel_send(self->lifecycle, value, nullptr, nullptr,
+                                nullptr);
+}
+
+static gboolean visibility_tick(gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  GList* windows = gtk_application_get_windows(GTK_APPLICATION(self));
+  if (windows == nullptr) return G_SOURCE_CONTINUE;
+  if (self->paint_pending) {
+    // Again at every tick: a focus change may have told Dart «inactive» since.
+    tell_lifecycle(self, TRUE);
+  } else {
+    self->paint_pending = TRUE;
+    // One pixel is enough to need a frame.
+    gtk_widget_queue_draw_area(GTK_WIDGET(windows->data), 0, 0, 1, 1);
+  }
+  return G_SOURCE_CONTINUE;
+}
+
+static void after_paint_cb(MyApplication* self) {
+  self->paint_pending = FALSE;
+  if (self->hidden) tell_lifecycle(self, FALSE);
+}
+
+static void watch_visibility(MyApplication* self, GtkWidget* window) {
+  // X11 draws hidden windows too: nothing to learn there.
+  if (self->visibility_timer != 0 ||
+      g_strcmp0(G_OBJECT_TYPE_NAME(gtk_widget_get_display(window)),
+                "GdkWaylandDisplay") != 0) {
+    return;
+  }
+  g_signal_connect_object(gtk_widget_get_frame_clock(window), "after-paint",
+                          G_CALLBACK(after_paint_cb), self, G_CONNECT_SWAPPED);
+  // Low priority: a busy main thread draws first, so it is not read as hidden.
+  self->visibility_timer = g_timeout_add_seconds_full(G_PRIORITY_LOW, 1, visibility_tick, self, nullptr);
+}
+
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   self->shown_once = TRUE;
-  gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+  GtkWidget* window = gtk_widget_get_toplevel(GTK_WIDGET(view));
+  gtk_widget_show(window);
+  watch_visibility(self, window);
 }
 
 // Brings the window forward, also when it was hidden (closed to the tray).
@@ -135,6 +192,11 @@ static void my_application_activate(GApplication* application) {
       "freekmusic/window", FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(self->channel, channel_cb, self,
                                             nullptr);
+
+  g_autoptr(FlStringCodec) strings = fl_string_codec_new();
+  self->lifecycle = fl_basic_message_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "flutter/lifecycle", FL_MESSAGE_CODEC(strings));
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -219,6 +281,8 @@ static void my_application_dispose(GObject* object) {
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   g_clear_pointer(&self->pending_files, g_ptr_array_unref);
   g_clear_object(&self->channel);
+  g_clear_object(&self->lifecycle);
+  g_clear_handle_id(&self->visibility_timer, g_source_remove);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

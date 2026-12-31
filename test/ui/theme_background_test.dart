@@ -7,7 +7,10 @@ import 'dart:ui' as ui;
 import 'package:codecore/ui/screens/online/shared_page_parts.dart';
 import 'package:codecore/core/theme/background_contrast.dart';
 import 'package:codecore/core/theme/cc_colors.dart';
+import 'package:codecore/data/db/app_database.dart' show Track;
+import 'package:codecore/providers/player_streams.dart' show currentTrackProvider, liveCurrentTrackProvider;
 import 'package:codecore/ui/theme/app_theme.dart';
+import 'package:codecore/ui/theme/cover_tint.dart' show coverPaletteProvider;
 import 'package:codecore/ui/theme/background_painters.dart';
 import 'package:codecore/ui/theme/colored_background.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,6 +96,45 @@ List<ui.Image> _images(WidgetTester tester) =>
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  Track track(String cover) => Track(hiddenByFolder: false, excludeFromStats: false,
+    saved: false, coverSource: 0, id: 1, path: '/m/$cover.mp3', title: cover, albumKey: 'k', durationMs: 1000,
+    format: 'mp3', sizeBytes: 1, mtimeMs: 1, hasCover: true, coverKey: cover, isFavorite: false, enrichStatus: 0,
+    userEdited: false, missing: false, ignored: false, kind: 0, addedAt: 1, playCount: 0,
+  );
+
+  // Paused or static the app passes `drift: false`: the cover must still follow the track (D-1560).
+  for (final animated in [false, true]) {
+    testWidgets('cover background ${animated ? 'animated while paused' : 'static'}: a track change updates it', (tester) async {
+      final tracks = StreamController<Track?>();
+      addTearDown(() => unawaited(tracks.close())); // a paused subscription never lets close() end
+      final b = ThemeBackground(kind: ThemeBackgroundKind.cover, animated: animated);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentTrackProvider.overrideWith((ref) => tracks.stream),
+            liveCurrentTrackProvider.overrideWith((ref) async* {
+              yield ref.watch(currentTrackProvider).value;
+            }),
+            coverPaletteProvider.overrideWith((ref, key) async => [key == 'a' ? const Color(0xFFFF0000) : const Color(0xFF00FF00)]),
+          ],
+          child: MaterialApp(
+            home: AppBackground(colors: _resolved(AppThemeId.notte, b), background: b, drift: false, child: const SizedBox.shrink()),
+          ),
+        ),
+      );
+      List<Color> shown() => tester.widget<ColoredBackground>(find.byType(ColoredBackground)).cover;
+      for (final (cover, color) in [('a', const Color(0xFFFF0000)), ('b', const Color(0xFF00FF00))]) {
+        tracks.add(track(cover));
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(shown(), [color], reason: cover);
+      }
+      expect(driftingBackgrounds, 0);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
 
   for (final kind in [ThemeBackgroundKind.mesh, ThemeBackgroundKind.blobs, ThemeBackgroundKind.waves, ThemeBackgroundKind.cover]) {
     for (final variant in [0, 1]) {

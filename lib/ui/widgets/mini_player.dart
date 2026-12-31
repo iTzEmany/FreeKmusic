@@ -392,7 +392,7 @@ class _MiniCard extends ConsumerWidget {
                       // Nothing playing: a static label, no endless animation.
                       return empty
                           ? Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: style)
-                          : MarqueeText(title, style: style);
+                          : MarqueeText(title, style: style, cycles: playing ? null : 1);
                     }(),
                     Row(
                       children: [

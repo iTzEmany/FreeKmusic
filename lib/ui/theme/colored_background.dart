@@ -144,6 +144,7 @@ class ColoredBackground extends StatefulWidget {
     this.cover = const [],
     this.picture,
     this.waiting = false,
+    this.drift = true,
   });
 
   final CcColors colors;
@@ -157,6 +158,9 @@ class ColoredBackground extends StatefulWidget {
 
   /// The colours of the next cover are still being read: keep what is shown.
   final bool waiting;
+
+  /// An animated one may move; false stops the drift where it is, nothing else.
+  final bool drift;
 
   @override
   State<ColoredBackground> createState() => _ColoredBackgroundState();
@@ -241,7 +245,7 @@ class _ColoredBackgroundState extends State<ColoredBackground> with TickerProvid
     // Inside a page a sheet or dialog covers it; behind the app, an opaque page.
     final route = ModalRoute.of(context);
     final covered = route == null ? backgroundCovers.value > 0 : !(ModalRoute.isCurrentOf(context) ?? true);
-    if (!reduce && !covered && _foreground && TickerMode.valuesOf(context).enabled) {
+    if (widget.drift && !reduce && !covered && _foreground && TickerMode.valuesOf(context).enabled) {
       if (_drift != null) return;
       driftingBackgrounds++;
       _drift = Timer.periodic(_step, (_) {
