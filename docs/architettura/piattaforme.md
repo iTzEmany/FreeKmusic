@@ -42,6 +42,8 @@ Codice Kotlin in `android/app/src/main/kotlin/com/codecore/player/` (il pacchett
 | `LinkBridge.kt` | `codecore/link`: `openUrl`, `deviceInfo`. |
 | `JamBeaconBridge.kt` | `codecore/jam_beacon`: annuncio e scansione BLE della Jam a distanza. |
 | `ImportService.kt` | Servizio in primo piano per import e download (`ImportBridge`, `codecore/import`, `ImportActionReceiver`). |
+| `EnrichService.kt`, `EnrichJobService.kt`, `BackgroundWorkBridge.kt` | Completamento della libreria in background (D-1554, D-1555): canale `codecore/background`, vedi «Completamento in background». |
+| `PowerBridge.kt` | `codecore/power` (in carica sì/no) e `codecore/battery` (`{level, charging}`). |
 | `ReceiveService.kt`, `ShareNotifications.kt`, `ShareActionReceiver.kt` | Servizio in primo piano «ricevi dalla rete locale» e notifiche delle offerte. |
 | `NowPlayingWidget.kt` | `NowPlayingWidget4x1`, `NowPlayingWidget2x2`. |
 | `PlayTileService.kt` | Tile delle impostazioni rapide. |
@@ -135,6 +137,13 @@ La radice di `MediaBrowseTree` (`media_browse_tree.dart`) ha nove cartelle: le s
 - Tasti: Spazio, Ctrl+←/→ (brano), Ctrl+↑/↓ (volume), Alt+← o Backspace (indietro), Alt+→ (avanti, `ForwardStack.forward`), F5 (ricarica), Ctrl+, (Impostazioni, nella scheda Home), Ctrl+F o `/` (cerca), Ctrl+L («Cerca e incolla un link»: Cerca col testo degli appunti, via `searchPrefillProvider`), `?` (elenco), Ctrl+Q (esci con `ServicesBinding.exitApplication`, come la chiusura della finestra; `quitAppProvider`). `/` e `?` usano `CharacterActivator`: contano il carattere, qualunque tastiera richieda Shift. Backspace, Spazio, `/`, `?` e Ctrl+↑/↓ non scattano in un campo di testo. I tasti multimediali e l'Esc dell'anteprima restano fuori tabella.
 - **F5** = `reloadRequestProvider` (contatore) e `listenReload` (`ui_providers.dart`): reagisce solo la pagina in primo piano (route corrente e scheda visibile). Cerca rifà la stessa ricerca, Nuove uscite lancia «Controlla ora», le pagine online (`OnlinePageFrame`: artista, album, playlist e classifica, discografia, brani) rifanno il `onRefresh` del tirare-per-aggiornare. Le altre pagine non fanno niente.
 - Prova di sistema: `integration_test/desktop_flow_test.dart` (Alt+→, Backspace, F5, `/`, Ctrl+L, Ctrl+, e `?`; Ctrl+Q no, chiuderebbe il test).
+
+### Completamento in background (Android, D-1554, D-1555)
+Lato Dart: `lib/services/android/background_work_bridge.dart`. Il collegamento al completamento è la fase 2 (non ancora fatto).
+- **App lasciata**: `EnrichService` (primo piano, tipo `specialUse`, notifica silenziosa con «Pausa») va avviato finché l'app è visibile o appena lasciata; da Android 12 un avvio più tardi è rifiutato e `start` risponde `false`. WakeLock di 30 minuti e lock Wi-Fi rinnovati a ogni `update`. `START_NOT_STICKY`; lega `AudioService` (`AudioEngineHold`), così il motore Flutter resta vivo anche se l'app esce dai recenti.
+- **App chiusa**: `EnrichJobService` (`JobScheduler`, periodico 15 minuti, solo in carica e con rete, resta dopo il riavvio) crea il motore condiviso senza finestra, gli aggiunge `EngineBridges` e avvisa Dart (`jobStarted`, oppure `jobPending` a freddo); `jobDone(more: false)` allunga il periodo a 6 ore. Android ferma una corsa dopo circa 10 minuti (`jobStopped`). Il motore creato dal job si rilascia a fine corsa se nessun servizio in primo piano, riproduzione o schermata lo usa.
+- **Senza finestra** non si disegna nessun fotogramma: `startupSettledProvider` non si completa mai, quindi nulla di ciò che lo aspetta parte.
+- **Arresto forzato** dalle impostazioni (su alcuni produttori anche lo scorrimento dai recenti): Android cancella il job; torna alla prossima apertura dell'app.
 
 ### Differenze per piattaforma
 | Aspetto | Android | Windows / Linux | macOS |

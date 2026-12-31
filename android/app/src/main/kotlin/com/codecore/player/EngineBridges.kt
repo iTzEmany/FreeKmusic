@@ -2,6 +2,7 @@ package com.codecore.player
 
 import android.app.Activity
 import android.view.WindowManager
+import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodChannel
 
@@ -23,6 +24,7 @@ class EngineBridges : FlutterPlugin {
         // yt-dlp lives in the `full` flavor only (see YtDlpChannel).
         YtDlpChannel(ctx).register(messenger)
         ImportBridge.register(messenger, ctx)
+        BackgroundWorkBridge.register(messenger, ctx)
         MediaDeleteBridge.register(messenger, ctx)
         MediaPublishBridge.register(messenger, ctx)
         SaveFileBridge.register(messenger)
@@ -58,6 +60,7 @@ class EngineBridges : FlutterPlugin {
         audio = null
         ShareBridge.channel = null
         ImportBridge.channel = null
+        BackgroundWorkBridge.channel = null
         NotifyBridge.detach()
         IncomingBridge.detach()
         JamBeaconBridge.detach()
@@ -67,6 +70,13 @@ class EngineBridges : FlutterPlugin {
         val window = a.window ?: return
         if (keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    companion object {
+        /** Once per engine: the activity and the charge job both need the channels. */
+        fun ensure(engine: FlutterEngine) {
+            if (!engine.plugins.has(EngineBridges::class.java)) engine.plugins.add(EngineBridges())
+        }
     }
 
     fun attach(a: Activity) {

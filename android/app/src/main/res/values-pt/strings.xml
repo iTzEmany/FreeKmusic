@@ -11,6 +11,7 @@
     <string name="widget_description">Controle o FreeKmusic a partir do ecrã inicial</string>
     <string name="tile_label">FreeKmusic</string>
     <string name="channel_import">Importações, transferências e medição</string>
+    <string name="channel_enrich">Preenchimento da biblioteca</string>
     <string name="channel_share_service">Partilha na rede local</string>
     <string name="channel_share_offers">Pedidos de envio</string>
 </resources>
