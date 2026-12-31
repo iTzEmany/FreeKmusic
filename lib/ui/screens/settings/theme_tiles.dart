@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
 import '../../../core/paths.dart';
-import '../../../core/theme/cc_colors.dart';
 import '../../../core/theme/wallpaper_theme.dart';
 import '../../../providers/wallpaper_theme_providers.dart';
 import '../../../l10n/l10n_ext.dart';
