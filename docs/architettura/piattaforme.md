@@ -61,6 +61,7 @@ L'`assetlinks.json` dell'App Link sta nel repo `iTzEmany.github.io` (radice del 
 | `packaging/windows/freekmusic.iss` | Inno Setup: installa in `{localappdata}\Programs\FreeKmusic`, porta `yt-dlp.exe` e `ffmpeg.exe` e le licenze. |
 | `linux/CMakeLists.txt` | `BINARY_NAME "freekmusic"`, `APPLICATION_ID "com.freekmusic.player"`. |
 | `linux/runner/my_application.cc` | Finestra GTK «FreeKmusic». |
+| `linux/runner/CMakeLists.txt` | `libgcc_s` va collegata prima di Flutter, altrimenti un errore Rust chiude l'app (D-1559). |
 | `scripts/package-linux.sh`, `scripts/package-appimage.sh` | Zip, `.deb` (`/opt/freekmusic`, `/usr/bin/freekmusic`), AppImage con libmpv. |
 | `packaging/linux/freekmusic.desktop`, `packaging/linux/deb/control.in` | Voce di menu e metadati del `.deb`. |
 | `packaging/flatpak/com.freekmusic.player.yml` (+ `.desktop`, `.metainfo.xml`, `icon-512.png`) | Manifest Flatpak. |
