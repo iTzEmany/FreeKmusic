@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codecore/core/clock.dart';
 import 'package:codecore/services/online/net/http_client.dart';
 import 'package:codecore/services/online/catalog/musicbrainz_client.dart';
@@ -10,6 +12,7 @@ class _Web implements WebClient {
   bool down = false;
   Object? answer = {'artists': []};
   Object? fail; // thrown instead of an answer
+  final queue = <Object>[]; // thrown first, one per call
   final failOn = <String, Object>{}; // thrown for a url holding the key
 
   @override
@@ -18,6 +21,7 @@ class _Web implements WebClient {
     maxInFlight = ++inFlight > maxInFlight ? inFlight : maxInFlight;
     await Future<void>.delayed(const Duration(milliseconds: 5));
     inFlight--;
+    if (queue.isNotEmpty) throw queue.removeAt(0);
     if (down) throw WebUnavailableException(url, 503);
     if (fail != null) throw fail!;
     for (final e in failOn.entries) {
@@ -187,6 +191,80 @@ void main() {
     expect(web.asked, hasLength(n), reason: 'the newest is kept');
     await mb.artistWikidata('a0');
     expect(web.asked, hasLength(n + 1), reason: 'the oldest is gone');
+  });
+
+  group('shared load (D-1557)', () {
+    const busy = WebUnavailableException('u', 503, Duration(seconds: 1), 'global', 'global');
+    const shed = WebUnavailableException('u', 503, Duration(seconds: 1), 'search', 'search-shed');
+    late List<Duration> pauses;
+    late MusicBrainzClient c;
+
+    setUp(() {
+      pauses = [];
+      c = MusicBrainzClient(web, now: () => t, pause: (d) async {
+        pauses.add(d);
+        t = t.add(d);
+      });
+    });
+
+    test('busy then ok: retried in place, no rest, the gap kept', () async {
+      web.queue.addAll([busy, shed]);
+      expect(await c.artistWikidata('a1'), isNull);
+      expect(web.asked, hasLength(3));
+      expect(c.resting, isFalse);
+      expect(pauses, [MusicBrainzClient.gap, const Duration(seconds: 2)]);
+    });
+
+    test('always busy: 5 tries, then 1 minute however often; a success resets', () async {
+      web.fail = busy;
+      for (var i = 0; i < 3; i++) {
+        await expectLater(c.artistWikidata('a$i'), throwsA(isA<MusicBrainzUnavailable>()));
+        expect(web.asked, hasLength(5 * (i + 1)));
+        expect(c.restUntil!.difference(t), const Duration(minutes: 1));
+        t = c.restUntil!;
+      }
+      expect(pauses.take(4), MusicBrainzClient.busyWaits);
+      web.fail = null;
+      await c.artistWikidata('ok');
+      expect(c.resting, isFalse);
+    });
+
+    test('a short retry-after with no zone is shared; the budget ends the tries', () async {
+      web.fail = const WebUnavailableException('u', 503, Duration(seconds: 8));
+      await expectLater(c.artistWikidata('a1'), throwsA(isA<MusicBrainzUnavailable>()));
+      expect(web.asked, hasLength(2));
+      expect(pauses, [const Duration(seconds: 8)]);
+    });
+
+    test('a long retry-after is not waited: it is the rest', () async {
+      web.fail = const WebUnavailableException('u', 503, Duration(seconds: 30), 'global', 'global');
+      await expectLater(c.artistWikidata('a1'), throwsA(isA<MusicBrainzUnavailable>()));
+      expect(web.asked, hasLength(1));
+      expect(pauses, isEmpty);
+      expect(c.restUntil!.difference(t), const Duration(seconds: 30));
+    });
+
+    test('a 503 that names our own limit is not retried and climbs 1-5-15', () async {
+      web.fail = const WebUnavailableException('u', 503, Duration(seconds: 1), 'ip', '192.0.2.1');
+      for (final m in [1, 5, 15]) {
+        await expectLater(c.artistWikidata('a$m'), throwsA(isA<MusicBrainzUnavailable>()));
+        expect(c.restUntil!.difference(t), Duration(minutes: m));
+        t = c.restUntil!;
+      }
+      expect(web.asked, hasLength(3));
+    });
+
+    test('a cancel ends the wait at once and sends nothing more', () async {
+      final token = CancelToken();
+      final stuck = MusicBrainzClient(web..fail = busy, now: () => t, pause: (_) {
+        token.cancel();
+        return Completer<void>().future;
+      });
+      await expectLater(stuck.artistWikidata('a1', cancel: token),
+          throwsA(predicate((e) => e is DioException && CancelToken.isCancel(e))));
+      expect(web.asked, hasLength(1));
+      expect(stuck.resting, isFalse);
+    });
   });
 
   test('a request cancelled while queued never reaches the network', () async {
