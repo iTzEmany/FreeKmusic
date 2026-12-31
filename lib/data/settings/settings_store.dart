@@ -264,6 +264,15 @@ class SettingsStore {
 
   /// Background enrichment bookmark: id of the last track tried (0 = none).
   /// Device-bound, never in a backup.
+  /// The last completion run away from the app: when, and the songs it completed (D-1556).
+  ({DateTime at, int songs})? get backgroundRun {
+    final raw = _get<String>(PrefKeys.enrichBgLast)?.split(',');
+    final at = int.tryParse(raw?.first ?? ''), songs = int.tryParse(raw?.last ?? '');
+    return at == null || songs == null ? null : (at: DateTime.fromMillisecondsSinceEpoch(at), songs: songs);
+  }
+
+  Future<void> writeBackgroundRun(DateTime at, int songs) =>
+      _prefs.setString(PrefKeys.enrichBgLast, '${at.millisecondsSinceEpoch},$songs');
   int get enrichMark => _get<int>(enrichMarkKey) ?? 0;
   Future<void> writeEnrichMark(int id) => _prefs.setInt(enrichMarkKey, id);
 

@@ -341,6 +341,7 @@ class EnrichRunner {
     this.mode = AskMode.due,
     this.onProgress,
     this.onWaiting,
+    this.onTrack,
     this.yielding,
     int Function()? nowMs,
   }) : _nowMs = nowMs ?? _clock;
@@ -366,6 +367,9 @@ class EnrichRunner {
 
   /// True while the run waits for the user to leave the app alone; false when it stops waiting.
   final void Function(bool waiting)? onWaiting;
+
+  /// After each track gone through, before its block is committed.
+  final void Function()? onTrack;
 
   /// True when other work must go first: no further track is started.
   final bool Function()? yielding;
@@ -482,6 +486,7 @@ class EnrichRunner {
               stuck++;
             }
             ids.tried(id);
+            onTrack?.call();
             if (ids.perTrack) {
               final c = await ids.progress(wanted, DateTime.fromMillisecondsSinceEpoch(_nowMs()));
               onProgress?.call(c.done, c.total);

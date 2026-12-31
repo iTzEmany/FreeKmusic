@@ -24,6 +24,7 @@ import 'providers/genre_pick_providers.dart';
 import 'providers/genre_reread_providers.dart';
 import 'providers/traits_start_provider.dart';
 import 'providers/artist_country_providers.dart';
+import 'providers/background_completion_providers.dart' show backgroundCompletionProvider;
 import 'providers/startup_providers.dart'
     show enrichCompleterStartProvider, mp3LengthFixStartProvider, permissionRescanProvider, autoBackupStartProvider;
 import 'providers/better_version_providers.dart' show trashSweepStartProvider;
@@ -107,6 +108,7 @@ class CodecoreApp extends ConsumerWidget {
     ref.read(dislikeStoreProvider);
     // Completes the library in the background (starts once settled).
     ref.watch(enrichCompleterStartProvider);
+    ref.watch(backgroundCompletionProvider); // its foreground service and charge job (Android)
     // Corrects once the lengths of mp3 files read wrong before (starts once settled).
     ref.watch(mp3LengthFixStartProvider);
     ref.watch(permissionRescanProvider);

@@ -22,6 +22,7 @@ const _other = AppSettings(
   compactMode: true,
   reducedMotion: true,
   spinCover: true,
+  backgroundEnrich: false,
   playerBars: true,
   pauseOnZeroVolume: true,
   blurredChrome: true,
@@ -137,6 +138,7 @@ void main() {
     'blurredChrome',
     'playerBars',
     'closeToTray', // a PC without a tray must not be hidden by another's choice (D-729)
+    'backgroundEnrich', // each phone decides (D-1556)
     'mobileData', // one switch and its four exceptions: each device decides (D-863)
     'mobileData.prefetch',
     'mobileData.enrich',

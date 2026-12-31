@@ -127,19 +127,7 @@ LogText _logText(AppLocalizations l, LogEntry e) {
               e.stopped ? l.logStoppedSub : '',
               chips: [if (i.done > 0) l.logChipSongs(i.done)],
             ),
-    ActivityKind.enrichBackground =>
-      e.noAnswer
-          ? LogText(l.logBgStopped, l.logBgStoppedSub)
-          : e.failed && i.done == 0 && i.total == 0
-          ? LogText(l.logBgFailed, l.logBgFailedSub)
-          : LogText(
-              l.logBgDone,
-              l.logBgDoneSub,
-              chips: [
-                if (i.done > 0) l.logChipSongs(i.done),
-                if (i.total > 0) l.logChipNoResult(i.total), // total counts the songs asked in vain
-              ],
-            ),
+    ActivityKind.enrichBackground => _enrichRound(l, e, i),
     ActivityKind.secondOpinion =>
       e.failed
           ? LogText(l.logSecondOpinionFailed, l.logWhyRate)
@@ -171,6 +159,24 @@ LogText _logText(AppLocalizations l, LogEntry e) {
           ? LogText(l.logImportFailed, name)
           : LogText(l.logImportDone(name), '', chips: songs),
   };
+}
+
+LogText _enrichRound(AppLocalizations l, LogEntry e, ActivityItem i) {
+  // D-1556: the run went on away from the app.
+  final away = [if (e.detail?['background'] == true) l.logChipBackground];
+  return e.noAnswer
+      ? LogText(l.logBgStopped, l.logBgStoppedSub, chips: away)
+      : e.failed && i.done == 0 && i.total == 0
+      ? LogText(l.logBgFailed, l.logBgFailedSub, chips: away)
+      : LogText(
+          l.logBgDone,
+          l.logBgDoneSub,
+          chips: [
+            if (i.done > 0) l.logChipSongs(i.done),
+            if (i.total > 0) l.logChipNoResult(i.total), // total counts the songs asked in vain
+            ...away,
+          ],
+        );
 }
 
 /// «No folder» is ours, not the system's: said in the app language (older entries too).

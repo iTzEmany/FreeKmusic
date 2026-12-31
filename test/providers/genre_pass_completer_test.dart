@@ -100,8 +100,12 @@ void main() {
     _slowCurio(store, resting: true, body: (time, r, c, lines) {
       expect(c.read(enrichCompleterProvider).resting, isTrue, reason: 'as soon as the pass ends');
       expect(r.finder.calls, 1, reason: 'the curiosities are still going');
+      final curio = c.read(enrichCompleterProvider).curio!;
+      expect(curio.total, 8);
+      time.elapse(const Duration(minutes: 2));
+      expect(c.read(enrichCompleterProvider).curio!.done, curio.done + 1, reason: 'moves at each song, not each block');
       r.web.musicBrainz503 = false;
-      time.elapse(EnrichCompleterNotifier.genreRetryAfter + const Duration(minutes: 2));
+      time.elapse(EnrichCompleterNotifier.genreRetryAfter);
       expect(_due(time, r), 0);
       expect(r.finder.calls, lessThan(8));
       expect(c.read(enrichCompleterProvider).resting, isFalse);

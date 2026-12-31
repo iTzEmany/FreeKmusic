@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/platform.dart';
 import '../../../../providers/settings_providers.dart';
 import '../../../../providers/storage_providers.dart';
+import '../background_enrich_tile.dart';
 import '../chart_country_tile.dart';
 import '../download_location_tile.dart';
 import '../download_settings_tiles.dart';
@@ -28,6 +29,14 @@ final onlineEntries = [
     section: SettingsSection.songData,
     title: (l) => l.autoEnrich,
     builder: (_) => const OnlineSwitchTile(OnlineSwitch.autoEnrich),
+  ),
+  SettingsEntry(
+    id: 'O26',
+    page: SettingsPage.online,
+    section: SettingsSection.songData,
+    platform: SettingsPlatform.android,
+    title: (l) => l.backgroundEnrich,
+    builder: (_) => const BackgroundEnrichTile(),
   ),
   SettingsEntry(
     id: 'O4',

@@ -37,15 +37,16 @@ void main() {
     expect(await bridge.start('t', title: 'T', pauseLabel: 'P'), isTrue);
     await bridge.update('u', 1, 2);
     await bridge.stop();
+    await bridge.notice('n', 3, 4, title: 't', pauseLabel: 'p');
     await bridge.scheduleChargeJob();
     await bridge.cancelChargeJob();
     expect(await bridge.jobPending(), isTrue);
     await bridge.jobDone(more: true);
 
     expect(calls.map((c) => c.method),
-        ['start', 'update', 'stop', 'scheduleChargeJob', 'cancelChargeJob', 'jobPending', 'jobDone']);
+        ['start', 'update', 'stop', 'notice', 'scheduleChargeJob', 'cancelChargeJob', 'jobPending', 'jobDone']);
     expect(calls[0].arguments, {'text': 't', 'title': 'T', 'pause': 'P'});
-    expect(calls[1].arguments, {'text': 'u', 'done': 1, 'total': 2});
+    expect(calls[1].arguments, {'text': 'u', 'done': 1, 'total': 2, 'awake': true});
     expect(calls.last.arguments, {'more': true});
   });
 

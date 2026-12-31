@@ -13502,4 +13502,32 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get backgroundEnrich => 'Im Hintergrund weitermachen';
+
+  @override
+  String get backgroundEnrichHint =>
+      'Beim Laden ohne Grenzen, im Akkubetrieb bis 50 %.';
+
+  @override
+  String get backgroundEnrichNever => 'Zuletzt im Hintergrund: nie';
+
+  @override
+  String backgroundEnrichLast(String when, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel ergänzt',
+      one: '1 Titel ergänzt',
+    );
+    return 'Zuletzt im Hintergrund: $when · $_temp0';
+  }
+
+  @override
+  String get logChipBackground => 'App im Hintergrund';
+
+  @override
+  String get settingsKwO26 =>
+      'Hintergrund Bildschirm aus Laden Akku Benachrichtigung';
 }

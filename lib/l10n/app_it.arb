@@ -8731,5 +8731,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "backgroundEnrich": "Continua in background",
+  "backgroundEnrichHint": "In carica senza limiti, a batteria fino al 50 %.",
+  "backgroundEnrichNever": "Ultima volta in background: mai",
+  "backgroundEnrichLast": "Ultima volta in background: {when} · {count, plural, one{1 brano completato} other{{count} brani completati}}",
+  "@backgroundEnrichLast": {"placeholders": {"when": {"type": "String"}, "count": {"type": "int"}}},
+  "logChipBackground": "App in background",
+  "settingsKwO26": "sottofondo schermo spento carica batteria notifica"
 }

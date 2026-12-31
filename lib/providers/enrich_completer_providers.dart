@@ -10,6 +10,7 @@ import '../core/fire_and_log.dart';
 import '../core/network_kind.dart';
 import '../core/platform.dart' show isAndroid;
 import '../data/db/app_database.dart';
+import '../services/android/background_work_bridge.dart' show BatteryStatus;
 import '../services/online/enrich/recog_pass_query.dart';
 import '../services/online/enrich/enrich_completer.dart';
 import '../data/repositories/enrich_parts.dart';
@@ -35,6 +36,7 @@ class EnrichCompleterState {
     this.complete = 0,
     this.total = 0,
     this.genres,
+    this.curio,
     this.resting = false,
   });
 
@@ -52,6 +54,9 @@ class EnrichCompleterState {
 
   /// Progress of the genre pass (phase 273.3); null while it does not run.
   final ({int done, int total})? genres;
+
+  /// Progress of the curiosities round; null while it does not run.
+  final ({int done, int total})? curio;
 
   /// A genre source rests: the pass is queued for [EnrichCompleterNotifier.genreRetryAfter].
   final bool resting;
@@ -73,6 +78,7 @@ class EnrichCompleterState {
     complete: complete ?? this.complete,
     total: total ?? this.total,
     genres: genres,
+    curio: curio,
     resting: resting ?? this.resting,
   );
 
@@ -83,6 +89,18 @@ class EnrichCompleterState {
     complete: complete,
     total: total,
     genres: g,
+    curio: curio,
+    resting: resting,
+  );
+
+  EnrichCompleterState withCurio(({int done, int total})? c) => EnrichCompleterState(
+    running: running,
+    paused: paused,
+    waiting: waiting,
+    complete: complete,
+    total: total,
+    genres: genres,
+    curio: c,
     resting: resting,
   );
 }
@@ -99,7 +117,32 @@ class AppLifecycleNotifier extends Notifier<AppLifecycleState?> {
 
 final appLifecycleProvider = NotifierProvider<AppLifecycleNotifier, AppLifecycleState?>(AppLifecycleNotifier.new);
 
-/// Completes the library in the background while the app is open (D-102).
+/// What lets the completion go on once the app has left the screen (Android, D-1554). Written by the
+/// background controller only.
+class BackgroundPower {
+  const BackgroundPower({this.held = false, this.job = false, this.headless = false, this.battery});
+
+  /// The foreground service holds the app; [job]: the charge job does.
+  final bool held, job;
+
+  /// Started by the charge job with no window: the lifecycle never says anything.
+  final bool headless;
+  final BatteryStatus? battery;
+
+  /// A job runs on charge only; an unknown level counts as too low.
+  bool get powered => job || (battery?.charging ?? false) || (battery?.level ?? 0) >= 50;
+}
+
+class BackgroundPowerNotifier extends Notifier<BackgroundPower> {
+  @override
+  BackgroundPower build() => const BackgroundPower();
+
+  void set(BackgroundPower p) => state = p;
+}
+
+final backgroundPowerProvider = NotifierProvider<BackgroundPowerNotifier, BackgroundPower>(BackgroundPowerNotifier.new);
+
+/// Completes the library in the background (D-102, D-1554).
 /// A pause is a stop of the run: its line goes to the Registro, and «Riprendi»
 /// starts the next run where the database says (the state is all there).
 class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
@@ -111,6 +154,20 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
 
   @visibleForTesting
   bool get askedAgain => _again;
+
+  /// A run is going or waits, or the genre pass is queued for a retry.
+  bool get busy => _current != null || (_genreRetry?.isActive ?? false);
+
+  /// The Jam or the network forbade the run at the last look; [noNetwork]: the network alone.
+  bool get ruledOut => _ruledOut;
+  bool get noNetwork => _noNetwork;
+  bool _ruledOut = false, _noNetwork = false;
+
+  /// Nothing runs: only the genre retry is queued.
+  bool get onlyRetryLeft => _current == null && (_genreRetry?.isActive ?? false);
+
+  /// Called when [busy] or [ruledOut] may have changed without a new state.
+  void Function()? onSettled;
 
   EnrichCompleter? _built;
 
@@ -160,6 +217,9 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
       if (ref.mounted) state = state.withGenres(g);
     },
     onGenrePass: _genrePassEnded,
+    onCurio: (c) {
+      if (ref.mounted) state = state.withCurio(c);
+    },
   );
 
   /// The Registro line and the retry do not wait for the curiosities round, which can last hours.
@@ -169,8 +229,9 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
       _genreRetry?.cancel();
       // During a run, start() only asks for another one: the curiosities round gives way to it.
       _genreRetry = Timer(genreRetryAfter, () {
-        state = state.copyWith(resting: false);
+        // The run first: between the two the completion must not look idle.
         fireAndLog(start(), 'genre pass retried');
+        state = state.copyWith(resting: false);
       });
     }
     if (genres.worked > 0 || genres.failed) await _log(genres, stopped: _halt, failed: genres.failed);
@@ -180,8 +241,29 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
   static const genreRetryAfter = Duration(minutes: 5);
   Timer? _genreRetry;
 
+  /// The chain of runs in hand went on away from the app: its songs, for the settings' line (D-1556).
+  bool _ranAway = false, _didWork = false;
+  final _songs = <int>{};
+
+  void _noteAway(BackgroundPower p) => _ranAway = _ranAway || p.held || p.job;
+
+  Future<void> _recordAway() {
+    final record = _ranAway && _didWork ? _songs.length : null;
+    // A genre retry still queued belongs to this run: its songs add up.
+    if (!state.resting) _forgetRun();
+    return record == null ? Future.value() : ref.read(backgroundRunProvider.notifier).record(record);
+  }
+
+  void _forgetRun() {
+    _ranAway = _didWork = false;
+    _songs.clear();
+  }
+
   @override
   EnrichCompleterState build() {
+    ref.listen(backgroundPowerProvider, (_, p) {
+      if (_current != null) _noteAway(p);
+    });
     ref.onDispose(() {
       _halt = true;
       _genreRetry?.cancel();
@@ -228,27 +310,37 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
       if (_again && ref.mounted) {
         _again = false;
         unawaited(start());
+      } else if (ref.mounted) {
+        fireAndLog(_recordAway(), 'background run not recorded');
+        onSettled?.call();
       }
     });
   }
 
-  /// D-1157: on Android the service leaves the foreground and the WakeLock when nothing plays, so a request
-  /// started in the background would time out. Reads the player only then (a desktop build never needs it).
+  /// D-1554: away from the screen with nothing playing, a run goes on only while the foreground service or the
+  /// charge job holds the app and there is power for it (charging, or at least half the battery).
   bool _backgroundIdle() {
     if (!isAndroid) return false;
     final s = ref.read(appLifecycleProvider);
-    if (s != AppLifecycleState.hidden && s != AppLifecycleState.paused) return false;
-    return !(ref.read(isPlayingProvider).value ?? false);
+    final p = ref.read(backgroundPowerProvider);
+    final away = switch (s) {
+      AppLifecycleState.hidden || AppLifecycleState.paused || AppLifecycleState.detached => true,
+      null => p.headless,
+      _ => false,
+    };
+    if (!away || (ref.read(isPlayingProvider).value ?? false)) return false;
+    return !((p.held || p.job) && p.powered);
   }
 
   /// What the last evaluation said (by [start] or [recheck]); null before the first.
   bool? _wasBlocked;
 
-  bool _blocked(NetworkKind net) =>
-      _wasBlocked = ref.read(jamProvider).active ||
-      !net.online ||
-      (net.metered && !ref.read(settingsProvider).mobileEnrich) ||
-      _backgroundIdle();
+  bool _blocked(NetworkKind net) {
+    final jam = ref.read(jamProvider).active;
+    _noNetwork = !jam && (!net.online || (net.metered && !ref.read(settingsProvider).mobileEnrich));
+    _ruledOut = jam || _noNetwork;
+    return _wasBlocked = _ruledOut || _backgroundIdle();
+  }
 
   /// A Jam, the network, the app going to the background or «mobile data» setting changed: stops a run that may no longer go on, or starts one that may.
   Future<void> recheck() async {
@@ -257,10 +349,31 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     final was = _wasBlocked;
     final blocked = _blocked(net);
     // Only a flip matters: a Play/Pause that changed nothing must not queue another full round.
-    if (blocked == was) return;
-    if (!blocked) return start();
-    if (state.running && !state.paused) cancel(); // a pause by hand is already stopping it, and stays
+    if (blocked != was) {
+      if (!blocked) {
+        final run = start();
+        onSettled?.call();
+        return run;
+      }
+      if (busy && !state.paused) cancel(); // a pause by hand is already stopping it, and stays
+    }
+    onSettled?.call();
   }
+
+  /// What is due now: the counts of the line, and whether any round has something to do.
+  Future<({int complete, int total, bool any})> _due() async {
+    final repo = ref.read(creditsRepositoryProvider);
+    final parts = autoParts(ref.read(settingsProvider));
+    if (parts.isEmpty) return (complete: 0, total: 0, any: false);
+    final at = DateTime.fromMillisecondsSinceEpoch(nowMs());
+    // The line shows the main round; the genre pass has its own count.
+    final c = await repo.enrichCounts(parts.difference(const {EnrichPart.genres}), at);
+    final genresDue = parts.contains(EnrichPart.genres) && (await repo.dueGenreIds(const {}, limit: 1)).isNotEmpty;
+    // A complete library still gets the one-off re-pass (R-176).
+    return (complete: c.complete, total: c.total, any: c.complete < c.total || genresDue || _completer.passDue);
+  }
+
+  Future<bool> anyDue() async => (await _due()).any;
 
   Future<void> _go() async {
     _halt = false;
@@ -268,15 +381,10 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
       // Same rules as the artist countries (D-683): no Jam, no metered network unless the user allows it.
       final net = await ref.read(networkProbeProvider).current();
       if (!ref.mounted || _blocked(net)) return;
-      final repo = ref.read(creditsRepositoryProvider);
-      final parts = autoParts(ref.read(settingsProvider));
-      final at = DateTime.fromMillisecondsSinceEpoch(nowMs());
-      // The line shows the main round; the genre pass has its own count.
-      final c = await repo.enrichCounts(parts.difference(const {EnrichPart.genres}), at);
-      final genresDue = parts.contains(EnrichPart.genres) && (await repo.dueGenreIds(const {}, limit: 1)).isNotEmpty;
-      if (_halt || !ref.mounted) return; // stopped while counting
-      // A complete library still gets the one-off re-pass (R-176).
-      if (c.complete >= c.total && !genresDue && !_completer.passDue) return;
+      final c = await _due();
+      if (_halt || !ref.mounted || !c.any) return; // stopped while counting, or nothing to do
+      _didWork = true;
+      _noteAway(ref.read(backgroundPowerProvider));
       state = EnrichCompleterState(
         running: true,
         complete: c.complete,
@@ -300,7 +408,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
         AppLog.w('completion failed', e, st);
       }
     } finally {
-      if (ref.mounted) state = state.copyWith(running: false, waiting: false).withGenres(null);
+      if (ref.mounted) state = state.copyWith(running: false, waiting: false).withGenres(null).withCurio(null);
     }
   }
 
@@ -309,6 +417,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
   void pause() {
     _genreRetry?.cancel();
     state = state.copyWith(resting: false);
+    if (_current == null) _forgetRun();
     if (!state.running) return;
     state = state.copyWith(paused: true);
     _halt = true;
@@ -330,6 +439,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     state = state.copyWith(paused: false, resting: false);
     _halt = true;
     _again = false;
+    if (_current == null) _forgetRun();
     if (_current != null) _completer.cancel();
   }
 
@@ -342,6 +452,9 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     Map<String, List<int>> byPart(Map<EnrichPart, List<int>> m) => {
       for (final e in m.entries) e.key.name: e.value,
     };
+    for (final ids in round.updated.values) {
+      _songs.addAll(ids);
+    }
     final add = addLog;
     if (add == null) {
       AppLog.w('completion: no Registro wired, the round leaves no line');
@@ -361,6 +474,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
         ),
         detail: {
           if (recogPass) 'recogPass': true,
+          if (_ranAway) 'background': true,
           if (stopped) 'stopped': true,
           if (round.noAnswer) 'noAnswer': true,
           'updated': byPart(round.updated),
@@ -369,6 +483,22 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
         },
       ),
     );
+  }
+}
+
+/// The last completion run away from the app (the settings' line, D-1556).
+final backgroundRunProvider = NotifierProvider<BackgroundRunNotifier, ({DateTime at, int songs})?>(
+  BackgroundRunNotifier.new,
+);
+
+class BackgroundRunNotifier extends Notifier<({DateTime at, int songs})?> {
+  @override
+  ({DateTime at, int songs})? build() => ref.watch(settingsStoreProvider).backgroundRun;
+
+  Future<void> record(int songs) {
+    final at = DateTime.fromMillisecondsSinceEpoch(nowMs());
+    state = (at: at, songs: songs);
+    return ref.read(settingsStoreProvider).writeBackgroundRun(at, songs);
   }
 }
 

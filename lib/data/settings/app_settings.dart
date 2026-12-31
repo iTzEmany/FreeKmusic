@@ -43,6 +43,7 @@ class AppSettings {
     this.compactMode = false,
     this.reducedMotion = false,
     this.spinCover = false,
+    this.backgroundEnrich = true,
     this.playerBars = false,
     this.pauseOnZeroVolume = false,
     this.blurredChrome = false,
@@ -137,6 +138,9 @@ class AppSettings {
 
   /// The now-playing cover turns while music plays; off by default.
   final bool spinCover;
+
+  /// Android: the library completion goes on away from the app (D-1556).
+  final bool backgroundEnrich;
 
   /// Frequency bars around the cover in the player.
   final bool playerBars;
@@ -320,6 +324,7 @@ class AppSettings {
     bool? compactMode,
     bool? reducedMotion,
     bool? spinCover,
+    bool? backgroundEnrich,
     bool? playerBars,
     bool? pauseOnZeroVolume,
     bool? blurredChrome,
@@ -406,6 +411,7 @@ class AppSettings {
     compactMode: compactMode ?? this.compactMode,
     reducedMotion: reducedMotion ?? this.reducedMotion,
     spinCover: spinCover ?? this.spinCover,
+    backgroundEnrich: backgroundEnrich ?? this.backgroundEnrich,
     playerBars: playerBars ?? this.playerBars,
     pauseOnZeroVolume: pauseOnZeroVolume ?? this.pauseOnZeroVolume,
     blurredChrome: blurredChrome ?? this.blurredChrome,

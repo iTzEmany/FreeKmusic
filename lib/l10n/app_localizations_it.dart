@@ -13441,4 +13441,32 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get backgroundEnrich => 'Continua in background';
+
+  @override
+  String get backgroundEnrichHint =>
+      'In carica senza limiti, a batteria fino al 50 %.';
+
+  @override
+  String get backgroundEnrichNever => 'Ultima volta in background: mai';
+
+  @override
+  String backgroundEnrichLast(String when, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brani completati',
+      one: '1 brano completato',
+    );
+    return 'Ultima volta in background: $when · $_temp0';
+  }
+
+  @override
+  String get logChipBackground => 'App in background';
+
+  @override
+  String get settingsKwO26 =>
+      'sottofondo schermo spento carica batteria notifica';
 }

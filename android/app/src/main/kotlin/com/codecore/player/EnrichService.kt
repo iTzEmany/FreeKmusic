@@ -47,6 +47,7 @@ class EnrichService : Service() {
             return START_NOT_STICKY
         }
         instance = this
+        EnrichNotifications.dropJob(this) // ours replaces the charge job's
         engine.take()
         keepAwake()
         // Not sticky: after a kill the charge job brings the work back.
@@ -59,8 +60,13 @@ class EnrichService : Service() {
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "codecore:enrich")
             .apply { setReferenceCounted(false) }
             .also { wake = it }
-        lock.acquire(WAKE_TIMEOUT_MS)
+        lock.acquire(TIMEOUT_MS)
         (wifi ?: TimedWifiLock(this, "codecore:enrich").also { wifi = it }).acquire()
+    }
+
+    private fun letSleep() {
+        wake?.takeIf { it.isHeld }?.release()
+        wifi?.release()
     }
 
     override fun onDestroy() {
@@ -69,14 +75,13 @@ class EnrichService : Service() {
             instance = null
             wanted = false
         }
-        wake?.takeIf { it.isHeld }?.release()
-        wifi?.release()
+        letSleep()
         engine.drop()
         super.onDestroy()
     }
 
     companion object {
-        private const val WAKE_TIMEOUT_MS = 30 * 60 * 1000L
+        private const val TIMEOUT_MS = 30 * 60 * 1000L
 
         @Volatile private var instance: EnrichService? = null
         @Volatile private var wanted = false
@@ -104,9 +109,19 @@ class EnrichService : Service() {
             }
         }
 
-        fun update(ctx: Context, text: String, done: Int, total: Int) {
+        /** [awake] false: only waiting (for the network), the phone may sleep. */
+        fun update(ctx: Context, text: String, done: Int, total: Int, awake: Boolean) {
             EnrichNotifications.last = EnrichNotifications.last.copy(text = text, done = done, total = total)
-            if (instance != null) show(ctx, EnrichNotifications.last)
+            if (instance == null) return
+            show(ctx, EnrichNotifications.last)
+            if (!awake) instance?.letSleep()
+        }
+
+        /** The charge job's notification, while no service has one. */
+        fun notice(ctx: Context, p: EnrichNotifications.Progress) {
+            if (instance != null || !EnrichJobService.pending) return
+            ctx.getSystemService(NotificationManager::class.java)
+                .notify(EnrichNotifications.JOB_ID, EnrichNotifications.progress(ctx, p, TIMEOUT_MS))
         }
 
         private fun show(ctx: Context, p: EnrichNotifications.Progress) {
@@ -128,6 +143,8 @@ class EnrichService : Service() {
 object EnrichNotifications {
     private const val CHANNEL = "enrich"
     const val ID = 4203
+    /** Apart from [ID]: a service stopping removes its own id, late. */
+    const val JOB_ID = 4204
     const val ACTION_PAUSE = "com.codecore.player.ENRICH_PAUSE"
 
     data class Progress(val title: String, val text: String, val done: Int, val total: Int, val pauseLabel: String?)
@@ -135,7 +152,10 @@ object EnrichNotifications {
     @Volatile
     var last = Progress("FreeKmusic", "", 0, 0, null)
 
-    fun progress(ctx: Context, p: Progress): Notification {
+    fun dropJob(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).cancel(JOB_ID)
+
+    /** [timeoutMs]: gone by itself if the process dies with it on screen. */
+    fun progress(ctx: Context, p: Progress, timeoutMs: Long = 0): Notification {
         val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, ctx.getString(R.string.channel_enrich), NotificationManager.IMPORTANCE_LOW)
@@ -156,6 +176,7 @@ object EnrichNotifications {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
+        if (timeoutMs > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setTimeoutAfter(timeoutMs)
         if (p.total > 0) b.setProgress(p.total, p.done, false) else b.setProgress(0, 0, true)
         if (p.pauseLabel != null) {
             val pause = PendingIntent.getBroadcast(

@@ -40,11 +40,16 @@ class BackgroundWorkBridge {
   Future<bool> start(String text, {String? title, String? pauseLabel}) async =>
       await _call<bool>('start', {'text': text, 'title': title, 'pause': pauseLabel}) ?? false;
 
-  /// Also keeps the phone awake: call it at least every 30 minutes.
-  Future<void> update(String text, int done, int total) =>
-      _call('update', {'text': text, 'done': done, 'total': total});
+  /// Also keeps the phone awake (call it at least every 30 minutes), unless [awake] is false.
+  Future<void> update(String text, int done, int total, {bool awake = true}) =>
+      _call('update', {'text': text, 'done': done, 'total': total, 'awake': awake});
 
   Future<void> stop() => _call('stop');
+
+  /// The charge job's own notification, for while no service shows one; removed natively when
+  /// the job ends.
+  Future<void> notice(String text, int done, int total, {required String title, required String pauseLabel}) =>
+      _call('notice', {'text': text, 'done': done, 'total': total, 'title': title, 'pause': pauseLabel});
 
   Future<void> scheduleChargeJob() => _call('scheduleChargeJob');
 

@@ -7919,5 +7919,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "backgroundEnrich": "Continuar em segundo plano",
+  "backgroundEnrichHint": "Sem limites a carregar, com bateria até aos 50%.",
+  "backgroundEnrichNever": "Última vez em segundo plano: nunca",
+  "backgroundEnrichLast": "Última vez em segundo plano: {when} · {count, plural, one{1 música completada} other{{count} músicas completadas}}",
+  "logChipBackground": "App em segundo plano",
+  "settingsKwO26": "segundo plano ecrã desligado carregar bateria notificação"
 }

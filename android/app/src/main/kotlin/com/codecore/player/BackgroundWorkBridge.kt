@@ -33,11 +33,22 @@ object BackgroundWorkBridge {
                     EnrichService.update(ctx,
                         call.argument<String>("text") ?: "",
                         call.argument<Int>("done") ?: 0,
-                        call.argument<Int>("total") ?: 0)
+                        call.argument<Int>("total") ?: 0,
+                        call.argument<Boolean>("awake") ?: true)
                     result.success(null)
                 }
                 "stop" -> {
                     EnrichService.stop(ctx)
+                    result.success(null)
+                }
+                "notice" -> {
+                    EnrichService.notice(ctx, EnrichNotifications.Progress(
+                        call.argument<String>("title") ?: "FreeKmusic",
+                        call.argument<String>("text") ?: "",
+                        call.argument<Int>("done") ?: 0,
+                        call.argument<Int>("total") ?: 0,
+                        call.argument<String>("pause"),
+                    ))
                     result.success(null)
                 }
                 "scheduleChargeJob" -> {
