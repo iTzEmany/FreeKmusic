@@ -13659,8 +13659,9 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count músicas completadas',
       one: '1 música completada',
+      zero: '0 músicas completadas',
     );
-    return 'Última vez em segundo plano: $when · $_temp0';
+    return 'Última vez em segundo plano: $when, $_temp0';
   }
 
   @override

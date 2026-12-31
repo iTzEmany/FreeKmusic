@@ -13492,7 +13492,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$count canciones completadas',
       one: '1 canción completada',
     );
-    return 'Última vez en segundo plano: $when · $_temp0';
+    return 'Última vez en segundo plano: $when, $_temp0';
   }
 
   @override

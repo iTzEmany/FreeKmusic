@@ -13403,14 +13403,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs completed',
-      one: '1 song completed',
+      other: '$count tracks completed',
+      one: '1 track completed',
     );
-    return 'Last background run: $when · $_temp0';
+    return 'Last background run: $when, $_temp0';
   }
 
   @override
-  String get logChipBackground => 'App in background';
+  String get logChipBackground => 'Ran in the background';
 
   @override
   String get settingsKwO26 =>

@@ -7716,8 +7716,8 @@
   "backgroundEnrich": "Keep going in background",
   "backgroundEnrichHint": "Without limits while charging, on battery down to 50%.",
   "backgroundEnrichNever": "Last background run: never",
-  "backgroundEnrichLast": "Last background run: {when} · {count, plural, one{1 song completed} other{{count} songs completed}}",
+  "backgroundEnrichLast": "Last background run: {when}, {count, plural, one{1 track completed} other{{count} tracks completed}}",
   "@backgroundEnrichLast": {"placeholders": {"when": {"type": "String"}, "count": {"type": "int"}}},
-  "logChipBackground": "App in background",
+  "logChipBackground": "Ran in the background",
   "settingsKwO26": "background screen off charging battery notification"
 }

@@ -20407,7 +20407,7 @@ abstract class AppLocalizations {
   /// No description provided for @backgroundEnrichLast.
   ///
   /// In it, this message translates to:
-  /// **'Ultima volta in background: {when} · {count, plural, one{1 brano completato} other{{count} brani completati}}'**
+  /// **'Ultima volta in background: {when}, {count, plural, one{1 brano completato} other{{count} brani completati}}'**
   String backgroundEnrichLast(String when, int count);
 
   /// No description provided for @logChipBackground.

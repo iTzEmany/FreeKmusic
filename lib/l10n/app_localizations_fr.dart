@@ -13696,10 +13696,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backgroundEnrichHint =>
-      'Sans limites en charge, sur batterie jusqu\'à 50 %.';
+      'Sans limites en charge, sur batterie jusqu’à 50 %.';
 
   @override
-  String get backgroundEnrichNever => 'Dernière fois en arrière-plan : jamais';
+  String get backgroundEnrichNever => 'Dernière fois en arrière-plan : jamais';
 
   @override
   String backgroundEnrichLast(String when, int count) {
@@ -13708,8 +13708,9 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count titres complétés',
       one: '1 titre complété',
+      zero: '0 titre complété',
     );
-    return 'Dernière fois en arrière-plan : $when · $_temp0';
+    return 'Dernière fois en arrière-plan : $when, $_temp0';
   }
 
   @override

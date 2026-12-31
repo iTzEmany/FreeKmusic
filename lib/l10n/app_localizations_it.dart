@@ -13460,7 +13460,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$count brani completati',
       one: '1 brano completato',
     );
-    return 'Ultima volta in background: $when · $_temp0';
+    return 'Ultima volta in background: $when, $_temp0';
   }
 
   @override

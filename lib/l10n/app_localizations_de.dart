@@ -13521,7 +13521,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Titel ergänzt',
       one: '1 Titel ergänzt',
     );
-    return 'Zuletzt im Hintergrund: $when · $_temp0';
+    return 'Zuletzt im Hintergrund: $when, $_temp0';
   }
 
   @override
