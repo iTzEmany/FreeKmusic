@@ -66,6 +66,9 @@ class GenrePickRepository {
         ..where((l) => l.source.equals(GenreSource.file.index) & l.label.equals('') & l.scopeKey.like('t:%')))
       .go();
 
+  /// «Ricontrolla i generi»: every mark goes (songs, albums, artists); the labels stay until replaced.
+  Future<void> reaskAll() => (_db.delete(_db.genreLabels)..where((l) => l.label.equals(''))).go();
+
   /// Their title, artist or album changed: what was found online for the old ones goes, with the marks that
   /// said it was asked, so the next pass asks again. A choice made by hand stays.
   Future<void> forgetSongs(List<int> ids) async {
@@ -110,7 +113,7 @@ class GenrePickRepository {
     final ids = [for (final r in stale) r.read<int>('id')];
     final rows = await _db
         .customSelect(
-          'SELECT t.id, t.genre, t.artist, t.album, t.album_artist, t.album_key, t.user_edited, '
+          'SELECT t.id, t.genre, t.artist, t.album, t.album_artist, t.album_key, '
           'p.source, p.genre AS pg, p.style AS ps FROM tracks t LEFT JOIN genre_picks p ON p.track_id = t.id '
           'WHERE t.id IN (${List.filled(ids.length, '?').join(',')})',
           variables: [for (final id in ids) Variable<int>(id)],
@@ -174,7 +177,7 @@ class GenrePickRepository {
           ...?online[trackScope(id)],
           if (ownAlbum) ...?online[albumScope(r.read<String>('album_key'))],
           if (!_variousArtists.contains(artist)) ...?byArtist?.where((l) => l.name.isNotEmpty),
-        ], handEdited: r.read<bool>('user_edited'));
+        ]);
         genre = pick.genre;
         style = pick.style;
         source = (pick.label?.source ?? GenreSource.file) == GenreSource.file ? 0 : 1;
@@ -200,10 +203,18 @@ class GenrePickRepository {
   }
 
   /// Replaces the labels [source] gave for [scopeKey] ([trackScope], [albumScope], [artistScope]) and marks
-  /// the songs they speak of; [refresh] then computes them.
+  /// the songs they speak of; [refresh] then computes them. Only a mark (label '': asked, nothing found) never
+  /// takes away the labels already there.
   Future<void> saveLabels(String scopeKey, GenreSource source, Map<String, int> labels) => _db.transaction(() async {
+    final old = _db.select(_db.genreLabels)
+      ..where((l) => l.scopeKey.equals(scopeKey) & l.source.equals(source.index) & l.label.equals('').not())
+      ..limit(1);
+    final kept = labels.length == 1 && labels.containsKey('') && (await old.get()).isNotEmpty;
+    // Labels kept: the artist was found before, so the mark must not say «no artist of that name».
+    if (kept) labels = {'': -labels['']!.abs()};
     await (_db.delete(_db.genreLabels)
-          ..where((l) => l.scopeKey.equals(scopeKey) & l.source.equals(source.index)))
+          ..where((l) => l.scopeKey.equals(scopeKey) & l.source.equals(source.index) &
+              (kept ? l.label.equals('') : const Constant(true))))
         .go();
     await _db.batch(
       (b) => b.insertAll(_db.genreLabels, [

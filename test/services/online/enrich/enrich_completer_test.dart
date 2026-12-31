@@ -141,6 +141,65 @@ void main() {
     nowMs: () => clock,
   );
 
+  group('order (D-1551)', () {
+    EnrichCompleter ordered(EnrichRig g, {void Function(int)? save, void Function(int)? saveCurio, void Function(bool)? onPass}) =>
+        EnrichCompleter(
+          engine: g.engine,
+          repo: g.credits,
+          parts: () => {EnrichPart.lyrics, EnrichPart.curio, EnrichPart.genres},
+          waitIdle: () async {},
+          saveMark: save,
+          saveCurioMark: saveCurio,
+          onGenres: (p) => onPass?.call(p != null),
+          nowMs: () => clock,
+        );
+
+    test('lyrics, then genres, then the curiosities, each round with its own bookmark', () async {
+      final g = EnrichRig(genres: true);
+      addTearDown(g.dispose);
+      final ids = [for (var n = 0; n < 3; n++) await g.add(path: '/o$n.mp3')];
+      final atGenres = <(int, int)>[];
+      final marks = <int>[], curioMarks = <int>[];
+      final round = await ordered(
+        g,
+        save: marks.add,
+        saveCurio: curioMarks.add,
+        onPass: (on) {
+          if (on && atGenres.isEmpty) atGenres.add((g.chain.calls, g.finder.calls));
+        },
+      ).run();
+      expect(atGenres, [(3, 0)]);
+      expect(g.finder.calls, 3);
+      expect([marks, curioMarks], [
+        [ids.last],
+        [ids.last],
+      ]);
+      expect(round.updated.keys, containsAll([EnrichPart.lyrics, EnrichPart.curio]));
+    });
+
+    test('a main round that ended without an answer does not skip the genres', () async {
+      final g = EnrichRig(genres: true);
+      addTearDown(g.dispose);
+      await g.add();
+      g.chain.failed = true;
+      var passed = false;
+      await ordered(g, onPass: (on) => passed = passed || on).run();
+      expect(passed, isTrue);
+      expect(g.web.count('musicbrainz'), greaterThan(0));
+    });
+
+    test('cancelled: no genre pass and no curiosities', () async {
+      final g = EnrichRig(genres: true);
+      addTearDown(g.dispose);
+      await g.add();
+      var passed = false;
+      final c = ordered(g, onPass: (on) => passed = passed || on);
+      g.chain.during = () async => c.cancel();
+      await c.run();
+      expect((passed, g.finder.calls), (false, 0));
+    });
+  });
+
   group('run', () {
     test('a restarted completer carries on from the second track', () async {
       final ids = [for (var n = 0; n < 3; n++) await track()];
@@ -230,7 +289,7 @@ void main() {
       expect(progress, [(10, 25), (20, 25), (25, 25)]);
     });
 
-    test('25 tracks with cover and curiosities: still 3 writes', () async {
+    test('25 tracks with cover and curiosities: 3 writes per round, two rounds (D-1551)', () async {
       final ids = [for (var n = 0; n < 25; n++) await track()];
       var writes = 0;
       final sub = r.db
@@ -242,7 +301,7 @@ void main() {
       await pumpEventQueue();
       await sub.cancel();
       expect(round.updated[EnrichPart.curio], ids);
-      expect(writes, 3);
+      expect(writes, 6);
       expect(r.web.bytes, 1); // one cover for the 25 of the album
       for (final t in await r.db.select(r.db.tracks).get()) {
         expect([t.hasCover, t.curiosities != null], [true, true]);

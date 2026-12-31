@@ -17,21 +17,24 @@ Nella pagina del genere apri i tre puntini. Per uno stile, sceglilo prima e poi 
 - **Separa …**: annulla un'unione.
 
 ## Correggere il genere di un brano
-Menu del brano → **Genere** (su più brani: selezionali, poi «Azioni»). Scegli genere e stile, o **Nuovo stile**, e salva. La tua scelta vince sulle ricerche e resta anche nei backup. **Torna alla scelta automatica** la toglie.
+Menu del brano → **Genere** (su più brani: selezionali, poi «Azioni»). Scegli genere e stile, o **Nuovo stile**, e salva. La tua scelta vince sulle ricerche e resta anche nei backup. **Torna alla scelta automatica** la toglie. Vale come scelta tua anche un genere conosciuto scritto nel campo «Genere» di «Modifica i dati del brano»; modificare il titolo o altri campi non blocca più il genere.
 
 ## Da dove arrivano i generi
 Dal genere scritto nel file, da Apple e Deezer e da **MusicBrainz** (sempre). Con una chiave personale anche da **Discogs**, con stili più precisi album per album e le curiosità sugli album. «Pop» e «Musica italiana» da soli sono troppo vaghi: se si trova qualcosa di più preciso, vince quello.
 
 ### La chiave Discogs (facoltativa e gratuita)
 1. Crea un account su [discogs.com](https://www.discogs.com) ed entra.
-2. Nell'app: **Impostazioni → Online e download → Altre opzioni → Fonti dei generi → Apri la pagina di Discogs** (è Settings → Developers del tuo account).
+2. Nell'app: **Impostazioni → Online e download → Fonti dei generi → Apri la pagina di Discogs** (è Settings → Developers del tuo account).
 3. Sulla pagina di Discogs premi **Generate new token** e copia la chiave.
 4. Torna nell'app, incollala nel campo e premi **Prova la chiave**.
 
 **La chiave è tua: non mandarla a nessuno**, neanche in una segnalazione, in chat o in una schermata. Resta solo su questo dispositivo: non entra nel backup, nella sincronizzazione, nel Registro o nella diagnostica. Se Discogs la rifiuta non viene salvata: copiala di nuovo per intero; **Rimuovi** la cancella.
 
 ## La ricerca online
-Lavora da sola in secondo piano (con «Completa da solo i brani nuovi», acceso di serie, o con «Completa i dati di tutti i brani»), dopo il resto del completamento, e rispetta le stesse regole sui dati mobili. Mentre lavora la pagina Generi lo dice («Sto cercando generi più precisi, N di M»). Se MusicBrainz è occupato si ferma 5 minuti e riprova. Con una libreria grande **può durare ore**: puoi continuare ad ascoltare, e se chiudi l'app riprende da dove era.
+Lavora da sola in secondo piano (con «Completa da solo i brani nuovi», acceso di serie, o con «Completa i dati di tutti i brani»), dopo dati, testi e crediti e prima delle curiosità, e rispetta le stesse regole sui dati mobili. Mentre lavora la pagina Generi lo dice («Sto cercando generi più precisi, N di M»). Se MusicBrainz o Discogs è occupato la ricerca va avanti con l'altro e torna sui brani mancanti dopo qualche minuto. Con una libreria grande **può durare ore**: puoi continuare ad ascoltare, e se chiudi l'app riprende da dove era.
+
+### Ricontrolla i generi
+In **Impostazioni → Online e download → Fonti dei generi**, **Ricontrolla i generi** chiede di nuovo a MusicBrainz e Discogs (con o senza chiave) per tutti i brani. I generi già trovati restano finché non arrivano quelli nuovi, e le tue scelte non si toccano. Sotto il pulsante vedi l'avanzamento, o perché la ricerca sta aspettando (per esempio completamento automatico spento, nessuna rete, Jam aperta).
 
 ## Daylist
 Il nome della Daylist usa i generi che vedi qui (con le tue rinomine e unioni): fino a tre, i più presenti prima; se uno stile è almeno i due terzi dei brani del suo genere, compare lo stile al posto del genere. In **Impostazioni → Daylist** i generi da preferire o evitare di una fascia si aprono genere per genere sugli stili. Senza generi preferiti la fascia prende tutti quelli non evitati.

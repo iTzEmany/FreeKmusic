@@ -21,6 +21,8 @@ class EnrichCompleter {
     this.onWaiting,
     this.loadMark,
     this.saveMark,
+    this.loadCurioMark,
+    this.saveCurioMark,
     this.recogQuery,
     this.recogNeeds,
     this.yieldPass,
@@ -29,6 +31,7 @@ class EnrichCompleter {
     this.passDone,
     this.markPassDone,
     this.onGenres,
+    this.onGenrePass,
     int Function()? nowMs,
   }) : _nowMs = nowMs ?? _clock;
 
@@ -54,6 +57,10 @@ class EnrichCompleter {
   final int Function()? loadMark;
   final void Function(int id)? saveMark;
 
+  /// The same for the curiosities round (D-1551): two rounds never share a bookmark.
+  final int Function()? loadCurioMark;
+  final void Function(int id)? saveCurioMark;
+
   /// The one-off recognition re-pass (R-176), run after a clean round; without
   /// [recogQuery] there is none. [passDone] says it already ran for this
   /// `kRecogVersion`; [markPassDone] is called when it went through every track.
@@ -62,7 +69,7 @@ class EnrichCompleter {
   /// `needsRecognition` of one track of the pass.
   final Future<bool> Function(int id)? recogNeeds;
 
-  /// True when something else wants the runner (a new start arrived): the re-pass and the genre pass stop, their place stays.
+  /// True when something else wants the runner (a new start arrived): the re-pass and the genre pass stop, their place stays (the curiosities round too).
   final bool Function()? yieldPass;
   final int Function()? loadPassAfter;
   final void Function(int id)? savePassAfter;
@@ -71,13 +78,17 @@ class EnrichCompleter {
 
   /// Progress of the genre pass; null when it ends.
   final void Function(({int done, int total})? progress)? onGenres;
+  /// The genre pass just ended, with the curiosities still to come.
+  final Future<void> Function(EnrichRound pass)? onGenrePass;
   final int Function() _nowMs;
 
   /// The genre pass of the last [run]; null when none ran. [EnrichRound.limited]: a source rests.
   EnrichRound? genrePass;
 
-  /// The parts of the main round and of the re-pass: the genres have a pass and an order of their own.
+  /// The parts of the re-pass and of the progress line: the genres have a pass and an order of their own.
   Set<EnrichPart> _mainParts() => parts().difference(const {EnrichPart.genres});
+  Set<EnrichPart> _firstParts() => parts().difference(const {EnrichPart.genres, EnrichPart.curio});
+  Set<EnrichPart> _curioParts() => parts().intersection(const {EnrichPart.curio});
 
   /// The re-pass that followed the last [run]; null when none ran.
   EnrichRound? pass;
@@ -95,7 +106,19 @@ class EnrichCompleter {
 
   /// The request in flight is aborted (that track is not tried, the bookmark
   /// stays before it), no track is started, and a wait for the user ends at once.
-  void cancel() => _runner?.cancel();
+  void cancel() {
+    _cancelled = true;
+    _runner?.cancel();
+  }
+
+  var _cancelled = false;
+
+  /// A [cancel] between two rounds reaches the next one too.
+  EnrichRunner _use(EnrichRunner r) {
+    _runner = r;
+    if (_cancelled) r.cancel();
+    return r;
+  }
 
   /// One run until nothing is due, [cancel] or an error, then the re-pass if
   /// it is due. Called during a run it joins it: the same future comes back.
@@ -108,7 +131,8 @@ class EnrichCompleter {
     });
   }
 
-  EnrichRunner _newRunner(EnrichIds ids, {bool progress = true, Set<EnrichPart> Function()? only}) => _runner = EnrichRunner(
+  EnrichRunner _newRunner(EnrichIds ids, {bool progress = true, Set<EnrichPart> Function()? only, bool Function()? yielding}) => _use(EnrichRunner(
+    yielding: yielding,
     engine: engine,
     ids: ids,
     parts: only ?? _mainParts,
@@ -116,14 +140,28 @@ class EnrichCompleter {
     onProgress: progress ? onProgress : null,
     onWaiting: onWaiting,
     nowMs: _nowMs,
-  );
+  ));
 
+  /// Main round (no curiosities, no genres), genre pass, curiosities round, re-pass (D-1551): the genres are
+  /// quick to ask and were starved behind thousands of curiosities. Credits stay first: their recording id
+  /// serves the genre part.
   Future<EnrichRound> _go() async {
     genrePass = null;
-    final (round, stopped) = await _main();
-    if (!stopped && !passInterrupted && engine.genres != null && parts().contains(EnrichPart.genres)) {
-      await _genres();
+    pass = null;
+    passInterrupted = false;
+    _cancelled = false;
+    MarkCursor cursor(int Function()? load, void Function(int)? save) =>
+        MarkCursor(repo, load: load, save: save, counted: _mainParts);
+    final round = await _newRunner(cursor(loadMark, saveMark), only: _firstParts).run();
+    if (!_cancelled && engine.genres != null && parts().contains(EnrichPart.genres)) await _genres();
+    if (_cancelled || passInterrupted) return round;
+    if (_curioParts().isNotEmpty) {
+      // Gives way to a new start (new songs, «Ricontrolla», the genre retry): the next run goes through the
+      // genres first, then carries the curiosities on from their bookmark.
+      round.add(await _newRunner(cursor(loadCurioMark, saveCurioMark), only: _curioParts, yielding: yieldPass).run());
     }
+    final clean = !(round.failed || round.allRefused || round.limited || round.endedSilent || _cancelled);
+    if (clean && passDue) await _recogPass();
     return round;
   }
 
@@ -133,7 +171,7 @@ class EnrichCompleter {
     Future<void> report() async => onGenres?.call(await ids.progress(only(), DateTime.fromMillisecondsSinceEpoch(_nowMs())));
     if ((await repo.dueGenreIds(const {}, limit: 1)).isEmpty) return;
     await report();
-    final runner = EnrichRunner(
+    final runner = _use(EnrichRunner(
       engine: engine,
       ids: ids,
       parts: only,
@@ -141,25 +179,17 @@ class EnrichCompleter {
       onWaiting: onWaiting,
       onProgress: (d, t) => onGenres?.call((done: d, total: t)),
       nowMs: _nowMs,
-    );
-    _runner = runner;
+    ));
     try {
       genrePass = await runner.run();
       if (ids.interrupted) passInterrupted = true;
     } finally {
       onGenres?.call(null);
     }
+    await onGenrePass?.call(genrePass!);
   }
 
-  /// The main round and the re-pass; `stopped`: cancelled or offline, nothing more to try now.
-  Future<(EnrichRound, bool)> _main() async {
-    pass = null;
-    passInterrupted = false;
-    final first = _newRunner(MarkCursor(repo, load: loadMark, save: saveMark));
-    final round = await first.run();
-    final clean = !(round.failed || round.allRefused || round.limited || round.endedSilent || first.cancelled);
-    final stopped = first.cancelled || round.endedSilent || round.noAnswer;
-    if (!clean || !passDue) return (round, stopped);
+  Future<void> _recogPass() async {
     final ids = RecogPassIds(
       recogQuery!,
       recogNeeds ?? (_) async => true,
@@ -177,6 +207,5 @@ class EnrichCompleter {
       savePassAfter?.call(0); // the next version starts from the first track
       markPassDone?.call();
     }
-    return (round, runner.cancelled || r.endedSilent);
   }
 }

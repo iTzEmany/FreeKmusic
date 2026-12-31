@@ -17,7 +17,12 @@ typedef GenreSave = ({String scope, GenreSource source, Map<String, int> labels}
 /// What the genre part gathered for one track: written by the commit, also when a source did not answer.
 class GenreGather {
   final saves = <GenreSave>[];
-  bool found = false, failed = false, limited = false;
+  /// [failed]: not done, asked again later. [limited]: no source can be asked now. [broken]: a request went wrong.
+  bool found = false, failed = false, limited = false, broken = false;
+
+  /// The sources left alone or refused for this track.
+  final resting = <String>{};
+  bool get rested => resting.isNotEmpty;
 
   /// Something was left out because it failed a little while ago.
   bool waiting = false;
@@ -25,6 +30,10 @@ class GenreGather {
 
 class _Waiting implements Exception {
   const _Waiting();
+}
+
+class _Down implements Exception {
+  const _Down();
 }
 
 /// The `genres` part (phase 273.3): MusicBrainz labels of recording, album and artist, and with the user's key
@@ -55,8 +64,27 @@ class GenreEnricher {
   static const downAfter = 3;
   final _failedAt = <String, int>{};
   final _inARow = <String, int>{};
+  final _downUntil = <String, int>{};
+
+  /// «Ricontrolla i generi»: nothing remembered from before.
+  void forget() {
+    _albums.clear();
+    _failedAt.clear();
+    _inARow.clear();
+    _downUntil.clear();
+  }
+
+  bool _down(String source) {
+    final until = _downUntil[source];
+    if (until == null) return false;
+    if (_nowMs() < until) return true;
+    _downUntil.remove(source);
+    _inARow.remove(source);
+    return false;
+  }
 
   Future<T> _request<T>(String source, String what, Future<T> Function() ask) async {
+    if (_down(source)) throw const _Down();
     final key = '$source $what';
     final at = _failedAt[key];
     if (at != null && _nowMs() - at < failedRest.inMilliseconds) throw const _Waiting();
@@ -71,7 +99,9 @@ class GenreEnricher {
           e is! DiscogsKeyRefused &&
           !(e is DioException && CancelToken.isCancel(e))) {
         _failedAt[key] = _nowMs();
-        _inARow.update(source, (n) => n + 1, ifAbsent: () => 1);
+        if (_inARow.update(source, (n) => n + 1, ifAbsent: () => 1) >= downAfter) {
+          _downUntil[source] = _nowMs() + failedRest.inMilliseconds;
+        }
       }
       rethrow;
     }
@@ -167,7 +197,12 @@ class GenreEnricher {
         discogsLost = true; // not done; a next run goes without Discogs
       }
     });
-    if (discogsLost) g.failed = true;
+    if (discogsLost) g.failed = g.broken = true;
+    // The pass ends only when no source is left to ask.
+    if (g.rested) {
+      g.limited = (g.resting.contains('musicbrainz') || musicBrainz.resting || _down('musicbrainz')) &&
+          (g.resting.contains('discogs') || !await discogs.usable || discogs.resting || _down('discogs'));
+    }
     if (!g.failed && !g.limited && !g.waiting) g.saves.add((scope: song, source: GenreSource.file, labels: marked(const {})));
     return g;
   }
@@ -177,12 +212,17 @@ class GenreEnricher {
       await body();
     } on MusicBrainzUnavailable catch (e) {
       AppLog.w('genres: $what resting', e);
-      g.failed = g.limited = true;
+      g.failed = true;
+      g.resting.add(what);
+    } on _Down {
+      g.failed = true;
+      g.resting.add(what);
     } on _Waiting {
       g.waiting = true;
     } on RateLimitedException catch (e) {
       AppLog.w('genres: $what refused', e);
-      g.failed = g.limited = true;
+      g.failed = true;
+      g.resting.add(what);
     } on Object catch (e, st) {
       if (e is DioException && CancelToken.isCancel(e)) rethrow;
       if (e is Error) {
@@ -190,8 +230,8 @@ class GenreEnricher {
       } else {
         AppLog.w('genres: $what failed', e, st);
       }
-      g.failed = true;
-      if ((_inARow[what] ?? 0) >= downAfter) g.limited = true;
+      g.failed = g.broken = true;
+      if (_down(what)) g.resting.add(what);
     }
   }
 }

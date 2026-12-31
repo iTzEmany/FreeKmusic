@@ -38,6 +38,25 @@ class EnrichRound {
   /// Tracks recognised in this run, by `RecogSource.name`.
   final Map<String, int> sources = {};
 
+  /// Folds [o] in: two rounds that make one line of the Registro.
+  void add(EnrichRound o) {
+    worked += o.worked;
+    processed += o.processed;
+    failed |= o.failed;
+    noAnswer |= o.noAnswer;
+    limited |= o.limited;
+    allRefused |= o.allRefused;
+    endedSilent |= o.endedSilent;
+    for (final (into, from) in [(updated, o.updated), (none, o.none)]) {
+      for (final e in from.entries) {
+        (into[e.key] ??= []).addAll(e.value);
+      }
+    }
+    for (final e in o.sources.entries) {
+      sources.update(e.key, (n) => n + e.value, ifAbsent: () => e.value);
+    }
+  }
+
   static Set<int> _tracks(Map<EnrichPart, List<int>> m) => {for (final l in m.values) ...l};
 
   /// Distinct tracks that got something.
@@ -110,12 +129,15 @@ class FixedIds implements EnrichIds {
 /// once from the start up to the bookmark. One cursor per run: it loads,
 /// advances and saves the bookmark, nobody else.
 class MarkCursor implements EnrichIds {
-  MarkCursor(this.repo, {int Function()? load, this.save})
+  MarkCursor(this.repo, {int Function()? load, this.save, this.counted})
     : _start = load?.call() ?? 0 {
     _after = _saved = _start;
   }
 
   final CreditsRepository repo;
+
+  /// The parts the progress line counts, when they are more than the round's own.
+  final Set<EnrichPart> Function()? counted;
 
   /// Called with the bookmark, once per block. Without it every run starts
   /// from the first track.
@@ -177,7 +199,7 @@ class MarkCursor implements EnrichIds {
     Set<EnrichPart> parts,
     DateTime now,
   ) async {
-    final c = await repo.enrichCounts(parts, now);
+    final c = await repo.enrichCounts(counted?.call() ?? parts, now);
     return (done: c.complete, total: c.total);
   }
 }
@@ -319,6 +341,7 @@ class EnrichRunner {
     this.mode = AskMode.due,
     this.onProgress,
     this.onWaiting,
+    this.yielding,
     int Function()? nowMs,
   }) : _nowMs = nowMs ?? _clock;
 
@@ -343,6 +366,9 @@ class EnrichRunner {
 
   /// True while the run waits for the user to leave the app alone; false when it stops waiting.
   final void Function(bool waiting)? onWaiting;
+
+  /// True when other work must go first: no further track is started.
+  final bool Function()? yielding;
   final int Function() _nowMs;
 
   bool _cancelled = false;
@@ -399,9 +425,10 @@ class EnrichRunner {
     var exhausted = false, skipped = false; // skipped: a track of the chunk was left unvisited
     var stuck = 0; // tracks in a row that asked a source and got no answer (offline); one that asked nothing doesn't count
     Set<EnrichPart> switchedOn() => wanted = parts().difference(refused);
+    bool stop() => _cancelled || (yielding?.call() ?? false);
     try {
       try {
-        while (!_cancelled && stuck < _maxStuck && switchedOn().isNotEmpty) {
+        while (!stop() && stuck < _maxStuck && switchedOn().isNotEmpty) {
           final chunk = await ids.chunk(
             wanted,
             mode,
@@ -413,10 +440,10 @@ class EnrichRunner {
             break;
           }
           for (final id in chunk) {
-            if (_cancelled) break;
+            if (stop()) break;
             if (mode == AskMode.due) await _idle(block, round);
             await engine.limiter.wait();
-            if (_cancelled) break;
+            if (stop()) break;
             // The switches may have changed since the chunk was read.
             if (switchedOn().isEmpty) {
               skipped = true;
@@ -439,7 +466,8 @@ class EnrichRunner {
                 for (final e in g.out.entries)
                   if (e.value == PartOutcome.limited && !(lyricsRest && (e.key == EnrichPart.lyrics || e.key == EnrichPart.synced))) e.key,
               ];
-              if (limited.isNotEmpty) round.limited = true;
+              // One genre source resting is told, but the part stays on for the other (GenreGather.limited).
+              if (limited.isNotEmpty || (g.genres?.rested ?? false)) round.limited = true;
               refused.addAll(limited);
               round.processed++;
             } on Object catch (e, st) {

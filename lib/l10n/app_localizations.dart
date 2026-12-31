@@ -18742,6 +18742,48 @@ abstract class AppLocalizations {
   /// **'Natale'**
   String get genreStyleChristmas;
 
+  /// No description provided for @genreRecheck.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricontrolla i generi'**
+  String get genreRecheck;
+
+  /// No description provided for @genreRecheckHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiede di nuovo a MusicBrainz e Discogs per tutti i brani; le tue scelte restano.'**
+  String get genreRecheckHelp;
+
+  /// No description provided for @genreWaitOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Il completamento automatico è spento'**
+  String get genreWaitOff;
+
+  /// No description provided for @genreWaitOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna rete'**
+  String get genreWaitOffline;
+
+  /// No description provided for @genreWaitIdle.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetto che tu lasci stare l’app per un momento'**
+  String get genreWaitIdle;
+
+  /// No description provided for @genreWaitOtherFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima completo gli altri dati'**
+  String get genreWaitOtherFirst;
+
+  /// No description provided for @genreWaitResting.
+  ///
+  /// In it, this message translates to:
+  /// **'Una fonte si sta riposando, riprovo tra qualche minuto'**
+  String get genreWaitResting;
+
   /// No description provided for @genreSourcesTitle.
   ///
   /// In it, this message translates to:

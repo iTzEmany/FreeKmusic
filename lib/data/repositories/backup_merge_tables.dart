@@ -46,7 +46,6 @@ Future<TablesMergeReport> mergeBackupTables(
   TrackResolver resolver, {
   Directory? coversDir,
   BackupDbData? read,
-  Set<int> typedGenres = const {},
 }) async {
   // Synchronous sqlite I/O: off the UI isolate. The data is plain maps and TrackRefs.
   final data = read ?? await readBackupDbOffThread(backupDb);
@@ -56,7 +55,7 @@ Future<TablesMergeReport> mergeBackupTables(
   // «Unisci» asks for the data back: listens removed here come back and lose their mark. Only here: a sync, which
   // goes through [mergeTablesData] too, never drops one.
   return db.transaction(() async {
-    final report = await mergeTablesData(db, data, resolver, covers: covers, typedGenres: typedGenres);
+    final report = await mergeTablesData(db, data, resolver, covers: covers);
     for (final chunk in chunked([for (final at in report.playsHere) '$at'])) {
       await (db.delete(db.syncTombstones)..where((t) => t.kind.equals(TombstoneKind.play) & t.key.isIn(chunk))).go();
     }
@@ -71,7 +70,6 @@ Future<TablesMergeReport> mergeTablesData(
   BackupDbData data,
   TrackResolver resolver, {
   Set<String> covers = const {},
-  Set<int> typedGenres = const {},
 }) async {
   final report = TablesMergeReport()..backupDbUnreadable = data.unreadable;
   final repo = StreamRowRepository(db);
@@ -95,7 +93,7 @@ Future<TablesMergeReport> mergeTablesData(
     await _podcasts(db, data, tracks, report);
     await _episodeHearts(db, data, report);
     await _covers(db, data, tracks, covers, report);
-    await _genres(db, data, tracks, typedGenres);
+    await _genres(db, data, tracks);
     return report;
   });
 }
@@ -128,23 +126,13 @@ Future<void> _plays(AppDatabase db, BackupDbData data, Map<int, int> tracks, Tab
   report.playsAdded += rows.length;
 }
 
-/// Songs whose genre was typed by hand (a bare «Pop» does not count, as in `pickGenre`). Read before a merge
-/// writes the backup's edits.
-Future<Set<int>> songsWithTypedGenre(AppDatabase db) async => {
-  for (final r in await db
-      .customSelect("SELECT id FROM tracks WHERE user_edited = 1 AND lower(trim(genre)) NOT IN ('', 'pop')")
-      .get())
-    r.read<int>('id'),
-};
-
 /// The genres chosen by hand, the renames and the merges (phase 273), with the user's own styles inside them.
 /// What is chosen here wins; only what the backup has and this library does not is taken.
-Future<void> _genres(AppDatabase db, BackupDbData data, Map<int, int> tracks, Set<int> typed) async {
+Future<void> _genres(AppDatabase db, BackupDbData data, Map<int, int> tracks) async {
   // Ids come from a file: one whose big genre is not in the table would make a tile of its own.
   bool known(Object? id) => id is String && kBigGenres.containsKey(genreOfStyle(id));
   final repo = GenrePickRepository(db);
   final here = {
-    ...typed,
     for (final p in await (db.select(db.genrePicks)..where((p) => p.source.equals(GenrePickRepository.byHandSource))).get())
       p.trackId,
   };
