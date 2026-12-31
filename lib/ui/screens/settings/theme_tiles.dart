@@ -115,7 +115,7 @@ class _ThemeChoiceTileState extends ConsumerState<ThemeChoiceTile> {
                   _gap(ThemeSwatch(
                     key: const ValueKey('theme-wallpaper'),
                     label: l.themeWallpaper,
-                    colors: wallpaper.colors ?? CcColors.notte,
+                    colors: wallpaper.colors ?? buildPalette(AppThemeId.notte, CcAccent.viola),
                     selected: isWallpaper,
                     onTap: () => _select(ref, kWallpaperTheme),
                   )),
