@@ -7925,5 +7925,7 @@
   "backgroundEnrichNever": "Última vez em segundo plano: nunca",
   "backgroundEnrichLast": "Última vez em segundo plano: {when}, {count, plural, =0{0 músicas completadas} one{1 música completada} other{{count} músicas completadas}}",
   "logChipBackground": "App em segundo plano",
-  "settingsKwO26": "segundo plano ecrã desligado carregar bateria notificação"
+  "settingsKwO26": "segundo plano ecrã desligado carregar bateria notificação",
+  "themeWallpaper": "Papel de parede do PC",
+  "themeWallpaperHint": "Segue as cores do papel de parede do computador"
 }

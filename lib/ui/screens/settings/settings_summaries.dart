@@ -19,6 +19,7 @@ import '../../../providers/share_providers.dart';
 import '../../../providers/custom_themes_providers.dart';
 import '../../../core/audio/audio_prefs.dart' show TransitionMode;
 import '../../theme/app_theme.dart';
+import '../../theme/theme_providers.dart' show wallpaperSelectedProvider;
 import 'accent_picker.dart';
 import 'download_settings_tiles.dart';
 import 'settings_pages.dart';
@@ -34,8 +35,9 @@ String settingsSummary(BuildContext context, WidgetRef ref, SettingsPage p) {
       final custom = customId == null
           ? null
           : ref.watch(customThemesProvider).byId(customId);
+      final wallpaper = ref.watch(wallpaperSelectedProvider);
       final theme =
-          custom?.name ??
+          (wallpaper ? l.themeWallpaper : custom?.name) ??
           switch (s.theme == kSystemTheme ? null : appThemeIdFromName(s.theme)) {
             null => l.themeSystem,
             AppThemeId.notte => l.themeNotte,
@@ -45,7 +47,7 @@ String settingsSummary(BuildContext context, WidgetRef ref, SettingsPage p) {
       final size = s.fontScale < 1 ? l.textSmall : (s.fontScale > 1 ? l.textLarge : l.textNormal);
       return [
         theme,
-        accentLabel(l, accentFromName(s.accent)),
+        if (!wallpaper) accentLabel(l, accentFromName(s.accent)),
         l.summaryTextSize(size.toLowerCase()),
       ].join(', ');
     case SettingsPage.playback:

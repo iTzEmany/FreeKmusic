@@ -13501,4 +13501,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsKwO26 =>
       'segundo plano pantalla apagada carga batería notificación';
+
+  @override
+  String get themeWallpaper => 'Fondo del PC';
+
+  @override
+  String get themeWallpaperHint =>
+      'Sigue los colores del fondo de pantalla del ordenador';
 }

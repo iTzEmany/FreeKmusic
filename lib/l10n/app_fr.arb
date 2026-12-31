@@ -7925,5 +7925,7 @@
   "backgroundEnrichNever": "Dernière fois en arrière-plan : jamais",
   "backgroundEnrichLast": "Dernière fois en arrière-plan : {when}, {count, plural, =0{0 titre complété} one{1 titre complété} other{{count} titres complétés}}",
   "logChipBackground": "Appli en arrière-plan",
-  "settingsKwO26": "arrière-plan écran éteint charge batterie notification"
+  "settingsKwO26": "arrière-plan écran éteint charge batterie notification",
+  "themeWallpaper": "Fond d’écran du PC",
+  "themeWallpaperHint": "Suit les couleurs du fond d’écran de l’ordinateur"
 }

@@ -395,6 +395,14 @@ void main() {
     expect(applySettings(custom, const [SettingChange('theme', null, 'oled')]).theme, 'custom:abc');
   });
 
+  test('«Sfondo del PC» stays too, and another device never takes it', () {
+    const mine = AppSettings(theme: 'wallpaper');
+    expect(syncedSettings(mine).containsKey('theme'), isFalse);
+    expect(planSettings(syncedSettings(mine), {'theme': 'oled'}), isEmpty);
+    expect(applySettings(mine, const [SettingChange('theme', null, 'oled')]).theme, 'wallpaper');
+    expect(parseSyncedSettings({'theme': 'wallpaper'}), isEmpty);
+  });
+
   group('thresholds: a received pair is applied whole or not at all', () {
     final local = syncedSettings(const AppSettings());
     const s = 'importSureThreshold', r = 'importReviewThreshold';

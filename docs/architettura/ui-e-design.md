@@ -23,8 +23,18 @@ Come è fatta la UI (`lib/ui/`): la shell con le schede e il dock, i token di de
 | `palette.dart` | `AppThemeId`, `CcAccent` (8 accenti), `contrastRatio`, `kSystemTheme`, `resolveThemeId` | Combinazioni tema × accento, con contrasto verificato. Il tema «Sistema» (`theme = 'system'`) si risolve in Chiaro o Notte viola secondo la luminosità di sistema, in tempo reale. |
 | `custom_theme.dart` | `CustomTheme`, `CustomThemes`, `ThemeBackground`, `hasLowContrastText` | Temi dell'utente: i colori cambiati e quelli che li seguono. L'avviso di contrasto non cambia mai i colori. |
 | `app_theme.dart` | `CcPageTransitionsBuilder`, `ccIconDensity` | `ThemeData`, transizioni di pagina, densità compatta su desktop. |
+| `core/theme/wallpaper_theme.dart`, `providers/wallpaper_theme_providers.dart` | `kWallpaperTheme`, `parseWallpaperTheme`, `wallpaperThemeProvider` | Tema «Sfondo del PC» (solo Linux, D-1558): vedi sotto. |
 | `theme_background.dart`, `colored_background.dart`, `background_painters.dart`, `cover_tint.dart` | `AppBackground`, `ColoredBackground`, `CoversBackground`, `coverPaletteProvider` | Sfondo scelto, disegno e animazione, tinta e colori presi dalla copertina. |
 | `lib/app.dart` | `AppTextScaler` | Scala del testo di sistema × scala dell'app. Ha `==` e `hashCode`. |
+
+#### «Sfondo del PC» (solo Linux, D-1558)
+`theme = 'wallpaper'`: i colori vengono da `$XDG_CONFIG_HOME/freekmusic/themes/wallpaper.json` (senza, `~/.config/…`), che scrivono gli script del desktop; l'app lo legge soltanto.
+
+```json
+{"v": 1, "base": "dark", "colors": {"bg": "#14140c", "accent": "#cdca75"}}
+```
+
+`v` vale 1, `base` è `dark` o `light`, `colors` usa i nomi di `CcToken` in `#rrggbb`; le chiavi sconosciute si ignorano; un colore mancante o non valido prende quello di Notte o Chiaro. Un file rotto, a metà, oltre 64 KB o cancellato lascia gli ultimi colori buoni (mai letti: Notte). Si sorveglia la cartella (la più vicina che esiste) con 300 ms di attesa, solo con il tema in uso o il selettore aperto; si rilegge anche quando la finestra riprende il focus e al risveglio del PC (logind). Con il tema in uso `main` lo legge prima del primo fotogramma (`readStartupWallpaper`, al più 500 ms), così l'app si apre con i colori del momento. Un `wallpaper.json` che è un collegamento simbolico si rilegge solo al focus o al risveglio (gli eventi del file di destinazione non arrivano): chi lo scrive deve scrivere il file vero in quella cartella. Se la cartella non si riesce a sorvegliare non si ritenta a tempo: ci riprova il focus o il risveglio. La voce del selettore c'è solo se il file esiste o è già scelta. La scelta non si sincronizza; il backup la porta, e dove il tema non esiste (Android, Windows, versioni fino alla 1.12) vale come Notte.
 
 ### Mattoni condivisi (`lib/ui/widgets/`)
 | Mattone | File | Quando usarlo |

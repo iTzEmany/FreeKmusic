@@ -30,6 +30,8 @@ import 'core/startup.dart';
 import 'core/permissions.dart' show hasAudioPermission;
 import 'core/platform.dart';
 import 'core/storage_volumes.dart' show effectiveLocation;
+import 'core/theme/wallpaper_theme.dart';
+import 'providers/wallpaper_theme_providers.dart';
 import 'data/db/app_database.dart';
 import 'data/repositories/library_queries.dart';
 import 'data/repositories/play_history_repository.dart';
@@ -378,8 +380,15 @@ Future<void> main(List<String> args) async {
 
   final ((systemName, systemModel), (streamCache, cacheVolume, cacheOpened), trayService) = await (lookupDeviceNames(), openStreamCache(), startWindowAndTray()).wait;
   if (kPerfProbe) PerfProbe.mark('deviceNameAndCache', sinceMain);
+  // «Sfondo del PC» (D-1558), Linux only: read before the first frame when in use, so no other theme shows.
+  final wallpaperFile = Platform.isLinux ? wallpaperThemeFile(Platform.environment) : null;
+  final wallpaper = await readStartupWallpaper(wallpaperFile, settingsStore.readSettings().theme);
+  final powerEvents = Platform.isLinux ? LogindPowerEvents() : null;
   container = ProviderContainer(
     overrides: [
+      wallpaperThemeFileProvider.overrideWithValue(wallpaperFile),
+      if (wallpaper != null) wallpaperThemeInitialProvider.overrideWithValue(wallpaper),
+      if (powerEvents != null) wallpaperWakeProvider.overrideWithValue(() => powerEvents.sleeping.where((asleep) => !asleep)),
       episodeLinksProvider.overrideWithValue(episodeLinks),
       sharedLinkOpenerProvider.overrideWithValue((c, r, s) => fireAndLog(handleSharedPage(c, r, s), 'open shared page')),
       trayAvailableProvider.overrideWithValue(trayService?.available ?? false),
@@ -422,9 +431,9 @@ Future<void> main(List<String> args) async {
     handler.languageChanged(code);
     trayService?.relabel(trayLabels(code));
   });
-  if (Platform.isLinux) {
+  if (powerEvents != null) {
     ResumeWatcher(
-      events: LogindPowerEvents(),
+      events: powerEvents,
       isPlaying: () => handler.playbackState.value.playing,
       reopen: handler.reopenCurrent,
       // A Jam guest is driven by the host; an online item needs the network first.

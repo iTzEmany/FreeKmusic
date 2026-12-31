@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../theme/theme_providers.dart' show wallpaperSelectedProvider;
 import '../../../theme/app_theme.dart';
 import '../../../../providers/custom_themes_providers.dart';
 import '../../../../providers/settings_providers.dart';
@@ -20,8 +21,9 @@ final appearanceEntries = [
     page: SettingsPage.appearance,
     section: SettingsSection.themeColors,
     title: (l) => l.settingsAccent,
-    // A custom theme in use brings its own accent.
+    // A custom or wallpaper theme in use brings its own accent.
     shown: (ref) {
+      if (ref.watch(wallpaperSelectedProvider)) return false;
       final id = customThemeIdOf(ref.watch(settingsProvider.select((s) => s.theme)));
       return id == null || ref.watch(customThemesProvider).byId(id) == null;
     },
