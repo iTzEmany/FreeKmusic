@@ -136,7 +136,7 @@ class JamTitleRow extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        MarqueeText(it?.title ?? l.jamNothingPlaying, style: theme.titleLarge),
+        MarqueeText(it?.title ?? l.jamNothingPlaying, style: theme.titleLarge, cycles: ref.watch(jamProvider.select((j) => j.jam?.playing ?? false)) ? null : 1),
         if (it != null) ...[
           ArtistLinks.names(jamArtists(it, ref), style: theme.bodyLarge?.copyWith(color: cc.textMuted)),
           Row(

@@ -175,6 +175,7 @@ class _TrackInfo extends ConsumerWidget {
     final cc = context.cc;
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
+    final playing = ref.watch(isPlayingProvider).value ?? false;
     final radio = radioOfTrack(ref, track);
     final fav = track.queueId.isOnline
         ? ref.watch(currentShadowRowProvider)
@@ -218,7 +219,7 @@ class _TrackInfo extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              MarqueeText(texts?.title ?? track.title, style: theme.bodyLarge),
+              MarqueeText(texts?.title ?? track.title, style: theme.bodyLarge, cycles: playing ? null : 1),
               if (listeningOn != null)
                 TextButton(
                   style: TextButton.styleFrom(
@@ -278,6 +279,7 @@ class _JamInfo extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context).textTheme;
     final cur = state.jam?.current;
+    final playing = state.jam?.playing ?? false;
     return InkWell(
       onTap: () => Navigator.of(
         context,
@@ -305,6 +307,7 @@ class _JamInfo extends StatelessWidget {
                 MarqueeText(
                   cur?.title ?? l.jamNothingPlaying,
                   style: theme.bodyLarge,
+                  cycles: playing ? null : 1,
                 ),
                 Row(
                   children: [

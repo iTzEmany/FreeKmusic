@@ -54,6 +54,7 @@ import 'ui/theme/app_theme.dart';
 import 'ui/theme/status_bar.dart';
 import 'ui/theme/tokens.dart' show CcTiming;
 import 'data/settings/json_file_store.dart' show desktopSettingsFile;
+import 'providers/player_streams.dart' show isPlayingProvider;
 import 'ui/widgets/show_msg.dart' show CcSnackContent;
 
 const _updateSnack = Duration(seconds: 8);
@@ -243,9 +244,14 @@ class CodecoreApp extends ConsumerWidget {
         ),
         child: ThemedStatusBar(
           colors: themeColors,
-          child: AppBackground(
-            colors: themeColors,
-            background: themeBackground,
+          child: Consumer(
+            builder: (_, ref, page) => AppBackground(
+              colors: themeColors,
+              background: themeBackground,
+              // Only an animated one asks the player: the others have nothing to hold.
+              drift: themeBackground.animated && (ref.watch(isPlayingProvider).value ?? false),
+              child: page!,
+            ),
             child: UserActivityScope(child: _withDrop(ref, child ?? const SizedBox.shrink())),
           ),
         ),

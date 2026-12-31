@@ -321,7 +321,7 @@ class _TitleRow extends ConsumerWidget {
             child: episode ? EpisodeHeading(track: track) : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                MarqueeText(track.title, style: theme.titleLarge),
+                MarqueeText(track.title, style: theme.titleLarge, cycles: ref.watch(isPlayingProvider).value ?? false ? null : 1),
                 ArtistLinks(track, style: theme.bodyLarge?.copyWith(color: cc.textMuted)),
               ],
             ),

@@ -13,8 +13,15 @@ class ActivityButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final n = ref.watch(activityProvider.select((a) => a.running.length));
-    // Only waiting or paused lines: a still ring, an endless one repaints at 120 fps for nothing.
-    final working = ref.watch(activityProvider.select((a) => a.running.any((i) => !i.waiting && !i.paused)));
+    // Never an endless ring (D-1560): work runs for hours and it would draw every frame all along.
+    // The mean of the fractions known, else a still quarter; it moves only when the work does.
+    final fraction = ref.watch(activityProvider.select((a) {
+      final known = [
+        for (final i in a.running)
+          if (!i.waiting && !i.paused) ?(i.progress ?? (i.total > 0 ? i.done / i.total : null)),
+      ];
+      return known.isEmpty ? null : known.reduce((x, y) => x + y) / known.length;
+    }));
     if (n == 0) {
       // F-118: on a wide window the place stays reserved, so the icons beside it do not jump.
       return SizedBox(width: MediaQuery.sizeOf(context).width >= CcDims.wideBreakpoint ? 64 : 0);
@@ -51,7 +58,7 @@ class ActivityButton extends ConsumerWidget {
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
-                      value: working ? null : 0.25,
+                      value: fraction ?? 0.25,
                       strokeWidth: 2,
                       color: cc.accentSoft,
                     ),

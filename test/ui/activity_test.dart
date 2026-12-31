@@ -73,9 +73,17 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('a working line keeps the ring turning', (tester) async {
-    final h = await pump(tester, busy);
-    expect(tester.binding.hasScheduledFrame, isTrue);
+  testWidgets('a working line draws the known fraction and asks no frame (D-1560)', (tester) async {
+    final h = await pump(
+      tester,
+      const ActivityState([
+        ActivityItem(kind: ActivityKind.scan, key: 'scan', name: null, done: 1, total: 4),
+        ActivityItem(kind: ActivityKind.radio, key: 'radio', name: null),
+        ActivityItem(kind: ActivityKind.download, key: 'd', name: null, progress: 0.75),
+      ], []),
+    );
+    expect(tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).value, 0.5);
+    expect(tester.binding.hasScheduledFrame, isFalse);
     await h.dispose(tester);
   });
 

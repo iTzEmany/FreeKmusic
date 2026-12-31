@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:codecore/core/platform.dart' show debugIsAndroidOverride;
 import 'package:codecore/data/db/app_database.dart' show Track;
 import 'package:codecore/services/karaoke_video/karaoke_video.dart';
 import 'package:codecore/services/karaoke_video/karaoke_video_controller.dart';
@@ -218,6 +219,32 @@ void main() {
         port.calls.clear();
         c.onLifecycle(AppLifecycleState.resumed);
         expect(port.calls, ['seek 25s']);
+      });
+
+      // D-1560: a computer window back without the focus is «inactive», never «resumed».
+      test('a computer: hidden then inactive plays again; inactive on the way out does nothing', () async {
+        await startKaraoke();
+        await play();
+        port.calls.clear();
+        c.onLifecycle(AppLifecycleState.inactive);
+        expect(port.calls, isEmpty);
+        c.onLifecycle(AppLifecycleState.hidden);
+        c.onLifecycle(AppLifecycleState.inactive);
+        expect(port.calls, ['pause', 'seek 0s', 'play']);
+      });
+
+      test('Android: «inactive» on the way back waits for «resumed»', () async {
+        debugIsAndroidOverride = true;
+        addTearDown(() => debugIsAndroidOverride = null);
+        await startKaraoke();
+        await play();
+        port.calls.clear();
+        c.onLifecycle(AppLifecycleState.paused);
+        c.onLifecycle(AppLifecycleState.hidden);
+        c.onLifecycle(AppLifecycleState.inactive);
+        expect(port.calls, ['pause', 'pause']);
+        c.onLifecycle(AppLifecycleState.resumed);
+        expect(port.calls, ['pause', 'pause', 'seek 0s', 'play']);
       });
 
       test('«resumed» without a background does nothing', () async {

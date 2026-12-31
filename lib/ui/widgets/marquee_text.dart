@@ -9,6 +9,7 @@ class MarqueeText extends StatelessWidget {
   final TextStyle? style;
 
   /// Scroll this many times, then rest at the start with no ticker; null = forever.
+  /// A player passes null only while playing (D-1560).
   final int? cycles;
 
   static const _pause = 2.0; // seconds, at the start and at the end
@@ -91,6 +92,15 @@ class _ScrollerState extends State<_Scroller> with SingleTickerProviderStateMixi
     } else {
       _c.forward();
     }
+  }
+
+  @override
+  void didUpdateWidget(_Scroller old) {
+    super.didUpdateWidget(old);
+    if (old.cycles == widget.cycles) return;
+    _done = 0;
+    // From where it is, so no jump: a pause lets the pass under way end.
+    widget.cycles == null ? _c.repeat() : _c.forward();
   }
 
   // Bounded: after the last pass it rests at 1.0, which is the start position.
