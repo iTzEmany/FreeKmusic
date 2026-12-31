@@ -20,6 +20,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/delete_dir.dart';
 import '../support/temp_dir.dart';
 
+// The theme exists on Linux only, and Windows refuses to replace a file while it is being read.
+final _linuxOnly = Platform.isWindows ? 'the wallpaper theme is Linux only' : false;
+
 String theme({String bg = '#14140c', String base = 'dark'}) =>
     '{"v":1,"base":"$base","extra":true,"colors":{"bg":"$bg","surface1":"#202018","surface2":"#2b2a22",'
     '"surface3":"#36352c","accent":"#cdca75","accentSoft":"#e9e78e","onAccent":"#333200","text":"#e6e2d5",'
@@ -149,7 +152,7 @@ void main() {
       await c.pump();
       expect(notifier.watching, isFalse);
     });
-  });
+  }, skip: _linuxOnly);
 
   group('startup and lost events', () {
     File published([String bg = '#14140c']) {
@@ -215,7 +218,7 @@ void main() {
       wake.add(null);
       await until(c, (w) => w.colors?.bg == olive);
     });
-  });
+  }, skip: _linuxOnly);
 
   test('a failing watch: no retry loop, one log line, tried again on focus', () async {
     final file = File(p.join(tempDir().path, 'wallpaper.json'));
@@ -260,7 +263,7 @@ void main() {
         });
       },
     );
-  });
+  }, skip: _linuxOnly);
 
   group('theme in use', () {
     Future<(ProviderContainer, SharedPreferences)> app(File? file, Map<String, Object> prefs) async {
