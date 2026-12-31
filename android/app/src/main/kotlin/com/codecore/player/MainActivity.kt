@@ -43,7 +43,7 @@ class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // The engine outlives the activity: its bridges are added once and go with it.
-        if (!flutterEngine.plugins.has(EngineBridges::class.java)) flutterEngine.plugins.add(EngineBridges())
+        EngineBridges.ensure(flutterEngine)
         bridges(flutterEngine)?.attach(this)
         NotifyBridge.handleIntent(intent)
         if (!restored) IncomingBridge.handleIntent(applicationContext, intent)

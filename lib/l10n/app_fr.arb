@@ -7919,5 +7919,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "backgroundEnrich": "Continuer en arrière-plan",
+  "backgroundEnrichHint": "Sans limites en charge, sur batterie jusqu’à 50 %.",
+  "backgroundEnrichNever": "Dernière fois en arrière-plan : jamais",
+  "backgroundEnrichLast": "Dernière fois en arrière-plan : {when}, {count, plural, =0{0 titre complété} one{1 titre complété} other{{count} titres complétés}}",
+  "logChipBackground": "Appli en arrière-plan",
+  "settingsKwO26": "arrière-plan écran éteint charge batterie notification"
 }

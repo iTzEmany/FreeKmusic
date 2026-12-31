@@ -12,7 +12,7 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <!-- WAKE_LOCK: keep playing, receiving and importing with the screen off -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <!-- FOREGROUND_SERVICE: playback, receive and import services -->
+    <!-- FOREGROUND_SERVICE: playback, receive, import and library completion services -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <!-- FOREGROUND_SERVICE_MEDIA_PLAYBACK: AudioService type mediaPlayback -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
@@ -30,8 +30,10 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE"/>
     <!-- ACCESS_FINE_LOCATION: BLE scan needs it up to Android 11 (JamBeaconBridge); not requested on newer -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
-    <!-- FOREGROUND_SERVICE_SPECIAL_USE: ReceiveService and ImportService (subtype property on each service) -->
+    <!-- FOREGROUND_SERVICE_SPECIAL_USE: ReceiveService, ImportService and EnrichService (subtype property on each service) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <!-- RECEIVE_BOOT_COMPLETED: the charge job that resumes the library completion survives a reboot (EnrichJobService) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- REQUEST_INSTALL_PACKAGES: in-app updater (UpdateChannel), full and lite alike: both are released on GitHub and update themselves -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <!-- REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE: resume when the chosen Bluetooth device connects (CompanionResume, API 31+; not verifiable on a phone yet, F-807) -->
@@ -367,6 +369,15 @@
                 android:value="Import a playlist the user chose: search and download its songs while the app is in the background; or read the tempo of the songs of the library while the phone charges or when the user asks for it" />
         </service>
         <receiver android:name=".ImportActionReceiver" android:exported="false" />
+        <service android:name=".EnrichService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Complete the information of the user's own music library (song details, lyrics, genres) while the app is in the background" />
+        </service>
+        <receiver android:name=".EnrichActionReceiver" android:exported="false" />
+        <service android:name=".EnrichJobService" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".NowPlayingWidget4x1" android:exported="true"
             android:label="@string/tile_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

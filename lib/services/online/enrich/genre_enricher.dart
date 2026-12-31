@@ -74,6 +74,12 @@ class GenreEnricher {
     _downUntil.clear();
   }
 
+  /// Until the first resting source can be asked again; null when none says.
+  Duration? get restsFor {
+    final ends = [musicBrainz.restUntil, discogs.restUntil].nonNulls.toList()..sort();
+    return ends.isEmpty ? null : ends.first.difference(DateTime.fromMillisecondsSinceEpoch(_nowMs()));
+  }
+
   bool _down(String source) {
     final until = _downUntil[source];
     if (until == null) return false;

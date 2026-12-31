@@ -33,7 +33,7 @@ const _contexts = {
   'desktop lite': SettingsContext(android: false, desktop: true, full: false),
 };
 
-const _androidOnly = {'A7', 'R15', 'R16', 'R10', 'L1', 'N1', 'N2', 'N3', 'N4', 'N5', 'N16'};
+const _androidOnly = {'O26', 'A7', 'R15', 'R16', 'R10', 'L1', 'N1', 'N2', 'N3', 'N4', 'N5', 'N16'};
 const _desktopOnly = {'I1', 'S1'};
 const _fullOnly = {'L5', 'O11', 'O9', 'O10', 'O15', 'O16', 'O18', 'O19'};
 
@@ -117,6 +117,7 @@ void main() {
     table['L19'] = 'library';
     table['O24'] = 'online';
     table['O25'] = 'daylist';
+    table['O26'] = 'online';
     expect({for (final e in settingsEntries) e.id: e.advanced?.name ?? e.page.name}, table);
   });
 
@@ -245,6 +246,7 @@ final _android = <String>[
   'O22 daylist/avd › daylistMore › Ripristina i valori di serie',
   'O1 online › songData › Completa i dati di tutti i brani',
   'O3 online › songData › Completa da solo i brani nuovi',
+  'O26 online › songData › Continua in background',
   'O4 online › songData › Testi automatici',
   'O24 online › songData › Fonti dei generi',
   'O2 online › charts › Paese delle classifiche',

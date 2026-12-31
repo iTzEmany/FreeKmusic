@@ -11,6 +11,7 @@
     <string name="resume_title">%1$s verbunden</string>
     <string name="resume_text">Tippen, um die Musik fortzusetzen</string>
     <string name="channel_import">Importe, Downloads und Messung</string>
+    <string name="channel_enrich">Vervollständigung der Bibliothek</string>
     <string name="channel_share_service">Freigabe im lokalen Netzwerk</string>
     <string name="channel_share_offers">Sendeanfragen</string>
 </resources>

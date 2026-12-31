@@ -50,6 +50,8 @@ import 'providers/task_removal_wiring.dart';
 import 'providers/jam_ui_models.dart' show JamRole;
 import 'providers/online_providers.dart' show coverFetcherProvider;
 import 'providers/startup_providers.dart' show startupSettledProvider;
+import 'providers/background_completion_providers.dart' show backgroundCompletionProvider, backgroundWorkProvider;
+import 'services/android/first_window.dart';
 import 'providers/youtube_providers.dart'
     show createYtDlpService, downloadIndexProvider, ytDlpServiceProvider;
 import 'providers/karaoke_video_providers.dart';
@@ -432,9 +434,16 @@ Future<void> main(List<String> args) async {
     ).start();
   }
   showSettingsNoticeOnce(); // a post-frame callback: shown once the app is up
-  startup.firstFrame(
+  void draw() => startup.firstFrame(
     () => runApp(UncontrolledProviderScope(container: container, child: const CodecoreApp())),
   );
+  // Started by the charge job: no window, so only the completion runs; the UI (and all it starts) waits for one.
+  if (isAndroid && await container.read(backgroundWorkProvider).jobPending()) {
+    container.listen(backgroundCompletionProvider, (_, _) {});
+    onFirstWindow(draw, playing: handler.playbackState.map((s) => s.playing));
+  } else {
+    draw();
+  }
   fireAndLog(startup.runDeferred(), 'deferred start-up');
   final settingsFile = desktopSettingsFile;
   if (settingsFile != null) {

@@ -9,6 +9,7 @@ abstract final class PrefKeys {
   static const autoEnrich = 'autoEnrich';
   static const autoLyrics = 'autoLyrics';
   static const backupFolder = 'backupFolder';
+  static const backgroundEnrich = 'backgroundEnrich';
   static const backupLastAt = 'backupLastAt';
   static const blurredChrome = 'blurredChrome';
   static const chartCountry = 'chartCountry';
@@ -33,9 +34,11 @@ abstract final class PrefKeys {
   static const downloadParallel = 'downloadParallel';
   static const downloadQuality = 'downloadQuality';
   static const downloadRateLimitKBps = 'downloadRateLimitKBps';
+  static const enrichBgLast = 'enrichBgLast';
   static const enrichCurioMark = 'enrichCurioMark';
   static const enrichMark = 'enrichMark';
   static const enrichOnMetered = 'enrichOnMetered';
+  static const enrichPaused = 'enrichPaused';
   static const eqEnabled = 'eqEnabled';
   static const eqGainsHeadphones = 'eqGains.headphones';
   static const eqGainsSpeaker = 'eqGains.speaker';
@@ -206,8 +209,10 @@ const kDeviceBoundKeys = {
   PrefKeys.jamFriends,
   PrefKeys.jamAnnounceKey,
   PrefKeys.discogsToken, // the user's own key: never leaves this device
+  PrefKeys.enrichBgLast,
   PrefKeys.enrichCurioMark,
   PrefKeys.enrichMark,
+  PrefKeys.enrichPaused,
   PrefKeys.flatpakNoticeShown,
   PrefKeys.moveOfferSeen,
   PrefKeys.recogPassAfter,

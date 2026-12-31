@@ -28,6 +28,7 @@ abstract final class OnlineCodec {
     storageMode: !kEnableYoutube
         ? StorageMode.device
         : r.enumOf(StorageMode.values, PrefKeys.storageMode, kDefaultStorageMode),
+    backgroundEnrich: r.get<bool>(PrefKeys.backgroundEnrich) ?? true,
     mobileData: r.get<bool>(PrefKeys.mobileData) ?? false,
     mobileDataPrefetch: r.get<bool>(PrefKeys.mobileDataPrefetch) ?? true,
     mobileDataEnrich: r.get<bool>(PrefKeys.mobileDataEnrich) ?? false,
@@ -53,6 +54,7 @@ abstract final class OnlineCodec {
     PrefKeys.streamQuality: s.streamQuality.name,
     PrefKeys.streamCacheMb: s.streamCacheMb,
     PrefKeys.storageMode: s.storageMode.name,
+    PrefKeys.backgroundEnrich: s.backgroundEnrich,
     PrefKeys.mobileData: s.mobileData,
     PrefKeys.mobileDataPrefetch: s.mobileDataPrefetch,
     PrefKeys.mobileDataEnrich: s.mobileDataEnrich,

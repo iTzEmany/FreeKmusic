@@ -4,6 +4,7 @@ Una pagina per funzione. Le immagini si generano con `scripts/shots.sh` (tema «
 
 - [Libreria](libreria.md) — Tutta la tua musica e ciò che hai salvato: playlist, album, artisti, generi, preferiti, podcast e radio.
 - [Generi](generi.md) — Generi e stili della tua musica: rinomina, unisci, correggi; da dove arrivano e la chiave Discogs.
+- [Completamento della libreria](completamento.md) — Quando l'app completa dati, testi e generi: aperta, in background, chiusa in carica; la notifica.
 - [Player](player.md) — Riproduzione con coda, ripresa, velocità, equalizzatore (Android), crossfade e testi.
 - [Casuale+](casuale-plus.md) — Con la casuale, ogni tanto un brano che non hai, simile alla lista, in streaming; si può scaricare.
 - [Playlist](playlist.md) — Elenchi di brani tuoi, anche intelligenti (regole) e sincronizzabili tra dispositivi.

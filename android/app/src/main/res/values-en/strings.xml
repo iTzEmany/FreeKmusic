@@ -11,6 +11,7 @@
     <string name="resume_title">%1$s connected</string>
     <string name="resume_text">Tap to resume the music</string>
     <string name="channel_import">Imports, downloads and measuring</string>
+    <string name="channel_enrich">Library completion</string>
     <string name="channel_share_service">Local network sharing</string>
     <string name="channel_share_offers">Send requests</string>
 </resources>

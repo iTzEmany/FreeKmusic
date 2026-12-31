@@ -32,6 +32,7 @@ class EnrichCompleter {
     this.markPassDone,
     this.onGenres,
     this.onGenrePass,
+    this.onCurio,
     int Function()? nowMs,
   }) : _nowMs = nowMs ?? _clock;
 
@@ -78,6 +79,9 @@ class EnrichCompleter {
 
   /// Progress of the genre pass; null when it ends.
   final void Function(({int done, int total})? progress)? onGenres;
+  /// Progress of the curiosities round, moving at each track; null when it ends.
+  final void Function(({int done, int total})? progress)? onCurio;
+
   /// The genre pass just ended, with the curiosities still to come.
   final Future<void> Function(EnrichRound pass)? onGenrePass;
   final int Function() _nowMs;
@@ -131,8 +135,9 @@ class EnrichCompleter {
     });
   }
 
-  EnrichRunner _newRunner(EnrichIds ids, {bool progress = true, Set<EnrichPart> Function()? only, bool Function()? yielding}) => _use(EnrichRunner(
+  EnrichRunner _newRunner(EnrichIds ids, {bool progress = true, Set<EnrichPart> Function()? only, bool Function()? yielding, void Function()? onTrack}) => _use(EnrichRunner(
     yielding: yielding,
+    onTrack: onTrack,
     engine: engine,
     ids: ids,
     parts: only ?? _mainParts,
@@ -158,7 +163,19 @@ class EnrichCompleter {
     if (_curioParts().isNotEmpty) {
       // Gives way to a new start (new songs, «Ricontrolla», the genre retry): the next run goes through the
       // genres first, then carries the curiosities on from their bookmark.
-      round.add(await _newRunner(cursor(loadCurioMark, saveCurioMark), only: _curioParts, yielding: yieldPass).run());
+      final counts = await repo.enrichCounts(_curioParts(), DateTime.fromMillisecondsSinceEpoch(_nowMs()));
+      var done = counts.complete;
+      void report() => onCurio?.call((done: done < counts.total ? done : counts.total, total: counts.total));
+      report();
+      try {
+        final runner = _newRunner(cursor(loadCurioMark, saveCurioMark), only: _curioParts, yielding: yieldPass, onTrack: () {
+          done++;
+          report();
+        });
+        round.add(await runner.run());
+      } finally {
+        onCurio?.call(null);
+      }
     }
     final clean = !(round.failed || round.allRefused || round.limited || round.endedSilent || _cancelled);
     if (clean && passDue) await _recogPass();

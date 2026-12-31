@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/settings_fixture.dart';
 
-// Fixture provenance: of the keys in test/fixtures/prefs/1.9.0*.json only the 79 written by v1.9.0 `writeSettings` (kWrittenKeyCount is 81 now: the five `mobileData.*` instead of the old four, see migratedFromFixture)
+// Fixture provenance: of the keys in test/fixtures/prefs/1.9.0*.json only the 79 written by v1.9.0 `writeSettings` (kWrittenKeyCount is 81 without the newer keys: the five `mobileData.*` instead of the old four, see migratedFromFixture)
 // were generated (tool/fixture_generators/gen_181_prefs_test.dart). The other keys (jam, history, offline, onboarding flags and the like,
 // written by other v1.9.0 classes) are HAND-ASSEMBLED from the key names the v1.9.0 sources read: no generator drives those writers.
 
@@ -24,7 +24,7 @@ void main() {
     final expected = await storedBy(migratedFromFixture());
     expect(await storedBy(read), expected);
     // Every key writeSettings produces is in the fixture with that very value, but the `mobileData.*` ones (1.9.0 had the four old keys).
-    for (final e in expected.entries.where((e) => !e.key.startsWith('mobileData') && e.key != 'recentLibrarySearches' && e.key != 'playerBars' && e.key != 'podcastChartCountry')) {
+    for (final e in expected.entries.where((e) => !e.key.startsWith('mobileData') && e.key != 'recentLibrarySearches' && e.key != 'playerBars' && e.key != 'podcastChartCountry' && e.key != 'backgroundEnrich')) {
       expect(fixture[e.key], e.value, reason: e.key);
     }
   });

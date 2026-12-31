@@ -55,7 +55,7 @@ final enrichCompleterStartProvider = Provider<void>((ref) {
   ref.listen(jamProvider.select((s) => s.active), (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
   ref.listen(settingsProvider.select((s) => s.mobileEnrich), (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
   if (isAndroid) {
-    // D-1157: stops in the background with nothing playing, comes back with the app or the music.
+    // In the background with nothing playing it needs power and a holder; comes back with the app or the music.
     ref.listen(appLifecycleProvider, (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
     ref.listen(isPlayingProvider.select((s) => s.value), (_, _) => fireAndLog(completer.recheck(), 'enrich recheck'));
   }

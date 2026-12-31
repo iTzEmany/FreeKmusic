@@ -44,6 +44,9 @@ class DiscogsClient {
   /// Resting after a 429.
   bool get resting => _restUntil != null && _now().isBefore(_restUntil!);
 
+  /// When the resting after a 429 ends; null when not resting.
+  DateTime? get restUntil => resting ? _restUntil : null;
+
   /// There is a key and Discogs has not refused it.
   Future<bool> get usable async => await _token() != null;
 

@@ -13641,4 +13641,33 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get backgroundEnrich => 'Continuar em segundo plano';
+
+  @override
+  String get backgroundEnrichHint =>
+      'Sem limites a carregar, com bateria até aos 50%.';
+
+  @override
+  String get backgroundEnrichNever => 'Última vez em segundo plano: nunca';
+
+  @override
+  String backgroundEnrichLast(String when, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count músicas completadas',
+      one: '1 música completada',
+      zero: '0 músicas completadas',
+    );
+    return 'Última vez em segundo plano: $when, $_temp0';
+  }
+
+  @override
+  String get logChipBackground => 'App em segundo plano';
+
+  @override
+  String get settingsKwO26 =>
+      'segundo plano ecrã desligado carregar bateria notificação';
 }

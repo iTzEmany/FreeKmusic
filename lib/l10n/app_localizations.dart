@@ -20385,6 +20385,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{n, plural, one{1 correzione di ritmo, voce e lingua} other{{n} correzioni di ritmo, voce e lingua}}'**
   String syncTraits(int n);
+
+  /// No description provided for @backgroundEnrich.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua in background'**
+  String get backgroundEnrich;
+
+  /// No description provided for @backgroundEnrichHint.
+  ///
+  /// In it, this message translates to:
+  /// **'In carica senza limiti, a batteria fino al 50 %.'**
+  String get backgroundEnrichHint;
+
+  /// No description provided for @backgroundEnrichNever.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima volta in background: mai'**
+  String get backgroundEnrichNever;
+
+  /// No description provided for @backgroundEnrichLast.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima volta in background: {when}, {count, plural, one{1 brano completato} other{{count} brani completati}}'**
+  String backgroundEnrichLast(String when, int count);
+
+  /// No description provided for @logChipBackground.
+  ///
+  /// In it, this message translates to:
+  /// **'App in background'**
+  String get logChipBackground;
+
+  /// No description provided for @settingsKwO26.
+  ///
+  /// In it, this message translates to:
+  /// **'sottofondo schermo spento carica batteria notifica'**
+  String get settingsKwO26;
 }
 
 class _AppLocalizationsDelegate

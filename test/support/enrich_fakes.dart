@@ -46,6 +46,7 @@ class EnrichWeb implements WebClient {
   bool deezerLimited = false;
   bool musicBrainzLimited = false;
   bool musicBrainz503 = false;
+  bool musicBrainzBusy = false; // 503 for shared load, as on a real day
   bool musicBrainzDown = false; // network error
   bool itunesGenre = true; // false: the iTunes hit has no genre
   bool coverDown = false; // network error
@@ -75,6 +76,9 @@ class EnrichWeb implements WebClient {
       throw const RateLimitedException(429);
     }
     if (musicBrainz503 && url.contains('musicbrainz')) throw WebUnavailableException(url, 503);
+    if (musicBrainzBusy && url.contains('musicbrainz')) {
+      throw WebUnavailableException(url, 503, const Duration(seconds: 1), null, 'global');
+    }
     if (musicBrainzDown && url.contains('musicbrainz')) throw WebUnavailableException(url, 0);
     if (deezerLimited && url.contains('deezer')) {
       throw const RateLimitedException(429);
