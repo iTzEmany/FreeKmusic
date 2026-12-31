@@ -22,10 +22,16 @@ class RateLimitedException implements Exception {
 /// Thrown by a strict [WebClient.getJson] when the service could not answer
 /// (network, timeout, 5xx or any other non-200 except 404).
 class WebUnavailableException implements Exception {
-  const WebUnavailableException(this.url, [this.statusCode]);
+  const WebUnavailableException(this.url, [this.statusCode, this.retryAfter, this.zone, this.who]);
 
   final String url;
   final int? statusCode;
+
+  /// The `retry-after` of the answer, when it is a number of seconds.
+  final Duration? retryAfter;
+
+  /// `x-ratelimit-zone` / `x-ratelimit-who`: which limit refused (MusicBrainz).
+  final String? zone, who;
 
   @override
   String toString() => 'WebUnavailableException($url, $statusCode)';
@@ -96,7 +102,10 @@ class DioWebClient implements WebClient {
         }
         _checkRateLimit(res.statusCode, url, res.headers.value('retry-after'), res.data);
         if (res.statusCode != 200) {
-          if (strict && res.statusCode != 404) throw WebUnavailableException(url, res.statusCode);
+          if (strict && res.statusCode != 404) {
+            throw WebUnavailableException(url, res.statusCode, _retryAfter(res.headers.value('retry-after')),
+                res.headers.value('x-ratelimit-zone'), res.headers.value('x-ratelimit-who'));
+          }
           return null;
         }
         final body = decodeJsonBody(res.data);

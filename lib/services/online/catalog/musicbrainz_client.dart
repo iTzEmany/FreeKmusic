@@ -39,6 +39,12 @@ class MusicBrainzClient {
   /// Rest after the 1st, 2nd, 3rd (and later) 503 in a row (D-683).
   static const rests = [Duration(minutes: 1), Duration(minutes: 5), Duration(minutes: 15)];
 
+  /// Waits between the tries of a 503 that is everybody's load (D-1557).
+  static const busyWaits = [gap, Duration(seconds: 2), Duration(seconds: 4), Duration(seconds: 6)];
+
+  /// Most time one request waits in place, and longest `retry-after` waited there.
+  static const busyBudget = Duration(seconds: 15), longRetryAfter = Duration(seconds: 10);
+
   /// How long an answer, «not found» included, is remembered.
   static const cacheTtl = Duration(hours: 6);
 
@@ -86,25 +92,51 @@ class MusicBrainzClient {
     final last = _last;
     if (last != null) {
       final wait = gap - _now().difference(last);
-      if (wait > Duration.zero) await _pause(wait);
+      if (wait > Duration.zero) await _wait(wait, cancel);
     }
-    _last = _now();
-    try {
-      final res = await _web.getJson(
-        '$_base/$path',
-        query: {...query, 'fmt': 'json'},
-        cancel: cancel,
-        strict: true,
-      );
-      _strikes = 0;
-      return _remember(key, res is Map ? res : null);
-    } on WebUnavailableException catch (e) {
-      if (e.statusCode == 400) return _remember(key, null); // a query it does not take: «not found»
-      if (e.statusCode != 503) rethrow; // timeout, network, other 5xx: the caller's error, no rest
-      throw _rest(path, e);
-    } on RateLimitedException catch (e) {
-      throw _rest(path, e);
+    var waited = Duration.zero;
+    for (var tries = 0;; tries++) {
+      _last = _now();
+      try {
+        final res = await _web.getJson(
+          '$_base/$path',
+          query: {...query, 'fmt': 'json'},
+          cancel: cancel,
+          strict: true,
+        );
+        _strikes = 0;
+        return _remember(key, res is Map ? res : null);
+      } on WebUnavailableException catch (e) {
+        if (e.statusCode == 400) return _remember(key, null); // a query it does not take: «not found»
+        if (e.statusCode != 503) rethrow; // timeout, network, other 5xx: the caller's error, no rest
+        if (!_sharedLoad(e)) throw _rest(path, e);
+        final after = e.retryAfter ?? Duration.zero;
+        if (after > longRetryAfter) throw _rest(path, e, after);
+        if (tries == busyWaits.length) throw _rest(path, e, rests.first);
+        final wait = after > busyWaits[tries] ? after : busyWaits[tries];
+        waited += wait;
+        if (waited > busyBudget) throw _rest(path, e, rests.first);
+        await _wait(wait, cancel);
+      } on RateLimitedException catch (e) {
+        throw _rest(path, e);
+      }
     }
+  }
+
+  /// A 503 because the whole service is busy, not because of our rate. A header
+  /// naming another limit (per address, per User-Agent) means it is ours.
+  static bool _sharedLoad(WebUnavailableException e) {
+    final who = e.who, zone = e.zone;
+    if (who != null) return who == 'global' || who.endsWith('-shed');
+    if (zone != null) return zone == 'global';
+    return e.retryAfter != null;
+  }
+
+  /// Pauses for [d]; a cancel ends the pause at once and throws.
+  Future<void> _wait(Duration d, CancelToken? cancel) async {
+    await Future.any<void>([_pause(d), if (cancel != null) cancel.whenCancel]);
+    final error = cancel?.cancelError;
+    if (error != null) throw error;
   }
 
   Map? _remember(String key, Map? value) {
@@ -114,12 +146,13 @@ class MusicBrainzClient {
     return value;
   }
 
-  /// 503, 429 and 403: rest 1-5-15 minutes and tell the caller.
-  MusicBrainzUnavailable _rest(String path, Object e) {
-    final rest = rests[_strikes < rests.length ? _strikes : rests.length - 1];
-    _strikes++;
+  /// Rests and tells the caller. Our own limit (503, 429, 403) climbs 1-5-15
+  /// minutes; shared load passes its [fixed] rest, which does not climb.
+  MusicBrainzUnavailable _rest(String path, Object e, [Duration? fixed]) {
+    final rest = fixed ?? rests[_strikes < rests.length ? _strikes : rests.length - 1];
+    if (fixed == null) _strikes++;
     _restUntil = _now().add(rest);
-    AppLog.w('musicbrainz $path: $e, resting ${rest.inMinutes} min');
+    AppLog.w('musicbrainz $path: $e, resting ${rest.inSeconds} s');
     return MusicBrainzUnavailable(path);
   }
 
