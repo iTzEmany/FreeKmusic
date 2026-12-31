@@ -15,9 +15,10 @@ FreeKmusic completa da sola dati, testi, curiosità, crediti e generi dei tuoi b
 Restano sempre le regole di prima: niente durante una Jam, niente senza rete, sui dati mobili solo se lo hai permesso.
 
 ## La notifica
-Quando lasci l'app con del lavoro da fare compare una notifica silenziosa con l'avanzamento e il tasto **Pausa**. Sparisce quando non c'è più niente da fare, quando il lavoro si ferma o quando torni nell'app. Dopo **Pausa** riprendi dal centro Attività, o al prossimo avvio. Il lavoro fatto con l'app chiusa non mostra notifiche.
+Quando lasci l'app con del lavoro da fare compare una notifica silenziosa con l'avanzamento e il tasto **Pausa**. Sparisce quando non c'è più niente da fare, quando il lavoro si ferma o quando torni nell'app. **Pausa** ferma anche il lavoro in carica: nulla riparte finché non premi **Riprendi** nel centro Attività o riapri l'app da capo.
 
 ## Da sapere
+- Sui telefoni Xiaomi, Redmi e POCO va permesso l'**Avvio automatico** a FreeKmusic: senza, con l'app chiusa il telefono rifiuta il lavoro in carica (verificato sul telefono di prova).
 - In Impostazioni › Online e download › «Dati dei brani» l'interruttore **Continua in background** (acceso di serie) spegne tutto questo: resta solo il completamento con l'app aperta o mentre suona la musica. Sotto c'è quando è girato l'ultima volta in background e quanti brani ha completato; nel Registro quei giri hanno l'etichetta «App in background».
 - Anche il lavoro in carica con l'app chiusa mostra la sua notifica silenziosa, con «Pausa».
 - Se la rete manca per poco (per esempio passando dal Wi-Fi ai dati mobili) la notifica resta «in attesa» fino a 10 minuti e il lavoro riprende da solo.

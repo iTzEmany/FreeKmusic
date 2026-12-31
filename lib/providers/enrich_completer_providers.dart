@@ -58,7 +58,7 @@ class EnrichCompleterState {
   /// Progress of the curiosities round; null while it does not run.
   final ({int done, int total})? curio;
 
-  /// A genre source rests: the pass is queued for [EnrichCompleterNotifier.genreRetryAfter].
+  /// A genre source rests: the pass is queued again (at most [EnrichCompleterNotifier.genreRetryAfter] later).
   final bool resting;
 
   /// Shown in the Activity centre.
@@ -227,19 +227,48 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     if (genres.limited && !_halt && ref.mounted) {
       state = state.copyWith(resting: true);
       _genreRetry?.cancel();
+      var wait = _completer.engine.genres?.restsFor ?? genreRetryAfter;
+      if (wait < genreRetryMin) wait = genreRetryMin;
+      if (wait > genreRetryAfter) wait = genreRetryAfter;
       // During a run, start() only asks for another one: the curiosities round gives way to it.
-      _genreRetry = Timer(genreRetryAfter, () {
-        // The run first: between the two the completion must not look idle.
-        fireAndLog(start(), 'genre pass retried');
-        state = state.copyWith(resting: false);
-      });
+      _genreRetry = Timer(wait, () => fireAndLog(start(), 'genre pass retried'));
     }
-    if (genres.worked > 0 || genres.failed) await _log(genres, stopped: _halt, failed: genres.failed);
+    if (genres.worked > 0 || genres.failed) await _note(genres, genres: true);
+    // A pass with nothing to tell still bounds how long the lines wait.
+    if (_held.isNotEmpty && nowMs() - _heldSince >= _holdFor.inMilliseconds) await flushLog();
   }
 
-  /// How long after a resting source the genre pass is tried again (503 is common on MusicBrainz).
-  static const genreRetryAfter = Duration(minutes: 5);
+  /// A resting source is tried again when it is free, but not before [genreRetryMin] nor after [genreRetryAfter].
+  static const genreRetryMin = Duration(minutes: 1), genreRetryAfter = Duration(minutes: 5);
   Timer? _genreRetry;
+
+  /// Rounds of one waiting spell, by «genre pass or the rest»: one Registro line each, not one per retry.
+  // shortcut: lines still held are lost if the process dies (the data is saved); 30 minutes bound it.
+  final _held = <bool, EnrichRound>{};
+  bool _heldStopped = false;
+  int _heldSince = 0;
+  static const _holdFor = Duration(minutes: 30);
+
+  Future<void> _note(EnrichRound round, {bool genres = false}) {
+    for (final ids in round.updated.values) {
+      _songs.addAll(ids);
+    }
+    final alone = _held.isEmpty;
+    if (alone) _heldSince = nowMs();
+    (_held[genres] ??= EnrichRound()).add(round);
+    _heldStopped |= _halt;
+    // The pass that ends a spell waits for the rest of its run, so the spell is one line each.
+    final over = !state.resting && (!genres || alone) || nowMs() - _heldSince >= _holdFor.inMilliseconds;
+    return over ? flushLog() : Future.value();
+  }
+
+  /// Writes what is held: the spell is over, or the service or job that carried it ends.
+  Future<void> flushLog() {
+    final rounds = _held.values.toList(), stopped = _heldStopped;
+    _held.clear();
+    _heldStopped = false;
+    return Future.wait([for (final r in rounds) _log(r, stopped: stopped, failed: r.failed)]);
+  }
 
   /// The chain of runs in hand went on away from the app: its songs, for the settings' line (D-1556).
   bool _ranAway = false, _didWork = false;
@@ -250,11 +279,12 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
   Future<void> _recordAway() {
     final record = _ranAway && _didWork ? _songs.length : null;
     // A genre retry still queued belongs to this run: its songs add up.
-    if (!state.resting) _forgetRun();
+    if (!state.resting) _endRun();
     return record == null ? Future.value() : ref.read(backgroundRunProvider.notifier).record(record);
   }
 
-  void _forgetRun() {
+  void _endRun() {
+    fireAndLog(flushLog(), 'completion round not logged'); // before the flags below are reset
     _ranAway = _didWork = false;
     _songs.clear();
   }
@@ -269,7 +299,8 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
       _genreRetry?.cancel();
       _built?.cancel();
     });
-    return const EnrichCompleterState();
+    // A process that starts without a window must not undo a «Pausa».
+    return EnrichCompleterState(paused: isAndroid && ref.read(settingsStoreProvider).enrichPaused);
   }
 
   /// Set by [enrichCompleterStartProvider]: reading the provider from here
@@ -380,7 +411,10 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     try {
       // Same rules as the artist countries (D-683): no Jam, no metered network unless the user allows it.
       final net = await ref.read(networkProbeProvider).current();
-      if (!ref.mounted || _blocked(net)) return;
+      if (!ref.mounted) return;
+      // Here, not in the retry's timer: the run that gave way still logs as part of the spell.
+      if (state.resting) state = state.copyWith(resting: false);
+      if (_blocked(net)) return;
       final c = await _due();
       if (_halt || !ref.mounted || !c.any) return; // stopped while counting, or nothing to do
       _didWork = true;
@@ -393,7 +427,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
       _genreRetry?.cancel();
       final round = await _completer.run();
       if (round.worked > 0 || round.failed) {
-        await _log(round, stopped: _halt, failed: round.failed);
+        await _note(round);
       }
       if (_completer.passInterrupted && !_halt) _again = true; // normal work first, then the pass resumes
       final pass = _completer.pass;
@@ -412,15 +446,14 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     }
   }
 
-  /// Stops the run until [resume]: the track in hand is aborted and the
+  /// Stops until [resume], also between two runs: the track in hand is aborted and the
   /// bookmark stays before it. The Registro gets the line of the round so far.
   void pause() {
     _genreRetry?.cancel();
-    state = state.copyWith(resting: false);
-    if (_current == null) _forgetRun();
-    if (!state.running) return;
-    state = state.copyWith(paused: true);
     _halt = true;
+    _again = false;
+    state = state.copyWith(paused: true, resting: false);
+    if (_current == null) return _endRun();
     _completer.cancel();
   }
 
@@ -439,7 +472,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     state = state.copyWith(paused: false, resting: false);
     _halt = true;
     _again = false;
-    if (_current == null) _forgetRun();
+    if (_current == null) _endRun();
     if (_current != null) _completer.cancel();
   }
 
@@ -450,7 +483,7 @@ class EnrichCompleterNotifier extends Notifier<EnrichCompleterState> {
     bool recogPass = false,
   }) {
     Map<String, List<int>> byPart(Map<EnrichPart, List<int>> m) => {
-      for (final e in m.entries) e.key.name: e.value,
+      for (final e in m.entries) e.key.name: e.value.toSet().toList(), // retries ask some songs again
     };
     for (final ids in round.updated.values) {
       _songs.addAll(ids);

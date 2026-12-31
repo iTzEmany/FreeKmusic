@@ -38,6 +38,7 @@ abstract final class PrefKeys {
   static const enrichCurioMark = 'enrichCurioMark';
   static const enrichMark = 'enrichMark';
   static const enrichOnMetered = 'enrichOnMetered';
+  static const enrichPaused = 'enrichPaused';
   static const eqEnabled = 'eqEnabled';
   static const eqGainsHeadphones = 'eqGains.headphones';
   static const eqGainsSpeaker = 'eqGains.speaker';
@@ -211,6 +212,7 @@ const kDeviceBoundKeys = {
   PrefKeys.enrichBgLast,
   PrefKeys.enrichCurioMark,
   PrefKeys.enrichMark,
+  PrefKeys.enrichPaused,
   PrefKeys.flatpakNoticeShown,
   PrefKeys.moveOfferSeen,
   PrefKeys.recogPassAfter,

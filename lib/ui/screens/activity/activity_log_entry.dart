@@ -164,7 +164,7 @@ LogText _logText(AppLocalizations l, LogEntry e) {
 LogText _enrichRound(AppLocalizations l, LogEntry e, ActivityItem i) {
   // D-1556: the run went on away from the app.
   final away = [if (e.detail?['background'] == true) l.logChipBackground];
-  return e.noAnswer
+  return e.noAnswer && i.done == 0
       ? LogText(l.logBgStopped, l.logBgStoppedSub, chips: away)
       : e.failed && i.done == 0 && i.total == 0
       ? LogText(l.logBgFailed, l.logBgFailedSub, chips: away)

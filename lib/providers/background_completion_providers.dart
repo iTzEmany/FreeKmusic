@@ -49,6 +49,7 @@ class _BackgroundCompletion {
       completer = ref.read(enrichCompleterProvider.notifier) {
     completer.onSettled = _sync;
     ref.listen(appLifecycleProvider, (_, s) => _onLifecycle(s));
+    ref.listen(enrichCompleterProvider.select((s) => s.paused), (_, p) => _pausedChanged(p));
     ref.listen(enrichCompleterProvider, (_, _) => _sync());
     ref.listen(isPlayingProvider.select((s) => s.value), (_, _) => _sync());
     ref.listen(settingsProvider.select(_enabled), (_, on) => _switched(on));
@@ -58,6 +59,7 @@ class _BackgroundCompletion {
     });
     _events = bridge.events.listen(_onEvent);
     _listenBattery();
+    _window(ref.read(appLifecycleProvider));
     _schedule(_on);
     _askForJob();
   }
@@ -73,7 +75,7 @@ class _BackgroundCompletion {
   (String, int, int, bool)? _shown;
   (String, int, int)? _noticed;
   Timer? _renew, _grace;
-  bool _graceOver = false;
+  bool _graceOver = false, _windowGone = true;
 
   void dispose() {
     fireAndLog(_events.cancel(), 'background events closed');
@@ -88,7 +90,24 @@ class _BackgroundCompletion {
     _graceOver = false;
   }
 
-  bool get _on => _enabled(ref.read(settingsProvider));
+  bool get _paused => ref.read(enrichCompleterProvider).paused;
+
+  bool get _on => _enabled(ref.read(settingsProvider)) && !_paused;
+
+  /// No charge job while paused, so that none undoes it.
+  void _pausedChanged(bool paused) {
+    fireAndLog(ref.read(settingsStoreProvider).writeEnrichPaused(paused), 'pause not saved');
+    if (paused) return _schedule(false);
+    _reschedule();
+  }
+
+  /// A window opening anew (never a job's process) ends «Pausa».
+  void _window(AppLifecycleState? s) {
+    if (s == AppLifecycleState.detached) _windowGone = true;
+    if (s != AppLifecycleState.resumed || !_windowGone) return;
+    _windowGone = false;
+    if (_paused) fireAndLog(completer.resume(), 'completion resumed by opening the app');
+  }
 
   void _reschedule() {
     if (_on) _schedule(true);
@@ -103,6 +122,7 @@ class _BackgroundCompletion {
     }
     if (_job) {
       _job = false;
+      _flushLog();
       _publish();
       fireAndLog(bridge.jobDone(more: false), 'charge job done');
     }
@@ -115,7 +135,8 @@ class _BackgroundCompletion {
     if (sub != null) fireAndLog(sub.cancel(), 'battery closed');
   }
 
-  void _schedule(bool on) => fireAndLog(on ? bridge.scheduleChargeJob() : bridge.cancelChargeJob(), 'charge job');
+  void _schedule(bool on) =>
+      fireAndLog(on && !_paused ? bridge.scheduleChargeJob() : bridge.cancelChargeJob(), 'charge job');
 
   void _listenBattery() {
     _stopBattery();
@@ -144,7 +165,6 @@ class _BackgroundCompletion {
 
   bool get _allowed =>
       _on &&
-      !ref.read(enrichCompleterProvider).paused &&
       ((ref.read(isPlayingProvider).value ?? false) || _power.powered);
 
   /// Something to do now or soon, that no rule forbids. A lone genre retry is waited for on charge only.
@@ -155,6 +175,7 @@ class _BackgroundCompletion {
       !(completer.onlyRetryLeft && !(_battery?.charging ?? false));
 
   void _onLifecycle(AppLifecycleState? s) {
+    _window(s);
     // The activity brings the channels a process started by widget or media button lacked.
     if (s == AppLifecycleState.resumed && _battery == null) {
       _listenBattery();
@@ -192,7 +213,10 @@ class _BackgroundCompletion {
     _recheck();
   }
 
+  void _flushLog() => fireAndLog(completer.flushLog(), 'completion round not logged');
+
   void _releaseService() {
+    _flushLog();
     _service = false;
     _shown = _noticed = null; // the next one starts from scratch
     _stopTimers();
@@ -324,6 +348,7 @@ class _BackgroundCompletion {
     // Stopped by Android meanwhile, or new work arrived.
     if (!ref.mounted || !_job || completer.busy) return;
     _job = false;
+    _flushLog();
     _publish();
     AppLog.i('completion: charge job done, more: $more');
     await bridge.jobDone(more: more);
@@ -333,13 +358,13 @@ class _BackgroundCompletion {
     switch (event) {
       case BackgroundWorkEvent.pause:
         completer.pause();
-        if (!ref.read(enrichCompleterProvider).paused) completer.cancel(); // between two runs
         _sync();
       case BackgroundWorkEvent.jobStarted:
         _askForJob();
       case BackgroundWorkEvent.jobStopped:
         if (!_job) return;
         _job = false;
+        _flushLog();
         _publish();
         AppLog.i('completion: charge job stopped by Android');
         // Away with nothing else holding the app: the song in hand is aborted, what was read is saved.

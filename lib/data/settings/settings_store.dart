@@ -273,6 +273,10 @@ class SettingsStore {
 
   Future<void> writeBackgroundRun(DateTime at, int songs) =>
       _prefs.setString(PrefKeys.enrichBgLast, '${at.millisecondsSinceEpoch},$songs');
+  /// Android: «Pausa» on the completion, kept until the app is opened again (D-1556).
+  bool get enrichPaused => _get<bool>(PrefKeys.enrichPaused) ?? false;
+  Future<void> writeEnrichPaused(bool paused) => _prefs.setBool(PrefKeys.enrichPaused, paused);
+
   int get enrichMark => _get<int>(enrichMarkKey) ?? 0;
   Future<void> writeEnrichMark(int id) => _prefs.setInt(enrichMarkKey, id);
 

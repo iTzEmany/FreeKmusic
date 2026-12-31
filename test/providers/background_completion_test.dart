@@ -225,7 +225,7 @@ Future<void> _with(
     try {
       body(t);
     } finally {
-      c.read(enrichCompleterProvider.notifier).cancel();
+      if (!c.read(enrichCompleterProvider).paused) c.read(enrichCompleterProvider.notifier).cancel(); // it would clear a stored «Pausa»
       t.release();
       c.dispose();
       playing.close().ignore();
@@ -529,6 +529,40 @@ void main() {
       expect(lines.single.detail?.containsKey('background'), isFalse);
       expect(t.bridge.notices, isEmpty);
     });
+  });
+
+  test('«Pausa» between two runs stays: no job, and a job that starts anyway does nothing', () async {
+    await _with(store, (t) {
+      t.release();
+      t.event(BackgroundWorkEvent.pause);
+      expect(t.c.read(enrichCompleterProvider).paused, isTrue);
+      expect(t.bridge.sent.last, 'cancel');
+      final asked = t.r.chain.calls, scheduled = t.bridge.count('schedule');
+      t.r.add(path: '/new.mp3').ignore();
+      t.event(BackgroundWorkEvent.jobStarted);
+      expect(t.r.chain.calls, asked);
+      expect(t.bridge.count('schedule'), scheduled);
+      expect(t.bridge.sent.where((s) => s.startsWith('jobDone')), ['jobDone false']);
+      t.life(AppLifecycleState.resumed);
+      t.life(AppLifecycleState.paused);
+      t.life(AppLifecycleState.resumed);
+      expect(t.c.read(enrichCompleterProvider).paused, isTrue, reason: 'the same window coming back');
+    }, level: null);
+  });
+
+  test('«Pausa» outlives the process: nothing until a window opens', () async {
+    await _with(store, (t) => t.event(BackgroundWorkEvent.pause));
+    expect(store.enrichPaused, isTrue);
+    await _with(store, (t) {
+      expect(t.c.read(enrichCompleterProvider).paused, isTrue);
+      expect(t.bridge.count('schedule'), 0);
+      expect(t.r.chain.calls, 0);
+      t.life(AppLifecycleState.resumed);
+      expect(t.c.read(enrichCompleterProvider).paused, isFalse);
+      expect(store.enrichPaused, isFalse);
+      expect(t.bridge.count('schedule'), greaterThan(0));
+      expect(t.r.chain.calls, greaterThan(0));
+    }, state: null, settled: false);
   });
 
   test('the charge job follows the parts that are on', () async {
