@@ -4,6 +4,8 @@ Impostazioni → **Aspetto** → **Tema**. Oltre a «Notte viola», «Nero puro�
 
 **Sistema** segue la luminosità del telefono o del computer: Chiaro quando il sistema è chiaro, Notte viola quando è scuro, e cambia subito senza riavviare l'app. I riquadri di «Notte viola» e «Nero puro» si distinguono a colpo d'occhio.
 
+**Sfondo del PC** (solo Linux) segue i colori dello sfondo del computer: compare quando uno script del desktop scrive il file `~/.config/freekmusic/themes/wallpaper.json` (o sotto `$XDG_CONFIG_HOME`) e cambia colori appena il file cambia, senza riavviare. Non si modifica né si esporta, e resta su questo computer (non si sincronizza).
+
 ## Fare un tema
 1. Tocca **Nuovo tema** (il «+»): parte da una copia del tema che stai usando.
 2. Dai un **nome** e guarda l'**anteprima**: cambia mentre scegli.

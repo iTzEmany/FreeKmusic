@@ -8738,5 +8738,7 @@
   "backgroundEnrichLast": "Ultima volta in background: {when}, {count, plural, one{1 brano completato} other{{count} brani completati}}",
   "@backgroundEnrichLast": {"placeholders": {"when": {"type": "String"}, "count": {"type": "int"}}},
   "logChipBackground": "App in background",
-  "settingsKwO26": "sottofondo schermo spento carica batteria notifica"
+  "settingsKwO26": "sottofondo schermo spento carica batteria notifica",
+  "themeWallpaper": "Sfondo del PC",
+  "themeWallpaperHint": "Segue i colori dello sfondo del computer"
 }

@@ -63,6 +63,7 @@ final _banned = <String, List<RegExp>>{
 const _exceptions = <String, Map<String, String>>{
   'it': {
     'clearSearch': 'clears a text field',
+    'themeWallpaper': 'the name the user asked for (D-1558)',
   },
   'en': {
     'historyClear': 'the listening history, not the suggestions',

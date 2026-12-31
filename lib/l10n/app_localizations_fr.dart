@@ -13719,4 +13719,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsKwO26 =>
       'arrière-plan écran éteint charge batterie notification';
+
+  @override
+  String get themeWallpaper => 'Fond d’écran du PC';
+
+  @override
+  String get themeWallpaperHint =>
+      'Suit les couleurs du fond d’écran de l’ordinateur';
 }

@@ -20421,6 +20421,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'sottofondo schermo spento carica batteria notifica'**
   String get settingsKwO26;
+
+  /// No description provided for @themeWallpaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Sfondo del PC'**
+  String get themeWallpaper;
+
+  /// No description provided for @themeWallpaperHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Segue i colori dello sfondo del computer'**
+  String get themeWallpaperHint;
 }
 
 class _AppLocalizationsDelegate

@@ -13670,4 +13670,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsKwO26 =>
       'segundo plano ecrã desligado carregar bateria notificação';
+
+  @override
+  String get themeWallpaper => 'Papel de parede do PC';
+
+  @override
+  String get themeWallpaperHint =>
+      'Segue as cores do papel de parede do computador';
 }

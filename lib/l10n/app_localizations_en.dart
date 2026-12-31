@@ -13415,4 +13415,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsKwO26 =>
       'background screen off charging battery notification';
+
+  @override
+  String get themeWallpaper => 'PC wallpaper';
+
+  @override
+  String get themeWallpaperHint =>
+      'Follows the colours of the computer’s wallpaper';
 }

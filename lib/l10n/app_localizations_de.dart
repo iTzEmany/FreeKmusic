@@ -13530,4 +13530,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsKwO26 =>
       'Hintergrund Bildschirm aus Laden Akku Benachrichtigung';
+
+  @override
+  String get themeWallpaper => 'PC-Hintergrundbild';
+
+  @override
+  String get themeWallpaperHint =>
+      'Folgt den Farben des Hintergrundbilds des Computers';
 }

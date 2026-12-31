@@ -13469,4 +13469,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsKwO26 =>
       'sottofondo schermo spento carica batteria notifica';
+
+  @override
+  String get themeWallpaper => 'Sfondo del PC';
+
+  @override
+  String get themeWallpaperHint => 'Segue i colori dello sfondo del computer';
 }

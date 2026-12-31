@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:codecore/core/theme/cc_colors.dart';
 import 'package:codecore/providers/settings_providers.dart';
+import 'package:codecore/providers/wallpaper_theme_providers.dart';
 import 'package:codecore/providers/custom_themes_providers.dart';
 import 'package:codecore/ui/screens/settings/theme_editor_screen.dart';
 import 'package:codecore/ui/theme/app_theme.dart';
@@ -18,16 +22,22 @@ Future<void> _settle(WidgetTester tester) async {
 
 const _sea = CustomTheme(id: 'sea', name: 'Mare');
 
+/// The state given, with no file read or watched.
+class _Still extends WallpaperThemeNotifier {
+  @override
+  WallpaperTheme build() => ref.read(wallpaperThemeInitialProvider);
+}
+
 void main() {
   late Harness h;
   late ProviderContainer c;
 
-  Future<void> open(WidgetTester tester, {void Function(ProviderContainer)? before}) async {
+  Future<void> open(WidgetTester tester, {void Function(ProviderContainer)? before, List<Object> extra = const []}) async {
     tester.view.physicalSize = const Size(500, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     h = await Harness.create(tester);
-    await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: ThemeTiles())));
+    await h.pump(tester, const Scaffold(body: SingleChildScrollView(child: ThemeTiles())), extraOverrides: extra.cast());
     c = ProviderScope.containerOf(tester.element(find.byType(ThemeTiles)));
     if (before != null) {
       before(c);
@@ -43,6 +53,23 @@ void main() {
     expect(find.text('Importa tema'), findsOneWidget);
     expect(find.byKey(const ValueKey('theme-edit')), findsNothing);
     expect(find.text("Colore d’accento"), findsOneWidget);
+    expect(find.text('Sfondo del PC'), findsNothing, reason: 'no file, as on Android and Windows');
+    await h.dispose(tester);
+  });
+
+  testWidgets('«Sfondo del PC» is listed with its file, and then brings its own accent', (tester) async {
+    // No such file: the state is the one `main` would have read.
+    await open(tester, extra: [
+      wallpaperThemeFileProvider.overrideWithValue(File('/nonexistent/fkm/wallpaper.json')),
+      wallpaperThemeInitialProvider.overrideWithValue((exists: true, colors: CcColors.chiaro)),
+      wallpaperThemeProvider.overrideWith(_Still.new),
+    ]);
+    await tester.tap(find.byKey(const ValueKey('theme-wallpaper')));
+    await _settle(tester);
+    expect(c.read(settingsProvider).theme, 'wallpaper');
+    expect(find.text('Segue i colori dello sfondo del computer'), findsOneWidget);
+    expect(find.text("Colore d’accento"), findsNothing);
+    expect(find.byKey(const ValueKey('theme-edit')), findsNothing);
     await h.dispose(tester);
   });
 

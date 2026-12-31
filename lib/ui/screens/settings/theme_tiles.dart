@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_log.dart';
 import '../../../core/paths.dart';
+import '../../../core/theme/cc_colors.dart';
+import '../../../core/theme/wallpaper_theme.dart';
+import '../../../providers/wallpaper_theme_providers.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../providers/settings_providers.dart';
 import '../../theme/theme_providers.dart';
@@ -75,41 +78,58 @@ class _ThemeChoiceTileState extends ConsumerState<ThemeChoiceTile> {
     final activeId = customThemeIdOf(s.theme);
     final active = activeId == null ? null : customs.byId(activeId);
     final isSystem = s.theme == kSystemTheme;
+    final isWallpaper = ref.watch(wallpaperSelectedProvider);
+    // Watched here so the entry appears, and follows the file, while the picker is open.
+    final wallpaper = ref.watch(wallpaperThemeProvider);
     return ListTile(
       title: Text(l.settingsTheme),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: CcDims.gap8),
-        child: Wrap(
-          runSpacing: CcDims.gap8,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _gap(ThemeSwatch(
-              key: const ValueKey('theme-system'),
-              label: l.themeSystem,
-              colors: buildPalette(AppThemeId.chiaro, accent),
-              other: buildPalette(AppThemeId.notte, accent),
-              selected: isSystem,
-              onTap: () => _select(ref, kSystemTheme),
-            )),
-            for (final (t, name) in [
-              (AppThemeId.notte, l.themeNotte),
-              (AppThemeId.oled, l.themeOled),
-              (AppThemeId.chiaro, l.themeChiaro),
-            ])
-              _gap(ThemeSwatch(
-                label: name,
-                colors: buildPalette(t, accent),
-                glow: t == AppThemeId.notte,
-                selected: active == null && !isSystem && appThemeIdFromName(s.theme) == t,
-                onTap: () => _select(ref, t.name),
-              )),
-            for (final t in customs.items)
-              _gap(ThemeSwatch(
-                key: ValueKey('theme-${t.id}'),
-                label: t.name,
-                colors: t.resolve(),
-                selected: active?.id == t.id,
-                onTap: () => _select(ref, customThemeSettingValue(t.id)),
-              )),
+            Wrap(
+              runSpacing: CcDims.gap8,
+              children: [
+                _gap(ThemeSwatch(
+                  key: const ValueKey('theme-system'),
+                  label: l.themeSystem,
+                  colors: buildPalette(AppThemeId.chiaro, accent),
+                  other: buildPalette(AppThemeId.notte, accent),
+                  selected: isSystem,
+                  onTap: () => _select(ref, kSystemTheme),
+                )),
+                for (final (t, name) in [
+                  (AppThemeId.notte, l.themeNotte),
+                  (AppThemeId.oled, l.themeOled),
+                  (AppThemeId.chiaro, l.themeChiaro),
+                ])
+                  _gap(ThemeSwatch(
+                    label: name,
+                    colors: buildPalette(t, accent),
+                    glow: t == AppThemeId.notte,
+                    selected: active == null && !isSystem && !isWallpaper && appThemeIdFromName(s.theme) == t,
+                    onTap: () => _select(ref, t.name),
+                  )),
+                if (wallpaper.exists || isWallpaper)
+                  _gap(ThemeSwatch(
+                    key: const ValueKey('theme-wallpaper'),
+                    label: l.themeWallpaper,
+                    colors: wallpaper.colors ?? CcColors.notte,
+                    selected: isWallpaper,
+                    onTap: () => _select(ref, kWallpaperTheme),
+                  )),
+                for (final t in customs.items)
+                  _gap(ThemeSwatch(
+                    key: ValueKey('theme-${t.id}'),
+                    label: t.name,
+                    colors: t.resolve(),
+                    selected: active?.id == t.id,
+                    onTap: () => _select(ref, customThemeSettingValue(t.id)),
+                  )),
+              ],
+            ),
+            if (isWallpaper) Text(l.themeWallpaperHint),
           ],
         ),
       ),
@@ -273,7 +293,8 @@ class AccentTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider.select((c) => (theme: c.theme, accent: c.accent)));
     final activeId = customThemeIdOf(s.theme);
-    if (activeId != null && ref.watch(customThemesProvider).byId(activeId) != null) {
+    // Those themes bring their own accent.
+    if (ref.watch(wallpaperSelectedProvider) || activeId != null && ref.watch(customThemesProvider).byId(activeId) != null) {
       return const SizedBox.shrink();
     }
     final platform = ref.watch(platformBrightnessProvider);

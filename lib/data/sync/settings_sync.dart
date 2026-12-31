@@ -6,6 +6,7 @@ import '../settings/pref_keys.dart';
 import '../settings/settings_store.dart';
 import '../../core/app_log.dart';
 import '../../core/match_thresholds.dart';
+import '../../core/theme/wallpaper_theme.dart' show kWallpaperTheme;
 import '../../core/online/download_choice.dart';
 import '../../core/audio/audio_prefs.dart' show TransitionMode;
 import '../../core/online/yt_types.dart' show AudioQuality, DownloadFormat;
@@ -68,7 +69,7 @@ _Spec _whole(
 /// launcher icon, the layout (`libraryGrid`), `playerBars` (its default differs between phone and computer, D-1549), places (`radioCountry`, `radioRegion`, `chartCountry`, `podcastChartCountry`, `radioOnlyCountry`),
 /// ids of this library (`playlistSorts`, `playlistShuffles`, `smartMixOff`) and the state of this install (`onboardingFinished`, `ytNoticeSeen`,
 /// `recentSearches`, `recentLibrarySearches`, `recordHistory`), the Offline area (`offlineAuto`, `offlineLists`, `offlineCapMb`, `offlinePlaylists`, `offlineBatteryNoticeSeen`:
-/// storage and battery, each device decides, D-790), and `acoustId` (it sends audio fingerprints to an outside service: each device decides). A custom theme (`custom:…`) is not a valid `theme` value: its colours stay here.
+/// storage and battery, each device decides, D-790), and `acoustId` (it sends audio fingerprints to an outside service: each device decides). A custom theme (`custom:…`) or «Sfondo del PC» is not a valid `theme` value: its colours stay here.
 final Map<String, _Spec> _synced = {
   PrefKeys.theme: _choice((s) => s.theme, (s, v) => s.copyWith(theme: v), const [
     'notte',
@@ -212,11 +213,12 @@ Set<String> get syncedSettingKeys => _synced.keys.toSet();
 /// What `GET /sync/collections` sends under `settings`: the allowed settings of [s] by key (JSON values: bool, number, string).
 Map<String, Object> syncedSettings(AppSettings s) => {
   for (final e in _synced.entries)
-    // A custom theme stays here: it is not sent, and [planSettings] reads its absence as «keep mine».
-    if (e.value.read(s) case final Object v when !(e.key == PrefKeys.theme && _isCustom(v))) e.key: v,
+    // A custom or wallpaper theme stays here: it is not sent, and [planSettings] reads its absence as «keep mine».
+    if (e.value.read(s) case final Object v when !(e.key == PrefKeys.theme && _isLocalTheme(v))) e.key: v,
 };
 
-bool _isCustom(Object theme) => theme is String && theme.startsWith('custom:');
+bool _isLocalTheme(Object theme) =>
+    theme == kWallpaperTheme || (theme is String && theme.startsWith('custom:'));
 
 const _sure = PrefKeys.importSureThreshold, _review = PrefKeys.importReviewThreshold;
 
@@ -334,7 +336,7 @@ List<SettingChange> planSettings(
 AppSettings applySettings(AppSettings base, Iterable<SettingChange> changes) {
   final ok = [
     for (final c in changes)
-      if (_synced[c.key]?.valid(c.remote) == true && !(c.key == PrefKeys.theme && _isCustom(base.theme))) c,
+      if (_synced[c.key]?.valid(c.remote) == true && !(c.key == PrefKeys.theme && _isLocalTheme(base.theme))) c,
   ];
   // Checked on the received pair: `copyWith` would pull an incoherent one together instead of dropping it.
   num pick(String key, num mine) => ok.where((c) => c.key == key).map((c) => c.remote as num).lastOrNull ?? mine;

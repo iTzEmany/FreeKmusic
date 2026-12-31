@@ -7715,5 +7715,7 @@
   "backgroundEnrichNever": "Zuletzt im Hintergrund: nie",
   "backgroundEnrichLast": "Zuletzt im Hintergrund: {when}, {count, plural, one{1 Titel ergänzt} other{{count} Titel ergänzt}}",
   "logChipBackground": "App im Hintergrund",
-  "settingsKwO26": "Hintergrund Bildschirm aus Laden Akku Benachrichtigung"
+  "settingsKwO26": "Hintergrund Bildschirm aus Laden Akku Benachrichtigung",
+  "themeWallpaper": "PC-Hintergrundbild",
+  "themeWallpaperHint": "Folgt den Farben des Hintergrundbilds des Computers"
 }
