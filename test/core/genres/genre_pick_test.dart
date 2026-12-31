@@ -7,8 +7,8 @@ GenreLabel _album(String n, [GenreSource s = GenreSource.discogs]) => GenreLabel
 GenreLabel _song(String n, [int votes = 1, GenreSource s = GenreSource.musicbrainz]) =>
     GenreLabel(n, s, GenreLevel.song, votes);
 
-(String?, String?) _pick(List<GenreLabel> l, {bool hand = false}) {
-  final p = pickGenre(l, handEdited: hand);
+(String?, String?) _pick(List<GenreLabel> l) {
+  final p = pickGenre(l);
   return (p.genre, p.style);
 }
 
@@ -59,12 +59,6 @@ void main() {
     expect(_pick([_album('House'), _album('Techno')]), ('electronic', 'electronic.house'));
     // Downvoted tags do not count.
     expect(_pick([_song('trap', 0), _song('jazz', 1)]), ('jazz', null));
-  });
-
-  test('a hand-edited file genre stays; a style inside it may still be added', () {
-    expect(_pick([_file('Rock'), _song('trap', 3)], hand: true), ('rock', null));
-    expect(_pick([_file('Rock'), _song('grunge', 3)], hand: true), ('rock', 'rock.grunge'));
-    expect(_pick([_file('Pop'), _song('trap', 3)], hand: true), ('hiphop', 'hiphop.trap'));
   });
 
   test('the deciding label and the order of the input', () {

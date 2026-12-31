@@ -33,6 +33,7 @@ abstract final class PrefKeys {
   static const downloadParallel = 'downloadParallel';
   static const downloadQuality = 'downloadQuality';
   static const downloadRateLimitKBps = 'downloadRateLimitKBps';
+  static const enrichCurioMark = 'enrichCurioMark';
   static const enrichMark = 'enrichMark';
   static const enrichOnMetered = 'enrichOnMetered';
   static const eqEnabled = 'eqEnabled';
@@ -205,6 +206,7 @@ const kDeviceBoundKeys = {
   PrefKeys.jamFriends,
   PrefKeys.jamAnnounceKey,
   PrefKeys.discogsToken, // the user's own key: never leaves this device
+  PrefKeys.enrichCurioMark,
   PrefKeys.enrichMark,
   PrefKeys.flatpakNoticeShown,
   PrefKeys.moveOfferSeen,

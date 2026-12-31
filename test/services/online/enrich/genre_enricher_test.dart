@@ -83,7 +83,8 @@ void main() {
   tearDown(() => r.dispose());
 
   /// An engine whose only source is the genre part; [key] null = no Discogs key.
-  EnrichEngine engine({String? key}) {
+  /// [still]: the client's clock stands, so its rest after a 503 lasts.
+  EnrichEngine engine({String? key, bool still = false}) {
     var mbNow = now;
     return EnrichEngine(
       db: r.db,
@@ -95,7 +96,7 @@ void main() {
       limiter: RateLimiter(minGap: Duration.zero),
       genres: GenreEnricher(
         // Hours pass between two requests: only the database can save one, not the client's cache.
-        MusicBrainzClient(web, pause: (_) async {}, now: () => mbNow = mbNow.add(const Duration(hours: 7))),
+        MusicBrainzClient(web, pause: (_) async {}, now: () => still ? now : mbNow = mbNow.add(const Duration(hours: 7))),
         fakeDiscogs(discogs, token: key).$1,
         repo,
         nowMs: () => now.millisecondsSinceEpoch,
@@ -163,6 +164,25 @@ void main() {
     expect(web.paths, hasLength(asked), reason: 'done: asked nothing');
   });
 
+  test('a recheck that finds nothing keeps the labels of song, artist and album', () async {
+    final id = await r.add(artist: 'Lazza', album: 'Homework');
+    final song = GenrePickRepository.trackScope(id);
+    await repo.saveLabels(song, GenreSource.musicbrainz, {'trap': 2});
+    await repo.saveLabels('al:k', GenreSource.discogs, {'House': 2, '': -1});
+    await engine().completeOne(id, genres);
+    final before = await labels();
+    expect(before.keys, contains(('ar:lazza', GenreSource.musicbrainz)));
+    await repo.reaskAll();
+    web.artists = {'artists': <Object>[]};
+    discogs.answer = (_) => (200, {'results': <Object>[]});
+    await engine(key: 'k').completeOne(id, genres);
+    expect(await labels(), before);
+    for (final (scope, source) in [(song, GenreSource.musicbrainz), ('al:k', GenreSource.discogs)]) {
+      expect(await repo.askedDay(scope, source), isNotNull);
+    }
+    expect(await repo.notFound('ar:lazza', GenreSource.musicbrainz), isFalse);
+  });
+
   test('the artist is asked again after months, not before', () async {
     await engine().completeOne(await r.add(artist: 'Lazza', path: '/1'), genres);
     now = now.add(const Duration(days: 179));
@@ -199,7 +219,8 @@ void main() {
       final id = await r.add(artist: 'Daft Punk', album: 'Homework');
       final e = engine(key: 'SecretToken123');
       final out = await e.completeOne(id, genres);
-      expect(out[EnrichPart.genres], code == 429 ? PartOutcome.limited : PartOutcome.failed);
+      // MusicBrainz is alive: a resting Discogs does not end the pass (skipped, not limited).
+      expect(out[EnrichPart.genres], code == 429 ? PartOutcome.skipped : PartOutcome.failed);
       expect(await r.credits.dueGenreIds(const {}), [id]);
       if (code == 401) {
         // The key is refused: nothing more is asked of Discogs, and the song is finished without it.
@@ -266,6 +287,54 @@ void main() {
     expect(progress.last, isNull);
     expect(await r.credits.dueGenreIds(const {}), isEmpty);
     expect(rock, isPositive);
+  });
+
+  Future<List<int>> albums(int n) async {
+    final ids = <int>[];
+    for (var i = 0; i < n; i++) {
+      final id = await r.add(artist: 'Lazza', album: 'A$i', path: '/$i.mp3');
+      await (r.db.update(r.db.tracks)..where((t) => t.id.equals(id))).write(TracksCompanion(albumKey: Value('k$i')));
+      ids.add(id);
+    }
+    return ids;
+  }
+
+  Future<EnrichRound> pass(EnrichEngine e) async {
+    final completer = EnrichCompleter(engine: e, repo: r.credits, parts: () => genres, waitIdle: () async {});
+    await completer.run();
+    return completer.genrePass!;
+  }
+
+  test('MusicBrainz resting: Discogs goes on for every album, the songs stay due', () async {
+    final ids = await albums(7);
+    discogs.answer = (_) => (200, {'results': <Object>[]});
+    web.busy = true;
+    final round = await pass(engine(key: 'k', still: true));
+    expect((round.limited, round.noAnswer), (true, false));
+    expect(web.paths, hasLength(1), reason: 'nothing asked of a source that rests');
+    expect({for (final s in discogs.sent) s.queryParameters['release_title']}, hasLength(7));
+    expect(await r.credits.dueGenreIds(const {}), ids);
+  });
+
+  test('Discogs resting: MusicBrainz goes on, the songs stay due', () async {
+    final ids = await albums(7);
+    discogs.answer = (_) => (429, {'message': 'slow down'});
+    final round = await pass(engine(key: 'k'));
+    expect((round.limited, round.noAnswer), (true, false));
+    expect(discogs.sent, hasLength(1));
+    for (final id in ids) {
+      expect(await repo.askedDay(GenrePickRepository.trackScope(id), GenreSource.musicbrainz), isNotNull);
+    }
+    expect(await r.credits.dueGenreIds(const {}), ids);
+  });
+
+  test('both sources resting: the pass ends', () async {
+    await albums(7);
+    discogs.answer = (_) => (429, {'message': 'slow down'});
+    web.busy = true;
+    final round = await pass(engine(key: 'k', still: true));
+    expect((round.limited, round.processed), (true, 1));
+    expect([web.paths.length, discogs.sent.length], [1, 1]);
   });
 
   test('the genre pass gives way to waiting work and carries on where it was', () async {

@@ -48,8 +48,8 @@ bool _vague(_Item i) => (i.ref.genre == 'pop' || i.ref.genre == 'italian') && i.
 bool _known(_Item i) => i.ref.genre != kOtherGenre;
 
 /// Picks from [labels]. The song, album and file labels are the song's own information; the artist ones only
-/// fill what that leaves open. [handEdited] (the song was edited by hand): the file's genre stays.
-GenrePick pickGenre(Iterable<GenreLabel> labels, {bool handEdited = false}) {
+/// fill what that leaves open.
+GenrePick pickGenre(Iterable<GenreLabel> labels) {
   final list = [for (final l in labels) if (l.weight > 0) l];
   final top = <(GenreSource, GenreLevel), int>{};
   for (final l in list) {
@@ -72,11 +72,6 @@ GenrePick pickGenre(Iterable<GenreLabel> labels, {bool handEdited = false}) {
     return s == null ? p : GenrePick(p.genre, s.style, s.label);
   }
 
-  if (handEdited) {
-    // A bare «Pop» does not count: any edit (a title too) marks the song, and «Genere» has its own choice.
-    final hand = _best(items.where((i) => i.label.source == GenreSource.file && _known(i) && !_vague(i)));
-    if (hand != null) return refine(hand);
-  }
   final own = items.where((i) => i.label.level != GenreLevel.artist).toList();
   final precise = _best(own.where((i) => _known(i) && !_vague(i)));
   if (precise != null) return refine(precise);

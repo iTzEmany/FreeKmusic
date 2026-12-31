@@ -278,13 +278,16 @@ void main() {
       return here;
     }
 
-    test('«Unisci» does not replace a genre typed by hand on the song', () async {
+    test('«Unisci»: a choice by hand here wins; a song only edited by hand takes the backup\'s', () async {
       final here = await other();
       await (here.update(here.tracks)..where((t) => t.id.equals(2))).write(const TracksCompanion(userEdited: Value(true)));
       await GenrePickRepository(here).refresh();
       await mergeBackup(zip, here, Directory(p.join(dir.path, 'c')));
-      final b = await GenrePickRepository(here).pickOf(2);
-      expect((b?.genre, b?.byHand), ('jazz', false));
+      expect((await GenrePickRepository(here).pickOf(2))?.style, customStyleId('pop', 'Da viaggio'));
+      final chosen = await other();
+      await GenrePickRepository(chosen).setManual([2], 'rock');
+      await mergeBackup(zip, chosen, Directory(p.join(dir.path, 'c')));
+      expect((await GenrePickRepository(chosen).pickOf(2))?.genre, 'rock');
     });
 
     test('«Unisci» brings the pick of a song whose genre was also edited in the backup', () async {

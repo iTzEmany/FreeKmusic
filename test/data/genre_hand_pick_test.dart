@@ -1,3 +1,5 @@
+import 'package:codecore/data/sync/track_meta.dart';
+import 'package:codecore/data/repositories/track_write_repository.dart';
 import 'dart:io';
 
 import 'package:codecore/data/db/app_database.dart';
@@ -49,10 +51,45 @@ void main() {
     expect((await picks.pickOf(1))!.byHand, isFalse);
     await editor.save(await row(), const TrackEdit(title: 'S1', genre: 'Trap'));
     expect(await picks.pickOf(1), (genre: 'hiphop', style: 'hiphop.trap', byHand: true));
+    // A name the table does not know stays a file label.
     await editor.save(await row(), const TrackEdit(title: 'S1', genre: 'Zeuhl'));
-    expect(await picks.pickOf(1), (genre: 'other', style: 'other.u:Zeuhl', byHand: true));
+    expect((await picks.pickOf(1))!.byHand, isFalse);
+    await editor.save(await row(), const TrackEdit(title: 'S1', genre: 'Trap'));
     await editor.save(await row(), const TrackEdit(title: 'S1'));
     expect(await picks.pickOf(1), (genre: null, style: null, byHand: false));
+  });
+
+  test('a song edited by hand takes the genre the sources give; a choice by hand does not move', () async {
+    final db1 = db.update(db.tracks)..where((t) => t.id.isIn([1, 2]));
+    await db1.write(const TracksCompanion(userEdited: Value(true), genre: Value('Rock')));
+    await db.delete(db.trackGenres).go();
+    await picks.setManual([2], 'jazz');
+    for (final id in [1, 2]) {
+      await picks.saveLabels(GenrePickRepository.trackScope(id), GenreSource.musicbrainz, {'trap': 3});
+    }
+    await picks.refresh();
+    expect(await picks.pickOf(1), (genre: 'hiphop', style: 'hiphop.trap', byHand: false));
+    expect(await picks.pickOf(2), (genre: 'jazz', style: null, byHand: true));
+  });
+
+  test('metadata received from another device is not a choice by hand', () async {
+    await TrackWriteRepository(db).applyReceivedMeta(1, const TrackMeta(genre: 'Trap'));
+    await picks.refresh();
+    expect((await picks.pickOf(1))!.byHand, isFalse);
+  });
+
+  test('«Ricontrolla»: every mark goes, the labels and the choices by hand stay', () async {
+    final scopes = [GenrePickRepository.trackScope(1), 'al:k', 'ar:band'];
+    for (final s in scopes) {
+      await picks.saveLabels(s, GenreSource.musicbrainz, {'trap': 1, '': -5});
+    }
+    await picks.saveLabels(scopes.first, GenreSource.file, {'': -5});
+    await picks.setManual([1], 'jazz');
+    await picks.reaskAll();
+    final left = await db.select(db.genreLabels).get();
+    expect([for (final l in left) l.label], everyElement('trap'));
+    expect(left.map((l) => l.scopeKey), unorderedEquals(scopes));
+    expect((await picks.pickOf(1))!.byHand, isTrue);
   });
 
   test('duplicates: the kept song keeps its own choice, else takes the other one', () async {
@@ -147,9 +184,6 @@ void main() {
   test('a style typed by hand with other case or spaces is the same style', () async {
     await picks.setManual([1], 'pop', customStyleId('pop', 'Mio genere'));
     await picks.setManual([2], 'pop', customStyleId('pop', ' mio  GENERE '));
-    await TrackEditor(db, _Tags()).save(await row(3), const TrackEdit(title: 'S3', genre: 'Zeuhl'));
-    await TrackEditor(db, _Tags()).save(await row(1), const TrackEdit(title: 'S1', genre: 'ZEUHL'));
     expect((await picks.pickOf(2))!.style, 'pop.u:Mio genere');
-    expect((await picks.pickOf(1))!.style, 'other.u:Zeuhl');
   });
 }

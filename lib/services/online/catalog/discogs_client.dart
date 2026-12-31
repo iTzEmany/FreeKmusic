@@ -41,6 +41,9 @@ class DiscogsClient {
   DateTime? _last, _restUntil;
   Future<void> _tail = Future<void>.value();
 
+  /// Resting after a 429.
+  bool get resting => _restUntil != null && _now().isBefore(_restUntil!);
+
   /// There is a key and Discogs has not refused it.
   Future<bool> get usable async => await _token() != null;
 

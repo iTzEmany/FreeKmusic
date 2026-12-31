@@ -120,6 +120,9 @@ class TrackEditor {
     final albumArtist = _blankToNull(e.albumArtist);
     final key = _albumKeyOf(track, albumArtist: albumArtist, artist: artist, album: album);
     final genre = _blankToNull(e.genre);
+    // Only the genre field itself changed by the user makes a choice.
+    final typed = markEdited && genre != track.genre;
+    var picked = false;
     await _db.transaction(() async {
       await (_db.update(_db.tracks)..where((t) => t.id.equals(track.id))).write(
         TracksCompanion(
@@ -140,26 +143,26 @@ class TrackEditor {
       }
       await FavoriteCollectionsRepository(_db)
           .followAlbumKey(track.albumKey, key);
-      if (markEdited && genre != null && genre != track.genre) await _pickByHand(track.id, genre);
+      if (typed && genre != null) picked = await _pickByHand(track.id, genre);
       if (e.title.trim() != track.title || artist != track.artist || album != track.album) {
         await GenrePickRepository(_db).forgetSongs([track.id]);
       }
     });
-    // The genre text emptied by hand: the automatic choice again.
-    if (markEdited && genre == null && track.genre != null) await GenrePickRepository(_db).clearManual([track.id]);
+    // Emptied, or a name the table does not know: the automatic choice again, the text is a file label.
+    if (typed && !picked) await GenrePickRepository(_db).clearManual([track.id]);
     await CoverRowsRepository(_db).settleMovedCover(track, key);
   }
 
-  /// The genre typed by hand is the song's choice (phase 273): it wins over every source. A name the table
-  /// does not know stays visible, as a style of «Altri»; a word that is no genre at all changes nothing.
-  Future<void> _pickByHand(int trackId, String text) async {
+  /// The genre typed by hand is the song's choice (phase 273, D-1552): it wins over every source. False for a
+  /// name the table does not know.
+  Future<bool> _pickByHand(int trackId, String text) async {
     final pick = pickGenre([
       for (final name in splitGenres([text])) GenreLabel(name, GenreSource.file, GenreLevel.file),
     ]);
     final genre = pick.genre;
-    if (genre == null) return;
-    final style = pick.style ?? (genre == kOtherGenre ? customStyleId(genre, text) : null);
-    await GenrePickRepository(_db).setManual([trackId], genre, style);
+    if (genre == null || genre == kOtherGenre) return false;
+    await GenrePickRepository(_db).setManual([trackId], genre, pick.style);
+    return true;
   }
 
   /// Puts [tracks] in the album [album] by [albumArtist] (merging with it if
